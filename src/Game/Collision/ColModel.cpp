@@ -308,7 +308,7 @@ void CCollisionData::SetLinkPtr(CLink<CCollisionData *> *pLink)
 {
     u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
 #if !defined(GTA_PORT)
-    ptr = (ptr + 3) & ~3;
+    ptr = (ptr + 3) & ~3;  // #4452: rounded up to 4 bytes
 #else
     // the ports' (#4421): aligned to a pointer's size, as Android's arm64 build has it
     ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);

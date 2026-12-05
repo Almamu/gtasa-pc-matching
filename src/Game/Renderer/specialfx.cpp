@@ -630,7 +630,21 @@ void CSpecialFX::Render2DFXs()
         UInt32 Flash;
 
         // the snapshot freezes time for 20 frames, flashing for the first 10
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC counts the freeze and
+        // the flash in frames, so the faster the frame rate, the shorter the camera's photo froze the game: 0.84 s at
+        // 25 fps, 0.35 at 60, 0.15 at 140, 0.07 at 300 and 0.01 uncapped, with the flash gone in a few milliseconds.
+        // The game's clocks stand still while it's frozen (the time scale is 0), so here SnapShotFrames counts PC's
+        // 25 fps frames, SNAPSHOT_FRAME_MS (40) each, on the real clock (RsTimer) from the freeze's first frame,
+        // rounded to the nearest so that a 25 fps frame's jitter doesn't skip one. At 25 fps nothing changes
+        static UInt32 SnapShotStartTime;
+        if (SnapShotFrames == 0)
+            SnapShotStartTime = RsTimer();
+        SnapShotFrames = (RsTimer() - SnapShotStartTime + SNAPSHOT_FRAME_MS / 2) / SNAPSHOT_FRAME_MS + 1;
+        if (SnapShotFrames > 20)
+#else
         if (++SnapShotFrames > 20)
+#endif
         {
             bSnapShotActive = false;
             CTimer::SetTimeScale(1.0f);

@@ -3979,14 +3979,18 @@ controllerconfig, stats, 2deffect and building (Building.cpp reads Pools.h after
 QuadTree, Frontend_PC, Gangs and ClothesBuilder have left the maths, empty and short headers. fluff and WeaponInfo have
 left the empty header with Entity.h read earlier, and ColModel, font, Timer and CustomBuildingDNPipeline (with
 precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
-2026-12-03-*-pch1-*). TaskAttack (with precompiled_taskattack.h) reads AEUserRadioTrackManager.h for its IL and WeaponInfo.h
-ahead of PedGroup.h (FAKEMATCH #4957, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies where
-it's read. handy (with precompiled_handy.h) reads handy.h and 2DEffect.h after RpClumpGetBoundingSphere, writes
+2026-12-03-*-pch1-*). TaskAttack (with precompiled_taskattack.h) reads WeaponInfo.h
+ahead of PedGroup.h (pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies where it's read. Its IL
+ahead of WeaponInfo.h comes from Pad.h, a header it uses, read first (pchA, 2026-12-05, in place of #4957's IL-only
+AEUserRadioTrackManager.h): of the unit's 58 include lines, only Pad.h and AudioEngine.h there keep every kept copy in
+place, and AudioEngine.h reads handlingMgr.h's constants ahead of Camera.h's, which moves `.bss`.
+handy (with precompiled_handy.h) reads handy.h and 2DEffect.h after RpClumpGetBoundingSphere, writes
 RpGeometryGetNum2dEffects out in its one caller ahead of them and reads autopilot.h for its IL ahead of
 cbsCalcMeanBSphereCenterCB (FAKEMATCH #4955, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies
 where it's read, and a function between two include lines is held or not by the IL ahead of it.
-Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
-(FAKEMATCH #4958, pch2, 2026-12-04).
+Collision (with precompiled_collision.h) reads ColLine.h right after Camera.h and TaskCar.h ahead of ColModel.h
+(pch2, 2026-12-04; pchA, 2026-12-05, TaskCar.h in place of the IL-only 2DEffect.h of #4958, the only one of the
+unit's include lines that keeps every kept copy in place there).
 Timer.h comes after tag.h in precompiled.h (user, 2026-12-04): the tlate units
 (AERadioTrackManager, AEStaticChannel_PC, cheat, record) and script5 come into order and precompiled_tlate.h goes; twelve
 units read a header for its IL or move held definitions so their callers of CTimer's inlines don't wait (FAKEMATCH

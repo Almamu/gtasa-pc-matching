@@ -1909,10 +1909,26 @@ void CPed::ProcessControl()
 
     if ((m_nPedFlags.bPedIsBleeding || BleedingFrames) && CLocalisation::Blood() && !m_nPedFlags.bInVehicle)
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC counts a wound's
+        // bleeding (DAMAGE_BLEEDING_FRAMES, 200) down a frame and drops a blood pool every fourth frame, so a wound
+        // bled 8 s at 25 fps, 1.4 s at 140 and 0.67 s at 300, and its 50 pools came 6, 35 and 75 a second, filling the
+        // 48 permanent shadows' slots past 60 fps (each new one then took the oldest pool's or footprint's). Here the
+        // countdown steps once every 40 ms of the game clock and a pool comes once every 160 ms, PC's frame at its
+        // 25 fps and four of them, so a wound bleeds 8 s with 6 pools a second at every rate; at 25 fps nothing changes
+        if (BleedingFrames && CTimer::GetTimeInMilliseconds() / PED_BLEED_FRAME_MS !=
+                                  CTimer::GetPreviousTimeInMilliseconds() / PED_BLEED_FRAME_MS)
+            BleedingFrames--;
+
+        if (CTimer::GetTimeInMilliseconds() / PED_BLEED_POOL_MS !=
+                CTimer::GetPreviousTimeInMilliseconds() / PED_BLEED_POOL_MS &&
+            (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < PED_BLEED_DRAW_DIST_SQR)
+#else
         if (BleedingFrames)
             BleedingFrames--;
 
         if (EVERY_N_FRAMES(4) && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < PED_BLEED_DRAW_DIST_SQR)
+#endif
         {
             CVector vecTemp;
             float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;

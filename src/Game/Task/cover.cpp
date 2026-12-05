@@ -37,6 +37,9 @@ bool CCover::bRenderCoverPoints;
 Int32 CCover::LastTimeRecorded = 0;
 Int32 CCover::SlowestTimeRecorded = 0;
 
+// The numbers left bare in this file (#4452), Android's literals too: a cover direction's wrap-around at 255 (a byte),
+// and the nearest-point search's far-away start (99999.9f)
+
 void CCover::Init()
 {
     m_NumPoints = 0;

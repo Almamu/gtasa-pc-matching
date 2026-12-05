@@ -5,9 +5,10 @@
 #include "World.h"
 #include "player.h"
 #include "../Maths/Maths.h"
-// FAKEMATCH (#4425): Physical.h and menusystem.h ahead of PlayerPed.h are only their IL: CMenuSystem::NumMenusInUse's
-// copy (558dc0) then comes between tag.h's and stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222).
-// ConstructStatLine (55a780) keeps its keys' numbers with them
+// Physical.h (m_vecMoveSpeed) and menusystem.h (CMenuSystem::NumMenusInUse), which the file uses, ahead of
+// PlayerPed.h, an order chosen for their IL: NumMenusInUse's copy (558dc0) then comes between tag.h's and
+// stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222), and ConstructStatLine (55a780) keeps its
+// keys' numbers. Which headers gave the original's unit that IL there isn't known
 #include "Physical.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Peds/PlayerPed.h"
@@ -1670,6 +1671,25 @@ void CStats::UpdateSexAppealStat()
     SetStatValue(SEX_APPEAL, Sex_Appeal_Total);
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The exercise counter (fat and
+// muscle) and the driving, flying and bike skill counters are whole numbers, and PC adds a rate times the frame's
+// milliseconds to them once a frame, cutting off the fraction each time. At 25 fps's 40 ms frames nothing is cut, but
+// the higher the frame rate the more of each frame is lost: running and cycling (rate 5) and driving at the standard
+// rate (0.5) counted 12% slow at 140 fps, 20% at 300 and nothing at all uncapped (frames of 0 or 1 ms), so fat, muscle
+// and the driving skill stopped changing. The fraction is now carried to the next frame, so they count the time spent
+// at every rate; at 25 fps nothing changes
+static float FatCounterFraction, DrivingCounterFraction, FlyingCounterFraction, BikeCounterFraction;
+
+static void AddToStatCounter(UInt32 &Counter, float Amount, float &Fraction)
+{
+    Amount += Fraction;
+    UInt32 Whole = (UInt32)Amount;
+    Fraction = Amount - Whole;
+    Counter += Whole;
+}
+#endif
+
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
 {
     static uint8 dispMessage;
@@ -1701,7 +1721,12 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
         }
     }
     else
+#if defined(GTA_FIXES)
+        AddToStatCounter(m_FatCounter, CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10.0f,
+                         FatCounterFraction);
+#else
         m_FatCounter += CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10;
+#endif
 
     if (m_MaxHealthCounter > StatReactionValue[STAT_TIMELIMIT_MAX_HEALTH] * 1000.0f)
     {
@@ -1844,9 +1869,19 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > DRIVING_FAST_STAT_SPEED || (pCar && pCar->nNoOfContactWheels == 0))
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_DrivingCounter, DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             DrivingCounterFraction);
+#else
             m_DrivingCounter += DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
         else if (fSpeed > DRIVING_STD_STAT_SPEED)
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_DrivingCounter, DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             DrivingCounterFraction);
+#else
             m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
     }
 }
 
@@ -1873,9 +1908,19 @@ void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > FLYING_FAST_STAT_SPEED || pVehicle->GetMatrix().GetUp().z < 0.0f)
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_FlyingCounter, FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             FlyingCounterFraction);
+#else
             m_FlyingCounter += FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
         else if (fSpeed > FLYING_STD_STAT_SPEED)
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_FlyingCounter, FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             FlyingCounterFraction);
+#else
             m_FlyingCounter += FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
     }
 }
 
@@ -1900,9 +1945,19 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
         float fSpeed = pBike->m_vecMoveSpeed.Magnitude();
         if (fSpeed > MOTORBIKE_FAST_STAT_SPEED ||
             (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_BikeCounter, MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             BikeCounterFraction);
+#else
             m_BikeCounter += MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
         else if (fSpeed > MOTORBIKE_STD_STAT_SPEED)
+#if defined(GTA_FIXES)
+            AddToStatCounter(m_BikeCounter, MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
+                             BikeCounterFraction);
+#else
             m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
+#endif
     }
 }
 

@@ -666,7 +666,19 @@ void CEntity::PreRender()
             }
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC adds
+        // MI_ALPHA_FADE_IN_STEP (16) to a newly streamed model's alpha each frame, so a building's or tree's
+        // high-detail model fades in over its LOD in 0.64 s at 25 fps and in 0.05 s at 300 fps, where it pops in.
+        // Here the step is taken once for every 40 ms of the game clock the frame starts (PC's 25 fps frame), so at
+        // 25 fps, where every frame starts one, nothing changes. IncreaseAlpha's arithmetic, its steps at once
+        int32 FadeSteps = CTimer::GetTimeInMilliseconds() / MI_ALPHA_FADE_IN_FRAME_MS -
+                          CTimer::GetPreviousTimeInMilliseconds() / MI_ALPHA_FADE_IN_FRAME_MS;
+        pBaseModel->SetAlpha(
+            (uint8)CMaths::Min(MI_ALPHA_OPAQUE, pBaseModel->GetAlpha() + MI_ALPHA_FADE_IN_STEP * FadeSteps));
+#else
         pBaseModel->IncreaseAlpha();
+#endif
 
         if (pAtomicModel)
             UpdateAtomicDNColours(pAtomicModel->GetAtomic(), false);

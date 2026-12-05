@@ -1089,8 +1089,20 @@ void CClouds::VolumetricCloudsRender()
         {
             float fCloudDistance = (ms_vc.pos[c] - posCamera).Magnitude();
 
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC moves each cloud
+            // by the wind times m_fVolumetricCloudWindMoveFactor once a frame, so the faster the frame rate, the
+            // faster the low clouds drifted: 2.5 m/s at a wind of 1 at 25 fps, 5.9 at 60, 13.8 at 140, 29.5 at 300
+            // and some 200 uncapped. Here that's the move a 25 fps frame, a frame of 2.0 of time step, so
+            // CLOUD_DRIFT_PER_TIME_STEP (0.5) of it a time step. At 25 fps nothing changes
+            ms_vc.pos[c].x +=
+                CWeather::WindDir.x * m_fVolumetricCloudWindMoveFactor * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+            ms_vc.pos[c].y +=
+                CWeather::WindDir.y * m_fVolumetricCloudWindMoveFactor * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
             ms_vc.pos[c].x += CWeather::WindDir.x * m_fVolumetricCloudWindMoveFactor;
             ms_vc.pos[c].y += CWeather::WindDir.y * m_fVolumetricCloudWindMoveFactor;
+#endif
 
             if (!ms_vc.bJustCreated[c] && fCloudDistance > m_fVolumetricCloudMaxDistance)
             {
@@ -1296,8 +1308,16 @@ void CClouds::MovingFog_Update()
 
         if (ms_mf.bUsed[i])
         {
+#if defined(GTA_FIXES)
+            // the same fix for San Fierro's moving fog (#4956): PC moved each patch by its share of the wind once a
+            // frame, 2.1 m/s for each unit of its share at 25 fps, 25 at 300 and over 200 uncapped. Per time step
+            // here, as the clouds' (VolumetricCloudsRender)
+            ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+            ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
             ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i];
             ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i];
+#endif
 
             if (fDistance > fDistanceMax)
             {

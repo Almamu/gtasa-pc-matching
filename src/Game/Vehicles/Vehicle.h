@@ -251,7 +251,7 @@ typedef struct
     float fJackedLower;
     float fStoppedUpper;
     float fStoppedLower;
-    float aScriptControl[4];
+    float aScriptControl[4];  // #4452: one a wheel, as Android has it
 } tHydraulicData;
 
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
@@ -761,7 +761,7 @@ inline void CVehicle::ReduceVehicleDamage(float &fDamage)
     if (GetStatus() != STATUS_PLAYER)
         return;
 
-    if (CStats::GetPercentageProgress() >= 100.0f)
+    if (CStats::GetPercentageProgress() >= 100.0f)  // #4452: the game finished, at 100 percent
         fDamage *= 0.5f;
 }
 

@@ -65,7 +65,8 @@ public:
         m_Z = Z;
         m_BigWaves = Big;
         m_SmallWaves = Small;
-        // no casts: libGTASA's WaterLevel.h:112/113 (:20/:22/:28) are this text's columns exactly
+        // no casts: libGTASA's WaterLevel.h:112/113 (:20/:22/:28) are this text's columns exactly. The flows are kept
+        // in 64ths, so the 64.0f stays written out (#4452)
         m_FlowX = FlowX * 64.0f;
         m_FlowY = FlowY * 64.0f;
     }

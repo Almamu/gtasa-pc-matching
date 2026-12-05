@@ -146,6 +146,10 @@ bool CReplay::bAllowLookAroundCam;
 // real name unknown: named from its use in CReplay::ProcessLookAroundCam (was unk_97fad4)
 float LookAroundCamHeading, LookAroundCamPitch, LookAroundCamDist;
 uint32 LookAroundCamCounter; // real name unknown: named from its use in CReplay::ProcessLookAroundCam (was unk_97fad0)
+#if defined(GTA_FIXES)
+// the time steps left before the look-around camera goes back (#4956): LookAroundCamCounter stays non-zero until then
+static float LookAroundCamTimeLeft;
+#endif
 // real name unknown: named from its use in CReplay::FinishPlayback (was unk_97facc)
 bool bLoadSceneAfterPlayback;  // TriggerPlayback asks FinishPlayback to load the scene at the three floats below
 // real name unknown: named from its use in CReplay::FinishPlayback (was unk_97fac8)
@@ -1220,13 +1224,27 @@ void CReplay::ProcessLookAroundCam()
                                            TheCamera.GetPosition().y - FindPlayerCoors().y);
             }
             LookAroundCamCounter = REPLAY_LOOK_AROUND_FRAMES;
+#if defined(GTA_FIXES)
+            LookAroundCamTimeLeft = REPLAY_LOOK_AROUND_FRAMES * REPLAY_LOOK_AROUND_FRAME_TIME_STEP;
+#endif
         }
         if (bLookAroundCamDisabled)
             LookAroundCamCounter = 0;
         else if (LookAroundCamCounter)
         {
             LookAroundCamHeading += MouseX;
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC keeps the
+            // look-around camera for 60 frames after the mouse stops, 2.4 s at 25 fps but 0.42 s at 140 and 0.2 s at
+            // 300, where it snaps back between two movements of the mouse. Here the 60 are frames of PC's 25 fps,
+            // counted in time steps (the game clock in a replay is the recording's, the time step the real frame's),
+            // so it stays 2.4 s at every rate; at 25 fps nothing changes
+            LookAroundCamTimeLeft -= CTimer::GetTimeStep();
+            if (LookAroundCamTimeLeft <= 0.0f)
+                LookAroundCamCounter = 0;
+#else
             LookAroundCamCounter--;
+#endif
             if (CPad::GetPad(0)->GetLeftMouseButtonOn() && CPad::GetPad(0)->GetRightMouseButtonOn())
             {
                 LookAroundCamDist += MouseY * REPLAY_LOOK_AROUND_ZOOM_SCALE;
@@ -1779,6 +1797,14 @@ void CReplay::EmptyReplayBuffer()
     }
 }
 
+#if defined(GTA_FIXES)
+// The playback's own clock (#4956, CReplay::Update): whether it has started, the game time it has played up to, and the
+// recorded time of the frame on show
+static bool bPlaybackClockStarted;
+static uint32 PlaybackClockTime;
+static uint32 PlaybackShownTime;
+#endif
+
 // TriggerPlayback, FinishPlayback and InitialisePoolConversionTables are defined ahead of functions they call
 // (StoreStuffInMem, RestoreStuffFromMem and the two conversion tables), and StoreStuffInMem calls the held
 // StorePlayerInfoVariables, so all four wait, which is where the original writes them (45f050-4600f0).
@@ -1795,6 +1821,9 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     EndSnapShot();
     PlaybackCamMode = CamMode;
     Mode = REPLAY_MODE_PLAYBACK;
+#if defined(GTA_FIXES)
+    bPlaybackClockStarted = false;  // Update's playback clock (#4956) starts at the first recorded frame
+#endif
     PlaybackCamX = CamX;
     PlaybackCamY = CamY;
     PlaybackCamZ = CamZ;
@@ -2137,7 +2166,36 @@ void CReplay::Update()
         }
         break;
     case REPLAY_MODE_PLAYBACK:
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC plays one recorded
+        // frame a frame. It records a frame when more than 26 ms have gone since the last, and plays back at 30 fps at
+        // most (the frame limit osw.cpp keeps for a playback), so a replay recorded above 30 fps with the limiter off
+        // played slow: 0.86x when recorded at 140 fps (a frame every 28.6 ms), 0.9x at 300 and 0.81x uncapped (27 ms).
+        // Here the playback keeps a clock of its own, started at the first recorded frame's time and run on by each
+        // frame's time, and plays every recorded frame that clock has passed: none in a frame shorter than the
+        // recording's, more than one in a longer. Where the playback's frames are the recording's (25 fps) nothing
+        // changes
+        if (!bPlaybackClockStarted)
+        {
+            bPlaybackClockStarted = true;
+            PlayBackThisFrame();
+            PlaybackClockTime = PlaybackShownTime = CTimer::GetTimeInMilliseconds();
+        }
+        else
+        {
+            // the frame's time: the clock ran on from the time the frame on show set it to
+            PlaybackClockTime += CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds();
+            if (PlaybackShownTime >= PlaybackClockTime)
+                ProcessLookAroundCam();  // no new recorded frame: the look-around camera as PlayBackThisFrame runs it
+            while (Mode == REPLAY_MODE_PLAYBACK && PlaybackShownTime < PlaybackClockTime)
+            {
+                PlayBackThisFrame();
+                PlaybackShownTime = CTimer::GetTimeInMilliseconds();
+            }
+        }
+#else
         PlayBackThisFrame();
+#endif
         break;
     }
 
