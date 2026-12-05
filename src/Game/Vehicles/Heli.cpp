@@ -519,6 +519,8 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 // a heli's rotor spin-up a time step (#4956): HELI_ROTOR_SPIN_UP (0.001) a frame at PC's 25 fps, a frame being 2.0 of
 // time step
 #define HELI_ROTOR_SPIN_UP_PER_TIME_STEP 0.0005f
+// an RC heli's (the RC Raider's and the RC Goblin's): HELI_RC_ROTOR_SPIN_UP (0.003) a 25 fps frame
+#define HELI_RC_ROTOR_SPIN_UP_PER_TIME_STEP 0.0015f
 #endif
 
 // The throttle test is against the double 0.0 (`fcomp qword`), as the original's is
@@ -531,7 +533,15 @@ void CHeli::ProcessFlyingCarStuff()
         if (m_aWheelAngularVelocity[1] < HELI_ROTOR_MAX_SPEED && !m_nPhysicalFlags.bIsInWater)
         {
             if (GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN)
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES), the full-size helis' fix below for the RC
+                // helis: PC spins their rotor up by HELI_RC_ROTOR_SPIN_UP a frame, so one could fly 50 frames after it
+                // was handed over: 2 s at 25 fps, 0.36 s at 140 and at once uncapped. Here it's per time step, PC's
+                // 0.003 a 25 fps frame of 2.0 of time step, so at 25 fps nothing changes
+                m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
                 m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP;
+#endif
             else
 #if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC spins the
