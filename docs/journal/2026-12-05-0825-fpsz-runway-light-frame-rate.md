@@ -25,4 +25,4 @@ to the far end):
 **The change.** Under `#if defined(GTA_FIXES)` the light moves only in a frame that starts a new `RUNWAY_LIGHT_FRAME_MS`
 (40) of the game clock, one of PC's 25 fps frames, and in such a frame as PC's (both calls, the 3 ms test). At 25 fps
 that's every frame, so nothing changes. A first form that took one step a 40 ms slot of the pause-mode clock dropped the
-second call's step off the radar, which changed 25 fps; this one doesn't.
+second call's step off the radar, which would have changed 25 fps; this one doesn't.
