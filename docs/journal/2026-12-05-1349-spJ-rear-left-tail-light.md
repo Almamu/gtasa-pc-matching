@@ -12,4 +12,8 @@ lights, and one with its rear right smashed lost both.
 
 **The change.** Under `#if defined(GTA_FIXES)`, `bUseRL` tests `LEFT_TAIL_LIGHT`; the original line is in the `#else`.
 
-**Next.** #5007's table.
+**Checked** in the headless Linux port with `scene-hook.patch` and a scratch probe (not committed), built with and
+without `GTA_FIXES`: at 23:00 the scene's Infernus has its lights on, one tail light is smashed at frame 300, and at
+frame 600 PC has `m_bLightOnRR`/`m_bLightOnRL` 1/1 (left smashed) and 0/0 (right smashed); with the fix 1/0 and 0/1.
+
+**Next.** #5007's table (posted on the issue).
