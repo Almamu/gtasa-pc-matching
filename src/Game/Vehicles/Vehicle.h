@@ -174,6 +174,30 @@ enum
 #define VEHICLE_LIGHTS_DISABLE_FRONT 16  // real name unknown
 #define VEHICLE_LIGHTS_DISABLE_REAR 32  // real name unknown
 
+// AddSingleWheelParticles' nOptionFlags: the wheel is bloody (nothing reads it: pBloody tells), skid marks even while
+// it grips, and no skid smoke or marks while it skids (a car's or bike's front wheel that makes no skid smoke). Real
+// names unknown: Android has the literals
+#define WHEEL_PARTICLES_BLOODY 1  // real name unknown
+#define WHEEL_PARTICLES_MORE_SKIDMARKS 2  // real name unknown
+#define WHEEL_PARTICLES_NO_SKID 4  // real name unknown
+
+// m_storedCollisionLighting's size: two lightings from each of the two stored collision polys. Real name unknown:
+// Android has the literal
+#define NUM_STORED_COLLISION_LIGHTINGS 4  // real name unknown
+
+// DoHeadLightBeam's beam: five vertices, four triangles fanned around the fifth. Real names unknown: Android has the
+// literals
+#define HEADLIGHT_BEAM_NUM_VERTICES 5  // real name unknown
+#define HEADLIGHT_BEAM_NUM_INDICES 12  // real name unknown
+
+// how long (ms) the fire button has to be held on one target for a plane's heat-seeking missile to lock on
+// (FirePlaneGuns' secondary ordnance). Real name unknown: Android has the literal
+#define PLANE_MISSILE_LOCK_ON_TIME 1500  // real name unknown
+
+// the horn frames (m_cHorn) of an AI driver's honk (PlayCarHorn, the cars' and bikes'). Real name unknown: Android has
+// the literal
+#define AI_HORN_HONK_LENGTH 45  // real name unknown
+
 // CarAlarmState: an alarm that is fitted but not sounding (any other non-zero value is the time it still sounds, in
 // ms), and how long one sounds once set off (CPhysical's collisions, the car-jacking tasks). Real names unknown:
 // Android has the literals
@@ -387,7 +411,7 @@ public:
     UInt8 ComedyControlsState;  // 0x51a
     uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
-    uint8 m_storedCollisionLighting[4];  // 0x574
+    uint8 m_storedCollisionLighting[NUM_STORED_COLLISION_LIGHTINGS];  // 0x574
     class FxSystem_c *m_fxSysEngOverheat;  // 0x578
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
     class FxSystem_c *m_fxSysHeliDust;  // 0x580

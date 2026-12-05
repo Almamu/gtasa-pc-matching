@@ -83,7 +83,7 @@ Int32 CWeather::LightningStartX;
 Int32 CWeather::LightningStartY;
 Int32 CWeather::CurrentRainParticleStrength;
 // unread on PC, but the original has them: TwisterIndex at c8133c, TwisterPos at c813ec (libGTASA's weather.cpp:79-80)
-CVector CWeather::TwisterPos[3];
+CVector CWeather::TwisterPos[NUM_TWISTERS];
 Int32 CWeather::TwisterIndex = 0;
 float CWeather::Earthquake = 0.0f;
 Int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
@@ -122,9 +122,9 @@ Int8 WeatherTypesListDesert[WEATHER_LIST_LENGTH] = {
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's weather.cpp has 94 of their 94 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
-// Its ints are Android's literals too: random chances out of 256 or 65536 (lightning's 24 and 200), lightning's 20
-// frames at most and its pad shake, the hours the sun glare shows, the water fog's 95 percent, the twisters' 3, and
-// the wind variation's 1024 and 256 ms steps and table offsets
+// Its ints are Android's literals too: random chances out of 256 or 65536 (lightning's 24 and 200), the lightning's
+// pad shake, the hours the sun glare shows, the water fog's 95 percent, and the wind variation's 1024 and 256 ms steps
+// and table offsets
 
 void CWeather::Init()
 {
@@ -202,9 +202,11 @@ void CWeather::Update()
                 if ((CGeneral::GetRandomNumber() & 255) < 24)
                 {
                     LightningBurst = false;
-                    LightningDuration = MIN(20u, CTimer::GetTimeInMilliseconds() / LIGHTNING_FRAME_MS - LightningStart);
+                    LightningDuration = MIN(LIGHTNING_MAX_FRAMES,
+                                            CTimer::GetTimeInMilliseconds() / LIGHTNING_FRAME_MS - LightningStart);
                     WhenToPlayLightningSound =
-                        CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
+                        CTimer::GetTimeInMilliseconds() +
+                        (LIGHTNING_MAX_FRAMES - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
                     LightningFlash = false;
                 }
                 else
@@ -239,9 +241,10 @@ void CWeather::Update()
             if ((CGeneral::GetRandomNumber() & 255) < 24)
             {
                 LightningBurst = false;
-                LightningDuration = MIN(20u, CTimer::m_FrameCounter - LightningStart);
+                LightningDuration = MIN(LIGHTNING_MAX_FRAMES, CTimer::m_FrameCounter - LightningStart);
                 WhenToPlayLightningSound =
-                    CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
+                    CTimer::GetTimeInMilliseconds() +
+                    (LIGHTNING_MAX_FRAMES - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
                 LightningFlash = false;
             }
             else
@@ -595,6 +598,7 @@ void CWeather::UpdateWeatherRegion(CVector *pCoors)
     if (pCoors)
         Coors = *pCoors;
 
+    // each region's box in world coordinates, tested in this order, as Android writes them
     if (Coors.x > 1000.0f && Coors.y > 910.0f)
         WeatherRegion = WEATHERREGION_VEGAS;
     else if (Coors.x > -850.0f && Coors.x < 1000.0f && Coors.y > 1280.0f)

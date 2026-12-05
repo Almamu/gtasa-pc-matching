@@ -5055,19 +5055,18 @@ void CAutomobile::PreRender()
                 float fOutsideVector = 1.0f;
                 uint32 nWheelParticleFlags;
 
-                // AddSingleWheelParticles' flags: 1 the wheel is bloody, 2 skid marks even while it grips, 4 no skid
-                // smoke or marks while it skids
+                // AddSingleWheelParticles' flags (Vehicle.h's WHEEL_PARTICLES_*)
                 for (int32 i = 0; i < MAX_WHEELS; i++)
                 {
                     nWheelParticleFlags = 0;
                     if ((i == FRONT_LEFT_WHEEL || i == FRONT_RIGHT_WHEEL) && bDoFrontSkidSmoke == false)
-                        nWheelParticleFlags |= 4;
+                        nWheelParticleFlags |= WHEEL_PARTICLES_NO_SKID;
 
                     if (bWheelBloody[i])
-                        nWheelParticleFlags += 1;
+                        nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
 
                     if (bMoreSkidMarks[i])
-                        nWheelParticleFlags += 2;
+                        nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
                     if (i == FRONT_LEFT_WHEEL || i == REAR_LEFT_WHEEL)
                         fOutsideVector = -1.0f;
@@ -5085,9 +5084,9 @@ void CAutomobile::PreRender()
         {
             uint32 nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_LEFT_WHEEL])
-                nWheelParticleFlags += 1;
+                nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
             if (bMoreSkidMarks[REAR_LEFT_WHEEL])
-                nWheelParticleFlags += 2;
+                nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
             CVector vecColPosition = m_aWheelColPoints[REAR_LEFT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_LEFT_WHEEL], Damage.GetWheelStatus(REAR_LEFT_WHEEL),
@@ -5097,9 +5096,9 @@ void CAutomobile::PreRender()
 
             nWheelParticleFlags = 0;
             if (bWheelBloody[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags += 1;
+                nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
             if (bMoreSkidMarks[REAR_RIGHT_WHEEL])
-                nWheelParticleFlags += 2;
+                nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
             vecColPosition = m_aWheelColPoints[REAR_RIGHT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_RIGHT_WHEEL], Damage.GetWheelStatus(REAR_RIGHT_WHEEL),
@@ -7011,7 +7010,7 @@ void CAutomobile::PlayCarHorn()
 
     if (r < 2)
     {
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else if (r < 4)
     {
@@ -7019,7 +7018,7 @@ void CAutomobile::PlayCarHorn()
         {
             pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
         }
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else
     {
