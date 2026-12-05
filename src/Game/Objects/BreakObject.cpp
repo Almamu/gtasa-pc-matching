@@ -628,6 +628,16 @@ void BreakObject_c::DoCollision(BreakGroup_t *group, float timeStep)
 void BreakObject_c::Update(float timeStep)
 {
     bool8 allTimersEnded = true;
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC counts a broken object's
+    // age and its pieces' timers (256-288, or 32-64 for a smashed piece that has landed) once a frame, so its pieces
+    // tumbled for 5 frames and stayed 256-288: 0.2 s and 10-11.5 s at 25 fps, 0.04 s and 1.8-2.1 s at 140, 0.017 s
+    // and 0.9-1 s at 300, while their fall is on the time step, so above 60 fps they were gone before they had all
+    // landed. Here they count once every 40 ms of the game clock, PC's frame at its 25 fps, so the debris lasts
+    // 25 fps's time at every rate; at 25 fps nothing changes
+    bool bNewFrame = CTimer::GetTimeInMilliseconds() / BREAK_OBJECT_FRAME_MS !=
+                     CTimer::GetPreviousTimeInMilliseconds() / BREAK_OBJECT_FRAME_MS;
+#endif
 
     for (int32 j = 0; j < m_numGroups; j++)
     {
@@ -676,7 +686,12 @@ void BreakObject_c::Update(float timeStep)
             DoCollision(&m_groups[j], timeStep);
         }
 
+#if defined(GTA_FIXES)
+        if (bNewFrame)
+            m_groups[j].m_timer--;
+#else
         m_groups[j].m_timer--;
+#endif
 
         if (m_groups[j].m_timer > 0)
         {
@@ -693,7 +708,12 @@ void BreakObject_c::Update(float timeStep)
         Exit();
     }
 
+#if defined(GTA_FIXES)
+    if (bNewFrame)
+        m_age++;
+#else
     m_age++;
+#endif
 }
 
 void BreakObject_c::Render(bool8 renderAlphas)
