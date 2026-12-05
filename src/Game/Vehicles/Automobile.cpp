@@ -6026,6 +6026,12 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
     }
 }
 
+#if defined(GTA_FIXES)
+// the handbrake rear steer's smoothing a time step (#4956): HB_REARSTEER_TURN_FRAC and HB_REARSTEER_RETURN_FRAC (0.9) kept
+// a frame at PC's 25 fps, per time step (their square root, a 25 fps frame being 2.0 of time step)
+#define HB_REARSTEER_FRAC_PER_TIME_STEP 0.9486833f
+#endif
+
 // PC steers with the mouse where Android has GetNewSteeringAmt (written from the asm, below), compares the pedals against
 // 150.0f, squares the steering (keeping its sign) before scaling it by the lock, and clamps the steering with Min first
 void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
@@ -6203,11 +6209,27 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         // GetIsHandbrakeOn(), which hides the test from the first instcombine, and GetSteerAngle(), whose load EarlyCSE
         // forwards from SetSteerAngle()'s store: both go through CVehicle. Reading the bitfield or m_fSteerAngle
         // directly gives the inverted select; arm64's code is the same either way
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The rear wheels of a
+        // HF_HANDBRAKE_REARWHEELSTEER vehicle (the Rhino and the monster trucks among them) follow the steering while
+        // the handbrake is held and straighten after it, keeping 0.9 of their angle a frame, not a time step, so the
+        // higher the frame rate, the sooner they turn and come back: a Monster's rear wheels took 0.92 s to reach 90% of
+        // their lock at 25 fps and 0.33 at 300, and 0.90 s to straighten at 25 fps against 0.07 at 300. Here they keep
+        // HB_REARSTEER_FRAC_PER_TIME_STEP a time step, raised to the time step, so at 25 fps nothing changes
+        {
+            float fKeep = CMaths::Pow(HB_REARSTEER_FRAC_PER_TIME_STEP, CTimer::GetTimeStep());
+            if (GetIsHandbrakeOn())
+                Set2ndSteerAngle(fKeep * Get2ndSteerAngle() - (1.0f - fKeep) * GetSteerAngle());
+            else
+                Set2ndSteerAngle(fKeep * Get2ndSteerAngle());
+        }
+#else
         if (GetIsHandbrakeOn())
             Set2ndSteerAngle(HB_REARSTEER_TURN_FRAC * Get2ndSteerAngle() -
                              (1.0f - HB_REARSTEER_TURN_FRAC) * GetSteerAngle());
         else
             Set2ndSteerAngle(HB_REARSTEER_RETURN_FRAC * Get2ndSteerAngle());
+#endif
     }
 
     if (m_nVehicleFlags.bComedyControls)
