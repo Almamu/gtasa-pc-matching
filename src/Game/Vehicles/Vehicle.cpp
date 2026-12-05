@@ -4469,6 +4469,12 @@ void CVehicle::AddWaterSplashParticles()
     }
 }
 
+#if defined(GTA_FIXES)
+// the exhaust's puffs a 25 fps frame (#4956): PC tries one a frame (two particles a pipe by a chance that grows with
+// the throttle, two more below third gear)
+#define EXHAUST_PUFFS_PER_FRAME 1
+#endif
+
 void CVehicle::AddExhaustParticles()
 {
     // statics of this function (Android's fDoExtraGasCar is a local): the original has them among the functions'
@@ -4483,7 +4489,7 @@ void CVehicle::AddExhaustParticles()
     float distSqr = vec.MagnitudeSqr();
     if (distSqr > 256.0f)
         return;
-    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+    if (distSqr > 64.0f && !((FX_FRAME_COUNTER + GetModelIndex()) & 1))
         return;
 
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
@@ -4562,6 +4568,12 @@ void CVehicle::AddExhaustParticles()
             }
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956): PC tries a puff once a frame, so an idling PCJ-600 gave 40
+        // particles a second at 25 fps, 165 at 120 and 480 at 300, and uncapped the 1,000 particles every effect shares
+        // were all exhaust. Here it tries as often as PC does at 25 fps, once every 40 ms of the game clock
+        for (int32 puffs = FxParticlesThisFrame(EXHAUST_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+#endif
         if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
         {
             float fSpeed = m_vecMoveSpeed.Magnitude();
