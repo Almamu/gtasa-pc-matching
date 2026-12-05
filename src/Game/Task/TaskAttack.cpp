@@ -6852,9 +6852,18 @@ CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicl
       m_nTimeToDuck(nTimeToDuck),
       m_nPercentageDuckChance(nPercentageDuckChance)
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): PC registers the argument's
+    // address, a stack slot that's dead once the constructor returns, so deleting the car later writes NULL into
+    // whatever then uses that slot, and the member is left pointing at the deleted car. Register the member, as
+    // Android does (and as CTaskComplexDestroyCarMelee does)
+    if (m_pTargetVehicle)
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+#else
     // the original registers the argument's address, not the member's
     if (pTargetVehicle)
         REGREF(pTargetVehicle, (CEntity **)&pTargetVehicle);
+#endif
 }
 
 CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
