@@ -1966,8 +1966,14 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
   registered more than once and reported as defined twice (`nm` has one of each).
 - The i386 build has 4 GB of address space, and AddressSanitizer's shadow memory and quarantine take a large part of
   it: the GL ES 2 and Vulkan builds on llvmpipe and lavapipe (whose LLVM compiles the shaders in the process) reach
-  some 2.7 GB at once and can run out of memory after a few minutes (`quarantine_size_mb=16` helps). The headless
-  null-renderer build stays near 1 GB. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) has no such limit.
+  some 3 GB at once and can run out of memory after a few minutes. Most of that is llvmpipe's threads, one per CPU,
+  each with an 8 MB stack and its own malloc arena: `LP_NUM_THREADS=4` keeps them few, and with it both sanitized
+  builds ran 9 minutes of driving below 2.5 GB (`quarantine_size_mb=16` helps too). The headless null-renderer build
+  stays near 1 GB. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) has no such limit.
+- Without sanitizers, the GL ES 2 and Vulkan builds grow by some 300-400 MB over the first 10-20 minutes of play and then
+  level off (about 1.4 and 1.6 GB of address space). That isn't a leak: the backends' textures, buffers and pipelines
+  stay bounded and every destroyed raster frees its texture; the growth is llvmpipe's and lavapipe's compiled shaders
+  and the streaming's working set warming up (#4427, leakA's measurements).
 
 ## Modding: the symbols file
 
