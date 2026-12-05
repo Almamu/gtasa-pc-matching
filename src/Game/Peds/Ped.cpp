@@ -3502,6 +3502,11 @@ void CPed::PreRender()
         PreRenderAfterTest();
 }
 
+#if defined(GTA_FIXES)
+// a ped's splashes standing in water and a wet player's drips, a 25 fps frame (#4956): PC's once a frame
+#define PED_WATER_SPLASHES_PER_FRAME 1
+#endif
+
 // PC: the shadows go by the effects quality (no MobileSettings, area or vision test), the spin uses RADTODEG, the neck
 // bleeds four frames in eight, and the rain splashes have no sniper distance (Android's bVisibleForCamera and three
 // const locals stay, unread). The piece types are a switch (cmp 5/jb, cmp 6/jbe, cmp 9/jne) and the ducking test an
@@ -3891,6 +3896,11 @@ void CPed::PreRenderAfterTest()
                 CVector pos;
                 CVector vel;
 
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956): a ped standing in water splashes at the head and
+                // upper arms once a frame in PC, as often as at 25 fps here
+                for (int32 splashes = FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, this); splashes > 0; splashes--)
+#endif
                 for (int32 i = 0; i < numSpheres; i++)
                 {
                     CColSphere *sphere = &pColData->m_pSphereArray[i];
@@ -3922,7 +3932,13 @@ void CPed::PreRenderAfterTest()
         }
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956): a wet player's drips, one a frame in PC, 25 a second here
+    if (GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30 &&
+        FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, this) > 0)
+#else
     if (GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30)
+#endif
     {
         FxPrtMult_c fxMultsDrip(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
 

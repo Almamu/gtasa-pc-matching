@@ -996,6 +996,35 @@ FxQuality_e Fx_c::GetFxQuality()
     return m_fxQuality;
 }
 
+#if defined(GTA_FIXES)
+// this frame's share of PC's countPerFrame a 25 fps frame (fx.h, #4956): one particle each time the game clock passes
+// a step of FX_FRAME_MS / countPerFrame, so a 40 ms frame gets countPerFrame, as PC at 25 fps, and the count a second
+// stays 25 fps's at every rate (a 4 ms frame gets one on every tenth frame or so). The steps are offset by pOwner, so
+// emitters don't all add theirs on the same frame
+int32 FxParticlesThisFrame(int32 countPerFrame, const void *pOwner)
+{
+    Int64 offset = ((u_native)pOwner >> 4) % FX_FRAME_MS;
+    Int64 now = CTimer::GetTimeInMilliseconds() + offset;
+    Int64 previous = CTimer::GetPreviousTimeInMilliseconds() + offset;
+    return (int32)(now * countPerFrame / FX_FRAME_MS - previous * countPerFrame / FX_FRAME_MS);
+}
+
+// the frame counter as it would be at 25 fps (#4956): the 25 fps frames of the game clock. The emitters' tests of one
+// frame in two, four or eight (PC's CTimer::m_FrameCounter + the model) thin them out by so many frames, more of them
+// a second at a high frame rate, and at a steady rate they'd catch FxParticlesThisFrame's frames always or never
+uint32 FxFrameCounter()
+{
+    return CTimer::GetTimeInMilliseconds() / FX_FRAME_MS;
+}
+
+// this frame's share of PC's particlesPerMeter along a frame's travel, at least one a frame (#4956): PC's count for a
+// 25 fps frame's travel (FX_FRAME_TIME_STEP of moveSpeed), shared out as above
+int32 FxParticlesThisFrameAlong(float particlesPerMeter, const CVector &moveSpeed, const void *pOwner)
+{
+    return FxParticlesThisFrame(MAX(1, (int32)(particlesPerMeter * moveSpeed.Magnitude() * FX_FRAME_TIME_STEP)), pOwner);
+}
+#endif
+
 void Fx_c::InitEntitySystems()
 {
 }

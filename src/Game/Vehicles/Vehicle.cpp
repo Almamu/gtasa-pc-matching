@@ -3993,17 +3993,30 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     }
 }
 
+#if defined(GTA_FIXES)
+// a boat's bow splashes, a 25 fps frame (#4956): PC's one pair a frame
+#define BOAT_SPLASHES_PER_FRAME 1
+#endif
+
 // PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
 // after their declarations.
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956): fForceMag is the buoyancy's push this frame (cBuoyancy's volume
+    // times the time step), so at high frame rates it stayed under the 0.15 below and a boat made no splashes (a
+    // Speeder at 32 m/s: 48 particles a second at 25 fps, 64 at 120, none from 300), and their size and life, which
+    // come from it, shrank. Here it's the push of a 25 fps frame, and the splashes below come at 25 fps's rate
+    if (CTimer::GetTimeStep() > 0.0f)
+        fForceMag *= FX_FRAME_TIME_STEP / CTimer::GetTimeStep();
+#endif
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
     // the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
     // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
-        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(FX_FRAME_COUNTER & 2)) == true)
     {
         CVector camToBoat = GetPosition() - TheCamera.GetPosition();
         camToBoat.z = 0.0f;
@@ -4026,6 +4039,10 @@ void CVehicle::DoBoatSplashes(float fForceMag)
             }
 
             if (fForceMag > 0.15f)
+#if defined(GTA_FIXES)
+                // two particles a frame in PC, as many a second as there are frames
+                for (int32 splashes = FxParticlesThisFrame(BOAT_SPLASHES_PER_FRAME, this); splashes > 0; splashes--)
+#endif
             {
                 float mult = fForceMag * 0.75f;
 
@@ -4457,6 +4474,11 @@ void CVehicle::AddWaterSplashParticles()
         // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
         // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
         int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956): the rain's splashes on a car, so many a triangle a frame in
+        // PC, so many a 25 fps frame here, shared out by the game clock (the rain's own drops: #4799)
+        splashCount = FxParticlesThisFrame(splashCount, this);
+#endif
         for (int32 j = 0; j < splashCount; j++)
         {
             float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
