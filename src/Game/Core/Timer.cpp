@@ -8,6 +8,9 @@
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 
+// The numbers left bare in this file (#4452) are the milliseconds a second (the performance counter's ticks a
+// millisecond, the frame rate, GTA_FIXES' elapsed milliseconds), as Android has them
+
 struct TimerDefinition
 {
     uint64 (*GetTime)();
@@ -210,14 +213,14 @@ void CTimer::UpdateVariables(float timeElapsed)
         gTimeFractionNonClipped = nonClippedMilliseconds - wholeMilliseconds;
         m_snTimeInMillisecondsNonClipped += wholeMilliseconds;
     }
-    ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
+    ms_fTimeStepNonClipped = millisecondsElapsed / TIMER_MS_PER_STEP;
 
     {
         double clippedMilliseconds = millisecondsElapsed + gTimeFraction;
         uint32 wholeMilliseconds = (uint32)clippedMilliseconds;
-        if (wholeMilliseconds > 300)
+        if (wholeMilliseconds > TIMER_MAX_FRAME_MS)
         {
-            wholeMilliseconds = 300;
+            wholeMilliseconds = TIMER_MAX_FRAME_MS;
             gTimeFraction = 0.0;
         }
         else
@@ -226,16 +229,16 @@ void CTimer::UpdateVariables(float timeElapsed)
     }
 #else
     m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
-    ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
+    ms_fTimeStepNonClipped = millisecondsElapsed / TIMER_MS_PER_STEP;
 
-    m_snTimeInMilliseconds += MIN(300, (uint32)millisecondsElapsed);
+    m_snTimeInMilliseconds += MIN(TIMER_MAX_FRAME_MS, (uint32)millisecondsElapsed);
 #endif
 
-    if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
-        ms_fTimeStepNonClipped = 0.01f;
+    if (ms_fTimeStepNonClipped < TIMER_MIN_TIME_STEP && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
+        ms_fTimeStepNonClipped = TIMER_MIN_TIME_STEP;
 
     ms_fOldTimeStep = ms_fTimeStep;
-    SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
+    SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, TIMER_MAX_TIME_STEP));
 #if defined(GTA_FIXES)
     // GetTimeElapsedInMilliseconds' whole milliseconds for this frame (#4943): those of the time step (with its 60 ms
     // clamp, its minimum and the slow motion's scale, as the countdowns have always gone by it) and the fraction left
@@ -289,7 +292,7 @@ uint32 CTimer::GetCyclesPerMillisecond()
 
 uint32 CTimer::GetCyclesPerFrame()
 {
-    return timerDef.millisecondRatio * 20.0f;
+    return timerDef.millisecondRatio * TIMER_MS_PER_STEP;
 }
 
 uint32 CTimer::GetCurrentTimeInCycles()
