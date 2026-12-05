@@ -1212,6 +1212,53 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // step, an Infernus turned 176 degrees in 4 s at 25 fps, 91 at 60 and 39 at 140. There the share is per time step, PC's
 // a 25 fps frame times BURNOUT_GRIP_SHARE_PER_TIME_STEP, then times the time step, so at 25 fps nothing changes
 #define BURNOUT_GRIP_SHARE_PER_TIME_STEP 0.5f
+// A fix of PC's own frame-rate dependence (#4956). A burst tyre adds a random sideways kick to the speed its tyre stops
+// (up to fBurstTyreMod of the forward speed, a bike's fBurstBikeTyreMod), a new one each frame, and the next frame the
+// tyres stop that sideways speed again: at 25 fps each kick moves the vehicle for a frame's 40 ms, so it wobbles and
+// drifts off its line. The tyres stop their whole share each frame however short it is, and their grip caps a frame's
+// push at a time step's, so the higher the frame rate the shorter each kick lasts and the less of it gets through: a
+// car on a burst front tyre at 20 m/s yawed 2.3 degrees a second on average at 25 fps, 0.45 at 140 and 0.02 uncapped,
+// and drifted 5 m off its line in 8 s at 25 fps (root mean square), 0.6 m at 140 and none uncapped; a bike 5.7, 2.7 and
+// 0.7 degrees a second. On a vehicle with a burst tyre the sideways share and the kick are per time step here (as in a
+// burnout, above), PC's a 25 fps frame times BURST_TYRE_SIDE_SHARE_PER_TIME_STEP, then times the time step, and each
+// wheel's kick is drawn once every BURST_TYRE_KICK_FRAME_MS of the game clock (PC's frame at its 25 fps) and kept in
+// between: drawn every frame, the kicks still average out. At 25 fps nothing changes
+#define BURST_TYRE_SIDE_SHARE_PER_TIME_STEP 0.5f
+#define BURST_TYRE_KICK_FRAME_MS 40
+
+// whether a car's or a bike's tyre is burst (the share above)
+static bool HasBurstTyre(CVehicle *pVehicle)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        for (int32 i = 0; i < 4; i++)
+            if (((CAutomobile *)pVehicle)->Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
+                return true;
+    }
+    else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        for (int32 i = 0; i < NUM_BIKE_WHEELS; i++)
+            if (((CBike *)pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST)
+                return true;
+    }
+    return false;
+}
+
+// a burst tyre's kick (above), drawn once every BURST_TYRE_KICK_FRAME_MS and kept for the vehicle's wheel, by its pool
+// slot; at 25 fps every frame draws a new one, as PC does
+static float BurstTyreKick(CVehicle *pVehicle, int32 nWheel, float fMod)
+{
+    static float s_afKick[NUM_VEHICLES][MAX_WHEELS];
+    static uint32 s_anKickStep[NUM_VEHICLES][MAX_WHEELS];  // the step the kick was drawn in, plus 1 (0: none yet)
+    int32 nSlot = CPools::GetVehiclePool().GetJustIndex(pVehicle);
+    uint32 nStep = CTimer::GetTimeInMilliseconds() / BURST_TYRE_KICK_FRAME_MS + 1;
+    if (s_anKickStep[nSlot][nWheel] != nStep)
+    {
+        s_afKick[nSlot][nWheel] = CGeneral::GetRandomNumberInRange(fMod * -1.0f, fMod);
+        s_anKickStep[nSlot][nWheel] = nStep;
+    }
+    return s_afKick[nSlot][nWheel];
+}
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
@@ -1252,20 +1299,28 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     float fStopShareScale = 1.0f;
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)this)->nBrakesOn)
         fStopShareScale = CTimer::GetTimeStep() * BURNOUT_GRIP_SHARE_PER_TIME_STEP;
+    // and sideways, per time step with a burst tyre (above)
+    float fSideShareScale = fStopShareScale;
+    if (HasBurstTyre(this))
+        fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
 #endif
 
     float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
     if (fSpeedAlongRight != 0.0f)
     {
 #if defined(GTA_FIXES)
-        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fStopShareScale;
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fSideShareScale;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
+                                    BurstTyreKick(this, WheelNum, fBurstTyreMod) * fSideShareScale;
 #else
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
-#endif
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
                                     CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
+#endif
     }
 
     if (bDriving)
@@ -1461,11 +1516,23 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
     if (fSpeedAlongRight != 0.0f)
     {
+#if defined(GTA_FIXES)
+        // the sideways share and a burst tyre's kick, per time step with a burst tyre (ProcessWheel's)
+        float fSideShareScale = 1.0f;
+        if (HasBurstTyre(this))
+            fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fSideShareScale;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
+                                    BurstTyreKick(this, WheelNum, fBurstBikeTyreMod) * fSideShareScale;
+#else
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
                                     CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
+#endif
     }
 
     if (bDriving)
