@@ -18,8 +18,9 @@ test sets CJ's `BleedingFrames` to `DAMAGE_BLEEDING_FRAMES` (200), as `CEventDam
 | most pools at once (of 48 slots): PC | 29 | 29 | 46 | 48, full | 48, full | 48, full |
 | fix | 28 | 27 | 30 | 29 | 27 | 27 |
 
-Both builds add 50 pools a wound. Pools last 2-6 s, so PC's came faster than they went from about 60 fps on, and the
-48 slots filled: `AddPermanentShadow` then drops other permanent shadows too, until pools time out.
+Both builds add 50 pools a wound. Pools last 2-6 s, so from about 60 fps on PC's came faster than they went and the 48
+slots filled; `AddPermanentShadow` then puts each new one in place of the oldest small permanent shadow (the wound's own
+earlier pools, bloody footprints, other peds' blood).
 
 **Cause.** `CPed::ProcessControl` counts `BleedingFrames` (a byte) down once a frame and drops a pool when
 `EVERY_N_FRAMES(4)`. A ped scripted to bleed (SET_CHAR_BLEEDING, `bPedIsBleeding`) drops pools the same way, without
