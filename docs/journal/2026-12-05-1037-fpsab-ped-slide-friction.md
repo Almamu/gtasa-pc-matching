@@ -60,9 +60,10 @@ runs and 2 wall runs gave identical test logs (positions every 0.1 s) with and w
 - A ped knocked down (TASK_FALL_AND_GET_UP) on a 63 degree face stays where he falls at every rate: a fallen ped stands
   on his leg line too.
 - Falls onto steep ground (#5240's measurement, drops that cost 5 out of 30 at gradients 0.8 / 1.2 / 1.5): main
-  30/27/30 at 60 fps and 30/26/30 at 300; with the change 30/30/30 at both. 25 fps is identical. Two exceptions, both a
-  slide after the landing: at 30 fps two drops on the 1.2 gradient missed the landing (28/30), and at 140 fps one point on
-  the 1.5 gradient slid off a ledge after landing and fell again (5 more health, in each of the 3 heights). #5240 is still
+  30/27/30 at 60 fps and 30/26/30 at 300; with the change 30/30/30 at both. 25 fps is identical. Two exceptions: at
+  30 fps two drops on the 1.2 gradient slid a frame longer on the spheres and touched down with the fall anim gone
+  (28/30), and at 140 fps one point on the 1.5 gradient slid off a ledge after landing and fell again (5 more health, at
+  each of the 3 heights). #5240 is still
   needed: with this change and #5240 off, the 1.2 gradient gives 12/30 from 60 fps.
 
 **Left as it was.**
