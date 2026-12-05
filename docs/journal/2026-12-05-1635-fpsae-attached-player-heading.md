@@ -23,9 +23,10 @@ The last step snaps to the heading, as PC's does, so the fix can end up to a 25 
 mode) turn the camera's Beta toward the script's heading by `fCameraHeadingStepWhenPlayerIsAttached` once a frame,
 and snap to it when it's nearer than a step, clearing the step so that IS_ATTACHED_PLAYER_HEADING_ACHIEVED passes.
 
-**Users (main.scm disassembled; script.img not checked).** CASINO9 (nine calls with a 9 degree step, as CJ slides along
-the vault's ledge), and steps that land in one frame at 25 fps elsewhere (DRUGS1, DRUGS4, ZERO1, SYN1, RYDER3,
-FINALEC: 75 to 359 degrees a step); those turn within 40 ms with the fix, as at 25 fps.
+**Users (main.scm disassembled; script.img not checked).** CASINO9 (seven turns at 9 degrees a step) and DRUGS4 (one
+to 174 degrees at 8, then a wait for IS_ATTACHED_PLAYER_HEADING_ACHIEVED before the next stage). The other calls (RYDER3,
+DRUGS1, DRUGS4's other two, SYN1, ZERO1, FINALEC, CASINO9's 30 30 and 270 270) have steps of 75 to 359 degrees, which
+land in one or two 25 fps frames; with the fix they take the same 40 to 80 ms at every rate.
 
 **Fix.** Under `GTA_FIXES` both sites use `ATTACHED_HEADING_STEP`, the script's step times the time step times
 `ATTACHED_HEADING_STEP_PER_TIME_STEP` (0.5, Camera.cpp), as #5298 does for ROTATE_OBJECT. In PC's build the macro is
