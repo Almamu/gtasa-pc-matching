@@ -14,6 +14,11 @@
 
 // from this binary: Android's channel is written for OpenAL, and this one for DirectSound, so little of it could be kept
 
+// The numbers left bare in this file (#4452) have no name in Android's or the SDKs' headers: the 60 dB step SetVolume
+// fades rather than jumps, the dB to DirectSound's hundredths of a dB (m_fVol * 100.0f, Depth * 100 for EAX's room) and
+// Lost's 10 ms wait between restores. Named since: the EAX 4.0 SDK's property ids and room limits (eax.h), and the
+// properties' sizes as sizeof
+
 int g_numSoundChannelsUsed;
 
 // the values SetReverbAndDepth sets as FXSlot0's property 2 (the original's .data, 48 of them: 0 to 22 and 2, then 1
@@ -215,8 +220,10 @@ Bool8 CAEAudioChannel::SetReverbAndDepth(Int8 Reverb, Int32 Depth)
 
         if (m_pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) >= 0)
         {
-            if (pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &aReverbEnvironments[Reverb], 4) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &ScaledDepth, 4) >= 0)
+            if (pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, EAXREVERB_ENVIRONMENT, NULL, 0,
+                                  &aReverbEnvironments[Reverb], sizeof(aReverbEnvironments[Reverb])) >= 0 &&
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, EAXREVERB_ROOM, NULL, 0, &ScaledDepth,
+                                  sizeof(ScaledDepth)) >= 0)
                 bResult = true;
 
             if (pPropertySet)
@@ -238,11 +245,11 @@ void CAEAudioChannel::UpdateEnvironmentWithSoundType(Bool8 bSomething)
 
         if (m_pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) == 0)
         {
-            Value = -10000;
+            Value = EAXSOURCE_MINROOM;
             if (bSomething)
-                Value = 0;
+                Value = EAXSOURCE_DEFAULTROOM;
 
-            pPropertySet->Set(EAXPROPERTYID_EAX40_Source, 7, NULL, 0, &Value, 4);
+            pPropertySet->Set(EAXPROPERTYID_EAX40_Source, EAXSOURCE_ROOM, NULL, 0, &Value, sizeof(Value));
 
             if (pPropertySet)
                 pPropertySet->Release();
