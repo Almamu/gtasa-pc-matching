@@ -25,12 +25,12 @@
 // precompiled header means defined ahead of them (b71b60, b71b64)
 uint32 CFileMgr::ms_layerStart;
 int32 CFileMgr::ms_dualLayer;
-char CFileMgr::ms_rootDirName[128];
-char CFileMgr::ms_dirName[128];
+char CFileMgr::ms_rootDirName[FILEMGR_DIR_NAME_SIZE];
+char CFileMgr::ms_dirName[FILEMGR_DIR_NAME_SIZE];
 
 void CFileMgr::Initialise()
 {
-    getcwd(ms_rootDirName, 128);
+    getcwd(ms_rootDirName, FILEMGR_DIR_NAME_SIZE);
     strcat(ms_rootDirName, "\\");
 }
 
@@ -81,11 +81,11 @@ int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize
     int32 numRead;
     do
     {
-        numRead = (int32)fread(&pBuffer[total], 1, 0x4000, fp);
+        numRead = (int32)fread(&pBuffer[total], 1, FILEMGR_READ_CHUNK_SIZE, fp);
         if (numRead < 0)
             return -1;
         total += numRead;
-    } while (numRead == 0x4000);
+    } while (numRead == FILEMGR_READ_CHUNK_SIZE);
 
     pBuffer[total] = 0;
     fclose(fp);

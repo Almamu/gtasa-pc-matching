@@ -520,7 +520,7 @@ public:
     struct MissionPackStruct
     {
         uint8 id;
-        char name[260];
+        char name[260];  // #4452: Windows' MAX_PATH, as a literal
     };
 
 private:

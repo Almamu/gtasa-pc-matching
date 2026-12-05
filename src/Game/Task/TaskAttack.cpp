@@ -1,7 +1,8 @@
-// FAKEMATCH (#4957): AEUserRadioTrackManager.h is read here only for its IL, and WeaponInfo.h ahead of PedGroup.h, so
-// that under the one precompiled header (#4885) WeaponInfo.h's copies come after the precompiled
-// CVector::Magnitude2DSqr (61c0f0) and ahead of ColModel.h's CBoundingBox::SetBoundOffset (61c1a0), as the original's do
-#include "../Audio/AEUserRadioTrackManager.h"
+// Pad.h first, then WeaponInfo.h ahead of PedGroup.h: the original's run has WeaponInfo.h's copies (61c110-61c180)
+// after the precompiled CVector::Magnitude2DSqr (61c0f0) and ahead of ColModel.h's CBoundingBox::SetBoundOffset
+// (61c1a0), so its unit read WeaponInfo.h after that much IL of its own (#4885) and before ColModel.h. Which header gave
+// the IL isn't known; Pad.h is one the unit uses.
+#include "../Core/Pad.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Peds/PedGroup.h"
 #include "TaskAttack.h"
@@ -21,7 +22,6 @@
 #include "../Core/Crime.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
-#include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"

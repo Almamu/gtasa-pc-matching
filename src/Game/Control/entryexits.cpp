@@ -62,6 +62,9 @@
 
 
 
+// The numbers left bare in this file (#4452): the marker cone's yellow, as RGBA literals, and the static camera
+// offsets' first values (named in place); PC_Scratch's 64 has its comment
+
 // libGTASA's definition order (its .bss), with gpEntryExitCycle at its place there, ahead of GotoNextEntryExit (:780).
 // The original's .bss follows from it (rule BSS-Z, real cl 13 boxes, #4475): under /Yu a unit lays out its uninitialised
 // statics in reverse order of first use, then the ones defined with an initialiser, in definition order. This unit
@@ -475,7 +478,7 @@ void CEntryExitManager::GotoEntryExit(CEntryExit *pEE)
     gDummyEE.spawnz = posn.z;
 
     gDummyEE.extracol = 0;
-    strncpy(gDummyEE.cTitle, pEE->cTitle, 7);
+    strncpy(gDummyEE.cTitle, pEE->cTitle, ENTRYEXIT_TITLE_LENGTH - 1);
     gDummyEE.flags = EEFLAG_ENABLED | EEFLAG_SKIP_WALK_IN;
     if (pEE->flags & EEFLAG_SHOP)
         gDummyEE.flags |= EEFLAG_LEAVE_SHOP;

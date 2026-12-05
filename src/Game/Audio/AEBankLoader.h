@@ -46,8 +46,8 @@ typedef struct
 
 typedef struct
 {
-    char BaseFilename[9];
-    unsigned int FileCopyLSNs[10];
+    char BaseFilename[9];  // #4452: 8 characters and the terminator, as Android has it
+    unsigned int FileCopyLSNs[10];  // #4452: the copies' disc sectors, as Android has them
 } tSfxPackFile;
 
 typedef struct
