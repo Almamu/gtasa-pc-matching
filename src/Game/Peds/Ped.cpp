@@ -157,6 +157,9 @@ static const float FALL_HURT_SPEED_DIE = -0.6f;
 // even when the frame limiter runs one a little short (39.5 ms). At 25 fps the fall anim is still on in the frame the
 // collapse anim starts and gone in the next, so only that first frame ever counted there
 #define FALL_COLLAPSE_LANDING_TIME 0.035f
+// PC's 25 fps frame as a time step: while a ped falls with the fall anim on, his leg line reaches as far below as a
+// frame of this step would carry it (ProcessEntityCollision, #4956)
+#define FALL_LEG_LINE_TIME_STEP 2.0f
 #endif
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
@@ -2012,6 +2015,23 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
         if (GetWasStanding())
             pColData->m_pLineArray[0].m_vecEnd.z += fGroundColLineOffset;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A ped who lands with the
+        // fall anim on takes 15 below (5 health for CJ). On steep ground his body's spheres can meet the slope before
+        // the leg line, 1 m below his middle, meets the ground: the collision then takes some of his speed every
+        // frame, so the higher the frame rate, the slower he slides down to it, and the fall anim (and the collapse
+        // anim's first FALL_COLLAPSE_LANDING_TIME) is long gone when he gets there. At 25 fps a frame's fall takes the
+        // leg line to the ground straight away; from 60 fps half the 4 to 8 m drops onto a 50 degree slope cost CJ
+        // nothing. Here, while he falls with the fall anim on and slower than a landing that hurts by its speed, the
+        // leg line reaches as far below as a frame of FALL_LEG_LINE_TIME_STEP would carry him. The frame's own time
+        // step is the non-clipped one, as CPhysical::ProcessCollision's steps change GetTimeStep(); at 25 fps (a time
+        // step of 2.0) nothing changes
+        else if (m_vecMoveSpeed.z < 0.0f && CTimer::GetTimeStepNonClipped() < FALL_LEG_LINE_TIME_STEP &&
+                 m_vecMoveSpeed.z >= (GetPedState() == PED_IDLE ? FALL_HURT_SPEED_V * 1.5f : FALL_HURT_SPEED_V) &&
+                 RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL))
+            pColData->m_pLineArray[0].m_vecEnd.z +=
+                m_vecMoveSpeed.z * (FALL_LEG_LINE_TIME_STEP - CTimer::GetTimeStepNonClipped());
+#endif
 
         fTopOfCol = pColData->m_pSphereArray[2].m_vecCentre.z + pColData->m_pSphereArray[2].m_fRadius;
         if (m_nPedFlags.bCheckColAboveHead)
