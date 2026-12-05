@@ -1310,8 +1310,8 @@ void CClouds::MovingFog_Update()
         {
 #if defined(GTA_FIXES)
             // the same fix for San Fierro's moving fog (#4956): PC moved each patch by its share of the wind once a
-            // frame, 2.1 m/s at its mean share at 25 fps, 25 at 300 and some 200 uncapped. Per time step here, as the
-            // clouds' (VolumetricCloudsRender)
+            // frame, 2.1 m/s for each unit of its share at 25 fps, 25 at 300 and over 200 uncapped. Per time step
+            // here, as the clouds' (VolumetricCloudsRender)
             ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
             ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
 #else
