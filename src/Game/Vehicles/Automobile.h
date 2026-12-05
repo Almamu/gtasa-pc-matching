@@ -35,6 +35,11 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 // a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
 // unknown: Android has the literal
 #define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// the boosts (m_nNitroBoosts) the small, large and double nitro bottles fit (CVehicle::AddVehicleUpgrade). Real names
+// unknown: Android has the literals
+#define NITRO_BOOSTS_SMALL 2  // real name unknown
+#define NITRO_BOOSTS_LARGE 5  // real name unknown
+#define NITRO_BOOSTS_DOUBLE 10  // real name unknown
 // what the taxi and cabbie add to their address for the roof light's corona id (Vehicle.h has the other vehicle ids).
 // Real name unknown: Android has the literal
 #define AUTOMOBILE_TAXI_LIGHT_CORONA_ID_OFFSET 17  // real name unknown

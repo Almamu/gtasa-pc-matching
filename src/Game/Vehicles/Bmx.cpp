@@ -857,17 +857,17 @@ void CBmx::PreRender()
             }
             nWheelParticleFlags = 0;
             if (i == 0 || m_aWheelState[1] == WS_LOCKED)
-                nWheelParticleFlags = 4;
+                nWheelParticleFlags = WHEEL_PARTICLES_NO_SKID;
 
             float fTyreTouchSide = GetColModel().GetBoundBoxMin().z * 0.8f * CMaths::Sin(RideAnimData.m_fLeanAngle);
             CVector vecRearWheelColPoint = m_aWheelColPoints[nUseWheelLine].GetPosition();
             vecRearWheelColPoint += fTyreTouchSide * GetMatrix().GetRight();
 
             if (bWheelBloody[i])
-                nWheelParticleFlags += 1;
+                nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
 
             if (bMoreSkidMarks[i])
-                nWheelParticleFlags += 2;
+                nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
             if (RideAnimData.m_fLeanAngle > 0.0f)
                 fOutsideVector = -1.0f;
