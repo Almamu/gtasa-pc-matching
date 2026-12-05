@@ -506,6 +506,20 @@ static float AE_VEHICLE_REVERSE_MAX_VOL = -6.0f;
 static float AE_CRZ_TO_ACC_SPEED_CHANGE = 0.0015f;
 static float AE_ACC_TO_CRZ_SPEED_CHANGE = 0.001f;
 static float AE_STEEP_HILL = 0.2f;
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The player's cruise loop
+// (AE_STATE_PLAYER_CRZ) builds up with m_CrzCount, +1 a frame to AE_CRZ_MODE_FRAMES_TO_MAX_OUT (150), so its pitch and
+// volume rose for 6 s at 25 fps, 1.1 s at 140 and 0.5 s at 300. And the tests that move between the acceleration and
+// cruise loops compare the speed's change in one frame with AE_ACC_TO_CRZ_SPEED_CHANGE, AE_CRZ_TO_ACC_SPEED_CHANGE and
+// AE_ACC_FOR_CRZ_COUNT, which is smaller the shorter the frame, so at high rates a car climbing a hill went to the
+// cruise loop while still gaining speed and seldom came back. Here the count's steps and the speed changes are a time
+// step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
+#define AE_CRZ_COUNT_STEP(step) ((step)*0.5f * CTimer::GetTimeStep())
+#define AE_SPEED_CHANGE_IN_FRAME(change) ((change)*0.5f * CTimer::GetTimeStep())
+#else
+#define AE_CRZ_COUNT_STEP(step) (step)
+#define AE_SPEED_CHANGE_IN_FRAME(change) (change)
+#endif
 static float AE_Z_OVER_SPEED_FREQ_RANGE = 0.15f;
 static float AE_MAX_Z_OVER_SPEED = 0.2f;
 static float AE_MIN_Z_OVER_SPEED = -0.2f;
@@ -2283,7 +2297,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
             {
-                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                if (vp.RealGear < vp.NumGears &&
+                    vp.fSpeed < vp.fPrevSpeed + AE_SPEED_CHANGE_IN_FRAME(AE_ACC_TO_CRZ_SPEED_CHANGE) &&
                     vp.fZOverSpeed > AE_STEEP_HILL)
                 {
                     vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
@@ -2383,7 +2398,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
             {
-                if (vp.fSpeed > vp.fPrevSpeed + AE_CRZ_TO_ACC_SPEED_CHANGE && vp.RealGear < vp.NumGears &&
+                if (vp.fSpeed > vp.fPrevSpeed + AE_SPEED_CHANGE_IN_FRAME(AE_CRZ_TO_ACC_SPEED_CHANGE) &&
+                    vp.RealGear < vp.NumGears &&
                     !IsAccInhibitedForTime() && !CCullZones::DoExtraAirResistanceForPlayer())
                 {
                     m_CrzCount = 0.0f;
@@ -2401,10 +2417,10 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
                 }
                 else
                 {
-                    if (vp.fSpeed > vp.fPrevSpeed - AE_ACC_FOR_CRZ_COUNT)
-                        m_CrzCount = MIN(m_CrzCount + 1.0f, AE_CRZ_MODE_FRAMES_TO_MAX_OUT);
+                    if (vp.fSpeed > vp.fPrevSpeed - AE_SPEED_CHANGE_IN_FRAME(AE_ACC_FOR_CRZ_COUNT))
+                        m_CrzCount = MIN(m_CrzCount + AE_CRZ_COUNT_STEP(1.0f), AE_CRZ_MODE_FRAMES_TO_MAX_OUT);
                     else
-                        m_CrzCount = MAX(m_CrzCount - 0.25f, 0.0f);
+                        m_CrzCount = MAX(m_CrzCount - AE_CRZ_COUNT_STEP(0.25f), 0.0f);
                     fFreq = GetFreqForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
                     fVol = GetVolForPlayerEngineSound(vp, AE_SOUND_PLAYER_CRZ);
                     UpdateVehicleEngineSound(AE_SOUND_PLAYER_CRZ, fFreq, fVol);
@@ -2496,7 +2512,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
             {
-                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                if (vp.RealGear < vp.NumGears &&
+                    vp.fSpeed < vp.fPrevSpeed + AE_SPEED_CHANGE_IN_FRAME(AE_ACC_TO_CRZ_SPEED_CHANGE) &&
                     vp.fZOverSpeed > AE_STEEP_HILL)
                 {
                     vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
@@ -2608,7 +2625,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
             {
-                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                if (vp.RealGear < vp.NumGears &&
+                    vp.fSpeed < vp.fPrevSpeed + AE_SPEED_CHANGE_IN_FRAME(AE_ACC_TO_CRZ_SPEED_CHANGE) &&
                     (vp.fZOverSpeed > AE_STEEP_HILL || CCullZones::DoExtraAirResistanceForPlayer()) &&
                     !IsCrzInhibitedForTime())
                 {
@@ -2746,7 +2764,8 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else if (vp.ThisAccel > AE_FULL_ACCEL_MIN_THRESHOLD)
             {
-                if (vp.RealGear < vp.NumGears && vp.fSpeed < vp.fPrevSpeed + AE_ACC_TO_CRZ_SPEED_CHANGE &&
+                if (vp.RealGear < vp.NumGears &&
+                    vp.fSpeed < vp.fPrevSpeed + AE_SPEED_CHANGE_IN_FRAME(AE_ACC_TO_CRZ_SPEED_CHANGE) &&
                     vp.fZOverSpeed > AE_STEEP_HILL)
                 {
                     vp.pVehicle->m_nVehicleFlags.bAudioChangingGear = TRUE;
