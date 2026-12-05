@@ -11,7 +11,7 @@ moves by `vel` times the frame's share of 33 ms, which is right, but each frame 
 - kicks `vel` back towards the middle by a random part of `motion`, with no time in it (a stronger pull the higher the
   frame rate);
 - draws a twitch (a random velocity of up to `twitchVel`) when `GetRandomNumberInRange(1, twitchFreq * frame / 33 ms)`
-  is 2: one in 23 a frame at 25 fps, one in 8 at 60 fps, one in 3 at 140 fps, and never from about 250 fps, where the
+  is 2: one in 23 a frame at 25 fps, about one in 8 at 60 fps, one in 3 at 140 fps, and never from about 250 fps, where the
   range is under 2.
 
 **Measured.** The headless i386 null-renderer port with the scene hook and a scratch test block (not committed). Idle:
