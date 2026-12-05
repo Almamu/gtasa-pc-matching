@@ -481,7 +481,14 @@ void CBoat::ProcessControl()
     }
     else if (m_fEngineSpeed > 0.0f)
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With the engine off PC
+        // slows the propeller by 0.95 a frame, so it stopped in 1.8 s at 25 fps and 0.15 s at 300. Here by
+        // Pow(0.9746794, time step), PC's 0.95 a frame at its 25 fps, so at 25 fps nothing changes
+        m_fEngineSpeed *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+#else
         m_fEngineSpeed *= 0.95f;
+#endif
     }
 
     float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;

@@ -1070,7 +1070,13 @@ void CPlane::PreRender()
                     m_aWheelPitchAngles[i] = -fPitch;
                 }
                 else
+#if defined(GTA_FIXES)
+                    // the Andromada's wheels level off by 0.95 a frame in the air, here per time step (#4956,
+                    // GTA_FIXES), as at PC's 25 fps
+                    m_aWheelPitchAngles[i] *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+#else
                     m_aWheelPitchAngles[i] *= 0.95f;
+#endif
             }
         }
     }

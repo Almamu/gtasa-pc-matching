@@ -1534,8 +1534,17 @@ void CBike::ProcessControl()
             }
             else
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the front wheel
+                // off the ground (a wheelie, a jump) slowed by 0.95 a frame and, here, turned by its spin a frame, so
+                // at 300 fps it stopped in 0.15 s, not 1.8. Pow(0.9746794, time step) and the spin a half time step
+                // are PC's values a frame at its 25 fps, so at 25 fps nothing changes
+                m_aWheelAngularVelocity[0] *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep() * 0.5f;
+#else
                 m_aWheelAngularVelocity[0] *= 0.95f;
                 m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0];
+#endif
             }
         }
 
@@ -1622,6 +1631,21 @@ void CBike::ProcessControl()
                 m_aWheelAngularVelocity[1] = 0.0f;
             else if (fDriveForce != 0.0f)
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the rear wheel
+                // off the ground spins up with the throttle so much a time step, PC's 0.1 (back, 0.05) a frame at its
+                // 25 fps
+                if (fDriveForce > 0.0f)
+                {
+                    if (m_aWheelAngularVelocity[1] < 1.0f)
+                        m_aWheelAngularVelocity[1] -= WHEEL_AIR_SPIN_UP_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+                else
+                {
+                    if (m_aWheelAngularVelocity[1] > -1.0f)
+                        m_aWheelAngularVelocity[1] += WHEEL_AIR_SPIN_BACK_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+#else
                 if (fDriveForce > 0.0f)
                 {
                     if (m_aWheelAngularVelocity[1] < 1.0f)
@@ -1632,6 +1656,7 @@ void CBike::ProcessControl()
                     if (m_aWheelAngularVelocity[1] > -1.0f)
                         m_aWheelAngularVelocity[1] += 0.05f;
                 }
+#endif
             }
 
             m_aWheelPitchAngles[1] += m_aWheelAngularVelocity[1] * CTimer::GetTimeStep();
@@ -1703,8 +1728,14 @@ void CBike::ProcessControl()
             }
             else
             {
+#if defined(GTA_FIXES)
+                // the front wheel off the ground slowed per time step, as above (#4956)
+                m_aWheelAngularVelocity[0] *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
+#else
                 m_aWheelAngularVelocity[0] *= 0.95f;
                 m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
+#endif
             }
         }
 
