@@ -294,6 +294,9 @@ static float DrunkRotation = 0.0f;
 #define CAM_SHAKE_FRAME_MS 40
 // the hand shakers' kick and twitch come on each new 40 ms of the game clock (#4956): PC's frame at its 25 fps
 #define HAND_SHAKER_FRAME_MS 40
+// the cam man's count of calls with its view blocked, a time step (#4956): 1 a call at PC's 25 fps, a frame being 2.0
+// of time step
+#define CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP 0.5f
 #endif
 // the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
@@ -7865,7 +7868,11 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     int32 camId = MODE_DW_CAM_MAN - MODE_DW_HELI_CHASE;
     static CVector persistantLampPostPos;
     static int32 gTimeOutDefault = 100;
+#if defined(GTA_FIXES)
+    static float timeout = gTimeOutDefault;
+#else
     static int32 timeout = gTimeOutDefault;
+#endif
 
     if (gDWLastModeForCineyCam != MODE_DW_CAM_MAN || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
@@ -7989,6 +7996,32 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
                                                                     false, false, false, false, false);
     CWorld::pIgnoreEntity = NULL;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The cam man gives up on its
+    // lamp post once its view of the car has been blocked on 100 more calls than it has been clear, and the cinematic
+    // camera calls it twice a frame (the camera's own pass and the cinematic camera's test of its mode): a view blocked
+    // for 2 s at 25 fps, 0.36 s at 140, 0.17 s at 300 and a few milliseconds uncapped. So at high frame rates its shots
+    // were cut short whenever a pole, a tree or a building's corner came between it and the car (on an 89 s drive
+    // through Los Santos with every cinematic shot the cam man's, 3 of 10 shots ended on the timeout at 25 fps, after
+    // 5.7 s on average, and 8 of 12 uncapped, after 3.5 s). Here the count goes by the time step, 1 a call at 25 fps,
+    // so it gives up after the same blocked time at every rate, and at 25 fps nothing changes
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeout -= CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeout < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeout > gTimeOutDefault)
+            timeout = gTimeOutDefault;
+        else
+            timeout += CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeout-- == 0)
@@ -8002,6 +8035,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
         if (timeout++ > gTimeOutDefault)
             timeout = gTimeOutDefault;
     }
+#endif
 
     float tmLen = targetMotion.Magnitude();
     static float tmMul = 8.0f;
