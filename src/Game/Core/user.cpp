@@ -51,7 +51,7 @@ void CPlaceName::ProcessAfterFrontEndShutDown()
 {
     CHud::m_ZoneState = CHud::ZONE_OFF;
     CHud::m_pLastZoneName = NULL;
-    Timer = 250;
+    Timer = PLACE_NAME_TIMER_FRAMES;
 }
 
 void CPlaceName::Display()
@@ -135,7 +135,7 @@ void CPlaceName::Process()
     else
     {
         pNavZone = CurrNavZone;
-        Timer = 250;
+        Timer = PLACE_NAME_TIMER_FRAMES;
         bNewZone = TRUE;
     }
 
