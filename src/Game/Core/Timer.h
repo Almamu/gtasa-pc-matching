@@ -6,6 +6,16 @@
 // has the literals
 #define TIMER_STEPS_PER_SECOND 50.0f  // real name unknown
 
+// UpdateVariables: a time step's milliseconds (GetCyclesPerFrame's frame too), the most a frame adds to the clipped
+// clock (ms), the unclipped step's least (unless paused) and the time step's most (60 ms); and SetTimeStep's least,
+// a pause's. Real names unknown: Android has the literals
+#define TIMER_MS_PER_STEP 20.0f  // real name unknown
+#define TIMER_MAX_FRAME_MS 300  // real name unknown
+#define TIMER_MIN_TIME_STEP 0.01f  // real name unknown
+#define TIMER_MAX_TIME_STEP 3.0f  // real name unknown
+#define TIMER_LEAST_TIME_STEP 0.00001f  // real name unknown
+// The numbers left bare in this header (#4452) are the milliseconds a second, as Android has them
+
 // GTA_FIXES' frame-rate fixes take PC's default frame limiter's 25 fps as their reference (the user's choice,
 // 2026-12-04): a 25 fps frame is 2.0 of time step, so at 25 fps every fix gives what PC gives. A fix of something PC
 // does once a frame multiplies a value per time step by CTimer::GetTimeStep(): an amount x a frame is x / 2 a time
@@ -115,8 +125,8 @@ public:
     // CPhysical::ApplySpeed and ProcessCollision pick the value on the x87 stack and store it once (#6)
     static void SetTimeStep(float timeStep)
     {
-        if (timeStep <= 0.00001f)
-            timeStep = 0.00001f;
+        if (timeStep <= TIMER_LEAST_TIME_STEP)
+            timeStep = TIMER_LEAST_TIME_STEP;
         ms_fTimeStep = timeStep;
     }
     static float GetTimeStepNonClipped() { return ms_fTimeStepNonClipped; }

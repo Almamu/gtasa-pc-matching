@@ -35,6 +35,12 @@
 int32 nUnusedB70178;
 CControllerConfigManager ControlsManager;
 
+// The numbers left bare in this file (#4452) are Android's literals too, or PC's own as Frontend_PC.cpp has them:
+// LoadSettings' 29 bytes of the file's first line into a 50-byte buffer and the settings version 6
+// (Frontend_PC.cpp's SETTINGS_FILE_VERSION, a variable of that unit), the French keyboard's keys by their Latin-1
+// codes (233, e acute, and 0xb2, superscript two), the keys below 255 that are characters, the numpad keys' digits,
+// a character's 5-byte buffer and gta_sa.set's 8-byte record
+
 void CControllerConfigManager::MakeControllerActionsBlank()
 {
     int TypeOfController;
@@ -2311,14 +2317,14 @@ char *CControllerConfigManager::GetFirstKeyboardControllerText(e_ControllerActio
 char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAction Action,
                                                                     eControllerType ArrayToEnter)
 {
-    static char ActionText[50];
+    static char ActionText[CONTROLLER_KEY_TEXT_SIZE];
     unsigned char AsciiText[5];
 
     int i;
 
     ActionText[0] = 0;
 
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < CONTROLLER_KEY_TEXT_SIZE; i++)
         ActionText[i] = 0;
 
     if (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter) != rsNULL)
@@ -2360,7 +2366,7 @@ char *CControllerConfigManager::GetControllerSettingTextKeyBoard(e_ControllerAct
         }
         else
         {
-            static char NewStringWithNumber[30];
+            static char NewStringWithNumber[CONTROLLER_NUMBER_TEXT_SIZE];
 
             switch (GetControllerKeyAssociatedWithAction(Action, ArrayToEnter))
             {
@@ -2506,7 +2512,7 @@ char *CControllerConfigManager::GetControllerSettingTextMouse(e_ControllerAction
 
 char *CControllerConfigManager::GetControllerSettingTextJoystick(e_ControllerAction Action)
 {
-    static char NewStringWithNumber[30];
+    static char NewStringWithNumber[CONTROLLER_NUMBER_TEXT_SIZE];
 
     if (ConfigurationForAction[Action][JOY_STICK].m_uiActionInitiator == NO_JOYBUTTONS)
         return NULL;

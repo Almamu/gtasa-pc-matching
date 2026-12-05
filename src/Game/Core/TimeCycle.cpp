@@ -81,15 +81,15 @@ UInt8 CTimeCycle::m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
 UInt8 CTimeCycle::m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
 UInt8 CTimeCycle::m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
 UInt8 CTimeCycle::m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
-CTimeCycleBox CTimeCycle::m_aBoxes[32];
+CTimeCycleBox CTimeCycle::m_aBoxes[TIMECYCLE_MAX_BOXES];
 UInt32 CTimeCycle::m_CurrentStoredValue;
-CVector CTimeCycle::m_VectorToSun[16];
-float CTimeCycle::m_fShadowFrontX[16];
-float CTimeCycle::m_fShadowFrontY[16];
-float CTimeCycle::m_fShadowSideX[16];
-float CTimeCycle::m_fShadowSideY[16];
-float CTimeCycle::m_fShadowDisplacementX[16];
-float CTimeCycle::m_fShadowDisplacementY[16];
+CVector CTimeCycle::m_VectorToSun[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowFrontX[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowFrontY[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowSideX[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowSideY[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowDisplacementX[TIMECYCLE_NUM_STORED_VALUES];
+float CTimeCycle::m_fShadowDisplacementY[TIMECYCLE_NUM_STORED_VALUES];
 Int32 CTimeCycle::m_FogReduction;
 Int32 CTimeCycle::m_ExtraColour;
 Int32 CTimeCycle::m_ExtraColourWeatherType;
@@ -625,7 +625,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     if (m_FogReduction)
         pResult->m_fFarClip = CMaths::Max(pResult->m_fFarClip, m_FogReduction * 10.15625f);
 
-    m_CurrentStoredValue = (m_CurrentStoredValue + 1) & 15;
+    m_CurrentStoredValue = (m_CurrentStoredValue + 1) & (TIMECYCLE_NUM_STORED_VALUES - 1);
     {
         const float Angle = CClock::GetMinutesSinceMidnight() * (6.2831855f / 1440.0f);
         m_VectorToSun[m_CurrentStoredValue] = CVector(0.7f + CMaths::Sin(Angle), -0.7f, 0.2f - CMaths::Cos(Angle));
