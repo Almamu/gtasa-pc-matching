@@ -718,6 +718,27 @@ float fUnusedCamData4[10] = {0.1f, 1.5f, 0.025f, 0.09f, 0.15f, 0.02f, 0.05f, 0.2
 // used once with no meaning beyond it. Android's Camera.cpp has 769 of their 789 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
 
+// The look controls (the first-person, sniper, aiming and follow cameras' stick, mouse and zoom). Android writes them
+// as literals; the names are invented (real names unknown, #4452).
+// the FOV the look rates are set for: each is scaled by FOV / CAM_LOOK_RATE_FOV, so a zoomed-in view turns slower.
+// `FOV * 0.0125f` is the same scale (1 / 80) where PC's bytes need it written out
+#define CAM_LOOK_RATE_FOV 80.0f
+// the pad's look stick reading is squared, signed and scaled by these: 1 / 100^2 across, 1 / 150^2 up and down. The
+// turn rates they're multiplied by are mostly fourteenths, some folded where PC's bytes have the quotient (0.0571428575f
+// is 0.8 / 14, 0.0714285746f 1 / 14, 0.042857144f 0.6 / 14)
+#define CAM_LOOK_STICK_X_SQ_SCALE 0.0001f
+#define CAM_LOOK_STICK_Y_SQ_SCALE 4.44444449e-05f
+// the zoom rates are in ten-thousandths of the FOV: a step multiplies or divides it by
+// (CAM_ZOOM_RATE_SCALE + rate) / CAM_ZOOM_RATE_SCALE. The zoom keys' rate is a time step's; the mouse wheel's is
+// M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE a notch
+#define CAM_ZOOM_RATE_SCALE 10000.0f
+#define SNIPER_ZOOM_KEY_RATE 255.0f
+// the narrowest FOVs the zoom goes to: the sniper rifle's and the photo camera's (the widest is DEFAULT_FOV)
+#define SNIPER_MIN_FOV 15.0f
+#define CAMERA_MIN_FOV 3.0f
+// how fast CamControl's smoothed car and ped zoom distances follow their targets, a time step
+#define CAM_ZOOM_SMOOTH_RATE 0.12f
+
 // Android defines it right after gIdleCam; its bare `ret` (509a20) follows ~CIdleCam's copy (509a10)
 void CheckValidCam()
 {
@@ -1889,15 +1910,15 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
             if (bUsingMouse)
             {
-                StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+                StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #if defined(GTA_FIXES)
                 // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the mouse's vertical axis
                 // takes the horizontal sensitivity, the one the menu's slider sets and the settings file keeps. PC
                 // multiplied it by m_fMouseAccelVertical, fixed at its 0.0015 default, so the vertical speed never
                 // followed the slider (and at the slider's default 0.0025 it was 60% of the horizontal one)
-                StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+                StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #else
-                StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+                StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
 #endif
             }
             else
@@ -1910,9 +1931,9 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
                 if (fStickY < 0.0f)
                     Y_Sign = -1.0f;
 
-                StickBetaOffset = (fStickX * fStickX * 0.0001f) * (0.8f / 14.0f * (FOV / 80.0f)) * X_Sign *
+                StickBetaOffset = (fStickX * fStickX * CAM_LOOK_STICK_X_SQ_SCALE) * (0.8f / 14.0f * (FOV / CAM_LOOK_RATE_FOV)) * X_Sign *
                                   CTimer::GetTimeStep();
-                StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * (1.0f / 14.0f * (FOV / 80.0f)) * Y_Sign *
+                StickAlphaOffset = (fStickY * fStickY * CAM_LOOK_STICK_Y_SQ_SCALE) * (1.0f / 14.0f * (FOV / CAM_LOOK_RATE_FOV)) * Y_Sign *
                                    CTimer::GetTimeStep();
             }
 
@@ -1986,11 +2007,11 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
                 {
                     if (CPad::GetPad(0)->SniperZoomOut())
                     {
-                        FOV *= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                        FOV *= (SNIPER_ZOOM_KEY_RATE * CTimer::GetTimeStep() + CAM_ZOOM_RATE_SCALE) / CAM_ZOOM_RATE_SCALE;
                     }
                     else if (CPad::GetPad(0)->SniperZoomIn())
                     {
-                        FOV /= (255.0f * CTimer::GetTimeStep() + 10000.0f) / 10000.0f;
+                        FOV /= (SNIPER_ZOOM_KEY_RATE * CTimer::GetTimeStep() + CAM_ZOOM_RATE_SCALE) / CAM_ZOOM_RATE_SCALE;
                     }
                 }
 
@@ -1998,8 +2019,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
                 if (FOV > DEFAULT_FOV)
                     FOV = DEFAULT_FOV;
-                if (FOV < 15.0f)
-                    FOV = 15.0f;
+                if (FOV < SNIPER_MIN_FOV)
+                    FOV = SNIPER_MIN_FOV;
             }
         }
 
@@ -2206,13 +2227,13 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
         if (bUsingMouse)
         {
-            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #if defined(GTA_FIXES)
             // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
             // Process_1rstPersonPedOnPC
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #else
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
 #endif
         }
         else
@@ -2220,8 +2241,8 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
             // libGTASA's order (#1766): Camera.cpp:5708-5709 have the constant's multiply at :55/:56, ahead of
             // FOV's load and the divide (:58/:61), i.e. `(5.0f/70.0f * (FOV/80.0f))`. Android's
             // `(FOV / 80.0f * (5.0f / 70.0f))` lets cl 13 fold the two constants into one (1155 bytes differ)
-            StickBetaOffset = fStickSens * fStickX * (5.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
-            StickAlphaOffset = fStickSens * fStickY * (3.0f / 70.0f * (FOV / 80.0f)) * CTimer::GetTimeStep();
+            StickBetaOffset = fStickSens * fStickX * (5.0f / 70.0f * (FOV / CAM_LOOK_RATE_FOV)) * CTimer::GetTimeStep();
+            StickAlphaOffset = fStickSens * fStickY * (3.0f / 70.0f * (FOV / CAM_LOOK_RATE_FOV)) * CTimer::GetTimeStep();
         }
     }
 
@@ -2537,8 +2558,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             {
                 TargetFOV *=
                     ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE) +
-                     10000.0f) /
-                    10000.0f;
+                     CAM_ZOOM_RATE_SCALE) /
+                    CAM_ZOOM_RATE_SCALE;
                 SniperJustMovedByMouseWheel = true;
             }
             else if ((CPad::GetPad(0)->GetAmountWheelMoved() > 0.0f && MsZoomIn == WHEEL_MS_UP) ||
@@ -2546,8 +2567,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             {
                 TargetFOV /=
                     ((CMaths::Abs(CPad::GetPad(0)->GetAmountWheelMoved()) * M16_1STPERSON_MOUSEWHEEL_ZOOM_RATE +
-                      10000.0f) /
-                     10000.0f);
+                      CAM_ZOOM_RATE_SCALE) /
+                     CAM_ZOOM_RATE_SCALE);
                 SniperJustMovedByMouseWheel = true;
             }
 
@@ -2556,13 +2577,13 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
             if (bZoomOut && !SniperJustMovedByMouseWheel)
             {
-                FOV *= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
+                FOV *= (CAM_ZOOM_RATE_SCALE + SNIPER_ZOOM_KEY_RATE * CTimer::GetTimeStep()) / CAM_ZOOM_RATE_SCALE;
                 FOVSpeed = 0.0f;
                 TargetFOV = FOV;
             }
             else if ((bZoomIn = CPad::GetPad(0)->SniperZoomIn()) && !SniperJustMovedByMouseWheel)
             {
-                FOV /= (10000.0f + 255.0f * CTimer::GetTimeStep()) / 10000.0f;
+                FOV /= (CAM_ZOOM_RATE_SCALE + SNIPER_ZOOM_KEY_RATE * CTimer::GetTimeStep()) / CAM_ZOOM_RATE_SCALE;
                 FOVSpeed = 0.0f;
                 TargetFOV = FOV;
             }
@@ -2580,17 +2601,17 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 TargetFOV = DEFAULT_FOV;
             else if (Mode == MODE_CAMERA)
             {
-                if (FOV < 3.0f)
-                    FOV = 3.0f;
-                if (TargetFOV < 3.0f)
-                    TargetFOV = 3.0f;
+                if (FOV < CAMERA_MIN_FOV)
+                    FOV = CAMERA_MIN_FOV;
+                if (TargetFOV < CAMERA_MIN_FOV)
+                    TargetFOV = CAMERA_MIN_FOV;
             }
             else
             {
-                if (FOV < 15.0f)
-                    FOV = 15.0f;
-                if (TargetFOV < 15.0f)
-                    TargetFOV = 15.0f;
+                if (FOV < SNIPER_MIN_FOV)
+                    FOV = SNIPER_MIN_FOV;
+                if (TargetFOV < SNIPER_MIN_FOV)
+                    TargetFOV = SNIPER_MIN_FOV;
             }
 
             TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
@@ -2666,9 +2687,9 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             {
                 StickBetaOffset = fStickX / PAD_STICK_RANGE;
                 StickBetaOffset =
-                    StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / 80.0f)) * CTimer::GetTimeStep();
+                    StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / CAM_LOOK_RATE_FOV)) * CTimer::GetTimeStep();
                 StickAlphaOffset = fStickY / PAD_STICK_RANGE;
-                StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / 80.0f)) *
+                StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / CAM_LOOK_RATE_FOV)) *
                                    CTimer::GetTimeStep();
             }
             else
@@ -2681,8 +2702,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 if (fStickY < 0.0f)
                     fSignY = -1.0f;
 
-                float fSensitivityX = (fStickX * fStickX * 0.0001f);
-                float fSensitivityY = (fStickY * fStickY * 4.44444449e-05f);
+                float fSensitivityX = (fStickX * fStickX * CAM_LOOK_STICK_X_SQ_SCALE);
+                float fSensitivityY = (fStickY * fStickY * CAM_LOOK_STICK_Y_SQ_SCALE);
                 StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * CTimer::GetTimeStep() * fSignX;
                 StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
             }
@@ -3032,13 +3053,13 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
 
         if (bUsingMouse)
         {
-            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #if defined(GTA_FIXES)
             // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
             // Process_1rstPersonPedOnPC
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 #else
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
 #endif
         }
         else
@@ -3051,9 +3072,9 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
             if (fStickY < 0.0f)
                 fSignY = -1.0f;
 
-            StickBetaOffset = (fStickX * fStickX * 0.0001f) * ((FOV / 80.0f) * 0.0571428575f) *
+            StickBetaOffset = (fStickX * fStickX * CAM_LOOK_STICK_X_SQ_SCALE) * ((FOV / CAM_LOOK_RATE_FOV) * 0.0571428575f) *
                               CTimer::GetTimeStep() * fSignX;
-            StickAlphaOffset = (fStickY * fStickY * 4.44444449e-05f) * ((FOV / 80.0f) * 0.0714285746f) *
+            StickAlphaOffset = (fStickY * fStickY * CAM_LOOK_STICK_Y_SQ_SCALE) * ((FOV / CAM_LOOK_RATE_FOV) * 0.0714285746f) *
                                CTimer::GetTimeStep() * fSignY;
         }
 
@@ -4004,9 +4025,9 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
     float fStickY = -p2ndPad->AimWeaponUpDown(p2ndPed);
 
     X_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickX) * fStickX *
-                    ((1.0f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
+                    ((1.0f / 14.0f) * (FOV / CAM_LOOK_RATE_FOV)) * CTimer::GetTimeStep();
     Y_Targetting += TWOPLAYER_AIM_STICK_SENS * TWOPLAYER_AIM_STICK_SENS * CMaths::Abs(fStickY) * fStickY *
-                    ((0.6f / 14.0f) * (FOV / 80.0f)) * CTimer::GetTimeStep();
+                    ((0.6f / 14.0f) * (FOV / CAM_LOOK_RATE_FOV)) * CTimer::GetTimeStep();
 
     float X_TargettingLockOn, Y_TargettingLockOn;
     CWeaponInfo *pWeaponInfo =
@@ -11751,9 +11772,9 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     }
 
     StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
-                      ((FOV / 80.0f) * 0.0714285746f);
+                      ((FOV / CAM_LOOK_RATE_FOV) * 0.0714285746f);
     StickAlphaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickAlphaOffset) *
-                       StickAlphaOffset * ((FOV / 80.0f) * 0.042857144f);
+                       StickAlphaOffset * ((FOV / CAM_LOOK_RATE_FOV) * 0.042857144f);
 
     if (pPed->GetPedIntelligence()->GetTaskClimb())
     {
@@ -11785,7 +11806,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
     {
-        StickBetaOffset = (pPad->GetAmountMouseMoved().x * -2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+        StickBetaOffset = (pPad->GetAmountMouseMoved().x * -2.5f) * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
         Beta += StickBetaOffset;
         BetaSpeed = 0.0f;
     }
@@ -11812,7 +11833,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
     {
-        StickAlphaOffset = (pPad->GetAmountMouseMoved().y * 2.5f) * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+        StickAlphaOffset = (pPad->GetAmountMouseMoved().y * 2.5f) * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
 
         if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN && CDraw::FadeValue > 45) ||
             CDraw::FadeValue > 200)
@@ -12268,7 +12289,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     if (CCamera::m_bUseMouse3rdPerson)
         StickAlphaOffset = 0.0f;
 
-    float fFOVScale = FOV / 80.0f;
+    float fFOVScale = FOV / CAM_LOOK_RATE_FOV;
     StickBetaOffset = CMaths::Abs(StickBetaOffset) * (fFOVScale / 14.0f) * StickBetaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
     StickAlphaOffset = CMaths::Abs(StickAlphaOffset) * (fFOVScale * (0.6f / 14.0f)) * StickAlphaOffset * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
 
@@ -12312,7 +12333,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     {
         float fStickY = pPad->GetSteeringUpDown();
         StickAlphaOffset +=
-            CMaths::Abs(fStickY) * ((FOV / 80.0f) * (0.6f / 14.0f)) * fStickY * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * 0.5f;
+            CMaths::Abs(fStickY) * ((FOV / CAM_LOOK_RATE_FOV) * (0.6f / 14.0f)) * fStickY * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * 0.5f;
     }
 
     if (StickAlphaOffset > 0.0f)
@@ -12355,8 +12376,8 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         {
             // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8ccecc)
             static float fMouseLookTime = 1.0f;
-            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
-            StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
+            StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
             BetaSpeed = 0.0f;
             AlphaSpeed = 0.0f;
             fTargetAlpha = Alpha;
@@ -12716,7 +12737,7 @@ void CCam::Process_Cam_TwoPlayer()
             StickBetaOffset = -PAD_STICK_RANGE;
 
         StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
-                          ((1.0f / 14.0f) * (FOV / 80.0f));
+                          ((1.0f / 14.0f) * (FOV / CAM_LOOK_RATE_FOV));
 
         if (StickBetaOffset > 0.01f)
             TestBeta += 0.15f;
@@ -13298,11 +13319,11 @@ void CCamera::CamControl()
                     {
                         if(m_fCarZoomSmoothed < m_fCarZoomValueScript)
                         {
-                            m_fCarZoomSmoothed = MIN(m_fCarZoomValueScript, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MIN(m_fCarZoomValueScript, m_fCarZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
                         else
                         {
-                            m_fCarZoomSmoothed = MAX(m_fCarZoomValueScript, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MAX(m_fCarZoomValueScript, m_fCarZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
                     }
                     else if(m_bFailedCullZoneTestPreviously)
@@ -13311,22 +13332,22 @@ void CCamera::CamControl()
                         CarTargetCloseHeightOffset=0.65f;
                         if (m_fCarZoomSmoothed < ZoomedInVal)
                         {
-                            m_fCarZoomSmoothed = MIN(ZoomedInVal, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MIN(ZoomedInVal, m_fCarZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
                         else
                         {
-                            m_fCarZoomSmoothed = MAX(ZoomedInVal, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MAX(ZoomedInVal, m_fCarZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
                     }
                     else
                     {
                         if (m_fCarZoomSmoothed < m_fCarZoomBase)
                         {
-                            m_fCarZoomSmoothed = MIN(m_fCarZoomBase, m_fCarZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MIN(m_fCarZoomBase, m_fCarZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
                         else
                         {
-                            m_fCarZoomSmoothed = MAX(m_fCarZoomBase, m_fCarZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                            m_fCarZoomSmoothed = MAX(m_fCarZoomBase, m_fCarZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                         }
 
                         if ((m_nCarZoom==ZOOM_THREE)&&(m_fCarZoomBase==0.0f))
@@ -13423,25 +13444,25 @@ void CCamera::CamControl()
                 if(m_bUseScriptZoomValuePed==true)
                 {
                     if(m_fPedZoomSmoothed < m_fPedZoomValueScript)
-                        m_fPedZoomSmoothed = MIN(m_fPedZoomValueScript,  m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MIN(m_fPedZoomValueScript,  m_fPedZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                     else
-                        m_fPedZoomSmoothed = MAX(m_fPedZoomValueScript,  m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MAX(m_fPedZoomValueScript,  m_fPedZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                 }
                 else if(m_bFailedCullZoneTestPreviously)
                 {
                     static float PedZoomedInVal=0.5f;
                     PedTargetCloseHeightOffset=0.7f;
                     if(m_fPedZoomSmoothed < PedZoomedInVal)
-                        m_fPedZoomSmoothed = MIN(PedZoomedInVal, m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MIN(PedZoomedInVal, m_fPedZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                     else
-                        m_fPedZoomSmoothed = MAX(PedZoomedInVal, m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MAX(PedZoomedInVal, m_fPedZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                 }
                 else
                 {
                     if(m_fPedZoomSmoothed < m_fPedZoomBase)
-                        m_fPedZoomSmoothed = MIN(m_fPedZoomBase, m_fPedZoomSmoothed + CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MIN(m_fPedZoomBase, m_fPedZoomSmoothed + CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
                     else
-                        m_fPedZoomSmoothed = MAX(m_fPedZoomBase, m_fPedZoomSmoothed - CTimer::GetTimeStep()*0.12f);
+                        m_fPedZoomSmoothed = MAX(m_fPedZoomBase, m_fPedZoomSmoothed - CTimer::GetTimeStep()*CAM_ZOOM_SMOOTH_RATE);
 
                     if(m_nPedZoom==ZOOM_THREE && m_fPedZoomBase==0.0f)
                     {
