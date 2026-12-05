@@ -22,6 +22,8 @@ RwSurfaceProperties surfaceProps = {1.0f, 0.0f, 0.0f};
 // real name unknown: named from its value and its use in RestoreSurfaceProperties (was unk_8d1328)
 RwRGBA whiteColour = {255, 255, 255, 255};
 
+// The numbers left bare in this file (#4452): the colour bytes' 1/255 to a unit float, and whiteColour's channels
+
 void D3D9RenderNotLit(RxD3D9ResEntryHeader *resEntryHeader, RxD3D9InstanceData *instancedData)
 {
     _rwD3D9SetPixelShader(NULL);
