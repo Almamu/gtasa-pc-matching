@@ -23,4 +23,4 @@ one leaves those lines alone.
   RandomSeed's 32767.0f range (MSVC's `RAND_MAX` needs stdlib.h, which isn't included).
 - `#define`s and existing names only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Ped.cpp 319 → 306 (the footprints' PR takes it to about 296).
+`tools/bare-literals.py --per-file`: Ped.cpp 308 → 295 (on main after #5251, which named the footprints).
