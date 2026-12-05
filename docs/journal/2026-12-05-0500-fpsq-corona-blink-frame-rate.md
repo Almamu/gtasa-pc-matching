@@ -5,8 +5,9 @@ Part of #4427 and #4956: one of the two cosmetic follow-ups fpsM left unmeasured
 
 **Which lights blink.** `CEntity::ProcessLightsForEntity` dims a 2dfx light's corona to nothing on most frames when
 its flags have `LIGHT_FLAG_BLINK_FAST` (0x200: lit when `(m_FrameCounter + seed) & 3` is 0) or `LIGHT_FLAG_BLINK_SLOW`
-(0x1000: lit when `& 63` is 0, at half on 1). The flags are in the models' 2dfx (the DFFs' 2dfx extension, not the
-IDE files). A scan of gta3.img and gta_int.img finds 66 such lights:
+(0x1000: lit when `& 63` is 0, at half on 1). The flags are in the models' 2dfx lights, in the DFFs' 2dfx extension
+(the IDE files' 2dfx sections have only the 97 ped attractors, type 5). A scan of gta3.img and gta_int.img finds 66
+such lights:
 - `BLINK_SLOW`: the aircraft's and helicopters' beacons (at400, androm, beagle, cropdust, hydra, leviathn, nevada,
   rustler, shamal, skimmer, stunt; maverick, polmav, vcnmav, sparrow, seaspar, hunter, cargobob, raindanc; the RC
   planes and helicopters), the boats' (squalo, jetmax, marquis, predator, reefer, coastg), the tug and the baggage
