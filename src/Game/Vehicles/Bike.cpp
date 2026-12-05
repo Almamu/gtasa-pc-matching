@@ -3194,7 +3194,7 @@ void CBike::PlayCarHorn()
         return;
     }
 
-    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;
+    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;  // 150 to 277 frames to the next honk
 
     r = m_NoHornCount & 7;
 

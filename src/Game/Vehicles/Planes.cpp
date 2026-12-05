@@ -2200,9 +2200,10 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += BLOWN_UP_VEHICLE_HAVOC;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
+        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % BLOWN_UP_VEHICLE_PROPERTY_SPREAD +
+                                                      BLOWN_UP_VEHICLE_PROPERTY_MIN);
     }
 
     if (GetStatus() == STATUS_PLAYER)

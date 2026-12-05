@@ -1739,9 +1739,10 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     {
         if (GetStatus() != STATUS_WRECKED)
         {
-            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
+            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += DAMAGED_VEHICLE_HAVOC;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 1.0f;
-            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 20 + 5);
+            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % DAMAGED_VEHICLE_PROPERTY_SPREAD +
+                                                          DAMAGED_VEHICLE_PROPERTY_MIN);
         }
     }
 

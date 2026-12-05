@@ -345,9 +345,20 @@ float AIMWEAPON_DRIVE_CLOSE_ENOUGH = 0.17453294f;
 float AIMWEAPON_RIFLE1_ZOOM = 50.0f;
 float AIMWEAPON_RIFLE2_ZOOM = 35.0f;
 
+// AIMWEAPON_SETTINGS's columns, as Process_AimWeapon reads them (real names unknown; Android has the indexes). Its rows
+// are the AIMWEAPON_ONFOOT ... AIMWEAPON_MELEE enum below
+#define AIMWEAPON_SET_DIST 0  // the camera's distance from the ped (and the most it's taken as when aiming at a target)
+#define AIMWEAPON_SET_DIST_LEVEL_ADD 1  // added to it, times the cosine of the pitch (so in full when level)
+#define AIMWEAPON_SET_ALPHA_UP_MULT 2  // the pitch's multiplier in that cosine when looking up
+#define AIMWEAPON_SET_ALPHA 3  // the pitch the camera starts at, and the offset added to a target's
+#define AIMWEAPON_SET_TARGET_Z 4  // the height over the ped's middle (+ 0.5) the camera looks at
+#define AIMWEAPON_SET_ALPHA_UP_MAX 5  // the most the camera pitches up
+#define AIMWEAPON_SET_ALPHA_DOWN_MAX 6  // the most it pitches down
+#define AIMWEAPON_NUM_SETTINGS 7
+
 // rows 1 and 2 end in 0x3f1c61aa and 0x3f9c61aa here, an ulp under Android's 0.6108653f and 1.2217306f: the angles
 // worked out by the compiler from 35 and 70 degrees
-float AIMWEAPON_SETTINGS[4][7] = {
+float AIMWEAPON_SETTINGS[4][AIMWEAPON_NUM_SETTINGS] = {
     {1.0f, 1.6f, 1.0f, -0.12f, 0.0f, 0.7853982f, 1.553343f},
     {3.5f, 0.7f, 1.0f, -0.16f, 0.2f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
     {6.0f, 0.7f, 1.0f, -0.16f, 0.4f, DEGTORAD(35.0f), DEGTORAD(70.0f)},
@@ -717,6 +728,12 @@ float fUnusedCamData4[10] = {0.1f, 1.5f, 0.025f, 0.09f, 0.15f, 0.02f, 0.05f, 0.2
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Camera.cpp has 769 of their 789 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the fade thresholds (CDraw::FadeValue against 45, 128 and 200), the motion blur
+// colours and alphas, each cinema shot's time (TimeWhenStarted + 1000 to 5000 ms), the transitions' lengths, the hand
+// shakers' twitch frequencies, the attached ped's look directions (cases 0 to 3), the arrest cameras' places in their
+// list, VecTrunc's 4 decimal places, the sound distances' every 12th frame, the two-player focus help's 60 s and 6
+// prints, and the big message's 5 s. Many of the floats counted are the first values of named statics and locals
+// (`static float timeToZoomInAtStart = 0.1f;`), named in place.
 
 // The look controls (the first-person, sniper, aiming and follow cameras' stick, mouse and zoom). Android writes them
 // as literals; the names are invented (real names unknown, #4452).
@@ -11017,7 +11034,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
         if (!CCamera::m_bUseMouse3rdPerson || pPed->GetWeaponLockOnTarget())
         {
-            Alpha = AIMWEAPON_SETTINGS[nAimType][3];
+            Alpha = AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA];
 
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
@@ -11070,7 +11087,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     pPed->UpdateRpHAnim();
 
-    vecCamTargetPosZ.z = (pPed->GetPosition() + CVector(0.0f, 0.0f, 0.5f)).z + AIMWEAPON_SETTINGS[nAimType][4];
+    vecCamTargetPosZ.z =
+        (pPed->GetPosition() + CVector(0.0f, 0.0f, 0.5f)).z + AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_TARGET_Z];
     if (FOV < DEFAULT_FOV)
         vecCamTargetPosZ.z += CMaths::Min(1.0f, (DEFAULT_FOV - FOV) / (DEFAULT_FOV - AIMWEAPON_RIFLE1_ZOOM)) * 0.1f;
 
@@ -11138,7 +11156,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         }
         else
         {
-            float fDistToCam = MIN((vecTargetCoords - Source).Magnitude(), AIMWEAPON_SETTINGS[nAimType][0]);
+            float fDistToCam =
+                MIN((vecTargetCoords - Source).Magnitude(), AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_DIST]);
             float fDistToPed = vecDelta.Magnitude();
             float fDistCamToPed = fDistToPed + fDistToCam;
 
@@ -11337,7 +11356,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             {
                 float fTargetAlpha =
                     CMaths::ASin(CLAMP(pPed->m_pMyVehicle->GetMatrix().GetForward().z, -1.0f, 1.0f));
-                fTargetAlpha += AIMWEAPON_SETTINGS[nAimType][3];
+                fTargetAlpha += AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA];
                 if (fTargetAlpha - Alpha > PI)
                     fTargetAlpha -= TWOPI;
                 else if (fTargetAlpha - Alpha < -PI)
@@ -11373,17 +11392,18 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
     ClipBeta();
 
-    if (Alpha > AIMWEAPON_SETTINGS[nAimType][5])
-        Alpha = AIMWEAPON_SETTINGS[nAimType][5];
-    else if (Alpha < -AIMWEAPON_SETTINGS[nAimType][6])
-        Alpha = -AIMWEAPON_SETTINGS[nAimType][6];
+    if (Alpha > AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA_UP_MAX])
+        Alpha = AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA_UP_MAX];
+    else if (Alpha < -AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA_DOWN_MAX])
+        Alpha = -AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA_DOWN_MAX];
 
-    float fDefaultDistFromPed = AIMWEAPON_SETTINGS[nAimType][0];
+    float fDefaultDistFromPed = AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_DIST];
     if (Alpha > 0.0f)
         fDefaultDistFromPed +=
-            AIMWEAPON_SETTINGS[nAimType][1] * CMaths::Cos(MIN(HALFPI, Alpha * AIMWEAPON_SETTINGS[nAimType][2]));
+            AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_DIST_LEVEL_ADD] *
+            CMaths::Cos(MIN(HALFPI, Alpha * AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_ALPHA_UP_MULT]));
     else
-        fDefaultDistFromPed += AIMWEAPON_SETTINGS[nAimType][1] * CMaths::Cos(Alpha);
+        fDefaultDistFromPed += AIMWEAPON_SETTINGS[nAimType][AIMWEAPON_SET_DIST_LEVEL_ADD] * CMaths::Cos(Alpha);
 
     Front =
         CVector(-CMaths::Cos(Beta) * CMaths::Cos(Alpha), -CMaths::Sin(Beta) * CMaths::Cos(Alpha), CMaths::Sin(Alpha));
@@ -12623,6 +12643,12 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     gTargetCoordsForLookingBehind = vecTargetCoords;
 }
 
+// The two-player camera's search for a clear view (real names unknown): how many angles it tries (the first as it is,
+// then steps alternately either side), the step, and the least turn that makes it test the next angle first
+#define TWOPLAYER_CAM_NUM_TRIES 21
+#define TWOPLAYER_CAM_TRY_STEP 0.15f
+#define TWOPLAYER_CAM_TURN_MIN 0.01f
+
 // From Android's source, with PC's own code read off the asm: either pad's camera button cycles n2PlayerPedInFocus first
 // (pad 0 between itself and both, pad 1 likewise), the two sticks are read with the one-argument AimWeaponLeftRight and
 // no CHID calls, the stick's scale is FOV * 0.0125 * (1 / 14), and the single-player modes pass zeros where Android
@@ -12681,12 +12707,12 @@ void CCam::Process_Cam_TwoPlayer()
 
     // 21 tries: the angle as it is, then 0.15 rad steps alternately either side, ten each way
     TestCount = 0;
-    while (TestCount < 21)
+    while (TestCount < TWOPLAYER_CAM_NUM_TRIES)
     {
         if (TestCount & 1)
-            TestBeta = Beta + ((TestCount + 1) / 2) * 0.15f;
+            TestBeta = Beta + ((TestCount + 1) / 2) * TWOPLAYER_CAM_TRY_STEP;
         else
-            TestBeta = Beta - ((TestCount + 1) / 2) * 0.15f;
+            TestBeta = Beta - ((TestCount + 1) / 2) * TWOPLAYER_CAM_TRY_STEP;
 
         Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
         if (Process_Cam_TwoPlayer_TestLOSs(TempSource))
@@ -12697,7 +12723,7 @@ void CCam::Process_Cam_TwoPlayer()
         TestCount++;
     }
 
-    if (TestCount == 21)
+    if (TestCount == TWOPLAYER_CAM_NUM_TRIES)
     {
         TestBeta = Beta;
     }
@@ -12750,12 +12776,12 @@ void CCam::Process_Cam_TwoPlayer()
                 fTargetDiff = -fDiffCap;
         }
 
-        if (fTargetDiff > 0.01f)
-            TestBeta += 0.15f;
-        else if (fTargetDiff < 0.01f)
-            TestBeta -= 0.15f;
+        if (fTargetDiff > TWOPLAYER_CAM_TURN_MIN)
+            TestBeta += TWOPLAYER_CAM_TRY_STEP;
+        else if (fTargetDiff < TWOPLAYER_CAM_TURN_MIN)
+            TestBeta -= TWOPLAYER_CAM_TRY_STEP;
 
-        if (CMaths::Abs(fTargetDiff) > 0.01f)
+        if (CMaths::Abs(fTargetDiff) > TWOPLAYER_CAM_TURN_MIN)
         {
             Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
             if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
@@ -12795,12 +12821,12 @@ void CCam::Process_Cam_TwoPlayer()
         StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
                           ((1.0f / 14.0f) * (FOV / CAM_LOOK_RATE_FOV));
 
-        if (StickBetaOffset > 0.01f)
-            TestBeta += 0.15f;
-        else if (StickBetaOffset < 0.01f)
-            TestBeta -= 0.15f;
+        if (StickBetaOffset > TWOPLAYER_CAM_TURN_MIN)
+            TestBeta += TWOPLAYER_CAM_TRY_STEP;
+        else if (StickBetaOffset < TWOPLAYER_CAM_TURN_MIN)
+            TestBeta -= TWOPLAYER_CAM_TRY_STEP;
 
-        if (CMaths::Abs(StickBetaOffset) > 0.01f)
+        if (CMaths::Abs(StickBetaOffset) > TWOPLAYER_CAM_TURN_MIN)
         {
             Process_Cam_TwoPlayer_CalcSource(TestBeta, &TempSource, &TempFront, &m_cvecTargetCoorsForFudgeInter);
             if (!Process_Cam_TwoPlayer_TestLOSs(TempSource))
@@ -12828,7 +12854,7 @@ void CCam::Process_Cam_TwoPlayer()
 
     Process_Cam_TwoPlayer_CalcSource(Beta, &Source, &Front, &m_cvecTargetCoorsForFudgeInter);
 
-    if (TestCount == 21)
+    if (TestCount == TWOPLAYER_CAM_NUM_TRIES)
     {
         if (CTimer::GetTimeInMilliseconds() - gLastTime2PlayerCameraWasOK > gTimeBeforeEmergency2PlayerModeKicksIn)
         {

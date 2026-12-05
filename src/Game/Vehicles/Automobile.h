@@ -69,6 +69,10 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 #define RHINO_ROAD_WHEELS_PER_SIDE 4  // real name unknown
 #define RHINO_LEFT_ROAD_WHEEL_LINE 4  // real name unknown
 #define RHINO_RIGHT_ROAD_WHEEL_LINE 8  // real name unknown
+// AddSingleWheelParticles' wheel index for a six-wheeler's middle wheels (CAR_WHEEL_LM, CAR_WHEEL_RM), after the four
+// wheels': their skid marks' id offset. Real names unknown: Android has the literals
+#define MIDDLE_LEFT_WHEEL_PARTICLES_INDEX 5  // real name unknown
+#define MIDDLE_RIGHT_WHEEL_PARTICLES_INDEX 6  // real name unknown
 // the steps the hydraulics' counter climbs past JACKED_COUNTER once jacked up. Real name unknown: Android has the
 // literal
 #define HYDRAULIC_JACKED_STEPS 4  // real name unknown
