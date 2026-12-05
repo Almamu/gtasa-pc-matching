@@ -2213,8 +2213,8 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The light moves
                 // RUNWAY_LIGHT_STEP along the runway in a call more than RUNWAY_LIGHT_TIME (3) ms after its last step,
                 // and in every call while it's off the radar (DrawBlips calls this twice a frame), so up to about
-                // 300 fps it moved in every frame and the light ran down the runway 0.52 s apart at 25 fps, 0.10 s at
-                // 140 and 0.05 s at 300. Here it moves only in a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the
+                // 300 fps it moved in every frame and a run down the runway took 0.52 s at 25 fps, 0.09 s at 140 and
+                // 0.06 s at 300. Here it moves only in a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the
                 // game clock, one of PC's 25 fps frames, and then as PC's, so at 25 fps nothing changes
                 if (CTimer::GetTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS !=
                         CTimer::GetPreviousTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS &&
