@@ -25,7 +25,8 @@ The breath itself runs out in the same time at every rate (it's taken off by the
 frame, the time step (times the caller's rate) times 3 cut to a whole number: 6 a frame at 25 fps (2.0 a step), 5 at
 30, 2 at 60 (2.5 cut), 1 at 140 (1.07), and 0 from 150 fps, where a step is under 1/3. So drowning is slower at 60 fps,
 about right at 140, and never happens from 150 fps: CJ can stay under water as long as he likes. The same function runs
-for CJ swimming under water (`CTaskSimplePlayerOnFoot`'s swim task), in a sunk car or on a sunk bike.
+for CJ swimming under water (`CTaskSimpleSwim::ProcessPed`), with his mouth under water otherwise (`CPed`'s
+buoyancy), in a sunk car or on a sunk bike.
 
 **The change.** `PLAYER_DROWN_FRAME_MS` (40, PC's frame at its 25 fps): PC's 25 fps damage, `(int32)(2.0 * fRate * 3)`
 (6 at the usual rate), is dealt once for each 40 ms of the game clock the frame passed (none on a frame that passes
