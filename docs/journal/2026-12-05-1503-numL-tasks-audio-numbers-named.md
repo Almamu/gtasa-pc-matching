@@ -23,5 +23,5 @@ AnimBlendSequence.cpp and AnimBlendNode.cpp had 2-3 counted literals each and no
 - No note for the obvious arithmetic: AnimBlendSequence.cpp's and AnimBlendNode.cpp's quaternion w as v[3].
 - `#define`s and existing names only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: AESoundManager.h 2 → 0, AECutsceneTrackManager.cpp 3 → 2,
+`tools/bare-literals.py --per-file`: AESoundManager.h 2 → 0, AECutsceneTrackManager.cpp 2 → 1 (its 14 counts as a data table),
 AEAmbienceTrackManager.cpp 37 → 36; the others keep their counts (notes only).
