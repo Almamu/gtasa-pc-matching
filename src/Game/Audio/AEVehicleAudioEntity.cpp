@@ -4522,6 +4522,23 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
     }
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The aircraft engines' sound
+// (ProcessPlayerJet/Prop/Heli and their dummy, AI, sea plane and RC versions) moves its pitch towards the one worked out
+// for this frame by at most 0.0053333323 a frame (a heli's rotor still spinning up by 0.03), and a jet's thrust roar fades
+// by 1 dB a frame once the throttle is let go (ProcessGenericJet). Once a frame, so a heli's 10% rise on the throttle
+// took 0.68 s at 25 fps, 0.12 s at 140 and 0.06 s at 300, and the Hydra's thrust fell 20 dB in 0.8 s at 25 fps and
+// 0.08 s at 300. Here they are steps a time step, PC's a frame at 25 fps (2.0 of time step), so at 25 fps nothing
+// changes
+#define AE_AIRCRAFT_FREQ_STEP (0.0026666662f * CTimer::GetTimeStep())
+#define AE_HELI_SPIN_UP_FREQ_STEP (0.015 * CTimer::GetTimeStep())
+#define AE_JET_THRUST_VOLUME_DEC (0.5 * CTimer::GetTimeStep())
+#else
+#define AE_AIRCRAFT_FREQ_STEP 0.0053333323f
+#define AE_HELI_SPIN_UP_FREQ_STEP 0.03
+#define AE_JET_THRUST_VOLUME_DEC 1.0
+#endif
+
 void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams &vp)
 {
     Bool8 bIsJet;
@@ -4889,9 +4906,9 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5130,9 +5147,9 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5237,9 +5254,9 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams &vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5350,16 +5367,16 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
     if (Frequency >= m_CurrentRotorFrequency)
     {
         if (fSpinNorm < 0.63)
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_HELI_SPIN_UP_FREQ_STEP);
         else
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     }
     else
     {
         if (fSpinNorm < 0.63)
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_HELI_SPIN_UP_FREQ_STEP);
         else
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
     }
     m_CurrentRotorFrequency = Frequency;
 
@@ -5467,16 +5484,16 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     if (Frequency >= m_CurrentRotorFrequency)
     {
         if (fSpinNorm < 0.63)
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.03);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_HELI_SPIN_UP_FREQ_STEP);
         else
-            Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+            Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     }
     else
     {
         if (fSpinNorm < 0.63)
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.03);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_HELI_SPIN_UP_FREQ_STEP);
         else
-            Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+            Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
     }
     m_CurrentRotorFrequency = Frequency;
 
@@ -5586,9 +5603,9 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5730,9 +5747,9 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -5919,7 +5936,7 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
     if (fAccelRatio > 0.0f)
         m_CurrentDummyEngineVolume = fThrustMaxVol;
     else
-        m_CurrentDummyEngineVolume -= 1.0;
+        m_CurrentDummyEngineVolume -= AE_JET_THRUST_VOLUME_DEC;
 
     NearVolume = m_CurrentDummyEngineVolume + 20.0f * CAEAudioUtility::AudioLog10(fEngineSpeed);
 
@@ -5929,9 +5946,9 @@ void CAEVehicleAudioEntity::ProcessGenericJet(Bool8 bEngineOn, cVehicleParams &v
         m_CurrentRotorFrequency = Frequency;
 
     if (Frequency >= m_CurrentRotorFrequency)
-        Frequency = MIN(Frequency, m_CurrentRotorFrequency + 0.0053333323f);
+        Frequency = MIN(Frequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        Frequency = MAX(Frequency, m_CurrentRotorFrequency - 0.0053333323f);
+        Frequency = MAX(Frequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = Frequency;
 
@@ -7201,9 +7218,9 @@ void CAEVehicleAudioEntity::ProcessDummyRCPlane(cVehicleParams &vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = fFrequency;
 
@@ -7287,9 +7304,9 @@ void CAEVehicleAudioEntity::ProcessDummyRCHeli(cVehicleParams &vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = fFrequency;
 
@@ -7421,9 +7438,9 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
         m_CurrentRotorFrequency = fFrequency;
 
     if (fFrequency >= m_CurrentRotorFrequency)
-        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + 0.0053333323f);
+        fFrequency = MIN(fFrequency, m_CurrentRotorFrequency + AE_AIRCRAFT_FREQ_STEP);
     else
-        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - 0.0053333323f);
+        fFrequency = MAX(fFrequency, m_CurrentRotorFrequency - AE_AIRCRAFT_FREQ_STEP);
 
     m_CurrentRotorFrequency = fFrequency;
 
