@@ -108,6 +108,7 @@ class CVehicle;
 #define USE_GUN_IK_ANIM_BLENDED_IN 0.98f  // real name unknown
 #define USE_GUN_LOOK_TIME 9999999  // real name unknown
 #define USE_GUN_POINT_ARM_CULL_DIST 100.0f  // real name unknown
+#define USE_GUN_IK_BLEND_TIME 250  // real name unknown: the look-at's blend in and the arms' blend out, in ms
 // CTaskSimpleGunControl: the use gun task's countdowns, no attack time set, the burst length from the shoot rate, the
 // next attack's random time and the range it backs off inside
 #define GUN_CONTROL_ABORT_COUNTDOWN_FRAMES 10  // real name unknown
