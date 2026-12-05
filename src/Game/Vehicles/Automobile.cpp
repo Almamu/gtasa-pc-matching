@@ -136,6 +136,11 @@ static const float NOS_USE_RATE = 0.001f;
 static const float NOS_COOL_RATE = 0.001f;
 static const float TOWTRUCK_HOIST_SPEED_DOWN = 6.0f;
 static const float TOWTRUCK_HOIST_SPEED_UP = 2.0f;
+#if defined(GTA_FIXES)
+// ProcessAI's on-rails wheel turn (#4956): the share of ProcessWheelRotation's turn a time step added a time step
+// (all of it once a frame at PC's 25 fps)
+static const float ON_RAILS_WHEEL_TURN_PER_TIME_STEP = 0.5f;
+#endif
 static const float TOWTRUCK_PICKUP_LIMIT_XY = 0.5f;
 static const float TOWTRUCK_PICKUP_LIMIT_Z = 1.0f;
 static const float CAR_TOWBAR_OFFSET_Y = -0.5f;
@@ -4221,6 +4226,14 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
 
         pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
         float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f);
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). ProcessWheelRotation gives
+        // the wheels' turn a time step, and PC adds it once a frame here (on top of PreRender's turn a time step for
+        // the wheels on the ground), so on-rails traffic's wheels turned 1.5 times as fast as the car rolls at 25 fps,
+        // 3.4 times at 120, 7 at 300 and 50 uncapped. Here it's half of it a time step (all of it in a 25 fps frame,
+        // ON_RAILS_WHEEL_TURN_PER_TIME_STEP): at 25 fps nothing changes
+        wheelRot *= ON_RAILS_WHEEL_TURN_PER_TIME_STEP * CTimer::GetTimeStep();
+#endif
         m_aWheelPitchAngles[FRONT_LEFT_WHEEL] += wheelRot;
         m_aWheelPitchAngles[REAR_LEFT_WHEEL] += wheelRot;
         m_aWheelPitchAngles[FRONT_RIGHT_WHEEL] += wheelRot;
