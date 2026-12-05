@@ -67,9 +67,9 @@ points, 2 runs each, on main (with #4956's earlier fixes). The health lost is th
 - The 30 degree hit still loses 0.2 m/s more at 140 and 300 fps than at 25 (8.0 against 8.1-8.6 m/s): the hit itself, in
   its first frames, isn't changed.
 - The NRG-500 at 10 degrees is only partly fixed: 5.2 m/s at 300 fps against 6.4 at 25 (PC 3.4). At 4 degrees it's
-  7.2-8.0. Something else in the bike's contact with the wall still goes by the frame; not looked into here. - Uncapped,
-  the real clock's frames vary in length and the car touches the wall only part of the time, so its numbers are less
-  exact.
+  7.2-8.0. Something else in the bike's contact with the wall still goes by the frame; not looked into here.
+- Uncapped, the real clock's frames vary in length and the car touches the wall only part of the time, so its numbers
+  are less exact.
 
 Gates: build.py `matches`; try-func --all 0 failed; `--nonmatching --fixes` and `--nonmatching --link-only` link;
 check-relocation; count-windows --check; securom --check-tool.
