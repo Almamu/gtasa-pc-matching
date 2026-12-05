@@ -292,6 +292,8 @@ static float DrunkRotation = 0.0f;
 #define DRUNK_ROTATION_PER_TIME_STEP 2.5f
 // the camera shake's random offset is drawn again on each new 40 ms of the game clock: PC's frame at its 25 fps
 #define CAM_SHAKE_FRAME_MS 40
+// the hand shakers' kick and twitch come on each new 40 ms of the game clock (#4956): PC's frame at its 25 fps
+#define HAND_SHAKER_FRAME_MS 40
 #endif
 // the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
@@ -7294,12 +7296,33 @@ void CHandShaker::Process(float degree)
     if (ang.z > 0.0f)
         rDelta.z *= -1.0f;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The shake's angle moves by
+    // its velocity times the frame's time, but PC kicks the velocity back towards the middle every frame, with no time
+    // in it, and draws a random twitch on a chance a frame that grows as the frame shortens (twitchFreq times the
+    // frame's share of 33 ms, so one in 23 at 25 fps, one in 3 at 140 fps and never from about 250 fps). So the idle
+    // camera's and the cinematic cameras' hand-held sway was a slow wander of about 0.5 degrees at 25 fps, a jitter of
+    // 46-96 twitches a second at 140 fps, and stopped dead from 300 fps (0.002 degrees). Here the kick and the twitch
+    // come once in each new 40 ms of the game clock (PC's 25 fps frame), with 25 fps's chance, so every rate sways as
+    // 25 fps does and at 25 fps nothing changes
+    bool bNewFrame = CTimer::GetTimeInMilliseconds() / HAND_SHAKER_FRAME_MS !=
+                     CTimer::GetPreviousTimeInMilliseconds() / HAND_SHAKER_FRAME_MS;
+    if (bNewFrame)
+        vel += rDelta;
+#else
     vel += rDelta;
+#endif
 
     float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / 33.333333f;
+#if defined(GTA_FIXES)
+    int32 twitch = twitchFreq * (HAND_SHAKER_FRAME_MS / 33.333333f);
+
+    if (bNewFrame && CGeneral::GetRandomNumberInRange(1, twitch) == 2)
+#else
     int32 twitch = twitchFreq*timeExpiredScale;
 
     if (CGeneral::GetRandomNumberInRange(1, twitch) == 2)
+#endif
     {
         vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
                        CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
