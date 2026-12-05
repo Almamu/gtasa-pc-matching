@@ -151,6 +151,13 @@ static const float FALL_HURT_SPEED_V = -0.25f;
 static const float FALL_HURT_MULT_H = 100.0f;
 static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
+#if defined(GTA_FIXES)
+// how long the landing's collapse anim counts as the fall anim (ProcessEntityCollision, #4956): its first frames, before
+// the ped first touches down (7-21 ms in on flat ground at 140 and 300 fps), but less than one of PC's 25 fps frames
+// even when the frame limiter runs one a little short (39.5 ms). At 25 fps the fall anim is still on in the frame the
+// collapse anim starts and gone in the next, so only that first frame ever counted there
+#define FALL_COLLAPSE_LANDING_TIME 0.035f
+#endif
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
@@ -2169,9 +2176,15 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             // landing's collapse anim blends the fall anim out at 100 a second, gone in half a time step: at 25 fps the
             // ped touches down in that same frame with the fall anim still on, but at 300 fps he touches down four
             // frames later and it's gone, so a 4 to 8.5 m drop cost CJ 5 health at 25 and 30 fps and nothing at 300.
-            // Here the collapse anim that replaces it counts too; at 25 fps nothing changes
+            // Here the collapse anim that replaces it counts too, in its first FALL_COLLAPSE_LANDING_TIME only: on steep
+            // ground the ped can slide off and touch down again while it plays (0.6-1.3 s in), which PC never counts as
+            // the fall anim is gone by then. At 25 fps nothing changes
             if (pAnim == NULL)
+            {
                 pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL_COLLAPSE);
+                if (pAnim && pAnim->GetCurrentTime() > FALL_COLLAPSE_LANDING_TIME)
+                    pAnim = NULL;
+            }
 #endif
 
             CVector vecLandSpeed = m_vecMoveSpeed;
