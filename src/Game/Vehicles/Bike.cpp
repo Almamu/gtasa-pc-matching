@@ -2382,17 +2382,17 @@ void CBike::PreRender()
 
             nWheelParticleFlags = 0;
             if (i == 0 && !bDoFrontSkidSmoke)
-                nWheelParticleFlags |= 4;
+                nWheelParticleFlags |= WHEEL_PARTICLES_NO_SKID;
 
             float fTyreTouchSide = GetColModel().GetBoundBoxMin().z * 0.8f * CMaths::Sin(RideAnimData.m_fLeanAngle);
             CVector vecRearWheelColPoint = m_aWheelColPoints[nUseWheelLine].GetPosition();
             vecRearWheelColPoint += fTyreTouchSide * GetMatrix().GetRight();
 
             if (bWheelBloody[i])
-                nWheelParticleFlags += 1;
+                nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
 
             if (bMoreSkidMarks[i])
-                nWheelParticleFlags += 2;
+                nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
             if (RideAnimData.m_fLeanAngle > 0.0f)
                 fOutsideVector = -1.0f;
@@ -3197,13 +3197,13 @@ void CBike::PlayCarHorn()
 
     if (r < 2)
     {
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else if (r < 4)
     {
         if (pDriver && AutoPilot.SlowingDownForCar)
             pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else
     {

@@ -6477,6 +6477,10 @@ bool CCam::GetLookAlongGroundPos(CEntity *pTargetEntity, CPed *pCopPed, CVector 
     return true;
 }
 
+// real name unknown: an object found by the lamp-post searches counts as standing upright when its up vector's z is over
+// this (here and in the cam man's and birdy cams)
+#define LAMPPOST_MIN_UP_Z 0.9f
+
 bool CCam::GetLookFromLampPostPos(CEntity *pTargetEntity, CPed *pCopPed, CVector &vecTarget, CVector &vecSource)
 {
     CEntity *ppResults[16];  // FindObjectsInRange is given its size less one, as Android writes it
@@ -6490,7 +6494,7 @@ bool CCam::GetLookFromLampPostPos(CEntity *pTargetEntity, CPed *pCopPed, CVector
 
     for (i = 0; i < nNum; i++)
     {
-        if (ppResults[i]->GetIsStatic() && ppResults[i]->GetMatrix().GetUp().z > 0.9f &&
+        if (ppResults[i]->GetIsStatic() && ppResults[i]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
             bIsLampPost(ppResults[i]->GetModelIndex()))
         {
             Dist = (ppResults[i]->GetPosition() - vecTarget).Magnitude2D();
@@ -7311,6 +7315,9 @@ void CHandShaker::Reset()
                   CGeneral::GetRandomNumberInRange(0.0f, motion.z));
 }
 
+// real name unknown: the frame (ms, 30 fps's) the hand shakers' twitch frequencies are given for
+#define HAND_SHAKER_TUNED_FRAME_MS 33.333333f
+
 void CHandShaker::Process(float degree)
 {
     CVector scaleReaction;
@@ -7354,9 +7361,9 @@ void CHandShaker::Process(float degree)
     vel += rDelta;
 #endif
 
-    float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / 33.333333f;
+    float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / HAND_SHAKER_TUNED_FRAME_MS;
 #if defined(GTA_FIXES)
-    int32 twitch = twitchFreq * (HAND_SHAKER_FRAME_MS / 33.333333f);
+    int32 twitch = twitchFreq * (HAND_SHAKER_FRAME_MS / HAND_SHAKER_TUNED_FRAME_MS);
 
     if (bNewFrame && CGeneral::GetRandomNumberInRange(1, twitch) == 2)
 #else
@@ -7941,7 +7948,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
             for (i = 0; i < nNum; i++)
             {
-                if (ppResults[i]->GetIsStatic() && ppResults[i]->GetMatrix().GetUp().z > 0.9f &&
+                if (ppResults[i]->GetIsStatic() && ppResults[i]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
                     bIsLampPost(ppResults[i]->GetModelIndex()))
                 {
                     Dist = (ppResults[i]->GetPosition() - dst).Magnitude2D();
@@ -8098,6 +8105,8 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 // eases the source with the eased t written out (the t it passes on stays linear), scales toOther by toOtherScale for
 // both ends (twice for goingTo) and passes 0.3 as the near clip. nNumLamp1 is declared and zeroed at its loop, after the
 // two searches (the original's `xor ebp, ebp` is there), and nNumLamp2 at its loop keeps it in memory.
+// real name unknown: the size of each of the birdy cam's lamp-post search lists; FindObjectsInRange is given it less one
+#define NUM_BIRDY_CAM_SCAN_RESULTS 128
 
 bool CCam::Process_DW_BirdyCam(bool bCheckValid)
 {
@@ -8140,10 +8149,10 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             static float range2 = 50.0f;
             static float distToScanForLampPostsBirdy2 = 1.0f;
 
-            CEntity *ppResults1[128];
-            CEntity *ppResults2[128];
-            CEntity *ppResultsLamp1[128];
-            CEntity *ppResultsLamp2[128];
+            CEntity *ppResults1[NUM_BIRDY_CAM_SCAN_RESULTS];
+            CEntity *ppResults2[NUM_BIRDY_CAM_SCAN_RESULTS];
+            CEntity *ppResultsLamp1[NUM_BIRDY_CAM_SCAN_RESULTS];
+            CEntity *ppResultsLamp2[NUM_BIRDY_CAM_SCAN_RESULTS];
             CEntity *pFoundEntity[2];
             int16 nNum1, nNum2;
 
@@ -8151,17 +8160,17 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             CVector vecTestLosStart1, vecTestLosStart2;
 
             CVector scanPos1 = dst + targetForward * range1 * distToScanForLampPostsBirdy1;
-            CWorld::FindObjectsInRange(scanPos1, range1, true, &nNum1, 127, ppResults1, false, false, false, true,
+            CWorld::FindObjectsInRange(scanPos1, range1, true, &nNum1, NUM_BIRDY_CAM_SCAN_RESULTS - 1, ppResults1, false, false, false, true,
                                        true);
 
             CVector scanPos2 = dst - targetForward * range2 * distToScanForLampPostsBirdy2;
-            CWorld::FindObjectsInRange(scanPos2, range2, true, &nNum2, 127, ppResults2, false, false, false, true,
+            CWorld::FindObjectsInRange(scanPos2, range2, true, &nNum2, NUM_BIRDY_CAM_SCAN_RESULTS - 1, ppResults2, false, false, false, true,
                                        true);
 
             int16 nNumLamp1 = 0;
             for (int32 i = 0; i < nNum1; i++)
             {
-                if (ppResults1[i]->GetIsStatic() && ppResults1[i]->GetMatrix().GetUp().z > 0.9f &&
+                if (ppResults1[i]->GetIsStatic() && ppResults1[i]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
                     bIsLampPost(ppResults1[i]->GetModelIndex()))
                     ppResultsLamp1[nNumLamp1++] = ppResults1[i];
             }
@@ -8169,7 +8178,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
             int16 nNumLamp2 = 0;
             for (int32 i = 0; i < nNum2; i++)
             {
-                if (ppResults2[i]->GetIsStatic() && ppResults2[i]->GetMatrix().GetUp().z > 0.9f &&
+                if (ppResults2[i]->GetIsStatic() && ppResults2[i]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
                     bIsLampPost(ppResults2[i]->GetModelIndex()))
                     ppResultsLamp2[nNumLamp2++] = ppResults2[i];
             }
@@ -8181,7 +8190,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                 if (bOK)
                     break;
 
-                if (ppResultsLamp1[i]->GetIsStatic() && ppResultsLamp1[i]->GetMatrix().GetUp().z > 0.9f &&
+                if (ppResultsLamp1[i]->GetIsStatic() && ppResultsLamp1[i]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
                     bIsLampPost(ppResultsLamp1[i]->GetModelIndex()))
                 {
                     vecTestLosStart1 = ppResultsLamp1[i]->GetColModel().GetBoundBoxMax();
@@ -8207,7 +8216,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                             if (bOK)
                                 break;
 
-                            if (ppResultsLamp2[j]->GetIsStatic() && ppResultsLamp2[j]->GetMatrix().GetUp().z > 0.9f &&
+                            if (ppResultsLamp2[j]->GetIsStatic() && ppResultsLamp2[j]->GetMatrix().GetUp().z > LAMPPOST_MIN_UP_Z &&
                                 bIsLampPost(ppResultsLamp2[j]->GetModelIndex()))
                             {
                                 vecTestLosStart2 = ppResultsLamp2[j]->GetColModel().GetBoundBoxMax();
@@ -9019,6 +9028,26 @@ float gPedClipDist = 0.0f;
 float gLastRadiusUsedInCollisionPreventionOfCamera = 0.0f;
 bool gbExitCam[NUM_DW_CINEY_CAMS] = {false};
 
+// The cinema cameras' fixed shots (MODE_FIXED, set up by TryToStartNewCamMode and dropped by IsItTimeForNewcam). The
+// heli shots MOVIECAM15 to 19 use Android's HELI_CAM_* above; MOVIECAM1, 2, 3 and 5 get names after them (real names
+// unknown; Android writes these as literals): how far ahead of the player along its speed the camera is put, and how
+// far (on the ground plane) the player may get from it, or how close, before the shot ends. The cameras' offsets to the
+// side and heights over the ground stay numbers, one per shot
+#define MOVIECAM1_DIST_AWAY 20.0f
+#define MOVIECAM1_MAX_DIST_AWAY 40.0f
+#define MOVIECAM1_DIST_TOO_CLOSE 4.5f
+#define MOVIECAM2_DIST_AWAY 16.0f
+#define MOVIECAM2_MAX_DIST_AWAY 29.0f
+#define MOVIECAM2_DIST_TOO_CLOSE 2.0f
+#define MOVIECAM3_DIST_AWAY 30.0f
+#define MOVIECAM3_MAX_DIST_AWAY 48.0f
+#define MOVIECAM5_DIST_AWAY 30.0f
+#define MOVIECAM5_MAX_DIST_AWAY 38.0f
+// real name unknown: the ground under a fixed shot's place is searched for from this far above it, and a roof from this
+// far below it
+#define MOVIECAM_GROUND_PROBE_HEIGHT 5.0f
+// real name unknown: the near clip the wheel and fixed cinema shots set
+#define MOVIECAM_NEAR_CLIP 0.15f
 
 bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
 {
@@ -9081,7 +9110,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
         if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
             return true;
 
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
         break;
     }
     case MOVIECAM1:
@@ -9100,9 +9129,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 40.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
+        if (Diff.Magnitude() > MOVIECAM1_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
             return true;
-        if (Diff.Magnitude() < 4.5f)
+        if (Diff.Magnitude() < MOVIECAM1_DIST_TOO_CLOSE)
             return true;
         break;
     case MOVIECAM2:
@@ -9128,9 +9157,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
                 TempNearClip = 0.05f;
             SetNearClipScript(TempNearClip);
         }
-        if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
+        if ((Diff.Magnitude() > MOVIECAM2_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < MOVIECAM2_DIST_TOO_CLOSE)
             return true;
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
         break;
     case MOVIECAM3:
         if (tExpired > aNewReasonableMaxTimeForSomeCams)
@@ -9140,9 +9169,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 48.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
+        if (Diff.Magnitude() > MOVIECAM3_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
             return true;
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
         break;
     case MOVIECAM4:
         if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
@@ -9164,7 +9193,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 38.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
+        if (Diff.Magnitude() > MOVIECAM5_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
             return true;
         break;
     case MOVIECAM6:
@@ -9213,9 +9242,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 44.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
+        if (Diff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_ONE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
             return true;
-        if (Diff.Magnitude() < 3.0f)
+        if (Diff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_ONE)
             return true;
         break;
     case MOVIECAM16:
@@ -9228,9 +9257,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 50.0f)
+        if (Diff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_TWO)
             return true;
-        if (Diff.Magnitude() < 3.0f)
+        if (Diff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_TWO)
             return true;
         break;
     case MOVIECAM17:
@@ -9243,9 +9272,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 50.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
+        if (Diff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_THREE && DotProduct(FindPlayerSpeed(), Diff) > 0.0f)
             return true;
-        if (Diff.Magnitude() < 2.0f)
+        if (Diff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_THREE)
             return true;
         break;
     case MOVIECAM18:
@@ -9255,9 +9284,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
                                            false, false))
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
-        if (Diff.Magnitude() > 57.0f)
+        if (Diff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FOUR)
             return true;
-        if (Diff.Magnitude() < 1.0f)
+        if (Diff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FOUR)
             return true;
         break;
     case MOVIECAM19:
@@ -9268,9 +9297,9 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         Diff = FindPlayerCoors() - m_vecFixedModeSource;
         Diff.z = 0.0f;
-        if (Diff.Magnitude() > 36.0f)
+        if (Diff.Magnitude() > HELI_CAM_MAX_DIST_AWAY_FIVE)
             return true;
-        if (Diff.Magnitude() < 2.0f)
+        if (Diff.Magnitude() < HELI_CAM_DIST_TOO_CLOSE_FIVE)
             return true;
         break;
     // the cinematic cams' checks pass true here, where Android's pass false
@@ -9378,7 +9407,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed();
         Speed.z = 0.0f;
         Speed.Normalise();
-        FixedCoors += Speed * 20.0f;
+        FixedCoors += Speed * MOVIECAM1_DIST_AWAY;
         FixedCoors += CVector(Speed.y * 3.0f, -Speed.x * 3.0f, 0.0f);
         if (FindPlayerVehicle())
         {
@@ -9388,12 +9417,12 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
                     return false;
             }
         }
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + MOVIECAM_GROUND_PROBE_HEIGHT, &bIs, NULL);
         if (bIs)
             FixedCoors.z = NewZ + 1.5f;
         else
         {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - MOVIECAM_GROUND_PROBE_HEIGHT, &bIs);
             if (bIs)
                 FixedCoors.z = NewZ + 1.5f;
         }
@@ -9403,7 +9432,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
         Diff = FindPlayerCoors() - FixedCoors;
         Diff.z = 0.0f;
-        if ((Diff.Magnitude() > 40.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 4.5f)
+        if ((Diff.Magnitude() > MOVIECAM1_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < MOVIECAM1_DIST_TOO_CLOSE)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
@@ -9425,14 +9454,14 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed();
         Speed.z = 0.0f;
         Speed.Normalise();
-        FixedCoors += Speed * 16.0f;
+        FixedCoors += Speed * MOVIECAM2_DIST_AWAY;
         FixedCoors += CVector(Speed.y * 2.5f, -Speed.x * 2.5f, 0.0f);
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + MOVIECAM_GROUND_PROBE_HEIGHT, &bIs, NULL);
         if (bIs)
             FixedCoors.z = NewZ + 0.5f;
         else
         {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - MOVIECAM_GROUND_PROBE_HEIGHT, &bIs);
             if (bIs)
                 FixedCoors.z = NewZ + 0.5f;
         }
@@ -9442,12 +9471,12 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
             return false;
         Diff = FindPlayerCoors() - FixedCoors;
         Diff.z = 0.0f;
-        if ((Diff.Magnitude() > 29.0f && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < 2.0f)
+        if ((Diff.Magnitude() > MOVIECAM2_MAX_DIST_AWAY && DotProduct(FindPlayerSpeed(), Diff) > 0.0f) || Diff.Magnitude() < MOVIECAM2_DIST_TOO_CLOSE)
             return false;
 
         SetCamPositionForFixedMode(FixedCoors, CVector(0.0f, 0.0f, 0.0f));
         TakeControl(FindPlayerEntity(), CCam::MODE_FIXED, TRANS_JUMP_CUT, OBBE_CAM_CONTROL);
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
 
         if (CameraObscuredByWaterLevel())
             return false;
@@ -9457,7 +9486,7 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         Speed = FindPlayerSpeed();
         Speed.z = 0.0f;
         Speed.Normalise();
-        FixedCoors += Speed * 30.0f;
+        FixedCoors += Speed * MOVIECAM3_DIST_AWAY;
         FixedCoors += CVector(Speed.y * 8.0f, -Speed.x * 8.0f, 0.0f);
         FixedCoors.z += 16.0f;
 
@@ -9471,21 +9500,21 @@ bool CCamera::TryToStartNewCamMode(Int32 MovieCamMode)
         if (CameraObscuredByWaterLevel())
             return false;
 
-        RwCameraSetNearClipPlane(Scene.camera, 0.15f);
+        RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
         return true;
     case MOVIECAM5:
         FixedCoors = FindPlayerCoors();
         Speed = FindPlayerSpeed();
         Speed.z = 0.0f;
         Speed.Normalise();
-        FixedCoors += Speed * 30.0f;
+        FixedCoors += Speed * MOVIECAM5_DIST_AWAY;
         FixedCoors += CVector(-Speed.y * 6.0f, Speed.x * 6.0f, 0.0f);
-        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + 5.0f, &bIs, NULL);
+        NewZ = CWorld::FindGroundZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z + MOVIECAM_GROUND_PROBE_HEIGHT, &bIs, NULL);
         if (bIs)
             FixedCoors.z = NewZ + 3.5f;
         else
         {
-            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - 5.0f, &bIs);
+            NewZ = CWorld::FindRoofZFor3DCoord(FixedCoors.x, FixedCoors.y, FixedCoors.z - MOVIECAM_GROUND_PROBE_HEIGHT, &bIs);
             if (bIs)
                 FixedCoors.z = NewZ + 3.5f;
         }

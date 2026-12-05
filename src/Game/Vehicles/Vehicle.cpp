@@ -676,7 +676,7 @@ void CVehicle::SetRemap(int32 index)
 // m_storedCollisionLighting holds four lightings, the first two from StoredCollPolys[0] and the last two from [1]
 void CVehicle::SetCollisionLighting(uint8 light)
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_STORED_COLLISION_LIGHTINGS; i++)
         m_storedCollisionLighting[i] = light;
 }
 
@@ -692,7 +692,7 @@ void CVehicle::CalculateLightingFromCollision()
 {
     float lighting = 0.0f;
     float wheelLighting;
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_STORED_COLLISION_LIGHTINGS; i++)
     {
         wheelLighting = CColTriangle::CalculateLighting(m_storedCollisionLighting[i], 0.5f);
         lighting += wheelLighting;
@@ -1231,7 +1231,7 @@ static bool HasBurstTyre(CVehicle *pVehicle)
 {
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        for (int32 i = 0; i < 4; i++)
+        for (int32 i = 0; i < MAX_WHEELS; i++)
             if (((CAutomobile *)pVehicle)->Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
                 return true;
     }
@@ -2815,10 +2815,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         bool bInAir = false;
         if (GetBaseVehicleType() != VEHICLE_TYPE_CAR ||
-            (GetModelIndex() != MODEL_VORTEX && ((CAutomobile *)this)->m_aWheelRatios[0] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[1] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[2] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[3] == 1.0f &&
+            (GetModelIndex() != MODEL_VORTEX && ((CAutomobile *)this)->m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f &&
              (GetModelIndex() != MODEL_SKIMMER || !m_nPhysicalFlags.bIsInWater || fForwardSpd > 0.2f)))
             bInAir = true;
 
@@ -3584,7 +3584,7 @@ RwObject *SetVehicleAtomicVisibilityCB(RwObject *pObject, void *data)
 {
     if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK)
     {
-        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3) == (int32)(u_native)data)
+        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK) == (int32)(u_native)data)
             RpAtomicSetFlags(pObject, rpATOMICRENDER);
         else
             RpAtomicSetFlags(pObject, 0);
@@ -4964,7 +4964,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         }
         break;
     case WS_SKIDDING:
-        if (nOptionFlags & 4)
+        if (nOptionFlags & WHEEL_PARTICLES_NO_SKID)
             break;
         if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
             doRubberParticles)
@@ -5077,7 +5077,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         if (fSpeed > 0.03f)
             AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater);
         if (((m_nVehicleFlags.bAlwaysSkidMarks && (nWheelIndex & 1) && m_vecMoveSpeed.Magnitude2D() > 0.04f) ||
-             *pBloody || (nOptionFlags & 2)) &&
+             *pBloody || (nOptionFlags & WHEEL_PARTICLES_MORE_SKIDMARKS)) &&
             nWheelStatus != DT_WHEEL_BURST)
         {
             CVector wheelPos = *pVecPos;
@@ -5118,10 +5118,10 @@ bool CVehicle::GetSpecialColModel()
                 m_aSpecialColModel[i].AllocateData();
             m_aSpecialColModel[i] = CModelInfo::GetColModel(m_nModelIndex);
             m_aSpecialHydraulicData[i].fJackedUpper = 100.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[0] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[1] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[2] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[3] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[FRONT_LEFT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[REAR_LEFT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[FRONT_RIGHT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[REAR_RIGHT_WHEEL] = 0.0f;
             return true;
         }
     }
@@ -5502,11 +5502,11 @@ bool CVehicle::SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32 &repla
     }
     if (upgrade == VEH_UPGRADE_NITRO && GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        int8 nBoosts = 2;
+        int8 nBoosts = NITRO_BOOSTS_SMALL;
         if (modelId == MI_NITRO_BOTTLE_LARGE)
-            nBoosts = 5;
+            nBoosts = NITRO_BOOSTS_LARGE;
         else if (modelId == MI_NITRO_BOTTLE_DOUBLE)
-            nBoosts = 10;
+            nBoosts = NITRO_BOOSTS_DOUBLE;
         if (hFlagsLocal & HF_NOS_INSTALLED)
             replacing = MI_NITRO_BOTTLE_SMALL;
         ((CAutomobile *)this)->NitrousControl(nBoosts);
@@ -6541,7 +6541,7 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
             {
                 CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
                 uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
+                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > PLANE_MISSILE_LOCK_ON_TIME)
                 {
                     iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
                     gCrossHair[0].m_red = 255;
@@ -6571,7 +6571,7 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
                 plane->m_FireMissilePressedTime = time_ms;
 
             uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-            if (delta_ms > 1500)
+            if (delta_ms > PLANE_MISSILE_LOCK_ON_TIME)
             {
                 gCrossHair[0].m_red = 255;
                 gCrossHair[0].m_green = 0;
@@ -7219,7 +7219,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     lightPos -= matVehicle.GetForward() * 0.1f;
 
     // the beam: four triangles fanned around the fifth vertex, the two far ones fully transparent
-    CVector verts[5];
+    CVector verts[HEADLIGHT_BEAM_NUM_VERTICES];
     verts[0] = lightPos - lightUpVec * 0.05f;
     verts[1] = lightPos + lightUpVec * 0.05f;
     verts[2] = lightPos + lightForward * 3.0f - lightUpVec * 0.5f;
@@ -7242,9 +7242,9 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     TempBufferRenderIndexList[10] = 2;
     TempBufferRenderIndexList[11] = 4;
 
-    TempBufferIndicesStored = 12;
+    TempBufferIndicesStored = HEADLIGHT_BEAM_NUM_INDICES;
 
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < HEADLIGHT_BEAM_NUM_VERTICES; i++)
     {
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2165).
         // Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
@@ -7256,9 +7256,9 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
         RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, alpha);
     }
 
-    TempBufferVerticesStored = 5;
+    TempBufferVerticesStored = HEADLIGHT_BEAM_NUM_VERTICES;
 
-    if (RwIm3DTransform(TempVertexBuffer.m_3d, 5, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    if (RwIm3DTransform(TempVertexBuffer.m_3d, HEADLIGHT_BEAM_NUM_VERTICES, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
     {
         RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
         RwIm3DEnd();
