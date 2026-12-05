@@ -9,6 +9,11 @@
 #include "../Core/Camera.h"
 #include "AudioFileQT.h"
 
+// The numbers left bare in this file (#4452), PC's own (Android has no QuickTime decoder): the sound converter's output
+// format (16-bit samples at 44100 Hz, as a 16.16 fixed point rate, and 44.1 samples a millisecond), the 64 KB source
+// buffer (0x10000), FSSpec's 256-byte Pascal string name (the SDK's Str255), and the padding up to the sound track
+// description's fields by their offsets
+
 // the rest of QuickTime 6's, as far as the decoder goes: QTML's functions are C ones
 enum
 {
@@ -303,7 +308,7 @@ bool CAudioFileQT::Initialise()
     m_nLengthMs = m_FillData.sourceDuration * (1.0f / 44.1f);
 
     m_bInitialised = true;
-    if (GetStreamLengthMs() < 7000)
+    if (GetStreamLengthMs() < MIN_STREAM_LENGTH_MS)
         m_bInitialised = false;
     return m_bInitialised;
 }

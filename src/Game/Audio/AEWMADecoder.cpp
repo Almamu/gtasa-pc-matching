@@ -148,7 +148,7 @@ bool CAEWMADecoder::Initialise()
                                 operator delete(pIndices);
                                 pHeaderInfo->Release();
                                 m_bInitialised = true;
-                                if (GetStreamLengthMs() >= 7000)
+                                if (GetStreamLengthMs() >= MIN_STREAM_LENGTH_MS)
                                     bResult = true;
                             }
                         }
