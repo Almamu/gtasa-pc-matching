@@ -92,6 +92,11 @@
 #define RUNWAY_LIGHTS_RANGE 500.0f  // real name unknown
 #define RUNWAY_LIGHT_STEP 100  // real name unknown
 #define RUNWAY_LIGHT_TIME 3  // real name unknown
+#if defined(GTA_FIXES)
+// the runway's light takes a step once a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the pause-mode clock
+// (#4956): every frame at PC's 25 fps, whose frames are longer than RUNWAY_LIGHT_TIME
+#define RUNWAY_LIGHT_FRAME_MS 40
+#endif
 
 // the 3D markers over blips (DrawBlips): a mission blip's cylinder (alpha and pulse period) and an entity's cone (pulse
 // period, pulse fraction and rotation rate; the cylinder pulses as much). Real names unknown: Android has the literals
