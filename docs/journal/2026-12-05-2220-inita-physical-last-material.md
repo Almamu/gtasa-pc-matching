@@ -12,8 +12,8 @@ so it only matters until that first happens.
 **Who reads it before then.** With a sentinel (200) in the constructor of a scratch build, ASan named the readers:
 - `CAEVehicleAudioEntity::ProcessVehicleRoadNoise`, which picks a car's road noise (grass, gravel/sand/water rumble or
   tarmac) by it. A car the traffic makes in `STATUS_SIMPLE` (moved along its path, no collision) never sets it, and
-  has four contact wheels, so it kept the old car's surface for as long as it stayed simple: 30 cars, 19,004 car-frames
-  in 4 min of driving, 36 cars, 34,519 car-frames on foot, nearly all in `STATUS_SIMPLE`.
+  has four contact wheels, so it kept the old car's surface for as long as it stayed simple: 32 cars, 27,269 car-frames
+  in 4 min of driving, 38 cars, 41,018 car-frames in 4 min on foot, nearly all in `STATUS_SIMPLE`.
 - the player's first frame (`CTaskSimplePlayerOnFoot::PlayerControlZelda`'s `CantSprintOn`), a new ped's first
   frames (`CPed::CalculateNewVelocity`'s stairs test, `CPed::UpdatePosition`'s steep-slope test) and
   `CTaskComplexWanderStandard::LookForChatPartners`'s pavement test of another ped. Setting every new entity's value to
