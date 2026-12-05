@@ -128,6 +128,11 @@ static const float SEAPLANE_ENDO_TIME = 300.0f;
 // the forward speed the nose-over keeps a time step: PC's 1 + SEAPLANE_H_FWD_MULT (0.5) a 25 fps frame, its root
 #define SEAPLANE_H_FWD_KEEP_PER_TIME_STEP 0.7071068f
 #endif
+#if defined(GTA_FIXES)
+// the time step FlyingControl's speed-dependent turn damping raises the turn resistance to inside its bracket (#4956):
+// PC's 25 fps frame in time steps
+#define FLYING_SPEED_RES_TIME_STEP 2.0f
+#endif
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 static const float fSeaPlaneWaterResistance = 30.0f;
 static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
@@ -3112,6 +3117,47 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     else if (nType == FLIGHTMODEL_HELI || nType == FLIGHTMODEL_AUTOGYRO)
         fSpeedDampingScale = m_vecMoveSpeed.Magnitude() + 1.0f;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With a speed resistance (every
+    // plane's and heli's handling has one), PC damps the turn speed by the bracket below raised to the time step, but
+    // the turn resistance inside it is vecResistance, already raised to the time step: the turn resistance is raised to
+    // the time step's square a frame, so the shorter the frame, the less it damps (a turn resistance of 0.998 is 0.992
+    // a 25 fps frame, 0.82 a second, and 0.965 a second at 140 fps). A Dodo flying level climbed with its nose 10.4
+    // degrees up 9 s later at 25 fps, 12.7 at 60, 14.0 at 140 and 14.7 at 300, and a Skimmer pulled out of a dive 6.6
+    // degrees nose up at 140 fps where it was still 2.3 down at 25. Here the resistance in the bracket is raised to 25
+    // fps's time step, PC's at 25 fps, so at 25 fps nothing changes
+    CVector vecSpeedResistance;
+    vecSpeedResistance.x = CMaths::Pow(pFlyingHandling->vecTurnRes.x, FLYING_SPEED_RES_TIME_STEP);
+    vecSpeedResistance.y = CMaths::Pow(pFlyingHandling->vecTurnRes.y, FLYING_SPEED_RES_TIME_STEP);
+    vecSpeedResistance.z = CMaths::Pow(pFlyingHandling->vecTurnRes.z, FLYING_SPEED_RES_TIME_STEP);
+    if (pFlyingHandling->vecSpeedRes.x > 0.0f)
+        vecSpeedDampForce.x =
+            m_vecTurnSpeedTemp.x *
+                CMaths::Pow(vecSpeedResistance.x /
+                                (1.0f + pFlyingHandling->vecSpeedRes.x * m_vecTurnSpeedTemp.x * m_vecTurnSpeedTemp.x),
+                            CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.x;
+    else
+        m_vecTurnSpeedTemp.x *= CMaths::Pow(vecResistance.x, fSpeedDampingScale);
+    if (pFlyingHandling->vecSpeedRes.y > 0.0f)
+        vecSpeedDampForce.y =
+            m_vecTurnSpeedTemp.y *
+                CMaths::Pow(vecSpeedResistance.y /
+                                (1.0f + pFlyingHandling->vecSpeedRes.y * m_vecTurnSpeedTemp.y * m_vecTurnSpeedTemp.y),
+                            CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.y;
+    else
+        m_vecTurnSpeedTemp.y *= CMaths::Pow(vecResistance.y, fSpeedDampingScale);
+    if (pFlyingHandling->vecSpeedRes.z > 0.0f)
+        vecSpeedDampForce.z =
+            m_vecTurnSpeedTemp.z *
+                CMaths::Pow(vecSpeedResistance.z /
+                                (1.0f + pFlyingHandling->vecSpeedRes.z * m_vecTurnSpeedTemp.z * m_vecTurnSpeedTemp.z),
+                            CTimer::GetTimeStep()) -
+            m_vecTurnSpeedTemp.z;
+    else
+        m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
+#else
     // The denominators are left-associated, res times the speed times the speed, as libGTASA's columns order them
     // (4135, 4143, 4151: the `+` at 45 ahead of the products, then res * x at 76 and the second * at 97), where
     // Android brackets the second product
@@ -3142,6 +3188,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             m_vecTurnSpeedTemp.z;
     else
         m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
+#endif
 
     m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeedTemp);
     // One compound assignment, as libGTASA has it: its DWARF inlines CVector::operator*=(float) at line 4162, whose three
