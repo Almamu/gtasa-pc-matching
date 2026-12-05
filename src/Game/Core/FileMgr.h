@@ -8,6 +8,10 @@
 #undef GetCurrentDirectory
 #endif
 
+// ms_rootDirName's and ms_dirName's size, and LoadTextFile's read size. Real names unknown: Android has the literals
+#define FILEMGR_DIR_NAME_SIZE 128  // real name unknown
+#define FILEMGR_READ_CHUNK_SIZE 0x4000  // real name unknown
+
 class CFileMgr
 {
 public:
@@ -48,6 +52,6 @@ private:
     static uint32 ms_layerStart;
 
 private:
-    static char ms_rootDirName[128];
-    static char ms_dirName[128];
+    static char ms_rootDirName[FILEMGR_DIR_NAME_SIZE];
+    static char ms_dirName[FILEMGR_DIR_NAME_SIZE];
 };

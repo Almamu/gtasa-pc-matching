@@ -14,6 +14,9 @@
 // getDvdGamePath
 #include "../win/osw.h"
 
+// The numbers left bare in this file (#4452): the file names' room past the pack's base name (47 and 21 characters,
+// for the folders, the extension and the terminator)
+
 CAETrackLoader::CAETrackLoader()
     : m_bInitialised(false),
       m_pDvdGamePath(NULL)

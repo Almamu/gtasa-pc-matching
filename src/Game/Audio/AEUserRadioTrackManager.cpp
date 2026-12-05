@@ -42,6 +42,13 @@
 
 #include "AEWMADecoder.h"
 
+// the file types InitializeUtrax knows by their extension, and how deep writeSaUtraxDat follows folders. Real names
+// unknown: Android has no user tracks
+#define NUM_USER_TRACK_FILE_TYPES 8  // real name unknown
+#define USER_TRACKS_MAX_FOLDER_DEPTH 15  // real name unknown
+
+// The numbers left bare in this file (#4452): an extension's 8 bytes, and the paths' room for what's appended (6
+// and 15 bytes, enough for "\\*.*" and "\\User Tracks\\" as the code writes them, and the terminator)
 struct tUserTrackFileType
 {
     char m_Extension[8];
@@ -49,7 +56,7 @@ struct tUserTrackFileType
 };
 
 // 8cbb28: an mp3 is QuickTime's, or Windows Media's without it (InitializeUtrax)
-tUserTrackFileType audioFileTypes[8] = {
+tUserTrackFileType audioFileTypes[NUM_USER_TRACK_FILE_TYPES] = {
     {".ogg", USER_TRACK_OGG},       {".mp3", USER_TRACK_QUICKTIME}, {".wav", USER_TRACK_WAV},
     {".wma", USER_TRACK_WMA},       {".wmv", USER_TRACK_WMA},       {".aac", USER_TRACK_QUICKTIME},
     {".m4a", USER_TRACK_QUICKTIME}, {".mov", USER_TRACK_QUICKTIME},
@@ -205,7 +212,7 @@ Int32 CUserTracksStuff::getAudioFileTypeByName(const char *pName)
 
     if (!pExtension)
         return USER_TRACK_NONE;
-    for (UInt32 i = 0; i < 8; i++)
+    for (UInt32 i = 0; i < NUM_USER_TRACK_FILE_TYPES; i++)
     {
         if (!_stricmp(audioFileTypes[i].m_Extension, pExtension))
             return audioFileTypes[i].m_nType;
@@ -343,7 +350,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo 
 {
     WIN32_FIND_DATAA FindData;
 
-    if (depth >= 15)
+    if (depth >= USER_TRACKS_MAX_FOLDER_DEPTH)
         return 0;
 
     char *pSearch = new char[lstrlenA(pPath) + 6];
