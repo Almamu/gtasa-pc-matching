@@ -1251,7 +1251,42 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
   fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames and 15 s of game time later (#4792).
   `$GTASA_SAVE_SLOT` saves after that (the new game's mission failed first: a save made on a mission crashes the game
   that loads it, below), `$GTASA_LOAD_SLOT` loads a slot from the main menu as its load screen does, and reports the
-  player's position and area, the clock and the money 100 frames into the game.
+  player's position and area, the clock and the money 4 s of game time into the game. The load is asked a frame after the
+  menu opens (#5153), or on its first frame with `GTASA_PORT_PLAY` or `$GTASA_SCENE`, which leave the menu at the end
+  of that frame (before hookA, #4956, such a run never loaded the slot and played a new game; its report said day 1,
+  money 0).
+- **A mission from a save** (#4956, hookA: the frame-rate agents' mission-level comparisons): `$GTASA_START_MISSION`,
+  with `$GTASA_LOAD_SLOT`, starts a mission as its trigger in main.scm does, once the save is in play (its report made)
+  and the trigger's own tests pass: `$ONMISSION` 0 and no mission script running, the player playing and
+  `CanPlayerStartMission`, no cutscene. Then, as the trigger: `$ONMISSION` set to 1 (so no trigger of main.scm's starts
+  its own mission), and `LOAD_AND_LAUNCH_MISSION_INTERNAL` run through its own handler by a script of the hook's (the
+  mission read from main.scm after the 200,000 bytes of main script, its locals wiped, started as the one mission).
+  - The value is the mission's index in main.scm's table (`LOAD_AND_LAUNCH_MISSION_INTERNAL`'s operand) or its
+    `SCRIPT_NAME` in any case: `SWEET1` is 13, `CRASH1` 22, `GUNS1` (RYDER_1, "Home Invasion") 24, `RYDER2` 26,
+    `SMOKE2` 28, `CESAR1` 36.
+  - `$GTASA_START_MISSION_AT "x y z heading [car]"`: the player is put on the trigger's marker in the main map first
+    (area 0, its buildings, the scene loaded), 3 s of game time before the start, the same at every frame rate; `car`, a
+    model, puts him in a new car of it (`WARP_CHAR_INTO_CAR`'s handler) for a trigger that wants one. Without it the
+    player must already be in the main map: a save is made in a safehouse, and a mission started inside keeps the
+    interior's area (SWEET1 left CJ in area 3 on Grove Street). The markers are main.scm's globals: Sweet's door 2515.07
+    -1673.98 12.71 (`$1848`), Ryder's 2459.55 -1687.75 12.56 (`$1860`), Smoke's 2070.87 -1703.01 12.55 (`$1872`),
+    Tenpenny's (CRASH) 1042.85 -1338.62 12.55 (`$1908`), Cesar's 1801.08 -2117.92 12.56 (`$1920`; in a low rider,
+    CESAR1's `IS_CAR_LOW_RIDER`: 567). Give a z a metre up.
+  - `$GTASA_SCENE_READY`'s file says `mission <n> <NAME> started at frame <f>, game time <ms>`, then `... ended ...`
+    when the mission's `MISSION_HAS_FINISHED` runs (passed, failed, the player wasted or busted). Not with
+    `$GTASA_SCENE` (its fixed camera and empty streets every frame), and not in a new game, whose start-up launches its
+    own missions (INITIAL, INITIL2, INTRO) whatever runs.
+  - `$GTASA_SKIP_CUTSCENES` skips every cutscene as the skip button does (the mission's own, without `$GTASA_SCENE`).
+  - **Why not by hand:** fpsDiff's launch (LOAD_AND_LAUNCH's work copied into a test block) crashed in
+    `ProcessCommands0To99` at every rate. Its runs had `GTASA_PORT_PLAY` with `GTASA_LOAD_SLOT`, so (above) a new game
+    ran, its `intro` mission script still running; the new mission was read over the one mission script space, and
+    `intro`'s next command, at 200,469, was CRASH1's bytes: opcode 17,742, past the handler table (2,699). The game
+    never starts a mission over another. A trigger also tests more than the place: CESAR1 started on foot crashes in
+    `STORE_CAR_CHAR_IS_IN` (a NULL car, PC's code), so its `car` is needed.
+  - Checked (headless i386, null renderer, every frame exactly 1000/R ms, the user's day-22 save): SWEET1, GUNS1,
+    RYDER2, SMOKE2, CRASH1 and CESAR1 (in a Savanna) each run 60 s of game time from their start at 30 and at 140 fps
+    with no crash, cutscenes skipped. TRUTH1 and SYN1 run too, but their markers are in areas the save hasn't opened:
+    four stars, and TRUTH1's CJ is killed (the mission ends, as it would on PC).
 - **Windows**: tools/playtest.py's recipe (its prefix functions, now importable): a wine prefix of its own under
   `--work` (never `~/.wine`), sound into ALSA's null device, the logos and movies skipped in a throwaway copy of the exe,
   on a private Xvfb of 800x600 (an explicit display from :200 up; playtest.py no longer uses `-displayfd`) with openbox
