@@ -246,8 +246,8 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
 
 - `render_null.cpp`: without GL ES 2 (the headless build, or `-DGTASA_PORT_RENDERER=null`), `_rwDeviceGetHandle`'s
-  RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
-  `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
+  RenderWare device that draws nothing (rasters with memory, native textures read past as named textures of their
+  size, 32-bit, whose memory is made at their first lock, `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
   modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
   skin2 only without GL ES 2) and the game's D3D9 units (TexturePool; Pipes/MBR and `CClouds::RenderHorizon`, which
   PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, #4451), and
