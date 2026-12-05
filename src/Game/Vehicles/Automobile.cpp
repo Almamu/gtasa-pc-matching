@@ -613,6 +613,11 @@ void CAutomobile::SetupSuspensionLines()
     }
 }
 
+#if defined(GTA_FIXES)
+// the hydraulics' counter's step (#4956): PC's 25 fps frame, 40 ms
+#define HYDRAULIC_COUNTER_INTERVAL_MS 40
+#endif
+
 /* PC's (done): the standard length is multiplied in each arm, (upper - lower) * mult (`*=` in each arm makes cl pick the
    constant and multiply once); the stopped limits are (1.0f - HYDRAULIC_CRAWL_LENGTH_MULT) * fStdLength * 0.5f from the
    standard ones (Android folds it to 0.15f); the lowering test is `< ACTIVE_COUNTER + 1` (`cmp cx, 3Dh; jae`, where
@@ -725,6 +730,34 @@ void CAutomobile::HydraulicControl()
     }
 
     bool bResetHistory = false;
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The counter that keeps the
+    // hydraulics up counts frames: once the car is still, it drops by one a frame from ACTIVE_COUNTER (after the stick)
+    // or CRAWL_COUNTER (after driving), and at 0 the car sinks to its parked height. So the shorter the frame, the
+    // sooner it sinks: a Savanna stayed up 2.4 s after the stick at 25 fps, 0.49 at 140 and 0.06 at 1000, and 0.76 s
+    // after stopping at 25 fps, 0.14 at 140 and 0.02 at 1000. Here the counter moves only on a frame that starts a
+    // new 40 ms (PC's 25 fps frame) of the game clock, so it counts 40 ms; at 25 fps nothing changes
+    bool bHydraulicsTick = CTimer::GetTimeInMilliseconds() / HYDRAULIC_COUNTER_INTERVAL_MS !=
+                           CTimer::GetPreviousTimeInMilliseconds() / HYDRAULIC_COUNTER_INTERVAL_MS;
+    if (m_nSuspensionHydraulics < CRAWL_COUNTER && fPrevSpeed > MAX_RESTING_SPEED && GetGasPedal() != 0.0f)
+    {
+        if (m_nSuspensionHydraulics == 0)
+        {
+            m_nSuspensionHydraulics = CRAWL_COUNTER;
+            m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_ON, 0.0f);
+            bResetHistory = true;
+        }
+        else if (bHydraulicsTick)
+            m_nSuspensionHydraulics++;
+    }
+    else if (m_nSuspensionHydraulics > 0 && m_nSuspensionHydraulics < ACTIVE_COUNTER + 1 &&
+             fPrevSpeed < MAX_LOWER_SPEED && bHydraulicsTick)
+    {
+        m_nSuspensionHydraulics--;
+        if (m_nSuspensionHydraulics == 0)
+            m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_OFF, 0.0f);
+    }
+#else
     if (m_nSuspensionHydraulics < CRAWL_COUNTER && fPrevSpeed > MAX_RESTING_SPEED && GetGasPedal() != 0.0f)
     {
         if (m_nSuspensionHydraulics == 0)
@@ -743,6 +776,7 @@ void CAutomobile::HydraulicControl()
         if (m_nSuspensionHydraulics == 0)
             m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_SUSPENSION_OFF, 0.0f);
     }
+#endif
 
     if (pPlayerPed && pPlayerPed->GetPadFromPlayer()->HornJustDown())
     {
@@ -838,7 +872,12 @@ void CAutomobile::HydraulicControl()
 
         if (m_nSuspensionHydraulics >= JACKED_COUNTER)
         {
+#if defined(GTA_FIXES)
+            // the jacked count's 4 steps, 40 ms each, as above
+            if (m_nSuspensionHydraulics < JACKED_COUNTER + 4 && bHydraulicsTick)
+#else
             if (m_nSuspensionHydraulics < JACKED_COUNTER + 4)
+#endif
                 m_nSuspensionHydraulics++;
 
             for (i = 0; i < MAX_WHEELS; i++)
