@@ -2835,7 +2835,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
                 // event every frame, and a ped that can't see it gets out of the way with a 1 in 10 chance (1 in 20
                 // for a slower car), drawn again every frame: in the last second before a car at 80 km/h hit them, 9%
                 // of peds standing with their back to it never moved at 25 fps and none at 60 or above, and 84% were
-                // hit at 25 fps, 50% at 140. Here the chance is drawn once every 40 ms of the game clock, PC's frame
+                // hit at 25 fps, 55% at 140. Here the chance is drawn once every 40 ms of the game clock, PC's frame
                 // at its 25 fps: on the other frames the ped doesn't react
                 if ((randNum > fNoAvoidChance ||
                      CTimer::GetTimeInMilliseconds() / VEHICLE_COLLISION_RESPONSE_ROLL_MS ==
