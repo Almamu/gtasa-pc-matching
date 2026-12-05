@@ -12,7 +12,7 @@
 //  - video modes are the window layer's (PortWindowGetVideoModes; setting one is PortWindowSetVideoMode), and
 //    RwCameraShowRaster ends a frame there;
 //  - rasters get memory of their own, so locking one works, and native textures are read past, each giving a texture
-//    of its name on a 1x1 raster;
+//    of its name on a 32-bit raster of its size, whose (zeroed) memory is made at its first lock;
 //  - pipelines and nodes are empty, immediate mode renders nothing.
 // The game's pipelines' plugin data (the night vertex colours, the env map's) aren't registered: their stream chunks
 // are skipped as unknown plugins' are, and GetExtraVertColourPtr has nothing to give.
@@ -249,7 +249,10 @@ RwBool SubRaster(void *subIn, void *parentIn, RwInt32)
 }
 
 // PC's native textures (d3d9texdic.c's format): the struct chunk starts with the platform id, the filter and
-// addressing, then the name and the mask's name; the rest (format, size, levels, pixels) is skipped
+// addressing, then the name and the mask's name, and the raster's format and size; the rest (levels, pixels) is
+// skipped. The raster has the texture's size, as code that locks a texture reads it by its width and stride
+// (CustomCarPlateMgr.cpp's drawPlateTextEE copies letters out of the plate charset's rows), at 32 bits, the depth
+// RasterCreate and RasterLock give every raster here; rwRASTERDONTALLOCATE leaves its memory to its first lock
 RwBool NativeTextureRead(void *streamIn, void *textureOut, RwInt32)
 {
     RwStream *stream = (RwStream *)streamIn;
@@ -259,6 +262,14 @@ RwBool NativeTextureRead(void *streamIn, void *textureOut, RwInt32)
         RwUInt32 filterAndAddress;
         RwChar name[32];
         RwChar mask[32];
+        RwInt32 format;
+        RwUInt32 d3dFormat;
+        RwUInt16 width;
+        RwUInt16 height;
+        RwUInt8 depth;
+        RwUInt8 numMipLevels;
+        RwUInt8 type;
+        RwUInt8 flags;
     } header;
     if (!RwStreamFindChunk(stream, rwID_STRUCT, &length, &version) || length < sizeof(header))
         return FALSE;
@@ -266,7 +277,8 @@ RwBool NativeTextureRead(void *streamIn, void *textureOut, RwInt32)
         return FALSE;
     if (!RwStreamSkip(stream, length - sizeof(header)))
         return FALSE;
-    RwRaster *raster = RwRasterCreate(1, 1, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    RwRaster *raster = RwRasterCreate(header.width ? header.width : 1, header.height ? header.height : 1, 32,
+                                      rwRASTERTYPETEXTURE | rwRASTERFORMAT8888 | rwRASTERDONTALLOCATE);
     if (!raster)
         return FALSE;
     RwTexture *texture = RwTextureCreate(raster);
