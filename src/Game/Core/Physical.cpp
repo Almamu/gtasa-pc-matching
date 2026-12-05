@@ -102,7 +102,16 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_LastMaterialToHaveBeenStandingOn
+    // as the pool's slot held it (the surface the slot's last car or ped stood on) until the entity's own collision
+    // sets it. A car the traffic makes in STATUS_SIMPLE (on its path, no collision) never sets it, yet
+    // ProcessVehicleRoadNoise picks its road noise by it, so it drove by with the grass or gravel sound of an older
+    // car. It starts at 0 (SURFACE_TYPE_DEFAULT), as Android's constructor sets it
+    m_LastMaterialToHaveBeenStandingOn = 0;
+#else
     // PC leaves m_LastMaterialToHaveBeenStandingOn alone
+#endif
 
     for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
     {
