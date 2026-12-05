@@ -12,7 +12,11 @@
 #include "../Core/Timer.h"
 #endif
 
-float gfFireFrequencyVariations[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f};
+float gfFireFrequencyVariations[AE_FIRE_NUM_FREQUENCY_VARIATIONS] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f};
+
+// The numbers left bare in this file (#4452) are Android's literals too: the sounds' volumes in dB (the whoosh's fade
+// down to -30, the thrust 17 below the event's volume and rising to 3 above it, the city noise 20 above), their
+// roll-offs and pitches, and the water's 0.06 frequency variance
 
 Int8 CAEFireAudioEntity::m_snLastFireFrequencyIndex;
 
@@ -73,16 +77,16 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             pSound->SetPosition(mFireMatrix.pos);
         }
 
-        if (pSound->GetAudioEvent() == 1)
+        if (pSound->GetAudioEvent() == AE_FIRE_EVENT_IGNITION_RISE)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume < pSound->GetClientVariable())
                 pSound->SetEmittedVolume(
                     MIN(fOldEmittedVolume + AE_FIRE_SOUND_STEP(2.0f), pSound->GetClientVariable()));
             else
-                pSound->SetAudioEvent(2);
+                pSound->SetAudioEvent(AE_FIRE_EVENT_IGNITION_FADE);
         }
-        else if (pSound->GetAudioEvent() == 2)
+        else if (pSound->GetAudioEvent() == AE_FIRE_EVENT_IGNITION_FADE)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > -30.0f)
@@ -90,12 +94,12 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else
                 pSound->StopSoundAndForget();
         }
-        else if (pSound->GetAudioEvent() == 4)
+        else if (pSound->GetAudioEvent() == AE_FIRE_EVENT_WATER_NOISE)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
                 pSound->SetEmittedVolume(AE_VOLUME_SILENT);
         }
-        else if (pSound->GetAudioEvent() == 3)
+        else if (pSound->GetAudioEvent() == AE_FIRE_EVENT_WATER)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
             {
@@ -120,21 +124,22 @@ void CAEFireAudioEntity::PlayFireSounds(tAudioEvent AudioEvent, CVector &vPositi
     float fEventVolume;
     CAESound LocalSound;
 
-    FireFrequencyIndex = (m_snLastFireFrequencyIndex + 1) % 5;
+    FireFrequencyIndex = (m_snLastFireFrequencyIndex + 1) % AE_FIRE_NUM_FREQUENCY_VARIATIONS;
     m_snLastFireFrequencyIndex = FireFrequencyIndex;
 
     fEventVolume = m_pAudioEventVolumes[AudioEvent];
 
     LocalSound.Initialise(SND_BANK_SLOT_EXPLOSIONS, SND_GENRL_EXPLOSIONS_FIRE_LOOP, this, vPosition, fEventVolume,
-                          2.0f, gfFireFrequencyVariations[FireFrequencyIndex], 1.0f, 0, 4, 0.0f, 0);
+                          2.0f, gfFireFrequencyVariations[FireFrequencyIndex], 1.0f, 0, SOUND_REQUEST_UPDATES, 0.0f, 0);
     m_pFireSound = AESoundManager.RequestNewSound(&LocalSound);
 
     if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_VEHICLE_GEN, SND_BANK_SLOT_VEHICLE_GEN))
     {
         LocalSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_THRUST, this,
                               vPosition, fEventVolume - 17.0f, 2.0f,
-                              gfFireFrequencyVariations[FireFrequencyIndex] * 0.6f, 1.0f, 0, 4, 0.0f, 0);
-        LocalSound.SetAudioEvent(1);
+                              gfFireFrequencyVariations[FireFrequencyIndex] * 0.6f, 1.0f, 0, SOUND_REQUEST_UPDATES,
+                              0.0f, 0);
+        LocalSound.SetAudioEvent(AE_FIRE_EVENT_IGNITION_RISE);
         LocalSound.SetClientVariable(fEventVolume + 3.0f);
         AESoundManager.RequestNewSound(&LocalSound);
     }
@@ -150,15 +155,15 @@ void CAEFireAudioEntity::PlayWaterSounds(tAudioEvent AudioEvent, CVector &vPosit
     fEventVolume = m_pAudioEventVolumes[AudioEvent];
 
     LocalSound.Initialise(SND_BANK_SLOT_COLLISIONS, SND_GENRL_COLLISIONS_WATER_LOOP, this,
-                          vPosition, fEventVolume, 2.0f, 0.75f, 0.6f, 0, 4, 0.0f, 0);
-    LocalSound.SetAudioEvent(3);
+                          vPosition, fEventVolume, 2.0f, 0.75f, 0.6f, 0, SOUND_REQUEST_UPDATES, 0.0f, 0);
+    LocalSound.SetAudioEvent(AE_FIRE_EVENT_WATER);
     // 0x3d75c290, one ulp above 0.06f
     LocalSound.SetFrequencyVariance(0.060000002f);
     m_pFireSound = AESoundManager.RequestNewSound(&LocalSound);
 
     LocalSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, this,
-                          vPosition, fEventVolume + 20.0f, 2.0f, 1.78f, 0.6f, 0, 4, 0.0f, 0);
+                          vPosition, fEventVolume + 20.0f, 2.0f, 1.78f, 0.6f, 0, SOUND_REQUEST_UPDATES, 0.0f, 0);
     LocalSound.SetFrequencyVariance(0.060000002f);
-    LocalSound.SetAudioEvent(4);
+    LocalSound.SetAudioEvent(AE_FIRE_EVENT_WATER_NOISE);
     m_pFireSound2 = AESoundManager.RequestNewSound(&LocalSound);
 }
