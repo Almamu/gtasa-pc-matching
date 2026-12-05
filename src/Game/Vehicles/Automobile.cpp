@@ -3225,6 +3225,30 @@ void CAutomobile::ProcessControl()
             fDistanceLimit = 0.005f;
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A car with no driver goes
+        // to sleep (its physics skipped) once it has been still for more than 10 frames, still being its speeds,
+        // averaged over about two frames, under limits times the time step and a frame's travel under a fixed
+        // distance: 440 ms at 25 fps, 79 ms at 140, with speed limits that tighten and a travel limit that loosens as
+        // the frame rate goes up. So a car woken still on the runway and lifted 2 m 200 ms later fell at 25 fps but
+        // stayed up in the air from 60 fps. Here the test is 25 fps's whatever the
+        // frame: its speed limits at 2.0 of time step, a 25 fps frame's share of its distance, the average's half kept
+        // a 25 fps frame, and the count moves only on a frame that starts a new 40 ms of the game clock; at 25 fps
+        // nothing changes
+        float fAverageKept = CMaths::Pow(STATIC_TEST_AVERAGE_KEPT, CTimer::GetTimeStep() / STATIC_TEST_FRAME_TIME_STEP);
+        m_vecAverageMoveSpeed = m_vecAverageMoveSpeed * fAverageKept + m_vecMoveSpeed * (1.0f - fAverageKept);
+        m_vecAverageTurnSpeed = m_vecAverageTurnSpeed * fAverageKept + m_vecTurnSpeed * (1.0f - fAverageKept);
+        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * STATIC_TEST_FRAME_TIME_STEP) &&
+             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * STATIC_TEST_FRAME_TIME_STEP) &&
+             GetDistanceTravelled() < fDistanceLimit * CTimer::GetTimeStep() / STATIC_TEST_FRAME_TIME_STEP &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() && GetDamageEntity()->GetIsTypePed()) &&
+             !(m_nPhysicalFlags.bIsInWater && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)) ||
+            bForceStatic)
+        {
+            if (CTimer::GetTimeInMilliseconds() / STATIC_TEST_FRAME_MS !=
+                CTimer::GetPreviousTimeInMilliseconds() / STATIC_TEST_FRAME_MS)
+                m_nNoOfStaticFrames++;
+#else
         m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
         m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
         // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
@@ -3236,6 +3260,7 @@ void CAutomobile::ProcessControl()
             bForceStatic)
         {
             m_nNoOfStaticFrames++;
+#endif
             if (m_nNoOfStaticFrames > 10 || bForceStatic)
             {
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
