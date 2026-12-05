@@ -560,7 +560,7 @@ void CAEAmbienceTrackManager::StartTrackPlayback()
 {
     AEAudioHardware.DisableBassEq();
     AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, AMBIENCE_STREAM, m_fAmbienceVolume, false);
-    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, AMBIENCE_STREAM, 0x21);
+    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, AMBIENCE_STREAM, AE_CHANNEL_FRONT_END | AE_CHANNEL_STREAM);
     AEAudioHardware.StartTrackPlayback();
 }
 
