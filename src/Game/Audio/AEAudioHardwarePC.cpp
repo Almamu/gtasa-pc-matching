@@ -8,6 +8,9 @@
 #include "AEStreamingChannel.h"
 #include "AEStaticChannel.h"
 #include "../FrontEnd/Frontend.h"
+#if defined(GTA_FIXES)
+#include "../Core/Timer.h"
+#endif
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
@@ -310,6 +313,17 @@ void CAEAudioHardware::SetChannelFrequencyScalingFactor(Int16 ClientHandle, UInt
         m_fRequestedChannelFrequencyScalingFactors[ClientHandle + Channel] = fScalingFactor;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). RescaleChannelVolumes, once a
+// frame from Service, ducks every other sound under the loudest one above 0 dB (an explosion, a gunshot's crack,
+// mission dialogue) and lets them back up by 1.2 dB a frame once it's gone (0.5 dB for a sound with
+// AE_CHANNEL_SMOOTH_DUCKING), so 6 dB came back in 0.2 s at 25 fps, 0.04 s at 140 and 0.02 s at 300. Here the steps are
+// a time step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
+#define AE_DUCKING_RELEASE(step) ((step)*0.5f * CTimer::GetTimeStep())
+#else
+#define AE_DUCKING_RELEASE(step) (step)
+#endif
+
 void CAEAudioHardware::RescaleChannelVolumes()
 {
     Bool8 bLoudestIsSmoothDucking = false, bLoudestFrontendIsSmoothDucking = false;
@@ -347,28 +361,28 @@ void CAEAudioHardware::RescaleChannelVolumes()
     {
         if (m_bLoudestOverallSoundWasSmoothDucking)
         {
-            if (m_fLoudestOverallSoundVolumeLastFrame - 0.5f > fLoudest)
+            if (m_fLoudestOverallSoundVolumeLastFrame - AE_DUCKING_RELEASE(0.5f) > fLoudest)
             {
-                fLoudest = m_fLoudestOverallSoundVolumeLastFrame - 0.5f;
+                fLoudest = m_fLoudestOverallSoundVolumeLastFrame - AE_DUCKING_RELEASE(0.5f);
                 bLoudestIsSmoothDucking = true;
             }
         }
         else
-            fLoudest = CMaths::Max(m_fLoudestOverallSoundVolumeLastFrame - 1.2f, fLoudest);
+            fLoudest = CMaths::Max(m_fLoudestOverallSoundVolumeLastFrame - AE_DUCKING_RELEASE(1.2f), fLoudest);
     }
 
     if (fLoudestFrontend < m_fLoudestFrontendSoundVolumeLastFrame)
     {
         if (m_bLoudestFrontendSoundWasSmoothDucking)
         {
-            if (m_fLoudestFrontendSoundVolumeLastFrame - 0.5f > fLoudestFrontend)
+            if (m_fLoudestFrontendSoundVolumeLastFrame - AE_DUCKING_RELEASE(0.5f) > fLoudestFrontend)
             {
-                fLoudestFrontend = m_fLoudestFrontendSoundVolumeLastFrame - 0.5f;
+                fLoudestFrontend = m_fLoudestFrontendSoundVolumeLastFrame - AE_DUCKING_RELEASE(0.5f);
                 bLoudestFrontendIsSmoothDucking = true;
             }
         }
         else
-            fLoudestFrontend = MAX(m_fLoudestFrontendSoundVolumeLastFrame - 1.2f, fLoudestFrontend);
+            fLoudestFrontend = MAX(m_fLoudestFrontendSoundVolumeLastFrame - AE_DUCKING_RELEASE(1.2f), fLoudestFrontend);
     }
 
     for (Channel = 0; Channel < m_nNumAudioChannels; Channel++)
