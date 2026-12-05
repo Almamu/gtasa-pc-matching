@@ -113,6 +113,12 @@ enum ePedState
 #define PED_FADE_OUT_STEP 8  // real name unknown
 #define PED_FADE_IN_STEP 16  // real name unknown
 #define PED_BLEED_DRAW_DIST_SQR 2500.0f  // real name unknown
+#if defined(GTA_FIXES)
+// a bleeding ped's countdown (BleedingFrames) steps once every PED_BLEED_FRAME_MS of the game clock, and a pool is
+// dropped once every PED_BLEED_POOL_MS (#4956): PC's frame at its 25 fps, and its four frames
+#define PED_BLEED_FRAME_MS 40
+#define PED_BLEED_POOL_MS 160
+#endif
 #define PED_DRUGGED_CHAT_PERIOD 16384  // real name unknown
 #define PED_CAR_BOX_CLEARANCE 0.355f  // real name unknown
 // CPed::PositionAttachedPed: a ped attached to a FIRELA with its offset's z more than this far down rides the ladder's
