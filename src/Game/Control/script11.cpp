@@ -70,6 +70,14 @@
 // file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
 // column (was `x * (PI / 180.0f)` in 2000To2099's heading)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script11.cpp has 7 of their 7 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+// Its ints left are Android's literals too: the local text buffers' sizes, the program counter's steps in
+// ReadStreamedScriptData (past each GOTO's 2-byte command and 1-byte type, 3, then its 4-byte address), a char blip's
+// scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), the special hydraulics' four script controls, and
+// GIVE_MELEE_ATTACK_TO_CHAR's attacks: 1 none, 2-5 one bit each (0x1-0x8), 6 all four (0xf, the player's default).
+
 // From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
 // NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
 void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
@@ -751,7 +759,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         TempVec = CVector(NewX, NewY, NewZ);
         pZone = CTheZones::FindSmallestZoneForPosition(&TempVec, TRUE);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((Char *)pGlobalVar, (Char *)&pZone->TextLabel, 8);
+        strncpy((Char *)pGlobalVar, (Char *)&pZone->TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     case COMMAND_IS_VAR_TEXT_LABEL_EMPTY:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -1106,11 +1114,11 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
                 CTheScripts::SwitchDefaultExists = FALSE;
             }
             CTheScripts::SwitchDefaultAddress = ScriptParams[3];
-            MaxPossibleParametersForThisCommand = 14;
+            MaxPossibleParametersForThisCommand = SWITCH_START_MAX_CASES * 2;
         }
         else if (CurrCommand == COMMAND_SWITCH_CONTINUED)
         {
-            MaxPossibleParametersForThisCommand = 18;
+            MaxPossibleParametersForThisCommand = SWITCH_CONTINUED_MAX_CASES * 2;
         }
         CollectParameters(MaxPossibleParametersForThisCommand);
         if (CTheScripts::NumberOfEntriesStillToReadForSwitch > MaxPossibleParametersForThisCommand)
@@ -1316,7 +1324,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
 
         CollectParameters(1);
         BlipIndex = CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC());
-        BlipIndex = CRadar::SetEntityBlip(BLIPTYPE_CHAR, ScriptParams[0], 1, BLIPDISPLAY_BOTH, ScriptName);
+        BlipIndex =
+            CRadar::SetEntityBlip(BLIPTYPE_CHAR, ScriptParams[0], BLIP_COLOUR_GREEN, BLIPDISPLAY_BOTH, ScriptName);
         CRadar::ChangeBlipScale(BlipIndex, 3);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
@@ -2019,7 +2028,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         fraction = temp_float - temp_int;
         fraction_int = (Int32)(fraction * CMaths::Pow(10.0f, ScriptParams[1]));
         strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel,
-                8);
+                SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = temp_int;
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = fraction_int;
         CTheScripts::NumberOfIntroTextLinesThisFrame++;

@@ -14,10 +14,14 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../IOP/cdstream/CdStream.h"
 
+// The numbers left bare in this file (#4452): the subscripts of UpdateVirtualChannels' FAKEMATCH block (the virtual
+// channels written out, explained there), a lone sound's first 4 sectors, the headroom's hundredths, the sectors' >> 11
+// (CDSTREAM_SECTOR_SIZE's 2048, as shifts) and the pak file name's buffer
+
 CAEMP3BankLoader::CAEMP3BankLoader()
 {
     m_bInitialised = false;
-    field_66a = 4;  // the CdStream channel the banks are read on
+    field_66a = BANK_CDSTREAM_CHANNEL;
 }
 
 CAEMP3BankLoader::~CAEMP3BankLoader()
@@ -256,7 +260,7 @@ void CAEBankLoader::readAudioStreams()
                     CMemoryMgr::Free(pRequest->pBuffer);
                     pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                     pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                    CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
+                    CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & CDSTREAM_SECTOR_MASK),
                                  NumSectors);
                     pRequest->Status = BANK_REQUEST_READING_SOUND;
 #if defined(GTA_FIXES)
@@ -283,7 +287,7 @@ void CAEBankLoader::readAudioStreams()
 
                 pRequest->pBuffer = CMemoryMgr::Malloc(NumSectors << 11, 0);
                 pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
-                CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
+                CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & CDSTREAM_SECTOR_MASK),
                              NumSectors);
                 pRequest->Status = BANK_REQUEST_READING;
 #if defined(GTA_FIXES)

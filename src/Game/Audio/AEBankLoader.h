@@ -14,6 +14,9 @@
 #define BANK_REQUEST_WAITING 1  // real name unknown
 #define BANK_REQUEST_READING 2  // real name unknown
 #define BANK_REQUEST_READING_SOUND 3  // real name unknown
+// the CdStream channel the bank loader reads on (field_66a). Real name unknown: Android's
+// loader reads its banks another way
+#define BANK_CDSTREAM_CHANNEL 4  // real name unknown
 
 typedef struct
 {

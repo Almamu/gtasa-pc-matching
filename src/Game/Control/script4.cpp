@@ -72,6 +72,13 @@
 // Camera.cpp
 extern bool gPlayerPedVisible;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script4.cpp has 5 of their 5 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+// Its ints left are Android's literals too: the local text buffers' sizes, LOAD_SPRITE's 15-character file names and
+// the txd path's 11 characters ("models\\txd\\"), CREATE_RANDOM_CHAR's 5 tries and a car park car's cruise speed of
+// 9, a pickup blip's scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), and the two commented in place.
+
 // 0x4810C0: only Android's ped group case, as the original tests ArrayToUse against SCRIPT_THING_PED_GROUP alone
 int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
 {
@@ -96,8 +103,8 @@ void CTheScripts::DrawScriptSpheres()
         {
             C3dMarkers::PlaceMarkerSet(ScriptSphereArray[loop].UniqueId, MARKER3D_CYLINDER2,
                                        ScriptSphereArray[loop].Centre, ScriptSphereArray[loop].Radius,
-                                       COLMISSIONMARKER.red, COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 228, 2048,
-                                       0.1f, 0);
+                                       COLMISSIONMARKER.red, COLMISSIONMARKER.green, COLMISSIONMARKER.blue,
+                                       BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
         }
     }
 }
@@ -467,7 +474,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtY =
             *(float *)&ScriptParams[1];
         strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel,
-                8);
+                SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = -1;
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = -1;
         CTheScripts::NumberOfIntroTextLinesThisFrame++;
@@ -963,7 +970,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         }
         if (!CModelInfo::GetModelInfo(NewPedOccupation)->GetRwObject())
         {
-            NewPedOccupation = 7;
+            NewPedOccupation = 7;  // ModelIds.h's MODEL_MALE01, which this file doesn't include
             NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
         }
         pPed = new CCivilianPed(NewPedType, NewPedOccupation);
@@ -1407,7 +1414,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CollectParameters(1);
         if (ScriptParams[0] == 1 || ScriptParams[0] == 2)
         {
-            AudioEngine.PreloadBeatTrack(ScriptParams[0] + 10);
+            AudioEngine.PreloadBeatTrack(ScriptParams[0] + 10);  // tune 1 or 2 is beat track 11 or 12
             AudioEngine.PlayPreloadedBeatTrack(true);
         }
         return 0;
@@ -1483,7 +1490,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         TempCoors = CVector(NewX, NewY, NewZ);
         C3dMarkers::PlaceMarkerSet((u_native)this + (u_native)PCPointer, MARKER3D_CYLINDER2, TempCoors,
                                    *(float *)&ScriptParams[3], COLMISSIONMARKER.red, COLMISSIONMARKER.green,
-                                   COLMISSIONMARKER.blue, 228, 2048, 0.1f, 0);
+                                   COLMISSIONMARKER.blue, BLIP_MARKER_SET_ALPHA, BLIP_MARKER_SET_PERIOD, 0.1f, 0);
         return 0;
     case COMMAND_SET_CAR_STATUS:
         CollectParameters(2);
@@ -1715,7 +1722,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     }
     case COMMAND_CREATE_RANDOM_CAR_FOR_CAR_PARK:
         CollectParameters(4);
-        if (CCarCtrl::NumRandomCars < 45)
+        if (CCarCtrl::NumRandomCars < CAR_GEN_MAX_RANDOM_CARS)
         {
             Int32 RandomModel;
             CVehicle *pNewVehicle;
@@ -1926,7 +1933,8 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CollectParameters(1);
         ActualIndex = CPickups::GetActualPickupIndex(ScriptParams[0]);
         BlipIndex = CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC());
-        BlipIndex = CRadar::SetEntityBlip(BLIPTYPE_PICKUP, ScriptParams[0], 6, BLIPDISPLAY_BOTH, ScriptName);
+        BlipIndex =
+            CRadar::SetEntityBlip(BLIPTYPE_PICKUP, ScriptParams[0], BLIP_COLOUR_BLUE_ALT, BLIPDISPLAY_BOTH, ScriptName);
         CRadar::ChangeBlipScale(BlipIndex, 3);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
