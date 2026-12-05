@@ -4,8 +4,8 @@
 #include "../TaskBasic.h"
 #include <stdio.h>
 #include <float.h>
-// FAKEMATCH (#4426): PedGroup.h ahead of taskallocator.h, not Android's order, is only its IL: the original's run has
-// CPedGroupIntelligence::GetPedGroup's copy (69bb30) ahead of CTaskAllocator's inlines
+// PedGroup.h, which the file uses, ahead of taskallocator.h, where Android's file reads it 14th: the original's run
+// starts with CPedGroupIntelligence::GetPedGroup's copy (69bb30), ahead of CTaskAllocator's inlines (69bb40 on)
 #include "../../Peds/PedGroup.h"
 #include "taskallocator.h"
 #include "formation.h"
