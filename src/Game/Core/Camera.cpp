@@ -9,9 +9,10 @@
 // persistantLampPostPosBirdy 37 mod 64. Android's bacamera.h (its Camera.cpp:94, RenderWare's camera internals) is
 // included at its place since inl2 (#3750): +18 at every key after the headers, which the header inlines moved home in
 // that change needed, for joint room -7..+3 (518500 -16..+3, 51a740 -7..+5, 51b850 -12..+15) with gHandShaker at 39
-// FAKEMATCH (#4424): World.h and Entity.h ahead of Camera.h, not Android's order, are only their IL: under
-// precompiled_mfirst.h (build.MFIRST_PCH_UNITS) the unit's own records then start after the .pch's CMaths::Tan, ASin
-// and CVector::operator!=, which the original's run has ahead of CCamPathSplines' (509740-5097b0)
+// World.h and Entity.h, which the file uses, ahead of Camera.h (Android's file reads them after Timer.h and Camera.h),
+// an order chosen for their IL: under precompiled_mfirst.h (build.MFIRST_PCH_UNITS) the unit's own records then start
+// after the .pch's CMaths::Tan, ASin and CVector::operator!=, which the original's run has ahead of CCamPathSplines'
+// (509740-5097b0). Which headers gave the original's unit that IL isn't known
 #include "World.h"
 #include "Entity.h"
 #include "Camera.h"
