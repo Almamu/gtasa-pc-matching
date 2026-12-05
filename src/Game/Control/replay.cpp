@@ -1779,6 +1779,14 @@ void CReplay::EmptyReplayBuffer()
     }
 }
 
+#if defined(GTA_FIXES)
+// The playback's own clock (#4956, CReplay::Update): whether it has started, the game time it has played up to, and the
+// recorded time of the frame on show
+static bool bPlaybackClockStarted;
+static uint32 PlaybackClockTime;
+static uint32 PlaybackShownTime;
+#endif
+
 // TriggerPlayback, FinishPlayback and InitialisePoolConversionTables are defined ahead of functions they call
 // (StoreStuffInMem, RestoreStuffFromMem and the two conversion tables), and StoreStuffInMem calls the held
 // StorePlayerInfoVariables, so all four wait, which is where the original writes them (45f050-4600f0).
@@ -1795,6 +1803,9 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     EndSnapShot();
     PlaybackCamMode = CamMode;
     Mode = REPLAY_MODE_PLAYBACK;
+#if defined(GTA_FIXES)
+    bPlaybackClockStarted = false;  // Update's playback clock (#4956) starts at the first recorded frame
+#endif
     PlaybackCamX = CamX;
     PlaybackCamY = CamY;
     PlaybackCamZ = CamZ;
@@ -2137,7 +2148,36 @@ void CReplay::Update()
         }
         break;
     case REPLAY_MODE_PLAYBACK:
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC plays one recorded
+        // frame a frame. It records a frame when more than 26 ms have gone since the last, and plays back at 30 fps at
+        // most (the frame limit osw.cpp keeps for a playback), so a replay recorded above 30 fps with the limiter off
+        // played slow: 0.86x when recorded at 140 fps (a frame every 28.6 ms), 0.9x at 300 and 0.81x uncapped (27 ms).
+        // Here the playback keeps a clock of its own, started at the first recorded frame's time and run on by each
+        // frame's time, and plays every recorded frame that clock has passed: none in a frame shorter than the
+        // recording's, more than one in a longer. Where the playback's frames are the recording's (25 fps) nothing
+        // changes
+        if (!bPlaybackClockStarted)
+        {
+            bPlaybackClockStarted = true;
+            PlayBackThisFrame();
+            PlaybackClockTime = PlaybackShownTime = CTimer::GetTimeInMilliseconds();
+        }
+        else
+        {
+            // the frame's time: the clock ran on from the time the frame on show set it to
+            PlaybackClockTime += CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds();
+            if (PlaybackShownTime >= PlaybackClockTime)
+                ProcessLookAroundCam();  // no new recorded frame: the look-around camera as PlayBackThisFrame runs it
+            while (Mode == REPLAY_MODE_PLAYBACK && PlaybackShownTime < PlaybackClockTime)
+            {
+                PlayBackThisFrame();
+                PlaybackShownTime = CTimer::GetTimeInMilliseconds();
+            }
+        }
+#else
         PlayBackThisFrame();
+#endif
         break;
     }
 
