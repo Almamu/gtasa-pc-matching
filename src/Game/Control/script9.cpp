@@ -407,12 +407,23 @@ void CTheScripts::ProcessAllSearchLights()
     script_searchlight_struct *pSearchLight;
     CVector vecDiff, vecTranslation;
     float DistanceToPoint;
+#if defined(GTA_FIXES)
+    float MoveStep;
+#endif
 
     for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
     {
         pSearchLight = &ScriptSearchLightArray[loop];
         if (pSearchLight->bUsed)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC moves the light's
+            // aim point MoveSpeed metres once a frame, so the missions' searchlights swept and homed in faster the
+            // higher the frame rate: WUZI2's sweeps (0.1) at 2.5 m/s at 25 fps, 14 at 140 and 30 at 300. MoveSpeed is
+            // now per time step, 25 fps's a frame, so they move at 25 fps's speed at every rate; at 25 fps nothing
+            // changes
+            MoveStep = pSearchLight->MoveSpeed * CTimer::GetTimeStep() * SCRIPT_SEARCHLIGHT_PER_TIME_STEP;
+#endif
             if (pSearchLight->SearchLightState & SEARCHLIGHT_STATE_ACTIVE)
             {
                 switch (pSearchLight->SearchLightState & ~SEARCHLIGHT_STATE_ACTIVE)
@@ -422,7 +433,11 @@ void CTheScripts::ProcessAllSearchLights()
                 case SEARCHLIGHT_MOVING_TOWARDS_POINT1:
                     vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
                     DistanceToPoint = vecDiff.Magnitude();
+#if defined(GTA_FIXES)
+                    if (DistanceToPoint <= MoveStep)
+#else
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
+#endif
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
                         pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
@@ -430,14 +445,22 @@ void CTheScripts::ProcessAllSearchLights()
                     else
                     {
                         vecDiff.Normalise();
+#if defined(GTA_FIXES)
+                        vecDiff *= MoveStep;
+#else
                         vecDiff *= pSearchLight->MoveSpeed;
+#endif
                         pSearchLight->SearchLightPointAt += vecDiff;
                     }
                     break;
                 case SEARCHLIGHT_MOVING_TOWARDS_POINT2:
                     vecDiff = pSearchLight->SearchLightPoint2 - pSearchLight->SearchLightPointAt;
                     DistanceToPoint = vecDiff.Magnitude();
+#if defined(GTA_FIXES)
+                    if (DistanceToPoint <= MoveStep)
+#else
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
+#endif
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint2;
                         pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
@@ -445,28 +468,44 @@ void CTheScripts::ProcessAllSearchLights()
                     else
                     {
                         vecDiff.Normalise();
+#if defined(GTA_FIXES)
+                        vecDiff *= MoveStep;
+#else
                         vecDiff *= pSearchLight->MoveSpeed;
+#endif
                         pSearchLight->SearchLightPointAt += vecDiff;
                     }
                     break;
                 case SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY:
                     vecDiff = pSearchLight->pSearchLightTargetEntity->GetPosition() - pSearchLight->SearchLightPointAt;
                     DistanceToPoint = vecDiff.Magnitude();
+#if defined(GTA_FIXES)
+                    if (DistanceToPoint <= MoveStep)
+#else
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
+#endif
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->pSearchLightTargetEntity->GetPosition();
                     }
                     else
                     {
                         vecDiff.Normalise();
+#if defined(GTA_FIXES)
+                        vecDiff *= MoveStep;
+#else
                         vecDiff *= pSearchLight->MoveSpeed;
+#endif
                         pSearchLight->SearchLightPointAt += vecDiff;
                     }
                     break;
                 case SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP:
                     vecDiff = pSearchLight->SearchLightPoint1 - pSearchLight->SearchLightPointAt;
                     DistanceToPoint = vecDiff.Magnitude();
+#if defined(GTA_FIXES)
+                    if (DistanceToPoint <= MoveStep)
+#else
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
+#endif
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
                         pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
@@ -476,7 +515,11 @@ void CTheScripts::ProcessAllSearchLights()
                     else
                     {
                         vecDiff.Normalise();
+#if defined(GTA_FIXES)
+                        vecDiff *= MoveStep;
+#else
                         vecDiff *= pSearchLight->MoveSpeed;
+#endif
                         pSearchLight->SearchLightPointAt += vecDiff;
                     }
                     break;
