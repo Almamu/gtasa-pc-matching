@@ -93,8 +93,8 @@
 #define RUNWAY_LIGHT_STEP 100  // real name unknown
 #define RUNWAY_LIGHT_TIME 3  // real name unknown
 #if defined(GTA_FIXES)
-// the runway's light takes a step once a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the pause-mode clock
-// (#4956): every frame at PC's 25 fps, whose frames are longer than RUNWAY_LIGHT_TIME
+// the runway's light moves only in a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the game clock (#4956): every
+// frame at PC's 25 fps
 #define RUNWAY_LIGHT_FRAME_MS 40
 #endif
 

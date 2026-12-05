@@ -2211,11 +2211,15 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
 
 #if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The light moves
-                // RUNWAY_LIGHT_STEP along the runway in a frame more than RUNWAY_LIGHT_TIME (3) ms after its last step,
-                // or in every frame while it's off the radar: every frame up to about 300 fps, so the light ran down
-                // the runway 5.6 times as fast at 140 fps as at 25. Here a step is taken once a frame that starts a new
-                // RUNWAY_LIGHT_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
-                if (GETTIMEINMILLISECONDS() / RUNWAY_LIGHT_FRAME_MS != RunwayLightCounter / RUNWAY_LIGHT_FRAME_MS)
+                // RUNWAY_LIGHT_STEP along the runway in a call more than RUNWAY_LIGHT_TIME (3) ms after its last step,
+                // and in every call while it's off the radar (DrawBlips calls this twice a frame), so up to about
+                // 300 fps it moved in every frame and the light ran down the runway 0.52 s apart at 25 fps, 0.10 s at
+                // 140 and 0.05 s at 300. Here it moves only in a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the
+                // game clock, one of PC's 25 fps frames, and then as PC's, so at 25 fps nothing changes
+                if (CTimer::GetTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS !=
+                        CTimer::GetPreviousTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS &&
+                    (radarPt.Magnitude() >= RADAR_BLIP_EDGE ||
+                     GETTIMEINMILLISECONDS() - RunwayLightCounter > RUNWAY_LIGHT_TIME))
 #else
                 if (radarPt.Magnitude() >= RADAR_BLIP_EDGE ||
                     GETTIMEINMILLISECONDS() - RunwayLightCounter > RUNWAY_LIGHT_TIME)
