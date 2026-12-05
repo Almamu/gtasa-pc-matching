@@ -41,6 +41,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: chances out of GetRandomNumberInRange(0, 100)
+// or in quarters (`GetRandomNumber() & 3`), WhatToTryForReverse's tries 0 to 3 by `case`, a stopped player's wait
+// counted in 60ths of a second a step (`1000.0f / 60.0f`, as carctrl.cpp has it) and the 0.001f floor that keeps
+// a direction's length from being 0
+
 // only UpdateCarAI (a draft, compiled in the matching build) uses these: FindSwitchDistanceClose is inlined everywhere
 // it's called, and its out-of-line copy is 41bf50
 const float CCarAI::ms_fAchievePointRadius = 3.0f;
@@ -512,13 +517,17 @@ Int32 CCarAI::FindPoliceCarSpeedForWantedLevel(CVehicle *pVehicle)
     case WANTED_LEVEL2:
         return CARAI_POLICE_SPEED_WANTED2;
     case WANTED_LEVEL3:
-        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * CARAI_POLICE_SPEED_MULT_WANTED3;
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * CARCTRL_SPEED_SCALE *
+               CARAI_POLICE_SPEED_MULT_WANTED3;
     case WANTED_LEVEL4:
-        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * CARAI_POLICE_SPEED_MULT_WANTED4;
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * CARCTRL_SPEED_SCALE *
+               CARAI_POLICE_SPEED_MULT_WANTED4;
     case WANTED_LEVEL5:
-        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * CARAI_POLICE_SPEED_MULT_WANTED5;
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * CARCTRL_SPEED_SCALE *
+               CARAI_POLICE_SPEED_MULT_WANTED5;
     case WANTED_LEVEL6:
-        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * 60.0f * CARAI_POLICE_SPEED_MULT_WANTED6;
+        return pVehicle->pHandling->Transmission.m_fMaxFlatVelocity * CARCTRL_SPEED_SCALE *
+               CARAI_POLICE_SPEED_MULT_WANTED6;
     }
     return 0;
 }

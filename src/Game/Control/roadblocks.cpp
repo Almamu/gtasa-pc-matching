@@ -33,6 +33,11 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: random turns of a byte centred on 0
+// (`(GetRandomNumber() & 255) - 128.0f` times a scale), the barrier's random nudges in 16 steps of 0.05f and its
+// own turn scale 0.003f, a weapon roll out of GetRandomNumberInRange(0, 100), the stand-still task's blend delta and
+// the cops' places round a car or van (a data table)
+
 // Android's definitions in Android's order. The original's .bss is InOrOut (a43438), then NumRoadBlocks and
 // bGenerateDynamicRoadBlocks in definition order, then the header constants and the constructed arrays. Their zero
 // initialisers stand for that: under /Yu, a zero-initialised global comes after the plain ones, in definition
@@ -78,8 +83,8 @@ void CRoadBlocks::Init()
 
     s_native FileID = CFileMgr::OpenFile("data\\paths\\roadblox.dat", "rb");
 
-    CFileMgr::Read(FileID, (char *)&NumRoadBlocks, 4);
-    CFileMgr::Read(FileID, (char *)RoadBlockNodes, MAXNUMROADBLOCKS * 4);
+    CFileMgr::Read(FileID, (char *)&NumRoadBlocks, sizeof(NumRoadBlocks));
+    CFileMgr::Read(FileID, (char *)RoadBlockNodes, MAXNUMROADBLOCKS * sizeof(CNodeAddress));
 
     CFileMgr::CloseFile(FileID);
 
@@ -937,7 +942,7 @@ void CRoadBlocks::GenerateRoadBlocks()
                                 {
                                     if (pNode->Width)
                                     {
-                                        float Reservation = pNode->Width / 16.0f;
+                                        float Reservation = pNode->Width / PF_HALF_WIDTH_SCALE;
 
                                         CreateRoadBlockBetween2Points(
                                             pNode->GetCoors() + (Reservation + Width * 0.5f) * VecAlongRoadBlock,

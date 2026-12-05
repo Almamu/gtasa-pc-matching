@@ -117,7 +117,9 @@ static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's TaskAttack.cpp has 147 of their 147 values as literals too, and no
-// name is known for them, so they stay numbers (#4452).
+// name is known for them, so they stay numbers (#4452). Named since: the instant blends
+// (AnimBlendAssociation.h's ANIM_INSTANT_BLEND_DELTA), the time steps a second (Timer.h's TIMER_STEPS_PER_SECOND)
+// and the gun's IK blend time (TaskAttack.h's USE_GUN_IK_BLEND_TIME).
 
 CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)
     : CTaskSimple(),
@@ -167,7 +169,7 @@ bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEve
         if (m_pAnim)
         {
             if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-                m_pAnim->SetBlendDelta(-1000.0f);
+                m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
         }
@@ -178,7 +180,7 @@ bool CTaskSimpleFight::MakeAbortable(CPed *pPed, const int iPriority, const CEve
             {
                 if (iPriority == ABORT_PRIORITY_IMMEDIATE)
                     CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
-                                                 1000.0f);
+                                                 ANIM_INSTANT_BLEND_DELTA);
                 else
                     CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
                                                  16.0f);
@@ -1775,9 +1777,9 @@ void CTaskSimpleUseGun::AbortIK(CPed *pPed)
     if (m_armIkInUse)
     {
         if (g_ikChainMan.IsArmPointing(USE_GUN_RIGHT_ARM, pPed))
-            g_ikChainMan.AbortPointArm(USE_GUN_RIGHT_ARM, pPed, 250);
+            g_ikChainMan.AbortPointArm(USE_GUN_RIGHT_ARM, pPed, USE_GUN_IK_BLEND_TIME);
         if (g_ikChainMan.IsArmPointing(USE_GUN_LEFT_ARM, pPed))
-            g_ikChainMan.AbortPointArm(USE_GUN_LEFT_ARM, pPed, 250);
+            g_ikChainMan.AbortPointArm(USE_GUN_LEFT_ARM, pPed, USE_GUN_IK_BLEND_TIME);
         m_armIkInUse = false;
     }
     if (m_lookIkInUse)
@@ -1795,11 +1797,12 @@ bool CTaskSimpleUseGun::MakeAbortable(CPed *pPed, const int iPriority, const CEv
     {
         RemoveStanceAnims(pPed, -4.0f);
         if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+            CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                         ANIM_INSTANT_BLEND_DELTA);
         if (m_pAnim)
         {
             if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-                m_pAnim->SetBlendDelta(-1000.0f);
+                m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
         }
@@ -2563,10 +2566,11 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
             // five tests (C2's frequency 1/32), where CMaths::Max scores weighted=92 against inlT=74 and stays a call,
             // as PC's other cold sites do (54 calls of its copy at 420800), and PC's SetMoveAnim has none
             pAnimStance->SetBlendAmount(
-                MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
+                MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / TIMER_STEPS_PER_SECOND));
         }
         fBlendAmountForMovement =
-            1.0f - CLAMP(pAnimStance->GetBlendAmount() + pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / 50.0f,
+            1.0f - CLAMP(pAnimStance->GetBlendAmount() +
+                             pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / TIMER_STEPS_PER_SECOND,
                          0.0f, 1.0f);
     }
 
@@ -2831,7 +2835,7 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, m_pTargetEntity, USE_GUN_LOOK_TIME, offsetBoneTag, NULL,
                                         true, LOOK_AT_DEFAULT_SPEED,
-                                        250, LOOK_AT_DEFAULT_PRIORITY, false);
+                                        USE_GUN_IK_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
                     m_lookIkInUse = true;
                 }
                 if (!m_armIkInUse)
@@ -2864,7 +2868,7 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
             if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
             {
                 g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d *)&vecTarget, true,
-                                    LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
+                                    LOOK_AT_DEFAULT_SPEED, USE_GUN_IK_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
                 m_lookIkInUse = true;
             }
             g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d *)&vecTarget,
@@ -2883,7 +2887,7 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
             {
                 if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
                     g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d *)&m_vecCoords, true,
-                                        LOOK_AT_DEFAULT_SPEED, 250,
+                                        LOOK_AT_DEFAULT_SPEED, USE_GUN_IK_BLEND_TIME,
                                         LOOK_AT_DEFAULT_PRIORITY, false);
                 g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d *)&m_vecCoords,
                                       armIKAimRate,
@@ -2900,7 +2904,7 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, pPed, USE_GUN_LOOK_TIME, BONETAG_R_UPPERARM, &offset, true,
                                         LOOK_AT_DEFAULT_SPEED,
-                                        250, LOOK_AT_DEFAULT_PRIORITY, false);
+                                        USE_GUN_IK_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
                     m_lookIkInUse = true;
                 }
                 g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, pPed, BONETAG_R_UPPERARM, &offset,
@@ -2923,7 +2927,7 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
         pPed->m_ik.PointGunInDirection(pPed->m_fLookHeading, 0.0f, false, m_pAnim->GetBlendAmount());
     if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL) && pPed->m_nPedFlags.bLeftArmBlocked &&
         g_ikChainMan.IsArmPointing(USE_GUN_LEFT_ARM, pPed))
-        g_ikChainMan.AbortPointArm(USE_GUN_LEFT_ARM, pPed, 250);
+        g_ikChainMan.AbortPointArm(USE_GUN_LEFT_ARM, pPed, USE_GUN_IK_BLEND_TIME);
 }
 
 void CTaskSimpleUseGun::FinishGunAnimCB(CAnimBlendAssociation *pAnim, void *pData)
@@ -3243,7 +3247,7 @@ bool CTaskSimpleThrowProjectile::MakeAbortable(CPed *pPed, const int iPriority, 
         if (m_pAnim)
         {
             m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-            m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             m_pAnim = NULL;
         }
         return true;
@@ -3294,7 +3298,7 @@ bool CTaskSimpleThrowProjectile::ProcessPed(CPed *pPed)
                         m_nButtonCounter = CTimer::GetTimeInMilliseconds() - m_nButtonCounter;
                     if (m_nButtonCounter > THROW_MAX_BUTTON_TIME)
                         m_nButtonCounter = THROW_MAX_BUTTON_TIME;
-                    pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * 50.0f / 1000.0f;
+                    pPed->GetPlayerData()->m_fAttackButtonCounter = m_nButtonCounter * TIMER_STEPS_PER_SECOND / 1000.0f;
                 }
 
                 if (m_pTargetEntity)
@@ -3349,10 +3353,10 @@ void CTaskSimpleThrowProjectile::StartAnim(CPed *pPed)
               (m_vecTargetPos - pPed->GetPosition()).MagnitudeSqr() > THROW_HIGH_RANGE_SQR) ||
              (!m_bButtonReleased && pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_REMOTE_SATCHEL_CHARGE))
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
-                                               ANIM_WEAPON_THROW_HI, 1000.0f);
+                                               ANIM_WEAPON_THROW_HI, ANIM_INSTANT_BLEND_DELTA);
     else
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pWeaponInfo->GetAnimGroup(),
-                                               ANIM_WEAPON_THROW_LO, 1000.0f);
+                                               ANIM_WEAPON_THROW_LO, ANIM_INSTANT_BLEND_DELTA);
 
     m_pAnim->SetFinishCallback(FinishAnimThrowProjectileCB, this);
 }
@@ -5767,7 +5771,7 @@ bool CTaskSimpleGangDriveBy::MakeAbortable(CPed *pPed, const int iPriority, cons
         {
             m_nLastCommand = m_nNextCommand;
             if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-                m_pAnim->SetBlendDelta(-1000.0f);
+                m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             else if (!m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING))
                 m_pAnim->SetFlag(ABA_FLAG_ISPLAYING);
         }
@@ -7442,7 +7446,7 @@ bool CTaskSimpleStealthKill::MakeAbortable(CPed *pPed, const int iPriority, cons
     {
         if (m_pAnim)
         {
-            m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
         }
