@@ -49,6 +49,9 @@ static const float DOOR_DAMP_RATE_PER_TIME_STEP = 0.9848858f;
 static const float DOOR_DAMP_RATE_BOAT_PER_TIME_STEP = 0.9899495f;
 static const float DOOR_DAMP_RATE_FIRETRUCK_PER_TIME_STEP = 0.9591663f;
 static const float DOOR_DAMP_RATE_BONNET_PER_TIME_STEP = 0.9848858f;
+// CDoor::Process's and CBouncingPanel::ProcessPanel's push (#4956): the share of the centre of mass's term a time step
+// (all of it once a frame at PC's 25 fps; see ProcessPanel)
+static const float SWING_COM_TERM_PER_TIME_STEP = 0.5f;
 #endif
 
 bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOldTurnSpeed, CVector &vecOffset)
@@ -56,7 +59,14 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
     CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
 
+#if defined(GTA_FIXES)
+    // the centre of mass's term once a frame, as in CBouncingPanel::ProcessPanel (#4956): see there
+    CVector vecVelocityAboutPos = CrossProduct(pVehicle->m_vecTurnSpeed, vecOffset) + pVehicle->m_vecMoveSpeed;
+    CVector vecAcceleration = (vecVelocityAboutPos - vecOldVelocity) +
+                              (vecVelocity - vecVelocityAboutPos) * (SWING_COM_TERM_PER_TIME_STEP * CTimer::GetTimeStep());
+#else
     CVector vecAcceleration = vecVelocity - vecOldVelocity;
+#endif
     if (m_nDirn & DOOR_FLAG_BONNET)
         vecAcceleration.z += CTimer::GetTimeStep() * (PHYSICAL_GRAVITY * 0.2f);
     else
@@ -418,7 +428,22 @@ void CBouncingPanel::ProcessPanel(CVehicle *pVehicle, RwFrame *pNode, CVector ve
 
     CVector vecVelocity = pVehicle->GetSpeed(vecOffset);
     CVector vecOldVelocity = CrossProduct(vecOldTurnSpeed, vecOffset) + vecOldMoveSpeed;
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The push is the change in the
+    // panel's velocity since the last frame, but the two velocities aren't worked out alike: GetSpeed turns about the
+    // centre of mass (and adds the frictions), the old one about the car's position. So each frame's push carries the
+    // turn speed crossed with the centre of mass, a velocity, not a change in one, and it's added once a frame: the
+    // more frames, the more of it. A car swaying on its hydraulics had its loose bumper swing to 4 degrees at 25 fps,
+    // 9 at 120, 23 at 300 and all the way round uncapped. Here that term is added per time step, half of it a time step
+    // (all of it in a 25 fps frame): at 25 fps nothing changes. The cap, BOUNCE_VEL_CHANGE_LIMIT a frame, stays a
+    // frame's: a landing's push comes partly in one frame (a cap a time step cut it by 38% uncapped) and partly spread
+    // over several (PC's cap lets 55% more of it through uncapped, 9% at 120 fps)
+    CVector vecVelocityAboutPos = CrossProduct(pVehicle->m_vecTurnSpeed, vecOffset) + pVehicle->m_vecMoveSpeed;
+    CVector vecAccel = (vecVelocityAboutPos - vecOldVelocity) +
+                       (vecVelocity - vecVelocityAboutPos) * (SWING_COM_TERM_PER_TIME_STEP * CTimer::GetTimeStep());
+#else
     CVector vecAccel = vecVelocity - vecOldVelocity;
+#endif
     vecAccel = Multiply3x3(vecAccel, pVehicle->GetMatrix());
 
     float fLimit;
