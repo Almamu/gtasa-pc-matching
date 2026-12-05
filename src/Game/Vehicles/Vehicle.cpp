@@ -4016,17 +4016,30 @@ void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData *pBoatHandling, float 
     }
 }
 
+#if defined(GTA_FIXES)
+// a boat's bow splashes, a 25 fps frame (#4956): PC's one pair a frame
+#define BOAT_SPLASHES_PER_FRAME 1
+#endif
+
 // PC differs from Android in: no CTimer::m_FrameCounter % 3 test; alpha is mult * 128.0f; velL and velR are assigned
 // after their declarations.
 void CVehicle::DoBoatSplashes(float fForceMag)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956): fForceMag is the buoyancy's push this frame (cBuoyancy's volume
+    // times the time step), so at high frame rates it stayed under the 0.15 below and a boat made no splashes (a
+    // Speeder at 32 m/s: 48 particles a second at 25 fps, 64 at 120, none from 300), and their size and life, which
+    // come from it, shrank. Here it's the push of a 25 fps frame, and the splashes below come at 25 fps's rate
+    if (CTimer::GetTimeStep() > 0.0f)
+        fForceMag *= FX_FRAME_TIME_STEP / CTimer::GetTimeStep();
+#endif
     float fMoveSpeed = m_vecMoveSpeed.MagnitudeSqr();
 
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1691).
     // the cruise test compared `== true` weighs operator- and Magnitude for camToBoat at 92 against
     // inlT 74, so they're called out of line as in the original; Android's plain test weighs them at 66
     if (fMoveSpeed > 0.05f * 0.05f && GetMatrix().GetUp().z > 0.0f && !TheCamera.GetLookingForwardFirstPerson() &&
-        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(CTimer::m_FrameCounter & 2)) == true)
+        IsVisible() && (AutoPilot.Mission != CAutoPilot::MISSION_CRUISE || !(FX_FRAME_COUNTER & 2)) == true)
     {
         CVector camToBoat = GetPosition() - TheCamera.GetPosition();
         camToBoat.z = 0.0f;
@@ -4049,6 +4062,10 @@ void CVehicle::DoBoatSplashes(float fForceMag)
             }
 
             if (fForceMag > 0.15f)
+#if defined(GTA_FIXES)
+                // two particles a frame in PC, as many a second as there are frames
+                for (int32 splashes = FxParticlesThisFrame(BOAT_SPLASHES_PER_FRAME, this); splashes > 0; splashes--)
+#endif
             {
                 float mult = fForceMag * 0.75f;
 
@@ -4480,6 +4497,11 @@ void CVehicle::AddWaterSplashParticles()
         // Android tests j <= splashCount. libGTASA's row for this line has the conversion 30 characters in and the
         // multiply at 45, as `1 + int32(` puts them (clang folds the add into the loop test, so it has no column).
         int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956): the rain's splashes on a car, so many a triangle a frame in
+        // PC, so many a 25 fps frame here, shared out by the game clock (the rain's own drops: #4799)
+        splashCount = FxParticlesThisFrame(splashCount, this);
+#endif
         for (int32 j = 0; j < splashCount; j++)
         {
             float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
@@ -4491,6 +4513,12 @@ void CVehicle::AddWaterSplashParticles()
         }
     }
 }
+
+#if defined(GTA_FIXES)
+// the exhaust's puffs a 25 fps frame (#4956): PC tries one a frame (two particles a pipe by a chance that grows with
+// the throttle, two more below third gear)
+#define EXHAUST_PUFFS_PER_FRAME 1
+#endif
 
 void CVehicle::AddExhaustParticles()
 {
@@ -4506,7 +4534,7 @@ void CVehicle::AddExhaustParticles()
     float distSqr = vec.MagnitudeSqr();
     if (distSqr > 256.0f)
         return;
-    if (distSqr > 64.0f && !((CTimer::m_FrameCounter + GetModelIndex()) & 1))
+    if (distSqr > 64.0f && !((FX_FRAME_COUNTER + GetModelIndex()) & 1))
         return;
 
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
@@ -4585,6 +4613,12 @@ void CVehicle::AddExhaustParticles()
             }
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956): PC tries a puff once a frame, so an idling PCJ-600 gave 40
+        // particles a second at 25 fps, 165 at 120 and 480 at 300, and uncapped the 1,000 particles every effect shares
+        // were all exhaust. Here it tries as often as PC does at 25 fps, once every 40 ms of the game clock
+        for (int32 puffs = FxParticlesThisFrame(EXHAUST_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+#endif
         if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
         {
             float fSpeed = m_vecMoveSpeed.Magnitude();
@@ -4654,6 +4688,11 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
+#if defined(GTA_FIXES)
+// a spinning wheel's smoke, a 25 fps frame (#4956): PC's one particle a frame
+#define TYRE_SMOKE_PUFFS_PER_FRAME 1
+#endif
+
 // Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
 // - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
 //   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
@@ -4688,12 +4727,12 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     bool8 doRubberParticles = true;
     if (distSqr > 400.0f)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
+        if ((FX_FRAME_COUNTER + GetModelIndex()) & 3)
             doRubberParticles = false;
     }
     else if (distSqr > 64.0f || !pPlayerVehicle)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
+        if ((FX_FRAME_COUNTER + GetModelIndex()) & 1)
             doRubberParticles = false;
     }
 
@@ -4740,6 +4779,11 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     {
     case WS_SPINNING:
         if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): a spinning wheel's smoke, one particle a frame in PC
+            // (a burnout's Infernus gave 50 a second at 25 fps, 240 at 120), as many a second as at 25 fps here
+            for (int32 puffs = FxParticlesThisFrame(TYRE_SMOKE_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+#endif
         {
             FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
             if (m_vecMoveSpeed.Magnitude() > 0.15f)
@@ -4806,8 +4850,15 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 particlesPerMeter = 3.0f;
             }
             CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
+            // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
+            // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+#else
             float vehSpeed = moveVec.Magnitude();
             int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+#endif
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
@@ -4853,8 +4904,15 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 particlesPerMeter = 3.0f;
             }
             CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
+            // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
+            // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+#else
             float vehSpeed = moveVec.Magnitude();
             int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+#endif
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
@@ -6480,11 +6538,29 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
                            0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 }
 
+#if defined(GTA_FIXES)
+// the step an aircraft's guns' time between rounds is counted in (#4956): PC's 25 fps frame, 40 ms
+#define PLANE_GUNS_FRAME_MS 40
+#endif
+
 // The pad shakes below last 240 ms at a frequency per gun, and the guns' weapon gets 5000 rounds:
 // tuning, as Android writes it
 void CVehicle::FirePlaneGuns()
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC fires a round on the first
+    // frame past the model's time between rounds (GetPlaneGunsRateOfFire: the Hydra's 17 ms, the Sea Sparrow's 40, the
+    // Hunter's 60, the Rustler's 80), at most one a frame, so the gap is rounded up to whole frames: at 25 fps the
+    // Hydra fires 25 rounds a second, the Sea Sparrow and the Hunter 12.5, the Rustler 8.4, and uncapped 56, 24.5, 16.5
+    // and 12.4. Here the gap is counted in 40 ms steps of the game clock (PC's frame at its 25 fps): a round once the
+    // steps started since the last one outnumber the whole steps in the time between rounds, as at 25 fps (signed, as
+    // the Hydra's flares and FireFixedMachineGuns' reload set TimeOfLastShotFired too)
+    if (GetPlaneNumGuns() != 0 && (Int32)(CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS -
+                                          TimeOfLastShotFired / PLANE_GUNS_FRAME_MS) >
+                                      (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS))
+#else
     if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
+#endif
     {
         eWeaponType iWeaponType;
         bool bDualCannons;

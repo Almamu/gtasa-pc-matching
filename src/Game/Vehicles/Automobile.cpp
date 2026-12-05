@@ -1494,6 +1494,11 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
     }
 }
 
+#if defined(GTA_FIXES)
+// a burning heli's or plane's smoke, a 25 fps frame (#4956): PC's one particle a frame, on every other frame
+#define BURNING_SMOKE_PUFFS_PER_FRAME 1
+#endif
+
 void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
 {
     uint8 EngineDamage = Damage.GetEngineStatus();
@@ -1558,7 +1563,13 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
                         }
                     }
 
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956): a burning heli's or plane's smoke, one particle
+                    // every other frame in PC, every other 25 fps frame of the game clock here (fx.h)
+                    if (FxParticlesThisFrame(BURNING_SMOKE_PUFFS_PER_FRAME, this) > 0 && (FX_FRAME_COUNTER % 2) == 0)
+#else
                     if (EVERY_N_FRAMES(2))
+#endif
                     {
                         CVector pos = GetPosition();
                         CVector vel;
