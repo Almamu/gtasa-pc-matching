@@ -1214,6 +1214,9 @@ void CBike::ProcessControl()
 
         Bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
 
+#if defined(GTA_FIXES)
+        NoteBodyAgainstWall();  // the tyres' sideways share against a wall (CVehicle::ProcessBikeWheel, #4956)
+#endif
         CPhysical::ProcessControl();
 
         m_fAirResistance = fDragCoefficient;

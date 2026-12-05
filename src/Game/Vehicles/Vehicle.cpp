@@ -1259,6 +1259,40 @@ static float BurstTyreKick(CVehicle *pVehicle, int32 nWheel, float fMod)
     }
     return s_afKick[nSlot][nWheel];
 }
+
+// A fix of PC's own frame-rate dependence (#4956). A car or a bike driven or coasting along a wall, pointing a little
+// into it, scrapes it every frame. Each frame the wall (CPhysical::ApplyCollisionAlt) bounces the body off it, and the
+// tyres, which stop their whole share of their sideways speed each frame, then turn the vehicle's speed back along its
+// heading, into the wall. So every frame brings a new hit (at 300 fps half as hard as at 25, twelve times as often),
+// and the wall's friction, a share of each hit (CPhysical::ProcessCollisionSectorList), takes more speed a second the
+// more frames there are: an Admiral coasting along a wall from 15 m/s at 4 degrees was down to 8.2 m/s after 2 s at 25
+// fps, 7.3 at 60, 6.1 at 140 and 5.5 at 300, and an NRG-500 to 8.0 at 25 fps and 3.5 at 300. While the body has been
+// against a wall or anything fixed (bHasHitWall) within WALL_CONTACT_FRAME_MS of the game clock (PC's frame at its 25
+// fps; the hits come and go from frame to frame), the sideways share is per time step here, PC's a 25 fps frame times
+// WALL_GRIP_SIDE_SHARE_PER_TIME_STEP, then times the time step, at most all of it, so at 25 fps (and below) nothing
+// changes
+#define WALL_GRIP_SIDE_SHARE_PER_TIME_STEP 0.5f
+#define WALL_CONTACT_FRAME_MS 40
+
+// the game time a vehicle's body was last against a wall, plus 1 (0: not yet), by its pool slot
+static uint32 s_anWallContactTime[NUM_VEHICLES];
+
+// CAutomobile::ProcessControl and CBike::ProcessControl call this before CPhysical::ProcessControl clears the last
+// frame's bHasHitWall
+void CVehicle::NoteBodyAgainstWall()
+{
+    if (GetHasHitWall())
+        s_anWallContactTime[CPools::GetVehiclePool().GetJustIndex(this)] = CTimer::GetPreviousTimeInMilliseconds() + 1;
+}
+
+// the share of a tyre's sideways speed it stops a frame (1: PC's), per time step while the body is against a wall
+static float WallGripSideShare(CVehicle *pVehicle)
+{
+    uint32 nContactTime = s_anWallContactTime[CPools::GetVehiclePool().GetJustIndex(pVehicle)];
+    if (nContactTime == 0 || CTimer::GetTimeInMilliseconds() + 1 - nContactTime > WALL_CONTACT_FRAME_MS)
+        return 1.0f;
+    return MIN(1.0f, CTimer::GetTimeStep() * WALL_GRIP_SIDE_SHARE_PER_TIME_STEP);
+}
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
@@ -1299,8 +1333,8 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     float fStopShareScale = 1.0f;
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)this)->nBrakesOn)
         fStopShareScale = CTimer::GetTimeStep() * BURNOUT_GRIP_SHARE_PER_TIME_STEP;
-    // and sideways, per time step with a burst tyre (above)
-    float fSideShareScale = fStopShareScale;
+    // and sideways, per time step against a wall or with a burst tyre (above)
+    float fSideShareScale = MIN(fStopShareScale, WallGripSideShare(this));
     if (HasBurstTyre(this))
         fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
 #endif
@@ -1517,8 +1551,8 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
     if (fSpeedAlongRight != 0.0f)
     {
 #if defined(GTA_FIXES)
-        // the sideways share and a burst tyre's kick, per time step with a burst tyre (ProcessWheel's)
-        float fSideShareScale = 1.0f;
+        // the sideways share and a burst tyre's kick, per time step against a wall or on a burst tyre (ProcessWheel's)
+        float fSideShareScale = WallGripSideShare(this);
         if (HasBurstTyre(this))
             fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fSideShareScale;
