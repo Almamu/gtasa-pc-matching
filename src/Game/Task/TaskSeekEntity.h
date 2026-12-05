@@ -49,6 +49,11 @@ enum
 // unknown: Android has the literal
 #define FOLLOW_FOOTSTEPS_SAME_DIR_DOT 0.95f  // real name unknown
 
+// The numbers left bare in this header's template bodies (#4452) are Android's literals too: the stand stills' 8.0f
+// blend deltas and their times (the stand still subtask's 2000 ms, the sequence's 100 ms at its end), the tired task's
+// 1000 ms and the timed drive's 2000, the boat step back's 0.25f and attach's 0.2f, the follow chat's frame mask
+// (once every 16384 frames, staggered by RandomSeed) and the drive's 30.0f cruise speed
+
 class CEntitySeekPosCalculator
 {
 public:
