@@ -109,7 +109,15 @@ void CAEPoliceScannerAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayT
             PlayLoadedDialogue();
     }
     else if (s_bStoppingScanner)
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A scanner report cut off
+        // (CJ out of the car, the wanted level gone) fades by AE_PS_VOL_FADE_STEP (6 dB) a frame until its sound ends,
+        // so 30 dB down in 0.2 s at 25 fps and 0.04 s at 140. Here the step is a time step's, half PC's a frame, so at
+        // 25 fps (2.0 of time step) nothing changes
+        pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP * 0.5f * CTimer::GetTimeStep());
+#else
         pSound->SetEmittedVolume(pSound->GetEmittedVolume() - AE_PS_VOL_FADE_STEP);
+#endif
     else if (pSound->GetLength() > 0 && PlayTime > pSound->GetLength() - AE_PS_OVERLAP &&
              pSound->GetBankSlotID() != SND_BANK_SLOT_SCANNER_AREA)
     {

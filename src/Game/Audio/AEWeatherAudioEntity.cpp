@@ -32,6 +32,14 @@
 #include "../Core/Timer.h"
 #define AE_WIND_FRAME_MS 40                        // PC's frame at its 25 fps (#4956): the wind gusts' draw
 #define AE_RAIN_VOLUME_STEP_PER_TIME_STEP 0.25f    // the rain volume's 0.5 dB a frame at 25 fps (#4956)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The city noise follows its level
+// by 0.3 dB a frame and lets a passing car's boost go by up to 1.3 dB more a frame, and the wind and the city noise
+// fade out by AE_WIND_VOLUME_STEP_DOWN_SIZE (0.6 dB) a frame once CJ leaves the main map (UpdateParameters, once a
+// frame for each sound). So going indoors, the city noise stopped after 2.1 s at 25 fps, 0.39 s at 140 and 0.18 s at
+// 300. Here each step is a time step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
+#define AE_CITY_NOISE_STEP(step) ((step)*0.5f * CTimer::GetTimeStep())
+#else
+#define AE_CITY_NOISE_STEP(step) (step)
 #endif
 
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
@@ -425,7 +433,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume < fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
                 {
-                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + 0.3f,
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + AE_CITY_NOISE_STEP(0.3f),
                                                  fMaxCityNoiseVolume + fCityNoiseVolumeBoost));
                     fCityNoiseVolumeBoostResidueLeft = fCityNoiseVolumeBoost;
                 }
@@ -433,13 +441,16 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 {
                     if (fCityNoiseVolumeBoostResidueLeft > 0.0f)
                     {
-                        pSound->SetEmittedVolume(
-                            MAX(fOldEmittedVolume - 0.3f - MIN(1.3f, fCityNoiseVolumeBoostResidueLeft),
-                                fMaxCityNoiseVolume - MIN(1.3f, fCityNoiseVolumeBoostResidueLeft)));
-                        fCityNoiseVolumeBoostResidueLeft -= MIN(1.3f, fCityNoiseVolumeBoostResidueLeft);
+                        pSound->SetEmittedVolume(MAX(
+                            fOldEmittedVolume - AE_CITY_NOISE_STEP(0.3f) -
+                                MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueLeft),
+                            fMaxCityNoiseVolume - MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueLeft)));
+                        fCityNoiseVolumeBoostResidueLeft -=
+                            MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueLeft);
                     }
                     else
-                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.3f, fMaxCityNoiseVolume));
+                        pSound->SetEmittedVolume(
+                            MAX(fOldEmittedVolume - AE_CITY_NOISE_STEP(0.3f), fMaxCityNoiseVolume));
                 }
                 pLastEntityLeft = pEntity;
                 pSound->SetRelativeFrequency(fCityNoiseFrequencyScaling);
@@ -481,7 +492,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume < fMaxCityNoiseVolume + fCityNoiseVolumeBoost)
                 {
-                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + 0.3f,
+                    pSound->SetEmittedVolume(MIN(fOldEmittedVolume + fCityNoiseVolumeBoost + AE_CITY_NOISE_STEP(0.3f),
                                                  fMaxCityNoiseVolume + fCityNoiseVolumeBoost));
                     fCityNoiseVolumeBoostResidueRight = fCityNoiseVolumeBoost;
                 }
@@ -489,13 +500,16 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 {
                     if (fCityNoiseVolumeBoostResidueRight > 0.0f)
                     {
-                        pSound->SetEmittedVolume(
-                            MAX(fOldEmittedVolume - 0.3f - MIN(1.3f, fCityNoiseVolumeBoostResidueRight),
-                                fMaxCityNoiseVolume - MIN(1.3f, fCityNoiseVolumeBoostResidueRight)));
-                        fCityNoiseVolumeBoostResidueRight -= MIN(1.3f, fCityNoiseVolumeBoostResidueRight);
+                        pSound->SetEmittedVolume(MAX(
+                            fOldEmittedVolume - AE_CITY_NOISE_STEP(0.3f) -
+                                MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueRight),
+                            fMaxCityNoiseVolume - MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueRight)));
+                        fCityNoiseVolumeBoostResidueRight -=
+                            MIN(AE_CITY_NOISE_STEP(1.3f), fCityNoiseVolumeBoostResidueRight);
                     }
                     else
-                        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 0.3f, fMaxCityNoiseVolume));
+                        pSound->SetEmittedVolume(
+                            MAX(fOldEmittedVolume - AE_CITY_NOISE_STEP(0.3f), fMaxCityNoiseVolume));
                 }
                 pLastEntityRight = pEntity;
                 pSound->SetRelativeFrequency(fCityNoiseFrequencyScaling);
@@ -508,7 +522,7 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 
     fOldEmittedVolume = pSound->GetEmittedVolume();
     if (fOldEmittedVolume > -50.0f)
-        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_WIND_VOLUME_STEP_DOWN_SIZE, -50.0f));
+        pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_CITY_NOISE_STEP(AE_WIND_VOLUME_STEP_DOWN_SIZE), -50.0f));
     else
         pSound->StopSoundAndForget();
 }
