@@ -4,7 +4,7 @@ Part of #4427 and #4956, items X34, X35 and X37 of fpsX's audit of the frontend 
 reference for these fixes is 25 fps. The menu runs at the frame limit too, or uncapped with the limiter off.
 
 **The three.**
-- X34: a helper text (Settings saved, the scan's result, the stats saved) fades from `HELPER_FADE_START` (300) by 2 in a
+- X34: a helper text (the defaults restored, the scan's result, the stats saved) fades from `HELPER_FADE_START` (300) by 2 in a
   frame more than `HELPER_FADE_TIME` (10) ms of the pause-mode clock after its last step (`DisplayHelperText`): every
   frame up to 100 fps, then every second, third or fourth.
 - X35: the stats screen scrolls a step in a frame more than `STATS_SCROLL_TIME` (40) ms after its last step
@@ -30,6 +30,6 @@ clock: `HELPER_FADE_FRAME_MS` (40) for the fade and `FLASH_FRAME_MS` (40, #5151'
 frames, and `STATS_SCROLL_FRAME_MS` (80) for the stats, two of them, as PC's 25 fps scrolls every other frame. At 25 fps
 nothing changes.
 
-Not changed: the splash screens' fades (`CLoadingScreen::DoPCScreenChange` and the title fades, X38) count presents, not
-game frames: the loading screen has no frame limit at any setting, so their length went with the monitor's refresh
-(vsync) on PC as it is, and the limiter doesn't change it.
+Not changed: the splash screens' fades (`CLoadingScreen::DoPCScreenChange` and the title fades, X38) count presents
+(`DisplayPCScreen` in a loop), not game frames. No frame limit applies there, so their length goes with how fast the
+machine presents (the monitor's refresh with vsync) on PC as it is, and the frame-rate setting doesn't change it.
