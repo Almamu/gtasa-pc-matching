@@ -1713,6 +1713,14 @@ CTaskComplexCopInCar::CTaskComplexCopInCar(CVehicle *pCopVehicle, CPed *pColleag
       m_bIsDriver(bIsDriver),
       m_bFirstTimeStoppedVehicle(true)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_bArrivedAtDestination as the task
+    // pool's slot held it (Android's constructor too). CCarAI::TellOccupantsToLeaveCar sets it once the car has
+    // reached the player, and ControlSubTask then has the cops get out: with the bit already set, a passenger left
+    // the new car on its first frame and its CreateNextSubTask stopped the car's chase (MISSION_NONE), and the driver
+    // got out 3-5 s later. It starts unset. (m_bTargetInVehicleAtDriveMissionStart is always set before it's read)
+    m_bArrivedAtDestination = false;
+#endif
     if (m_pCopVehicle)
         REGREF(m_pCopVehicle, (CEntity **)&m_pCopVehicle);
     if (m_pColleague)
