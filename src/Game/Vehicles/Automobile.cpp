@@ -3022,6 +3022,12 @@ void CAutomobile::ProcessBuoyancy()
     }
 }
 
+#if defined(GTA_FIXES)
+// the speed under which a car in neutral is held still, a time step (#4956): 0.005 a frame at PC's 25 fps, a frame of
+// 2.0 of time step
+#define RESTING_SPEED_LIMIT_PER_TIME_STEP 0.0025f
+#endif
+
 /* PC's: the taxi light, mobile-only, is gone; the model switch is an if-chain (firetruck, tank, the moving collision
    models, tow trucks, then hydraulics and the boost jump); the bomb is
    used on CarGunJustDown; the suspension ratio loop is a do-while (cl unrolls the for); bSkipPhysics is set after the
@@ -3773,10 +3779,26 @@ void CAutomobile::ProcessControl()
         m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With no throttle, a car is
+    // stopped dead on any frame its speed is under 0.005 (0.25 m/s) on all three axes, but what its springs and
+    // gravity add to the speed in a frame goes with the time step, so the shorter the frame, the less the speed can
+    // grow past the limit before the next stop: at high frame rates a car freezes wherever its bounce slows down, not
+    // where the springs hold it. A Savanna dropped onto the runway came to rest 13.40 m up at 25 fps, 13.50 at 60 and
+    // 140 and 13.22 from 300 fps, and its hydraulics' jump and tilt start from there (a jump 0.81 m high at 25 fps,
+    // 1.54 uncapped). Here the limit is 25 fps's to the time step's share of it, so a car is stopped where one 25 fps
+    // frame's forces couldn't move it; at 25 fps nothing changes
+    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
+             CMaths::Abs(m_vecMoveSpeed.x) < RESTING_SPEED_LIMIT_PER_TIME_STEP * CTimer::GetTimeStep() &&
+             CMaths::Abs(m_vecMoveSpeed.y) < RESTING_SPEED_LIMIT_PER_TIME_STEP * CTimer::GetTimeStep() &&
+             CMaths::Abs(m_vecMoveSpeed.z) < RESTING_SPEED_LIMIT_PER_TIME_STEP * CTimer::GetTimeStep() &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+#else
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
              CMaths::Abs(m_vecMoveSpeed.x) < 0.005f && CMaths::Abs(m_vecMoveSpeed.y) < 0.005f &&
              CMaths::Abs(m_vecMoveSpeed.z) < 0.005f &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+#endif
     {
         // "!(... && ... != 0.0f)": on arm64 the plane's throttle test branches away on "!=" (b.ne, then b), and the
         // branch frequencies move forceExplode's reload into the wheel count loop as in the original
