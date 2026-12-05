@@ -313,7 +313,7 @@ protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
 public:
-    AnimBlendFrameData *m_aPedFrames[19];  // 0x488
+    AnimBlendFrameData *m_aPedFrames[19];  // 0x488: HierarchyIds.h's MAX_PED_NODES, not included here (#4452)
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
