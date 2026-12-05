@@ -160,6 +160,12 @@ enum
 // unknown: Android has the literals
 #define CARBOMB_TIMED_FUSE 7000  // real name unknown
 #define CARBOMB_ONIGNITION_FUSE 1000  // real name unknown
+#if defined(GTA_FIXES)
+// what ProcessDelayedExplosion takes off DelayedExplosion a 40 ms frame (#4956): PC's (UInt32)(time step * 1000 / 60)
+// at its 25 fps (a time step of 2.0)
+#define DELAYED_EXPLOSION_FRAME_MS 40
+#define DELAYED_EXPLOSION_FRAME_COUNT 33
+#endif
 
 // DoVehicleLights' nLightFlags: both sides' lights (left as well as right), lights whatever their damage, and no front
 // or no rear lights. Real names unknown: Android has the literals

@@ -1815,12 +1815,34 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     }
 }
 
+#if defined(GTA_FIXES)
+// DelayedExplosion's count at a time of the game clock, at PC's DELAYED_EXPLOSION_FRAME_COUNT a 40 ms frame (#4956):
+// worked out whole, so the difference between two frames' counts loses no fraction
+static UInt32 DelayedExplosionCountAt(UInt32 Milliseconds)
+{
+    return Milliseconds / DELAYED_EXPLOSION_FRAME_MS * DELAYED_EXPLOSION_FRAME_COUNT +
+           Milliseconds % DELAYED_EXPLOSION_FRAME_MS * DELAYED_EXPLOSION_FRAME_COUNT / DELAYED_EXPLOSION_FRAME_MS;
+}
+#endif
+
 void CVehicle::ProcessDelayedExplosion()
 {
     if (DelayedExplosion)
     {
         UInt32 OldDelayedExplosion = DelayedExplosion;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC takes the time step's
+        // 1000/60 a frame, cut to a whole number, so the faster the frame rate, the more each frame loses: a timed car
+        // bomb's 7000 went off after 8.5 s at 25 fps, 11.7 s at 300 and 14 s at 500, and from about 830 fps a frame's
+        // count is 0: a car bomb never went off, and a car wrecked by a blast blew up only at its burn's 5 s, not 1-3 s
+        // after. Here the count goes with the game clock at PC's 33 a 40 ms frame, its 25 fps
+        UInt32 TimeExpired = 0;
+        if (CTimer::GetTimeInMilliseconds() > CTimer::GetPreviousTimeInMilliseconds())  // not a clock set back
+            TimeExpired = DelayedExplosionCountAt(CTimer::GetTimeInMilliseconds()) -
+                          DelayedExplosionCountAt(CTimer::GetPreviousTimeInMilliseconds());
+#else
         UInt32 TimeExpired = CTimer::GetTimeStep() * (1000.0f / 60.0f);
+#endif
 
         if (DelayedExplosion <= TimeExpired)
         {
