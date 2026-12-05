@@ -3985,8 +3985,9 @@ it's read. handy (with precompiled_handy.h) reads handy.h and 2DEffect.h after R
 RpGeometryGetNum2dEffects out in its one caller ahead of them and reads autopilot.h for its IL ahead of
 cbsCalcMeanBSphereCenterCB (FAKEMATCH #4955, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies
 where it's read, and a function between two include lines is held or not by the IL ahead of it.
-Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
-(FAKEMATCH #4958, pch2, 2026-12-04).
+Collision (with precompiled_collision.h) reads ColLine.h right after Camera.h and TaskCar.h ahead of ColModel.h
+(pch2, 2026-12-04; pchA, 2026-12-05, TaskCar.h in place of the IL-only 2DEffect.h of #4958, the only one of the
+unit's include lines that keeps every kept copy in place there).
 Timer.h comes after tag.h in precompiled.h (user, 2026-12-04): the tlate units
 (AERadioTrackManager, AEStaticChannel_PC, cheat, record) and script5 come into order and precompiled_tlate.h goes; twelve
 units read a header for its IL or move held definitions so their callers of CTimer's inlines don't wait (FAKEMATCH
