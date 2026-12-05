@@ -209,6 +209,11 @@ enum
     NUM_ADHESION_GROUPS,
 };
 
+// SurfaceInfo_t's fixed point: surfinfo.dat's tyre grip is kept in tenths and its wet multiplier in hundredths, each in
+// a byte. Real names unknown: Android has the literals
+#define SURFACE_TYRE_GRIP_SCALE 10.0f  // real name unknown
+#define SURFACE_WET_MULT_SCALE 100.0f  // real name unknown
+
 typedef struct
 {
     int8 tyreGrip;
