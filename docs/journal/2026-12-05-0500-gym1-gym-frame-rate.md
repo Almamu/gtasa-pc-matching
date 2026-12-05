@@ -39,4 +39,4 @@ drain is per time step).
 **No game-side fix.** Both are arithmetic and counters in the scripts' own variables, with no command to scale. They're
 written up on #5055 with offsets, and on the wiki's Known issues. No PR changes code.
 
-SilentPatch was not needed (nothing in the game's code to fix).
+SilentPatch wasn't consulted: there was nothing in the game's code to fix.
