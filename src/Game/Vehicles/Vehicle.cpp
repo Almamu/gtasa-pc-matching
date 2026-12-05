@@ -4631,6 +4631,11 @@ void CVehicle::AddExhaustParticles()
     }
 }
 
+#if defined(GTA_FIXES)
+// a spinning wheel's smoke, a 25 fps frame (#4956): PC's one particle a frame
+#define TYRE_SMOKE_PUFFS_PER_FRAME 1
+#endif
+
 // Matched (ch15, 2026-11-13) from the 24-byte draft. Two things:
 // - The three colour stores of the WS_SPINNING case were each one place late (ch13's and tri's notes). The scheduler
 //   issues two nodes a cycle at most, and here `fstp vel.z` shared its cycle with the GetRandomNumberInRange call, so
@@ -4665,12 +4670,12 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     bool8 doRubberParticles = true;
     if (distSqr > 400.0f)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 3)
+        if ((FX_FRAME_COUNTER + GetModelIndex()) & 3)
             doRubberParticles = false;
     }
     else if (distSqr > 64.0f || !pPlayerVehicle)
     {
-        if ((CTimer::m_FrameCounter + GetModelIndex()) & 1)
+        if ((FX_FRAME_COUNTER + GetModelIndex()) & 1)
             doRubberParticles = false;
     }
 
@@ -4717,6 +4722,11 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
     {
     case WS_SPINNING:
         if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): a spinning wheel's smoke, one particle a frame in PC
+            // (a burnout's Infernus gave 50 a second at 25 fps, 240 at 120), as many a second as at 25 fps here
+            for (int32 puffs = FxParticlesThisFrame(TYRE_SMOKE_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+#endif
         {
             FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
             if (m_vecMoveSpeed.Magnitude() > 0.15f)
@@ -4783,8 +4793,15 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 particlesPerMeter = 3.0f;
             }
             CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
+            // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
+            // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+#else
             float vehSpeed = moveVec.Magnitude();
             int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+#endif
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
@@ -4830,8 +4847,15 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 particlesPerMeter = 3.0f;
             }
             CVector moveVec = m_vecMoveSpeed * CTimer::GetTimeStep();
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
+            // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
+            // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+#else
             float vehSpeed = moveVec.Magnitude();
             int32 numParticles = MAX(1, (int32)(particlesPerMeter * vehSpeed));
+#endif
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
