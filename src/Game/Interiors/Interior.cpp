@@ -1200,7 +1200,7 @@ bool8 Interior_c::AddInteriorInfo(int32 type, float tileX, float tileY, int32 di
 
 void Interior_c::AddPickups()
 {
-    if (CTimer::GetTimeInMilliseconds() - g_interiorMan.m_timeLastPickupsGenerated < 180000)
+    if (CTimer::GetTimeInMilliseconds() - g_interiorMan.m_timeLastPickupsGenerated < INTERIOR_PICKUPS_INTERVAL)
         return;
 
     int32 numPickups = 0;

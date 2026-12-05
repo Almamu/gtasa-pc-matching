@@ -30,6 +30,9 @@ class Interior_c;
 #define INTERIOR_EFFECTS_SEARCH_RANGE 100.0f  // real name unknown
 #define INTERIOR_EFFECTS_KEPT_PARTS 8  // real name unknown
 #define INTERIOR_EFFECTS_KEPT_DIST 20.0f  // real name unknown
+// Interior_c::AddPickups adds an interior's pickups at most this often (ms), and Init starts the clock that long ago.
+// Real name unknown: Android has the literal
+#define INTERIOR_PICKUPS_INTERVAL 180000  // real name unknown
 
 typedef struct
 {

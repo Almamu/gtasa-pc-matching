@@ -303,6 +303,7 @@ public:
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
     CVector m_arrPreviousVectors[2];  // 0x1c0
+    // the target history's 4 entries, Android's literal, as are CCamera's 3 CCams below (#4452)
     CVector m_aTargetHistoryPos[4];  // 0x1d8
     uint32 m_nTargetHistoryTime[4];  // 0x208
     int32 m_nCurrentHistoryPoints;  // 0x218

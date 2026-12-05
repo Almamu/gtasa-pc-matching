@@ -12,6 +12,10 @@
 // CCustomCarEnvMapPipeline::SetEnvMapLightingMult and GetEnvMapLightingMult (5d5aa0, 5d5ab0), as the original's do
 #include "../Effects/fxManager.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the dirt textures' white (255) and alpha
+// byte (+ 3), and RemapDirt's 16 materials (PC's loop; Android has 64) next to the GTA_FIXES block's 32 (all of
+// m_aDirtMaterials), left as the block has it
+
 RwTexture *CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
 RwBool CCarFXRenderer::Initialise()
