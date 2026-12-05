@@ -66,7 +66,18 @@ void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
 {
     Int16 i, Point;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Nothing but Init sets
+    // LastTimeElementStored, so from 150 ms on PC starts a new drop every frame, and a drop lives for the ring's 32
+    // frames: the jet was 1.28 s of flight long at 25 fps (30 m), 5 m at 140 fps, 2.5 m at 300 and 0.3 m uncapped, and a
+    // fire 15 m off that it put out in 1.9 s at 25 fps it never reached from 60 fps on. Here a new drop starts once
+    // every 40 ms of the game clock, PC's frame at its 25 fps, so at 25 fps nothing changes
+    if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL &&
+        CTimer::GetTimeInMilliseconds() / WATERCANNON_DROP_FRAME_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / WATERCANNON_DROP_FRAME_MS)
+#else
     if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL)
+#endif
     {
         PointClosestToOrigin = (PointClosestToOrigin + 1) % NUM_WATERCANNON_POINTS;
         aPointsUsed[PointClosestToOrigin] = false;
