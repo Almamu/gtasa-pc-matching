@@ -274,7 +274,8 @@ python3 port/linux/tools/compile-report.py build/linux
 GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 build/linux/gta_sa --data <the game's folder>   # GTASA_PORT_PLAY=1: into a game
 # (a shell whose PKG_CONFIG_PATH already lists x86-64 libraries, devenv's for one, can make pkg-config find a 64-bit
 #  libGLESv2: enter with `env -u PKG_CONFIG_PATH nix-shell ...`)
-# the SDL2 build on a virtual display: the window, the modes, the states it passed, how it ended
+# the SDL2 build on a virtual display: the window, the modes, the states it passed, how it ended (this shell builds
+# the port too: it puts Xvfb and the X tools on PATH only, never their x86-64 libraries on the build's paths)
 nix-shell nix/linux-port-shell.nix --arg withXvfb true \
   --run 'python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed'
 ```
@@ -760,6 +761,29 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
 on each, then `compare`): see the journal (2026-12-01, rv1).
+
+**A GPU driver, and Xvfb** (#4848's runs, 2026-12-05). Two things the nix-built exe needs that lavapipe hides:
+
+- **The shell's own driver.** The nix exe can't load the distribution's 32-bit RADV: the nix glibc's loader doesn't
+  search `/usr/lib`, so the driver's own libraries aren't found (`VK_LOADER_DEBUG=driver`: "libLLVM.so.23.1: cannot
+  open shared object file", then "Failed loading library associated with ICD JSON /usr/lib/libvulkan_radeon.so").
+  Point `VK_DRIVER_FILES` at the same Mesa's ICD for the GPU, which sits in the lavapipe ICD's folder:
+  `VK_DRIVER_FILES=${VK_DRIVER_FILES%/*}/radeon_icd.i686.json` in the shell (`intel_icd`, `nouveau_icd` likewise;
+  `.x86_64.json` in the `--arg x64 true` one). The shell keeps lavapipe as its default, the tests' driver.
+- **`MESA_VK_WSI_DEBUG=sw` on Xvfb.** Xvfb has no DRI3, and a GPU driver presents through DRI3, so RADV reports no
+  surface it can draw to (the render check: "no Vulkan 1.3 device with push descriptors that draws to the window";
+  RADV's device is dropped). `MESA_VK_WSI_DEBUG=sw` makes Mesa present through X11's software path (each frame
+  copied into the window through the X protocol, PutImage or MIT-SHM), which Xvfb has. lavapipe always presents that
+  way, so it needs nothing. On a real X server or Wayland, leave it unset.
+
+```sh
+# in nix-shell nix/linux-port-shell.nix --arg withXvfb true, on a display from :200 up that you started yourself
+DISPLAY=:<n> SDL_VIDEODRIVER=x11 GTASA_RENDERER=vulkan GTASA_PORT_RENDER_CHECK=1 \
+  VK_DRIVER_FILES=${VK_DRIVER_FILES%/*}/radeon_icd.i686.json MESA_VK_WSI_DEBUG=sw build/linux/gta_sa
+```
+
+`xvfb-check.py` takes both as `--env NAME=VALUE`. Its bwrap sandbox makes a `/dev` of its own, which has no
+`/dev/dri`, so a run on the GPU needs `--no-sandbox` there.
 
 ### Renderer options: the backends and the selection window (#4682)
 
