@@ -403,22 +403,30 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
 #if defined(GTA_FIXES)
 int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
 
-// The frame limit's wait (#4932, GTA_FIXES; PC's is the main loop's test of CTimer's time since its last update and
-// Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
-// starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
-// and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
-// isn't followed by a burst of short ones. Uncapped: no wait. A replay's playback and a dance's or lowrider's beat
-// keep PC's 30 at most, as PC's limiter does with the limiter off
-static void WaitForFrameLimit()
+// The frame limit in use (#4932, GTA_FIXES): the menu's, 0 uncapped. A replay's playback and a dance's or lowrider's
+// beat keep PC's 30 at most, as PC's limiter does with the limiter off
+static int32 FrameLimitInUse()
 {
-    static LARGE_INTEGER frequency;
-    static LONGLONG next;
-    LARGE_INTEGER now;
     int32 limit = GetFrameLimit();
 
     if ((limit == 0 || limit > RsGlobal.maxFPS) &&
         (CReplay::Mode == REPLAY_MODE_PLAYBACK || AudioEngine.IsBeatInfoPresent()))
         limit = RsGlobal.maxFPS;
+    return limit;
+}
+
+// The frame limit's wait (#4932, GTA_FIXES; PC's is the main loop's test of CTimer's time since its last update and
+// Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
+// starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
+// and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
+// isn't followed by a burst of short ones. Uncapped: no wait
+static void WaitForFrameLimit()
+{
+    static LARGE_INTEGER frequency;
+    static LONGLONG next;
+    LARGE_INTEGER now;
+    int32 limit = FrameLimitInUse();
+
     QueryPerformanceCounter(&now);
     if (limit <= 0)
     {
@@ -445,16 +453,90 @@ static void WaitForFrameLimit()
     }
     next += period;
 }
+
+// The port renderers' flag for a present that doesn't tear and doesn't wait for the refresh, given with
+// rwRASTERFLIPWAITVSYNC (the ports' platform.h has it): Vulkan's MAILBOX where the driver has it. RenderWare's D3D9
+// driver doesn't know it and sees rwRASTERFLIPWAITVSYNC (D3DPRESENT_INTERVAL_ONE); GL's swap interval is 1 or -1
+#define PORT_RASTERFLIPMAILBOX 0x100
+
+// The refresh rate (Hz) of the display the game's window is on, read again once a second (a mode change, the window
+// moved to another monitor); 0 when the display doesn't say (EnumDisplaySettings' 0 and 1 are the hardware's default)
+static int DisplayRefreshRate()
+{
+    static int rate;
+    static DWORD readAt;
+    DWORD now = GetTickCount();
+
+    if (readAt == 0 || now - readAt >= 1000)
+    {
+        MONITORINFOEXA monitor;
+        DEVMODEA mode;
+
+        rate = 0;
+        monitor.cbSize = sizeof(monitor);
+        memset(&mode, 0, sizeof(mode));
+        mode.dmSize = sizeof(mode);
+        if (GetMonitorInfoA(MonitorFromWindow((HWND)PSGLOBAL(m_field0), MONITOR_DEFAULTTOPRIMARY), &monitor) &&
+            EnumDisplaySettingsA(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1)
+            rate = (int)mode.dmDisplayFrequency;
+        readAt = now ? now : 1;
+    }
+    return rate;
+}
+
+// The flip outside the loading screens (GTA_FIXES), which never tears. PC's frame limiter had its vsync from the flip
+// (rwRASTERFLIPWAITVSYNC, D3D9's D3DPRESENT_INTERVAL_ONE); #4932's limit is WaitForFrameLimit's and left the flip
+// without it, which tore (the ports' Vulkan presented IMMEDIATE, GL swapped with interval 0; the user's report,
+// 2026-12-05). A limit at or below the display's refresh rate waits for the refresh; one above it, or none, adds
+// PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its limit, while D3D9 and GL wait
+// for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known).
+// $GTASA_PORT_VSYNC, as in the Linux port (osw_linux.cpp): 0 is PC's flip without vsync (it tears; for a test), 1
+// always waits for the refresh, anything else (auto) chooses as above
+static RwUInt32 PlayFlipFlags()
+{
+    static int chosen = -1;  // 0, 1, 2 (auto)
+    int32 limit;
+    int refresh;
+    RwUInt32 flags;
+
+    if (chosen < 0)
+    {
+        const char *vsync = getenv("GTASA_PORT_VSYNC");
+
+        chosen = 2;
+        if (vsync && strcmp(vsync, "0") == 0)
+            chosen = 0;
+        else if (vsync && strcmp(vsync, "1") == 0)
+            chosen = 1;
+    }
+    if (chosen == 0)
+        return 0;
+    flags = rwRASTERFLIPWAITVSYNC;
+    limit = FrameLimitInUse();
+    refresh = DisplayRefreshRate();
+    if (refresh <= 0)
+        refresh = 60;
+    if (chosen == 2 && (limit <= 0 || limit > refresh))
+        flags |= PORT_RASTERFLIPMAILBOX;
+    return flags;
+}
 #endif
 
 void psCameraShowRaster(RwCamera *camera)
 {
 #if defined(GTA_FIXES)
-    // the limit is kept by WaitForFrameLimit (#4932): vsync only for the loading screens, as with PC's limiter off
+    // the limit is kept by WaitForFrameLimit (#4932); the loading screens wait for the refresh as on PC, and play
+    // presents as PlayFlipFlags says, never tearing
     if (CLoadingScreen::IsActive())
+    {
+        RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
+    }
+    else
+    {
+        RwCameraShowRaster(camera, PSGLOBAL(m_field0), PlayFlipFlags());
+    }
 #else
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
-#endif
     {
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     }
@@ -462,6 +544,7 @@ void psCameraShowRaster(RwCamera *camera)
     {
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
     }
+#endif
 }
 
 RwUInt32 psTimer()
