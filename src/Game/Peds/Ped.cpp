@@ -1905,7 +1905,16 @@ void CPed::ProcessControl()
     else
         CPopulation::UpdatePedCount(this, 0);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): a drugged ped's chat comes
+    // once in 16384 40 ms steps of the game clock (PC's 25 fps frame), not 16384 frames: every 11 minutes at every
+    // frame rate, where PC's came every 55 s at 300 fps
+    if (CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / SPEECH_FRAME_MS &&
+        ((CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS + RandomSeed) % 16384) == 0)
+#else
     if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
+#endif
     {
         if (m_nPedFlags.bDruggedUp)
             Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
