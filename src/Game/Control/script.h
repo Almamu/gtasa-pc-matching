@@ -81,6 +81,9 @@ struct RwStream;
 // real name unknown: CTheScripts::ScriptSequenceTaskArray, one for each of CTaskSequences::MAX_NUM_SEQUENCE_TASKS
 #define NUM_SCRIPT_SEQUENCE_TASKS 64
 #define NUM_SWITCH_JUMP_TABLE_ENTRIES 75  // real name unknown: CTheScripts::SwitchJumpTable
+// the (value, address) pairs a SWITCH_START carries after its four arguments, and a SWITCH_CONTINUED
+#define SWITCH_START_MAX_CASES 7  // real name unknown
+#define SWITCH_CONTINUED_MAX_CASES 9  // real name unknown
 #define NUM_SCRIPT_PARAMS 32  // real name unknown: ScriptParams, a command's arguments
 
 // a script thing's handle (GetNewUniqueScriptThingIndex): its array index in the low 16 bits and its slot's reference
@@ -105,6 +108,15 @@ struct RwStream;
 // literals
 #define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f  // real name unknown
 #define UPSIDEDOWN_CAR_TIME 2000  // real name unknown
+// IS_CAR_UPSIDEDOWN asks the same of a car's up vector (UPSIDEDOWN_CAR_MAX_UP_Z or under), whatever its wheels
+
+// DRAW_CORONA's corona id: its place's row (y from the map's edge, -WORLD_HALF_SIZE) times this, plus its x from the
+// edge, then the command's address. A row is wider than the map (2 * WORLD_HALF_SIZE) so two places don't share an id
+#define SCRIPT_CORONA_ID_ROW_SIZE 12001.0f  // real name unknown
+
+// the camera's vehicle tweak (Camera.h's m_VehicleTweaks) that SET_VEHICLE_CAMERA_TWEAK sets and
+// RESET_VEHICLE_CAMERA_TWEAK resets: the last one, after InitCameraVehicleTweaks' own
+#define SCRIPT_VEHICLE_CAM_TWEAK (NUM_VEHICLE_CAM_TWEAKS - 1)  // real name unknown
 // a free CStuckCarCheck slot's LastPos, each coordinate. Real name unknown: Android has the literal
 #define STUCK_CAR_NO_LAST_POS (-5000.0f)  // real name unknown
 

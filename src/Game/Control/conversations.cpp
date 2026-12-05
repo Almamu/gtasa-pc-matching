@@ -52,6 +52,12 @@ DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 #include "../Renderer/font.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the subtitles' colour argument (1 for the
+// ped's line, 3 for the answers), the car ratings GetVehicleList gives back as `case`s (carctrl.h's CARRATING_*, a
+// header this unit doesn't include: 2, 3 and 9 rich family, executive and leisure boat, liked; 1, 4, 5 and 6 poor
+// family, worker, big and taxi, disliked), the eyeing chance's one value out of the mask, the attack rolls out of
+// GetRandomNumberInRange(0, 100) and the stand-still task's blend delta
+
 // Android's definitions, with m_State first: the precompiled header lays out the last defined first, and the
 // original has it after the arrays (969a20)
 UInt32 CPedToPlayerConversations::m_State;
@@ -797,10 +803,10 @@ void CPedToPlayerConversations::Update()
                                 pPed->DisablePedSpeech(false);
                                 g_ikChainMan.LookAt("Ped2Pl_Conversation", pPed, pPlayerPed, P2P_LOOK_AT_TIME,
                                                     BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED,
-                                                    LOOK_AT_DEFAULT_BLEND_TIME, 8, false);
+                                                    LOOK_AT_DEFAULT_BLEND_TIME, P2P_LOOK_AT_PRIORITY, false);
                                 g_ikChainMan.LookAt("Ped2Pl_ConversationP", pPlayerPed, pPed, P2P_LOOK_AT_TIME,
                                                     BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED,
-                                                    LOOK_AT_DEFAULT_BLEND_TIME, 8, false);
+                                                    LOOK_AT_DEFAULT_BLEND_TIME, P2P_LOOK_AT_PRIORITY, false);
                                 return;
                             }
 
