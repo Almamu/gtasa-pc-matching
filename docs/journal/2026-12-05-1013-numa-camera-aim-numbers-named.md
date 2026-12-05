@@ -30,5 +30,5 @@ the wide screen).
   also be one more symbol in this count-fragile unit.
 - `#define`s only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 980 counted literals (main after #5242, without #5248 or #5252,
-which touch other lines).
+`tools/bare-literals.py --per-file`: Camera.cpp 958 → 936 counted literals (main after #5248, without #5252, which
+touches other lines).
