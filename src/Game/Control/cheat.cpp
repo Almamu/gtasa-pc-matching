@@ -260,7 +260,7 @@ uint32 CCheat::m_aCheatHashKeys[NUM_CHEATS] = {
 
 void CCheat::DoCheats()
 {
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < PAD_NUM_ASCII_KEYS; i++)
     {
         // RV: libGTASA inlines CPad::GetKeyJustDown here (inlined call at line 823; Android's
         // `CPad::GetPad(0)->GetKeyJustDown(i)`), but PC's code calls no GetPad and indexes the key states with the int
@@ -297,13 +297,13 @@ void CCheat::AddToCheatString(char NewChar)
         return;
     }
 
-    for (i = 28; i >= 0; i--)
+    for (i = CHEAT_STRING_LEN - 2; i >= 0; i--)
     {
         m_CheatString[i + 1] = m_CheatString[i];
     }
 
     m_CheatString[0] = NewChar;
-    m_CheatString[29] = 0;
+    m_CheatString[CHEAT_STRING_LEN - 1] = 0;
 
     len = (uint32)strlen(m_CheatString);
 
@@ -1224,7 +1224,7 @@ void CCheat::TankerCheat()
             if (pNewVehicle)
             {
                 pNewVehicle->SetPosition(pTanker->GetPosition());
-                pNewVehicle->SetOrientation(0.0f, 0.0f, CHEAT_TANKER_TRAILER_HEADING * PI / 180.0f);
+                pNewVehicle->SetOrientation(0.0f, 0.0f, DEGTORAD(CHEAT_TANKER_TRAILER_HEADING));
                 pNewVehicle->SetStatus(STATUS_ABANDONED);
 
                 CWorld::Add(pNewVehicle);

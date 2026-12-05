@@ -132,6 +132,9 @@
 #define BLIP_COLOUR_BLUE_ALT 6  // real name unknown: blue again
 #define BLIP_COLOUR_THREAT 7  // red, or blue for a friendly blip
 #define BLIP_COLOUR_DESTINATION 8
+// the size the scripts' ADD_BLIP_FOR_* commands give their blips (a new blip's is 1). Real name unknown: Android has
+// the literal
+#define BLIP_SCALE_SCRIPT 3  // real name unknown
 
 // the radar's blip sprites (RadarBlipSprites's indices): the DWARF's anonymous enum (Radar.h:47), Android's names
 enum

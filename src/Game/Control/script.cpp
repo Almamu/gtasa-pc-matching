@@ -606,7 +606,7 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
     else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         nNumWheelsOnGround = ((CBike *)pVehicleToCheck)->nNoOfContactWheels;
 
-    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) ||
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < MAX_WHEELS) ||
         pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
     {
         if (pVehicleToCheck->CanPedStepOutCar(false))

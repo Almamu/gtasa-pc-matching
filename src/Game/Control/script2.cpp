@@ -449,7 +449,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
         BlipIndex = CRadar::SetEntityBlip(BLIPTYPE_CAR, ScriptParams[0], 0, BLIPDISPLAY_BOTH, ScriptName);
-        CRadar::ChangeBlipScale(BlipIndex, 3);
+        CRadar::ChangeBlipScale(BlipIndex, BLIP_SCALE_SCRIPT);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
         return 0;
@@ -458,7 +458,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
         BlipIndex = CRadar::SetEntityBlip(BLIPTYPE_CHAR, ScriptParams[0], 1, BLIPDISPLAY_BOTH, ScriptName);
-        CRadar::ChangeBlipScale(BlipIndex, 3);
+        CRadar::ChangeBlipScale(BlipIndex, BLIP_SCALE_SCRIPT);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
         return 0;
@@ -467,7 +467,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
         BlipIndex = CRadar::SetEntityBlip(BLIPTYPE_OBJECT, ScriptParams[0], 6, BLIPDISPLAY_BOTH, ScriptName);
-        CRadar::ChangeBlipScale(BlipIndex, 3);
+        CRadar::ChangeBlipScale(BlipIndex, BLIP_SCALE_SCRIPT);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
         return 0;
@@ -483,7 +483,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
         BlipIndex = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(NewX, NewY, NewZ), 5, BLIPDISPLAY_BOTH, ScriptName);
-        CRadar::ChangeBlipScale(BlipIndex, 3);
+        CRadar::ChangeBlipScale(BlipIndex, BLIP_SCALE_SCRIPT);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
         return 0;
