@@ -769,8 +769,8 @@ static const float BOAT_MOUSE_STEER_RETURN_LIMIT = 0.5f;
 static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
 #if defined(GTA_FIXES)
-// the brake pedal's smoothing a time step (#4956): PC keeps 0.9 of the pedal's way to the pad a frame at its 25 fps, per
-// time step its square root (a 25 fps frame being 2.0 of time step)
+// the brake pedal's smoothing a time step (#4956): PC keeps 0.9 of the pedal's way to the pad a frame at its 25 fps,
+// per time step its square root (a 25 fps frame being 2.0 of time step)
 #define BOAT_BRAKE_PEDAL_KEEP_PER_TIME_STEP 0.9486833f
 #endif
 
