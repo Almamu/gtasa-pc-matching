@@ -71,8 +71,8 @@ static RwImVertexIndex ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 // used once with no meaning beyond it. Android's Shadows.cpp has 79 of their 87 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
 // Its ints are Android's literals too: shadow intensities (128, two thirds of the strength), the render buffers' 6
-// indices and 4 vertices a quad (and 3 indices a triangle of a fan), the four corners of a shadow's quad and the
-// lists' 10 points; vehicle status 4 is explained where it's tested
+// indices and 4 vertices a quad (and 3 indices a triangle of a fan), the four corners of a shadow's quad, a permanent
+// shadow's fade over the last quarter of its duration, and the mission marker's 2048 ms pulse
 
 void CShadows::Init()
 {
@@ -468,8 +468,8 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
                 CBike *pBike = (CBike *)pVehicle;
                 float scale = 1.0f;
                 scale += CMaths::Abs(pBike->RideAnimData.m_fLeanAngle) * _1_8_rad;
-                // status 4: the original's value; its name is unconfirmed
-                if (pVehicle->GetStatus() == 4)
+                // a bike left lying on its side: its shadow stretches with the tilt
+                if (pVehicle->GetStatus() == STATUS_ABANDONED)
                 {
                     float fZet = CMaths::Abs(pVehicle->GetMatrix().GetRight().z);
                     if (fZet > 0.6f)
@@ -1294,8 +1294,8 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                   UInt8 Green, UInt8 Blue, float ShadowDepth, float TextureScale, CPolyBunch **ppBunch,
                                   UInt8 *lightingMult, Int32 ShadowType)
 {
-    static CVector List[2][10];
-    static CVector Texture[2][10];
+    static CVector List[2][SHADOW_CLIP_MAX_POINTS];
+    static CVector Texture[2][SHADOW_CLIP_MAX_POINTS];
     static CVector Points[4];
     CVector *pToList, *pFromList, *pToTexture, *pFromTexture;
     CVector Vtx1, Vtx2, Vtx3;
@@ -2111,7 +2111,8 @@ void CShadows::UpdatePermanentShadows()
             if (ClosestFire >= 0)
             {
                 aPermanentShadows[ClosestFire].Type = SHAD_TYPE_OIL_JUST_IGNITED;
-                gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, 1.8f, false, NULL, 2000, 0, true);
+                gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, OIL_FIRE_SIZE, false, NULL,
+                                       OIL_FIRE_BURN_TIME, 0, true);
 
                 float DirX = aPermanentShadows[ClosestFire].Coors.x - aPermanentShadows[C].Coors.x;
                 float DirY = aPermanentShadows[ClosestFire].Coors.y - aPermanentShadows[C].Coors.y;
@@ -2137,7 +2138,8 @@ void CShadows::UpdatePermanentShadows()
                 if (ClosestFire >= 0)
                 {
                     aPermanentShadows[ClosestFire].Type = SHAD_TYPE_OIL_JUST_IGNITED;
-                    gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, 1.8f, false, NULL, 2000, 0, true);
+                    gFireManager.StartFire(aPermanentShadows[ClosestFire].Coors, OIL_FIRE_SIZE, false, NULL,
+                                           OIL_FIRE_BURN_TIME, 0, true);
                 }
             }
         }
@@ -2191,7 +2193,8 @@ void CShadows::GunShotSetsOilOnFire(const CVector *pShotStart, const CVector *pS
     if (NearestOilSlick >= 0)
     {
         aPermanentShadows[NearestOilSlick].Type = SHAD_TYPE_OIL_BURNING;
-        gFireManager.StartFire(aPermanentShadows[NearestOilSlick].Coors, 1.8f, false, NULL, 2000, 0, true);
+        gFireManager.StartFire(aPermanentShadows[NearestOilSlick].Coors, OIL_FIRE_SIZE, false, NULL,
+                               OIL_FIRE_BURN_TIME, 0, true);
     }
 }
 

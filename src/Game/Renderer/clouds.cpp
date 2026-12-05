@@ -92,6 +92,10 @@ static float fgMovingFogAlphaFader = 1.0f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's clouds.cpp has 150 of their 150 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the moon's brightness, 220 at 03:40 and less by one a minute either side, the
+// stars' 60 minutes of fading and random twinkle (& 31, & 127), the shooting star's 8192 ms period and 64 paths, full
+// colour channels and alphas, the sky polys' 6 indices and 4 vertices a quad, the clouds' 512 and 256 unit wrap, the
+// sky's average colour lifted by 64 (the fog's by 132) and clamped to 255, and the fog quad's corner numbers
 
 void CClouds::Init()
 {
@@ -205,11 +209,11 @@ void CClouds::Render()
     }
 
     int32 StarsBrightNess, ThisStarsBrightNess;
-    if (CClock::ms_nGameClockHours >= 22 || CClock::ms_nGameClockHours <= 5)
+    if (CClock::ms_nGameClockHours >= STARS_RISE_HOUR || CClock::ms_nGameClockHours <= STARS_SET_HOUR)
     {
-        if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 5)
+        if (CClock::ms_nGameClockHours > STARS_RISE_HOUR || CClock::ms_nGameClockHours < STARS_SET_HOUR)
             StarsBrightNess = 255;
-        else if (CClock::ms_nGameClockHours == 22)
+        else if (CClock::ms_nGameClockHours == STARS_RISE_HOUR)
             StarsBrightNess = 255 * CClock::ms_nGameClockMinutes / 60;
         else
             StarsBrightNess = 255 * (60 - CClock::ms_nGameClockMinutes) / 60;
@@ -317,7 +321,7 @@ void CClouds::Render()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 
-    if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) &&
+    if (CClock::GetGameClockHours() < STARS_SET_HOUR && IsExtraSunny(CWeather::OldWeatherType) &&
         IsExtraSunny(CWeather::NewWeatherType))
     {
         // a shooting star for 800 ms of every 8.192 s, its path picked by which period it is
@@ -532,6 +536,7 @@ void CClouds::RenderBottomFromHeight()
             VecToX = RandomArray[i % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
             VecToY = RandomArray[(i + 1) % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
 
+            // each cloud repeats every 512 units: the nearest copy, within 256 of the camera each way
             VecToX -= ((Int32)VecToX & ~511) + 256;
             VecToY -= ((Int32)VecToY & ~511) + 256;
 
@@ -633,6 +638,7 @@ void CClouds::RenderBottomFromHeight()
             VecToX = FluffyCloudsX[C] + WindShift * 0.5f - TheCamera.GetPosition().x;
             VecToY = FluffyCloudsY[C] + WindShift * 0.5f - TheCamera.GetPosition().y;
 
+            // the same for the fluffy clouds, every 256 units
             VecToX -= ((Int32)VecToX & ~255) + 128;
             VecToY -= ((Int32)VecToY & ~255) + 128;
 
@@ -1073,7 +1079,9 @@ void CClouds::VolumetricCloudsRender()
 
     Int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2034;
+    // as many whole clouds as the temp vertex buffer holds (2034 vertices), drawn each time it's full
+    Int32 maxImmediateModeVerticesAvailable =
+        TEMPBUFFERVERTSIZE / NUM_VOLUMETRIC_CLOUD_VERTICES * NUM_VOLUMETRIC_CLOUD_VERTICES;
 
     for (Int32 c = 0; c < m_VolumetricCloudsUsedNum; c++)
     {
@@ -1138,9 +1146,9 @@ void CClouds::VolumetricCloudsRender()
             Int32 colorIndex = 0;
             Int32 colorIndexCount = 0;
 
-            Int32 alpha[3];
+            Int32 alpha[NUM_VOLUMETRIC_CLOUD_QUADS];
 
-            for (Int32 a = 0; a < 3; a++)
+            for (Int32 a = 0; a < NUM_VOLUMETRIC_CLOUD_QUADS; a++)
             {
                 CVector vect = cloudPos - posCamera;
                 if (vect.x != 0.0f || vect.y != 0.0f || vect.z != 0.0f)
@@ -1156,7 +1164,7 @@ void CClouds::VolumetricCloudsRender()
             // libGTASA's DWARF declares color as a CRGBA[3] (2096, as Android's
             // CRGBA color[3] = {CRGBA(r, g, b, alpha[0]), ...}); with that form cl calls PC's out-of-line CRGBA::CRGBA and
             // differs (1013 bytes, and MovingFogRender with it), where the asm stores the bytes
-            RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
+            RwRGBA color[NUM_VOLUMETRIC_CLOUD_QUADS] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
             for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
@@ -1166,7 +1174,7 @@ void CClouds::VolumetricCloudsRender()
                                     color[colorIndex].blue, color[colorIndex].alpha);
 
                 colorIndexCount++;
-                if (colorIndexCount == 6)
+                if (colorIndexCount == NUM_VOLUMETRIC_CLOUD_VERTICES / NUM_VOLUMETRIC_CLOUD_QUADS)
                 {
                     colorIndex++;
                     colorIndexCount = 0;
@@ -1365,7 +1373,8 @@ void CClouds::MovingFogRender()
 
     Int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2046;
+    // as many whole patches as the temp vertex buffer holds (2046 vertices), drawn each time it's full
+    Int32 maxImmediateModeVerticesAvailable = TEMPBUFFERVERTSIZE / NUM_MOVING_FOG_VERTICES * NUM_MOVING_FOG_VERTICES;
 
     const Int32 intensity = 132;
     Int32 r = CTimeCycle::GetFogRed() + intensity;
