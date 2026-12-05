@@ -84,6 +84,10 @@ public:
 // the entries CInterestingEvents keeps (m_Events). Real name unknown: Android has the literal
 #define NUM_INTERESTING_EVENTS 8  // real name unknown
 
+// CAttractorScanner::GetClosestAttractorOfType and CPedIntelligence::LookAtInterestingEntities: the most entities one
+// CWorld::FindObjectsInRange call returns into their arrays. Real name unknown: Android has the literal
+#define PED_AI_MAX_NEAR_ENTITIES 1024  // real name unknown
+
 class CAttractorScanner
 {
     friend class CPedIntelligence;
@@ -367,6 +371,13 @@ public:
     void ScanForEvents(CPed &ped);
     static uint32 m_sDeadPedWalkingTimer;
 };
+
+// CPedStuckChecker::TestPedStuck: the heights it gives the probes either side of a stuck ped (fZ1, fZ2) when they find
+// no ground or the way there is blocked, both above STUCK_NO_GROUND_MIN_Z, with fZ2's above fZ1's. Real names unknown:
+// Android has the literals
+#define STUCK_NO_GROUND_MIN_Z 5000.0f  // real name unknown
+#define STUCK_NO_GROUND_Z1 5001.0f  // real name unknown
+#define STUCK_NO_GROUND_Z2 5002.0f  // real name unknown
 
 class CPedStuckChecker
 {

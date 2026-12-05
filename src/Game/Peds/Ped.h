@@ -106,6 +106,20 @@ enum ePedState
 // a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
 // DWARF's eWeaponSlot has no count and Android has the literal
 #define NUM_WEAPON_SLOTS 13  // real name unknown
+// CPed::ProcessControl: a fading ped's alpha steps out by PED_FADE_OUT_STEP and in by PED_FADE_IN_STEP a frame (a 40 ms
+// step with GTA_FIXES), a bleeding ped's drops are drawn within the camera's 50 (squared here), and a drugged ped talks
+// once in this many frames (40 ms steps with GTA_FIXES). PositionPedOutOfCollision leaves this much room between a ped
+// and the car's bounding box, at its sides and ends. Real names unknown: Android has the literals
+#define PED_FADE_OUT_STEP 8  // real name unknown
+#define PED_FADE_IN_STEP 16  // real name unknown
+#define PED_BLEED_DRAW_DIST_SQR 2500.0f  // real name unknown
+#define PED_DRUGGED_CHAT_PERIOD 16384  // real name unknown
+#define PED_CAR_BOX_CLEARANCE 0.355f  // real name unknown
+// CPed::PositionAttachedPed: a ped attached to a FIRELA with its offset's z more than this far down rides the ladder's
+// node (CAR_MISC_B), the offset taken back up by PED_FIRELA_LADDER_Z_SHIFT. Real names unknown: Android has the
+// literals
+#define PED_FIRELA_LADDER_MIN_DEPTH 900.0f  // real name unknown
+#define PED_FIRELA_LADDER_Z_SHIFT 1000.0f  // real name unknown
 
 enum eMoveState
 {
