@@ -35,4 +35,4 @@ heli shots.
   don't change.
 - `#define`s only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Camera.cpp 1071 → 1027 counted literals (on main, without #5242).
+`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 958 counted literals (main after #5242).
