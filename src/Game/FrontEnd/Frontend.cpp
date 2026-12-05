@@ -577,7 +577,17 @@ void CMenuManager::DrawBackground()
 
         static int anim_x = 320;
         static int dir = -1;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The bar moved a pixel a
+        // frame while FLASH_EVERY_N_FRAME's bit is on, so it crossed in 8 s at 25 fps and 0.7 s at 300. Here it moves
+        // once a frame that starts a new FLASH_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
+        static UInt32 LastScanStep;
+        bool8 bScanStep = GETTIMEINMILLISECONDS() / FLASH_FRAME_MS != LastScanStep / FLASH_FRAME_MS;
+        LastScanStep = GETTIMEINMILLISECONDS();
+        if (FLASH_EVERY_N_FRAME(4) && bScanStep)
+#else
         if (FLASH_EVERY_N_FRAME(4))
+#endif
         {
             anim_x -= dir;
             if (anim_x >= 370)
@@ -1441,7 +1451,15 @@ void CMenuManager::PrintStats()
     CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
     CFont::SetScale(StretchX(0.3f), StretchY(0.75f));
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The scroll steps in a frame
+    // more than STATS_SCROLL_TIME (40) ms after the last step: every other frame at 25 fps, every third at 60 and every
+    // sixth at 140, so the stats scrolled 12.5 steps a second at 25 fps and 23 at 140. Here a step is taken once a frame
+    // that starts a new STATS_SCROLL_FRAME_MS, two of PC's 25 fps frames, so at 25 fps nothing changes
+    if (CTimer::m_snTimeInMillisecondsPauseMode / STATS_SCROLL_FRAME_MS != LastScrollTime / STATS_SCROLL_FRAME_MS)
+#else
     if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > STATS_SCROLL_TIME)
+#endif
     {
         if (m_field4 > 0.0f)
         {

@@ -229,6 +229,11 @@ enum
 #define STATS_SCROLL_SPEED_FAST 20.0f  // real name unknown
 #define STATS_SCROLL_STEP 100.0f  // real name unknown
 #define STATS_SCROLL_TIME 40  // real name unknown
+#if defined(GTA_FIXES)
+// the stats' scroll takes a step once a frame that starts a new STATS_SCROLL_FRAME_MS of the pause-mode clock (#4956):
+// every other frame at PC's 25 fps, where a step waits for more than STATS_SCROLL_TIME
+#define STATS_SCROLL_FRAME_MS 80
+#endif
 #define STATS_SCROLL_START (-120.0f)  // real name unknown
 // the stats' lines, centred on STATS_X STATS_LINE_SPACING apart, wrap round between STATS_TOP and the screen's bottom
 // with STATS_GAP_LINES lines' gap; they are drawn above STATS_BOTTOM, fading in from STATS_FADE_IN_START to
@@ -356,6 +361,11 @@ enum
 #define HELPER_FADE_START 300  // real name unknown
 #define HELPER_FADE_STEP 2  // real name unknown
 #define HELPER_FADE_TIME 10  // real name unknown
+#if defined(GTA_FIXES)
+// the helper text's fade takes a step once a frame that starts a new HELPER_FADE_FRAME_MS of the pause-mode clock
+// (#4956): every frame at PC's 25 fps, whose frames are longer than HELPER_FADE_TIME
+#define HELPER_FADE_FRAME_MS 40
+#endif
 
 // the frontend TXDs' sizes, for which LoadAllTextures and SwapTexturesRound make room in the streaming memory
 #define FRONTEND1_TXD_SIZE 0x21000  // real name unknown
