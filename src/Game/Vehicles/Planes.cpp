@@ -221,6 +221,12 @@ CPlane::~CPlane()
 // a plane's smoke (burning, damaged parts, the crop duster's spray and the stunt plane's trail), a 25 fps frame
 // (#4956): PC adds it once a frame
 #define PLANE_SMOKE_PUFFS_PER_FRAME 1
+// a bashed or missing rudder, elevator or aileron's hold on its control, a time step (#4956): PC keeps 1 - 0.2 of it a
+// damage level a frame, at its 25 fps a frame being 2.0 of time step; per time step the square root of that, sqrt(0.8)
+// and sqrt(0.6) (0.7745967f squares to 0.6f exactly, no float squares to 0.8f: 0.8944272f, the nearest root, gives a
+// float one below it)
+#define PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP 0.8944272f
+#define PLANE_MISSING_CONTROL_KEEP_PER_TIME_STEP 0.7745967f
 #endif
 
 void CPlane::ProcessControl()
@@ -505,6 +511,16 @@ void CPlane::ProcessFlyingCarStuff()
             if (m_aCarNodes[nComp] && nDamageLevel > 0)
             {
                 int nBounceIndex = -1;
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A damaged
+                // rudder, elevator or aileron multiplied its control by 1 - 0.2 a damage level every frame, against
+                // ProcessControlInputs' pull to the stick of 0.2 a time step, so the higher the frame rate the less
+                // of the stick a damaged plane answered: a bashed aileron held 62% of full stick at 25 fps, 22% at
+                // 140, 12% at 300 and 1% uncapped. Here the control keeps that share a 25 fps frame, per time step
+                float fControlKeep = CMaths::Pow(nDamageLevel == DT_PLANE_BASHED ? PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP
+                                                                                 : PLANE_MISSING_CONTROL_KEEP_PER_TIME_STEP,
+                                                 CTimer::GetTimeStep());
+#endif
                 // original bug: reads past BouncingPanels[2] into ChassisDoor
                 for (int i = 0; i <= NUM_BOUNCING_PANELS; i++)
                 {
@@ -544,7 +560,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fYawControl *= fControlKeep;
+#else
                     m_fYawControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fYawControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
                                      CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_VAR, PLANE_YAW_DAMAGE_VAR) *
                                      CTimer::GetTimeStep();
@@ -575,7 +595,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fPitchControl *= fControlKeep;
+#else
                     m_fPitchControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fPitchControl +=
                         nDamageLevel * nDamageLevel * fDamageControlSpeed *
                         CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_VAR, PLANE_PITCH_DAMAGE_VAR) *
@@ -608,7 +632,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fRollControl *= fControlKeep;
+#else
                     m_fRollControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fRollControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
                                       CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_VAR, PLANE_ROLL_DAMAGE_VAR) *
                                       CTimer::GetTimeStep();
