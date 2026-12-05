@@ -1875,9 +1875,19 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
             case 1:
                 if (OddJob2XOffset > 2.0f)
                 {
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The message
+                    // slid in by a sixth of the way (at most 40) and out by 30 a frame, with no time step, so it slid in
+                    // in 1.2 s at 25 fps, 0.21 s at 140 and 0.1 s at 300. Here the same per time step
+                    float MoveAmount =
+                        OddJob2XOffset * (1.0f - CMaths::Pow(HUD_ODDJOB_SLIDE_IN_KEEP_PER_TIME_STEP, CTimer::GetTimeStep()));
+                    if (MoveAmount > HUD_ODDJOB_SLIDE_IN_STEP_PER_TIME_STEP * CTimer::GetTimeStep())
+                        MoveAmount = HUD_ODDJOB_SLIDE_IN_STEP_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
                     float MoveAmount = OddJob2XOffset / 6.0f;
                     if (MoveAmount > HUD_ODDJOB_SLIDE_IN_STEP)
                         MoveAmount = HUD_ODDJOB_SLIDE_IN_STEP;
+#endif
                     OddJob2XOffset -= MoveAmount;
                 }
                 else
@@ -1894,9 +1904,17 @@ void CHud::DrawOddJobMessage(Bool8 bBeforeFade)
                 break;
             case 3:
             {
+#if defined(GTA_FIXES)
+                // as the slide in (#4956)
+                float MoveAmount =
+                    OddJob2XOffset * (1.0f - CMaths::Pow(HUD_ODDJOB_SLIDE_OUT_KEEP_PER_TIME_STEP, CTimer::GetTimeStep()));
+                if (MoveAmount < HUD_ODDJOB_SLIDE_OUT_STEP_PER_TIME_STEP * CTimer::GetTimeStep())
+                    MoveAmount = HUD_ODDJOB_SLIDE_OUT_STEP_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
                 float MoveAmount = OddJob2XOffset / 5.0f;
                 if (MoveAmount < HUD_ODDJOB_SLIDE_OUT_STEP)
                     MoveAmount = HUD_ODDJOB_SLIDE_OUT_STEP;
+#endif
                 OddJob2XOffset -= MoveAmount;
 
                 if (OddJob2XOffset < -HUD_ODDJOB_SLIDE_OFFSET)
