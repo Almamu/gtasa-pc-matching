@@ -2,12 +2,12 @@
 #include <stdio.h>
 
 // real names unknown: named as Android's AEWaveDecoder.h:27-31, which marks them its own, from the format
-// CAEWaveDecoder::Initialise accepts (were 16, 2, 7000, and the 4 and 2 bytes per frame and sample)
+// CAEWaveDecoder::Initialise accepts (were 16, 2, and the 4 and 2 bytes per frame and sample); its MIN_STREAM_LENGTH_MS
+// is in AEStreamingDecoder.h, as the WMA and QuickTime decoders test it too
 #define SUPPORTED_BITS_PER_SAMPLE 16
 #define SUPPORTED_CHANNELS 2
 #define BYTES_PER_SAMPLE (SUPPORTED_BITS_PER_SAMPLE / 8)
 #define BYTES_PER_FRAME (BYTES_PER_SAMPLE * SUPPORTED_CHANNELS)
-#define MIN_STREAM_LENGTH_MS 7000
 
 CAEWaveDecoder::CAEWaveDecoder(CAEDataStream *stream) : CAEStreamingDecoder(stream),
     m_bInitialised(false),

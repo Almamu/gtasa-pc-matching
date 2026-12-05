@@ -5,6 +5,10 @@
 
 #include "AEAudioChannel.h"
 
+// The numbers left bare in this file (#4452), PC's own (Android's fades are OpenAL's): DirectSound's volumes in
+// hundredths of a dB (* 0.01f, * 100.0f), the 0.01 dB that counts as there, and the decibel conversions (10 to the dB
+// / 20, 20 log10)
+
 CAESmoothFadeThread::CAESmoothFadeThread()
     : m_Thread(INVALID_HANDLE_VALUE),
       unk_4(0),
@@ -134,15 +138,15 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         {
         case -1:
             if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
-                duration = 20;
+                duration = SMOOTH_FADE_HARDWARE_TIME;
             else
-                duration = 30;
+                duration = SMOOTH_FADE_DOWN_TIME;
             break;
         case -2:
             if ((status & DSBSTATUS_LOCHARDWARE) == DSBSTATUS_LOCHARDWARE)
-                duration = 20;
+                duration = SMOOTH_FADE_HARDWARE_TIME;
             else
-                duration = 28;
+                duration = SMOOTH_FADE_UP_TIME;
             break;
         }
 
