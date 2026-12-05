@@ -2133,6 +2133,16 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             }
 
             CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL);
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Landing after a long
+            // fall, with the fall anim on, costs 15 below. CTaskSimpleInAir ends 0.3 m above the ground, and the
+            // landing's collapse anim blends the fall anim out at 100 a second, gone in half a time step: at 25 fps the
+            // ped touches down in that same frame with the fall anim still on, but at 300 fps he touches down four
+            // frames later and it's gone, so a 4 to 8.5 m drop cost CJ 5 health at 25 and 30 fps and nothing at 300.
+            // Here the collapse anim that replaces it counts too; at 25 fps nothing changes
+            if (pAnim == NULL)
+                pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL_COLLAPSE);
+#endif
 
             CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())
