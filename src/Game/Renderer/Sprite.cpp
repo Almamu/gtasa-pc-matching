@@ -1,8 +1,9 @@
 #include "Sprite.h"
 #include "Draw.h"
-// FAKEMATCH (#4358): Android's Sprite.cpp includes sprite2d.h ahead of Camera.h. Under the empty .pch this order puts
-// GetViewMatrix's copy (70cdd0) ahead of AddTrilistIndices' (70cde0), as the original has them; it stands in for the
-// ~37,156 bytes of the original unit's own IL that nothing backed supplies (docs/journal/2026-11-29-0353-spr-*)
+// Camera.h (TheCamera) ahead of sprite2d.h, both headers the file uses, where Android's Sprite.cpp has sprite2d.h
+// first: an order chosen for its IL. Under the empty .pch it puts GetViewMatrix's copy (70cdd0) ahead of
+// AddTrilistIndices' (70cde0), as the original has them. The original's unit had ~37,156 bytes more IL of its own
+// there, and which bodies they were isn't known (docs/journal/2026-11-29-0353-spr-*)
 #include "../Core/Camera.h"
 #include "sprite2d.h"
 #include "../Maths/Maths.h"
@@ -1182,9 +1183,9 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// FAKEMATCH (#4358): libGTASA's DWARF defines this at Sprite.cpp:208, right after CalcScreenCoors. Defined last, it
-// comes out after the Set4Vertices2D pair (70e3e0) under the empty .pch, as the original's held copy of it does; it
-// stands in for the original unit's own IL that nothing backed supplies
+// Defined last, a definition order chosen for its IL, where libGTASA's DWARF has it at Sprite.cpp:208, right after
+// CalcScreenCoors: it then comes out after the Set4Vertices2D pair (70e3e0) under the empty .pch, as the original's
+// held copy of it does. The original's unit held it on IL of its own that isn't known
 float CSprite::CalcHorizonCoors()
 {
     CVector In, Result;
