@@ -7912,6 +7912,16 @@ void CCarCtrl::TriggerDogFightMoves(CVehicle *pPlane, CVehicle *pTargetPlane)
 
             if (ABS(pPlane->GetPosition().z - pTargetPlane->GetPosition().z) < DOGFIGHT_MAX_HEIGHT_DIFF)
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). An AI plane
+                // attacking the player's plane (a police Hydra) draws its 4 in 256 chance of an evasive move every
+                // frame it's close and level, so the higher the frame rate the more it jinks: with the player's plane
+                // held behind it, a police Hydra spent 43% of the time in a move at 25 fps, 82% at 140, 92% at 300 and
+                // 99% uncapped. Here the chance is drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+                if (CTimer::GetTimeInMilliseconds() / DOGFIGHT_ROLL_FRAME_MS ==
+                    CTimer::GetPreviousTimeInMilliseconds() / DOGFIGHT_ROLL_FRAME_MS)
+                    return;
+#endif
                 switch (CGeneral::GetRandomNumber() & 255)
                 {
                 case 12:
@@ -8077,7 +8087,16 @@ void CCarCtrl::GetAIPlaneToDoDogFight(CAutomobile *pVeh)
             CGeneral::GetATanOfXY(AimForCoors.x - pPlane->GetPosition().x, AimForCoors.y - pPlane->GetPosition().y);
         pPlane->m_LowestFlightHeight = AimForCoors.z;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the 1 in 1024 chance of
+        // breaking off was drawn every frame, so a dogfighting plane broke off every 41 s on average at 25 fps, 7.3 s
+        // at 140 and 3.4 s at 300. Here it's drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+        if (CTimer::GetTimeInMilliseconds() / DOGFIGHT_ROLL_FRAME_MS !=
+                CTimer::GetPreviousTimeInMilliseconds() / DOGFIGHT_ROLL_FRAME_MS &&
+            (CGeneral::GetRandomNumber() & 1023) == 500)
+#else
         if ((CGeneral::GetRandomNumber() & 1023) == 500)
+#endif
         {
             pPlane->AutoPilot.Diversion = 1;
             pVeh->AutoPilot.TargetCoors.x =
