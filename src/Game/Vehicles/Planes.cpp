@@ -299,6 +299,13 @@ void CPlane::ProcessControl()
     }
 }
 
+#if defined(GTA_FIXES)
+// the Vortex's yaw with the handbrake on (#4956): it moves once every 40 ms, PC's frame at its 25 fps, by that frame's
+// step (2.0 of time step)
+#define VORTEX_HANDBRAKE_YAW_FRAME_MS 40
+#define VORTEX_HANDBRAKE_YAW_TIME_STEP 2.0f
+#endif
+
 float HARRIER_NOZZLE_ROTATERATE = 25.0f;
 // Android's, after HARRIER_NOZZLE_ROTATERATE (its Planes.cpp:62); nothing here reads it. cl folds its constructor into a
 // value, and a file's folded objects come after its plain .data (8d33f0)
@@ -352,12 +359,38 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     m_fRollControl = MIN(MAX(m_fRollControl, -1.0f), 1.0f);
     m_fPitchControl = MIN(MAX(m_fPitchControl, -1.0f), 1.0f);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With the handbrake on, the
+    // Vortex's yaw is multiplied by 1.5 below every frame and kept, and the pull to the stick here is 0.2 a time step:
+    // at 25 fps (a frame of 2.0) that's 0.6 x 1.5, 0.9 a frame, so the yaw follows the stick, but above 30 fps the
+    // 1.5 wins and the yaw locks at full lock whatever the stick (centred or full the other way, it spun at 247
+    // degrees a second from 60 fps). Here, with the handbrake on, the yaw takes 25 fps's step, the pull of a 2.0 time
+    // step and the 1.5, once every 40 ms of the game clock (PC's frame at its 25 fps), and keeps it in between
+    bool bYawStep = true;
+    if (GetModelIndex() == MODEL_VORTEX)
+    {
+        float fYawTimeStep = CTimer::GetTimeStep();
+        if (CPad::GetPad(CtrlNum)->GetHandBrake())
+        {
+            fYawTimeStep = VORTEX_HANDBRAKE_YAW_TIME_STEP;
+            bYawStep = CTimer::GetTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS !=
+                       CTimer::GetPreviousTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS;
+        }
+        if (bYawStep)
+        {
+            m_fYawControl += fYawTimeStep *
+                             (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fYawControl) * 0.2f;
+            m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
+        }
+    }
+#else
     if (GetModelIndex() == MODEL_VORTEX)
     {
         m_fYawControl += CTimer::GetTimeStep() *
                          (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fYawControl) * 0.2f;
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
+#endif
     else
     {
         float fYawControl = CPad::GetPad(CtrlNum)->GetLookRight();
@@ -379,8 +412,17 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
     if (GetModelIndex() == MODEL_VORTEX && CPad::GetPad(CtrlNum)->GetHandBrake())
     {
+#if defined(GTA_FIXES)
+        // between the 40 ms steps the kept yaw already has its 1.5 (above), and so has the steer angle made from it
+        if (bYawStep)
+        {
+            SetSteerAngle(GetSteerAngle() * 1.5f);
+            m_fYawControl *= 1.5f;
+        }
+#else
         SetSteerAngle(GetSteerAngle() * 1.5f);
         m_fYawControl *= 1.5f;
+#endif
     }
 
     m_fThrottleControl = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
