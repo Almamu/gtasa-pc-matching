@@ -1597,7 +1597,17 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
                 else if (GetModelIndex() != MODEL_RCBARON && GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN &&
                          GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != MODEL_RCTIGER)
                 {
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A burning
+                    // plane or helicopter that isn't the player's throws out an explosion on 3 frames in 250, so the
+                    // faster the frame rate, the more: 11 in 40 s at 25 fps, 92 at 140, 672 uncapped. Here the chance
+                    // is drawn every 40 ms of the game clock, PC's frame at its 25 fps
+                    if (CTimer::GetTimeInMilliseconds() / BURNING_AIRCRAFT_EXPLOSION_FRAME_MS !=
+                            CTimer::GetPreviousTimeInMilliseconds() / BURNING_AIRCRAFT_EXPLOSION_FRAME_MS &&
+                        CGeneral::GetRandomNumberInRange(0, 250) < 3)
+#else
                     if (CGeneral::GetRandomNumberInRange(0, 250) < 3)
+#endif
                     {
                         CExplosion::AddExplosion(this, pEntityThatSetUsOnFire, EXP_TYPE_ROCKET, GetPosition(), 0, true,
                                                  -1.0f, false);
