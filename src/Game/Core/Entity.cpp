@@ -37,6 +37,9 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "../Control/replay.h"
 #include "../Control/script.h"
 #include "../Effects/fx.h"
+#if defined(GTA_FIXES)
+#include "../Effects/fxManager.h"
+#endif
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Coronas.h"
@@ -488,6 +491,16 @@ void CEntity::DeleteRwObject()
         else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
         {
             RpClump *pClump = (RpClump *)m_pRwObject;
+#if defined(GTA_FIXES)
+            // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): effects attached to one of the
+            // clump's bones (a gang member's exhale) would go on reading its matrices after they're freed here
+            if (IsClumpSkinned(pClump))
+            {
+                RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump(pClump);
+                if (pHierarchy)
+                    g_fxMan.DetachFromMatrices(RpHAnimHierarchyGetMatrixArray(pHierarchy), pHierarchy->numNodes);
+            }
+#endif
             if (IsClumpSkinned(pClump))
                 RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
             RpClumpDestroy(pClump);
