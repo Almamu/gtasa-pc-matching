@@ -2484,15 +2484,18 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
     {
         const CVector vecFwd = GetMatrix().GetForward();
         const CVector vecRgt = GetMatrix().GetRight();
-        vec.z -= 0.1f;
-        vec += 0.2f * vecFwd;
+        vec.z -= PED_FOOTPRINT_DROP;
+        vec += PED_FOOTPRINT_FORWARD * vecFwd;
 
         if (m_nPedFlags.bDoBloodyFootprints && CLocalisation::Blood())
         {
-            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vec, vecFwd.x * 0.26f, vecFwd.y * 0.26f,
-                                         vecRgt.x * 0.14f, vecRgt.y * 0.14f, 255, 200, 0, 0, 4.0f, 3000, 1.0f);
-            if (m_nTimeOfDeath > 20)
-                m_nTimeOfDeath -= 20;
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vec, vecFwd.x * PED_FOOTPRINT_HALF_LENGTH,
+                                         vecFwd.y * PED_FOOTPRINT_HALF_LENGTH,
+                                         vecRgt.x * PED_BLOODY_FOOTPRINT_HALF_WIDTH,
+                                         vecRgt.y * PED_BLOODY_FOOTPRINT_HALF_WIDTH, 255, 200, 0, 0, 4.0f,
+                                         PED_BLOODY_FOOTPRINT_LIFETIME, 1.0f);
+            if (m_nTimeOfDeath > PED_BLOODY_FOOTPRINT_STEP)
+                m_nTimeOfDeath -= PED_BLOODY_FOOTPRINT_STEP;
             else
             {
                 m_nTimeOfDeath = 0;
@@ -2503,8 +2506,9 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
         if (g_surfaceInfos.LeavesFootsteps(m_LastMaterialToHaveBeenStandingOn) &&
             (TheCamera.GetPosition() - GetPosition()).Magnitude2D() < 10.0f)
         {
-            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpShadowPedTex, &vec, vecFwd.x * -0.26f, vecFwd.y * -0.26f,
-                                         vecRgt.x * -0.1f, vecRgt.y * -0.1f, 120, 250, 250, 50, 4.0f,
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpShadowPedTex, &vec, vecFwd.x * -PED_FOOTPRINT_HALF_LENGTH,
+                                         vecFwd.y * -PED_FOOTPRINT_HALF_LENGTH, vecRgt.x * -0.1f, vecRgt.y * -0.1f, 120,
+                                         250, 250, 50, 4.0f,
                                          IsPlayer() ? 5000 : 2000, 1.0f);
         }
 

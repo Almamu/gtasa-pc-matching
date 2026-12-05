@@ -56,8 +56,8 @@ float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
 static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
 static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
 CBoat *CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
-static RwImVertexIndex KeepWaterOutIndices[6];
-static RxObjSpace3DVertex KeepWaterOutVertices[4];
+static RwImVertexIndex KeepWaterOutIndices[KEEP_WATER_OUT_NUM_INDICES];
+static RxObjSpace3DVertex KeepWaterOutVertices[KEEP_WATER_OUT_NUM_VERTICES];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's boat.cpp has 161 of their 163 values as literals too, and no name is
@@ -142,7 +142,7 @@ CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
     for (uint16 i = 0; i < NUM_BOAT_WAKE_POINTS; i++)
         m_fWakePtCounters[i] = 0.0f;
 
-    AmmoInClip = 20;
+    AmmoInClip = 20;  // the boat gun's clip: tuning, as Android writes it
 
     if (GetModelIndex() == MODEL_MARQUIS)
         BoatDoor.Init(PI * 0.1f, -PI * 0.1f, DOOR_DIRN_NEG_Y, DOOR_AXIS_Z, 0);
@@ -391,7 +391,7 @@ void CBoat::ProcessControl()
                 {
                     UInt32 timer = CTimer::GetTimeInMilliseconds();
                     if (timer > m_nNextTalkTimer)
-                        m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);
+                        m_nNextTalkTimer = timer + 4500 + (CGeneral::GetRandomNumber() & 4095);  // 4.5 to 8.6 s
                     break;
                 }
                 default:
@@ -632,7 +632,7 @@ bool CBoat::IsComponentPresent(int32 component) const
 
 void CBoat::Render()
 {
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;  // seen in the last 3 s
 
     if (!CCheat::IsCheatActive(CCheat::ONLYRENDERWHEELS_CHEAT))
         CVehicle::Render();
@@ -732,9 +732,9 @@ void CBoat::Render()
     {
         RwMatrix TempMat;
         GetMatrix().UpdateRwMatrix(&TempMat);
-        if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+        if (RwIm3DTransform(KeepWaterOutVertices, KEEP_WATER_OUT_NUM_VERTICES, &TempMat, rwIM3D_VERTEXUV))
         {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, KEEP_WATER_OUT_NUM_INDICES);
             RwIm3DEnd();
         }
     }
@@ -763,9 +763,9 @@ void CBoat::Render()
         {
             RwMatrix TempMat;
             GetMatrix().UpdateRwMatrix(&TempMat);
-            if (RwIm3DTransform(KeepWaterOutVertices, 4, &TempMat, rwIM3D_VERTEXUV))
+            if (RwIm3DTransform(KeepWaterOutVertices, KEEP_WATER_OUT_NUM_VERTICES, &TempMat, rwIM3D_VERTEXUV))
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, 6);
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, KeepWaterOutIndices, KEEP_WATER_OUT_NUM_INDICES);
                 RwIm3DEnd();
             }
         }
@@ -1195,7 +1195,7 @@ float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQua
     if (bForceCheck)
     {
         nWakeSkipCounters[nWakeQuadrant] = 0;
-        nWakeSkipCounterVertex[nWakeQuadrant] = 8;
+        nWakeSkipCounterVertex[nWakeQuadrant] = WAKE_SKIP_COUNTER_UNSET;
     }
     else if (nWakeSkipCounters[nWakeQuadrant] > 0)
     {
@@ -1218,6 +1218,7 @@ float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQua
                                   fTimeMult * (WAKE_LIFETIME - pBoat->m_fWakePtCounters[j]));
         }
 
+        // farther from the wake, more frames skipped: 3, or 2 when nearer
         fRangeDiffApprox = fRangeSqr - fRadiusSqr;
         if (fRangeDiffApprox > 20.0f)
             nWakeSkipCounterVertex[nWakeQuadrant] =
@@ -1234,7 +1235,7 @@ void CBoat::CheckForSkippingCalculations()
 {
     for (int16 i = 0; i < NUM_WAKE_QUADRANTS; i++)
     {
-        if (nWakeSkipCounterVertex[i] > 0 && nWakeSkipCounterVertex[i] < 8)
+        if (nWakeSkipCounterVertex[i] > 0 && nWakeSkipCounterVertex[i] < WAKE_SKIP_COUNTER_UNSET)
         {
             nWakeSkipCounters[i] = MAX(nWakeSkipCounterVertex[i], nWakeSkipCounters[i] - 1);
         }
@@ -1243,6 +1244,6 @@ void CBoat::CheckForSkippingCalculations()
             nWakeSkipCounters[i] -= 1;
         }
 
-        nWakeSkipCounterVertex[i] = 8;
+        nWakeSkipCounterVertex[i] = WAKE_SKIP_COUNTER_UNSET;
     }
 }

@@ -168,7 +168,7 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Crea
 
     m_nDamageControlWaveCounter = 0;
     m_GunflashFxPtrs = NULL;
-    m_FiringRateMultiplier = 16;
+    m_FiringRateMultiplier = 16;  // in 16ths: the normal rate (Heli.cpp's too)
     m_FireMissilePressedTime = 0;
     m_pLastMissileTarget = NULL;
 
@@ -433,18 +433,19 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
     m_fThrottleControl = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
 
-    if (CPad::GetPad(CtrlNum)->ShockButtonRJustDown() && m_aWheelRatios[0] == 1.0f && m_aWheelRatios[1] == 1.0f &&
-        m_aWheelRatios[2] == 1.0f && m_aWheelRatios[3] == 1.0f && pFlyingHandling->fGearUpResMult < 1.0f &&
+    if (CPad::GetPad(CtrlNum)->ShockButtonRJustDown() && m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f &&
+        m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f && m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f &&
+        m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pFlyingHandling->fGearUpResMult < 1.0f &&
         GetModelIndex() != MODEL_RCBARON)
     {
         if (m_fLGearAngle == 0.0f)
         {
             m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
 
-            Damage.m_Wheel[0] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[1] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[2] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[3] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_MISSING;
         }
         else if (m_fLGearAngle == 1.0f)
         {
@@ -785,7 +786,8 @@ void CPlane::ProcessFlyingCarStuff()
                 pFlyingHandling = mod_HandlingManager.GetFlyingPointer(pHeliModelInfo->m_handlingId);
 
                 static float HARRIER_HOVER_THRUST_MULT = 0.25f;
-                if (m_fThrottleControl > 0.0 || !(nNoOfContactWheels >= 4 || m_nPhysicalFlags.bForceFullWaterCheck))
+                if (m_fThrottleControl > 0.0 ||
+                    !(nNoOfContactWheels >= MAX_WHEELS || m_nPhysicalFlags.bForceFullWaterCheck))
                     FlyingControl(FLIGHTMODEL_HELI, fApplyYawControl, fApplyPitchControl, -fApplyRollControl,
                                   HARRIER_HOVER_THRUST_MULT * m_fThrottleControl);
 
@@ -1151,12 +1153,12 @@ void CPlane::PreRender()
         }
     }
 
-    int nWheelOptions = 1;
+    int nWheelOptions = WHEELMATRIX_NO_TILT;
     UpdateWheelMatrix(CAR_WHEEL_RR, nWheelOptions);
     UpdateWheelMatrix(CAR_WHEEL_LR, nWheelOptions);
     UpdateWheelMatrix(CAR_WHEEL_RF, nWheelOptions);
     if (GetModelIndex() == MODEL_HYDRA)
-        nWheelOptions = 3;
+        nWheelOptions = WHEELMATRIX_NO_TILT | WHEELMATRIX_NO_STEER;
     UpdateWheelMatrix(CAR_WHEEL_LF, nWheelOptions);
 
     float fPropStep = m_fEngineSpeed * CTimer::GetTimeStep();
@@ -1529,10 +1531,12 @@ void CPlane::PreRender()
             static float SKIRT_LEAN_BLEND_RATE = 0.9f;
             float fRate = CMaths::Pow(SKIRT_LEAN_BLEND_RATE, CTimer::GetTimeStep());
 
-            float fAveFwdDiffZ = ((m_aWheelSuspensionHeights[0] - m_aWheelSuspensionHeights[1]) +
-                                  (m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[3])) *
-                                 0.5f;
-            fAveFwdDiffZ /= pColData->m_pLineArray[0].m_vecStart.y - pColData->m_pLineArray[1].m_vecStart.y;
+            float fAveFwdDiffZ =
+                ((m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] - m_aWheelSuspensionHeights[REAR_LEFT_WHEEL]) +
+                 (m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL])) *
+                0.5f;
+            fAveFwdDiffZ /= pColData->m_pLineArray[FRONT_LEFT_WHEEL].m_vecStart.y -
+                            pColData->m_pLineArray[REAR_LEFT_WHEEL].m_vecStart.y;
 
             static float SKIRT_LEAN_SHEAR_FWD_LIMIT = 0.1f;
             if (fAveFwdDiffZ > SKIRT_LEAN_SHEAR_FWD_LIMIT)
@@ -1544,10 +1548,12 @@ void CPlane::PreRender()
             // multiply 5 columns after the right-hand side's start), and 0.5f first in fAveWheelZ's divisor (1392)
             matrix.GetForward().z = fRate * matrix.GetForward().z + (1.0f - fRate) * fAveFwdDiffZ;
 
-            float fAveRightDiffZ = ((m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[0]) +
-                                    (m_aWheelSuspensionHeights[3] - m_aWheelSuspensionHeights[1])) *
-                                   0.5f;
-            fAveRightDiffZ /= pColData->m_pLineArray[3].m_vecStart.x - pColData->m_pLineArray[1].m_vecStart.x;
+            float fAveRightDiffZ =
+                ((m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL]) +
+                 (m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL] - m_aWheelSuspensionHeights[REAR_LEFT_WHEEL])) *
+                0.5f;
+            fAveRightDiffZ /= pColData->m_pLineArray[REAR_RIGHT_WHEEL].m_vecStart.x -
+                              pColData->m_pLineArray[REAR_LEFT_WHEEL].m_vecStart.x;
 
             static float SKIRT_LEAN_SHEAR_SIDE_LIMIT = 0.1f;
             if (fAveRightDiffZ > SKIRT_LEAN_SHEAR_SIDE_LIMIT)
@@ -1557,10 +1563,11 @@ void CPlane::PreRender()
 
             matrix.GetRight().z = fRate * matrix.GetRight().z + (1.0f - fRate) * fAveRightDiffZ;
 
-            float fAveWheelZ = (((m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1]) +
-                                 m_aWheelSuspensionHeights[2]) +
-                                m_aWheelSuspensionHeights[0]) *
-                               0.25f;
+            float fAveWheelZ =
+                (((m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL] + m_aWheelSuspensionHeights[REAR_LEFT_WHEEL]) +
+                  m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL]) +
+                 m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL]) *
+                0.25f;
             fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (0.5f * pModelInfo->m_wheelScale);
 
             static float SKIRT_SCALE_Z_MAX_LIMIT = 1.3f;
@@ -1669,7 +1676,7 @@ void CPlane::PreRender()
 
 void CPlane::Render()
 {
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;  // seen in the last 3 s
 
     CVehicle::Render();
 }
@@ -1714,10 +1721,10 @@ void CPlane::SetGearUp()
     m_fLGearAngle = 1.0f;
     m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f);
 
-    Damage.m_Wheel[0] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[1] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[2] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[3] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_MISSING;
 }
 
 void CPlane::SetGearDown()
@@ -1725,10 +1732,10 @@ void CPlane::SetGearDown()
     m_fLGearAngle = 0.0f;
     m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
 
-    Damage.m_Wheel[0] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[1] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[2] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[3] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_INTACT;
 }
 
 void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
@@ -1877,7 +1884,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
             if (CGame::currArea == AREA_MAIN_MAP && NumPlanesAndHelis < PLANE_GEN_MAX_PLANES_AND_HELIS && !AreWeInNoPlaneZone() &&
                 !CCutsceneMgr::IsCutsceneProcessing())
             {
-                if (FindPlayerPed()->GetWantedLevel() > 3 && FindPlayerVehicle() &&
+                if (FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL3 && FindPlayerVehicle() &&
                     (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE ||
                      FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI))
                 {
@@ -1900,7 +1907,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                                 }
                             }
 
-                            if (NumPolicePlanes < 1 || (NumPolicePlanes < 2 && FindPlayerPed()->GetWantedLevel() > 4))
+                            if (NumPolicePlanes < 1 ||
+                                (NumPolicePlanes < 2 && FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL4))
                             {
                                 GenPlane_ModelIndex = MODEL_HYDRA;
                                 GenPlane_Status = PGEN_PLANEPENDING;

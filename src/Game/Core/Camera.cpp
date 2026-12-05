@@ -4712,11 +4712,38 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
     m_bMoveCamToAvoidGeom = true;
 }
 
+// The shakes, fades and wide screen (#4452). Android writes them as literals; the names are invented (real names
+// unknown).
+// a shake's force (CamShake's Power) runs down by this every ms from its start, and is never more than the cap; a new
+// shake replaces the running one if it's stronger than what's left of it
+#define CAM_SHAKE_DECAY_PER_MS 0.001f
+#define CAM_SHAKE_MAX_FORCE 2.0f
+// the force CCamera::Process moves the camera by runs down slower than the one new shakes are compared with
+#define CAM_SHAKE_SHOWN_DECAY_PER_MS 0.00028f
+// a shake at a place is weaker the further from the camera, down to nothing from this far (DistanceFactor's 0.01 is
+// 1 / it)
+#define CAM_SHAKE_MAX_DIST 100.0f
+// the motion blur's alpha while the camera shakes: the force's share of 255 over the least, up to the most
+#define CAM_SHAKE_BLUR_ALPHA_MIN 25
+#define CAM_SHAKE_BLUR_ALPHA_MAX 150
+// m_fFloatingFade (CDraw::FadeValue) when the screen is faded out fully, DARK_SCREEN (0 is CLEAR_SCREEN)
+#define SCREEN_FADE_DARK 255.0f
+// the music and sound fade with the screen over a share of its time, no shorter than the least (in s) unless the
+// screen's is; fading out, they start late enough to end this much (s) before it
+#define MUSIC_FADE_TIME_SHARE 0.3f
+#define MUSIC_FADE_MIN_TIME 0.3f
+#define MUSIC_FADE_OUT_LEAD_TIME 0.1f
+// the wide screen's bars take this percentage of the screen's height (half at the top, half at the bottom), and the
+// picture between them is raised by these (in DEFAULT_HUD_HEIGHT's lines) at its top and bottom edges
+#define WIDESCREEN_REDUCTION_PERCENT 30.0f
+#define WIDESCREEN_TOP_RAISE 22.0f
+#define WIDESCREEN_BOTTOM_RAISE 14.0f
+
 void CamShakeNoPos(CCamera *pCam, float Power)
 {
     float CurrentShakeForce =
-        pCam->m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - pCam->m_uiCamShakeStart) * 0.001f;
-    CurrentShakeForce = MIN(CurrentShakeForce, 2.0f);
+        pCam->m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - pCam->m_uiCamShakeStart) * CAM_SHAKE_DECAY_PER_MS;
+    CurrentShakeForce = MIN(CurrentShakeForce, CAM_SHAKE_MAX_FORCE);
     CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
     if (Power > CurrentShakeForce)
     {
@@ -4738,17 +4765,17 @@ void CCamera::CamShake(float Power, float xCoor, float yCoor, float zCoor)
     DistFromCam = CMaths::Sqrt(DistOnGround * DistOnGround + WorkingDist.z * WorkingDist.z);
 
     // PC also clamps it at 0, which Android doesn't
-    if (DistFromCam > 100.0f)
-        DistFromCam = 100.0f;
+    if (DistFromCam > CAM_SHAKE_MAX_DIST)
+        DistFromCam = CAM_SHAKE_MAX_DIST;
     else if (DistFromCam < 0.0f)
         DistFromCam = 0.0f;
 
     float CurrentShakeForce = 0.0f;
     float DistanceFactor = 1.0 - DistFromCam * 0.01;
 
-    CurrentShakeForce = m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart) * 0.001f;
+    CurrentShakeForce = m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart) * CAM_SHAKE_DECAY_PER_MS;
     CurrentShakeForce *= DistanceFactor;
-    CurrentShakeForce = MIN(CurrentShakeForce, 2.0f);
+    CurrentShakeForce = MIN(CurrentShakeForce, CAM_SHAKE_MAX_FORCE);
     CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
 
     Power = DistanceFactor * 0.35f * Power;
@@ -4780,9 +4807,9 @@ void CCamera::GetScreenRect(CRect &rect)
     if (m_WideScreenOn)
     {
         rect.top = m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                   22.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
+                   WIDESCREEN_TOP_RAISE * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         rect.bottom = RsGlobal.screenHeight - m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                      14.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
+                      WIDESCREEN_BOTTOM_RAISE * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
     }
     else
     {
@@ -4830,12 +4857,12 @@ void CCamera::Fade(float FadeOutTime, Int16 OutOrIn)
     {
         m_bMusicFading = true;
         m_iMusicFadingDirection = OutOrIn;
-        m_fTimeToFadeMusic = MIN(MAX(FadeOutTime * 0.3f, 0.3f), FadeOutTime);
+        m_fTimeToFadeMusic = MIN(MAX(FadeOutTime * MUSIC_FADE_TIME_SHARE, MUSIC_FADE_MIN_TIME), FadeOutTime);
 
         if (OutOrIn == FADE_OUT)
         {
             m_fTimeToWaitToFadeMusic = FadeOutTime - m_fTimeToFadeMusic;
-            m_fTimeToFadeMusic = MAX(m_fTimeToFadeMusic - 0.1f, 0.0f);
+            m_fTimeToFadeMusic = MAX(m_fTimeToFadeMusic - MUSIC_FADE_OUT_LEAD_TIME, 0.0f);
         }
         else
         {
@@ -4940,7 +4967,7 @@ int CCamera::GetScreenFadeStatus()
 {
     if (m_fFloatingFade == 0.0f)
         return CLEAR_SCREEN;
-    else if (m_fFloatingFade == 255.0f)
+    else if (m_fFloatingFade == SCREEN_FADE_DARK)
         return DARK_SCREEN;
     else
         return IN_MIDDLE_OF_FADING;
@@ -5274,7 +5301,7 @@ void CCamera::ProcessFade()
             if (m_fTimeToFadeOut == 0.0f)
                 m_fFloatingFade = 0.0f;
             else
-                m_fFloatingFade -= CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
+                m_fFloatingFade -= CTimer::GetTimeStepInSeconds() * SCREEN_FADE_DARK / m_fTimeToFadeOut;
             if (m_fFloatingFade <= 0.0f)
             {
                 m_bFading = false;
@@ -5283,15 +5310,15 @@ void CCamera::ProcessFade()
         }
         else if (m_iFadingDirection == FADE_OUT)
         {
-            if (m_fFloatingFade >= 255.0f)
+            if (m_fFloatingFade >= SCREEN_FADE_DARK)
                 m_bFading = false;
             if (m_fTimeToFadeOut == 0.0f)
-                m_fFloatingFade = 255.0f;
+                m_fFloatingFade = SCREEN_FADE_DARK;
             else
-                m_fFloatingFade += CTimer::GetTimeStepInSeconds() * 255.0f / m_fTimeToFadeOut;
-            if (m_fFloatingFade >= 255.0f)
+                m_fFloatingFade += CTimer::GetTimeStepInSeconds() * SCREEN_FADE_DARK / m_fTimeToFadeOut;
+            if (m_fFloatingFade >= SCREEN_FADE_DARK)
             {
-                m_fFloatingFade = 255.0f;
+                m_fFloatingFade = SCREEN_FADE_DARK;
             }
         }
 
@@ -5369,7 +5396,7 @@ void CCamera::ProcessWideScreenOn()
         // Android's sets these the other way round, the percentage first
         m_fFOV_Wide_Screen = Cams[ActiveCam].FOV * 0.3f;
         m_fWideScreenReductionAmount = 1.0f;
-        m_ScreenReductionPercentage = 30.0f;
+        m_ScreenReductionPercentage = WIDESCREEN_REDUCTION_PERCENT;
     }
     else
     {
@@ -15026,8 +15053,8 @@ void CCamera::Process()
     m_cameraMatrix.ty = FinalSource.y;
     m_cameraMatrix.tz = FinalSource.z;
 
-    CurrentShakeForce = m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart) * 0.00028f;
-    CurrentShakeForce = MIN(CurrentShakeForce, 2.0f);
+    CurrentShakeForce = m_fCamShakeForce - (CTimer::GetTimeInMilliseconds() - m_uiCamShakeStart) * CAM_SHAKE_SHOWN_DECAY_PER_MS;
+    CurrentShakeForce = MIN(CurrentShakeForce, CAM_SHAKE_MAX_FORCE);
     CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
     const float blur_delta = CurrentShakeForce;
 #if defined(GTA_FIXES)
@@ -15052,9 +15079,9 @@ void CCamera::Process()
 
     if (CurrentShakeForce > 0.0f && GetBlurType() != 1)
     {
-        int32 alpha = (int32)(blur_delta * 255.0f) + 25;
-        if (alpha > 150)
-            alpha = 150;
+        int32 alpha = (int32)(blur_delta * 255.0f) + CAM_SHAKE_BLUR_ALPHA_MIN;
+        if (alpha > CAM_SHAKE_BLUR_ALPHA_MAX)
+            alpha = CAM_SHAKE_BLUR_ALPHA_MAX;
         SetMotionBlurAlpha(alpha);
     }
 
