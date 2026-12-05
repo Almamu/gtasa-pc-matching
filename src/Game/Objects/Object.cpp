@@ -646,7 +646,16 @@ void CObject::PreRender()
         if (m_nObjectFlags.bFadeOut)
         {
             int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC takes
+            // OBJECT_FADE_OUT_STEP off a fading object's alpha each frame, so it's gone in 0.64 s at 25 fps and in
+            // 0.05 s at 300 fps. Here once for every 40 ms of the game clock the frame starts (PC's 25 fps frame), so
+            // at 25 fps nothing changes
+            alpha -= OBJECT_FADE_OUT_STEP * (int32)(CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
+                                                    CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS);
+#else
             alpha -= OBJECT_FADE_OUT_STEP;
+#endif
             if (alpha < 0)
                 alpha = 0;
 

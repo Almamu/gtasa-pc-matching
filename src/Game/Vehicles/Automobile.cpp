@@ -8779,6 +8779,33 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
     {
         if (m_aWheelCounts[nWheel1] <= 0.0f)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC spins a wheel off
+            // the ground up by 0.1 (back by 0.05) a frame with the throttle on and slows it by 0.95 a frame with it
+            // off, so in a jump the wheels went 12 times faster at 300 fps and stopped in 0.15 s, not 1.8. Here
+            // they're so much a time step and Pow(0.9746794, time step), PC's values a frame at its 25 fps (a frame of
+            // 2.0 of time step), so at 25 fps nothing changes
+            if (bDriveWheels && fDriveForce != 0.0f)
+            {
+                if (fDriveForce > 0.0f)
+                {
+                    if (m_aWheelAngularVelocity[nWheel1] < 1.0f)
+                        m_aWheelAngularVelocity[nWheel1] -= WHEEL_AIR_SPIN_UP_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+                else
+                {
+                    if (m_aWheelAngularVelocity[nWheel1] > -1.0f)
+                        m_aWheelAngularVelocity[nWheel1] += WHEEL_AIR_SPIN_BACK_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+                m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
+            }
+            else
+            {
+                m_aWheelAngularVelocity[nWheel1] *=
+                    CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+                m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
+            }
+#else
             if (bDriveWheels && fDriveForce != 0.0f)
             {
                 if (fDriveForce > 0.0f)
@@ -8798,10 +8825,34 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
                 m_aWheelAngularVelocity[nWheel1] *= 0.95f;
                 m_aWheelPitchAngles[nWheel1] += m_aWheelAngularVelocity[nWheel1] * CTimer::GetTimeStep();
             }
+#endif
         }
 
         if (m_aWheelCounts[nWheel2] <= 0.0f)
         {
+#if defined(GTA_FIXES)
+            // as the first wheel's (#4956)
+            if (bDriveWheels && fDriveForce != 0.0f)
+            {
+                if (fDriveForce > 0.0f)
+                {
+                    if (m_aWheelAngularVelocity[nWheel2] < 1.0f)
+                        m_aWheelAngularVelocity[nWheel2] -= WHEEL_AIR_SPIN_UP_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+                else
+                {
+                    if (m_aWheelAngularVelocity[nWheel2] > -1.0f)
+                        m_aWheelAngularVelocity[nWheel2] += WHEEL_AIR_SPIN_BACK_PER_TIME_STEP * CTimer::GetTimeStep();
+                }
+                m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
+            }
+            else
+            {
+                m_aWheelAngularVelocity[nWheel2] *=
+                    CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
+                m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
+            }
+#else
             if (bDriveWheels && fDriveForce != 0.0f)
             {
                 if (fDriveForce > 0.0f)
@@ -8821,6 +8872,7 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
                 m_aWheelAngularVelocity[nWheel2] *= 0.95f;
                 m_aWheelPitchAngles[nWheel2] += m_aWheelAngularVelocity[nWheel2] * CTimer::GetTimeStep();
             }
+#endif
         }
     }
 }

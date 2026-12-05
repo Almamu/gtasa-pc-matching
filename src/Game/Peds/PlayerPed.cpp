@@ -295,6 +295,11 @@ Bool8 CPlayerPed::CanPlayerStartMission()
     return false;
 }
 
+#if defined(GTA_FIXES)
+// a fading drunkenness loses 1 for every 40 ms of the game clock (#4956): PC's frame at its 25 fps
+#define DRUNK_FADE_FRAME_MS 40
+#endif
+
 void CPlayerPed::ProcessControl()
 {
     if (GetPlayerData()->m_nCarDangerCounter > 0)
@@ -303,6 +308,25 @@ void CPlayerPed::ProcessControl()
     if (GetPlayerData()->m_nCarDangerCounter == 0)
         GetPlayerData()->m_pDangerCar = NULL;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC takes 1 off a fading
+    // drunkenness each frame, so a mission's drunk camera and blur wore off in 4 s at 25 fps (from 100) and in a
+    // third of a second at 300 fps. Here it's 1 for every 40 ms of the game clock (PC's 25 fps frame) the frame
+    // starts, so at 25 fps nothing changes
+    Int32 DrunkFadeSteps = CTimer::GetTimeInMilliseconds() / DRUNK_FADE_FRAME_MS -
+                           CTimer::GetPreviousTimeInMilliseconds() / DRUNK_FADE_FRAME_MS;
+    if (GetPlayerData()->m_bFadeDrunkenness && DrunkFadeSteps > 0)
+    {
+        if (GetPlayerData()->m_nDrunkenness - DrunkFadeSteps <= 0)
+        {
+            GetPlayerData()->m_nDrunkenness = 0;
+            CMBlur::ClearDrunkBlur();
+            GetPlayerData()->m_bFadeDrunkenness = false;
+        }
+        else
+            GetPlayerData()->m_nDrunkenness -= DrunkFadeSteps;
+    }
+#else
     if (GetPlayerData()->m_bFadeDrunkenness)
     {
         if (GetPlayerData()->m_nDrunkenness - 1 <= 0)
@@ -314,6 +338,7 @@ void CPlayerPed::ProcessControl()
         else
             GetPlayerData()->m_nDrunkenness -= 1;
     }
+#endif
 
     if (GetPlayerData()->m_nDrunkenness)
         CMBlur::SetDrunkBlur(GetPlayerData()->m_nDrunkenness / 255.0f);

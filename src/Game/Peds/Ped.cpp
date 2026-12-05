@@ -1732,6 +1732,26 @@ void CPed::ProcessControl()
 
     int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC steps the alpha of a
+    // ped fading out by 8 and in by 16 each frame, so the fades take 1.28 s and 0.64 s at 25 fps, 0.11 s and 0.05 s at
+    // 300 fps, and new peds pop in. Here the step is taken once for every 40 ms of the game clock the frame
+    // starts (PC's 25 fps frame), so at 25 fps, where every frame starts one, nothing changes
+    int32 FadeSteps = CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
+                      CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS;
+    if (m_nPedFlags.bFadeOut)
+    {
+        alpha -= 8 * FadeSteps;
+        if (alpha < 0)
+            alpha = 0;
+    }
+    else if (alpha < 255)
+    {
+        alpha += 16 * FadeSteps;
+        if (alpha > 255)
+            alpha = 255;
+    }
+#else
     if (m_nPedFlags.bFadeOut)
     {
         alpha -= 8;
@@ -1744,6 +1764,7 @@ void CPed::ProcessControl()
         if (alpha > 255)
             alpha = 255;
     }
+#endif
 
     CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
 
@@ -1905,7 +1926,16 @@ void CPed::ProcessControl()
     else
         CPopulation::UpdatePedCount(this, 0);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): a drugged ped's chat comes
+    // once in 16384 40 ms steps of the game clock (PC's 25 fps frame), not 16384 frames: every 11 minutes at every
+    // frame rate, where PC's came every 55 s at 300 fps
+    if (CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / SPEECH_FRAME_MS &&
+        ((CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS + RandomSeed) % 16384) == 0)
+#else
     if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
+#endif
     {
         if (m_nPedFlags.bDruggedUp)
             Say(CONTEXT_GLOBAL_DRUGGED_CHAT, 0, 1.0f, false, false, false);
@@ -2133,6 +2163,16 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             }
 
             CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL);
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Landing after a long
+            // fall, with the fall anim on, costs 15 below. CTaskSimpleInAir ends 0.3 m above the ground, and the
+            // landing's collapse anim blends the fall anim out at 100 a second, gone in half a time step: at 25 fps the
+            // ped touches down in that same frame with the fall anim still on, but at 300 fps he touches down four
+            // frames later and it's gone, so a 4 to 8.5 m drop cost CJ 5 health at 25 and 30 fps and nothing at 300.
+            // Here the collapse anim that replaces it counts too; at 25 fps nothing changes
+            if (pAnim == NULL)
+                pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL_COLLAPSE);
+#endif
 
             CVector vecLandSpeed = m_vecMoveSpeed;
             if (pEntity->GetIsPhysical())

@@ -1583,10 +1583,24 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
         if (pPed->m_nExtraMeleeCombo != MCOMBO_UNARMED_1 && pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_UNARMED)
             nCommand = MCOMMAND_ATTACK_2;
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Between its attacks a melee
+    // ped draws the chance of starting a 0.5-2 s block (2 in 100 at the default shoot rate) every frame, so the faster
+    // the frame rate the more it blocks: an unarmed ped fighting CJ asked to block for 39% of the time at 25 fps, 86%
+    // at 300 and 98% uncapped. Here the chance is drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+    // (and CalcMoveCommand's shuffle and side step chances the same)
+    else if (m_pTargetEntity->GetIsTypePed() && m_nBlockCounter == 0 &&
+             CTimer::GetTimeInMilliseconds() / FIGHT_CONTROL_ROLL_FRAME_MS !=
+                 CTimer::GetPreviousTimeInMilliseconds() / FIGHT_CONTROL_ROLL_FRAME_MS &&
+             CGeneral::GetRandomNumberInRange(0.0f,
+                                              100.0f) < fShootRate * FIGHT_CONTROL_BLOCK_CHANCE /
+                                                  FIGHT_CONTROL_SHOOT_RATE_SCALE)
+#else
     else if (m_pTargetEntity->GetIsTypePed() && m_nBlockCounter == 0 &&
              CGeneral::GetRandomNumberInRange(0.0f,
                                               100.0f) < fShootRate * FIGHT_CONTROL_BLOCK_CHANCE /
                                                   FIGHT_CONTROL_SHOOT_RATE_SCALE)
+#endif
     {
         m_nBlockCounter =
             CGeneral::GetRandomNumberInRange((int32)FIGHT_CONTROL_BLOCK_MINTIME, (int32)FIGHT_CONTROL_BLOCK_MAXTIME);
@@ -1644,7 +1658,16 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
     }
     else if (m_pTargetEntity->GetIsTypePed())
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the shuffle (1 in 16) and
+        // side step (1 in 64 each way) chances below are drawn once every 40 ms of the game clock, PC's frame at its
+        // 25 fps, not every frame (ProcessPed's block chance has the same fix)
+        bool bRollFrame = CTimer::GetTimeInMilliseconds() / FIGHT_CONTROL_ROLL_FRAME_MS !=
+                          CTimer::GetPreviousTimeInMilliseconds() / FIGHT_CONTROL_ROLL_FRAME_MS;
+        bool bNecessaryMoveFwd = bRollFrame && (CGeneral::GetRandomNumber() & FIGHT_CONTROL_SHUFFLE_ROLL_MASK) == 0;
+#else
         bool bNecessaryMoveFwd = (CGeneral::GetRandomNumber() & FIGHT_CONTROL_SHUFFLE_ROLL_MASK) == 0;
+#endif
         if (fRangeDiff - m_fAttackRange > FIGHT_CONTROL_RANGE_TOLERANCE)
             return MCOMMAND_MOVE_FWD;
         else if (fRangeDiff - m_fAttackRange > -FIGHT_CONTROL_RANGE_TOLERANCE)
@@ -1657,10 +1680,17 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
             if (bNecessaryMoveFwd)
                 return MCOMMAND_SHUFFLE_BACK;
         }
+#if defined(GTA_FIXES)
+        else if (bRollFrame && (CGeneral::GetRandomNumber() & FIGHT_CONTROL_SIDESTEP_ROLL_MASK) == 0)
+            return MCOMMAND_SHUFFLE_LEFT;
+        else if (bRollFrame && (CGeneral::GetRandomNumber() & FIGHT_CONTROL_SIDESTEP_ROLL_MASK) == 0)
+            return MCOMMAND_SHUFFLE_RIGHT;
+#else
         else if ((CGeneral::GetRandomNumber() & FIGHT_CONTROL_SIDESTEP_ROLL_MASK) == 0)
             return MCOMMAND_SHUFFLE_LEFT;
         else if ((CGeneral::GetRandomNumber() & FIGHT_CONTROL_SIDESTEP_ROLL_MASK) == 0)
             return MCOMMAND_SHUFFLE_RIGHT;
+#endif
     }
     else if (m_pTargetEntity->GetIsTypeVehicle())
     {
