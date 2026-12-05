@@ -548,6 +548,9 @@ public:
                           int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                           float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
                           tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
+#if defined(GTA_FIXES)
+    void NoteBodyAgainstWall();  // GTA_FIXES only: the tyres' sideways share against a wall (#4956, Vehicle.cpp)
+#endif
     void ProcessDelayedExplosion();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);

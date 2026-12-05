@@ -344,6 +344,10 @@ bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
     return true;
 }
 
+// The numbers left bare in this file (#4452) are Android's literals too: ReportError's and GetCurrentVersionNumber's
+// text buffers (40, 100), the test that a block read is a whole number of 4 bytes (Android's align4bytes),
+// MakeValidSaveName's room for ".b" and its NUL (MAX_PATH - 3), and the GTA_PORT static_asserts' sizes, PC's as its
+// saves have them
 void CGenericGameStorage::ReportError(eBlocks block, eSaveLoadError error)
 {
     char blockName[40];
