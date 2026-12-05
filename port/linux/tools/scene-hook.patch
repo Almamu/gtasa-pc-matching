@@ -359,7 +359,7 @@ index 37d2bf7ef..c6db77d55 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -1983,6 +1986,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -1983,6 +1986,44 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -384,8 +384,11 @@ index 37d2bf7ef..c6db77d55 100644
 +                RwGrabScreen(Scene.camera, (RwChar *)getenv("GTASA_SCENE_SHOT"));
 +        }
 +    }
++    // Not on the menu's first frame, while m_field33 (the start-up's request to open it) is still set: there
++    // SwitchMenuOnAndOff takes m_field33 over m_field32 and the menu stays on in play (m_field5c), so the save thread's
++    // HAS_SAVE_GAME_FINISHED never passes and $ONMISSION stays 1. A frame later m_field32 closes it, as a real load does
 +    static bool sceneLoadAsked;
-+    if (m_field5c && m_MainMenu && !sceneLoadAsked && getenv("GTASA_LOAD_SLOT"))
++    if (m_field5c && m_MainMenu && !m_field33 && !sceneLoadAsked && getenv("GTASA_LOAD_SLOT"))
 +    {
 +        sceneLoadAsked = true;
 +        m_field15f = (int8)atoi(getenv("GTASA_LOAD_SLOT"));
