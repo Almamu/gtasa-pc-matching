@@ -3388,9 +3388,23 @@ bool8 CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
                : FALSE;
 }
 
+#if defined(GTA_FIXES)
+// the step the static counter and the frames without a collision are counted in (#4956): PC's 25 fps frame, 40 ms
+#define STATIC_COUNTER_FRAME_MS 40
+#endif
+
 // Counts the frames a ped going somewhere stays near the place it last collided at.
 void CPedIntelligence::ProcessStaticCounter()
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC counts both counters below in
+    // frames: a ped walking into a wall is "stuck" (ms_iStaticCounterStuckCount, 30; 8 for gang followers) 2.3 s after
+    // the contact at 25 fps but 0.11 s at 300, and gives up its walk and plays its hit-wall anim each time (twice in
+    // 20 s at 25 fps, 16 times at 300), and a contact holds for 4 frames, 160 ms at 25 fps but 13 ms at 300. Here they go
+    // up once for every 40 ms of the game clock the frame passed, PC's frame at its 25 fps
+    const uint32 nSteps = CTimer::GetTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS -
+                          CTimer::GetPreviousTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS;
+#endif
     CTask *pTaskSimplest = GetTaskActiveSimplest();
     if (pTaskSimplest && CTask::IsGoToTask(pTaskSimplest))
     {
@@ -3406,7 +3420,11 @@ void CPedIntelligence::ProcessStaticCounter()
             }
             else
             {
+#if defined(GTA_FIXES)
+                m_iNumFramesWithoutCollision += nSteps;
+#else
                 m_iNumFramesWithoutCollision++;
+#endif
                 if (m_iNumFramesWithoutCollision == 0xffffffff)
                     m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
             }
@@ -3422,7 +3440,11 @@ void CPedIntelligence::ProcessStaticCounter()
                 float fMagSqr = vDiff.MagnitudeSqr();
                 if (fMagSqr < ms_iStaticCountColPosToleranceSqr)
                 {
+#if defined(GTA_FIXES)
+                    m_iStaticCounter += nSteps;
+#else
                     m_iStaticCounter++;
+#endif
                 }
                 else
                 {
@@ -3433,7 +3455,11 @@ void CPedIntelligence::ProcessStaticCounter()
         }
         else
         {
+#if defined(GTA_FIXES)
+            m_iNumFramesWithoutCollision += nSteps;
+#else
             m_iNumFramesWithoutCollision++;
+#endif
             if (m_iNumFramesWithoutCollision == 0xffffffff)
                 m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
             m_iStaticCounter = 0;
@@ -3441,7 +3467,11 @@ void CPedIntelligence::ProcessStaticCounter()
     }
     else
     {
+#if defined(GTA_FIXES)
+        m_iNumFramesWithoutCollision += nSteps;
+#else
         m_iNumFramesWithoutCollision++;
+#endif
         if (m_iNumFramesWithoutCollision == 0xffffffff)
             m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
         m_iStaticCounter = 0;
