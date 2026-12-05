@@ -1,13 +1,12 @@
+// ColLine.h after Camera.h and ahead of <new> and ColBox.h, and TaskCar.h ahead of ColModel.h: the original's run has
+// CColLine()'s copy (4119c0) between the precompiled CVector() and operator/(const CVector &, float), and ColModel.h's
+// (CCollisionData's accessors, 411af0 on) after the precompiled CVector and CMatrix ones (411a00-411a80), so its unit
+// read that much IL of its own ahead of each (#4885). Which headers gave it isn't known; these are ones the unit uses.
 #include "../Core/Camera.h"
-// FAKEMATCH (#4958): ColLine.h ahead of <new> and ColBox.h, so that with Timer.h after tag.h in the one precompiled
-// header CColLine()'s copy (4119c0) still comes between the precompiled CVector() and operator/(const CVector &, float)
 #include "ColLine.h"
 #include <new>
 #include "ColBox.h"
-// FAKEMATCH (#4958): 2DEffect.h is read here only for its IL, so that under the one precompiled header (#4885)
-// ColModel.h's copies (CCollisionData's accessors, 411af0 on) come after the precompiled CVector and CMatrix ones
-// (411a00-411a80), as the original's do
-#include "../Renderer/2DEffect.h"
+#include "../Task/TaskCar.h"
 #include "ColModel.h"
 #include "ColPoint.h"
 #include "Collision.h"
@@ -27,7 +26,6 @@
 #include "../Peds/PlayerPed.h"
 #include "../Task/TaskSecondary.h"
 #include "../Peds/PedIntelligence.h"
-#include "../Task/TaskCar.h"
 #include "../Task/TaskTypes.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
