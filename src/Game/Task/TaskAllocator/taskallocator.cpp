@@ -263,6 +263,8 @@ void CTaskAllocatorPlayerCommandAttack::AllocateTasks(CPedGroupIntelligence *pGr
             CTaskComplexKillPedOnFoot *pNewTask = new CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 2);
             SequenceTask.AddTask(pNewTask);
 
+            // #4452: a stand still that never runs out (script.h's SCRIPT_STAND_STILL_FOREVER, which isn't included
+            // here) and its blend delta, as Android has them
             CTaskSimpleStandStill *pNewWaitTask = new CTaskSimpleStandStill(999999, true, false, 8.0f);
             SequenceTask.AddTask(pNewWaitTask);
 
