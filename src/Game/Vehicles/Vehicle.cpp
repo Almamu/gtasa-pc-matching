@@ -4131,6 +4131,26 @@ void CVehicle::UpdateClumpAlpha()
     int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
 
     // fades out by 8 a frame and in by 16, to fully opaque
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC steps the alpha of a
+    // vehicle fading out by 8 and in by 16 each frame, so the fades take 1.28 s and 0.64 s at 25 fps, 0.11 s and
+    // 0.05 s at 300 fps, and new cars pop in. Here the step is taken once for every 40 ms of the game clock the frame
+    // starts (PC's 25 fps frame), so at 25 fps, where every frame starts one, nothing changes
+    int32 FadeSteps = CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
+                      CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS;
+    if (m_nVehicleFlags.bFadeOut)
+    {
+        alpha -= 8 * FadeSteps;
+        if (alpha < 0)
+            alpha = 0;
+    }
+    else if (alpha < 255)
+    {
+        alpha += 16 * FadeSteps;
+        if (alpha > 255)
+            alpha = 255;
+    }
+#else
     if (m_nVehicleFlags.bFadeOut)
     {
         alpha -= 8;
@@ -4143,6 +4163,7 @@ void CVehicle::UpdateClumpAlpha()
         if (alpha > 255)
             alpha = 255;
     }
+#endif
 
     CVisibilityPlugins::SetClumpAlpha((RpClump *)GetRwObject(), alpha);
 }
