@@ -84,6 +84,11 @@ struct RwStream;
 // the (value, address) pairs a SWITCH_START carries after its four arguments, and a SWITCH_CONTINUED
 #define SWITCH_START_MAX_CASES 7  // real name unknown
 #define SWITCH_CONTINUED_MAX_CASES 9  // real name unknown
+// the wheel number IS_CAR_TYRE_BURST takes for any of them, past a car's four (0 to 3). Real name unknown: Android
+// has the literal
+#define SCRIPT_ANY_WHEEL 4  // real name unknown
+// CONVERT_METRES_TO_FEET(_INT)'s foot, a rounded 0.3048 m. Real name unknown: Android has the literal
+#define SCRIPT_METRES_PER_FOOT 0.3f  // real name unknown
 #define NUM_SCRIPT_PARAMS 32  // real name unknown: ScriptParams, a command's arguments
 
 // a script thing's handle (GetNewUniqueScriptThingIndex): its array index in the low 16 bits and its slot's reference
@@ -881,6 +886,7 @@ public:
     static char *CurrentMissionName();
 };
 
+// #4452: the copies' and ReadInt32FromScript's 4 and 2 are the values' sizes in bytes
 inline void CopyUnalignedInt32(void *pDest, void *pSrc)
 {
     memcpy(pDest, pSrc, 4);

@@ -26,6 +26,10 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the blood's and impacts' 8 particles, the
+// hit anims' 8.0f blend delta, the 99.9f collision damage multiplier from which an object doesn't move when shot, and
+// the shot's 7.5f push
+
 // Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
 // first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 

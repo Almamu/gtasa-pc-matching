@@ -1326,7 +1326,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         BlipIndex = CRadar::GetActualBlipArrayIndex(CollectNextParameterWithoutIncreasingPC());
         BlipIndex =
             CRadar::SetEntityBlip(BLIPTYPE_CHAR, ScriptParams[0], BLIP_COLOUR_GREEN, BLIPDISPLAY_BOTH, ScriptName);
-        CRadar::ChangeBlipScale(BlipIndex, 3);
+        CRadar::ChangeBlipScale(BlipIndex, BLIP_SCALE_SCRIPT);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
     }
