@@ -18,6 +18,11 @@ float TRANSMISSION_NITROS_INERTIA_MULT = 0.5f;
 const float CHANGE_DOWN_RATIO = 0.42f;
 const float CHANGE_UP_RATIO = 0.6667f;
 
+// The numbers left bare in this file (#4452) are Android's literals too: the reverse and first gears' -0.01f change
+// speeds (just below standing still), the simple car's gear boosts (4.5f in reverse, 5, 4 or 3 times the gear's share
+// squared with HF_1GEAR_BOOST, HF_2GEAR_BOOST or neither), the 0.4f acceleration scale, the 0.1f engine force with no
+// drive wheel down and the inertia's 0.1f floor. Named since: nFasterCheat's values (Transmission.h)
+
 cTransmission::cTransmission()
 {
 }
@@ -172,9 +177,9 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
     }
 
     fCheat = 1.0f;
-    if (nFasterCheat == 1)
+    if (nFasterCheat == TRANSMISSION_CHEAT_AI)
         fCheat = TRANSMISSION_AI_CHEAT_MULT;
-    else if (nFasterCheat == 2)
+    else if (nFasterCheat == TRANSMISSION_CHEAT_NITROS)
         fMult = TRANSMISSION_NITROS_MULT;
 
     float fVal;
@@ -225,9 +230,9 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
             fVal = fNewRevs - *pEngineRevs;
 #endif
 
-            if (nFasterCheat == 1)
+            if (nFasterCheat == TRANSMISSION_CHEAT_AI)
                 fVal *= TRANSMISSION_AI_CHEAT_INERTIA_MULT;
-            else if (nFasterCheat == 2)
+            else if (nFasterCheat == TRANSMISSION_CHEAT_NITROS)
                 fVal *= TRANSMISSION_NITROS_INERTIA_MULT;
 
             fVal = CLAMP(1.0f - fVal * m_fEngineInertia, 0.1f, 1.0f);

@@ -3571,9 +3571,9 @@ void CAutomobile::ProcessControl()
 
         uint8 nDriveForceCheat = 0;
         if ((hFlagsLocal & HF_NOS_INSTALLED) && m_fTyreTemp < 0.0f)
-            nDriveForceCheat = 2;
+            nDriveForceCheat = TRANSMISSION_CHEAT_NITROS;
         else if ((nCarFlags & PROCCONT_EXTRA_GRIP) || CCheat::IsCheatActive(CCheat::STRONGGRIP_CHEAT))
-            nDriveForceCheat = 1;
+            nDriveForceCheat = TRANSMISSION_CHEAT_AI;
 
         fDriveForce = 0.0f;
         if (m_nVehicleFlags.bEngineOn && !(pHandling->mFlags & (MF_IS_HELI | MF_IS_PLANE)))
