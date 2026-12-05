@@ -1941,6 +1941,34 @@ is 15-30% behind it, and Vulkan on lavapipe is 30-50% behind in the open city bu
 land within the run-to-run spread, as #4714 found. On the RX 5700 XT both of the port's renderers run at 105-134 fps
 (800x600, the hook's frame limiter off), and neither is ahead of the other.
 
+## Sanitizers
+
+`-DGTASA_PORT_SANITIZE=ON` (off by default) builds everything the port compiles with AddressSanitizer and
+UndefinedBehaviorSanitizer (`-fsanitize=address,undefined`), as a test build in a folder of its own. The nix shell's
+clang has the i386 runtimes, so the default build takes it:
+
+```sh
+nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux-san -DGTASA_PORT_WINDOW=headless \
+  -DGTASA_PORT_RENDERER=null -DGTASA_PORT_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build/linux-san'
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_stacktrace=1:log_path=san \
+  GTASA_PORT_PLAY=1 build/linux-san/gta_sa --data <the game's folder>
+```
+
+- A report doesn't end the run (`-fsanitize-recover=address`, `halt_on_error=0`), and UBSan reports each place once.
+  `-fno-sanitize=return` is in the set: PC's `vorbisCloseCB` ends without a return (what the port's
+  `-fno-strict-return` is for), and that check can't go on.
+- Most reports are PC's own code doing what PC does: out-of-range enum values loaded from the data (`AssocGroupId`
+  128-133), float-to-integer conversions out of range, misaligned reads of the sound banks and the script, reads past a
+  few arrays. #4427 has the first run's list, sorted into those, the port's own bugs (fixed, #5331) and the system
+  libraries' noise. PC's are left as they are.
+- With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needs `detect_odr_violation=0`: tools/prefix-backend.py's
+  renamed copies of the backends' objects each carry AddressSanitizer's module constructor, so the game's globals are
+  registered more than once and reported as defined twice (`nm` has one of each).
+- The i386 build has 4 GB of address space, and AddressSanitizer's shadow memory and quarantine take a large part of
+  it: the GL ES 2 and Vulkan builds on llvmpipe and lavapipe (whose LLVM compiles the shaders in the process) reach
+  some 2.7 GB at once and can run out of memory after a few minutes (`quarantine_size_mb=16` helps). The headless
+  null-renderer build stays near 1 GB. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) has no such limit.
+
 ## Modding: the symbols file
 
 Each link of `gta_sa` writes `gta_sa.symbols.txt` next to it (a POST_BUILD step running `tools/linksymbols.py` on the
