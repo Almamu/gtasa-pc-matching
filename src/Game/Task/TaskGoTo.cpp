@@ -1,9 +1,9 @@
-// FAKEMATCH (#4416): the original read pathfind.h's bodies on Ped.h's side, after Physical.h and ahead of Ped.h's own
-// (CPathNode::GetCoors' copy, 667310, between CVector2D's operator= and CPed::GetDesireadHeading); only TaskGoTo.h
-// brings pathfind.h in here, after TaskBasic.h's Ped.h. Three of Ped.h's includes and pathfind.h ahead of TaskBasic.h
-// give that order (inc6 found a pathfind.h line in Ped.h does too, but Ped.h is shared)
-#include "../Audio/AEPedSpeechAudioEntity.h"
-#include "../Audio/AEPedWeaponAudioEntity.h"
+// The original read pathfind.h's bodies on Ped.h's side, after Physical.h and ahead of Ped.h's own (CPathNode::GetCoors'
+// copy, 667310, between CVector2D's operator= and CPed::GetDesireadHeading); only TaskGoTo.h brings pathfind.h in here,
+// after TaskBasic.h's Ped.h. PedAttractor.h, Physical.h and pathfind.h, headers the file uses, ahead of TaskBasic.h
+// give that order: PedAttractor.h is first for its IL, and which header gave the original's unit that IL isn't known
+// (inc6 found a pathfind.h line in Ped.h does it too, but Ped.h is shared)
+#include "../Peds/PedAttractor.h"
 #include "../Core/Physical.h"
 #include "../Control/pathfind.h"
 #include "TaskBasic.h"
@@ -48,7 +48,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
