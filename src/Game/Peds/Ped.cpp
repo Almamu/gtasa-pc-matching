@@ -2595,7 +2595,18 @@ void CPed::PlayFootSteps()
 
     bool bThisPedIsSkater = (m_pPedStats == CPedStats::GetPedStatInfo(PEDSTAT_SKATER));
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A ped that stood in a blood
+    // pool has BLOODY_FOOTPRINTS_COUNT (200) on m_nTimeOfDeath; each footprint takes PED_BLOODY_FOOTPRINT_STEP off it and
+    // PC took one more off every frame, so the frames ate the count: running out of a pool, CJ left 8 prints over 14 m at
+    // 25 and 30 fps, 6 over 10 m at 60, 4 over 6 m at 140, 3 over 4 m at 300 and 1 uncapped. Here the extra one comes
+    // off once every 40 ms of the game clock, PC's frame at its 25 fps, so the trail is 25 fps's at every rate
+    if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300 &&
+        CTimer::GetTimeInMilliseconds() / PED_BLOODY_FOOTPRINT_FRAME_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / PED_BLOODY_FOOTPRINT_FRAME_MS)
+#else
     if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300)
+#endif
     {
         if (--m_nTimeOfDeath == 0)
             m_nPedFlags.bDoBloodyFootprints = false;

@@ -292,6 +292,11 @@ enum
 #define PED_BLOODY_FOOTPRINT_HALF_WIDTH 0.14f  // real name unknown
 #define PED_BLOODY_FOOTPRINT_LIFETIME 3000  // real name unknown
 #define PED_BLOODY_FOOTPRINT_STEP 20  // real name unknown
+#if defined(GTA_FIXES)
+// the count's extra step a frame (CPed::PlayFootSteps) comes once every this many ms of the game clock (#4956): PC's frame
+// at its 25 fps
+#define PED_BLOODY_FOOTPRINT_FRAME_MS 40
+#endif
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
