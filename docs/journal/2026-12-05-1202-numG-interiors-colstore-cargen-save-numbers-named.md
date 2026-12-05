@@ -6,7 +6,7 @@ are kept. This names what's left with a meaning and puts the note on the rest.
 
 ## Done
 
-- InteriorManager.h's existing `MAX_INTERIOR_EFFECT_PARTS` for GetInteriorEffectInfo's `numEffects < 8`; invented and
+- InteriorManager.h's existing `MAX_INTERIOR_EFFECT_PARTS` for AddSameGroupEffectInfos' `numEffects < 8`; invented and
   marked `real name unknown` (Android has the literals): `INTERIOR_EFFECTS_SEARCH_RANGE` (GetVisibleEffects' objects
   near the camera), `INTERIOR_EFFECTS_KEPT_PARTS` and `INTERIOR_EFFECTS_KEPT_DIST` (Update's PruneVisibleEffects).
 - ColStore.h, invented: `COLDEF_NAME_LENGTH` (ColDef's name, as IplStore.h's `IPLDEF_NAME_LENGTH`); ColStore.cpp:
