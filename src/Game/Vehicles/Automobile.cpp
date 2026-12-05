@@ -9027,8 +9027,17 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         CEntity *testEntity;
         bool returnVal = CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, testColPoint, testEntity, true, false,
                                                      false, false, false, false, NULL);
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427): when the line finds nothing below, testColPoint is left as the stack held it,
+        // and PC took the land's height and surface from it, so the dust and the peds' danger event below went by
+        // whatever height that was (Android's is the same). No land found counts as no land: the line's end, -1000,
+        // as waterlevel's default, so only water under the heli raises dust there
+        float landlevel = returnVal ? testColPoint.GetPosition().z : -1000.0f;
+        uint8 surfaceType = returnVal ? testColPoint.GetSurfaceTypeB() : (uint8)SURFACE_TYPE_DEFAULT;
+#else
         float landlevel = testColPoint.GetPosition().z;
         uint8 surfaceType = testColPoint.GetSurfaceTypeB();
+#endif
         bool8 isSand = g_surfaceInfos.IsSand(surfaceType);
 
         bool8 isWater = false;
