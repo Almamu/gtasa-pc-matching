@@ -5,9 +5,10 @@
 #include "World.h"
 #include "player.h"
 #include "../Maths/Maths.h"
-// FAKEMATCH (#4425): Physical.h and menusystem.h ahead of PlayerPed.h are only their IL: CMenuSystem::NumMenusInUse's
-// copy (558dc0) then comes between tag.h's and stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222).
-// ConstructStatLine (55a780) keeps its keys' numbers with them
+// Physical.h (m_vecMoveSpeed) and menusystem.h (CMenuSystem::NumMenusInUse), which the file uses, ahead of
+// PlayerPed.h, an order chosen for their IL: NumMenusInUse's copy (558dc0) then comes between tag.h's and
+// stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222), and ConstructStatLine (55a780) keeps its
+// keys' numbers. Which headers gave the original's unit that IL there isn't known
 #include "Physical.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Peds/PlayerPed.h"
