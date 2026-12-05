@@ -231,8 +231,8 @@ public:
     class CVehicleStructure
     {
     public:
-        CVector m_positions[15];  // 0x0
-        UpgradePosnDesc m_upgrades[18];  // 0xb4
+        CVector m_positions[VEHICLE_MAX_POSNS];  // 0x0
+        UpgradePosnDesc m_upgrades[VEH_UPGRADE_MAX];  // 0xb4
         RpAtomic *m_pXtraAtomic[NUM_VEHICLE_EXTRAS];  // 0x2f4
         int8 m_numXtraAtomics;  // 0x30c
         uint32 m_nFlagDamageModelsAvailable;  // 0x310
@@ -245,6 +245,8 @@ public:
 
 private:
     CVehicleStructure *m_pStructure;  // 0x5c
+    // The numbers left bare in this header (#4452) are Android's literals too: the colour slots' material lists (49,
+    // 33, 17 and 17 entries), the dirt materials' 32 (below) and ms_lightsOn's four lights (the enum ahead of it)
     RpMaterial *m_firstColour[49];  // 0x60
     RpMaterial *m_secondColour[33];  // 0x124
     RpMaterial *m_thirdColour[17];  // 0x1a8
@@ -255,7 +257,7 @@ private:
     uint8 m_numPossibleColours;  // 0x2d0
     uint8 m_lastColUsed;  // 0x2d1
     uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];  // 0x2d2
-    int16 m_upgradeModels[18];  // 0x2d6
+    int16 m_upgradeModels[VEH_UPGRADE_MAX];  // 0x2d6
     // texture dictionary slots here, where Android has the textures' names
     int16 m_remaps[NUM_VEHICLE_REMAPS];  // 0x2fa
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
