@@ -530,7 +530,18 @@ void CProjectileInfo::Update()
                         if (CTimer::GetTimeInMilliseconds() >
                             pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)
                         {
+#if defined(GTA_FIXES)
+                            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The
+                            // 1 in 10 chance of a choking damage event (1 health each, CWorld::SetPedsChoking) is
+                            // drawn every frame, so the gas hurts faster the higher the frame rate: a ped 1.5 m from a
+                            // canister lost 25-37 health at 25 fps and died in 8.3 s at 140 fps, 2.8 s uncapped. Here
+                            // it's drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+                            if (CTimer::GetTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS !=
+                                    CTimer::GetPreviousTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS &&
+                                CGeneral::GetRandomNumberInRange(0, 100) < 10)
+#else
                             if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
+#endif
                                 CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
                                                        pProj->GetPosition().z, PROJECTILE_TEARGAS_RADIUS,
                                                        pProjInfo->m_pEntProjectileOwner);

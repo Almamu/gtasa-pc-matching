@@ -6538,11 +6538,29 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
                            0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 }
 
+#if defined(GTA_FIXES)
+// the step an aircraft's guns' time between rounds is counted in (#4956): PC's 25 fps frame, 40 ms
+#define PLANE_GUNS_FRAME_MS 40
+#endif
+
 // The pad shakes below last 240 ms at a frequency per gun, and the guns' weapon gets 5000 rounds:
 // tuning, as Android writes it
 void CVehicle::FirePlaneGuns()
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC fires a round on the first
+    // frame past the model's time between rounds (GetPlaneGunsRateOfFire: the Hydra's 17 ms, the Sea Sparrow's 40, the
+    // Hunter's 60, the Rustler's 80), at most one a frame, so the gap is rounded up to whole frames: at 25 fps the
+    // Hydra fires 25 rounds a second, the Sea Sparrow and the Hunter 12.5, the Rustler 8.4, and uncapped 56, 24.5, 16.5
+    // and 12.4. Here the gap is counted in 40 ms steps of the game clock (PC's frame at its 25 fps): a round once the
+    // steps started since the last one outnumber the whole steps in the time between rounds, as at 25 fps (signed, as
+    // the Hydra's flares and FireFixedMachineGuns' reload set TimeOfLastShotFired too)
+    if (GetPlaneNumGuns() != 0 && (Int32)(CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS -
+                                          TimeOfLastShotFired / PLANE_GUNS_FRAME_MS) >
+                                      (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS))
+#else
     if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
+#endif
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
