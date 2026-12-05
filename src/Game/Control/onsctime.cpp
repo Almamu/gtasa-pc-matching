@@ -16,16 +16,18 @@
 
 #include "../FrontEnd/hud.h"
 
-// The numbers left bare in this file (#4452), Android's literals too: the timers' 1000 ms a second, the clock's two
-// digits of minutes (% 100), and SetClockBeepCountdownSecs' 4 (its comment says why)
+// The numbers left bare in this file (#4452), Android's literals too: the timers' 1000 ms a second and 60 seconds a
+// minute (Clock.h's CLOCK_SECONDS_PER_MINUTE, which only the precompiled header brings in: VC10's compile of the
+// file has no Clock.h), the clock's two digits of minutes (% 100), and SetClockBeepCountdownSecs' 4 (its comment says
+// why)
 
 void COnscreenTimerEntry::ProcessForDisplayClock()
 {
     Int32 TotalSeconds, Minutes, Seconds;
     TotalSeconds = *(Int32 *)&CTheScripts::ScriptSpace[ClockIndex] / 1000;
 
-    Minutes = TotalSeconds / CLOCK_SECONDS_PER_MINUTE;
-    Seconds = TotalSeconds % CLOCK_SECONDS_PER_MINUTE;
+    Minutes = TotalSeconds / 60;
+    Seconds = TotalSeconds % 60;
 
     Minutes = Minutes % 100;
     sprintf(ClockString, "%02d:%02d", Minutes, Seconds);
