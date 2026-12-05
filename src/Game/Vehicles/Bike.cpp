@@ -77,6 +77,11 @@ static const float FALLTHRESHOLD_EASY = 20.0f;
 static const float BIKE_FRONT_SCALE_MULT = 7.0f;
 static const float BIKE_FRONT_MULT = 0.6f;
 static const float BIKE_SIDE_MULT = 0.45f;
+#if defined(GTA_FIXES)
+// a stopped bike's speed is zeroed at most once in this many ms of the game clock: PC did it once a frame, and its
+// frames were 40 ms (25 fps) (#4956, fps5)
+static const uint32 BIKE_STOP_INTERVAL_MS = 40;
+#endif
 static const float BIKE_BOTTOM_MULT = 0.05f;
 static const float BIKE_TOP_MULT = 1.5f;
 static const float BIKE_TOP_UPSIDEDOWN_MULT = 5.0f;
@@ -1904,10 +1909,27 @@ void CBike::ProcessControl()
         m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, fps5): a bike under fStoppedSpeed with no gas has its move speed
+    // (and its yaw speed) zeroed, once a frame. Its roll and pitch speeds are kept, so between two stops the springs,
+    // the rider's stabiliser and the tyres turn it about its centre of mass while it can't move. At 25 fps a roll dies
+    // down at once; the more stops a second, the slower it dies (some 4 s at 120 fps), and from between 200 and 300 fps
+    // it grows instead: a stopped BMX or mountain bike rocks from side to side, 2.4 degrees of roll (36 of the rider's
+    // drawn lean) at 300 fps and 4.6 (51) uncapped, and an NRG-500 too once it has stopped after a ride. The stop now
+    // comes once in each 40 ms of the game clock, PC's 25 fps frame, so the forces between two stops are those of one
+    // 25 fps frame and fStoppedSpeed (0.005, a speed a time step) keeps its meaning. At 25 fps it's every frame, as PC's
+    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
+             CTimer::GetTimeInMilliseconds() / BIKE_STOP_INTERVAL_MS !=
+                 CTimer::GetPreviousTimeInMilliseconds() / BIKE_STOP_INTERVAL_MS &&
+             CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
+             CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
+             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+#else
     else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
              CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
              CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
+#endif
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnSpeed.z = 0.0f;
