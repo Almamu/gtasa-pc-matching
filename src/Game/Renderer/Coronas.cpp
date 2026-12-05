@@ -191,9 +191,12 @@ void CRegisteredCorona::Update()
     // all uncapped), and faded out faster the higher the rate. Here the step is the frame's change in FadeSpeed times
     // the game clock's time steps, each total truncated, so the fractions carry over: at 25 fps (40 ms, 2.0 of time
     // step) it's PC's step, and every rate fades in and out in 0.34-0.37 s
-    float FadeStep = (float)(floor(CTimer::GetTimeInMilliseconds() * (double)FadeSpeed / CORONA_FADE_MS_PER_TIME_STEP) -
-                             floor(CTimer::GetPreviousTimeInMilliseconds() * (double)FadeSpeed /
-                                   CORONA_FADE_MS_PER_TIME_STEP));
+    // None when the game clock went back (a replay's start sets it to the recording's first frame): a negative step
+    // took FadedIntensity past 255 or below 0, and the byte's conversion of that is undefined (UBSan, #4427)
+    float FadeStep = CMaths::Max(0.0f, (float)(floor(CTimer::GetTimeInMilliseconds() * (double)FadeSpeed /
+                                                     CORONA_FADE_MS_PER_TIME_STEP) -
+                                               floor(CTimer::GetPreviousTimeInMilliseconds() * (double)FadeSpeed /
+                                                     CORONA_FADE_MS_PER_TIME_STEP)));
     if (LOSCheck && ((CCoronas::SunBlockedByClouds && Identifier == SPECIALCORONA_SUNCORONA) ||
                      !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, false, false,
                                                     false, false, false, false)))
