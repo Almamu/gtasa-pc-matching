@@ -3793,10 +3793,10 @@ void CAutomobile::ProcessControl()
     {
         bool bDoDamping = false;
         if (GetStatus() == STATUS_PHYSICS &&
-            ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[0] > 0.5f &&
-              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[1] > 0.5f) ||
-             (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] > 0.5f &&
-              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] > 0.5f)))
+            ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_LEFT_WHEEL] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_LEFT_WHEEL] > 0.5f) ||
+             (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_RIGHT_WHEEL] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_RIGHT_WHEEL] > 0.5f)))
         {
             bDoDamping = true;
         }
@@ -4122,6 +4122,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             DoDriveByShootings();
         }
 
+        // the player's air control: after 500 ms on fewer than three wheels, growing over the next 1000 ms
         if (CWorld::Players[CWorld::PlayerInFocus].nCarLess3WheelCounter > 500 &&
             GetVehicleType() != VEHICLE_TYPE_HELI && GetVehicleType() != VEHICLE_TYPE_PLANE)
         {
@@ -4379,7 +4380,7 @@ void CAutomobile::ProcessControlCollisionCheck(bool bDoMovement)
         ApplyTurnSpeed();
 
         uint16 nCounter = 0;
-        while (CheckCollision() && nCounter++ < 5)
+        while (CheckCollision() && nCounter++ < 5)  // up to five tries to move clear
         {
             GetMatrix() = matOld;
             ApplyMoveSpeed();
@@ -5091,7 +5092,8 @@ void CAutomobile::PreRender()
             CVector vecColPosition = m_aWheelColPoints[REAR_LEFT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_LEFT_WHEEL], Damage.GetWheelStatus(REAR_LEFT_WHEEL),
                                     m_aRatioHistory[REAR_LEFT_WHEEL], fTempSpeed, &m_aWheelColPoints[REAR_LEFT_WHEEL],
-                                    &vecColPosition, 1.0f, 5, aWheelSkidmarkType[REAR_LEFT_WHEEL],
+                                    &vecColPosition, 1.0f, MIDDLE_LEFT_WHEEL_PARTICLES_INDEX,
+                                    aWheelSkidmarkType[REAR_LEFT_WHEEL],
                                     &bWheelBloody[REAR_LEFT_WHEEL], nWheelParticleFlags);
 
             nWheelParticleFlags = 0;
@@ -5103,7 +5105,8 @@ void CAutomobile::PreRender()
             vecColPosition = m_aWheelColPoints[REAR_RIGHT_WHEEL].GetPosition() + GetMatrix().GetForward() * 2.0f;
             AddSingleWheelParticles((tWheelState)m_aWheelState[REAR_RIGHT_WHEEL], Damage.GetWheelStatus(REAR_RIGHT_WHEEL),
                                     m_aRatioHistory[REAR_RIGHT_WHEEL], fTempSpeed, &m_aWheelColPoints[REAR_RIGHT_WHEEL],
-                                    &vecColPosition, 1.0f, 6, aWheelSkidmarkType[REAR_RIGHT_WHEEL],
+                                    &vecColPosition, 1.0f, MIDDLE_RIGHT_WHEEL_PARTICLES_INDEX,
+                                    aWheelSkidmarkType[REAR_RIGHT_WHEEL],
                                     &bWheelBloody[REAR_RIGHT_WHEEL], nWheelParticleFlags);
         }
 
@@ -6403,9 +6406,10 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += BLOWN_UP_VEHICLE_HAVOC;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
+        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % BLOWN_UP_VEHICLE_PROPERTY_SPREAD +
+                                                      BLOWN_UP_VEHICLE_PROPERTY_MIN);
     }
 
     if (GetModelIndex() == MODEL_VCNMAV)
@@ -6671,36 +6675,40 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     // 0.5f first through GetWheelScale: libGTASA's multiplies are at the `*` four columns into the argument (9141:39
     // to 9151:39; 9157:40 and 9160:40 in the if), with no row of the member's own and libGTASA's line-0 rows for the
     // rear scale's loads
-    pColData2->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_FRONTLEFTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[FRONT_LEFT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(),
+                                                    SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL,
+                                                    COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), false);
-    pColData2->m_pSphereArray[1].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_REARLEFTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[REAR_LEFT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+                                                   SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL,
+                                                   COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
-    pColData2->m_pSphereArray[2].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_FRONTRIGHTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[FRONT_RIGHT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(),
+                                                     SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTRIGHTWHEEL,
+                                                     COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), false);
-    pColData2->m_pSphereArray[3].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_REARRIGHTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[REAR_RIGHT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+                                                    SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL,
+                                                    COL_LIGHTING_FULL);
 
     if (m_aCarNodes[CAR_WHEEL_LM] && m_aCarNodes[CAR_WHEEL_RM])
     {
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]), false);
-        pColData2->m_pSphereArray[4].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+        pColData2->m_pSphereArray[MAX_WHEELS].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, COL_LIGHTING_FULL);
 
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]), false);
-        pColData2->m_pSphereArray[5].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+        pColData2->m_pSphereArray[MAX_WHEELS + 1].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL, COL_LIGHTING_FULL);
 
-        pColData2->m_nNoOfSpheres = 6;
+        pColData2->m_nNoOfSpheres = MAX_WHEELS + 2;  // the middle wheels' after the four's
     }
     else
     {
-        pColData2->m_nNoOfSpheres = 4;
+        pColData2->m_nNoOfSpheres = MAX_WHEELS;
     }
 
     return true;
@@ -7004,7 +7012,7 @@ void CAutomobile::PlayCarHorn()
         return;
     }
 
-    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;
+    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;  // 150 to 277 frames to the next honk
 
     r = m_NoHornCount & 7;
 
