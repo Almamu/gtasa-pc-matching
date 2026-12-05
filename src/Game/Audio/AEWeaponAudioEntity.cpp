@@ -60,6 +60,18 @@ enum eChainsawState
 // used once with no meaning beyond it. Android's AEWeaponAudioEntity.cpp has 71 of their 71 values as literals too, and
 // no name is known for them, so they stay numbers (#4452).
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). UpdateParameters runs once a frame
+// for each weapon sound and moves it by fixed steps: a gunshot's tail indoors fades 1 dB a frame and a shot's layers
+// above 0 dB 2.5 dB a frame, the flamethrower's roar comes up 2 dB, the minigun's spin-down tail fades 1.5 dB, the
+// chainsaw's pitch drops 0.15 into a cut and comes back 0.03, and the extinguisher's rises 0.01, all a frame. So an
+// indoor shot's tail fell 20 dB in 0.8 s at 25 fps and 0.14 s at 140. Here each step is a time step's, half PC's a
+// frame, so at 25 fps (2.0 of time step) nothing changes
+#define AE_WEAPON_SOUND_STEP(step) ((step)*0.5f * CTimer::GetTimeStep())
+#else
+#define AE_WEAPON_SOUND_STEP(step) (step)
+#endif
+
 void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fOldEmittedVolume, fOldRelativeFrequency;
@@ -73,7 +85,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             if (CGame::currArea != AREA_MAIN_MAP)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
-                pSound->SetEmittedVolume(fOldEmittedVolume - 1.0f);
+                pSound->SetEmittedVolume(fOldEmittedVolume - AE_WEAPON_SOUND_STEP(1.0f));
             }
             break;
         case AE_WEAPON_SOUND_CAT_FLAME:
@@ -88,7 +100,8 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 if (fOldEmittedVolume < m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f)
                 {
                     pSound->SetEmittedVolume(
-                        MIN(fOldEmittedVolume + 2.0f, m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f));
+                        MIN(fOldEmittedVolume + AE_WEAPON_SOUND_STEP(2.0f),
+                            m_pAudioEventVolumes[AUDIO_EVENT_WEAPON_FIRE] - 14.0f));
                 }
             }
             break;
@@ -110,7 +123,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldRelativeFrequency = pSound->GetRelativeFrequency();
                 if (fOldRelativeFrequency < 0.85f)
                 {
-                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + 0.01f, 0.85f));
+                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + AE_WEAPON_SOUND_STEP(0.01f), 0.85f));
                 }
             }
             break;
@@ -138,7 +151,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > -30.0f)
-                    pSound->SetEmittedVolume(fOldEmittedVolume - 1.5f);
+                    pSound->SetEmittedVolume(fOldEmittedVolume - AE_WEAPON_SOUND_STEP(1.5f));
                 else
                     pSound->StopSoundAndForget();
             }
@@ -162,7 +175,8 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     fOldRelativeFrequency = pSound->GetRelativeFrequency();
                     if (fOldRelativeFrequency > 0.85f)
                     {
-                        pSound->SetRelativeFrequency(MAX(fOldRelativeFrequency - 0.15f, 0.85f));
+                        pSound->SetRelativeFrequency(
+                            MAX(fOldRelativeFrequency - AE_WEAPON_SOUND_STEP(0.15f), 0.85f));
                     }
                 }
             }
@@ -171,7 +185,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 fOldRelativeFrequency = pSound->GetRelativeFrequency();
                 if (fOldRelativeFrequency < 1.0f)
                 {
-                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + 0.03f, 1.0f));
+                    pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + AE_WEAPON_SOUND_STEP(0.03f), 1.0f));
                 }
                 if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
                     PlayChainsawStopSound((CPhysical *)pSound->GetpPhysicalEntity());
@@ -195,7 +209,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > 0.0f)
             {
-                pSound->SetEmittedVolume(MAX(fOldEmittedVolume - 2.5f, 0.0f));
+                pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_WEAPON_SOUND_STEP(2.5f), 0.0f));
             }
             break;
         }

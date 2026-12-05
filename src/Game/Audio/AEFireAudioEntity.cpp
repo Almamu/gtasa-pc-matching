@@ -8,6 +8,9 @@
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector.h"
+#if defined(GTA_FIXES)
+#include "../Core/Timer.h"
+#endif
 
 float gfFireFrequencyVariations[5] = {1.16f, 1.08f, 1.0f, 0.92f, 0.84f};
 
@@ -47,6 +50,16 @@ void CAEFireAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPositio
     }
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). UpdateParameters runs once a frame
+// for each fire sound: a fire's ignition whoosh comes up 2 dB a frame and then fades 0.75 dB a frame to -30 dB, and the
+// hiss of a fire put out fades 1 dB a frame. So the whoosh lasted 1.2 s at 25 fps, 0.21 s at 140 and 0.1 s at 300.
+// Here each step is a time step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
+#define AE_FIRE_SOUND_STEP(step) ((step)*0.5f * CTimer::GetTimeStep())
+#else
+#define AE_FIRE_SOUND_STEP(step) (step)
+#endif
+
 void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     float fOldEmittedVolume;
@@ -64,7 +77,8 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume < pSound->GetClientVariable())
-                pSound->SetEmittedVolume(MIN(fOldEmittedVolume + 2.0f, pSound->GetClientVariable()));
+                pSound->SetEmittedVolume(
+                    MIN(fOldEmittedVolume + AE_FIRE_SOUND_STEP(2.0f), pSound->GetClientVariable()));
             else
                 pSound->SetAudioEvent(2);
         }
@@ -72,7 +86,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         {
             fOldEmittedVolume = pSound->GetEmittedVolume();
             if (fOldEmittedVolume > -30.0f)
-                pSound->SetEmittedVolume(fOldEmittedVolume - 0.75f);
+                pSound->SetEmittedVolume(fOldEmittedVolume - AE_FIRE_SOUND_STEP(0.75f));
             else
                 pSound->StopSoundAndForget();
         }
@@ -87,7 +101,7 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
                 if (fOldEmittedVolume > AE_VOLUME_SILENT)
-                    pSound->SetEmittedVolume(fOldEmittedVolume - 1.0f);
+                    pSound->SetEmittedVolume(fOldEmittedVolume - AE_FIRE_SOUND_STEP(1.0f));
             }
         }
     }
