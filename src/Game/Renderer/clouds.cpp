@@ -23,6 +23,15 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 
+#if defined(GTA_FIXES)
+// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for the moon's alpha-only colour writes (D3DRS_COLORWRITEENABLE)
+#ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include)
+#include <d3d9.h>
+#else
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#endif
+#endif
+
 // The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
 // the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and
 // fgMovingFogAlphaFader (2602), so they're all defined here
@@ -178,8 +187,24 @@ void CClouds::Render()
                                             1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpMoonMask));
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): the moon's phases. The disc above wrote full alpha over the
+                // moon; the mask (particle.txd's lunar: black, alpha 0 in a disc and 255 around it) is to take the
+                // alpha away where the Earth's shadow is, so the moon below (blended by the destination's alpha) shows
+                // only its lit part. PC added the mask's alpha to the frame's instead (source alpha, one), which takes
+                // nothing away, so the moon was always full. It now replaces the frame's alpha (source alpha, zero)
+                // with the colour channels left alone, and with no alpha test, which would skip the mask's alpha-0
+                // pixels. It needs a back buffer with alpha (32-bit colour)
+                RwAlphaTestFunction alphaTestFunction;
+                RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTION, &alphaTestFunction);
+                RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+                RwD3D9SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALPHA);
+#else
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+#endif
 
                 float ShadowTravelX = ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 2.7f * 2.0f;
                 LunarCycle = (LunarCycle - 0.5f) * ShadowTravelX;
@@ -189,6 +214,11 @@ void CClouds::Render()
                                             CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
                                             ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0,
                                             1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+#if defined(GTA_FIXES)
+                RwD3D9SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                                 D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+                RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)alphaTestFunction);
+#endif
 
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDDESTALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
