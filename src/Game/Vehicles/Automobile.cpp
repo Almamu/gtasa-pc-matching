@@ -8551,6 +8551,10 @@ void CAutomobile::ProcessSuspension()
         }
     }
 }
+#if defined(GTA_FIXES)
+// the burnout's turn a time step (#4956): PC's push a frame at its 25 fps, a frame being 2.0 of time step
+#define BURNOUT_PUSH_PER_TIME_STEP 0.5f
+#endif
 // PC's is compiled without optimisation
 #pragma optimize("", off)
 void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteerAngle, CVector *aWheelSpeeds,
@@ -8579,7 +8583,19 @@ void CAutomobile::ProcessCarWheelPair(int32 nWheel1, int32 nWheel2, float fSteer
             fAdhesiveScalar = 0.0f;
             float fBurnoutRotForce = BURNOUT_STEER_MULT * m_fTurnMass * CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
             // the force and the point are swapped (kept as the original has them)
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns a car in a
+            // burnout (gas and brake held at a standstill, the steering turned) with this push a frame, not a time
+            // step, so the higher the frame rate, the faster it spins on the spot: an Infernus turned 176 degrees in 4
+            // s at 25 fps, 265 at 140, 512 at 300 and over 1,400 uncapped. Here the push is per time step, PC's a 25
+            // fps frame (a frame of 2.0 of time step), all of it: the force and the point being swapped, the force (the
+            // wheel's offset) is what's scaled, as the turn it gives also has a part the steering doesn't scale. The
+            // front tyres' grip in a burnout is per time step too (ProcessWheel). At 25 fps nothing changes
+            ApplyTurnForce(aWheelOffsets[nWheel1] * (CTimer::GetTimeStep() * BURNOUT_PUSH_PER_TIME_STEP),
+                           m_fSteerAngle * fBurnoutRotForce * GetMatrix().GetRight());
+#else
             ApplyTurnForce(aWheelOffsets[nWheel1], m_fSteerAngle * fBurnoutRotForce * GetMatrix().GetRight());
+#endif
         }
         else if (!(hFlagsLocal & HF_NOS_INSTALLED) && mod_HandlingManager.IsRearWheelDrive(pHandling->nVehicleID))
         {

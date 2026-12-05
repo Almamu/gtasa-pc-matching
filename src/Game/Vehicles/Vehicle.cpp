@@ -1199,6 +1199,14 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // it has. Here the friction is per time step, PC's a frame at its 25 fps (a frame of 2.0 of time step) times
 // ROLLING_FRICTION_PER_TIME_STEP, then times the time step, so at 25 fps nothing changes
 #define ROLLING_FRICTION_PER_TIME_STEP 0.5f  // PC's rolling friction is a frame's at 25 fps: half of it a time step
+// A fix of PC's own frame-rate dependence (#4956). Under its grip, a tyre stops a share of its contact point's speed (1
+// over the wheels on the ground) each frame. With all four tyres gripping, the shares add up to the whole speed each
+// frame, which holds at any frame rate; but in a burnout (CAutomobile::nBrakesOn) the rear tyres have no grip, the
+// front ones alone hold the car against the burnout's turn (CAutomobile::ProcessCarWheelPair), and a share a frame
+// against a turn a time step lets the car spin slower the higher the frame rate: with the turn alone made per time
+// step, an Infernus turned 176 degrees in 4 s at 25 fps, 91 at 60 and 39 at 140. There the share is per time step, PC's
+// a 25 fps frame times BURNOUT_GRIP_SHARE_PER_TIME_STEP, then times the time step, so at 25 fps nothing changes
+#define BURNOUT_GRIP_SHARE_PER_TIME_STEP 0.5f
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
@@ -1234,10 +1242,21 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
 
     *pWheelState = WS_ROLLING;
 
+#if defined(GTA_FIXES)
+    // the share of the contact speed the tyre stops, a frame's, per time step in a burnout (above)
+    float fStopShareScale = 1.0f;
+    if (GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)this)->nBrakesOn)
+        fStopShareScale = CTimer::GetTimeStep() * BURNOUT_GRIP_SHARE_PER_TIME_STEP;
+#endif
+
     float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
     if (fSpeedAlongRight != 0.0f)
     {
+#if defined(GTA_FIXES)
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fStopShareScale;
+#else
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
+#endif
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
@@ -1261,7 +1280,11 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     }
     else if (fSpeedAlongForward != 0.0f)
     {
+#if defined(GTA_FIXES)
+        fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels * fStopShareScale;
+#else
         fStopSpeedAlongForward = -fSpeedAlongForward / nNoOfContactWheels;
+#endif
 
         if (!bBraking && CMaths::Abs(GetGasPedal()) < 0.01f)
         {
