@@ -511,9 +511,6 @@ public:
     float GetBikeRidingSkill();
     int32 GetPedState() const { return m_nPedState; }
     const char *GetPedStateString();
-    // FAKEMATCH (#4831): no definition and no caller: 41be60 is CPlayerPed's inline (#4819, Android's calls). Kept as a
-    // count payment: without it Stats.cpp's 55a780 has no room downward
-    Int32 GetWantedLevel();
     void SetPedState(const ePedState pedState);
     void SetLookTimer(uint32 nTime);
     void ClearLook();
