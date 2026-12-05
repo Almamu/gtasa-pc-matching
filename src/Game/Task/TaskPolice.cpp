@@ -39,6 +39,10 @@
 #include "TaskJumpFall.h"
 #include "TaskSeekEntity.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the 4.0f and 8.0f blend deltas (tuning, as in
+// every task), the arrest speech's 0.6 s, the handling's top speed scaled by 60 into a drive speed, an even chance as
+// `& 3) < 2`, the move test's 50.0f scale and the tuning floats
+
 CTaskSimpleArrestPed::CTaskSimpleArrestPed(CPed *pArrestedPed)
     : CTaskSimple(),
       m_bIsFinished(false),
@@ -78,7 +82,7 @@ bool CTaskSimpleArrestPed::MakeAbortable(CPed *pPed, const int iPriority, const 
     {
         if (m_pAnim)
         {
-            m_pAnim->SetBlendDelta(-1000.0f);
+            m_pAnim->SetBlendDelta(-ANIM_INSTANT_BLEND_DELTA);
             m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
             m_pAnim = NULL;
         }
@@ -409,7 +413,8 @@ CTask *CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed *pPed)
         float fTargetRadius = ms_fArrestRange;
         if (m_pTargetPed->m_nPedFlags.bIsBeingArrested)
             fTargetRadius = ms_fArrestAssistRange;
-        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, fTargetRadius,
+        pSubTask = new TTaskComplexSeekEntityStandard(m_pTargetPed, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD,
+                                                      fTargetRadius,
                                                       TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
                                                       TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
                                                       true, true);
@@ -811,7 +816,7 @@ CTask *CTaskComplexPolicePursuit::CreateSubTask(const int iSubTaskType, CPed *pP
         break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
         pSubTask = new TTaskComplexSeekEntityStandard(
-            pPed->m_pMyVehicle, 50000, 1000,
+            pPed->m_pMyVehicle, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD,
             CModelInfo::GetColModel(pPed->m_pMyVehicle->GetModelIndex()).GetBoundRadius() +
                 POLICE_PURSUIT_CAR_SEEK_MARGIN,
             TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
@@ -1645,7 +1650,7 @@ CPed *CTaskComplexKillCriminal::FindNextCriminalToKill(CPed *pPed, bool bAny)
         dir = m_pCriminal->GetPosition() - pPed->GetPosition();
         closestDist = dir.MagnitudeSqr();
     }
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < NUM_COP_CRIMINALS; i++)
     {
         CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal && pCriminal->m_nHealth > 0.0f && pCriminal != m_pCriminal)
@@ -1673,7 +1678,7 @@ bool CTaskComplexKillCriminal::ChangeTarget(CPed *pPed)
     }
 
     int32 i;
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < NUM_COP_CRIMINALS; i++)
     {
         CPed *pCriminal = m_pCopPed->GetCriminalToKill(i);
         if (pCriminal == pPed && pCriminal->m_nHealth > 0.0f)
@@ -1684,7 +1689,7 @@ bool CTaskComplexKillCriminal::ChangeTarget(CPed *pPed)
             break;
         }
     }
-    if (i == 5)
+    if (i == NUM_COP_CRIMINALS)
         return false;
 
     CCopPed *pPartner = m_pCopPed->GetPartner();
@@ -2006,7 +2011,8 @@ CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) c
     }
     case CTaskTypes::TASK_COMPLEX_WANDER:
     {
-        CTaskComplexWanderCop *task = new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        CTaskComplexWanderCop *task =
+            new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS));
         return task;
     }
     }

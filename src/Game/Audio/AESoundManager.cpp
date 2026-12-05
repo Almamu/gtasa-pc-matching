@@ -13,6 +13,11 @@ static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 static const UInt32 AE_DOPPLER_MIN_INTERVAL_MS = 40;
 #endif
 
+// The numbers left bare in this file (#4452): the start percentage's 100.0f (a play time given as a percentage of the
+// sound's length), as Android writes it, and in SetPosition's GTA_FIXES Doppler clock the milliseconds a second and the
+// unset frame (0xFFFFFFFF). Named since: the flags PlaySound gets, as AEAudioHardware.h's AE_CHANNEL_* (each getter's 0
+// or 1 times its bit)
+
 CAESoundManager AESoundManager;
 
 CAESound::CAESound(Int16 BankSlotID, Int16 SoundID, CAEAudioEntity *pAudioEntity, CVector Position, float Volume,
@@ -866,11 +871,16 @@ void CAESoundManager::Service()
                     AEAudioHardware.PlaySound(
                         m_AudioHardwareHandle, NextPotentialPhysicalSlot, pSoundPlaying->GetSoundID(),
                         pSoundPlaying->m_BankSlotID, pSoundPlaying->m_nPlayTime,
-                        pSoundPlaying->GetFrontEnd() | (pSoundPlaying->GetStartPercentage() * 8) |
-                            (pSoundPlaying->GetMusicMastered() * 16) | (pSoundPlaying->GetUnduckable() * 4) |
-                            (pSoundPlaying->GetUncompressable() * 2) | (pSoundPlaying->GetRolledOff() * 64) |
-                            (pSoundPlaying->GetSmoothDucking() * 128) | (pSoundPlaying->GetForcedFront() * 256) |
-                            ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) * 512),
+                        pSoundPlaying->GetFrontEnd() |
+                            (pSoundPlaying->GetStartPercentage() * AE_CHANNEL_START_PERCENTAGE) |
+                            (pSoundPlaying->GetMusicMastered() * AE_CHANNEL_MUSIC_MASTERED) |
+                            (pSoundPlaying->GetUnduckable() * AE_CHANNEL_UNDUCKABLE) |
+                            (pSoundPlaying->GetUncompressable() * AE_CHANNEL_UNCOMPRESSABLE) |
+                            (pSoundPlaying->GetRolledOff() * AE_CHANNEL_ROLLED_OFF) |
+                            (pSoundPlaying->GetSmoothDucking() * AE_CHANNEL_SMOOTH_DUCKING) |
+                            (pSoundPlaying->GetForcedFront() * AE_CHANNEL_FORCED_FRONT) |
+                            ((pSoundPlaying->GetFrontEnd() && pSoundPlaying->GetUnpausable()) *
+                             AE_CHANNEL_FRONT_END_UNPAUSABLE),
                         pSoundPlaying->GetRelativeFrequency());
 
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, NextPotentialPhysicalSlot,

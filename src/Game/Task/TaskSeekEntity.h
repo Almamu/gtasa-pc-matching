@@ -35,8 +35,8 @@ enum
     eCEntitySeekPosCalculatorFixedPos,
 };
 
-// the seeks TaskSeekEntity.cpp's tasks start (iMaxSeekTime and iPeriod, ms), and their stand stills, pauses and drives
-// (ms). Real names unknown: Android has the literals
+// the seeks TaskSeekEntity.cpp's tasks (and TaskPolice.cpp's arrest and car seeks) start (iMaxSeekTime and iPeriod,
+// ms), and their stand stills, pauses and drives (ms). Real names unknown: Android has the literals
 #define SEEK_ENTITY_MAX_SEEK_TIME 50000  // real name unknown
 #define SEEK_ENTITY_PERIOD 1000  // real name unknown
 #define SEEK_ENTITY_AIMING_STAND_STILL_TIME 2000  // real name unknown
