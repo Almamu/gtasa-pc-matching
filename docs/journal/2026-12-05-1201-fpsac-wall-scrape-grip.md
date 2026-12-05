@@ -67,7 +67,9 @@ points, 2 runs each, on main (with #4956's earlier fixes). The health lost is th
 - The 30 degree hit still loses 0.2 m/s more at 140 and 300 fps than at 25 (8.0 against 8.1-8.6 m/s): the hit itself, in
   its first frames, isn't changed.
 - The NRG-500 at 10 degrees is only partly fixed: 5.2 m/s at 300 fps against 6.4 at 25 (PC 3.4). At 4 degrees it's
-  7.2-8.0. Something else in the bike's contact with the wall still goes by the frame; not looked into here.
+  7.2-8.0. The difference is all in the first 0.5 s, the hit and the bike turning parallel to the wall: the wall's
+  friction took 2.98 m/s in it at 25 fps, 4.19 at 300 with the change and 6.46 on PC, and almost nothing after it at
+  either rate. Like the 30 degree hit, that's the hit's own frames.
 - Uncapped, the real clock's frames vary in length and the car touches the wall only part of the time, so its numbers
   are less exact.
 
