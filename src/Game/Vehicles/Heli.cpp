@@ -1335,6 +1335,17 @@ bool CHeli::SendDownSwat()
     if (m_nPhysicalFlags.bIsInWater || !CStreaming::HasModelLoaded(MODEL_SWAT))
         return false;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). CHeli::ProcessControl calls
+    // this every frame, and the 1 in 128 chance below was drawn each time, so a police heli hovering near CJ sent its
+    // four SWAT men down the ropes far faster at high frame rates: a man every 5.1 s on average at 25 fps, 0.9 s at 140
+    // and 0.4 s at 300 (all four down in 1-4 s at 140 fps, 0.4 s uncapped). Here the chance is drawn once every 40 ms of
+    // the game clock, PC's frame at its 25 fps
+    if (CTimer::GetTimeInMilliseconds() / HELI_SWAT_FRAME_MS ==
+        CTimer::GetPreviousTimeInMilliseconds() / HELI_SWAT_FRAME_MS)
+        return false;
+#endif
+
     if (CGeneral::GetRandomNumber() & 127)
         return false;
 
