@@ -34,7 +34,7 @@ exactly 1000/R ms of game time over 20 s; uncapped on the real clock.
 
 (The slow beacon is lit a frame at full and a frame at half: "40+40 ms".) The share of the time lit (1.6% and 25%) is
 the same at every rate; what changes is how often and for how long. At 300 fps the Alhambra's lights are a steady
-quarter-bright glow and the beacons flash four or five times a second, each flash a third of a 60 Hz screen refresh.
+quarter-bright glow and the beacons flash four or five times a second, each flash a fifth of a 60 Hz screen refresh.
 
 **The change.** Under `#if defined(GTA_FIXES)`, PC's code in `#else`: both tests count
 `CTimer::GetTimeInMilliseconds() / CORONA_BLINK_FRAME_MS` (40, PC's 25 fps frame) in place of `m_FrameCounter`. At
