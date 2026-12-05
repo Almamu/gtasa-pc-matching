@@ -1914,6 +1914,7 @@ void CBike::ProcessControl()
         m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
     }
 
+    // the pad's bump and surface shakes are cut for the last 1247 ms of every 2048, as the car's
     if ((CTimer::GetTimeInMilliseconds() & 2047) > 800)
     {
         if (fSurfaceShakePad >= 0.29f)
@@ -2262,7 +2263,7 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
         ApplyTurnSpeed();
 
         uint16 nCounter = 0;
-        while (CheckCollision() && nCounter++ < 5)
+        while (CheckCollision() && nCounter++ < 5)  // up to five tries to move clear, as the car's
         {
             GetMatrix() = matOld;
             ApplyMoveSpeed();
@@ -2594,7 +2595,7 @@ void CBike::Render()
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)1);
 
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;  // seen in the last 3 s
 
     CVehicle::Render();
 
@@ -2832,6 +2833,8 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
     if (m_nVehicleFlags.bComedyControls)
     {
+        // full gas for 12 of every 16 periods of 1024 ms, the brakes released for 12 of them 6 periods out of step,
+        // and the steering drifting one way for 2048 ms and back the next
         if (CTimer::GetTimeInMilliseconds() / 1024 % 16 < 12)
             SetGasPedal(1.0f);
         if ((CTimer::GetTimeInMilliseconds() / 1024 + 6) % 16 < 12)
@@ -2878,7 +2881,7 @@ void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
