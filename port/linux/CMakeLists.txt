@@ -170,6 +170,17 @@ option(GTASA_FIXES "Define GTA_FIXES: the fixes of PC's own bugs" ON)
 if(GTASA_FIXES)
   target_compile_definitions(gtasa_port_flags INTERFACE GTA_FIXES)
 endif()
+# GTASA_PORT_SANITIZE: clang's or gcc's AddressSanitizer and UndefinedBehaviorSanitizer on everything the port compiles,
+# for a test build in a folder of its own (docs/linux-port.md#sanitizers); off by default. Errors are reported and the
+# run goes on (ASAN_OPTIONS=halt_on_error=0); -fno-sanitize=return, as PC's vorbisCloseCB ends without a return
+# (-fno-strict-return above), which that check can't go on from
+option(GTASA_PORT_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer (a test build)" OFF)
+if(GTASA_PORT_SANITIZE)
+  set(GTASA_SANITIZE_OPTIONS -fsanitize=address,undefined -fno-sanitize=return -fsanitize-recover=address)
+  target_compile_options(gtasa_port_flags INTERFACE ${GTASA_SANITIZE_OPTIONS} -fno-omit-frame-pointer)
+  target_link_options(gtasa_port_flags INTERFACE ${GTASA_SANITIZE_OPTIONS})
+  message(STATUS "Linux port: AddressSanitizer and UndefinedBehaviorSanitizer")
+endif()
 # macOS: PLATFORM_LINUX names the shared POSIX layer (src/'s few tests of it mean "a port, no DirectX SDK"), and
 # PLATFORM_MACOS the Apple parts on top (docs/macos-port.md#platform-layer)
 if(APPLE)
