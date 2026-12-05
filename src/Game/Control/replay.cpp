@@ -1644,7 +1644,11 @@ void CReplay::RecordThisFrame()
 
     CPacketCamera *pCamera = (CPacketCamera *)&Record.field_4[Record.field_0];
     pCamera->m_nType = REPLAY_PACKET_CAMERA;
+#if !defined(GTA_PORT)
     pCamera->m_Matrix.CopyOnlyMatrix(TheCamera.m_cameraMatrix);
+#else
+    CopyToMatrixSerialize(&pCamera->m_Matrix, TheCamera.m_cameraMatrix);  // PC's 32-bit CMatrix (replay.h)
+#endif
     pCamera->m_vecPlayerCoors.x = FindPlayerCoors().x;
     pCamera->m_vecPlayerCoors.y = FindPlayerCoors().y;
     pCamera->m_vecPlayerCoors.z = FindPlayerCoors().z;
@@ -2515,7 +2519,12 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                 *(CVector *)&(&TheCamera.m_cameraMatrix.xx)[i] *= OldScale;
                 i += 4;
             }
+#if !defined(GTA_PORT)
             CMatrix NewMatrix(((CPacketCamera *)pPacket)->m_Matrix);
+#else
+            CMatrix NewMatrix;
+            CopyFromMatrixSerialize(&NewMatrix, ((CPacketCamera *)pPacket)->m_Matrix);  // PC's 32-bit CMatrix (replay.h)
+#endif
             i = 0;
             while (i <= 12)
             {

@@ -2066,6 +2066,13 @@ no assembly. What #4659 added:
   12 and 16 with 8-byte ones), so each field came one float early (s0 read theta, the translation the skew). Under
   `GTA_PORT` they read `RpUVAnimInterpFrame`'s own data (the macro is given the address that puts its data there);
   the matching builds keep the original text.
+- **The replay's camera packet** (#4421, sanB): `CPacketCamera` holds the camera's `CMatrix`, 0x50 bytes and
+  8-aligned with 64-bit pointers, so its `m_vecPlayerCoors` sat at 0x58, past the packet's 0x58 bytes
+  (`REPLAY_PACKET_CAMERA_SIZE`): the clock and weather packets recorded after it overwrote it. A replay's camera then
+  looked at a point made of their bytes, and `TriggerPlayback` loaded the scene around it (`FindFirstFocusCoordinate`):
+  1,100 m from the player in the run that found it, on the sanitizer build's UBSan misalignment report. Under
+  `GTA_PORT` the packet keeps PC's 32-bit matrix (`CMatrixSerialize`, as the saves do), so it is PC's 0x58 bytes on
+  every target, and `static_assert`s check every packet's size against the size the recording steps over.
 
 Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
 error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
