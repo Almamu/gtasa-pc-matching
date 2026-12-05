@@ -79,7 +79,15 @@ void *BreakableDestructor(void *geom, RwInt32 offset, RwInt32 size)
                 RwTextureDestroy(pInfo->pTexture[groupId]);
         }
 
+#if defined(GTA_FIXES)
+        // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): BreakableStreamRead makes the info
+        // and its arrays as one `new char[]` block, which PC frees with `delete` as one BreakInfo_t. That's undefined:
+        // cl's and the ports' runtimes happen to free it the same way, but a sized `delete` (C++14) would tell the
+        // allocator the block is sizeof(BreakInfo_t) bytes, not its kilobytes. Free it as what it was made as
+        delete[] (char *)pInfo;
+#else
         delete pInfo;
+#endif
     }
 
     return geom;
