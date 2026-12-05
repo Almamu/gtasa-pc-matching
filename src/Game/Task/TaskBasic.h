@@ -403,7 +403,8 @@ public:
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
     // the full-grown blood pool's radius, ProcessPed's 5000 * 0.00015f (#4452). libGTASA declares it here
-    // (TaskBasic.h:814) with no code; PC's copy is EventHandler.obj's 4b8760, among TaskBasic.h's copies, for ComputeDeadPedResponse
+    // (TaskBasic.h:814) with no code; PC's copy is EventHandler.obj's 4b8760, among TaskBasic.h's copies, for
+    // ComputeDeadPedResponse
     static float GetMaxBloodPoolRadius() { return 5000 * 0.00015f; }
 };
 
