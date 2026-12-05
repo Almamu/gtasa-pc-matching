@@ -3,7 +3,7 @@
 Part of #4427 and #4956, item X32 of fpsX's audit of the HUD code (the list is on #4956). The reference for these fixes
 is 25 fps.
 
-**The slide.** `CHud::DrawOddJobMessage`'s `BIG_MESSAGE_6` (the odd jobs' and side missions' second message) slides in
+**The slide.** `CHud::DrawOddJobMessage`'s row `BIG_MESSAGE_6`, one of the odd-job messages, slides in
 from 380 to the right by a sixth of the way left (at most 40) a frame, stays 1.5 s by the clock, then slides out by 30
 a frame (a fifth of the way when that's more, which it never is). With no time step, so the slides are a number of
 frames.
