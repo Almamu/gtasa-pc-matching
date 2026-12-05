@@ -178,6 +178,13 @@ void CExplosion::Update()
             continue;
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A vehicle's wreck starts a
+        // fire beside it on 1 frame in 32, and a helicopter's explosion throws out a rocket's on 1 frame in 20, while
+        // they last; here those chances are drawn every 40 ms of the game clock, PC's frame at its 25 fps
+        bool bExplosionFrame = CTimer::GetTimeInMilliseconds() / EXPLOSION_FRAME_MS !=
+                               CTimer::GetPreviousTimeInMilliseconds() / EXPLOSION_FRAME_MS;
+#endif
         float fRad = pExplosion->m_fExplosionPropagationRate * CTimer::GetTimeStep();
         pExplosion->m_fExplosionRadius += fRad;
         CVector Temp = pExplosion->m_vecExplosionPosition;
@@ -188,7 +195,11 @@ void CExplosion::Update()
         case EXP_TYPE_CAR:
         case EXP_TYPE_CAR_QUICK:
         case EXP_TYPE_BOAT:
+#if defined(GTA_FIXES)
+            if (bExplosionFrame && pExplosion->m_pExplodingEntity && (CGeneral::GetRandomNumber() & 31) == 0)
+#else
             if (pExplosion->m_pExplodingEntity && (CGeneral::GetRandomNumber() & 31) == 0)
+#endif
             {
                 CVector RandomOffset(CGeneral::GetRandomNumberInRange(-0.5f, 0.5f),
                                      CGeneral::GetRandomNumberInRange(-0.5f, 0.5f), 0.0f);
@@ -211,8 +222,13 @@ void CExplosion::Update()
             if (CTimer::m_FrameCounter & 1)
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 20.0f, 1.0f,
                                        1.0f, 0.5f, CPointLights::FOGEFF_OFF, true, NULL);
+#if defined(GTA_FIXES)
+            if (bExplosionFrame && pExplosion->m_eExplosionType == EXP_TYPE_HELI &&
+                CGeneral::GetRandomNumberInRange(0, 100) < 5 && pExplosion->m_pExplodingEntity)
+#else
             if (pExplosion->m_eExplosionType == EXP_TYPE_HELI && CGeneral::GetRandomNumberInRange(0, 100) < 5 &&
                 pExplosion->m_pExplodingEntity)
+#endif
                 AddExplosion(pExplosion->m_pExplodingEntity, pExplosion->m_pEntExplosionOwner, EXP_TYPE_ROCKET,
                              pExplosion->m_pExplodingEntity->GetPosition(), 0, true, -1.0f, false);
             break;
@@ -243,8 +259,21 @@ void CExplosion::Update()
             break;
         }
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). m_cExplosionActive is a
+        // byte counting the explosion's frames, so on its 256th frame it wrapped to 0 and the explosion ended: a car's
+        // explosion (4250 ms), burning and setting fires, lasted 1.8 s at 140 fps, 0.85 s at 300 and 0.2 s uncapped,
+        // a molotov's (3000 ms, setting peds and cars in it alight) the same. Here the count stops at 255 and the
+        // explosion lasts its time
+        if (nTimeLeft > 0)
+        {
+            if (pExplosion->m_cExplosionActive < 255)
+                pExplosion->m_cExplosionActive++;
+        }
+#else
         if (nTimeLeft > 0)
             pExplosion->m_cExplosionActive++;
+#endif
         else
             pExplosion->m_cExplosionActive = 0;
 
