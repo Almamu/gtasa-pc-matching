@@ -14,6 +14,10 @@
 class CPed;
 class CVehicle;
 
+// The numbers left bare in this header (#4452): the packets' paddings, a vector's 3 and a car's 4 wheels (DamageMgr.h's
+// MAX_WHEELS), and CPacketPlayerClothes' 10 model and 18 texture keys (clothes.h's CLOTHES_MAX_MODELS and
+// CLOTHES_MAX_TEXTURES); this header includes neither
+
 // 0xc bytes: CReplay::Record at 97fb70 is one, and the one at 97fb64 is what playback reads (CreatePlayerPed reads its
 // byte at 8, TriggerPlayback sets all three)
 class CAddressInReplayBuffer

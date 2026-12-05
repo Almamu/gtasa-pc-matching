@@ -21,6 +21,10 @@
 
 #include "Bike.h"
 
+// The numbers left bare in this file (#4452) are tuning: the quad's air resistance, the wheelie and stoppie balance,
+// the lean rates and the speed caps are Android's literals too; the stick's dead zone for mouse steering and the
+// mouse's clamp in the air are PC's own
+
 CQuadBike::CQuadBike(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
