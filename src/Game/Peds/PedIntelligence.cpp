@@ -131,6 +131,9 @@ float STEALTH_KILL_RANGE = 2.5f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's PedIntelligence.cpp has 54 of their 55 values as literals too, and no
 // name is known for them, so they stay numbers (#4452).
+// Named since: the sector conversions (World.h's WORLD_TO_SECTOR), the speeds per second and the stuck test's one
+// second (Timer.h's TIMER_STEPS_PER_SECOND), the stuck test's no-ground heights and the near entities' arrays
+// (PedIntelligence.h).
 
 // libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
 // symbol, so a plain definition; the original's copy is 5ff980, ahead of CEntityScanner's constructor
@@ -190,10 +193,10 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
             m_nStuckCounter++;
         }
 
-        if ((m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) &&
+        if ((m_nStuckCounter > TIMER_STEPS_PER_SECOND / (MAX(0.01f, CTimer::GetTimeStep()) * 4.0f) &&
              vecMoveDelta.MagnitudeSqr() < m_nStuckCounter * 0.01f) ||
             (pPed->m_nNoOfCollisionRecords > 1 &&
-             m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
+             m_nStuckCounter > TIMER_STEPS_PER_SECOND / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
              CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f))
         {
             if (!((3 + pPed->RandomSeed + CTimer::m_FrameCounter) & 7))
@@ -237,7 +240,7 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
         }
         else if (pPed->m_nNoOfCollisionRecords == 1 && pPed->m_aCollisionRecordPtrs[0] &&
                  pPed->m_aCollisionRecordPtrs[0]->GetIsTypeBuilding() &&
-                 m_nStuckCounter > 50.0f / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
+                 m_nStuckCounter > TIMER_STEPS_PER_SECOND / (MAX(0.01f, CTimer::GetTimeStep()) * 2.0f) &&
                  CMaths::Abs(vecMoveDelta.z) < m_nStuckCounter * 0.004f)
         {
             vecCheckDelta.x = -vecMoveDelta.y;
@@ -251,7 +254,7 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
                                               false, true, false, false, false))
                 fZ1 = cCol1.GetPosition().z;
             else
-                fZ1 = 5001.0f;
+                fZ1 = STUCK_NO_GROUND_Z1;
 
             if (CWorld::ProcessVerticalLine(pPed->GetPosition() - vecCheckDelta, -20.0f, cCol2, pEntity, true, false,
                                             false, false, false, false, NULL) &&
@@ -259,14 +262,15 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
                                               false, true, false, false, false))
                 fZ2 = cCol2.GetPosition().z;
             else
-                fZ2 = 5002.0f;
+                fZ2 = STUCK_NO_GROUND_Z2;
 
             int16 nPlaceOnGround = 0;
-            if (fZ1 > 5000.0f && fZ2 > 5000.0f)
+            if (fZ1 > STUCK_NO_GROUND_MIN_Z && fZ2 > STUCK_NO_GROUND_MIN_Z)
                 nPlaceOnGround = -1;
-            else if (fZ1 > pPed->GetPosition().z - 1.0f && fZ1 < 5000.0f && (fZ2 < 5001.0f || fZ1 < fZ2))
+            else if (fZ1 > pPed->GetPosition().z - 1.0f && fZ1 < STUCK_NO_GROUND_MIN_Z &&
+                     (fZ2 < STUCK_NO_GROUND_Z1 || fZ1 < fZ2))
                 nPlaceOnGround = 1;
-            else if (fZ2 > pPed->GetPosition().z - 1.0f && fZ2 < 5001.0f)
+            else if (fZ2 > pPed->GetPosition().z - 1.0f && fZ2 < STUCK_NO_GROUND_Z1)
                 nPlaceOnGround = 2;
 
             if (nPlaceOnGround > 0 && !pPed->m_nPedFlags.bHeadStuckInCollision &&
@@ -389,10 +393,10 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped
         fDistanceSqr[i] = FLT_MAX;
     }
 
-    const int iLeft = MAX((int32)CMaths::Floor((vCentre.x - fRadius) / 50.0f + 60.0f), 0);
-    const int iBottom = MAX((int32)CMaths::Floor((vCentre.y - fRadius) / 50.0f + 60.0f), 0);
-    const int iRight = MIN((int32)CMaths::Floor((vCentre.x + fRadius) / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    const int iTop = MIN((int32)CMaths::Floor((vCentre.y + fRadius) / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    const int iLeft = MAX((int32)CMaths::Floor(WORLD_TO_SECTOR(vCentre.x - fRadius)), 0);
+    const int iBottom = MAX((int32)CMaths::Floor(WORLD_TO_SECTOR(vCentre.y - fRadius)), 0);
+    const int iRight = MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(vCentre.x + fRadius)), NUM_SECTORS_X - 1);
+    const int iTop = MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(vCentre.y + fRadius)), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
     ((CPed &)ped).SetScanCode(CWorld::GetCurrentScanCode());
@@ -588,14 +592,14 @@ void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
         Clear();
 
         const int32 nLeft = MAX(
-            (int32)CMaths::Floor((ped.GetPosition().x - CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), 0);
+            (int32)CMaths::Floor(WORLD_TO_SECTOR(ped.GetPosition().x - CPedAttractorManager::ms_fSearchDistance)), 0);
         const int32 nBottom = MAX(
-            (int32)CMaths::Floor((ped.GetPosition().y - CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), 0);
+            (int32)CMaths::Floor(WORLD_TO_SECTOR(ped.GetPosition().y - CPedAttractorManager::ms_fSearchDistance)), 0);
         const int32 nRight =
-            MIN((int32)CMaths::Floor((ped.GetPosition().x + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f),
+            MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(ped.GetPosition().x + CPedAttractorManager::ms_fSearchDistance)),
                 NUM_SECTORS_X - 1);
         const int32 nTop =
-            MIN((int32)CMaths::Floor((ped.GetPosition().y + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f),
+            MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(ped.GetPosition().y + CPedAttractorManager::ms_fSearchDistance)),
                 NUM_SECTORS_Y - 1);
 
         for (int32 y = nBottom; y <= nTop; y++)
@@ -814,9 +818,9 @@ bool CAttractorScanner::GetClosestAttractorOfType(const CVector &pos, const floa
     float closestDistSq = 100000000.0f;
 
     int16 numNearEntities = -1;
-    CEntity *pNearEntities[1024];
-    CWorld::FindObjectsInRange(pos, radius, false, &numNearEntities, 1024, pNearEntities, true, false, false, true,
-                               false);
+    CEntity *pNearEntities[PED_AI_MAX_NEAR_ENTITIES];
+    CWorld::FindObjectsInRange(pos, radius, false, &numNearEntities, PED_AI_MAX_NEAR_ENTITIES, pNearEntities, true,
+                               false, false, true, false);
 
     for (int32 i = 0; i < numNearEntities; i++)
     {
@@ -930,8 +934,8 @@ void CPedPotentialCollisionScanner::ScanForPedPotentialCollisionEvents(const CPe
             float fDot = DotProduct(ped.GetMatrix().GetForward(), pClosestBlockingPed->GetMatrix().GetForward());
             if (fDot >= 0.923f)
             {
-                CVector vPedVel = ped.m_vecMoveSpeed * 50.0f;
-                CVector vOtherPedVel = pClosestBlockingPed->m_vecMoveSpeed * 50.0f;
+                CVector vPedVel = ped.m_vecMoveSpeed * TIMER_STEPS_PER_SECOND;
+                CVector vOtherPedVel = pClosestBlockingPed->m_vecMoveSpeed * TIMER_STEPS_PER_SECOND;
                 vPedVel.z = 0.0f;
                 vOtherPedVel.z = 0.0f;
                 float fPedVel = vPedVel.MagnitudeSqr();
@@ -3624,13 +3628,13 @@ void CPedIntelligence::LookAtInterestingEntities()
         if (CGeneral::GetRandomNumberInRange(0, 100) == 50)
         {
             int16 numNearEntities = -1;
-            CEntity *pNearEntities[1024];
+            CEntity *pNearEntities[PED_AI_MAX_NEAR_ENTITIES];
 
             int32 numValidEntities = 0;
             CEntity *validEntities[NUM_INTERESTING_ENTITIES];
 
-            CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, 1024, pNearEntities,
-                                       false, true, true, true, false);
+            CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, PED_AI_MAX_NEAR_ENTITIES,
+                                       pNearEntities, false, true, true, true, false);
 
             for (int32 i = 0; i < numNearEntities; i++)
             {
@@ -3907,10 +3911,10 @@ void CInterestingEvents::ScanForNearbyEntities()
         m_ScanOrigin = pPlayerPed->GetPosition() + m_ViewVec * m_fEventRadius;
     }
 
-    const int iLeft = MAX((int32)CMaths::Floor(((m_ScanOrigin.x - m_fEventRadius) / 50.0f + 60.0f)), 0);
-    const int iBottom = MAX((int32)CMaths::Floor((m_ScanOrigin.y - m_fEventRadius) / 50.0f + 60.0f), 0);
-    const int iRight = MIN((int32)CMaths::Floor((m_ScanOrigin.x + m_fEventRadius) / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    const int iTop = MIN((int32)CMaths::Floor((m_ScanOrigin.y + m_fEventRadius) / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    const int iLeft = MAX((int32)CMaths::Floor(WORLD_TO_SECTOR(m_ScanOrigin.x - m_fEventRadius)), 0);
+    const int iBottom = MAX((int32)CMaths::Floor(WORLD_TO_SECTOR(m_ScanOrigin.y - m_fEventRadius)), 0);
+    const int iRight = MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(m_ScanOrigin.x + m_fEventRadius)), NUM_SECTORS_X - 1);
+    const int iTop = MIN((int32)CMaths::Floor(WORLD_TO_SECTOR(m_ScanOrigin.y + m_fEventRadius)), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
     pPlayerPed->SetScanCode(CWorld::GetCurrentScanCode());
