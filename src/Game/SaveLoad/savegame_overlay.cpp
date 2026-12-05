@@ -66,6 +66,11 @@
 #include "../Peds/PlayerPed.h"
 #include <string.h>
 
+// The numbers left bare in this file (#4452) are Android's literals too, each with a line where it's used: the dots
+// that end a long mission name and where they go, the clock's restart short of the 32-bit wrap, main.scm's jump over
+// the globals, CIplStore's pool of 256 (ColAccel.h's MAX_IPLDEFS, not included here), a new ped's full accuracy and
+// the GTA_PORT checks of the save structures' sizes; CTheScripts::Load's TempBuffer is Android's unused local
+
 // CStreaming::Save's flags byte for a resource that isn't loaded
 #define SAVED_STREAMING_NOT_LOADED 0xff  // real name unknown
 

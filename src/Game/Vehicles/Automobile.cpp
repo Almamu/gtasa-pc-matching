@@ -3415,6 +3415,9 @@ void CAutomobile::ProcessControl()
         if (GetDamageImpulseMagnitude() > 0.0f && m_vecDamageNormal.z > 0.1f)
             bGrounded = true;
 
+#if defined(GTA_FIXES)
+        NoteBodyAgainstWall();  // the tyres' sideways share against a wall (CVehicle::ProcessWheel, #4956)
+#endif
         CPhysical::ProcessControl();
 
         if (GetModelIndex() == MODEL_SKIMMER)
