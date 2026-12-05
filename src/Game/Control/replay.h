@@ -410,6 +410,10 @@ public:
 #define REPLAY_LOOK_AROUND_MAX_DIST 15.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_MIN_DIST 3.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_FRAMES 60  // real name unknown
+#if defined(GTA_FIXES)
+// the time step of PC's 25 fps frame, what REPLAY_LOOK_AROUND_FRAMES' frames are counted in (#4956)
+#define REPLAY_LOOK_AROUND_FRAME_TIME_STEP 2.0f
+#endif
 #define REPLAY_LOOK_AROUND_ZOOM_SCALE 2.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_MIN_PITCH 0.1f  // real name unknown
 #define REPLAY_LOOK_AROUND_MAX_PITCH 1.5f  // real name unknown
