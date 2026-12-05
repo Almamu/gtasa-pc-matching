@@ -515,6 +515,12 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
 }
 
+#if defined(GTA_FIXES)
+// a heli's rotor spin-up a time step (#4956): HELI_ROTOR_SPIN_UP (0.001) a frame at PC's 25 fps, a frame being 2.0 of
+// time step
+#define HELI_ROTOR_SPIN_UP_PER_TIME_STEP 0.0005f
+#endif
+
 // The throttle test is against the double 0.0 (`fcomp qword`), as the original's is
 void CHeli::ProcessFlyingCarStuff()
 {
@@ -527,7 +533,16 @@ void CHeli::ProcessFlyingCarStuff()
             if (GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN)
                 m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP;
             else
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC spins the
+                // rotor up by HELI_ROTOR_SPIN_UP a frame (and down, below, by HELI_ROTOR_SPIN_DOWN a time step), and a
+                // heli flies only once its rotor passes HELI_ROTOR_FLYING_SPEED, so the wait before it lifts off was
+                // 150 frames: 6 s at 25 fps, 5 at 30, 1.1 at 140, 0.5 at 300 and none uncapped. Here the spin-up is per
+                // time step, PC's 0.001 a 25 fps frame of 2.0 of time step, so at 25 fps nothing changes
+                m_aWheelAngularVelocity[1] += HELI_ROTOR_SPIN_UP_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
                 m_aWheelAngularVelocity[1] += HELI_ROTOR_SPIN_UP;
+#endif
         }
 
         if (m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED)

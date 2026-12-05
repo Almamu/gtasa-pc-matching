@@ -8265,6 +8265,11 @@ void CAutomobile::DoSoftGroundResistance(uint32 &nProcContFlags)
    the geometry flag first; the hydraulic force is multiplied in both arms; the speed tests take CMaths::Abs of the
    forward speed again (an out-of-line call); the wheel ratio loops compare with BILLS_EXTENSION_LIMIT and the roll's
    tests with 1.0f (== as an integer compare) */
+#if defined(GTA_FIXES)
+// the roll back onto the wheels a time step (#4956): ROLL_ONTO_WHEELS_FORCE (doubled for a car no player drives) a frame
+// at PC's 25 fps, a frame being 2.0 of time step
+#define ROLL_ONTO_WHEELS_PER_TIME_STEP 0.5f
+#endif
 void CAutomobile::ProcessSuspension()
 {
     float aWheelSpringForces[MAX_WHEELS] = {0.0f, 0.0f, 0.0f, 0.0f};
@@ -8401,6 +8406,14 @@ void CAutomobile::ProcessSuspension()
         fSpeedLimit = 0.04f;
         fRollForce *= 2.0f;
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC rolls a car stuck on its
+    // side back onto its wheels with a turn of ROLL_ONTO_WHEELS_FORCE a frame, so the higher the frame rate, the harder
+    // it's thrown: an Infernus rolled back up at 180 degrees a second at 25 fps, 240 at 140, and at 300 fps it went on
+    // over onto its roof; uncapped (1100 degrees a second) it rolled over and over. Here the roll is per time step,
+    // PC's push a 25 fps frame of 2.0 of time step, so at 25 fps nothing changes
+    fRollForce *= CTimer::GetTimeStep() * ROLL_ONTO_WHEELS_PER_TIME_STEP;
+#endif
 
     // roll a car stuck on its side (only one side's wheels touching, nearly stopped) back onto its wheels
     if (fForwardSpeed < fSpeedLimit && m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f &&
