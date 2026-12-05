@@ -259,6 +259,22 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   With the screen unlocked, the game's window took focus and three crosses went from the menu into a new game
   (state 9). The test pads now turn the hint on, since the test pad's `key` lines are pushed as events and arrive
   either way. Players keep SDL's default, which is PC's behaviour (`DISCL_FOREGROUND` pads).
+- **A real pad: the wired Xbox Series X|S controller** (045e:0b12, USB, Bluetooth off; #4666, 2026-12-05). It works
+  with no change. macOS binds its own driver to the wired pad (`com.apple.gamecontroller.driver.XboxGamepad`, a
+  DriverKit extension that makes a HID gamepad, usage 1/5), and the Game Controller framework offers it. The bundled
+  SDL (sdl2-compat 2.32.74 on Homebrew's SDL3 3.4.22, no libusb) takes it through its MFi driver as
+  "Xbox Series X Controller" (045e:0b13, the framework's product id), about 90 ms after the pad subsystem starts, on
+  the first event pump. SDL's HIDAPI drivers leave it alone (`driver = NONE (DISABLED)`, also with the HIDAPI Xbox
+  hints on), so libusb isn't needed and wouldn't be used. The pad comes too late for `diPadInit` in `WinMain`, so the
+  game takes it through the hot-plug path (#4641): `SDL2: Xbox Series X Controller plugged in`, `pad 0: ... a game
+  controller`, `pads: 1 attached`. In a windowed run with the user at the Mac, the pad drove the menus (A, B, D-pad),
+  and a headless SDL program counted 150 of their presses. The user's earlier run where it did nothing had the pad
+  connected badly: the kernel log shows the cable dropping (`terminateDevice: ... hardware connection lost`) at
+  02:19 and again at 02:23. **If the pad isn't seen, unplug it and plug it in again**, in or out of the game. Two
+  limits: the Game Controller framework needs the Cocoa event loop, so a run on SDL's `offscreen` driver sees no pad
+  (with `SDL_JOYSTICK_MFI=0` SDL's IOKit driver takes it instead), and without focus SDL drops a pad's presses unless
+  `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS` is on (above). Bluetooth pads go the same way, through the Game Controller
+  framework. The app needs no Bluetooth usage description, since it doesn't use CoreBluetooth itself.
 
 ### Checks without a person (#4666)
 
@@ -301,7 +317,8 @@ These were run on the user's Mac (M4 Pro, macOS 27.2.1) without opening a window
 - [ ] The mouse: the menus' cursor, and the camera in play (SDL's relative mode, the cursor hidden and kept in the
       window).
 - [ ] A real controller (an Xbox, PlayStation or MFi pad over USB or Bluetooth): the menus and play, with the
-      PlayStation 2 layout's buttons.
+      PlayStation 2 layout's buttons. The wired Xbox Series pad drives the menus (2026-12-05, above); play, and a
+      Bluetooth pad, still to try.
 - [ ] Full screen on the real display, the menu's resolution changes, and moving between Spaces or displays.
 - [ ] The data folder chooser panel on a Finder start (#4673): choosing the folder, cancelling, a wrong folder.
 - [ ] A save made on the Mac loaded in the Windows game, and a Windows save loaded on the Mac.
