@@ -298,6 +298,21 @@ static float DrunkRotation = 0.0f;
 // the cam man's count of calls with its view blocked, a time step (#4956): 1 a call at PC's 25 fps, a frame being 2.0
 // of time step
 #define CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP 0.5f
+// SET_HEADING_FOR_ATTACHED_PLAYER's turn a time step (#4956): the script's step a frame at PC's 25 fps, a frame being
+// 2.0 of time step
+#define ATTACHED_HEADING_STEP_PER_TIME_STEP 0.5f
+#endif
+// The camera's turn toward SET_HEADING_FOR_ATTACHED_PLAYER's heading this frame, in Process_M16_1stPerson and
+// Process_AimWeapon
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns an attached player's
+// camera by the script's step once a frame, so the faster the frame rate, the faster CJ swung round: CASINO9's
+// 120 degree turns at 9 degrees a step took 0.56 s at 25 fps, 0.10 s at 140 and 0.05 s at 300. The step is now per
+// time step, 25 fps's a frame, so the turns take 25 fps's time at every rate; at 25 fps nothing changes
+#define ATTACHED_HEADING_STEP \
+    (CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * CTimer::GetTimeStep() * ATTACHED_HEADING_STEP_PER_TIME_STEP)
+#else
+#define ATTACHED_HEADING_STEP CTheScripts::fCameraHeadingStepWhenPlayerIsAttached
 #endif
 // the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
@@ -2648,16 +2663,15 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
             float fDiff2 = TWOPI - fDiff;
 
-            if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
-                fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+            if (fDiff < ATTACHED_HEADING_STEP || fDiff2 < ATTACHED_HEADING_STEP)
             {
                 Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
                 CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
             }
             else if (fDiff > fDiff2)
-                Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta += ATTACHED_HEADING_STEP;
             else
-                Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta -= ATTACHED_HEADING_STEP;
         }
 
         float fStickX;
@@ -11066,8 +11080,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
 
         float fDiff2 = TWOPI - fDiff;
 
-        if (fDiff < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached ||
-            fDiff2 < CTheScripts::fCameraHeadingStepWhenPlayerIsAttached)
+        if (fDiff < ATTACHED_HEADING_STEP || fDiff2 < ATTACHED_HEADING_STEP)
         {
             Beta = CTheScripts::fCameraHeadingWhenPlayerIsAttached;
             CTheScripts::fCameraHeadingStepWhenPlayerIsAttached = 0.0f;
@@ -11075,9 +11088,9 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         else
         {
             if (fDiff > fDiff2)
-                Beta += CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta += ATTACHED_HEADING_STEP;
             else
-                Beta -= CTheScripts::fCameraHeadingStepWhenPlayerIsAttached;
+                Beta -= ATTACHED_HEADING_STEP;
         }
     }
 
