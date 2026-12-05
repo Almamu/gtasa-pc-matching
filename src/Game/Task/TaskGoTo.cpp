@@ -507,7 +507,17 @@ CTask *CTaskComplexGoToPointAndStandStill::CreateSubTask(int iSubTaskType, CPed 
         if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
         {
             float fDist = DotProduct(m_vTarget - pPed->GetPosition(), pPed->m_pMat->GetForward());
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The ped's extracted
+            // velocity is how far its walk moved it this frame, and PC's floor for it is 0.01 a frame: a walk's 0.06 at
+            // 25 fps is 0.005 at 300, so from about 150 fps (a run's from about 400) the ped was taken as stopped and
+            // blended to its idle at once, 0.4 m short of the point, where at 25 fps it slows into it. Two greeting
+            // peds stopped 1.8 m apart, not 1.0, and fine-tuned the rest for 1.4 s. Here the floor is 0.005 a time
+            // step, PC's 0.01 at its 25 fps
+            if (pPed->m_extractedVelocity.y < GOTO_STOP_MIN_EXTRACTED_SPEED_PER_TIME_STEP * CTimer::GetTimeStep())
+#else
             if (pPed->m_extractedVelocity.y < GOTO_STOP_MIN_EXTRACTED_SPEED)
+#endif
                 fDist = 8.0f;
             else
             {

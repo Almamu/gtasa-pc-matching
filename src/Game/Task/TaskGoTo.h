@@ -36,6 +36,10 @@ class CPed;
 #define GOTO_NEVER_SPRINT_DIST 100000000.0f  // real name unknown: a running ped's sprint distance, never reached
 #define GOTO_SPRINT_DIST 10.0f  // real name unknown
 #define GOTO_STOP_MIN_EXTRACTED_SPEED 0.01f  // real name unknown
+#if defined(GTA_FIXES)
+// GOTO_STOP_MIN_EXTRACTED_SPEED a time step (#4956): PC's 0.01 a frame at its 25 fps
+#define GOTO_STOP_MIN_EXTRACTED_SPEED_PER_TIME_STEP 0.005f
+#endif
 #define GOTO_STOP_MIN_DIST 0.01f  // real name unknown
 #define GOTO_STOP_EXACTLY_STAND_TIME 2000  // real name unknown
 
