@@ -3793,10 +3793,10 @@ void CAutomobile::ProcessControl()
     {
         bool bDoDamping = false;
         if (GetStatus() == STATUS_PHYSICS &&
-            ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[0] > 0.5f &&
-              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[1] > 0.5f) ||
-             (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[2] > 0.5f &&
-              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[3] > 0.5f)))
+            ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_LEFT_WHEEL] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_LEFT_WHEEL] > 0.5f) ||
+             (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_RIGHT_WHEEL] > 0.5f &&
+              CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_RIGHT_WHEEL] > 0.5f)))
         {
             bDoDamping = true;
         }
@@ -6675,36 +6675,40 @@ bool CAutomobile::SetUpWheelColModel(CColModel *pColModel)
     // 0.5f first through GetWheelScale: libGTASA's multiplies are at the `*` four columns into the argument (9141:39
     // to 9151:39; 9157:40 and 9160:40 in the if), with no row of the member's own and libGTASA's line-0 rows for the
     // rear scale's loads
-    pColData2->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_FRONTLEFTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[FRONT_LEFT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(),
+                                                    SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL,
+                                                    COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LR]), false);
-    pColData2->m_pSphereArray[1].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_REARLEFTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[REAR_LEFT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+                                                   SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL,
+                                                   COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RF]), false);
-    pColData2->m_pSphereArray[2].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_FRONTRIGHTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[FRONT_RIGHT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(true), matrix.GetTranslate(),
+                                                     SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTRIGHTWHEEL,
+                                                     COL_LIGHTING_FULL);
 
     matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RR]), false);
-    pColData2->m_pSphereArray[3].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(), SURFACE_TYPE_RUBBER,
-                                     COLPOINT_PIECETYPE_REARRIGHTWHEEL, COL_LIGHTING_FULL);
+    pColData2->m_pSphereArray[REAR_RIGHT_WHEEL].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+                                                    SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL,
+                                                    COL_LIGHTING_FULL);
 
     if (m_aCarNodes[CAR_WHEEL_LM] && m_aCarNodes[CAR_WHEEL_RM])
     {
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_LM]), false);
-        pColData2->m_pSphereArray[4].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+        pColData2->m_pSphereArray[MAX_WHEELS].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, COL_LIGHTING_FULL);
 
         matrix.Attach(RwFrameGetMatrix(m_aCarNodes[CAR_WHEEL_RM]), false);
-        pColData2->m_pSphereArray[5].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
+        pColData2->m_pSphereArray[MAX_WHEELS + 1].Set(0.5f*pModelInfo->GetWheelScale(false), matrix.GetTranslate(),
                                          SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARRIGHTWHEEL, COL_LIGHTING_FULL);
 
-        pColData2->m_nNoOfSpheres = 6;
+        pColData2->m_nNoOfSpheres = MAX_WHEELS + 2;  // the middle wheels' after the four's
     }
     else
     {
-        pColData2->m_nNoOfSpheres = 4;
+        pColData2->m_nNoOfSpheres = MAX_WHEELS;
     }
 
     return true;
