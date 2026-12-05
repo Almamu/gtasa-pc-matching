@@ -21,5 +21,5 @@ functions share.
   in #5253), the horn's 150 to 277 frame wait (the car's and the bike's).
 - `#define`s and existing names only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Automobile.cpp 652 → 641, Vehicle.cpp 616 → 614, Planes.cpp 171 → 168, Heli.cpp
+`tools/bare-literals.py --per-file`: Automobile.cpp 652 → 641, Vehicle.cpp 616 → 614, Planes.cpp 159 → 156 (after #5253), Heli.cpp
 127 → 124.
