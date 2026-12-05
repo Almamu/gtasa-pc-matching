@@ -541,6 +541,14 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             fHeading += 360.0f;
         TargetRotation = *(float *)&ScriptParams[1];
         RotationStep = *(float *)&ScriptParams[2];
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), SLIDE_OBJECT's twin
+        // below. PC turns the object by the step once a call, and its callers in main.scm call it once a frame from a
+        // WAIT 0 loop until it says it's there, so objects turned faster the higher the frame rate: WUZI5's and
+        // HEIST9's (2 degrees a call) at 50 degrees a second at 25 fps, 280 at 140 and 600 at 300. The step is now per
+        // time step, 25 fps's a frame, so they turn at 25 fps's speed at every rate; at 25 fps nothing changes
+        RotationStep *= CTimer::GetTimeStep() * SCRIPT_ROTATE_PER_TIME_STEP;
+#endif
         LatestCmpFlagResult = FALSE;
         if (fHeading == TargetRotation)
         {
