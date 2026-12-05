@@ -95,6 +95,8 @@ class CAttractorScanner
     CTaskTimer m_timer;  // 0x04
     C2dEffect *m_pPreviousEffect;  // 0x10
     CEntity *m_pPreviousEntity;  // 0x14
+    // [10] is 2DEffect.h's MAX_NUM_QUEUE_TYPES, one per attractor type (#4452; this header doesn't include it, and
+    // Clear loops to it)
     CEntity *m_entities[10];  // 0x18
     C2dEffect *m_effects[10];  // 0x40
     float m_minDistanceSquared[10];  // 0x68
@@ -254,7 +256,7 @@ public:
 
 class CVehicleThreats
 {
-    int m_threats[4];
+    int m_threats[4];  // the four threats it keeps, Android's literal (#4452)
 public:
     CVehicleThreats();
     ~CVehicleThreats() {}
@@ -518,6 +520,8 @@ public:
         From(src);
         return *this;
     }
+    // the [4]s are the event sources (EventSources.h's EVENT_SOURCE_*, not included here), [2] on foot and in a vehicle,
+    // and [6] the facial expressions' chances, as Android writes them (#4452)
     void Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*facialProbs)[6]);
     void Add(const int iTaskType, float *pProbs, int *pBools);
     void SetDefault();
@@ -625,6 +629,7 @@ public:
     static UInt16 ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
     static uint8 m_types[MAX_NUM_DECISION_MAKER_TYPES];
 private:
+    // [96] is EventTypes.h's MAX_NUM_EVENT_TYPES, one per event type from PedEvent.txt (#4452; not included here)
     int m_eventIndices[96];  // 0xc034
     CDecisionMaker m_defaultRandomPedDecisionMaker;  // 0xc1b4
     CDecisionMaker m_defaultMissionPedDecisionMaker;  // 0xcb50

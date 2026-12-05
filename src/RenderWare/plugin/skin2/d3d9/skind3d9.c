@@ -17,6 +17,9 @@
 /* RWERROR: rpdbgerr.h's release one, with the skin plugin's ID from this folder's rpplugin.h */
 #include <rpdbgerr.h>
 
+/* The numbers left in this file: the skin shader's 128 constant registers, and the weight sort's swaps of the
+   packed bone indices by their byte (indices[2] and [3]) (#4452) */
+
 /* The file's RCS id and two constants nothing reads, as the SDK's skind3d9.obj has them (its rcsid is one zero byte):
    the file's .rdata at 882cd4, right after rpskin.c's, where LINK puts the member it pulls after rpskin.obj */
 static const char rcsid[] = "";
