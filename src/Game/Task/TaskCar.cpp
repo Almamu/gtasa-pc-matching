@@ -74,6 +74,11 @@ enum eMovementChoices
     GETIN_ROT_STILL,
 };
 
+// The numbers left bare in this file (#4452) are Android's literals too: the 4.0f, 8.0f and 16.0f blend deltas (tuning,
+// as in every task), the look at's 350 ms blend, random rolls (`& 1023) > 512` an even chance, percentages out of 100,
+// the smoke's pick of 15 and the bops' out of 1000), a beat's length from beats a minute (60 s, 1000 ms) and the tuning
+// floats of each task
+
 CTaskComplexEnterCar::CTaskComplexEnterCar(CVehicle *pTargetVehicle, const bool bAsDriver,
                                            const bool bQuitAfterOpeningDoor, const bool bQuitAfterDraggingPedOut,
                                            const bool bCarryOnAfterFallingOff)
@@ -2416,7 +2421,7 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
         if (m_bDie)
         {
             m_dieAnim = ANIM_STD_KO_FRONT;
-            m_fDieAnimBlendDelta = 1000.0f;
+            m_fDieAnimBlendDelta = ANIM_INSTANT_BLEND_DELTA;
             m_fDieAnimSpeed = 0.5f;
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_DIE, pPed);
         }
@@ -2453,7 +2458,7 @@ CTask *CTaskComplexLeaveCar::CreateNextSubTask(CPed *pPed)
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_SLOW_BE_DRAGGED_OUT:
         m_dieAnim = ANIM_STD_HIT_FLOOR;
-        m_fDieAnimBlendDelta = 1000.0f;
+        m_fDieAnimBlendDelta = ANIM_INSTANT_BLEND_DELTA;
         m_fDieAnimSpeed = 0.5f;
         if (m_pTargetVehicle && m_pTargetVehicle->m_eDoorLockState == CARLOCK_LOCKED_INITIALLY)
             m_pTargetVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
