@@ -19,6 +19,10 @@
 // Android calls it where the source has it, and it leaves nothing behind
 #define TestMatrix(m)
 
+// The numbers left bare in this file (#4452) are Android's literals too: the near-zero lengths (0.00001f), the
+// radians to degrees (180 / PI), the facing and reach tests (0.997f, 0.95f, a blend past 0.98f), CanAccept's 999 for no
+// range and the look ats' 20-unit range
+
 IKChain_c::IKChain_c()
 {
 }
@@ -264,7 +268,7 @@ BoneNode_c *IKChain_c::GetBoneNodeFromTag(int32 boneTag)
 
 void IKChain_c::SetupBones(int32 effectorBoneTag, RwV3d effectorVec, int32 pivotBoneTag, AnimBlendFrameData *frameData)
 {
-    BoneNode_c *tempBoneNodes[32];
+    BoneNode_c *tempBoneNodes[NUM_BONE_INFOS];  // a bone at most once in a chain
 
     m_numBoneNodes = 0;
 
@@ -372,7 +376,7 @@ IKChainManager_c::~IKChainManager_c()
 
 bool8 IKChainManager_c::Init()
 {
-    for (int32 i = 0; i < 32; i++)
+    for (int32 i = 0; i < NUM_IK_CHAINS; i++)
         m_ikChainPool.AddItem(&m_ikChains[i]);
 
     return true;
@@ -400,7 +404,7 @@ void IKChainManager_c::Reset()
 
 void IKChainManager_c::Update(float deltaTime)
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
     {
         CWorld::AdvanceCurrentScanCode();
 
@@ -482,7 +486,7 @@ bool8 IKChainManager_c::CanAcceptLookAt(CPed *pPed)
         return false;
     }
 
-    if (pPed->m_ik.IsFlagSet(0x10))
+    if (pPed->m_ik.IsFlagSet(PEDIK_EVERYTHING_USED))
         return false;
 
     if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_GANG_DRINK))

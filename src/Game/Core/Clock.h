@@ -5,10 +5,22 @@
 // the clock's speed a new game starts with: a game minute per real second. Real name unknown: Android has the literal
 #define CLOCK_DEFAULT_MS_PER_GAME_MINUTE 1000  // real name unknown
 
+// The calendar: seconds a minute, minutes an hour, hours a day, the week's days (CurrentDay runs 1 to 7), the year's
+// months (1 to 12, daysInMonth by month - 1) and the longest month; a new game starts at noon on day 4 of the week.
+// Real names unknown: Android has the literals
+#define CLOCK_SECONDS_PER_MINUTE 60  // real name unknown
+#define CLOCK_MINUTES_PER_HOUR 60  // real name unknown
+#define CLOCK_HOURS_PER_DAY 24  // real name unknown
+#define CLOCK_DAYS_PER_WEEK 7  // real name unknown
+#define CLOCK_MONTHS_PER_YEAR 12  // real name unknown
+#define CLOCK_MAX_DAYS_PER_MONTH 31  // real name unknown
+#define CLOCK_START_HOUR 12  // real name unknown
+#define CLOCK_START_DAY_OF_WEEK 4  // real name unknown
+
 class CClock
 {
 public:
-    static uint8 daysInMonth[12];
+    static uint8 daysInMonth[CLOCK_MONTHS_PER_YEAR];
     static uint32 ms_nMillisecondsPerGameMinute;
     static uint32 ms_nLastClockTick;
     static uint8 ms_nGameClockMonths;
@@ -37,8 +49,9 @@ public:
     static float GetMinutesSinceMidnight()
     {
         // the parentheses round the seconds are CTimeCycle::CalcColoursForPoint's (5603d0, matched): it's 9 bytes off
-        // without them, and also in Android's order (minutes first, no parentheses)
-        return ms_nGameClockHours * 60 + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
+        // without them, and also in Android's order (minutes first, no parentheses). The seconds' 60.0f is
+        // CLOCK_SECONDS_PER_MINUTE as a float
+        return ms_nGameClockHours * CLOCK_MINUTES_PER_HOUR + ms_nGameClockMinutes + (ms_nGameClockSeconds / 60.0f);
     }
     static void StoreClock();
     static void RestoreClock();

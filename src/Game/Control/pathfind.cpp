@@ -57,6 +57,12 @@ static_assert(sizeof(CPathNodeSerialize) == 28, "nodes*.dat's nodes are 28 bytes
 #define MAX_NUM_INTERIOR_NODE_LINKS 6
 #define MAX_NUM_INTERIOR_EXTERIOR_LINKS 8
 
+// The numbers left bare in this file (#4452) are Android's literals too: a compass octant's eighth of a turn (`PI /
+// 4.0f`, the PF_DIR_* directions), FindNextNodeWandering's starting dot product, a random fraction of a link in 256ths
+// (`& 255) / 256.0f`), the wander seed's two nibbles centred on 0 (`& 15) - 7`), AddNodeToNewInterior's six links by
+// subscript, the adjacent nodes' distance capped at a byte's 255, nodes*.dat's 28-byte node and the bit-field widths,
+// and NodeList's 32 (a buffer no PC code reads)
+
 class CTempExternalNode;
 
 // The file's globals, in Android's order. The original's .bss (96ea98-977b9c) is the plain ones reversed, then
@@ -166,11 +172,11 @@ void CPathFind::LoadPathFindData(RwStream *pStream, Int32 Region)
 {
     Int32 NodeSwitch;
 
-    RwStreamRead(pStream, &NumNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesCarNodes[Region], 4);
-    RwStreamRead(pStream, &NumNodesPedNodes[Region], 4);
-    RwStreamRead(pStream, &NumCarPathLinks[Region], 4);
-    RwStreamRead(pStream, &NumAdjNodesOnList[Region], 4);
+    RwStreamRead(pStream, &NumNodes[Region], sizeof(NumNodes[Region]));
+    RwStreamRead(pStream, &NumNodesCarNodes[Region], sizeof(NumNodesCarNodes[Region]));
+    RwStreamRead(pStream, &NumNodesPedNodes[Region], sizeof(NumNodesPedNodes[Region]));
+    RwStreamRead(pStream, &NumCarPathLinks[Region], sizeof(NumCarPathLinks[Region]));
+    RwStreamRead(pStream, &NumAdjNodesOnList[Region], sizeof(NumAdjNodesOnList[Region]));
 
     if (NumNodes[Region])
     {
@@ -276,10 +282,10 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, c
 {
     Int16 iPathSize = 0;
 
-    CNodeAddress pathNodes[8];
+    CNodeAddress pathNodes[PF_ROUTE_MAX_NODES];
 
-    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, PF_HUGE_DIST, NULL,
-                 PF_HUGE_DIST, false, EmptyNodeAddress, false, false);
+    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, PF_ROUTE_MAX_NODES, NULL,
+                 PF_HUGE_DIST, NULL, PF_HUGE_DIST, false, EmptyNodeAddress, false, false);
 
     int i;
     route.Clear();

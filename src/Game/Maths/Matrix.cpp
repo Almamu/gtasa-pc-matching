@@ -7,6 +7,9 @@
 #include "Maths.h"
 #include "Quaternion.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the subscripts of the rotations' temporaries
+// (tmp and mat, each explained where it's declared), and 0 and 1 for the unit matrix
+
 CMatrix::CMatrix(const CMatrix &m) : m_pRwMat(NULL), m_owner(false)
 {
     *this = m;

@@ -336,6 +336,14 @@ void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
     if (m_scanTimer.IsSet() && !m_scanTimer.IsOutOfTime())
         return;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the leader's scan for a car to
+    // lean on (5 in 100) or a gang ped to recruit (1 in 100) was rolled every frame until one found something, so the
+    // higher the frame rate the sooner a gang leaned on a car or took a lone member in. Here the roll is made once
+    // every 40 ms of the game clock, PC's frame at its 25 fps (and a follower's leave roll the same)
+    if (CTimer::GetTimeInMilliseconds() / GANG_ROLL_FRAME_MS == CTimer::GetPreviousTimeInMilliseconds() / GANG_ROLL_FRAME_MS)
+        return;
+#endif
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
     if (randNum < GANG_SCAN_LEAN_ROLL)
     {
@@ -887,8 +895,20 @@ CTask *CTaskComplexGangFollower::ControlSubTask(CPed *pPed)
     {
         if (m_pPedGroup->GetGroupMembership()->CountMembers() > GANG_FOLLOWER_MIN_MEMBERS_TO_LEAVE)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A follower of a random
+            // gang group of more than three drew its 1 in 2000 chance of leaving every frame, so groups shed members
+            // far faster at high frame rates: a follower left after 106 s on average at 25 fps, 16 s at 140, 10 s at
+            // 300 and 3.5 s uncapped (to be taken back in by the leader's scan, greeting and all). Here the chance is
+            // drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+            if (CTimer::GetTimeInMilliseconds() / GANG_ROLL_FRAME_MS !=
+                    CTimer::GetPreviousTimeInMilliseconds() / GANG_ROLL_FRAME_MS &&
+                CGeneral::GetRandomNumberInRange(0, GANG_FOLLOWER_LEAVE_ROLLS) == GANG_FOLLOWER_LEAVE_ROLL)
+                m_leaveGroup = true;
+#else
             if (CGeneral::GetRandomNumberInRange(0, GANG_FOLLOWER_LEAVE_ROLLS) == GANG_FOLLOWER_LEAVE_ROLL)
                 m_leaveGroup = true;
+#endif
         }
     }
 

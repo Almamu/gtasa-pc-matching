@@ -1181,7 +1181,16 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     WorkOutEnergyFromHunger();
 
     // the displayed score catches up with the real one
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The HUD's money counter rolls
+    // towards the real money by a fixed step (12345, 1234, 123, 42 or 1, by the gap) once a frame, so +$1,000 took
+    // 2.28 s to count up at 25 fps, 0.41 s at 140 and 0.19 s at 300. Here a step is taken once a frame that starts a
+    // new DISPLAY_SCORE_STEP_MS of the game clock, one of PC's 25 fps frames, so at 25 fps nothing changes
+    if (DisplayScore != Score &&
+        CTimer::GetTimeInMilliseconds() / DISPLAY_SCORE_STEP_MS != CTimer::GetPreviousTimeInMilliseconds() / DISPLAY_SCORE_STEP_MS)
+#else
     if (DisplayScore != Score)
+#endif
     {
         Int32 Diff, AbsDiff, Change;
         Diff = Score - DisplayScore;

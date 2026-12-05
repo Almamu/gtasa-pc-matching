@@ -85,6 +85,12 @@
 
 const float default_object_activation_range = 5.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script10.cpp has 7 of their 7 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+// Its ints left are Android's literals too: the local text buffers' sizes, a brain's percentage chance (0-100), a
+// heli's cruise speed of 100 and a seek task's 1000 ms.
+
 void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
 {
     CObject *pObj;
@@ -1139,7 +1145,8 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         const ePanels iPanel = (ePanels)ScriptParams[1];
         ((CAutomobile *)pVehicle)
-            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iPanel + 11), DAMAGE_THESHOLD, 1.0f);
+            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iPanel + CT_PANEL_FRONT_LEFT), DAMAGE_THESHOLD,
+                                 1.0f);
         return 0;
     }
     case COMMAND_SET_CAR_ROLL:
@@ -1253,7 +1260,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         const eDoors iDoor = (eDoors)ScriptParams[1];
         ((CAutomobile *)pVehicle)
-            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iDoor + 5), DAMAGE_THESHOLD, 1.0f);
+            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iDoor + CT_DOOR_BONNET), DAMAGE_THESHOLD, 1.0f);
         return 0;
     }
     case COMMAND_GET_RANDOM_CAR_IN_SPHERE:
@@ -1970,7 +1977,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         ItemID = ScriptParams[0];
         const char *pItemName = CShopping::GetNameTag(ItemID);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((char *)pGlobalVar, pItemName, 8);
+        strncpy((char *)pGlobalVar, pItemName, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     }
     case COMMAND_TASK_CLIMB:
@@ -2245,10 +2252,10 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     {
         const char *pShopName = CShopping::GetShopLoaded();
         char UpperCaseShopName[8];
-        strncpy(UpperCaseShopName, pShopName, 8);
+        strncpy(UpperCaseShopName, pShopName, sizeof(UpperCaseShopName));
         MakeUpperCase(UpperCaseShopName);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((char *)pGlobalVar, UpperCaseShopName, 8);
+        strncpy((char *)pGlobalVar, UpperCaseShopName, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     }
     case COMMAND_GET_BEAT_PROXIMITY:

@@ -1425,7 +1425,15 @@ void CMenuManager::DisplayHelperText(char *passedHelper)
         // every HELPER_FADE_TIME ms, and reset to 0 when it runs out
         if (CurrentHelperMessage != HELPER_NONE && CurrentHelperMessage != HELPER_APPLY)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The fade steps in a
+            // frame more than HELPER_FADE_TIME (10) ms after the last step, which at 25 fps is every frame and at 300 one
+            // frame in 4, so a helper text faded out in 6 s at 25 fps and 2 s at 140 and 300. Here a step is taken once a
+            // frame that starts a new HELPER_FADE_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
+            if (GETTIMEINMILLISECONDS() / HELPER_FADE_FRAME_MS != LastFlash / HELPER_FADE_FRAME_MS)
+#else
             if (GETTIMEINMILLISECONDS() - LastFlash > HELPER_FADE_TIME)
+#endif
             {
                 LastFlash = GETTIMEINMILLISECONDS();
                 DefaultsFadeCounter -= HELPER_FADE_STEP;

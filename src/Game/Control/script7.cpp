@@ -73,6 +73,11 @@
 // against y's $T+4 at 103.1270); the original squares y first, which takes at least nine more symbols ahead of them
 // (9 to 14 unused valued ints all match, 8 doesn't). Android's declarations are all here; CMaths::Sqrt(MagnitudeSqr()),
 // a float for the result, the sum written out, 1289 without vecDiff2D, getter swaps and declaration order don't move it.
+//
+// The numbers left bare in this file (#4452), Android's literals too: the local text buffers' sizes (the lengths
+// beside them say what they hold), SET_CAR_FORWARD_SPEED's speed over 60 and a heli rotor's full speed (0.22f), the
+// heli heading's quarter turn (90 degrees), the weapon shop corona's full alpha and 0.2f pull towards the camera, BURST_CAR_TYRE's
+// rear wheels (2 and 3) folded onto a bike's two, and FIRE_HUNTER_GUN's 150 ms between shots, its ammo and shells
 Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -314,7 +319,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         ActualIndex = CollectNextParameterWithoutIncreasingPC();
         CRadar::GetActualBlipArrayIndex(ActualIndex);
         BlipIndex =
-            CRadar::SetShortRangeCoordBlip(BLIPTYPE_COORDS, CVector(NewX, NewY, NewZ), 5, BLIPDISPLAY_BOTH, ScriptName);
+            CRadar::SetShortRangeCoordBlip(BLIPTYPE_COORDS, CVector(NewX, NewY, NewZ), BLIP_COLOUR_RED_ALT, BLIPDISPLAY_BOTH, ScriptName);
         CRadar::SetBlipSprite(BlipIndex, ScriptParams[3]);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
@@ -613,7 +618,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_PLAYER_WEARING:
     {
-        Char TextureName[16];
+        Char TextureName[SCRIPT_TEXT_LABEL16_LENGTH];
         CollectParameters(2);
         int32 clothesId = ScriptParams[1];
         uint32 texKey = CWorld::Players[ScriptParams[0]].PlayerPedData.m_pClothes->GetTexture(clothesId);

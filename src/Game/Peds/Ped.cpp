@@ -151,6 +151,16 @@ static const float FALL_HURT_SPEED_V = -0.25f;
 static const float FALL_HURT_MULT_H = 100.0f;
 static const float FALL_HURT_MULT_V = 400.0f;
 static const float FALL_HURT_SPEED_DIE = -0.6f;
+#if defined(GTA_FIXES)
+// how long the landing's collapse anim counts as the fall anim (ProcessEntityCollision, #4956): its first frames, before
+// the ped first touches down (7-21 ms in on flat ground at 140 and 300 fps), but less than one of PC's 25 fps frames
+// even when the frame limiter runs one a little short (39.5 ms). At 25 fps the fall anim is still on in the frame the
+// collapse anim starts and gone in the next, so only that first frame ever counted there
+#define FALL_COLLAPSE_LANDING_TIME 0.035f
+// PC's 25 fps frame as a time step: while a ped falls with the fall anim on, his leg line reaches as far below as a
+// frame of this step would carry it (ProcessEntityCollision, #4956)
+#define FALL_LEG_LINE_TIME_STEP 2.0f
+#endif
 const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
@@ -163,6 +173,8 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 // The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances and spreads, the
 // m_FrameCounter tests stagger work over frames, and the money, accuracy, shoot rate, alphas, shadow colours and
 // lifetimes, footstep volumes and delayed weapons' times are one-off values Android writes as literals too.
+// Ped.h names the fade steps, the bleeding's draw distance, the drugged chat's period, the car box clearance and the
+// FIRELA ladder's offset.
 
 // the ammo AttachPedToEntity gives with the weapon a ped holds while attached: as good as unlimited. Real name
 // unknown: Android has the literal
@@ -669,12 +681,12 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
         }
     }
 
-    float fCarWidth = ColModel.GetBoundBox().m_vecMin.x - 0.355f;
+    float fCarWidth = ColModel.GetBoundBox().m_vecMin.x - PED_CAR_BOX_CLEARANCE;
     float fUpDiff = CMaths::Max(ColModel.GetBoundBox().m_vecMax.z, -ColModel.GetBoundBox().m_vecMin.z);
     fCarWidth += fUpDiff * CMaths::Abs(pTestVehicle->GetMatrix().GetRight().z);
 
     if (nDoor == CAR_DOOR_RF || nDoor == CAR_DOOR_RR)
-        fCarWidth = ColModel.GetBoundBox().m_vecMax.x + 0.355f;
+        fCarWidth = ColModel.GetBoundBox().m_vecMax.x + PED_CAR_BOX_CLEARANCE;
 
     if (!bDone)
     {
@@ -706,8 +718,8 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
 
     if (!bDone)
     {
-        vecTestPedPos =
-            vecCarPosition + (ColModel.GetBoundBox().m_vecMin.y - 0.355f) * pTestVehicle->GetMatrix().GetForward();
+        vecTestPedPos = vecCarPosition + (ColModel.GetBoundBox().m_vecMin.y - PED_CAR_BOX_CLEARANCE) *
+                                             pTestVehicle->GetMatrix().GetForward();
         SetPosition(vecTestPedPos);
         if (!CheckCollision() &&
             CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
@@ -716,8 +728,8 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
 
     if (!bDone)
     {
-        vecTestPedPos =
-            vecCarPosition + (ColModel.GetBoundBox().m_vecMax.y + 0.355f) * pTestVehicle->GetMatrix().GetForward();
+        vecTestPedPos = vecCarPosition + (ColModel.GetBoundBox().m_vecMax.y + PED_CAR_BOX_CLEARANCE) *
+                                             pTestVehicle->GetMatrix().GetForward();
         SetPosition(vecTestPedPos);
         if (!CheckCollision() &&
             CWorld::GetIsLineOfSightClear(vecCarPosition, vecTestPedPos, true, false, false, true, false, false, false))
@@ -1741,26 +1753,26 @@ void CPed::ProcessControl()
                       CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS;
     if (m_nPedFlags.bFadeOut)
     {
-        alpha -= 8 * FadeSteps;
+        alpha -= PED_FADE_OUT_STEP * FadeSteps;
         if (alpha < 0)
             alpha = 0;
     }
     else if (alpha < 255)
     {
-        alpha += 16 * FadeSteps;
+        alpha += PED_FADE_IN_STEP * FadeSteps;
         if (alpha > 255)
             alpha = 255;
     }
 #else
     if (m_nPedFlags.bFadeOut)
     {
-        alpha -= 8;
+        alpha -= PED_FADE_OUT_STEP;
         if (alpha < 0)
             alpha = 0;
     }
     else if (alpha < 255)
     {
-        alpha += 16;
+        alpha += PED_FADE_IN_STEP;
         if (alpha > 255)
             alpha = 255;
     }
@@ -1900,7 +1912,7 @@ void CPed::ProcessControl()
         if (BleedingFrames)
             BleedingFrames--;
 
-        if (EVERY_N_FRAMES(4) && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < 2500.0f)
+        if (EVERY_N_FRAMES(4) && (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < PED_BLEED_DRAW_DIST_SQR)
         {
             CVector vecTemp;
             float fSize = 0.15f + (CGeneral::GetRandomNumber() & 127) * 0.0015f;
@@ -1932,9 +1944,9 @@ void CPed::ProcessControl()
     // frame rate, where PC's came every 55 s at 300 fps
     if (CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS !=
             CTimer::GetPreviousTimeInMilliseconds() / SPEECH_FRAME_MS &&
-        ((CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS + RandomSeed) % 16384) == 0)
+        ((CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS + RandomSeed) % PED_DRUGGED_CHAT_PERIOD) == 0)
 #else
-    if (((CTimer::m_FrameCounter + RandomSeed) % 16384) == 0)
+    if (((CTimer::m_FrameCounter + RandomSeed) % PED_DRUGGED_CHAT_PERIOD) == 0)
 #endif
     {
         if (m_nPedFlags.bDruggedUp)
@@ -2005,6 +2017,23 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
         if (GetWasStanding())
             pColData->m_pLineArray[0].m_vecEnd.z += fGroundColLineOffset;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A ped who lands with the
+        // fall anim on takes 15 below (5 health for CJ). On steep ground his body's spheres can meet the slope before
+        // the leg line, 1 m below his middle, meets the ground: the collision then takes some of his speed every
+        // frame, so the higher the frame rate, the slower he slides down to it, and the fall anim (and the collapse
+        // anim's first FALL_COLLAPSE_LANDING_TIME) is long gone when he gets there. At 25 fps a frame's fall takes the
+        // leg line to the ground straight away; from 60 fps half the 4 to 8 m drops onto a 50 degree slope cost CJ
+        // nothing. Here, while he falls with the fall anim on and slower than a landing that hurts by its speed, the
+        // leg line reaches as far below as a frame of FALL_LEG_LINE_TIME_STEP would carry him. The frame's own time
+        // step is the non-clipped one, as CPhysical::ProcessCollision's steps change GetTimeStep(); at 25 fps (a time
+        // step of 2.0) nothing changes
+        else if (m_vecMoveSpeed.z < 0.0f && CTimer::GetTimeStepNonClipped() < FALL_LEG_LINE_TIME_STEP &&
+                 m_vecMoveSpeed.z >= (GetPedState() == PED_IDLE ? FALL_HURT_SPEED_V * 1.5f : FALL_HURT_SPEED_V) &&
+                 RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL))
+            pColData->m_pLineArray[0].m_vecEnd.z +=
+                m_vecMoveSpeed.z * (FALL_LEG_LINE_TIME_STEP - CTimer::GetTimeStepNonClipped());
+#endif
 
         fTopOfCol = pColData->m_pSphereArray[2].m_vecCentre.z + pColData->m_pSphereArray[2].m_fRadius;
         if (m_nPedFlags.bCheckColAboveHead)
@@ -2169,9 +2198,15 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
             // landing's collapse anim blends the fall anim out at 100 a second, gone in half a time step: at 25 fps the
             // ped touches down in that same frame with the fall anim still on, but at 300 fps he touches down four
             // frames later and it's gone, so a 4 to 8.5 m drop cost CJ 5 health at 25 and 30 fps and nothing at 300.
-            // Here the collapse anim that replaces it counts too; at 25 fps nothing changes
+            // Here the collapse anim that replaces it counts too, in its first FALL_COLLAPSE_LANDING_TIME only: on steep
+            // ground the ped can slide off and touch down again while it plays (0.6-1.3 s in), which PC never counts as
+            // the fall anim is gone by then. At 25 fps nothing changes
             if (pAnim == NULL)
+            {
                 pAnim = RpAnimBlendClumpGetAssociation((RpClump *)m_pRwObject, ANIM_STD_FALL_COLLAPSE);
+                if (pAnim && pAnim->GetCurrentTime() > FALL_COLLAPSE_LANDING_TIME)
+                    pAnim = NULL;
+            }
 #endif
 
             CVector vecLandSpeed = m_vecMoveSpeed;
@@ -2451,15 +2486,18 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
     {
         const CVector vecFwd = GetMatrix().GetForward();
         const CVector vecRgt = GetMatrix().GetRight();
-        vec.z -= 0.1f;
-        vec += 0.2f * vecFwd;
+        vec.z -= PED_FOOTPRINT_DROP;
+        vec += PED_FOOTPRINT_FORWARD * vecFwd;
 
         if (m_nPedFlags.bDoBloodyFootprints && CLocalisation::Blood())
         {
-            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vec, vecFwd.x * 0.26f, vecFwd.y * 0.26f,
-                                         vecRgt.x * 0.14f, vecRgt.y * 0.14f, 255, 200, 0, 0, 4.0f, 3000, 1.0f);
-            if (m_nTimeOfDeath > 20)
-                m_nTimeOfDeath -= 20;
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &vec, vecFwd.x * PED_FOOTPRINT_HALF_LENGTH,
+                                         vecFwd.y * PED_FOOTPRINT_HALF_LENGTH,
+                                         vecRgt.x * PED_BLOODY_FOOTPRINT_HALF_WIDTH,
+                                         vecRgt.y * PED_BLOODY_FOOTPRINT_HALF_WIDTH, 255, 200, 0, 0, 4.0f,
+                                         PED_BLOODY_FOOTPRINT_LIFETIME, 1.0f);
+            if (m_nTimeOfDeath > PED_BLOODY_FOOTPRINT_STEP)
+                m_nTimeOfDeath -= PED_BLOODY_FOOTPRINT_STEP;
             else
             {
                 m_nTimeOfDeath = 0;
@@ -2470,8 +2508,9 @@ void CPed::DoFootLanded(bool left, bool8 doWobble)
         if (g_surfaceInfos.LeavesFootsteps(m_LastMaterialToHaveBeenStandingOn) &&
             (TheCamera.GetPosition() - GetPosition()).Magnitude2D() < 10.0f)
         {
-            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpShadowPedTex, &vec, vecFwd.x * -0.26f, vecFwd.y * -0.26f,
-                                         vecRgt.x * -0.1f, vecRgt.y * -0.1f, 120, 250, 250, 50, 4.0f,
+            CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpShadowPedTex, &vec, vecFwd.x * -PED_FOOTPRINT_HALF_LENGTH,
+                                         vecFwd.y * -PED_FOOTPRINT_HALF_LENGTH, vecRgt.x * -0.1f, vecRgt.y * -0.1f, 120,
+                                         250, 250, 50, 4.0f,
                                          IsPlayer() ? 5000 : 2000, 1.0f);
         }
 
@@ -3785,8 +3824,8 @@ void CPed::PreRenderAfterTest()
         RwMatrixScale(pMatrix, &vecScale, rwCOMBINEPRECONCAT);
     }
 
-    // 2: the head (m_nLimbRemoveIndex)
-    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2)
+    // the head (m_nLimbRemoveIndex is the removed part's ped frame)
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == PED_HEAD)
     {
         nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
         pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[nBone];
@@ -3884,8 +3923,8 @@ void CPed::PreRenderAfterTest()
     }
 
     // bleed from the neck four frames in eight once the head is off
-    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == 2 && GetPedState() != PED_DEAD && !m_nPedFlags.bIsDyingStuck &&
-        (CTimer::m_FrameCounter & 7) > 3)
+    if (m_nPedFlags.bRemoveHead && m_nLimbRemoveIndex == PED_HEAD && GetPedState() != PED_DEAD &&
+        !m_nPedFlags.bIsDyingStuck && (CTimer::m_FrameCounter & 7) > 3)
     {
         RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
         int32 nBone = RpHAnimIDGetIndex(pHierarchy, BONETAG_HEAD);
@@ -4682,12 +4721,12 @@ void CPed::PositionAttachedPed()
 
     if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA &&
         ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B] &&
-        m_vecAttachOffset.z < -900.0f)
+        m_vecAttachOffset.z < -PED_FIRELA_LADDER_MIN_DEPTH)
     {
         newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B]), false);
         newMatrix.Detach();
         vecAttachOffset = m_vecAttachOffset;
-        vecAttachOffset.z += 1000.0f;
+        vecAttachOffset.z += PED_FIRELA_LADDER_Z_SHIFT;
     }
     else
     {

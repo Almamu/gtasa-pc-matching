@@ -53,9 +53,11 @@ enum eWeatherRegion
 #define WEATHER_REGION_FRAME_MASK 15  // real name unknown
 #define WEATHER_NO_RAIN_HEIGHT 900.0f  // real name unknown
 #define WEATHER_RAIN_CHANGE_RATE 0.005f  // real name unknown
-// a lightning flash switches on or off at most every LIGHTNING_FLASH_CHANGE_TIME ms, and its thunder is heard
-// LIGHTNING_SOUND_DELAY_PER_FRAME ms later for every frame the burst falls short of 20. Real names unknown
+// a lightning flash switches on or off at most every LIGHTNING_FLASH_CHANGE_TIME ms, a burst counts
+// LIGHTNING_MAX_FRAMES frames at most, and its thunder is heard LIGHTNING_SOUND_DELAY_PER_FRAME ms later for every
+// frame it falls short of that. Real names unknown: Android has the literals
 #define LIGHTNING_FLASH_CHANGE_TIME 50  // real name unknown
+#define LIGHTNING_MAX_FRAMES 20u  // real name unknown
 #define LIGHTNING_SOUND_DELAY_PER_FRAME 150  // real name unknown
 #if defined(GTA_FIXES)
 // the lightning's chances are drawn, and its burst's length counted, once for every 40 ms of the game clock (#4956):
@@ -64,6 +66,8 @@ enum eWeatherRegion
 #endif
 // the wind's variations (Update's WindVariation and DyingDown tables). Real name unknown
 #define NUM_WIND_VARIATIONS 16  // real name unknown
+// TwisterPos: the twisters' positions (unread on PC). Real name unknown: Android has the literal
+#define NUM_TWISTERS 3  // real name unknown
 // wind above this blows a sand storm's particles (AddRain). Real name unknown
 #define WEATHER_SANDSTORM_MIN_WIND 1.01f  // real name unknown
 // AddRain: how many calls the streams after rain keep going. Real name unknown
@@ -123,7 +127,7 @@ public:
     static float TrafficLightsBrightness;
 private:
     // Android's: PC defines them (c813ec, c8133c) but nothing reads them
-    static CVector TwisterPos[3];
+    static CVector TwisterPos[NUM_TWISTERS];
     static Int32 TwisterIndex;
     static CAEWeatherAudioEntity m_WeatherAudioEntity;
 public:
