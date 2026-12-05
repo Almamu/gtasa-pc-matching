@@ -6425,7 +6425,14 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
         }
         else
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The bell rings out by
+            // AE_BIKE_BELL_VOLUME_DEC (1.5 dB) a frame, so it was 20 dB down in 0.56 s at 25 fps, 0.10 s at 140 and
+            // 0.05 s at 300. Here the step is a time step's, half that, so at 25 fps nothing changes
+            m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC * 0.5f * CTimer::GetTimeStep(), AE_VOLUME_SILENT);
+#else
             m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC, AE_VOLUME_SILENT);
+#endif
             if (m_HornSoundPtr)
             {
                 if (m_HornVolume > AE_VOLUME_SILENT)
@@ -7626,10 +7633,21 @@ void CAEVehicleAudioEntity::ProcessNitro(cVehicleParams &vp)
         if (m_CurrentNitroRatio < 0.0f)
             m_CurrentNitroRatio = fRatio;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The nitro's hiss and roar
+        // follow the throttle by at most AE_NITRO_RATIO_MAX_INC (0.075) up and AE_NITRO_RATIO_MAX_DEC (0.085) down a
+        // frame, so from none to full in 0.48 s at 25 fps, 0.09 s at 140 and 0.04 s at 300. Here the steps are a time
+        // step's, half those, so at 25 fps nothing changes
+        if (fRatio >= m_CurrentNitroRatio)
+            fRatio = MIN(fRatio, AE_NITRO_RATIO_MAX_INC * 0.5f * CTimer::GetTimeStep() + m_CurrentNitroRatio);
+        else
+            fRatio = MAX(fRatio, m_CurrentNitroRatio - AE_NITRO_RATIO_MAX_DEC * 0.5f * CTimer::GetTimeStep());
+#else
         if (fRatio >= m_CurrentNitroRatio)
             fRatio = MIN(fRatio, AE_NITRO_RATIO_MAX_INC + m_CurrentNitroRatio);
         else
             fRatio = MAX(fRatio, m_CurrentNitroRatio - AE_NITRO_RATIO_MAX_DEC);
+#endif
 
         m_CurrentNitroRatio = fRatio;
 
