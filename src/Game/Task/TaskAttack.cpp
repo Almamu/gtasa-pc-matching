@@ -1995,15 +1995,17 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A gun fires when
                 // its anim passes the fire time, once a loop, but the minigun's loop (weapon.dat's 11-12) is shorter
                 // than a 25 fps frame, so it fires on every frame up to about 70 a second: 25 rounds a second at
-                // 25 fps, 30 at 30, 60 at 60 and about 70 from 140 fps, each 140 damage. Here the minigun fires only
-                // on a frame that starts a new 40 ms (PC's 25 fps frame) of the game clock, 25 a second at every
-                // rate, as at 25 fps; the other guns' loops are longer than a frame, and they're untouched
+                // 25 fps, 30 at 30, 60 at 60 and about 70 from 140 fps, each 140 damage. Here the minigun fires at
+                // most once in each 40 ms (PC's 25 fps frame) of the game clock: not in the 40 ms its last shot was in
+                // (CWeapon::Fire leaves m_nTimer at that shot's time, as it sets a ped's minigun no timer), so 25 a
+                // second at every rate, as at 25 fps; the other guns' loops are longer than a frame, and they're
+                // untouched
                 if (m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() > fLoopFire &&
                     m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= fLoopFire &&
                     (m_nLastCommand == GCOMMAND_FIRE || m_nLastCommand == GCOMMAND_FIREBURST) &&
                     (pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_MINIGUN ||
                      CTimer::GetTimeInMilliseconds() / MINIGUN_SHOT_INTERVAL_MS !=
-                         CTimer::GetPreviousTimeInMilliseconds() / MINIGUN_SHOT_INTERVAL_MS))
+                         pPed->GetWeapon()->m_nTimer / MINIGUN_SHOT_INTERVAL_MS))
 #else
                 if (m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_pAnim->GetCurrentTime() > fLoopFire &&
                     m_pAnim->GetCurrentTime() - m_pAnim->GetTimeStep() <= fLoopFire &&
