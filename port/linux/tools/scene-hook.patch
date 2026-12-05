@@ -45,7 +45,7 @@ index d2377ea9e..26157d81d 100644
 +// (0-0.35, the colour filter's extra brightness 2x-1x) takes 14 s of game time, and 200 frames at a GPU's 110 fps are 2 s.
 +// The player's money is 4464 from then on. $GTASA_SAVE_SLOT (0-7): after ready, the mission scripts are ended, and 20
 +// frames later the game is saved there (as the save menu's C_PcSave::SaveSlot); the file says "saved <error code>". $GTASA_LOAD_SLOT (CMenuManager::Process):
-+// the main menu loads that slot at once, as its load screen does; 100 frames into the game the file says "loaded" with
++// the main menu loads that slot at once, as its load screen does; 4 s of game time into the game the file says "loaded" with
 +// the player's position, area, the clock and the money. $GTASA_START_MISSION (a mission's index in main.scm or its
 +// SCRIPT_NAME, with $GTASA_LOAD_SLOT): once the save is in play and no mission runs, the mission is started as its
 +// trigger in main.scm starts it ($ONMISSION set, then LOAD_AND_LAUNCH_MISSION_INTERNAL through the command's handler);
@@ -61,14 +61,14 @@ index d2377ea9e..26157d81d 100644
  
      CWaterLevel::PreRenderWater();
 +
-+    static int loadedAt = -1;  // the scene hook's load report: the frame it waits from, -2 once made
++    static int loadedAt = -1;  // the scene hook's load report: the game time it waits from, -2 once made
 +    do  // the load report of the scene hook
 +    {
 +        if (!getenv("GTASA_LOAD_SLOT") || FindPlayerPed() == NULL || loadedAt == -2)
 +            break;
 +        if (loadedAt < 0)
-+            loadedAt = (int)CTimer::m_FrameCounter;
-+        if ((int)CTimer::m_FrameCounter - loadedAt < 100)
++            loadedAt = (int)CTimer::m_snTimeInMilliseconds;
++        if ((int)CTimer::m_snTimeInMilliseconds - loadedAt < 4000)
 +            break;
 +        loadedAt = -2;
 +        char line[256];
@@ -195,7 +195,7 @@ index d2377ea9e..26157d81d 100644
 +            if (atCount >= 3)
 +            {
 +                // the player put there in the main map, as the scene puts him (the area's buildings, the scene loaded
-+                // around him), and 50 frames given before the start (he lands, the streets fill in). [car]: a car of
++                // around him), and 3 s of game time given before the start (he lands, the streets fill in). [car]: a car of
 +                // that model made there (as the scene's) and the player warped into it (WARP_CHAR_INTO_CAR), for a
 +                // trigger that wants him in one (CESAR1's IS_CHAR_IN_ANY_CAR and IS_CAR_LOW_RIDER)
 +                CVector pos(at[0], at[1], at[2]);
@@ -228,13 +228,13 @@ index d2377ea9e..26157d81d 100644
 +                fprintf(stderr, "scene: mission %d (%s): the player put at %.2f %.2f %.2f%s\n", index, name, at[0],
 +                        at[1], at[2], car ? " in a car" : "");
 +            }
-+            claimedAt = (int)CTimer::m_FrameCounter;
++            claimedAt = (int)CTimer::m_snTimeInMilliseconds;
 +            step = 2;
 +            break;
 +        }
 +        if (step == 2)
 +        {
-+            if (placed && (int)CTimer::m_FrameCounter - claimedAt < 50)
++            if (placed && (int)CTimer::m_snTimeInMilliseconds - claimedAt < 3000)
 +                break;
 +            // the trigger's LOAD_AND_LAUNCH_MISSION_INTERNAL through the command's own handler (script6.cpp: the
 +            // mission read from main.scm, or a mission pack's SCR.SCM, after the main script, its locals wiped, the

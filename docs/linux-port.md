@@ -1251,7 +1251,7 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
   fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames and 15 s of game time later (#4792).
   `$GTASA_SAVE_SLOT` saves after that (the new game's mission failed first: a save made on a mission crashes the game
   that loads it, below), `$GTASA_LOAD_SLOT` loads a slot from the main menu as its load screen does, and reports the
-  player's position and area, the clock and the money 100 frames into the game. The load is asked a frame after the
+  player's position and area, the clock and the money 4 s of game time into the game. The load is asked a frame after the
   menu opens (#5153), or on its first frame with `GTASA_PORT_PLAY` or `$GTASA_SCENE`, which leave the menu at the end
   of that frame (before hookA, #4956, such a run never loaded the slot and played a new game; its report said day 1,
   money 0).
@@ -1265,13 +1265,13 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
     `SCRIPT_NAME` in any case: `SWEET1` is 13, `CRASH1` 22, `GUNS1` (RYDER_1, "Home Invasion") 24, `RYDER2` 26,
     `SMOKE2` 28, `CESAR1` 36.
   - `$GTASA_START_MISSION_AT "x y z heading [car]"`: the player is put on the trigger's marker in the main map first
-    (area 0, its buildings, the scene loaded), 50 frames before the start; `car`, a model, puts him in a new car of it
-    (`WARP_CHAR_INTO_CAR`'s handler) for a trigger that wants one. Without it the player must already be in the main
-    map: a save is made in a safehouse, and a mission started inside keeps the interior's area (SWEET1 left CJ in area
-    3 on Grove Street). The markers are main.scm's globals: Sweet's door 2515.07 -1673.98 12.71 (`$1848`), Ryder's
-    2459.55 -1687.75 12.56 (`$1860`), Smoke's 2070.87 -1703.01 12.55 (`$1872`), Tenpenny's (CRASH) 1042.85 -1338.62
-    12.55 (`$1908`), Cesar's 1801.08 -2117.92 12.56 (`$1920`; in a low rider, CESAR1's `IS_CAR_LOW_RIDER`: 567).
-    Give a z a metre up.
+    (area 0, its buildings, the scene loaded), 3 s of game time before the start, the same at every frame rate; `car`, a
+    model, puts him in a new car of it (`WARP_CHAR_INTO_CAR`'s handler) for a trigger that wants one. Without it the
+    player must already be in the main map: a save is made in a safehouse, and a mission started inside keeps the
+    interior's area (SWEET1 left CJ in area 3 on Grove Street). The markers are main.scm's globals: Sweet's door 2515.07
+    -1673.98 12.71 (`$1848`), Ryder's 2459.55 -1687.75 12.56 (`$1860`), Smoke's 2070.87 -1703.01 12.55 (`$1872`),
+    Tenpenny's (CRASH) 1042.85 -1338.62 12.55 (`$1908`), Cesar's 1801.08 -2117.92 12.56 (`$1920`; in a low rider,
+    CESAR1's `IS_CAR_LOW_RIDER`: 567). Give a z a metre up.
   - `$GTASA_SCENE_READY`'s file says `mission <n> <NAME> started at frame <f>, game time <ms>`, then `... ended ...`
     when the mission's `MISSION_HAS_FINISHED` runs (passed, failed, the player wasted or busted). Not with
     `$GTASA_SCENE` (its fixed camera and empty streets every frame), and not in a new game, whose start-up launches its
