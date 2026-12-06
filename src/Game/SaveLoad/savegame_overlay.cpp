@@ -182,6 +182,23 @@ void CSimpleVariablesSaveStructure::Construct()
 
 void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the clock's hour, the weathers, the extra colour and the ped
+    // camera's zoom go into the game with no test, and each is later an index (the population cycle's time of day, the
+    // time cycle's colour tables, the camera's collision settings), so a broken or edited save (the checksum is a plain
+    // sum) read past those tables or crashed. A value out of its range fails the load, as a read error does, before
+    // any is applied; PC's own saves never have one
+    if (m_GameClockHours >= CLOCK_HOURS_PER_DAY || m_GameClockMinutes >= CLOCK_MINUTES_PER_HOUR ||
+        m_StoredGameClockHours >= CLOCK_HOURS_PER_DAY || m_StoredGameClockMinutes >= CLOCK_MINUTES_PER_HOUR ||
+        m_OldWeatherType >= WEATHER_LAST || m_NewWeatherType >= WEATHER_LAST ||
+        ((Int16)m_ForcedWeatherType >= WEATHER_LAST || (Int16)m_ForcedWeatherType < -1) ||
+        (UInt32)m_ExtraColour >= NUM_TIMECYCLE_HOURS || (UInt32)m_ExtraColourWeatherType >= WEATHER_LAST ||
+        m_PedZoom < ZOOM_ONE || m_PedZoom > ZOOM_THREE)
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
     versionNum = m_VersionNumber;
     CGame::bMissionPackGame = m_MissionPackGame;
     CGame::currLevel = (eLevelName)m_CurrLevel;
