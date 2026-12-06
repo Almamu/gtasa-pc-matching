@@ -5,13 +5,13 @@ don't define `GTA_FIXES`, so their bytes are unchanged. It extends ubA's fix for
 `2026-12-05-1829-uba-fx-on-a-removed-peds-bone.md`) to the entity's own matrix.
 
 **Found.** The vigilante and firefighter soak (COPCAR and FIRETRU in turn, the criminals' cars blown up by the
-player, fpsF's "End Of The Line" save, x86-64 headless ASan+UBSan build) stopped after 414 s on a heap-use-after-free
-read in `RwMatrixMultiply`, from `FxSystem_c::GetCompositeMatrix` in `FxSystem_c::Update`. The memory was a RenderWare
-frame free-list block, freed when the last frame in it went (a civilian ped removed by `CPopulation::ManagePopulation`).
-Three runs stopped at the same place. A scratch probe in `CEntity::DeleteRwObject` listed the systems whose parent
-matrix was one of the frames being destroyed: every one was `explosion_medium`, already killed (`PlayAndKill`) and
-still playing, on the root frame's modelling matrix of a criminal's car (models 418, 445, 492, 516, 547, 561, 604 and
-others).
+player, fpsF's "End Of The Line" save, x86-64 headless ASan+UBSan build) reported heap-use-after-free reads in
+`RwMatrixMultiply` and `MatrixMultiply`, from `FxSystem_c::GetCompositeMatrix` in `FxSystem_c::Update`, in each of
+three runs. The memory was a RenderWare frame free-list block, freed when the last frame in it went (a civilian ped
+removed by `CPopulation::ManagePopulation`). A scratch probe in `CEntity::DeleteRwObject` listed the systems whose
+parent matrix was one of the frames being destroyed: 4,208 in a 575 s run, 4,062 of them `explosion_medium`, already
+killed (`PlayAndKill`) and still playing, on the root frame's modelling matrix of a criminal's car; the rest were
+cars' `fire_car` and `overheat_car`, objects' 2d effect particles and gunshots' smoke.
 
 **Cause.** `CExplosion::AddExplosion` makes a car's explosion effect on the car's own matrix (`GetRwMatrix`, the
 root frame's `modelling`), and a helicopter's or boat's likewise; `Fx_c::TriggerGunshot` does the same with the
