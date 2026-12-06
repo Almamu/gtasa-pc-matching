@@ -1424,6 +1424,17 @@ void CTheScripts::Load()
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfBytesForGlobalVariables,
                                                 sizeof(NumberOfBytesForGlobalVariables));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): PC takes every count, index and offset of this block from
+    // the save as it is. A broken or edited save (the checksum is a plain sum anyone can make again) wrote past the
+    // script space, picked script slots and pool slots past their arrays, and left scripts' PCs outside the script
+    // space. A value no game could have saved fails the load, as a read error does: the globals' size past main.scm's
+    if (NumberOfBytesForGlobalVariables < 0 || (UInt32)NumberOfBytesForGlobalVariables > MainScriptSize)
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
 
     ScriptSpaceIndex = 0;
     BytesToLoad = NumberOfBytesForGlobalVariables;
@@ -1441,6 +1452,15 @@ void CTheScripts::Load()
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&OnAMissionFlag, sizeof(OnAMissionFlag));
     CGenericGameStorage::LoadDataFromWorkBuffer(&LastMissionPassedTime, sizeof(LastMissionPassedTime));
+#if defined(GTA_FIXES)
+    // $ONMISSION's offset: a global, so inside the globals just loaded
+    if (OnAMissionFlag > (UInt32)NumberOfBytesForGlobalVariables - sizeof(Int32))
+    {
+        OnAMissionFlag = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
 
     for (loop = 0; loop < NUM_BUILDING_SWAPS; loop++)
     {
@@ -1460,6 +1480,18 @@ void CTheScripts::Load()
             break;
         case SAVED_ENTITY_BUILDING:
             BuildingIndex--;
+#if defined(GTA_FIXES)
+            // a building past the pool, or a model the game doesn't have, is no swap
+            if (BuildingIndex >= (UInt32)CPools::GetBuildingPool().GetSize() ||
+                (UInt32)BuildingSwapArray[loop].NewModelIndex >= NUM_MODEL_INFOS ||
+                (UInt32)BuildingSwapArray[loop].OldModelIndex >= NUM_MODEL_INFOS ||
+                CModelInfo::GetModelInfo(BuildingSwapArray[loop].NewModelIndex) == NULL ||
+                CModelInfo::GetModelInfo(BuildingSwapArray[loop].OldModelIndex) == NULL)
+            {
+                BuildingSwapArray[loop].pBuilding = NULL;
+                break;
+            }
+#endif
             BuildingSwapArray[loop].pBuilding = CPools::GetBuildingPool().GetSlot(BuildingIndex);
             break;
         }
@@ -1489,14 +1521,36 @@ void CTheScripts::Load()
             break;
         case SAVED_ENTITY_BUILDING:
             EntityIndex--;
+#if defined(GTA_FIXES)
+            // an entity past its pool is none
+            if (EntityIndex >= (UInt32)CPools::GetBuildingPool().GetSize())
+            {
+                InvisibilitySettingArray[loop].pEntity = NULL;
+                break;
+            }
+#endif
             InvisibilitySettingArray[loop].pEntity = CPools::GetBuildingPool().GetSlot(EntityIndex);
             break;
         case SAVED_ENTITY_OBJECT:
             EntityIndex--;
+#if defined(GTA_FIXES)
+            if (EntityIndex >= (UInt32)CPools::GetObjectPool().GetSize())
+            {
+                InvisibilitySettingArray[loop].pEntity = NULL;
+                break;
+            }
+#endif
             InvisibilitySettingArray[loop].pEntity = CPools::GetObjectPool().GetSlot(EntityIndex);
             break;
         case SAVED_ENTITY_DUMMY:
             EntityIndex--;
+#if defined(GTA_FIXES)
+            if (EntityIndex >= (UInt32)CPools::GetDummyPool().GetSize())
+            {
+                InvisibilitySettingArray[loop].pEntity = NULL;
+                break;
+            }
+#endif
             InvisibilitySettingArray[loop].pEntity = CPools::GetDummyPool().GetSlot(EntityIndex);
             break;
         }
@@ -1518,6 +1572,15 @@ void CTheScripts::Load()
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptAttachedAnimGroups[loop],
                                                     sizeof(anim_group_attached_to_char));
+#if defined(GTA_FIXES)
+        // a model the game doesn't have, or a group name with no end, attaches nothing
+        if (ScriptAttachedAnimGroups[loop].CharModelIndex != -1 &&
+            ((UInt32)ScriptAttachedAnimGroups[loop].CharModelIndex >= NUM_MODEL_INFOS ||
+             CModelInfo::GetModelInfo(ScriptAttachedAnimGroups[loop].CharModelIndex) == NULL ||
+             memchr(ScriptAttachedAnimGroups[loop].AnimGroupName, '\0',
+                    sizeof(ScriptAttachedAnimGroups[loop].AnimGroupName)) == NULL))
+            ScriptAttachedAnimGroups[loop].CharModelIndex = -1;
+#endif
         if (ScriptAttachedAnimGroups[loop].CharModelIndex != -1)
             ScriptAttachAnimGroupToCharModel(ScriptAttachedAnimGroups[loop].CharModelIndex,
                                              ScriptAttachedAnimGroups[loop].AnimGroupName);
@@ -1540,11 +1603,29 @@ void CTheScripts::Load()
         NumberOfActiveScripts++;
     }
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfActiveScripts, sizeof(NumberOfActiveScripts));
+#if defined(GTA_FIXES)
+    // more scripts than there are
+    if ((UInt32)NumberOfActiveScripts > NUM_SCRIPTS)
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
 
     for (loop = 0; loop < NumberOfActiveScripts; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+#if defined(GTA_FIXES)
+        // a script past ScriptsArray, or one already started (StartNewScript then finds no idle one: NULL)
+        pNewScript = ScriptIndex < NUM_SCRIPTS ? StartNewScript(NULL, ScriptIndex) : NULL;
+        if (pNewScript == NULL)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return;
+        }
+#else
         pNewScript = StartNewScript(NULL, ScriptIndex);
+#endif
 
         pTempNext = pNewScript->pNext;
         pTempPrevious = pNewScript->pPrevious;
@@ -1567,11 +1648,38 @@ void CTheScripts::Load()
         pNewScript->pPrevious = pTempPrevious;
 
         CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+#if defined(GTA_FIXES)
+        // the PC and the GOSUB returns outside the script space, more returns than the stack has, a base address
+        // (a mission's, for its jumps back) outside it, or a cutscene's skip outside it (UpdatePC's offset, from the
+        // script space or back from the base)
+        if (StackPointer >= SIZE_SCRIPT_SPACE || pNewScript->StackDepth > MAX_STACK_DEPTH ||
+            pNewScript->EndOfScriptedCutscenePC <= -(Int32)SIZE_SCRIPT_SPACE ||
+            pNewScript->EndOfScriptedCutscenePC >= (Int32)SIZE_SCRIPT_SPACE ||
+            (pNewScript->BaseAddressOfThisScript != NULL &&
+             (pNewScript->BaseAddressOfThisScript < ScriptSpace ||
+              pNewScript->BaseAddressOfThisScript >= ScriptSpace + SIZE_SCRIPT_SPACE)))
+        {
+            pNewScript->PCPointer = ScriptSpace;
+            pNewScript->StackDepth = 0;
+            pNewScript->BaseAddressOfThisScript = NULL;
+            pNewScript->EndOfScriptedCutscenePC = 0;
+            CGenericGameStorage::SetStorageFailed(true);
+            return;
+        }
+#endif
         pNewScript->PCPointer = ScriptSpace + StackPointer;
         bool SetToBaseAddress = false;  // unused: libGTASA's DWARF (3106, const 0)
         for (loop2 = 0; loop2 < MAX_STACK_DEPTH; loop2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&StackPointer, sizeof(StackPointer));
+#if defined(GTA_FIXES)
+            if (StackPointer >= SIZE_SCRIPT_SPACE)
+            {
+                pNewScript->StackDepth = 0;
+                CGenericGameStorage::SetStorageFailed(true);
+                return;
+            }
+#endif
             if (StackPointer == 0)
                 pNewScript->PCStack[loop2] = NULL;
             else
@@ -1587,7 +1695,19 @@ void CTheScripts::DoScriptSetupAfterPoolsHaveLoaded()
 
     for (loop = 0; loop < NUM_CONNECT_LODS_OBJECTS; loop++)
     {
+#if defined(GTA_FIXES)
+        // A memory-safety fix of PC's own code (#4427, saveA): the pair's objects are the save's handles, and
+        // ScriptConnectLodsFunction uses what GetAt gives with no test. A handle past the pool, or of an object the
+        // pools' block didn't make, connects nothing
+        if (ScriptConnectLodsObjects[loop].Object1ID != -1 && ScriptConnectLodsObjects[loop].Object2ID != -1 &&
+            ScriptConnectLodsObjects[loop].Object1ID >= 0 && ScriptConnectLodsObjects[loop].Object2ID >= 0 &&
+            (ScriptConnectLodsObjects[loop].Object1ID >> POOL_INDEX_SHIFT) < CPools::GetObjectPool().GetSize() &&
+            (ScriptConnectLodsObjects[loop].Object2ID >> POOL_INDEX_SHIFT) < CPools::GetObjectPool().GetSize() &&
+            CPools::GetObjectPool().GetAt(ScriptConnectLodsObjects[loop].Object1ID) &&
+            CPools::GetObjectPool().GetAt(ScriptConnectLodsObjects[loop].Object2ID))
+#else
         if (ScriptConnectLodsObjects[loop].Object1ID != -1 && ScriptConnectLodsObjects[loop].Object2ID != -1)
+#endif
             ScriptConnectLodsFunction(ScriptConnectLodsObjects[loop].Object1ID, ScriptConnectLodsObjects[loop].Object2ID);
     }
 }
