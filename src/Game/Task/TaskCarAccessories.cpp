@@ -215,10 +215,18 @@ CTask *CTaskComplexGoToCarDoorAndStandStill::CreateFirstSubTask(CPed *pPed)
         }
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own read (#4427, ubF): a door with no passenger seat (the driver's) gives index -1, and PC reads
+    // pPassengers[-1], its pDriver
+    CPed *pSeatPed = CCarEnterExit::ComputePassengerFromCarDoor(*m_pTargetVehicle, m_iTargetSeat);
+    if (pSeatPed && pSeatPed->m_nPedFlags.bDontDragMeOutCar)
+        return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+#else
     const int iPassengerIndex = CCarEnterExit::ComputePassengerIndexFromCarDoor(*m_pTargetVehicle, m_iTargetSeat);
     if (m_pTargetVehicle->pPassengers[iPassengerIndex] &&
         m_pTargetVehicle->pPassengers[iPassengerIndex]->m_nPedFlags.bDontDragMeOutCar)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
+#endif
     m_iTargetDoor = m_iTargetSeat;
     m_vTarget = CCarEnterExit::GetPositionToOpenCarDoor(*m_pTargetVehicle, m_iTargetDoor);
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iMaxSeekTime);
@@ -2323,9 +2331,15 @@ bool CTaskSimpleCarSlowDragPedOut::ProcessPed(CPed *pPed)
                 pTargetPed = m_pTargetVehicle->pDriver;
             else
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own read (#4427, ubF): a bike's or tandem seat's right front door gives index -1, and PC
+                // reads pPassengers[-1], its pDriver
+                pTargetPed = CCarEnterExit::ComputePassengerFromCarDoor(*m_pTargetVehicle, m_iTargetDoor);
+#else
                 const int iPassengerIndex =
                     CCarEnterExit::ComputePassengerIndexFromCarDoor(*m_pTargetVehicle, m_iTargetDoor);
                 pTargetPed = m_pTargetVehicle->pPassengers[iPassengerIndex];
+#endif
             }
             if (pTargetPed)
             {
