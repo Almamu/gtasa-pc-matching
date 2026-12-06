@@ -198,11 +198,24 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_IDLE;
             break;
         case AE_WEAPON_SOUND_CAT_STEALTH_KNIFE_IN:
+#if defined(GTA_PORT)
+            // the ports (#4427, bitA): the client variable is the stab's game time as a float, which passes 2^31 after
+            // about 24.9 days of game time. PC keeps the low 32 bits of __ftol2's 64-bit integer (dma.h's ClFtol), in
+            // step with CurrentTimeMs's own wrap, where x86's 32-bit conversion gives 0x80000000 and the pitch drops
+            // at once instead of after 820 ms
+            if ((Int32)ClFtol(pSound->GetClientVariable()) + 820 < CurrentTimeMs)
+#else
             if ((Int32)pSound->GetClientVariable() + 820 < CurrentTimeMs)
+#endif
                 pSound->SetRelativeFrequency(0.84f);
             break;
         case AE_WEAPON_SOUND_CAT_STEALTH_KNIFE_OUT:
+#if defined(GTA_PORT)
+            // the ports (#4427, bitA): PC's low 32 bits, as above (2200 ms)
+            if ((Int32)ClFtol(pSound->GetClientVariable()) + 2200 < CurrentTimeMs)
+#else
             if ((Int32)pSound->GetClientVariable() + 2200 < CurrentTimeMs)
+#endif
                 pSound->SetRelativeFrequency(1.0f);
             break;
         default:
