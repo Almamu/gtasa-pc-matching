@@ -1500,7 +1500,17 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                         }
                     }
                     temp = pClipVerts[num];
+#if defined(GTA_FIXES)
+                    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). When the search above finds no
+                    // edge that leaves the radar (once in five minutes of driving with UBSan and ASan), prevClip
+                    // is still -1 and the loop's first corner is radarCorners[-1]: the 8 bytes of stack below
+                    // the array, a stray vertex in the tile's polygon. That read is undefined behaviour and its value is
+                    // whatever the build left there (clang 21's and clang 23's frames differ). The loop starts at the
+                    // first corner then, where PC's goes next; the other corners are PC's
+                    for (j = prevClip != -1 ? prevClip : 0; j != afterClip; j = (j + 1) & 3)
+#else
                     for (j = prevClip; j != afterClip; j = (j + 1) & 3)
+#endif
                         pClipVerts[num++] = radarCorners[j];
                     pClipVerts[num] = temp;
                 }
