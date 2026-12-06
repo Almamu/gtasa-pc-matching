@@ -17,6 +17,10 @@ squash merges, each subject its pull request's title ending in "(#N)"), grouped:
   everything else (src/, asm/, docs/ and their notes), summed up as a count, with the decompilation's
   progress from --report (tools/report.py's report.json of the release's build) when it's given.
 
+- **Script fixes**: the fixes in the shipped `data/script/main.scm` and `script.img` (README, "The scripts"): every
+  commit of the `scm/sources` submodule (Almamu/sa_scm_sources) after `scm/base-commit`, each linked, when the
+  submodule is checked out (CI: `git submodule update --init scm/sources`); all of them, as every release ships them.
+
 The previous release is the newest tag `v*` reachable from --to's parent (so --to may be the new tag itself). With no
 earlier tag (the first release), the notes cover what came since the Linux port began, #4428 (2026-11-30): the ports'
 whole history, which is what a first release of them has to show; --from (a ref) or --since (a date) choose another
@@ -48,6 +52,10 @@ PORT_PATHS = ("port/", "nix/linux-port-shell.nix")
 NOT_BUILD = ("tools/count-windows.csv",)
 # the matching build's own upkeep, which changes tools/ or ide/ for the decompilation's sake: counted with it
 DECOMPILATION_TITLE = re.compile(r"precompiled header|\.pch\b|\bcopies\b|count window|FAKEMATCH|\.bss\b")
+# the scripts' sources (submodule) and their base, for the script fixes
+SCM_SOURCES = os.path.join(ROOT, "scm", "sources")
+SCM_BASE = os.path.join(ROOT, "scm", "base-commit")
+SCM_FIX_PREFIX = re.compile(r"^Fix:\s*")
 # a GitHub release's body is at most 125,000 characters
 MAX_BODY = 120000
 
@@ -149,6 +157,25 @@ def gh_titles(numbers, repo_url, first_date):
     return {pr["number"]: pr["title"] for pr in json.loads(result.stdout) if pr["number"] in wanted}
 
 
+def script_fixes():
+    """[(sha, subject)] of the scm/sources commits after scm/base-commit, oldest first; None if the submodule isn't
+    checked out."""
+    if not os.path.exists(os.path.join(SCM_SOURCES, ".git")) or not os.path.exists(SCM_BASE):
+        return None
+    base = next(line.strip() for line in open(SCM_BASE) if line.strip() and not line.startswith("#"))
+    result = subprocess.run(["git", "-C", SCM_SOURCES, "log", "--reverse", "--format=%H%x00%s", f"{base}..HEAD"],
+                            capture_output=True, text=True)
+    if result.returncode:
+        return None
+    return [tuple(line.split("\0")) for line in result.stdout.splitlines() if line]
+
+
+def scm_repository():
+    url = subprocess.run(["git", "config", "-f", os.path.join(ROOT, ".gitmodules"), "submodule.scm/sources.url"],
+                         capture_output=True, text=True).stdout.strip()
+    return re.sub(r"\.git$", "", url)
+
+
 def progress(path):
     """The decompilation's progress line from tools/report.py's report.json, or None."""
     try:
@@ -216,7 +243,7 @@ def main():
     out = [f"# gtasa-pc {version}", "",
            f"{scope}: {len(entries)} pull requests and commits.", "",
            "Built from this release's commit by `.github/workflows/release.yml`, every build with `GTA_FIXES` on. No "
-           "game files are included: install your own copy of *Grand Theft Auto: San Andreas* 1.0 for PC and point the "
+           "game files are included but the game's scripts, compiled from source with their fixes (`data/script`): install your own copy of *Grand Theft Auto: San Andreas* 1.0 for PC and point the "
            "build at it (the README's [Releases](" + repo_url + "#releases) section says how, and how to use each "
            "build's debug files).", ""]
     sections = [("fixes", "Fixes (`GTA_FIXES`)"), ("port", "Port changes (Linux, macOS, Windows, renderers)"),
@@ -224,6 +251,18 @@ def main():
     for kind, heading in sections:
         if groups[kind]:
             out += [f"## {heading} ({len(groups[kind])})", ""] + groups[kind] + [""]
+        if kind == "fixes":
+            fixes = script_fixes()
+            if fixes is None:
+                print("scm/sources isn't checked out: no script fixes listed", file=sys.stderr)
+            elif fixes:
+                url = scm_repository()
+                out += [f"## Script fixes (`data/script`) ({len(fixes)})", "",
+                        "The fixed `main.scm` and `script.img` in every archive, compiled from "
+                        f"[sa_scm_sources]({url}) (README, [The scripts]({repo_url}#the-scripts-mainscm-and-scriptimg)):",
+                        ""]
+                out += [f"- {SCM_FIX_PREFIX.sub('', subject)} ([{sha[:9]}]({url}/commit/{sha}))" for sha, subject in fixes]
+                out += [""]
     out += ["## Decompilation", ""]
     count = len(groups["decompilation"])
     line = f"{count} pull requests of decompilation, matching and their notes"

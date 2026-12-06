@@ -246,11 +246,40 @@ supported. 32-bit libraries are shrinking in every distribution, which is why x8
 [docs/linux-port.md](docs/linux-port.md) has the details: the platform layer, the renderer, audio, input, folders, the
 x86-64 and arm64 builds, and the CI.
 
+## The scripts: main.scm and script.img
+
+The game's own scripts are compiled back from source too, so that their bugs can be fixed there rather than in the
+game's code (#5055). Two submodules hold what it takes, both pinned:
+
+- `scm/sources`: [sa_scm_sources](https://github.com/Almamu/sa_scm_sources), the PC 1.0 scripts as `.sc` source (from
+  Sergeanur's UndefinifiedGrove), with the data folder the compiler reads, so no game install is needed. Its base is
+  the 1.0 source; **each fix is one commit on top of it**, and its readme lists them. `scm/base-commit` names the base.
+- `scm/compiler`: [sa_script_compiler](https://github.com/Almamu/sa_script_compiler), the decompiled `sc.exe`, built
+  from source with its Linux command line.
+
+```sh
+git submodule update --init scm/compiler scm/sources
+python3 tools/build-scm.py            # the fixed scripts: build/scm/main.scm and build/scm/script.img
+python3 tools/build-scm.py --check    # the base against the 1.0 files' sha256 (scm/originals.sha256)
+python3 tools/build-scm.py --originals <game>/data/script   # the base against your own 1.0 files
+```
+
+It needs a C++17 compiler, bash, git and Python 3, on Linux or macOS. **The base compiles to the 1.0 files** except
+for the bytes after the end of fixed-size string arguments (6,539 of `main.scm`'s 3,079,599 bytes, 6,278 of
+`script.img`'s, in its 8-byte text labels and debug strings): Rockstar's 2004 compiler left its stack's contents
+there, and this one writes zeros; the game never reads them. `scm/originals.sha256` has the 1.0 files' sha256 and their
+sha256 with those bytes zeroed, which the base has to give: `verify.yml` checks it on each pull request. To add a fix:
+a commit on sa_scm_sources' `master` (with its readme's list), then move `scm/sources` to it here.
+
+The releases ship the fixed scripts in each archive's `data/script/` (below): copy them into your game's
+`data/script/`, keeping your own first. The SA save format stores the running scripts' places in `main.scm`, so a
+fix that moves code in its main part can make older saves misbehave.
+
 ## Releases
 
 Ready-built games are published on [GitHub's Releases](https://github.com/Almamu/gtasa-pc-matching/releases), one per
-tag `vX.Y.Z`, by `.github/workflows/release.yml`. None has any game file in it: each needs your own copy of the game
-(1.0 for PC). Every build has `GTA_FIXES` on (the fixes of PC's own bugs, the ports' default) and ships its debug
+tag `vX.Y.Z`, by `.github/workflows/release.yml`. None has any game file in it but the scripts compiled from source
+(below): each needs your own copy of the game (1.0 for PC). Every build has `GTA_FIXES` on (the fixes of PC's own bugs, the ports' default) and ships its debug
 information.
 
 | Asset | What it is | Debug information |
@@ -261,8 +290,11 @@ information.
 | `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |
 | `SHA256SUMS` | every asset's SHA-256 | |
 
+Every archive also has `data/script/main.scm` and `script.img`, the game's scripts with their fixes ([The
+scripts](#the-scripts-mainscm-and-scriptimg)), the only game files in them: copy them into your game's `data/script/`.
+
 The notes list what changed since the previous tag, by `tools/release-notes.py`: the fixes (those from SilentPatch say
-so), the ports' changes, the build's and tools', each with its pull request, and the decompilation's pull requests as a
+so), the script fixes the archives' scripts have, the ports' changes, the build's and tools', each with its pull request, and the decompilation's pull requests as a
 count with its progress. Run it locally the same way: `python3 tools/release-notes.py v1.2.3 --to HEAD` (`--from` or
 `--since` for another start; it reads git's history and `gh`).
 

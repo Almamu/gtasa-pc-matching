@@ -1,0 +1,3 @@
+# sa_scm_sources' base: the last commit before the fixes, the PC 1.0 scripts that compile to the 1.0 files
+# (tools/build-scm.py --check). The fixes are the commits after it, up to scm/sources' pinned commit.
+c39a6238ca370a26d7151974a06866ccd46e9a83

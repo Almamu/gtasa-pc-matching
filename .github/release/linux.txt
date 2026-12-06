@@ -1,8 +1,13 @@
 gtasa-pc for Linux (the Linux port of the gtasa-pc-matching decompilation)
 ==========================================================================
 
-No game files are included. You need your own copy of Grand Theft Auto: San Andreas 1.0 for PC: the
-folder of a Windows install (models/gta3.img, data/gta.dat, audio/, movies/ ...).
+No game files are included but the scripts (data/script, below). You need your own copy of Grand
+Theft Auto: San Andreas 1.0 for PC: the folder of a Windows install (models/gta3.img, data/gta.dat,
+audio/, movies/ ...).
+
+The game's scripts with fixes are in data/script (main.scm and script.img, compiled from source; the
+release notes list the fixes): copy them into the game folder's data/script, after keeping a copy of
+your own two (data/script/README.txt).
 
 Run:
 
