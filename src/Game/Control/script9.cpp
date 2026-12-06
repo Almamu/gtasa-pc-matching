@@ -844,7 +844,15 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         {
             pTask = new CTaskSimpleClearLookAt;
 
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
     }
         return 0;
@@ -1038,7 +1046,15 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             pTask = new CTaskSimpleTriggerLookAt(pObj, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
                                                  LOOK_AT_DEFAULT_PRIORITY);
 
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
     }
         return 0;
@@ -1902,7 +1918,15 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
             else
             {
                 pTask = new CTaskSimpleTogglePedThreatScanner(ScriptParams[1], ScriptParams[2], ScriptParams[3]);
+#if defined(GTA_FIXES)
+                // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+                if (CTaskSequences::ms_iActiveSequence >= 0)
+                    CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+                else
+                    delete pTask;
+#else
                 CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
             }
         }
         return 0;
@@ -2232,7 +2256,15 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             RwV3d offset = {NewX, NewY, NewZ};
             pTask = new CTaskSimpleTriggerLookAt(NULL, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
                                                  LOOK_AT_DEFAULT_PRIORITY);
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
         return 0;
     }

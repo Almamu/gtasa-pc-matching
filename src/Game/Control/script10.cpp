@@ -151,7 +151,15 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
         {
             pTask =
                 new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTaskSecond);
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
     }
 }

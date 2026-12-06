@@ -951,7 +951,15 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         else
         {
             pTask = new CTaskSimpleSetKindaStayInSamePlace(ScriptParams[1] != 0);
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
     }
         return 0;

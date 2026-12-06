@@ -2097,7 +2097,19 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
     }
     else
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES: the wiki's Fixes page). With no sequence open, as
+        // when OPEN_SEQUENCE_TASK found no free slot (it gives the script -1 and goes on), ms_iActiveSequence is -1,
+        // and PC adds the task to the sequence before the array: its task pointers land on ms_bIsOpened's last 24
+        // flags, the missions' half, which then stay set, so those slots are never given out again. Here the task is
+        // dropped, as AddTask drops one when the sequence is full
+        if (CTaskSequences::ms_iActiveSequence >= 0)
+            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+        else
+            delete pTask;
+#else
         CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
     }
 }
 
