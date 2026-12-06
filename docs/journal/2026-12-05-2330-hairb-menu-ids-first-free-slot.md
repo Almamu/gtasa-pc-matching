@@ -27,11 +27,16 @@ the menu takes id 2: ASan's global-buffer-overflow WRITEs of `MenuNumber[2]` and
 (MenuSystem.cpp:52, :54) and UBSan's index 2 out of bounds. One such menu under a shop's menu with the pause map's
 legend menu (space held) on top makes id 2 the same way.
 
-**Fix.** Under `GTA_FIXES`, `CreateNewMenu` takes the first free slot; with both in use, the last slot's menu is
-switched off for the new one. Nothing is written past the arrays, and the count stays the number of menus in use. The
-same run with the fix: the third gym menu takes slot 1 (the second dead menu switched off), and no report from
-MenuSystem.cpp. The gym scripts' missing `DELETE_MENU` is the data's own (main.scm/script.img, #5055's ground).
+**Fix.** Under `GTA_FIXES`, `CreateNewMenu` takes the first free slot. Nothing is written past the arrays, and the
+count stays the number of menus in use. The gym scripts' missing `DELETE_MENU` is the data's own (main.scm/script.img,
+#5055's ground).
+
+*Note (hairC, after Almamu's review):* the first version switched the last slot's menu off when both were in use. Now
+a new menu with both in use gets `MENU_NONE`, decided before the `new`, with a message on stderr, and the functions that
+take an id leave it alone (2026-12-05-2357-hairc-switchoffmenu-bound-first.md). The same gym run then: the third gym
+menu isn't made, the message is printed, and nothing is written past the arrays.
 
 This doesn't show the #5338 reporter's exact sequence (new game, INTRO2, barber); a menu left up by a gym before a
-new game would not survive it, as `Initialise` switches it off. Only the Steam exe is in deps/, not Steam's scripts, so
-whether Steam's data differs here wasn't checked.
+new game would not survive it, as `Initialise` switches it off. *Note (hairC):* the reporter's crash was another bug,
+SwitchOffMenu's read past `MenuInUse` (2026-12-05-2357-hairc-switchoffmenu-bound-first.md). Only the Steam exe is in
+deps/, not Steam's scripts, so whether Steam's data differs here wasn't checked.
