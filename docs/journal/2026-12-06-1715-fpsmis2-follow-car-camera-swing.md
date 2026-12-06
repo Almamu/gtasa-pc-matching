@@ -8,8 +8,11 @@ is still there with #5426.
 scratch logger and autopilot (not committed): headless **x86-64** Release (`-O3`, clang 21 from the nix shell), null
 renderer and audio, `setarch -R`, every frame exactly 1000/R ms of game time. In DRIV3 the autopilot puts CJ's car
 behind the chase target, and the target sets off only once `IS_CAR_ON_SCREEN` sees it (or CJ comes within 100 m of a
-spot). From the same spawn, at 30 fps the camera turned 6° round behind CJ's car as it settled and the chase started;
-from 500 fps it didn't turn, and in 6 of 7 such runs the target sat still for the rest of the run.
+spot). From the same spawn, at 30 fps the camera turned 6° round as CJ's car settled and the chase started; from
+500 fps it didn't turn, and in 6 of 7 such runs the target sat still for the rest of the run. That led to the test
+below. DRIV3 itself isn't settled by this fix: the turn there comes while the car drops onto its wheels after the
+warp, and with the fix it still doesn't come at 240 or 500 fps. The target sits at the edge of the view, so whether
+the chase starts is down to a few degrees; it started at 500 and not at 240 with the fix. That's left open.
 
 **Measured** (scratch block: CJ put in an Infernus on LS airport's runway, the camera directly behind, then the car
 turned 40° under the camera and held at a steady speed). The angle between the camera and the car, in degrees, 4 s
