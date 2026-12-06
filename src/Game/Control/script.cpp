@@ -3971,6 +3971,31 @@ Int8 CRunningScript::ProcessOneCommand()
     NotForLatestExpression = (CurrentCommand & COMMAND_NOT_FLAG) ? TRUE : FALSE;
     CurrentCommand &= COMMAND_ID_MASK;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveB): PC indexes the table by the command / 100 with no test, so a
+    // command from 2700 to 32767 calls what lies after its 27 handlers (0x8a61d4: DbgLineColour's 0xffff, then
+    // CShopping::ms_sectionNames' strings) as code. No script that runs on PC has one, as PC's last command is
+    // COMMAND_DO_DEBUG_STUFF (2638): only corrupt script bytes do, such as a broken or edited save's PC that isn't at
+    // a command's start. That script ends here as TERMINATE_THIS_SCRIPT ends it, with a line on stderr. (Android
+    // sends 2700 and up to its last handler, which has its 2700-2704; a command a handler doesn't have returns -1
+    // there and here, and the script carries on next frame)
+    if (CurrentCommand >= NUM_COMMANDS_PER_PROCESS_FUNCTION *
+                              (Int16)(sizeof(processCommandFuncs) / sizeof(processCommandFuncs[0])))
+    {
+        static int said;  // the first ten, as a broken script started again would say it each time
+        if (said < 10)
+        {
+            UInt8 *pCommand = PCPointer - sizeof(Int16);
+            said++;
+            fprintf(stderr, "CRunningScript::ProcessOneCommand: script %.8s's command %d at %s%d has no handler "
+                            "(its script bytes are broken): the script ends\n",
+                    ScriptName, (int)CurrentCommand, bIsThisAStreamedScript ? "streamed script offset " : "",
+                    bIsThisAStreamedScript ? (int)(pCommand - BaseAddressOfThisScript)
+                                           : (int)(pCommand - CTheScripts::ScriptSpace));
+        }
+        return ProcessCommands0To99(COMMAND_TERMINATE_THIS_SCRIPT);
+    }
+#endif
     fn = processCommandFuncs[CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION];
     return (this->*fn)(CurrentCommand);
 }
