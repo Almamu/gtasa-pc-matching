@@ -12512,7 +12512,17 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The turn left to make is
+    // made a speed a time step by dividing by the time step, but PC divides by at least 1, a 50 fps frame. The turn
+    // left is itself the swing's share of a frame, so the shorter the frame, the slower the camera swung round behind
+    // a car: from 40 degrees off, 5 degrees were left after 4 s at 25 and 30 fps, 18 at 144, 31 at 500, and at
+    // 2000 fps (or at 500 at 2 m/s) the camera didn't swing at all. Dividing by the time step itself (at least the
+    // timer's least one) gives 25 fps's swing at every rate; frames of 20 ms or more (PC's 25 and 30 fps) are unchanged
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep());
+#else
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
+#endif
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
 
