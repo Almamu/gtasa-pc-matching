@@ -9,6 +9,9 @@
 #include "../Vehicles/Automobile.h"
 #include "../Control/stuntjump.h"
 #include "../Core/Pools.h"
+#if defined(GTA_FIXES)
+#include "../Clothes/ClothesBuilder.h"  // AreClothesKeysInImage, for the player's clothes' load bounds
+#endif
 #include "../Core/Stats.h"
 #include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
@@ -521,6 +524,17 @@ void CPlayerPedDataSaveStructure::Construct(CPlayerPedData *pPlayerPedData)
 
 void CPlayerPedDataSaveStructure::Extract(CPlayerPedData *pPlayerPedData)
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the clothes' keys are looked up in player.img when the
+    // player is dressed, and one that isn't there streamed garbage and crashed; the wanted level is an enum. A
+    // broken or edited save (the checksum is a plain sum) with either fails the load, as a read error does, and the
+    // player keeps what he has; PC's own saves never have one
+    if ((UInt32)m_WantedLevel > WANTED_LEVEL6 || !CClothesBuilder::AreClothesKeysInImage(m_Clothes))
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
     pPlayerPedData->m_Wanted->m_nWantedLevel = m_nWantedLevel;
     pPlayerPedData->m_Wanted->m_WantedLevel = (eWantedLevel)m_WantedLevel;
     *pPlayerPedData->m_pClothes = m_Clothes;
