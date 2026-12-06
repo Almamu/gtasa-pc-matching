@@ -1202,7 +1202,23 @@ bool CGarages::Load()
 
     CloseHideOutGaragesBeforeSave();
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): NumGarages from the save sized the loop with no test, so a broken
+    // or edited save (the checksum is a plain sum) wrote past aGarages. A count past the array fails the load, as a read
+    // error does; PC's own saves never have one
+    {
+        UInt32 SavedNumGarages;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumGarages, sizeof(SavedNumGarages));
+        if (SavedNumGarages > MAX_NUM_GARAGES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        NumGarages = SavedNumGarages;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumGarages, sizeof(NumGarages));
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(&BombsAreFree, sizeof(BombsAreFree));
     CGenericGameStorage::LoadDataFromWorkBuffer(&RespraysAreFree, sizeof(RespraysAreFree));
     CGenericGameStorage::LoadDataFromWorkBuffer(&NoResprays, sizeof(NoResprays));
