@@ -430,7 +430,16 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(const int
       m_bTrackingEntity(false),
       m_bWasSuccessful(false)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). SetTarget only stores a target that differs
+    // from the one held, and here it tests the members this constructor hasn't set: what the task pool's slot held.
+    // When the slot's last task had the same target and slow-down distance (a ped given the same point again), the
+    // store was skipped, so the task kept the old task's radius (SetTarget's radius test compares the member with
+    // itself) and its m_bNewTarget bit. A new task stores its target
+    SetTarget(vTarget, fTargetRadius, fSlowDownDistance, true);
+#else
     SetTarget(vTarget, fTargetRadius, fSlowDownDistance);
+#endif
     if (m_bStopExactly)
     {
         m_bMustOverShootTarget = false;
@@ -650,7 +659,13 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, c
 {
     if (m_pAimEntity)
         REGREF(m_pAimEntity, &m_pAimEntity);
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES): SetTarget would test the slot's old members, as in
+    // CTaskComplexGoToPointAndStandStill's constructor. A new task stores its target
+    SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, true);
+#else
     SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, false);
+#endif
 }
 
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming()
