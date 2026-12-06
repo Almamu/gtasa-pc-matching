@@ -276,7 +276,16 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
     {
         // Through Int16: where an integer reaches here inlined (RegisterFastestTime's first SetStatValue), the
         // original stores it sign-extended from 16 bits (sxth), which only an int16 conversion folds to.
+#if defined(GTA_FIXES)
+        // A fix of PC's own truncation (#4427, GTA_FIXES: the wiki's Fixes page). StatTypesInt is 32-bit, and the save
+        // keeps all 32 bits, but PC stores the value through 16: past 32767 it wraps negative. main.scm's insane stunt
+        // bonus registers MAX_JUMP_SPINS in degrees (REGISTER_INT_STAT, SetNewRecordStat), so a jump of 91 turns or
+        // more shows a negative record, and every later jump beats it. Here the whole value is kept, as
+        // IncrementStat keeps its sum
+        StatTypesInt[index - FIRST_INT_STAT] = (Int32)NewValue;
+#else
         StatTypesInt[index - FIRST_INT_STAT] = (Int16)NewValue;
+#endif
         CheckForStatsMessage();
     }
 }
