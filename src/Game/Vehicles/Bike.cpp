@@ -279,6 +279,20 @@ CBike::CBike(int nModelIndex, UInt8 CreatedBy)
         m_aWheelRatios[i] = 1.0f;
         m_aRatioHistory[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own read of a contact never made (#4427, soakD; GTA_FIXES: the wiki's Fixes page): for a few
+        // frames after a wheel leaves the ground, ProcessControl takes its contact from the wheel's second line when
+        // neither line touches, though only the first may ever have touched. That contact was then whatever the pool
+        // slot held before (another vehicle's members), so it starts as flat ground of the default surface
+        m_aWheelColPoints[i].SetPosition(0.0f, 0.0f, 0.0f);
+        m_aWheelColPoints[i].SetNormal(0.0f, 0.0f, 1.0f);
+        m_aWheelColPoints[i].SetSurfaceTypeA(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeA(0);
+        m_aWheelColPoints[i].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeB(0);
+        m_aWheelColPoints[i].SetLightingB(0);
+        m_aWheelColPoints[i].SetDepth(0.0f);
+#endif
     }
 
     nNoOfContactWheels = 0;
