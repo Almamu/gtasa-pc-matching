@@ -14,7 +14,7 @@ door he came in by, empties it when he comes out on the main map, and otherwise 
   safehouse to the changing room (area 14) and back. Every other door inside an interior leads out to the main map.
   Caligula's basement and the planning department aren't doors in the pool at all. The burglary houses aren't in
   it unless enabled, and each has only its own door out.
-- soakA's interiors walk (in through every door of the main map, out through the nearest marker): 794 trips, stack
+- soakA's interiors walk (in through every door of the main map, out through the nearest marker): 2,251 trips, stack
   at most 1.
 - The stack is only cleared by a door out to the main map, `SET_CHAR_AREA_VISIBLE` with the player and area 0, a
   restart after death or arrest, or `GotoEntryExit`. Anything else that takes the player out of an interior leaves its
