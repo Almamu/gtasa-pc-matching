@@ -6925,8 +6925,15 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): the panels there are, as Fix's. PC's fourth pass
+    // reads and may write ChassisDoor's m_fOpenAngle, undefined behaviour that gcc warns about (iteration 3) and newer
+    // compilers may use to leave the pass out or bend the loop
+    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
     // 4, one past the 3 panels: that the next member's bytes get tested is the original's own
     for (int i = 0; i < 4; i++)
+#endif
     {
         if (BouncingPanels[i].m_nComponentIndex == index)
         {
