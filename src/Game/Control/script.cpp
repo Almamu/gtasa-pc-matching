@@ -1434,10 +1434,35 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
     *ppList = this;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). The game has NUM_SCRIPTS (96) scripts, and PC's
+// StartNewScript takes the first idle one with no test, so with all of them running it reads the next one through
+// NULL (0x464c20). The commands that start a script (START_NEW_SCRIPT, LAUNCH_MISSION, START_NEW_STREAMED_SCRIPT,
+// LOAD_AND_LAUNCH_MISSION_INTERNAL) ask this first and wait on the command until a script is free; StartNewScript
+// starts none and gives NULL, and an object's brain waits (StartNewStreamedScriptBrain)
+Bool8 CTheScripts::AllScriptsRunning()
+{
+    static Bool8 bSaid;
+
+    if (pIdleScripts != NULL)
+        return FALSE;
+    if (!bSaid)
+    {
+        bSaid = TRUE;
+        fprintf(stderr, "CTheScripts: all %d scripts are running: a new one waits until one ends\n", NUM_SCRIPTS);
+    }
+    return TRUE;
+}
+#endif
+
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
 {
     CRunningScript *pNewOne;
 
+#if defined(GTA_FIXES)
+    if (AllScriptsRunning())
+        return NULL;
+#endif
     pNewOne = pIdleScripts;
     pNewOne->RemoveScriptFromList(&pIdleScripts);
     pNewOne->Init();
@@ -2552,6 +2577,15 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         CRunningScript *pNewOne;
         Int32 NewScriptStartIndex;
 
+#if defined(GTA_FIXES)
+        // all the scripts running: this one waits on this command, which is read again next frame
+        // (CTheScripts::AllScriptsRunning)
+        if (CTheScripts::AllScriptsRunning())
+        {
+            PCPointer -= sizeof(Int16);
+            return 1;
+        }
+#endif
         CollectParameters(1);
         if (ScriptParams[0] >= 0)
             NewScriptStartIndex = ScriptParams[0];
@@ -3576,6 +3610,14 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     {
         CRunningScript *pNewOne;
 
+#if defined(GTA_FIXES)
+        // all the scripts running: this one waits on this command (CTheScripts::AllScriptsRunning)
+        if (CTheScripts::AllScriptsRunning())
+        {
+            PCPointer -= sizeof(Int16);
+            return 1;
+        }
+#endif
         CollectParameters(1);
         pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
         return 0;

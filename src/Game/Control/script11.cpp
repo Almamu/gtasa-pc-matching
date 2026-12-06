@@ -492,6 +492,11 @@ CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptInd
     if (pStartOfStreamedScript)
     {
         pNewOne = CTheScripts::StartNewScript(pStartOfStreamedScript);
+#if defined(GTA_FIXES)
+        // all the scripts running (CTheScripts::AllScriptsRunning): none started, so not counted as a user
+        if (pNewOne == NULL)
+            return NULL;
+#endif
         pNewOne->BaseAddressOfThisScript = pStartOfStreamedScript;
         pNewOne->bIsThisAStreamedScript = TRUE;
         SetNumUsersOfStreamedScript(StreamedScriptIndex, GetNumUsersOfStreamedScript(StreamedScriptIndex) + 1);
