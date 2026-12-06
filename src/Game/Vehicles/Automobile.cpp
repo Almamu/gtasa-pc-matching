@@ -3283,7 +3283,19 @@ void CAutomobile::ProcessControl()
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
                 {
                     if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
+#if defined(GTA_FIXES)
+                        // A fix of the still test's fix above (#5401, GTA_FIXES: the wiki's Fixes page). Its count
+                        // moves only on a frame that starts a new 40 ms, so a car put to sleep with its count at the
+                        // cap was over it again only on those frames: on the frames between (one in six at 30 fps,
+                        // most from 60 fps) it woke and ran its physics for that frame. In Robbing Uncle Sam the van,
+                        // its collision off inside the mission's stand-in for it (FAKE_MULE_COL) while the player
+                        // sits in the forklift, ran ProcessControlCollisionCheck on such a frame when the last
+                        // crate's cutscene unfroze it: its wheel lines met the stand-in's walls and it flew off. Left
+                        // one over the cap, a car stays asleep through them; at 25 fps every frame counts, as PC's
+                        m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                         m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
 
                     bSkipPhysics = true;
                     m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
