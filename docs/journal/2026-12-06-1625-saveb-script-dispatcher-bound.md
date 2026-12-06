@@ -14,8 +14,8 @@ script carries on next frame two bytes on, so only the table's end is unchecked.
 **Reproduced** with saveA's kit (the x86-64 headless null-renderer port, clang-23 -O3, ASan+UBSan, `setarch -R`,
 saveA's `GTASAsf3.b`; each mutation's checksum fixed, the save loaded with `GTASA_LOAD_SLOT` and played for 150 frames).
 saveA's SCRIPTS plan (411 field, 1,632 record and 1,000 random-byte mutations) gave 23 runs that crashed at the dispatcher
-(UBSan "index 30 to 248 out of bounds for type 'ScriptFunction[27]'", then SIGSEGV): saved PCs inside the script space
-but not at a command, and random bytes in the scripts' records.
+(UBSan "index 30 to 248 out of bounds for type 'ScriptFunction[27]'", then SIGSEGV): saved PCs and cutscene-skip PCs
+(`EndOfScriptedCutscenePC`) inside the script space but not at a command, and random bytes in the scripts' records.
 
 **Fix.** Under `GTA_FIXES`, a command past the table ends its script as `TERMINATE_THIS_SCRIPT` does (that command's
 own code is called), with a line on stderr naming the script, the command and its offset (the first ten times). A
