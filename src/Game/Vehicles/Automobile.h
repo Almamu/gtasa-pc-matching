@@ -160,7 +160,7 @@ public:
     CEntity *pEntityThatSetUsOnFire;  // 0x928
     float m_fTransformPosition;  // 0x92c
     int16 m_nTransformState;  // 0x930
-    float m_fBasePositions[4];  // 0x934
+    float m_fBasePositions[4];  // 0x934: Android's size; nothing in this tree reads it yet (#4452)
     float LeftDoorOpenForDriveBys;  // 0x944
     float RightDoorOpenForDriveBys;  // 0x948
     float GunOrientation;  // 0x94c

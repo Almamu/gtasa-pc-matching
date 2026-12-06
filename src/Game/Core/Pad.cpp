@@ -1957,8 +1957,21 @@ void CPad::Update(Int16 PadNum)
     field_111[field_116] = GetHorn();
 #endif
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The steering history moves on
+    // a slot a frame, and SET_DRUNK_INPUT_DELAY's delay is a count of its slots, so the stoned driving in TRUTH2 (a
+    // delay of up to 4) lagged the steering 160 ms at 25 fps, 29 ms at 140 and 13 ms at 300. Here a slot is PC's
+    // 25 fps frame, 40 ms of the game clock, as the horn history's above, so the lag is 25 fps's at every rate
+    if (CTimer::GetTimeInMilliseconds() / PAD_DRUNK_BUFFER_SLOT_MS !=
+        CTimer::GetPreviousTimeInMilliseconds() / PAD_DRUNK_BUFFER_SLOT_MS)
+    {
+        for (Int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
+            SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
+    }
+#else
     for (Int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
         SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
+#endif
 
     if (JustOutOfFrontEnd)
         JustOutOfFrontEnd--;

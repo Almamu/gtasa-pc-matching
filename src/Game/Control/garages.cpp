@@ -2384,7 +2384,15 @@ void CGarage::NeatlyLineUpStoredCars(CStoredCar *aStoredCars)
     Offset *= GARAGE_IMPOUND_CAR_SPACING;
     StartCoors -= Offset;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
+    // with the impound full the loop reads aStoredCars[MAX_STORED_CARS_IN_IMPOUND], past the garage's cars. That read
+    // is undefined behaviour, which newer compilers may take as proof that the loop ends before the bound. The bound
+    // first
+    while (Cars < MAX_STORED_CARS_IN_IMPOUND && aStoredCars[Cars].ModelIndex)
+#else
     while (aStoredCars[Cars].ModelIndex && Cars < MAX_STORED_CARS_IN_IMPOUND)
+#endif
     {
         aStoredCars[Cars].CoorX = StartCoors.x + Offset.x * Cars;
         aStoredCars[Cars].CoorY = StartCoors.y + Offset.y * Cars;

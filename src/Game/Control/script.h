@@ -36,6 +36,9 @@ struct RwStream;
 // a script searchlight's MoveSpeed per time step: PC moves its aim point MoveSpeed metres once a frame
 // (CTheScripts::ProcessAllSearchLights), tuned at PC's 25 fps (2.0 time steps) (#4956)
 #define SCRIPT_SEARCHLIGHT_PER_TIME_STEP 0.5f
+// ROTATE_OBJECT's step per time step: PC turns the object its step in degrees once a call, and its callers in
+// main.scm call it once a frame from a WAIT 0 loop, tuned at PC's 25 fps (2.0 time steps) (#4956)
+#define SCRIPT_ROTATE_PER_TIME_STEP 0.5f
 #endif
 #define SIZE_MAIN_SCRIPT 200000  // real name unknown: main.scm's part of ScriptSpace, read whole at Init
 #define SIZE_MISSION_SCRIPT 69000  // real name unknown: the mission's part, after the main script's

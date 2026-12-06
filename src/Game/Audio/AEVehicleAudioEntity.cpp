@@ -7394,13 +7394,27 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
     float fFrequency;
     float fVolume;
     float fAngle;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427): Gas, Brake and FreqAdd start at 0, as Android's. PC sets Gas and Brake only for
+    // the player's hovercraft, and FreqAdd only when one of them is above 0, so everywhere else they're read unset:
+    // from fAngle's slot, so a hovercraft that isn't the player's took Gas and Brake from the low 16 bits of fAngle's
+    // float, and its engine's pitch jumped by -0.05 or by fAngle (up to 1.0) as they went positive or not, and the
+    // player's hovercraft with neither pedal down had fAngle (its steering) added to its pitch
+    float FreqAdd = 0.0f;
+#else
     float FreqAdd;
+#endif
     Int16 i;
     float fSpinNorm;
 
     CPlane *pPlane;
+#if defined(GTA_FIXES)
+    Int16 Gas = 0;
+    Int16 Brake = 0;
+#else
     Int16 Gas;
     Int16 Brake;
+#endif
     CPad *pPad = CPad::GetPad(0);
 
     if (m_DummySlot == -1)

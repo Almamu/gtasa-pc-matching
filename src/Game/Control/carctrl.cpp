@@ -1943,6 +1943,16 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         return;
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). Player is set only in the block below, which a
+    // locked vehicle, one that can't be deleted or one a crane is after skips, but the wreck's removal at the end
+    // (and the stuck car's test) read it whatever happened (Android's too). So for those, whether a wreck was removed
+    // 60 s after it was wrecked went by whatever the stack held: police and news helis are PERMANENT_VEHICLEs and
+    // locked, nothing else removes one once it's wrecked, and a wreck that never passed the test stayed in the world
+    // for good (one police Maverick that fell through it kept falling, past z -78,000). On PC the slot mostly still
+    // held the last vehicle's player position from the same loop of RemoveDistantCars, so it's set here first
+    Player = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
+#endif
     if (!pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
         !CCranes::IsThisCarBeingTargettedByAnyCrane(pVehicle))
     {

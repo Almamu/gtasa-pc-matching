@@ -334,7 +334,14 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
 
     // original bug: tests the slot before the bound, so a full table reads gaExplosion[MAX_EXPLOSIONS]
     int32 I = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as CBulletInfo::AddBullet's: clang 22 and 23
+    // (-O2, -O3) take the read past a full table as proof that a slot is always free, drop the bound and the return
+    // below, and write the new explosion over whatever follows gaExplosion. The bound first
+    while (I < MAX_EXPLOSIONS && gaExplosion[I].m_cExplosionActive)
+#else
     while (gaExplosion[I].m_cExplosionActive && I < MAX_EXPLOSIONS)
+#endif
     {
         I++;
     }

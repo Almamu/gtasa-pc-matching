@@ -565,7 +565,17 @@ void CPlane::ProcessFlyingCarStuff()
                                                  CTimer::GetTimeStep());
 #endif
                 // original bug: reads past BouncingPanels[2] into ChassisDoor
+#if defined(GTA_FIXES)
+                // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): the panels there are. PC's fourth
+                // pass reads past BouncingPanels into ChassisDoor, which is undefined behaviour: gcc (16, -O2) takes it
+                // as proof that the loop ends by the third panel, never tests that one and gives every component not on
+                // the first two panels the third panel's index, so a damaged plane's controls bounced and pulled as if
+                // their part had a panel. PC's fourth read of ChassisDoor's m_fOpenAngle never matches a component in
+                // play
+                for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
                 for (int i = 0; i <= NUM_BOUNCING_PANELS; i++)
+#endif
                 {
                     if (BouncingPanels[i].m_nComponentIndex == nComp)
                     {
@@ -947,7 +957,14 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
                     nClosestComponent <= PLANE_GEAR_R)
                 {
                     // the original walks four panels: the fourth reads past BouncingPanels into ChassisDoor
+#if defined(GTA_FIXES)
+                    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as ProcessFlyingCarStuff's: the
+                    // panels there are, without the fourth pass into ChassisDoor, which newer compilers may leave out
+                    // or bend
+                    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
                     for (int i = 0; i <= 3; i++)
+#endif
                     {
                         if (BouncingPanels[i].GetCompIndex() == -1)
                         {

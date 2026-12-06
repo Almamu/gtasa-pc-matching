@@ -110,6 +110,10 @@ static const float CAR_INAIR_ROTF = 0.0007f;
 static const float MTRUCK_INAIR_ROTF = 0.0025f;
 static const float CAR_INAIR_ROTLIM = 0.02f;
 static const float CAR_INAIR_MOUSE_MULT = 0.02f;
+#if defined(GTA_FIXES)
+// the time step of PC's 25 fps frame, the frame the mouse's movement is scaled to in the air (#4956)
+static const float CAR_INAIR_MOUSE_TIME_STEP = 2.0f;
+#endif
 static const float PLAYERCAR_WHEELTILT_MULT = -1.0f;
 static const float PLAYERCAR_WHEELSTEER_MULT = 0.6f;
 static const float KART_WHEEL_WIDTH_MULT = 3.0f;
@@ -4180,8 +4184,21 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
                 CMaths::Abs(fStickY) < 0.05f)
 #endif
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The mouse's
+                // movement this frame stands in for the stick, and the torque below is the stick times the time step:
+                // a movement of the hand spread over more frames turned the car less, 18% as far at 140 fps as at
+                // 25 and 8% at 300. Here the frame's movement is taken as a 25 fps frame's (times 2.0 over the time
+                // step), so the same movement turns it as far at every rate; at 25 fps nothing changes
+                float fMouseScale = CAR_INAIR_MOUSE_TIME_STEP / CMaths::Max(0.01f, CTimer::GetTimeStep());
+                fStickX = CMaths::Min(1.5f,
+                                      CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT * fMouseScale));
+                fStickY = CMaths::Min(1.5f,
+                                      CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT * fMouseScale));
+#else
                 fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
                 fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
+#endif
             }
 
             if (pPad->GetHandBrake())
@@ -6908,8 +6925,15 @@ void CAutomobile::FixPanel(int32 index, ePanels iPanel)
 {
     Damage.SetPanelStatus(iPanel, DT_PANEL_INTACT);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): the panels there are, as Fix's. PC's fourth pass
+    // reads and may write ChassisDoor's m_fOpenAngle, undefined behaviour that gcc warns about (iteration 3) and newer
+    // compilers may use to leave the pass out or bend the loop
+    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
     // 4, one past the 3 panels: that the next member's bytes get tested is the original's own
     for (int i = 0; i < 4; i++)
+#endif
     {
         if (BouncingPanels[i].m_nComponentIndex == index)
         {
@@ -9010,8 +9034,17 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         CEntity *testEntity;
         bool returnVal = CWorld::ProcessVerticalLine(GetPosition(), -1000.0f, testColPoint, testEntity, true, false,
                                                      false, false, false, false, NULL);
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427): when the line finds nothing below, testColPoint is left as the stack held it,
+        // and PC took the land's height and surface from it, so the dust and the peds' danger event below went by
+        // whatever height that was (Android's is the same). No land found counts as no land: the line's end, -1000,
+        // as waterlevel's default, so only water under the heli raises dust there
+        float landlevel = returnVal ? testColPoint.GetPosition().z : -1000.0f;
+        uint8 surfaceType = returnVal ? testColPoint.GetSurfaceTypeB() : (uint8)SURFACE_TYPE_DEFAULT;
+#else
         float landlevel = testColPoint.GetPosition().z;
         uint8 surfaceType = testColPoint.GetSurfaceTypeB();
+#endif
         bool8 isSand = g_surfaceInfos.IsSand(surfaceType);
 
         bool8 isWater = false;

@@ -2327,7 +2327,14 @@ void CStreaming::LoadCdDirectory()
     // original bug: the name is read before the bound is tested, so with all eight images in use it reads past
     // ms_files
     i = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), the one noted above. That read past ms_files is
+    // undefined behaviour, which newer compilers (clang 22 and 23, gcc) may take as proof that the loop ends before the
+    // bound, and so read on past the table with eight images in use. The bound first
+    while (i < NUM_STREAMING_FILES && ms_files[i].m_name[0] != '\0')
+#else
     while (ms_files[i].m_name[0] != '\0' && i < NUM_STREAMING_FILES)
+#endif
     {
         if (ms_files[i].m_bRegister)
             LoadCdDirectory(ms_files[i].m_name, i);

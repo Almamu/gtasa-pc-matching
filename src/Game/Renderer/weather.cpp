@@ -1157,10 +1157,28 @@ void CWeather::RenderRainStreaks()
 
     RainStrength = (64.0f - CTimeCycle::m_FogReduction) / 64.0f * RainStrength;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC steps the streaks once a
+    // frame: the strength 1 toward its target, and each streak down by a random 0.01-0.1 m (to a whole metre, the
+    // coordinates being integers) and its alpha by 2-5. So the faster the frame rate, the faster the streaks fell and
+    // the sooner they were gone: a streak lived 132 ms at 25 fps, 56 at 60, 24 at 140, 11 at 300 and 2 uncapped,
+    // falling 25 m/s at 25 fps and 300 at 300. Here the steps are taken RAIN_FRAMES_PER_TIME_STEP times a time step
+    // (as AddRain's particles are): once a frame at PC's 25 fps, the fraction carried to the next frame, so 0, 1 or
+    // more times a frame. The streaks are still drawn every frame. At 25 fps nothing changes
+    static float rainStreakFramesDue;
+    rainStreakFramesDue += RAIN_FRAMES_PER_TIME_STEP * CTimer::GetTimeStep();
+    Int32 rainStreakFrames = (Int32)rainStreakFramesDue;
+    rainStreakFramesDue -= rainStreakFrames;
+    if (CurrentRainParticleStrength < RainStrength)
+        CurrentRainParticleStrength = MIN(CurrentRainParticleStrength + rainStreakFrames, RainStrength);
+    if (CurrentRainParticleStrength > RainStrength)
+        CurrentRainParticleStrength = MAX(CurrentRainParticleStrength - rainStreakFrames, RainStrength);
+#else
     if (CurrentRainParticleStrength < RainStrength)
         CurrentRainParticleStrength++;
     if (CurrentRainParticleStrength > RainStrength)
         CurrentRainParticleStrength--;
+#endif
     CurrentRainParticleStrength = MAX(0, CurrentRainParticleStrength);
     if (CurrentRainParticleStrength == 0)
         return;
@@ -1249,6 +1267,19 @@ void CWeather::RenderRainStreaks()
         TempBufferVerticesStored += 2;
         TempBufferIndicesStored += 2;
 
+#if defined(GTA_FIXES)
+        // the streak's fall and fade, RAIN_FRAMES_PER_TIME_STEP times a time step (above)
+        for (Int32 step = 0; step < rainStreakFrames; step++)
+        {
+            zCoor[i] -= CGeneral::GetRandomNumberInRange(0.01f, 0.1f);
+
+            int32 alphaSub = CGeneral::GetRandomNumberInRange(2, 5);
+            if (rainAlpha[i] <= alphaSub)
+                rainAlpha[i] = 0;
+            else
+                rainAlpha[i] -= alphaSub;
+        }
+#else
         zCoor[i] -= CGeneral::GetRandomNumberInRange(0.01f, 0.1f);
 
         int32 alphaSub = CGeneral::GetRandomNumberInRange(2, 5);
@@ -1256,6 +1287,7 @@ void CWeather::RenderRainStreaks()
             rainAlpha[i] = 0;
         else
             rainAlpha[i] -= alphaSub;
+#endif
     }
 
     if (TempBufferIndicesStored)

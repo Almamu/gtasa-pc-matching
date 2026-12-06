@@ -1,9 +1,9 @@
-// FAKEMATCH (#4416): the original read pathfind.h's bodies on Ped.h's side, after Physical.h and ahead of Ped.h's own
-// (CPathNode::GetCoors' copy, 667310, between CVector2D's operator= and CPed::GetDesireadHeading); only TaskGoTo.h
-// brings pathfind.h in here, after TaskBasic.h's Ped.h. Three of Ped.h's includes and pathfind.h ahead of TaskBasic.h
-// give that order (inc6 found a pathfind.h line in Ped.h does too, but Ped.h is shared)
-#include "../Audio/AEPedSpeechAudioEntity.h"
-#include "../Audio/AEPedWeaponAudioEntity.h"
+// The original read pathfind.h's bodies on Ped.h's side, after Physical.h and ahead of Ped.h's own (CPathNode::GetCoors'
+// copy, 667310, between CVector2D's operator= and CPed::GetDesireadHeading); only TaskGoTo.h brings pathfind.h in here,
+// after TaskBasic.h's Ped.h. PedAttractor.h, Physical.h and pathfind.h, headers the file uses, ahead of TaskBasic.h
+// give that order: PedAttractor.h is first for its IL, and which header gave the original's unit that IL isn't known
+// (inc6 found a pathfind.h line in Ped.h does it too, but Ped.h is shared)
+#include "../Peds/PedAttractor.h"
 #include "../Core/Physical.h"
 #include "../Control/pathfind.h"
 #include "TaskBasic.h"
@@ -48,7 +48,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"
@@ -4061,6 +4060,14 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
       m_bRunningAnim(false),
       m_bFirstTime(true)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). This constructor, unlike the one with an anim
+    // below, leaves m_iTimer as the task pool's slot held it (Android's too), and ProcessPed starts the 2 s timeout
+    // only from -1. So the slide ended on its first frame when the old value was below the game clock (the ped wasn't
+    // moved or turned to the spot), and had no timeout when it was above it (a ped that couldn't reach the spot slid
+    // on until something aborted the task). It starts at -1, as the other constructor's does
+    m_iTimer = -1;
+#endif
 }
 
 const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;

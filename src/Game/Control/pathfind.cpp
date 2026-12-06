@@ -2664,14 +2664,27 @@ void CPathFind::AddInteriorLink(Int32 Node1, Int32 Node2)
     Int32 FreeLink;
 
     FreeLink = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
+    // with all of a node's links in use the loop reads one past its row. That read is undefined behaviour, which newer
+    // compilers may take as proof that the loop ends before the bound. The bound first; a full row still writes at its
+    // end, as PC does
+    while (FreeLink < MAX_NUM_INTERIOR_NODE_LINKS && ConnectsToGiven[Node1][FreeLink] >= 0)
+#else
     while (ConnectsToGiven[Node1][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
+#endif
     {
         FreeLink++;
     }
     ConnectsToGiven[Node1][FreeLink] = Node2;
 
     FreeLink = 0;
+#if defined(GTA_FIXES)
+    // The same fix for Node2 (#4427, GTA_FIXES)
+    while (FreeLink < MAX_NUM_INTERIOR_NODE_LINKS && ConnectsToGiven[Node2][FreeLink] >= 0)
+#else
     while (ConnectsToGiven[Node2][FreeLink] >= 0 && FreeLink < MAX_NUM_INTERIOR_NODE_LINKS)
+#endif
     {
         FreeLink++;
     }
