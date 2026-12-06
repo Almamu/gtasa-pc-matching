@@ -401,6 +401,13 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
 
         aWheelSkidmarkType[i] = SKIDMARKTYPE_DEFAULT;
         bWheelBloody[i] = false;
+#if defined(GTA_FIXES)
+        // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): PC (and Android) leave bMoreSkidMarks
+        // as the pool's slot held it (the last car's, or a byte of another vehicle type), and PreRender reads it for
+        // every wheel, also before ProcessControl has set it, which is undefined for a bool that isn't 0 or 1. It
+        // starts false, as bWheelBloody does and as a new pool slot holds it on PC
+        bMoreSkidMarks[i] = false;
+#endif
     }
 
     nNoOfContactWheels = 0;
@@ -3799,7 +3806,16 @@ void CAutomobile::ProcessControl()
     if ((hFlagsLocal & HF_HYDRAULICS_INSTALLED) && m_vecMoveSpeed.Magnitude() < 0.2f)
     {
         bool bDoDamping = false;
+#if defined(GTA_FIXES)
+        // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): a car with hydraulics and no special
+        // col model (m_nSpecialColModel -1, any car that wasn't given a script's hydraulic controls) reads entry -1, the
+        // 40 bytes before the table, which is undefined. PC's bytes there are G_fGravity and GAME_VELOCITY_CONST
+        // (Transmission.cpp's, 0.004 and 0.0056), gpClumpToAddTo and vehicleUnreferencedWord (0), so neither pair is
+        // above 0.5 and the test is false. That's the result here, as Android's test of -1 gives it
+        if (GetStatus() == STATUS_PHYSICS && m_nSpecialColModel != -1 &&
+#else
         if (GetStatus() == STATUS_PHYSICS &&
+#endif
             ((CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_LEFT_WHEEL] > 0.5f &&
               CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_LEFT_WHEEL] > 0.5f) ||
              (CVehicle::m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[FRONT_RIGHT_WHEEL] > 0.5f &&
