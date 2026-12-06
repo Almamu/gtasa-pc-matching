@@ -73,6 +73,15 @@ void ProcSurfaceInfo_c::Exit()
         m_entityList.RemoveItem(pEntityItem);
         g_procObjMan.ReturnEntityToPool(pEntityItem);
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own leak (#4427, GTA_FIXES: the wiki's Fixes page). AddObject counted each dynamic object in
+        // CObject::nNoTempObjects, and ProcessTriangleRemoved takes it off again, but this path, run by every load and
+        // new game (ShutDownForRestart), deletes them without it. The count never goes back, so after enough loads it
+        // reaches MAX_TEMP_OBJECTS for good: no more dynamic procedural objects, flying car parts or beach toys. Here
+        // the count goes down as ProcessTriangleRemoved's does
+        if (pEntityItem->pData->GetIsTypeObject())
+            CObject::nNoTempObjects--;
+#endif
         pEntityItem->pData->DeleteRwObject();
         CWorld::Remove(pEntityItem->pData);
         delete pEntityItem->pData;
