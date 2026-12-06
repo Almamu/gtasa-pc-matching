@@ -1895,6 +1895,17 @@ bool CTheCarGenerators::Load()
 
     Init();
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfCarGenerators, sizeof(NumOfCarGenerators));
+#if defined(GTA_FIXES)
+    // A fix of PC's own code (#4427, saveA): the count from the save sizes a loop of a 16-bit counter, so a broken or
+    // edited save (the checksum is a plain sum) with more than 65,535 looped forever. PC tests each slot but not the
+    // count: one past NUM_CAR_GENERATORS fails the load, as a read error does; PC's own saves never have one
+    if ((UInt32)NumOfCarGenerators > NUM_CAR_GENERATORS)
+    {
+        NumOfCarGenerators = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(&ProcessCounter, sizeof(ProcessCounter));
     CGenericGameStorage::LoadDataFromWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter,
                                                 sizeof(GenerateEvenIfPlayerIsCloseCounter));
