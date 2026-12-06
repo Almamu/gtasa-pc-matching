@@ -276,14 +276,20 @@ void CAESound::SetPosition(CVector position)
     // and the reference is kept at least AE_DOPPLER_MIN_INTERVAL_MS old: a frame that long or longer makes the last
     // frame the reference, as PC does; a shorter one moves the reference along towards the last frame, to that long
     // ago. At 25 fps nothing changes.
+    // (winA) The steps are added up in integers, in 2^-32 ms. As a double the sum was a float on the Windows fixes
+    // build, whose x87 runs in RenderWare's single precision: past 2^24 ms of play in one session (4.7 hours) it went
+    // in steps of 2 ms and more, and a frame under half a step added nothing, so TimeNow stood still and no sound had
+    // any Doppler shift (from 9 hours at 1000 fps, 37 at 144). A time step times 2^32 is a whole number for any step
+    // from 2^-9 up (the least is 0.01), so every build adds each frame's milliseconds exactly: TimeNow is the sum rounded
     static UInt32 DopplerClockFrame = 0xFFFFFFFF;
-    static double DopplerClockMs = 0.0;
+    static UInt64 DopplerClock = 0;  // 2^-32 ms
     if (DopplerClockFrame != CTimer::m_FrameCounter)
     {
         DopplerClockFrame = CTimer::m_FrameCounter;
-        DopplerClockMs += CTimer::GetTimeStepNonClipped() * (1000.0 / TIMER_STEPS_PER_SECOND);
+        DopplerClock += (UInt64)((Int64)(CTimer::GetTimeStepNonClipped() * 4294967296.0f) *
+                                 (Int64)(1000.0f / TIMER_STEPS_PER_SECOND));
     }
-    UInt32 TimeNow = (UInt32)(DopplerClockMs + 0.5);
+    UInt32 TimeNow = (UInt32)((DopplerClock + 0x80000000) >> 32);
 
     if (m_FramePositionLastUpdated == 0)
     {
