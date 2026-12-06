@@ -3064,9 +3064,16 @@ bool CTaskSimpleJetPack::ProcessPed(CPed *pPed)
             else if (m_fThrustStrafe < -JETPACK_DEAD_STRAFE_LIMIT)
                 m_fThrustStrafe = -JETPACK_DEAD_STRAFE_LIMIT;
 
+#if defined(GTA_FIXES)
+            // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase)
+            pPed->m_fDesiredHeading += JETPACK_TURN_RATE *
+                                       CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * HALFPI / 1000.0f) *
+                                       CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
+#else
             pPed->m_fDesiredHeading += JETPACK_TURN_RATE *
                                        CMaths::Sin(CTimer::GetTimeInMilliseconds() * HALFPI / 1000.0f) *
                                        CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
+#endif
 
             if (pPed->GetPlayerData())
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
@@ -3443,10 +3450,19 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
+#if defined(GTA_FIXES)
+                // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase): the hovering jetpack's
+                // nozzles circle twice a second, and at 27.6 hours of play their angle was out by up to 8 degrees
+                fXRot = CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
+                        JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fYRot = CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
+                        JETPACK_NOZZLE_WOBBLE_ANGLE;
+#else
                 fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
                 fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
+#endif
             }
             else
             {
@@ -3466,10 +3482,17 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
+#if defined(GTA_FIXES)
+                fXRot = CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
+                        -JETPACK_NOZZLE_WOBBLE_ANGLE;
+                fYRot = CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
+                        JETPACK_NOZZLE_WOBBLE_ANGLE;
+#else
                 fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         -JETPACK_NOZZLE_WOBBLE_ANGLE;
                 fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
+#endif
             }
             else
             {

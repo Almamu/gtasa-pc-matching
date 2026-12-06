@@ -613,8 +613,17 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
                     vecUp.Normalise();
                 }
 
+#if defined(GTA_FIXES)
+                // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase): the shots' circle around the
+                // aim held one place for up to 256 ms late in the game
+                vecShotVector +=
+                    fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+                vecShotVector +=
+                    fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+#else
                 vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
                 vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+#endif
 
                 pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
             }
@@ -687,8 +696,15 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
                 vecUp.Normalise();
             }
 
+#if defined(GTA_FIXES)
+            vecShotVector +=
+                fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+            vecShotVector +=
+                fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+#else
             vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
             vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+#endif
 
             pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
         }

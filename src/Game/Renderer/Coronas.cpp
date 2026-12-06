@@ -193,10 +193,14 @@ void CRegisteredCorona::Update()
     // step) it's PC's step, and every rate fades in and out in 0.34-0.37 s
     // None when the game clock went back (a replay's start sets it to the recording's first frame): a negative step
     // took FadedIntensity past 255 or below 0, and the byte's conversion of that is undefined (UBSan, #4427)
-    float FadeStep = CMaths::Max(0.0f, (float)(floor(CTimer::GetTimeInMilliseconds() * (double)FadeSpeed /
+    // (clkA) The clocks' low 24 bits (CTimer::GetTimeInMillisecondsForPhase, #4956): the Windows fixes build's x87
+    // runs in RenderWare's single precision, so these doubles were floats there, and past 2^24 ms of the clock (4.7
+    // hours of play) the products lost the step: it came in lumps of 8 at 27.6 hours, and at 40 days in one lump of
+    // the whole 255, so coronas popped on and off. Where the low bits wrap (once in 4.7 hours) the step is none
+    float FadeStep = CMaths::Max(0.0f, (float)(floor(CTimer::GetTimeInMillisecondsForPhase() * (double)FadeSpeed /
                                                      CORONA_FADE_MS_PER_TIME_STEP) -
-                                               floor(CTimer::GetPreviousTimeInMilliseconds() * (double)FadeSpeed /
-                                                     CORONA_FADE_MS_PER_TIME_STEP)));
+                                               floor((CTimer::GetPreviousTimeInMilliseconds() & TIMER_PHASE_MASK) *
+                                                     (double)FadeSpeed / CORONA_FADE_MS_PER_TIME_STEP)));
     if (LOSCheck && ((CCoronas::SunBlockedByClouds && Identifier == SPECIALCORONA_SUNCORONA) ||
                      !CWorld::GetIsLineOfSightClear(Coordinates, CVector(TheCamera.GetPosition()), true, false, false,
                                                     false, false, false, false)))
