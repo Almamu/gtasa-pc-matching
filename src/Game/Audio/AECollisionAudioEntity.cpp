@@ -860,6 +860,20 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
                 CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L, SND_GENRL_BULLET_HITS_BULPED3L);
         while (SoundID == m_nLastBulletHitSoundID);
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own read past a table (#4427, GTA_FIXES: the wiki's Fixes page). ReportBulletHit makes a BMX's
+    // surface AE_SURFACE_TYPE_BMX (188), past g_surfaceInfos' NUM_SURFACE_TYPES (179), so PC read the tests below from
+    // CTimeCycle::m_fShadowDisplacementX[4]'s bits (as PlayLoopingCollisionSound does) and a bullet on a BMX sounded
+    // like water, wood, metal or a wall at random. Here a surface past the table is none of them, so dirt's, as in
+    // Android's table (209 surfaces, the ones past the data's all clear)
+    else if (HitSurface >= NUM_SURFACE_TYPES)
+    {
+        do
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULDIR01, SND_GENRL_BULLET_HITS_BULDIR03);
+        while (SoundID == m_nLastBulletHitSoundID);
+    }
+#endif
     else if (g_surfaceInfos.IsAudioWater(HitSurface))
     {
         do
