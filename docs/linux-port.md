@@ -1311,6 +1311,21 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
     RYDER2, SMOKE2, CRASH1 and CESAR1 (in a Savanna) each run 60 s of game time from their start at 30 and at 140 fps
     with no crash, cutscenes skipped. TRUTH1 and SYN1 run too, but their markers are in areas the save hasn't opened:
     four stars, and TRUTH1's CJ is killed (the mission ends, as it would on PC).
+- **Repeatable runs** (#4427, initE): two runs repeat frame for frame only if the building pool sits at the same
+  address. When the world is made, `CEntity::CreateEffects` seeds `rand()` with `day + this` for each entry-exit that
+  closes on a coin toss (`EEFLAG_RANDOMLY_CLOSED`: eight LA houses, models 3589, 3646, 3648 and 3649), and every
+  `rand()` number after that follows the seed. This is PC's own design, not a read of unset memory (Android seeds from
+  the address too). With ASLR, each launch closes a different set of those houses and starts a different random
+  sequence.
+  - **For a differential run** (one build with two settings, or two builds, compared frame by frame): run both under
+    `setarch -R` (gdb turns ASLR off by itself), with the same preloads and the same sanitizer options, and compare the
+    `rand()` state at the first logged frame. Two builds keep the pool in one place only if what they allocate before
+    `CPools::Initialise` is the same.
+  - **If the two states differ** but their low 12 bits agree, the pool moved by whole pages: something allocated
+    before `CPools::Initialise` changed.
+  - **What moves the pool:** the environment's size doesn't, and neither do CPU pinning or concurrent runs. That held
+    on the i386 ASan build from 1 byte to 130 KB of environment and for pads of 1 to 16 bytes, and on the plain i386
+    and x86-64 builds at 1 byte and at 60 KB. One extra 1 MB mapping made before `main` does.
 - **Windows**: tools/playtest.py's recipe (its prefix functions, now importable): a wine prefix of its own under
   `--work` (never `~/.wine`), sound into ALSA's null device, the logos and movies skipped in a throwaway copy of the exe,
   on a private Xvfb of 800x600 (an explicit display from :200 up; playtest.py no longer uses `-displayfd`) with openbox
