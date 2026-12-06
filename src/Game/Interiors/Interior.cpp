@@ -836,7 +836,15 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
                     }
                 }
 
+#if defined(GTA_FIXES)
+                // A fix of PC's own overflow (#4427, soakD; GTA_FIXES: the wiki's Fixes page): the list only empties when
+                // the player goes through an entry exit to somewhere else, so interiors furnished in between add to it
+                // with no limit, and a 33rd entry overwrites m_pEntryExit, which Init reads. Past the end an object is
+                // left out, as one in no list is (Init's list of furnished interiors beside it already has this check)
+                if (!stealDataSetup && g_interiorMan.m_numStealableObjects < MAX_STEALABLE_INFOS)
+#else
                 if (!stealDataSetup)
+#endif
                 {
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].pEntity = pFurnEntity->m_pData;
                     g_interiorMan.m_stealableInfos[g_interiorMan.m_numStealableObjects].modelIndex =
