@@ -1164,9 +1164,17 @@ void CCarCtrl::GenerateOneRandomCar()
                             DIRB_TO_FLT(ThePaths.FindLinkPointer(pNewVehicle->AutoPilot.NewLink)->DirYb) *
                                 pNewVehicle->AutoPilot.InvertDirNewLink) *
                         (1000.0f / pNewVehicle->AutoPilot.ActualSpeed);
+#if defined(GTA_PORT)
+                    // the ports (#4427, ubG): a time past 2^31 (4.29e9 was seen) keeps PC's low 32 bits of
+                    // __ftol2's 64-bit integer (dma.h's ClFtol), where x86's 32-bit conversion gives 0x80000000
+                    pNewVehicle->AutoPilot.TimeToLeaveLink = (Int32)ClFtol(
+                        CTimer::GetTimeInMilliseconds() -
+                        FractionBetweenLinks * pNewVehicle->AutoPilot.TimeToGetToNextLink);
+#else
                     pNewVehicle->AutoPilot.TimeToLeaveLink =
                         CTimer::GetTimeInMilliseconds() -
                         FractionBetweenLinks * pNewVehicle->AutoPilot.TimeToGetToNextLink;
+#endif
 
                     Interp = ((float)(CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink)) /
                              (float)pNewVehicle->AutoPilot.TimeToGetToNextLink;

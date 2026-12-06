@@ -868,7 +868,12 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, boo
     {
         if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >=
             GetBoundRadius() * GetBoundRadius())
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); 256 steps and more wrap
+            nNumChecks = (uint8)ClFtol(CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius()));
+#else
             nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius());
+#endif
     }
     else if (m_nPhysicalFlags.bDoorPhysics)
     {

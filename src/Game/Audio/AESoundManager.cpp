@@ -494,7 +494,13 @@ void CAESound::UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChan
         return;
     }
 
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a time past 32767 wraps
+    // negative (32800 seen)
+    m_nPlayTime = (Int16)ClFtol(m_nPlayTime + m_RelativePlaybackFrequency * TimeElapsed);
+#else
     m_nPlayTime = m_nPlayTime + m_RelativePlaybackFrequency * TimeElapsed;
+#endif
 
     if (m_nPlayTime >= VirtualChannelSoundLength)
     {

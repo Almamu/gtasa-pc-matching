@@ -1622,7 +1622,14 @@ void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*fac
 
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): the decision files' chances go up to 1000, which PC's __ftol2 wraps into the
+            // byte (500 is 244, 1000 is 232; dma.h's ClFtol). Clang 21-23 vectorise this loop in
+            // LoadDecisionMaker with saturating packs (packssdw, packuswb), on i386 and x86-64, which made them 255
+            m_probs[i][j] = (uint8)ClFtol(probs[i][j]);
+#else
             m_probs[i][j] = (uint8)probs[i][j];
+#endif
 
         for (j = 0; j < 2; j++)
             m_bools[i][j] = bools[i][j] != 0;
@@ -1676,7 +1683,12 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
         m_tasks[iEmptySlot] = (CTaskTypes::eTaskType)iTaskType;
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): PC's bits, as Set
+            m_probs[iEmptySlot][j] = (uint8)ClFtol(pProbs[j]);
+#else
             m_probs[iEmptySlot][j] = (uint8)pProbs[j];
+#endif
         for (j = 0; j < 2; j++)
             m_bools[iEmptySlot][j] = pBools[j];
     }
@@ -2215,10 +2227,19 @@ void CDecisionMakerTypesFileLoader::UnloadDecisionMaker(const int iDecisionMaker
 // PC keeps the healths in bytes, so the car health tests against 600 never pass
 void CMentalState::Process(const CPed &ped)
 {
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): healths of 256 and more wrap into the bytes on PC (a car's 1000 is 232; dma.h's
+    // ClFtol), where arm64 saturates them
+    m_iHealth = (uint8)ClFtol(ped.m_nHealth);
+
+    if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
+        m_iCarHealth = (uint8)ClFtol(ped.m_pMyVehicle->m_nHealth);
+#else
     m_iHealth = (uint8)ped.m_nHealth;
 
     if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
         m_iCarHealth = (uint8)ped.m_pMyVehicle->m_nHealth;
+#endif
 
     if (!ped.m_nPedFlags.bInVehicle)
     {

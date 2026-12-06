@@ -66,9 +66,22 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     // clock (PC's 25 fps frame): every frame at 25 fps, so 25 fps is unchanged and other rates get 25 fps's share
     if (CTimer::GetTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS !=
         CTimer::GetPreviousTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS)
+#if defined(GTA_PORT)
+        // the ports (#4427, ubG): a time past 2^31 (an Interp far out of 0-1 makes one: 3.8e9 and -8.1e9 were seen)
+        // keeps PC's low 32 bits of __ftol2's 64-bit integer (dma.h's ClFtol), where x86's 32-bit conversion gives
+        // 0x80000000 and arm64 saturates
+        TimeToLeaveLink = (Int32)ClFtol(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink);
+    else
+        TimeToLeaveLink =
+            (Int32)ClFtol(CMaths::Floor(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink + 0.5f));
+#else
         TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
     else
         TimeToLeaveLink = CMaths::Floor(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink + 0.5f);
+#endif
+#elif defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low 32 bits, as above
+    TimeToLeaveLink = (Int32)ClFtol(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink);
 #else
     TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
 #endif

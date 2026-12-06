@@ -1299,8 +1299,16 @@ void CEntity::ProcessLightsForEntity()
                 ColourMult *= CTimeCycle::GetSpriteBrightness();
 
                 CCoronas::RegisterCorona(
+#if defined(GTA_PORT)
+                    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a negative ColourMult
+                    // wraps the colours
+                    (u_native)this + C, NULL, (UInt8)ClFtol(ColourMult * pEffect->attr.l.m_colour.red),
+                    (UInt8)ClFtol(ColourMult * pEffect->attr.l.m_colour.green),
+                    (UInt8)ClFtol(ColourMult * pEffect->attr.l.m_colour.blue),
+#else
                     (u_native)this + C, NULL, ColourMult * pEffect->attr.l.m_colour.red,
                     ColourMult * pEffect->attr.l.m_colour.green, ColourMult * pEffect->attr.l.m_colour.blue,
+#endif
                     LightFade * 255.0f, Pos, SizeMult * pEffect->attr.l.m_coronaSize, pEffect->attr.l.m_lodDistance,
                     pEffect->attr.l.m_pCoronaTex, pEffect->attr.l.m_lensFlareType, pEffect->attr.l.m_reflectionType,
                     pEffect->attr.l.m_flags & LIGHT_FLAG_CORONA_LOS_CHECK, CCoronas::TRAIL_OFF, 0.0f,

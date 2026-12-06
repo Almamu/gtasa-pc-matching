@@ -1624,7 +1624,12 @@ void CPlane::PreRender()
         float fAbsDotProd = CMaths::Abs(dotProd);
         dotProd = fAbsDotProd - 32.0f;
         float fStreakAlpha = MAX(0.0f, dotProd);
+#if defined(GTA_PORT)
+        // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); 256 and more wrap
+        uint8 alpha = (uint8)ClFtol(fStreakAlpha);
+#else
         uint8 alpha = fStreakAlpha;
+#endif
 
         CVector wingOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_D_POSN);
         CVector wingOffset2 = wingOffset;
