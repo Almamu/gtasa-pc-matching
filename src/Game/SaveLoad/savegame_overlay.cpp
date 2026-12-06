@@ -23,6 +23,9 @@
 #include "../Objects/Object.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Peds/population.h"
+#if defined(GTA_FIXES)
+#include "../Peds/PopCycle.h"  // POPCYCLE_ZONETYPES, for the zones' load bounds
+#endif
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
@@ -67,6 +70,9 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Text/text.h"
 #include "../Peds/PlayerPed.h"
+#if defined(GTA_FIXES)
+#include "../Task/TaskAttack.h"  // MCOMBO_UNARMED_1 and MCOMBO_NUM, for the peds' load bounds
+#endif
 #include <string.h>
 
 // The numbers left bare in this file (#4452) are Android's literals too, each with a line where it's used: the dots
@@ -179,6 +185,23 @@ void CSimpleVariablesSaveStructure::Construct()
 
 void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the clock's hour, the weathers, the extra colour and the ped
+    // camera's zoom go into the game with no test, and each is later an index (the population cycle's time of day, the
+    // time cycle's colour tables, the camera's collision settings), so a broken or edited save (the checksum is a plain
+    // sum) read past those tables or crashed. A value out of its range fails the load, as a read error does, before
+    // any is applied; PC's own saves never have one
+    if (m_GameClockHours >= CLOCK_HOURS_PER_DAY || m_GameClockMinutes >= CLOCK_MINUTES_PER_HOUR ||
+        m_StoredGameClockHours >= CLOCK_HOURS_PER_DAY || m_StoredGameClockMinutes >= CLOCK_MINUTES_PER_HOUR ||
+        m_OldWeatherType >= WEATHER_LAST || m_NewWeatherType >= WEATHER_LAST ||
+        ((Int16)m_ForcedWeatherType >= WEATHER_LAST || (Int16)m_ForcedWeatherType < -1) ||
+        (UInt32)m_ExtraColour >= NUM_TIMECYCLE_HOURS || (UInt32)m_ExtraColourWeatherType >= WEATHER_LAST ||
+        m_PedZoom < ZOOM_ONE || m_PedZoom > ZOOM_THREE)
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
     versionNum = m_VersionNumber;
     CGame::bMissionPackGame = m_MissionPackGame;
     CGame::currLevel = (eLevelName)m_CurrLevel;
@@ -433,6 +456,16 @@ void CPedSaveStructure::Extract(CPed *pPed)
 
     pPed->m_nHealth = m_nHealth;
     pPed->m_nArmour = m_nArmour;
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the save's weapon slot, weapon types and entry exit index
+    // were used as they are. A slot past m_WeaponSlots is the first (unarmed), a weapon type past the weapon infos
+    // is no weapon, an extra melee combo outside CTaskSimpleFight::m_aComboData is the ped's first (unarmed), and an
+    // entry exit past the pool is none
+    if ((UInt8)m_nCurrentWeapon >= NUM_WEAPON_SLOTS)
+        m_nCurrentWeapon = 0;
+    if (m_nExtraMeleeCombo < MCOMBO_UNARMED_1 || m_nExtraMeleeCombo >= MCOMBO_NUM)
+        m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
+#endif
     pPed->m_nCurrentWeapon = m_nCurrentWeapon;
     pPed->SetCharCreatedBy(m_CharCreatedBy);
     pPed->m_nExtraMeleeCombo = m_nExtraMeleeCombo;
@@ -445,7 +478,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
 #else
         CWeaponSaveStructure *pWeapon = &m_WeaponSlots[i];
 #endif
+#if defined(GTA_FIXES)
+        if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED && (UInt32)pWeapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
+#else
         if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED)
+#endif
         {
             int32 modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
             if (modelId != -1)
@@ -467,7 +504,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
     pPed->SetCurrentWeapon(m_nCurrentWeapon);
 
     pPed->SetAreaCode(m_nAreaCode);
+#if defined(GTA_FIXES)
+    if (m_lastEntryExit >= 0 && m_lastEntryExit < CEntryExitManager::GetEntryExitPool().GetSize())
+#else
     if (m_lastEntryExit != -1)
+#endif
         pPed->m_pLastEntryExit = CEntryExitManager::GetEntryExitPool().GetSlot(m_lastEntryExit);
     else
         pPed->m_pLastEntryExit = NULL;
@@ -991,11 +1032,29 @@ bool CPools::LoadObjectPool()
 
     // unlike Android's, there's no failing on no objects and no checking for objects loaded on top of each other
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfObjectsToLoad, sizeof(NumOfObjectsToLoad));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the count, the pool slots and the models come from the
+    // save as they are. More objects than the pool holds, a slot past it, or a model the game doesn't have fails the
+    // load, as a read error does (a broken or edited save; the checksum is a plain sum)
+    if ((UInt32)NumOfObjectsToLoad > (UInt32)ms_pObjectPool->GetSize())
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
 
     for (; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
         CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+#if defined(GTA_FIXES)
+        if (PoolIndex < 0 || (PoolIndex >> POOL_INDEX_SHIFT) >= ms_pObjectPool->GetSize() ||
+            (UInt32)ModelIndex >= NUM_MODEL_INFOS || CModelInfo::GetModelInfo(ModelIndex) == NULL)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
 
         if ((pNewObject = ms_pObjectPool->GetSlot(PoolIndex >> POOL_INDEX_SHIFT)) != NULL)
             CPopulation::ConvertToDummyObject(ms_pObjectPool->GetSlot(PoolIndex >> POOL_INDEX_SHIFT));
@@ -1055,6 +1114,17 @@ bool CPools::LoadPedPool()
     CPed *pNewPed = NULL;
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfPedToLoad, sizeof(NumOfPedToLoad));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the count, the pool slots and the types come from the save
+    // as they are. PC saves only the player on foot (PEDTYPE_PLAYER1), so any other type, more peds than the pool
+    // holds, or a slot past it or already taken fails the load, as a read error does (a broken or edited save; the
+    // checksum is a plain sum). PC made no ped for another type and loaded its record into the last one (or NULL)
+    if ((UInt32)NumOfPedToLoad > (UInt32)ms_pPedPool->GetSize())
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
 
     // unlike Android's, only the player is made again: no special characters, no models streamed, and no other peds
     for (; NumOfPedsLoaded < NumOfPedToLoad; NumOfPedsLoaded++)
@@ -1062,6 +1132,14 @@ bool CPools::LoadPedPool()
         CGenericGameStorage::LoadDataFromWorkBuffer(&IndexNo, sizeof(IndexNo));
         CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
         CGenericGameStorage::LoadDataFromWorkBuffer(&PedType, sizeof(PedType));
+#if defined(GTA_FIXES)
+        if (PedType != PEDTYPE_PLAYER1 || IndexNo < 0 || (IndexNo >> POOL_INDEX_SHIFT) >= ms_pPedPool->GetSize() ||
+            !ms_pPedPool->GetIsFree(IndexNo >> POOL_INDEX_SHIFT))
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
 
         if (PedType == PEDTYPE_PLAYER1)
         {
@@ -1109,24 +1187,76 @@ bool CTheZones::Load()
 {
     UInt16 loop;
     Init();
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the three counts from the save sized the loops with no
+    // test, so a broken or edited save (the checksum is a plain sum) wrote past the zone arrays; the level, a zone's
+    // info index and level and an info's population type are read later as indexes too. A count past its array, an
+    // info past the infos, a level past MAX_LEVELS or a type past POPCYCLE_ZONETYPES fails the load, as a read error
+    // does; PC's own saves never have one
+    {
+        Int32 SavedLevel;
+        UInt16 SavedNavigationZones, SavedZoneInfos, SavedMapZones;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedLevel, sizeof(SavedLevel));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNavigationZones, sizeof(SavedNavigationZones));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedZoneInfos, sizeof(SavedZoneInfos));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedMapZones, sizeof(SavedMapZones));
+        if ((UInt32)SavedLevel >= MAX_LEVELS || SavedNavigationZones > MAX_NAVIGATION_ZONES ||
+            SavedZoneInfos > MAX_ZONE_INFOS || SavedMapZones > MAX_MAP_ZONES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        m_CurrLevel = (eLevelName)SavedLevel;
+        TotalNumberOfNavigationZones = SavedNavigationZones;
+        TotalNumberOfZoneInfos = SavedZoneInfos;
+        TotalNumberOfMapZones = SavedMapZones;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+#endif
 
     for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+#if defined(GTA_FIXES)
+        if (NavigationZoneArray[loop].ZoneInfoIndex >= MAX_ZONE_INFOS || NavigationZoneArray[loop].Level >= MAX_LEVELS)
+        {
+            NavigationZoneArray[loop].ZoneInfoIndex = 0;
+            NavigationZoneArray[loop].Level = LEVEL_GENERIC;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+#if defined(GTA_FIXES)
+        if (ZoneInfoArray[loop].ZonePopulationType >= POPCYCLE_ZONETYPES)
+        {
+            ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     for (loop = 0; loop < TotalNumberOfMapZones; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+#if defined(GTA_FIXES)
+        if (MapZoneArray[loop].ZoneInfoIndex >= MAX_ZONE_INFOS || MapZoneArray[loop].Level >= MAX_LEVELS)
+        {
+            MapZoneArray[loop].ZoneInfoIndex = 0;
+            MapZoneArray[loop].Level = LEVEL_GENERIC;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
@@ -1944,6 +2074,17 @@ bool CRestart::Load()
 
     Initialise();
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfHospitalRestarts, sizeof(NumberOfHospitalRestarts));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): The two counts from the save sized the loop with no test, so a broken
+    // or edited save (the checksum is a plain sum) wrote past the restart points. A count past the array fails the load, as a read
+    // error does; PC's own saves never have one
+    if (NumberOfHospitalRestarts > MAX_RESTART_POINTS)
+    {
+        NumberOfHospitalRestarts = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
@@ -1953,6 +2094,14 @@ bool CRestart::Load()
                                                     sizeof(HospitalRestartWhenToUse[loop]));
     }
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfPoliceRestarts, sizeof(NumberOfPoliceRestarts));
+#if defined(GTA_FIXES)
+    if (NumberOfPoliceRestarts > MAX_RESTART_POINTS)
+    {
+        NumberOfPoliceRestarts = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
@@ -2037,6 +2186,18 @@ bool CRadar::Load()
     {
 #if !defined(GTA_PORT)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+#if defined(GTA_FIXES)
+        // A memory-safety fix of PC's own code (#4427, saveA): the blip's entry-exit is its pool index + 1 in the save,
+        // and GetSlot tests no index, so a broken or edited save (the checksum is a plain sum) read past the pool. An
+        // index past it fails the load, as a read error does; PC's own saves never have one
+        if (ms_RadarTrace[loop].pEntryExit &&
+            (UInt32)((int32)ms_RadarTrace[loop].pEntryExit - 1) >= (UInt32)CEntryExitManager::GetEntryExitPool().GetSize())
+        {
+            ms_RadarTrace[loop].pEntryExit = NULL;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
         if (ms_RadarTrace[loop].pEntryExit)
             ms_RadarTrace[loop].pEntryExit =
                 CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
@@ -2047,6 +2208,16 @@ bool CRadar::Load()
             memcpy(&ms_RadarTrace[loop], &Serialized, offsetof(sRadarTraceSerialize, pEntryExit));
             memcpy(&ms_RadarTrace[loop].nBlipSprite, &Serialized.nBlipSprite,
                    sizeof(sRadarTraceSerialize) - offsetof(sRadarTraceSerialize, nBlipSprite));
+#if defined(GTA_FIXES)
+            // the same fix (#4427, saveA) for the ports' 32-bit structure
+            if (Serialized.pEntryExit &&
+                (UInt32)(Serialized.pEntryExit - 1) >= (UInt32)CEntryExitManager::GetEntryExitPool().GetSize())
+            {
+                ms_RadarTrace[loop].pEntryExit = NULL;
+                CGenericGameStorage::SetStorageFailed(true);
+                return false;
+            }
+#endif
             ms_RadarTrace[loop].pEntryExit =
                 Serialized.pEntryExit ? CEntryExitManager::GetEntryExitPool().GetSlot(Serialized.pEntryExit - 1) : NULL;
         }
@@ -2090,6 +2261,17 @@ bool CTheCarGenerators::Load()
 
     Init();
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfCarGenerators, sizeof(NumOfCarGenerators));
+#if defined(GTA_FIXES)
+    // A fix of PC's own code (#4427, saveA): the count from the save sizes a loop of a 16-bit counter, so a broken or
+    // edited save (the checksum is a plain sum) with more than 65,535 looped forever. PC tests each slot but not the
+    // count: one past NUM_CAR_GENERATORS fails the load, as a read error does; PC's own saves never have one
+    if ((UInt32)NumOfCarGenerators > NUM_CAR_GENERATORS)
+    {
+        NumOfCarGenerators = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(&ProcessCounter, sizeof(ProcessCounter));
     CGenericGameStorage::LoadDataFromWorkBuffer(&GenerateEvenIfPlayerIsCloseCounter,
                                                 sizeof(GenerateEvenIfPlayerIsCloseCounter));
@@ -2097,7 +2279,16 @@ bool CTheCarGenerators::Load()
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&slot_to_write_to, sizeof(slot_to_write_to));
         if (slot_to_write_to < NUM_CAR_GENERATORS)
+        {
             CGenericGameStorage::LoadDataFromWorkBuffer(&CarGeneratorArray[slot_to_write_to], sizeof(CCarGenerator));
+#if defined(GTA_FIXES)
+            // and the generator's last car is a vehicle handle that Process gives to GetAt, which tests no slot: one
+            // past the vehicle pool is none (PC saves no vehicles, so the handle only ever names a slot of this game)
+            if (CarGeneratorArray[slot_to_write_to].LatestCarID < -1 ||
+                (CarGeneratorArray[slot_to_write_to].LatestCarID >> POOL_INDEX_SHIFT) >= CPools::GetVehiclePool().GetSize())
+                CarGeneratorArray[slot_to_write_to].LatestCarID = -1;
+#endif
+        }
     }
     CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates,
                                                 sizeof(m_SpecialPlateHandler.m_nSpecialPlates));
@@ -2186,7 +2377,23 @@ bool CSetPieces::Save()
 
 bool CSetPieces::Load()
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): NumSetPieces from the save sizes CSetPieces::Update's loop
+    // with no test, so a broken or edited save (the checksum is a plain sum) read past aSetPieces every frame. A count
+    // past the array fails the load, as a read error does; PC's own saves never have one
+    {
+        Int32 SavedNumSetPieces;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumSetPieces, sizeof(SavedNumSetPieces));
+        if ((UInt32)SavedNumSetPieces > NUM_SETPIECES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        NumSetPieces = SavedNumSetPieces;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumSetPieces, sizeof(NumSetPieces));
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(aSetPieces, sizeof(aSetPieces));
     return true;
 }
@@ -2465,6 +2672,52 @@ bool CEntryExitManager::Load()
     int16 index;
     int16 linkIndex;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the stack's depth and every entry exit index come from the
+    // save with no test, so a broken or edited save (the checksum is a plain sum) wrote past ms_entryExitStack and read
+    // the pool's flags past their end (GetSlot); and a list with no -1 at its end read on past the file. A depth past
+    // ENTRYEXIT_STACK_SIZE (the game pushes no more, #5391) or a stack entry that isn't in the pool fails the load, as a
+    // read error does; a listed entry exit past the pool is skipped and a link past it is none; the list ends at the
+    // end of the file
+    {
+        int32 SavedStackPosn;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedStackPosn, sizeof(SavedStackPosn));
+        if ((UInt32)SavedStackPosn > ENTRYEXIT_STACK_SIZE)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        ms_entryExitStackPosn = SavedStackPosn;
+        for (int32 i = 0; i < ms_entryExitStackPosn; i++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index));
+            ms_entryExitStack[i] = index >= 0 && index < mp_poolEntryExits->GetSize() ? mp_poolEntryExits->GetSlot(index)
+                                                                                       : NULL;
+            if (ms_entryExitStack[i] == NULL)
+            {
+                ms_entryExitStackPosn = 0;
+                CGenericGameStorage::SetStorageFailed(true);
+                return false;
+            }
+        }
+    }
+
+    while (CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index)) && index != -1)
+    {
+        CEntryExit *pEE = index >= 0 && index < mp_poolEntryExits->GetSize() ? mp_poolEntryExits->GetSlot(index) : NULL;
+        uint16 flags;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, sizeof(flags));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&linkIndex, sizeof(linkIndex));
+        if (pEE)
+        {
+            pEE->flags = flags;
+            if (linkIndex >= 0 && linkIndex < mp_poolEntryExits->GetSize())
+                pEE->pLink = mp_poolEntryExits->GetSlot(linkIndex);
+            else
+                pEE->pLink = NULL;
+        }
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&ms_entryExitStackPosn, sizeof(ms_entryExitStackPosn));
     for (int32 i = 0; i < ms_entryExitStackPosn; i++)
     {
@@ -2489,6 +2742,7 @@ bool CEntryExitManager::Load()
         }
         CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index));
     }
+#endif
     return true;
 }
 
