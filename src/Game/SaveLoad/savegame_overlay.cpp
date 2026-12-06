@@ -2214,6 +2214,52 @@ bool CEntryExitManager::Load()
     int16 index;
     int16 linkIndex;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the stack's depth and every entry exit index come from the
+    // save with no test, so a broken or edited save (the checksum is a plain sum) wrote past ms_entryExitStack and read
+    // the pool's flags past their end (GetSlot); and a list with no -1 at its end read on past the file. A depth past
+    // ENTRYEXIT_STACK_SIZE (the game pushes no more, #5391) or a stack entry that isn't in the pool fails the load, as a
+    // read error does; a listed entry exit past the pool is skipped and a link past it is none; the list ends at the
+    // end of the file
+    {
+        int32 SavedStackPosn;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedStackPosn, sizeof(SavedStackPosn));
+        if ((UInt32)SavedStackPosn > ENTRYEXIT_STACK_SIZE)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        ms_entryExitStackPosn = SavedStackPosn;
+        for (int32 i = 0; i < ms_entryExitStackPosn; i++)
+        {
+            CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index));
+            ms_entryExitStack[i] = index >= 0 && index < mp_poolEntryExits->GetSize() ? mp_poolEntryExits->GetSlot(index)
+                                                                                       : NULL;
+            if (ms_entryExitStack[i] == NULL)
+            {
+                ms_entryExitStackPosn = 0;
+                CGenericGameStorage::SetStorageFailed(true);
+                return false;
+            }
+        }
+    }
+
+    while (CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index)) && index != -1)
+    {
+        CEntryExit *pEE = index >= 0 && index < mp_poolEntryExits->GetSize() ? mp_poolEntryExits->GetSlot(index) : NULL;
+        uint16 flags;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&flags, sizeof(flags));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&linkIndex, sizeof(linkIndex));
+        if (pEE)
+        {
+            pEE->flags = flags;
+            if (linkIndex >= 0 && linkIndex < mp_poolEntryExits->GetSize())
+                pEE->pLink = mp_poolEntryExits->GetSlot(linkIndex);
+            else
+                pEE->pLink = NULL;
+        }
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&ms_entryExitStackPosn, sizeof(ms_entryExitStackPosn));
     for (int32 i = 0; i < ms_entryExitStackPosn; i++)
     {
@@ -2238,6 +2284,7 @@ bool CEntryExitManager::Load()
         }
         CGenericGameStorage::LoadDataFromWorkBuffer(&index, sizeof(index));
     }
+#endif
     return true;
 }
 
