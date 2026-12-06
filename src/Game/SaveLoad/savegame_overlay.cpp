@@ -196,7 +196,7 @@ void CSimpleVariablesSaveStructure::Extract(uint32 &versionNum)
     CCheat::m_bHasPlayerCheated = m_bHasPlayerCheated;
     CTimer::m_snTimeInMilliseconds = m_TimeInMilliseconds;
 
-    // within about 1.8 hours of the 32-bit millisecond counter wrapping (after about 49.7 days): start again at 1
+    // within about 43 hours of the 32-bit millisecond counter wrapping (after about 49.7 days): start again at 1
     if (m_TimeInMilliseconds > 4140000000u)
     {
         CClock::ms_nLastClockTick = 1;
