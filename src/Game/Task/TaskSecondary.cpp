@@ -395,6 +395,16 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
       m_pAnim(NULL),
       m_bIsFirstTime(true)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_fHeadingOffset as the task pool's
+    // slot held it in this constructor and the next (Android's too); only the third sets it, and ProcessPed's first
+    // frame works it out from the entity's heading. SetPedPosition reads it before that frame: a script's
+    // TASK_PICK_UP_OBJECT (script10.cpp) gives the task, and IS_CHAR_HOLDING_OBJECT and
+    // CPedIntelligence::ProcessAfterPreRender place the object in the same frame, turned from the ped's heading by the
+    // slot's old float. ProcessPed then keeps that turn as the offset, and a NaN made the object's matrix and speed NaN
+    // (DRIV2: a snatched package counted as lost at sea, so the mission failed). It starts at 0, as in the third
+    m_fHeadingOffset = 0.0f;
+#endif
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;
 
@@ -420,6 +430,10 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
       m_bDontDropWhenAnimDone(false),
       m_pAnim(NULL)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): as in the constructor above
+    m_fHeadingOffset = 0.0f;
+#endif
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;
 
