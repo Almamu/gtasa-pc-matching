@@ -76,7 +76,15 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
     UInt32 Index = 0;
 
     // the slot search has no found test: a full array writes past its end
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
+    // with every slot in use the loop reads ScriptEffectSystemArray[NUM_SCRIPT_EFFECT_SYSTEMS], past the table. That
+    // read is undefined behaviour, which newer compilers (clang 22 and 23, gcc) may take as proof that a free slot is
+    // always found and so drop the bound. The bound first; a full table still writes at its end, as PC does
+    while ((Index < NUM_SCRIPT_EFFECT_SYSTEMS) && (ScriptEffectSystemArray[Index].bUsed))
+#else
     while ((ScriptEffectSystemArray[Index].bUsed) && (Index < NUM_SCRIPT_EFFECT_SYSTEMS))
+#endif
     {
         Index++;
     }
@@ -109,7 +117,12 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     UInt32 Index = 0;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as AddScriptEffectSystem's: the bound first
+    while ((Index < NUM_SCRIPT_SEARCHLIGHTS) && (ScriptSearchLightArray[Index].bUsed))
+#else
     while ((ScriptSearchLightArray[Index].bUsed) && (Index < NUM_SCRIPT_SEARCHLIGHTS))
+#endif
     {
         Index++;
     }
@@ -610,7 +623,12 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     UInt8 red, green, blue, alpha;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as AddScriptEffectSystem's: the bound first
+    while ((Index < NUM_SCRIPT_CHECKPOINTS) && (ScriptCheckpointArray[Index].bUsed))
+#else
     while ((ScriptCheckpointArray[Index].bUsed) && (Index < NUM_SCRIPT_CHECKPOINTS))
+#endif
     {
         Index++;
     }

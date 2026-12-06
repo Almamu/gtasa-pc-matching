@@ -1185,7 +1185,15 @@ int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float 
     UInt32 Index = 0;
 
     // original bug: no check that a free slot was found (Index 16 writes past the array)
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
+    // with every sphere in use the loop reads ScriptSphereArray[NUM_SCRIPT_SPHERES], past the table. That read is
+    // undefined behaviour, which newer compilers (clang 22 and 23, gcc) may take as proof that a free slot is always
+    // found and so drop the bound. The bound first; a full table still writes at its end, as PC does
+    while (Index < NUM_SCRIPT_SPHERES && ScriptSphereArray[Index].bUsed)
+#else
     while (ScriptSphereArray[Index].bUsed && Index < NUM_SCRIPT_SPHERES)
+#endif
         Index++;
     ScriptSphereArray[Index].bUsed = TRUE;
     ScriptSphereArray[Index].UniqueId = SphereId + Index;
