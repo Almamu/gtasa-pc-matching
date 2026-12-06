@@ -4066,7 +4066,13 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         }
 
         // A wave hit (a slam) is the volume under water rising by over 0.02 since fPrevVolume
+#if defined(GTA_PORT)
+        // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a fall of the volume
+        // by more than 3.2768 (-70000 seen) wraps
+        int16 nWaveHit = (int16)ClFtol((fVolumeUnderWater - fPrevVolume) * 10000.0f);
+#else
         int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
+#endif
 #if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC compares the volume
         // with the last frame's, and each frame of a slam pushes the hull up and brakes it. Over a short frame the
@@ -7240,7 +7246,13 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a dot product past 1
+    // makes it negative, which wraps
+    uint8 col = (uint8)ClFtol(32.0f * (1.0f - CMaths::Abs(dotProd)));
+#else
     uint8 col = 32.0f * (1.0f - CMaths::Abs(dotProd));
+#endif
 
     float tilt = 0.15f;
     if (GetModelIndex() == MODEL_FORKLIFT)

@@ -782,7 +782,14 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_RAM_PLAYER_STOPPED_SPEED)
+#if defined(GTA_PORT)
+                    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); the timer wraps past
+                    // 65535
+                    pVehicle->GetOutOfCarTimer =
+                        (UInt16)ClFtol(pVehicle->GetOutOfCarTimer + CTimer::GetTimeStep() * (1000.0f / 60.0f));
+#else
                     pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+#endif
                 else
                     pVehicle->GetOutOfCarTimer = 0;
 
@@ -841,7 +848,14 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             {
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_BLOCK_PLAYER_STOPPED_SPEED)
+#if defined(GTA_PORT)
+                    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); the timer wraps past
+                    // 65535
+                    pVehicle->GetOutOfCarTimer =
+                        (UInt16)ClFtol(pVehicle->GetOutOfCarTimer + CTimer::GetTimeStep() * (1000.0f / 60.0f));
+#else
                     pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+#endif
                 else
                     pVehicle->GetOutOfCarTimer = 0;
 

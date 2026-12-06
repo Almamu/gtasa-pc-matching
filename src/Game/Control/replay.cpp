@@ -357,7 +357,12 @@ void StorePedUpdatePacket(CPed *pPed, uint8 Index)
     CPacketPedUpdate *pPacket = (CPacketPedUpdate *)&CReplay::Record.field_4[CReplay::Record.field_0];
     pPacket->m_nIndex = Index;
     pPacket->m_nType = REPLAY_PACKET_PED_UPDATE;
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a heading past pi wraps
+    pPacket->m_nHeading = ClFtol(pPed->m_fCurrentHeading * REPLAY_ANGLE_PACK);
+#else
     pPacket->m_nHeading = pPed->m_fCurrentHeading * REPLAY_ANGLE_PACK;
+#endif
     pPacket->m_Matrix.CompressFromFullMatrix(*pPed->m_pMat);
     pPacket->m_nMotionAnimGroup = pPed->m_motionAnimGroup;
     pPacket->m_nLighting = pPed->m_lightingFromCollision * REPLAY_LIGHTING_PACK;
@@ -382,18 +387,40 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_1 = Index;
     field_4.CompressFromFullMatrix(*pVehicle->m_pMat);
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a negative health or
+    // gas pedal wraps, and so do the speeds and angles below
+    field_2 = ClFtol(CMaths::Min(VEHICLE_HEALTH_FULL, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK);
+    field_3 = ClFtol(pVehicle->m_fGasPedal * REPLAY_GAS_PEDAL_PACK);
+#else
     field_2 = CMaths::Min(VEHICLE_HEALTH_FULL, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK;
     field_3 = pVehicle->m_fGasPedal * REPLAY_GAS_PEDAL_PACK;
+#endif
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         field_1c = ((CAutomobile *)pVehicle)->Damage.m_Panels;
     else
         field_1c = 0;
+#if defined(GTA_PORT)
+    field_20[0] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.x, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
+        REPLAY_MOVE_SPEED_PACK);
+#else
     field_20[0] = CLAMP(pVehicle->m_vecMoveSpeed.x, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
+#endif
+#if defined(GTA_PORT)
+    field_20[1] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.y, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
+        REPLAY_MOVE_SPEED_PACK);
+#else
     field_20[1] = CLAMP(pVehicle->m_vecMoveSpeed.y, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
+#endif
+#if defined(GTA_PORT)
+    field_20[2] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.z, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
+        REPLAY_MOVE_SPEED_PACK);
+#else
     field_20[2] = CLAMP(pVehicle->m_vecMoveSpeed.z, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
+#endif
     field_1a = pVehicle->m_nModelIndex;
     field_2d = pVehicle->m_colour1;
     field_2e = pVehicle->m_colour2;
@@ -403,16 +430,26 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     if (pVehicle == FindPlayerVehicle() && gbFirstPersonRunThisFrame)
         field_2f_1 = false;
     if (pVehicle->m_nModelIndex == MODEL_RHINO)
+#if defined(GTA_PORT)
+        field_23 = ClFtol(((CAutomobile *)pVehicle)->GunOrientation * REPLAY_ANGLE_PACK);
+    else
+        field_23 = ClFtol(pVehicle->m_fSteerAngle * REPLAY_STEER_PACK);
+#else
         field_23 = ((CAutomobile *)pVehicle)->GunOrientation * REPLAY_ANGLE_PACK;
     else
         field_23 = pVehicle->m_fSteerAngle * REPLAY_STEER_PACK;
+#endif
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
         for (int32 i = 0; i < MAX_WHEELS; i++)
         {
             field_24[i] = pCar->m_aWheelRatios[i] * REPLAY_WHEEL_RATIO_PACK;
+#if defined(GTA_PORT)
+            field_28[i] = ClFtol(pCar->m_aWheelPitchAngles[i] * REPLAY_ANGLE_PACK);
+#else
             field_28[i] = pCar->m_aWheelPitchAngles[i] * REPLAY_ANGLE_PACK;
+#endif
         }
         field_18[0] = pCar->Door[FRONT_LEFT_DOOR].m_fAngle * REPLAY_DOOR_ANGLE_PACK;
         field_18[1] = pCar->Door[FRONT_RIGHT_DOOR].m_fAngle * REPLAY_DOOR_ANGLE_PACK;
