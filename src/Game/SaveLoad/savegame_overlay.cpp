@@ -64,6 +64,9 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Text/text.h"
 #include "../Peds/PlayerPed.h"
+#if defined(GTA_FIXES)
+#include "../Task/TaskAttack.h"  // MCOMBO_UNARMED_1 and MCOMBO_NUM, for the peds' load bounds
+#endif
 #include <string.h>
 
 // The numbers left bare in this file (#4452) are Android's literals too, each with a line where it's used: the dots
@@ -433,9 +436,12 @@ void CPedSaveStructure::Extract(CPed *pPed)
 #if defined(GTA_FIXES)
     // A memory-safety fix of PC's own code (#4427, saveA): the save's weapon slot, weapon types and entry exit index
     // were used as they are. A slot past m_WeaponSlots is the first (unarmed), a weapon type past the weapon infos
-    // is no weapon, and an entry exit past the pool is none
+    // is no weapon, an extra melee combo outside CTaskSimpleFight::m_aComboData is the ped's first (unarmed), and an
+    // entry exit past the pool is none
     if ((UInt8)m_nCurrentWeapon >= NUM_WEAPON_SLOTS)
         m_nCurrentWeapon = 0;
+    if (m_nExtraMeleeCombo < MCOMBO_UNARMED_1 || m_nExtraMeleeCombo >= MCOMBO_NUM)
+        m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
 #endif
     pPed->m_nCurrentWeapon = m_nCurrentWeapon;
     pPed->SetCharCreatedBy(m_CharCreatedBy);
