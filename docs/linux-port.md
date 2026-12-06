@@ -1065,6 +1065,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
   relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
   Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
+  The port's play holds the mouse that way too, in a window or full screen (`PortWindowHoldMouse`, #5357): PC keeps
+  the cursor in by re-centring it each frame (`Idle`'s `RsMouseSetPos`), which a window can't count on under Wayland
+  (no client warps there; SDL 3 only turns the warps into relative mode itself when two come within 30 ms, which the
+  30 fps limit's frames don't, and not again after a focus change). The menu, and the window losing the focus, free
+  it; while it's held the game's warps only say where the cursor goes when it's freed.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.

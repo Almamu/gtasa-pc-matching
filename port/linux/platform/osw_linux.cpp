@@ -1494,6 +1494,8 @@ static void HandleEvent(const PortEvent &event)
         if (!event.down) {
             AudioEngine.PauseAllSounds();
             ForegroundApp = FALSE;
+            // the mouse let go while the window is away; the main loop holds it again when play goes on (#5357)
+            PortWindowHoldMouse(false);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
         } else {
             AudioEngine.ResumeAllSounds();
@@ -1828,6 +1830,9 @@ int main(int argc, char **argv)
                 windowAway += PortNanoseconds() - windowAwaySince;
                 windowAwaySince = 0;
             }
+            // the port's: play holds the mouse in the window (relative mode), where PC's Idle re-centres the cursor
+            // each frame; the menu (the pause menu a focus change opens, CGame::InitAfterLostFocus) frees it (#5357)
+            PortWindowHoldMouse(gGameState == GS_PLAYING_GAME && !FrontEndMenuManager.m_field5c);
 
             if (trace && gGameState != lastState)
                 fprintf(stderr, "game state %u\n", (unsigned)(lastState = gGameState));
