@@ -634,6 +634,17 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char *pLine)
     pModel->SetLodDistance(lodDistance);
     pModel->SetAnimFile(animFileName);
 
+#if defined(GTA_FIXES)
+    // The dance club's light beams (gen_int5.ide's Light_box1, area 17) are drawn last, with no back-face culling and
+    // no shadows (0x200084), but write the depth buffer. In an interior the alpha entities' alpha test passes every
+    // pixel (CVisibilityPlugins::RenderEntity), so even the beams' faint edges hid the red marker that starts the
+    // dance minigame wherever they passed in front of it: C3dMarkers draws it later, in CSpecialFX::Render. The beams
+    // are drawn as if their line had IDE_FLAG_DONT_WRITE_ZBUFFER. Only that exact line, so a gen_int5.ide that sets
+    // them another way keeps its choice (#4948)
+    if (!stricmp(name, "Light_box1") &&
+        flags == (IDE_FLAG_NO_BACKFACE_CULLING | IDE_FLAG_DONT_RECEIVE_SHADOWS | IDE_FLAG_DRAW_LAST))
+        flags |= IDE_FLAG_DONT_WRITE_ZBUFFER;
+#endif
     SetClumpModelInfoFlags(pModel, flags);
 
     if (strcmp(animFileName, "null"))
