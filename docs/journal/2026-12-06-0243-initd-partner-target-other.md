@@ -13,8 +13,9 @@ makes, and (by byte) offsets 76-87: `m_targetPosOther`.
 follower never sets `m_targetPosOther`, and the constructor (TaskPartner.cpp) leaves it as the task pool's slot held
 it (Android's too). When a ped gets to its point and its partner hasn't, it passes its `m_targetPosOther` to the
 partner as the partner's point. From the leader that's right; from a follower that got there first it overwrote the
-leader's point with the slot's old bytes. A leader still waiting for its point then walked to that place (NaN in the
-255 run), or stood waiting on zeros until the task gave up.
+leader's point with the slot's old bytes, and a leader still waiting for its point then walked to that place. In the
+fill-255 run that was NaN, and four peds' positions became NaN; with PC-like slot reuse one follower passed on
+(0.819, -0.009, NaN).
 
 **Fix.** Under `GTA_FIXES` only the leader passes `m_targetPosOther` on; a follower leaves the leader's own point.
 
