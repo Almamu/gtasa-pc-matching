@@ -692,6 +692,27 @@ void CRope::Update()
                     // products bracketed)
                     if (m_pWinchCarriedObject)
                     {
+#if defined(GTA_FIXES)
+                        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns
+                        // the carried object a tenth of the way a frame, so a car the magnet or a crane holds 60 degrees
+                        // off the rope's line hangs along it (within 10 degrees) after 0.76 s at 25 fps, 0.14 s at 140
+                        // and 0.06 s at 300, where it snaps round. Here it keeps
+                        // ROPE_CARRIED_TURN_KEEP_PER_TIME_STEP of the way a time step (0.9 of it over 2.0, PC's 25 fps
+                        // frame), so it turns as fast at every rate and at 25 fps nothing changes
+                        float fTurn = 1.0f - CMaths::Pow(ROPE_CARRIED_TURN_KEEP_PER_TIME_STEP, CTimer::GetTimeStep());
+                        CMatrix OriginalMatrix(pWeightPhys->GetMatrix());
+                        pWeightPhys->GetMatrix().ForceUpVector(-Diff);
+                        CMatrix NewMatrix(pWeightPhys->GetMatrix());
+                        pWeightPhys->GetMatrix().xx = (fTurn * NewMatrix.xx) + ((1.0f - fTurn) * OriginalMatrix.xx);
+                        pWeightPhys->GetMatrix().yx = (fTurn * NewMatrix.yx) + ((1.0f - fTurn) * OriginalMatrix.yx);
+                        pWeightPhys->GetMatrix().zx = (fTurn * NewMatrix.zx) + ((1.0f - fTurn) * OriginalMatrix.zx);
+                        pWeightPhys->GetMatrix().xy = (fTurn * NewMatrix.xy) + ((1.0f - fTurn) * OriginalMatrix.xy);
+                        pWeightPhys->GetMatrix().yy = (fTurn * NewMatrix.yy) + ((1.0f - fTurn) * OriginalMatrix.yy);
+                        pWeightPhys->GetMatrix().zy = (fTurn * NewMatrix.zy) + ((1.0f - fTurn) * OriginalMatrix.zy);
+                        pWeightPhys->GetMatrix().xz = (fTurn * NewMatrix.xz) + ((1.0f - fTurn) * OriginalMatrix.xz);
+                        pWeightPhys->GetMatrix().yz = (fTurn * NewMatrix.yz) + ((1.0f - fTurn) * OriginalMatrix.yz);
+                        pWeightPhys->GetMatrix().zz = (fTurn * NewMatrix.zz) + ((1.0f - fTurn) * OriginalMatrix.zz);
+#else
                         CMatrix OriginalMatrix(pWeightPhys->GetMatrix());
                         pWeightPhys->GetMatrix().ForceUpVector(-Diff);
                         CMatrix NewMatrix(pWeightPhys->GetMatrix());
@@ -704,6 +725,7 @@ void CRope::Update()
                         pWeightPhys->GetMatrix().xz = (0.1f * NewMatrix.xz) + (0.9f * OriginalMatrix.xz);
                         pWeightPhys->GetMatrix().yz = (0.1f * NewMatrix.yz) + (0.9f * OriginalMatrix.yz);
                         pWeightPhys->GetMatrix().zz = (0.1f * NewMatrix.zz) + (0.9f * OriginalMatrix.zz);
+#endif
                     }
                     else
                         pWeightPhys->GetMatrix().ForceUpVector(-Diff);

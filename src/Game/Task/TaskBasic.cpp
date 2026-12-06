@@ -2492,7 +2492,17 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed *pPed)
 
     // PC has no `iSecondarySlot >= 0` test here
     CTask *pTaskSecondaryPerformed;
+#if defined(GTA_FIXES)
+    // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): a ped the group has no secondary task for
+    // gets slot -1, and PC reads m_tasksSecondary[-1], which is undefined. In PC's CTaskManager that's the last primary
+    // task, m_tasks[TASK_PRIORITY_DEFAULT], so it reads that by name (Android tests the slot and takes NULL)
+    if (iSecondarySlot >= 0)
+        pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+    else
+        pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_DEFAULT);
+#else
     pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+#endif
 
     if (m_pTaskSecondaryGroup && m_pTaskSecondaryGroup == pTaskSecondaryGroup && 0 == pTaskSecondaryPerformed)
     {

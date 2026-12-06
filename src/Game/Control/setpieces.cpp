@@ -14,6 +14,9 @@
 #include "../Task/TaskPolice.h"
 #include "../Vehicles/Automobile.h"
 
+// The number left bare in this file (#4452): the set pieces' cars start off at 2/3 of a unit a time step, as Android
+// has it
+
 Int32 CSetPieces::NumSetPieces;
 bool CSetPieces::bDebug;
 CSetPiece CSetPieces::aSetPieces[NUM_SETPIECES];

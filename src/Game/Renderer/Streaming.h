@@ -113,7 +113,7 @@ public:
 
 struct CStreamingFile
 {
-    char m_name[40];
+    char m_name[40];  // #4452: a streaming file's name, as Android has it
     bool m_bRegister;
     int32 m_lsn;
 };
@@ -351,7 +351,7 @@ private:
     static bool m_bBoatsNeeded;
 public:
     static int32 ms_numPedsLoaded;
-    static Int32 ms_NextPedToLoadFromGroup[18];  // one per POPCYCLE_TYPEGROUPS (PopCycle.h isn't included here)
+    static Int32 ms_NextPedToLoadFromGroup[18];  // one per POPCYCLE_TYPEGROUPS (PopCycle.h isn't included here, #4452)
     static Int32 ms_pedsLoaded[MAX_PEDS_LOADED];
     static bool m_bStreamHarvesterModelsThisFrame;
     static CLoadedCarGroup ms_vehiclesLoaded;

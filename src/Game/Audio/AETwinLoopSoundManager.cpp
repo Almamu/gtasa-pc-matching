@@ -7,6 +7,8 @@
 #include "AESoundManager.h"
 #include "../Core/Timer.h"
 
+// The numbers left bare in this file (#4452), Android's literals too: the sounds' random start percentages (0 to 99)
+
 
 void CAETwinLoopSoundEntity::Initialise(Int16 BankSlotID, Int16 FirstSoundID, Int16 SecondSoundID,
                                         CAEAudioEntity *pAudioEntity, UInt16 MinSwapTime, UInt16 MaxSwapTime,

@@ -606,7 +606,7 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
     else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         nNumWheelsOnGround = ((CBike *)pVehicleToCheck)->nNoOfContactWheels;
 
-    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) ||
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < MAX_WHEELS) ||
         pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
     {
         if (pVehicleToCheck->CanPedStepOutCar(false))
@@ -1434,10 +1434,35 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
     *ppList = this;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). The game has NUM_SCRIPTS (96) scripts, and PC's
+// StartNewScript takes the first idle one with no test, so with all of them running it reads the next one through
+// NULL (0x464c20). The commands that start a script (START_NEW_SCRIPT, LAUNCH_MISSION, START_NEW_STREAMED_SCRIPT,
+// LOAD_AND_LAUNCH_MISSION_INTERNAL) ask this first and wait on the command until a script is free; StartNewScript
+// starts none and gives NULL, and an object's brain waits (StartNewStreamedScriptBrain)
+Bool8 CTheScripts::AllScriptsRunning()
+{
+    static Bool8 bSaid;
+
+    if (pIdleScripts != NULL)
+        return FALSE;
+    if (!bSaid)
+    {
+        bSaid = TRUE;
+        fprintf(stderr, "CTheScripts: all %d scripts are running: a new one waits until one ends\n", NUM_SCRIPTS);
+    }
+    return TRUE;
+}
+#endif
+
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
 {
     CRunningScript *pNewOne;
 
+#if defined(GTA_FIXES)
+    if (AllScriptsRunning())
+        return NULL;
+#endif
     pNewOne = pIdleScripts;
     pNewOne->RemoveScriptFromList(&pIdleScripts);
     pNewOne->Init();
@@ -2097,7 +2122,19 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
     }
     else
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES: the wiki's Fixes page). With no sequence open, as
+        // when OPEN_SEQUENCE_TASK found no free slot (it gives the script -1 and goes on), ms_iActiveSequence is -1,
+        // and PC adds the task to the sequence before the array: its task pointers land on ms_bIsOpened's last 24
+        // flags, the missions' half, which then stay set, so those slots are never given out again. Here the task is
+        // dropped, as AddTask drops one when the sequence is full
+        if (CTaskSequences::ms_iActiveSequence >= 0)
+            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+        else
+            delete pTask;
+#else
         CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
     }
 }
 
@@ -2540,6 +2577,15 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         CRunningScript *pNewOne;
         Int32 NewScriptStartIndex;
 
+#if defined(GTA_FIXES)
+        // all the scripts running: this one waits on this command, which is read again next frame
+        // (CTheScripts::AllScriptsRunning)
+        if (CTheScripts::AllScriptsRunning())
+        {
+            PCPointer -= sizeof(Int16);
+            return 1;
+        }
+#endif
         CollectParameters(1);
         if (ScriptParams[0] >= 0)
             NewScriptStartIndex = ScriptParams[0];
@@ -3564,6 +3610,14 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     {
         CRunningScript *pNewOne;
 
+#if defined(GTA_FIXES)
+        // all the scripts running: this one waits on this command (CTheScripts::AllScriptsRunning)
+        if (CTheScripts::AllScriptsRunning())
+        {
+            PCPointer -= sizeof(Int16);
+            return 1;
+        }
+#endif
         CollectParameters(1);
         pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
         return 0;
@@ -3917,6 +3971,31 @@ Int8 CRunningScript::ProcessOneCommand()
     NotForLatestExpression = (CurrentCommand & COMMAND_NOT_FLAG) ? TRUE : FALSE;
     CurrentCommand &= COMMAND_ID_MASK;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveB): PC indexes the table by the command / 100 with no test, so a
+    // command from 2700 to 32767 calls what lies after its 27 handlers (0x8a61d4: DbgLineColour's 0xffff, then
+    // CShopping::ms_sectionNames' strings) as code. No script that runs on PC has one, as PC's last command is
+    // COMMAND_DO_DEBUG_STUFF (2638): only corrupt script bytes do, such as a broken or edited save's PC that isn't at
+    // a command's start. That script ends here as TERMINATE_THIS_SCRIPT ends it, with a line on stderr. (Android
+    // sends 2700 and up to its last handler, which has its 2700-2704; a command a handler doesn't have returns -1
+    // there and here, and the script carries on next frame)
+    if (CurrentCommand >= NUM_COMMANDS_PER_PROCESS_FUNCTION *
+                              (Int16)(sizeof(processCommandFuncs) / sizeof(processCommandFuncs[0])))
+    {
+        static int said;  // the first ten, as a broken script started again would say it each time
+        if (said < 10)
+        {
+            UInt8 *pCommand = PCPointer - sizeof(Int16);
+            said++;
+            fprintf(stderr, "CRunningScript::ProcessOneCommand: script %.8s's command %d at %s%d has no handler "
+                            "(its script bytes are broken): the script ends\n",
+                    ScriptName, (int)CurrentCommand, bIsThisAStreamedScript ? "streamed script offset " : "",
+                    bIsThisAStreamedScript ? (int)(pCommand - BaseAddressOfThisScript)
+                                           : (int)(pCommand - CTheScripts::ScriptSpace));
+        }
+        return ProcessCommands0To99(COMMAND_TERMINATE_THIS_SCRIPT);
+    }
+#endif
     fn = processCommandFuncs[CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION];
     return (this->*fn)(CurrentCommand);
 }

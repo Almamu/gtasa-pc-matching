@@ -6,6 +6,9 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 
+// The numbers left bare in this file (#4452): the text's colours, as CRGBA literals (black shadows, white headers, grey
+// names)
+
 // CCredits::Render is inline on PC: main.cpp's callers inline it, and its out-of-line copy at 0x53d5b0 is main.cpp's (#161)
 
 void CCredits::RenderCredits()

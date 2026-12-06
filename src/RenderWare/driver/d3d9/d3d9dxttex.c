@@ -54,7 +54,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    The decoding's bare numbers are DXT's own arithmetic: the 565 end colours widen to bytes by shifting red and blue up
    3 and green up 2; a four-colour block's two others sit at a third and two thirds between the ends (the `* 2 ... / 3`),
    a three-colour block's at the midpoint, with index 3 transparent black; DXT5's alphas step by sevenths, or by fifths
-   with 0 and 255 last. A decoded texel is 4 bytes (the `* 4` in the destination addresses) */
+   with 0 and 255 last. A decoded texel is 4 bytes (the `* 4` in the destination addresses) (#4452) */
 #define DXTBLOCKWIDTH 4 /* real name unknown */
 #define DXTBLOCKHEIGHT 4 /* real name unknown */
 #define DXTBLOCKWIDTHSHIFT 2 /* real name unknown */
@@ -739,6 +739,13 @@ struct DDS_HEADER
         pixelFormat = (_pixelFormat);                                                                                  \
     }                                                                                                                  \
     MACRO_STOP
+
+/* The DDS reader's bare numbers (#4452) are the formats' own, as the DXT decoding's above: a pixel's bits
+   (dwRGBBitCount's 8, 16, 24, 32 and 64) and bytes (a row's stride is the width times 1, 2, 3, 4 or 8), the 32-bit RGBA
+   image the formats that can't be used are converted through (4 bytes a texel, alpha 0xff where the file has none), a
+   compressed raster's 16 bits a texel, and the conversions' masks and shifts, which d3d9convrt.c's comment spells out
+   (A16B16G16R16 keeps each channel's high byte, src[1], [3], [5] and [7]). The DXT1 scan's index 3 is a three-colour
+   block's transparent texel */
 
 /* The decompressors above */
 RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);

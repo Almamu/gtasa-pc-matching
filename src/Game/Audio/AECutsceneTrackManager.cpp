@@ -16,6 +16,9 @@ enum eCutsceneStreams
     CUTSCENE_STREAM,
 };
 
+// The numbers left bare in this file (#4452), Android's literals too: the 14 beat tracks a cutscene picks by number,
+// and the cutscene track's volume of -3 dB
+
 // PC's fifth entry is AUDIO_TRACK_BEATS_FPRESIDENT (177), where Android's is AUDIO_TRACK_BEATS_GTHANG (178)
 Int16 gBeatTrackLookup[14] = {
     AUDIO_TRACK_BEATS_LOWRIDER_EASY,
@@ -97,7 +100,9 @@ void CAECutsceneTrackManager::PauseTrack(Bool8 On)
 void CAECutsceneTrackManager::StartTrackPlayback()
 {
     AEAudioHardware.DisableBassEq();
-    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, CUTSCENE_STREAM, 0x27);
+    AEAudioHardware.SetChannelFlags(m_nHardwareClientHandle, CUTSCENE_STREAM,
+                                    AE_CHANNEL_FRONT_END | AE_CHANNEL_UNCOMPRESSABLE | AE_CHANNEL_UNDUCKABLE |
+                                        AE_CHANNEL_STREAM);
     AEAudioHardware.SetChannelVolume(m_nHardwareClientHandle, CUTSCENE_STREAM, -3.0f, false);
     AEAudioHardware.StartTrackPlayback();
 }

@@ -7,6 +7,9 @@
 #include <stdint.h>
 #endif
 
+/* The numbers left in this file: the colour bytes' 1/255 to a unit float and the border colour's opaque black
+   (0xff000000) (#4452) */
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3d9/d3d9rendst.c#1 $";
 

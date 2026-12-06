@@ -106,6 +106,26 @@ enum ePedState
 // a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
 // DWARF's eWeaponSlot has no count and Android has the literal
 #define NUM_WEAPON_SLOTS 13  // real name unknown
+// CPed::ProcessControl: a fading ped's alpha steps out by PED_FADE_OUT_STEP and in by PED_FADE_IN_STEP a frame (a 40 ms
+// step with GTA_FIXES), a bleeding ped's drops are drawn within the camera's 50 (squared here), and a drugged ped talks
+// once in this many frames (40 ms steps with GTA_FIXES). PositionPedOutOfCollision leaves this much room between a ped
+// and the car's bounding box, at its sides and ends. Real names unknown: Android has the literals
+#define PED_FADE_OUT_STEP 8  // real name unknown
+#define PED_FADE_IN_STEP 16  // real name unknown
+#define PED_BLEED_DRAW_DIST_SQR 2500.0f  // real name unknown
+#if defined(GTA_FIXES)
+// a bleeding ped's countdown (BleedingFrames) steps once every PED_BLEED_FRAME_MS of the game clock, and a pool is
+// dropped once every PED_BLEED_POOL_MS (#4956): PC's frame at its 25 fps, and its four frames
+#define PED_BLEED_FRAME_MS 40
+#define PED_BLEED_POOL_MS 160
+#endif
+#define PED_DRUGGED_CHAT_PERIOD 16384  // real name unknown
+#define PED_CAR_BOX_CLEARANCE 0.355f  // real name unknown
+// CPed::PositionAttachedPed: a ped attached to a FIRELA with its offset's z more than this far down rides the ladder's
+// node (CAR_MISC_B), the offset taken back up by PED_FIRELA_LADDER_Z_SHIFT. Real names unknown: Android has the
+// literals
+#define PED_FIRELA_LADDER_MIN_DEPTH 900.0f  // real name unknown
+#define PED_FIRELA_LADDER_Z_SHIFT 1000.0f  // real name unknown
 
 enum eMoveState
 {
@@ -261,6 +281,22 @@ enum
 
 // m_fHitHeadHeight when nothing is above the ped's head. Real name unknown: Android has the literal
 #define PED_NO_HIT_HEAD_HEIGHT 99999.99f  // real name unknown
+// CPed::DoFootLanded's footprints (and CTaskSimpleJump::Launch's blood ones, both feet at a jump): a shadow this far
+// under the foot and ahead of it, this long each way (the sand prints flip it); a blood print is this wide each way and
+// stays this many milliseconds, and each one takes this off m_nTimeOfDeath's count (TaskBasic.h's
+// BLOODY_FOOTPRINTS_COUNT).
+// Real names unknown: Android has the literals
+#define PED_FOOTPRINT_DROP 0.1f  // real name unknown
+#define PED_FOOTPRINT_FORWARD 0.2f  // real name unknown
+#define PED_FOOTPRINT_HALF_LENGTH 0.26f  // real name unknown
+#define PED_BLOODY_FOOTPRINT_HALF_WIDTH 0.14f  // real name unknown
+#define PED_BLOODY_FOOTPRINT_LIFETIME 3000  // real name unknown
+#define PED_BLOODY_FOOTPRINT_STEP 20  // real name unknown
+#if defined(GTA_FIXES)
+// the count's extra step a frame (CPed::PlayFootSteps) comes once every this many ms of the game clock (#4956): PC's frame
+// at its 25 fps
+#define PED_BLOODY_FOOTPRINT_FRAME_MS 40
+#endif
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
@@ -288,7 +324,7 @@ protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
 public:
-    AnimBlendFrameData *m_aPedFrames[19];  // 0x488
+    AnimBlendFrameData *m_aPedFrames[19];  // 0x488: HierarchyIds.h's MAX_PED_NODES, not included here (#4452)
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
@@ -486,9 +522,6 @@ public:
     float GetBikeRidingSkill();
     int32 GetPedState() const { return m_nPedState; }
     const char *GetPedStateString();
-    // FAKEMATCH (#4831): no definition and no caller: 41be60 is CPlayerPed's inline (#4819, Android's calls). Kept as a
-    // count payment: without it Stats.cpp's 55a780 has no room downward
-    Int32 GetWantedLevel();
     void SetPedState(const ePedState pedState);
     void SetLookTimer(uint32 nTime);
     void ClearLook();

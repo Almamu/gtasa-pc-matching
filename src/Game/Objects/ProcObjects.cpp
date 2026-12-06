@@ -18,6 +18,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84fd00-84fda0, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the rotations' degrees to radians (/ 180.0f *
+// PI, where Maths.h's DEGTORAD multiplies first), the 0.95f ground normal below which an object is aligned to the
+// slope, a triangle's centre as 0.3333f of its corners, and procobj.dat's name buffers (64)
+
 
 ProcObjectMan_c g_procObjMan;
 
@@ -69,6 +73,15 @@ void ProcSurfaceInfo_c::Exit()
         m_entityList.RemoveItem(pEntityItem);
         g_procObjMan.ReturnEntityToPool(pEntityItem);
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own leak (#4427, GTA_FIXES: the wiki's Fixes page). AddObject counted each dynamic object in
+        // CObject::nNoTempObjects, and ProcessTriangleRemoved takes it off again, but this path, run by every load and
+        // new game (ShutDownForRestart), deletes them without it. The count never goes back, so after enough loads it
+        // reaches MAX_TEMP_OBJECTS for good: no more dynamic procedural objects, flying car parts or beach toys. Here
+        // the count goes down as ProcessTriangleRemoved's does
+        if (pEntityItem->pData->GetIsTypeObject())
+            CObject::nNoTempObjects--;
+#endif
         pEntityItem->pData->DeleteRwObject();
         CWorld::Remove(pEntityItem->pData);
         delete pEntityItem->pData;

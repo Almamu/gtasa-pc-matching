@@ -501,7 +501,15 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
     CVector vecShotVector(0.0f, 0.0f, 0.0f);
     CVector vecShotOrigin;
     CVector vecShotGunBarrel = *pBarrelPosn;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427): fxShotVector, the gun's direction for its shell, starts as the shooter's forward,
+    // as the untargeted shot's below. A ped firing at a target before its arm has reached it (no
+    // PEDIK_GUN_REACHED_TARGET and not a crosshair gun) sets nothing and fires no bullet, but the gun's flash and shell
+    // are still made, and PC placed the shell back along whatever the stack slot held (Android's is unset too)
+    CVector fxShotVector = pEntity->GetMatrix().GetForward();
+#else
     CVector fxShotVector;
+#endif
     CColPoint colPoint;
     CEntity *pHitEntity = NULL;
 
@@ -605,8 +613,17 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
                     vecUp.Normalise();
                 }
 
+#if defined(GTA_FIXES)
+                // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase): the shots' circle around the
+                // aim held one place for up to 256 ms late in the game
+                vecShotVector +=
+                    fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+                vecShotVector +=
+                    fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+#else
                 vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
                 vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+#endif
 
                 pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
             }
@@ -679,8 +696,15 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
                 vecUp.Normalise();
             }
 
+#if defined(GTA_FIXES)
+            vecShotVector +=
+                fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+            vecShotVector +=
+                fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() * fPlayerAimRotRate);
+#else
             vecShotVector += fAccuracy * vecRight * CMaths::Sin(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
             vecShotVector += fAccuracy * vecUp * CMaths::Cos(CTimer::GetTimeInMilliseconds() * fPlayerAimRotRate);
+#endif
 
             pThisPed->GetPlayerData()->m_fAttackButtonCounter += pWeaponInfo->GetWeaponDamage() / 25.0f;
         }

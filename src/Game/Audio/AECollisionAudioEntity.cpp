@@ -801,6 +801,28 @@ void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity *pEntityA, CEnti
 
     fRelativeFrequency = MAX(fScalingFactor, 0.75f) * 0.8f;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own read past a table (#4427, GTA_FIXES: the wiki's Fixes page). The audio engine's own surfaces,
+    // AE_SURFACE_TYPE_BMX to AE_SURFACE_TYPE_PUNCHBAG (188-194: ReportCollision's BMX, satchel charge, grenade, pool
+    // ball, basketball and punchbag), are past g_surfaceInfos' NUM_SURFACE_TYPES (179). PC reads their grass, water
+    // and metal bits from the .bss after it, CTimeCycle's ped shadow values (a BMX's from m_fShadowDisplacementX[4], a
+    // pool ball's from m_fShadowSideY[0]), so a BMX's or a pool ball's scrape took its loop from a float's low bits.
+    // Here they are none of the three, as in Android's table (209 surfaces, the ones past the data's all clear): the
+    // other surface's loop, or gravel's
+    Bool8 bInTableA = SurfaceA < NUM_SURFACE_TYPES;
+    Bool8 bInTableB = SurfaceB < NUM_SURFACE_TYPES;
+
+    if ((bInTableA && g_surfaceInfos.IsAudioGrass(SurfaceA)) || (bInTableB && g_surfaceInfos.IsAudioGrass(SurfaceB)))
+        SoundID = SND_GENRL_COLLISIONS_GRASS_SKID;
+    else if ((bInTableA && g_surfaceInfos.IsAudioWater(SurfaceA)) ||
+             (bInTableB && g_surfaceInfos.IsAudioWater(SurfaceB)))
+        SoundID = SND_GENRL_COLLISIONS_WATER_LOOP;
+    else if ((bInTableA && g_surfaceInfos.IsAudioMetal(SurfaceA)) ||
+             (bInTableB && g_surfaceInfos.IsAudioMetal(SurfaceB)))
+        SoundID = SND_GENRL_COLLISIONS_METAL_SCRAPE;
+    else
+        SoundID = SND_GENRL_COLLISIONS_GRAVEL_SKID;
+#else
     if (g_surfaceInfos.IsAudioGrass(SurfaceA) || g_surfaceInfos.IsAudioGrass(SurfaceB))
         SoundID = SND_GENRL_COLLISIONS_GRASS_SKID;
     else if (g_surfaceInfos.IsAudioWater(SurfaceA) || g_surfaceInfos.IsAudioWater(SurfaceB))
@@ -809,6 +831,7 @@ void CAECollisionAudioEntity::PlayLoopingCollisionSound(CEntity *pEntityA, CEnti
         SoundID = SND_GENRL_COLLISIONS_METAL_SCRAPE;
     else
         SoundID = SND_GENRL_COLLISIONS_GRAVEL_SKID;
+#endif
 
     newSound.Initialise(SND_BANK_SLOT_COLLISIONS, SoundID, this, vPosition, fVolume, 2.0f, fRelativeFrequency, 1.0f, 0,
                         4, 0.0f, 0);
@@ -837,6 +860,20 @@ void CAECollisionAudioEntity::PlayBulletHitCollisionSound(UInt8 HitSurface, CVec
                 CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULPED1L, SND_GENRL_BULLET_HITS_BULPED3L);
         while (SoundID == m_nLastBulletHitSoundID);
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own read past a table (#4427, GTA_FIXES: the wiki's Fixes page). ReportBulletHit makes a BMX's
+    // surface AE_SURFACE_TYPE_BMX (188), past g_surfaceInfos' NUM_SURFACE_TYPES (179), so PC read the tests below from
+    // CTimeCycle::m_fShadowDisplacementX[4]'s bits (as PlayLoopingCollisionSound does) and a bullet on a BMX sounded
+    // like water, wood, metal or a wall at random. Here a surface past the table is none of them, so dirt's, as in
+    // Android's table (209 surfaces, the ones past the data's all clear)
+    else if (HitSurface >= NUM_SURFACE_TYPES)
+    {
+        do
+            SoundID =
+                CAEAudioUtility::GetRandomNumberInRange(SND_GENRL_BULLET_HITS_BULDIR01, SND_GENRL_BULLET_HITS_BULDIR03);
+        while (SoundID == m_nLastBulletHitSoundID);
+    }
+#endif
     else if (g_surfaceInfos.IsAudioWater(HitSurface))
     {
         do

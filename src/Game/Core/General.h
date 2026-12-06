@@ -9,6 +9,8 @@
 // _stricmp itself
 #define strcasecmp stricmp
 
+// The numbers left bare in this file (#4452): align4bytes' rounding up to 4, rand()'s 15 bits (0x7fff, RAND_MAX, and
+// GetRandomNumber16's 0xffff) and the random floats' 32767.0f and 1/32768, as Android has them
 inline int32 align4bytes(int32 value)
 {
     return (value + 3) & ~3;

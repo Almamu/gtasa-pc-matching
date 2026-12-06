@@ -46,7 +46,15 @@ typedef CompressedFloat CollisionFloat;
 // units that call them. Real names unknown: named after AnimBlendSequence.h's CompressAnimTranslationFloat pair
 inline CollisionFloat CompressTranslationFloat(const float f)
 {
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's __ftol2 keeps the low bits of its 64-bit integer, so a value past the 16 (or 8)
+    // bits wraps (dma.h's ClFtol). Clang 21-23 vectorise these conversions with saturating packs (cvttps2dq,
+    // packssdw) on i386 and x86-64: an animation quaternion's component of -14.9 (-61030 at 1/4096, seen by UBSan in
+    // CompressQuaternion) was -32768 where PC's is 4506
+    return (CollisionFloat)ClFtol(f * COMPRESSED_TRANSLATION_SCALE);
+#else
     return f * COMPRESSED_TRANSLATION_SCALE;
+#endif
 }
 
 inline float DecompressTranslationFloat(const CollisionFloat i)
@@ -56,9 +64,16 @@ inline float DecompressTranslationFloat(const CollisionFloat i)
 
 inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 {
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits, as CompressTranslationFloat
+    cv.x = (CollisionFloat)ClFtol(v.x * COMPRESSED_TRANSLATION_SCALE);
+    cv.y = (CollisionFloat)ClFtol(v.y * COMPRESSED_TRANSLATION_SCALE);
+    cv.z = (CollisionFloat)ClFtol(v.z * COMPRESSED_TRANSLATION_SCALE);
+#else
     cv.x = v.x * COMPRESSED_TRANSLATION_SCALE;
     cv.y = v.y * COMPRESSED_TRANSLATION_SCALE;
     cv.z = v.z * COMPRESSED_TRANSLATION_SCALE;
+#endif
 }
 
 // sub_411590 is an out-of-line copy of this: CGlass::CarWindscreenShatters inlines it
@@ -73,7 +88,12 @@ inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)
 
 inline CompressedFloat CompressNormalFloat(const float f)
 {
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits, as CompressTranslationFloat
+    return (CompressedFloat)ClFtol(f * COMPRESSED_NORMAL_SCALE);
+#else
     return f * COMPRESSED_NORMAL_SCALE;
+#endif
 }
 
 // The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
@@ -104,7 +124,12 @@ inline void DecompressQuaternion(QuaternionData &q, const CompressedQuat &cq)
 
 inline CompressedFloat8 CompressTranslationFloat8(const float f)
 {
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits, as CompressTranslationFloat
+    return (CompressedFloat8)ClFtol(f * COMPRESSED_TRANSLATION8_SCALE);
+#else
     return f * COMPRESSED_TRANSLATION8_SCALE;
+#endif
 }
 
 // The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (#1706): re-tested 2026-11-13, it's 33

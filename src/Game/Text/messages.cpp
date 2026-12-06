@@ -11,6 +11,9 @@
 
 #include "../Core/controllerconfig.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the number buffers' 10 characters, the
+// tokens' lengths (~1~ and ~a~ 3, ~k~ and the tilde after the action 4) and the numbers' order after the first
+
 // hud.cpp's big message rows' state (NUM_BIG_MESSAGE_ROWS), declared here as Android's messages.cpp:11 does (C++
 // linkage, as hud.cpp defines it)
 extern float BigMessageInUse[NUM_BIG_MESSAGE_ROWS];
@@ -386,7 +389,17 @@ void CMessages::AddToPreviousBriefArray(char *pText, Int32 NumToInsert, Int32 Nu
     UInt16 NumberOfPreviousBriefs = 0;
     Int16 copy_loop;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The entry is read before the bound is tested, so
+    // once the table holds MAX_NUM_PREVIOUS_BRIEFS briefs (soon in any playthrough) every new one reads
+    // PreviousBriefs[MAX_NUM_PREVIOUS_BRIEFS], past the table. That read is undefined behaviour, and clang 22 and 23
+    // (-O2, -O3) take it as proof that the table is never full: they drop the bound and the full table's test below,
+    // scan on into what follows (TheText in the ports) and shift it up a brief, overwriting the game's text tables. The
+    // bound first
+    while (NumberOfPreviousBriefs < MAX_NUM_PREVIOUS_BRIEFS && PreviousBriefs[NumberOfPreviousBriefs].pMessage != NULL)
+#else
     while (PreviousBriefs[NumberOfPreviousBriefs].pMessage != NULL && NumberOfPreviousBriefs < MAX_NUM_PREVIOUS_BRIEFS)
+#endif
     {
         if (PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert == NumToInsert &&
             PreviousBriefs[NumberOfPreviousBriefs].NumberToInsert2 == NumToInsert2 &&
