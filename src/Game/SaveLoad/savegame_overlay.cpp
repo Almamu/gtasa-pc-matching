@@ -2047,7 +2047,19 @@ bool CTagManager::Load()
     // the count the game has now (the tags its IPLs added) over the save's in the work buffer, and then loads that many
     // alphas. With the original data both counts are the same, but a save made with another number of tags (tags added
     // by a mod) loaded the wrong number of alphas and missed the next block's header, so the load failed
-    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numTags, sizeof(ms_numTags));
+    // And a memory-safety fix (#4427, saveA): the count is then the save's, so a broken or edited save (the checksum
+    // is a plain sum) loaded alphas past ms_tagDesc. A count past the array fails the load, as a read error does, and
+    // leaves the game's own count
+    {
+        uint32 SavedNumTags;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumTags, sizeof(SavedNumTags));
+        if (SavedNumTags > MAX_NUM_TAGS)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        ms_numTags = SavedNumTags;
+    }
 #else
     // PC saves the count here, where Android loads it, and then loads the tags' alphas
     CGenericGameStorage::SaveDataToWorkBuffer(&ms_numTags, sizeof(ms_numTags));
