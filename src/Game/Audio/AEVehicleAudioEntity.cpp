@@ -4508,6 +4508,16 @@ float CAEVehicleAudioEntity::GetVehicleNonDriveWheelSkidValue(CVehicle *pVehicle
     return fRatio;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Each vehicle in the rain counts
+// its frames and starts a raindrop sound (about 0.45 s long) every AE_VEHICLE_RAIN_MAX_COUNT'th (3) frame: 8 a second
+// a car at 25 fps, 100 at 300 fps, hundreds uncapped. With a few cars about the drops took all 300 of the sound
+// manager's sounds, so no other sound could start: in the rain CJ's footsteps went silent (at Grove Street with
+// traffic, 13 of 27 steps were heard at 300 fps and 2 uncapped). Here the count goes up once every 40 ms of the game
+// clock, PC's frame at its 25 fps, so at 25 fps nothing changes
+#define AE_RAIN_HIT_FRAME_MS 40
+#endif
+
 void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
 {
     float fVolume;
@@ -4522,7 +4532,13 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
     {
         fVolume = AE_RAIN_ON_CAR_OFFSET + fVolume;
 
+#if defined(GTA_FIXES)
+        if (CTimer::GetTimeInMilliseconds() / AE_RAIN_HIT_FRAME_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / AE_RAIN_HIT_FRAME_MS)
+            m_nRainHitCount++;
+#else
         m_nRainHitCount++;
+#endif
 
         if (m_nRainHitCount >= AE_VEHICLE_RAIN_MAX_COUNT)
         {
