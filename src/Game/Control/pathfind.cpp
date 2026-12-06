@@ -132,8 +132,22 @@ void CPathFind::Init()
         pAdjacentNodes[C] = NULL;
         pAdjacentNodesDist[C] = NULL;
         pAdjacentNodesFlags[C] = NULL;
+#if defined(GTA_FIXES)
+        // A fix of PC's own writes (#4427, ubF; GTA_FIXES: the wiki's Fixes page): PC's pAdjacentLinks and pTNodes have
+        // 64 entries (Android's 72), so its last 8 rounds write past them, which is undefined and lets an optimiser end
+        // the loop at 64. On PC those writes clear pTNodes[0-7] (cleared already) and NumNodes[0-7], so they're
+        // cleared by name below
+        if (C < NUM_PATH_MAP_AREAS)
+        {
+            pAdjacentLinks[C] = NULL;
+            pTNodes[C] = NULL;
+        }
+        else
+            NumNodes[C - NUM_PATH_MAP_AREAS] = 0;
+#else
         pAdjacentLinks[C] = NULL;
         pTNodes[C] = NULL;
+#endif
     }
 
     for (C = 0; C < NUM_PATH_INTERIOR_AREAS; C++)
