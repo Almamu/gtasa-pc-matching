@@ -160,6 +160,11 @@ public:
     CEntity *pEntityThatSetUsOnFire;  // 0x928
     float m_fTransformPosition;  // 0x92c
     int16 m_nTransformState;  // 0x930
+#if defined(GTA_FIXES)
+    // the moving part's (m_nSuspensionHydraulics') fraction of a count carried to the next frame, in 65536ths (GTA_FIXES:
+    // CAutomobile::MovingPartStep), in the padding before 0x934
+    uint16 m_nMovingPartFraction;
+#endif
     float m_fBasePositions[4];  // 0x934: Android's size; nothing in this tree reads it yet (#4452)
     float LeftDoorOpenForDriveBys;  // 0x944
     float RightDoorOpenForDriveBys;  // 0x948
@@ -411,6 +416,7 @@ public:
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
 #if defined(GTA_FIXES)
     void HideDestroyedWheels(bool bSpawnFlyingComponents);
+    int16 MovingPartStep(float fMovePerTimeStep);
 #endif
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);

@@ -472,9 +472,16 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     if (GetModelIndex() == MODEL_HYDRA && CMaths::Abs(CPad::GetPad(CtrlNum)->GetCarGunUpDown()) > 10.0f)
     {
         m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
+#if defined(GTA_FIXES)
+        // the move's fraction carried (CAutomobile::MovingPartStep, #4956; once, out of MAX, which reads its arguments
+        // twice)
+        int16 nMove = MovingPartStep(CPad::GetPad(CtrlNum)->GetCarGunUpDown() * HARRIER_NOZZLE_ROTATERATE / PAD_STICK_RANGE);
+        m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + nMove);
+#else
         m_nSuspensionHydraulics =
             MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * CPad::GetPad(CtrlNum)->GetCarGunUpDown() *
                                                      HARRIER_NOZZLE_ROTATERATE / PAD_STICK_RANGE));
+#endif
 
         if (m_nSuspensionHydraulics > HARRIER_NOZZLE_ROTATE_LIMIT)
             m_nSuspensionHydraulics = HARRIER_NOZZLE_ROTATE_LIMIT;
