@@ -287,9 +287,20 @@ void CMenuSystem::InputStandardMenu(uint8 id)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem--;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The item is read before the bound is tested,
+        // so scrolling up from the first item reads ItemActive[-1] and Item[0][-1] (a gym's level menu does it in play),
+        // and a search down past the last item of a full menu reads ItemActive[MAX_MENU_ITEMS]: outside the arrays. That
+        // read is undefined behaviour, which newer compilers may take as proof that the index stays inside the arrays
+        // and so drop the bound (gcc does it with member arrays, #5355). The bound first; the item found is PC's
+        while (MenuNumber[id]->CurrentSelectedItem >= 0 &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem >= 0)
+#endif
             MenuNumber[id]->CurrentSelectedItem--;
     }
 
@@ -299,27 +310,48 @@ void CMenuSystem::InputStandardMenu(uint8 id)
     {
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_HIGHLIGHT, 0.0f, 1.0f);
         MenuNumber[id]->CurrentSelectedItem++;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+        while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
             MenuNumber[id]->CurrentSelectedItem++;
     }
 
     if (MenuNumber[id]->CurrentSelectedItem < 0)
     {
         MenuNumber[id]->CurrentSelectedItem = MenuNumber[id]->TotalItemsInThisMenu - 1;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+        while (MenuNumber[id]->CurrentSelectedItem >= 0 &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem >= 0)
+#endif
             MenuNumber[id]->CurrentSelectedItem--;
     }
 
     if (MenuNumber[id]->CurrentSelectedItem >= MenuNumber[id]->TotalItemsInThisMenu)
     {
         MenuNumber[id]->CurrentSelectedItem = 0;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+        while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
             MenuNumber[id]->CurrentSelectedItem++;
     }
 }
@@ -649,18 +681,32 @@ void CMenuSystem::ActivateItems(uint8 id, bool8 active1, bool8 active2, bool8 ac
     MenuNumber[id]->ItemActive[10] = active11;
     MenuNumber[id]->ItemActive[11] = active12;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+    while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+           (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+            !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
     while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
             !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
            MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
         MenuNumber[id]->CurrentSelectedItem++;
 
     if (MenuNumber[id]->CurrentSelectedItem >= MenuNumber[id]->TotalItemsInThisMenu)
     {
         MenuNumber[id]->CurrentSelectedItem = 0;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+        while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
             MenuNumber[id]->CurrentSelectedItem++;
     }
 
@@ -676,18 +722,32 @@ void CMenuSystem::ActivateOneItem(uint8 id, uint8 item, bool8 active)
 #endif
     MenuNumber[id]->ItemActive[item] = active;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+    while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+           (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+            !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
     while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
             !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
            MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
         MenuNumber[id]->CurrentSelectedItem++;
 
     if (MenuNumber[id]->CurrentSelectedItem >= MenuNumber[id]->TotalItemsInThisMenu)
     {
         MenuNumber[id]->CurrentSelectedItem = 0;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as InputStandardMenu's: the bound first
+        while (MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu &&
+               (!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
+                !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]))
+#else
         while ((!MenuNumber[id]->ItemActive[MenuNumber[id]->CurrentSelectedItem] ||
                 !MenuNumber[id]->Item[0][MenuNumber[id]->CurrentSelectedItem][0]) &&
                MenuNumber[id]->CurrentSelectedItem < MenuNumber[id]->TotalItemsInThisMenu)
+#endif
             MenuNumber[id]->CurrentSelectedItem++;
     }
 
