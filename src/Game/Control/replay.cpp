@@ -2242,9 +2242,15 @@ void CReplay::Update()
         {
             // the frame's time: the clock ran on from the time the frame on show set it to
             PlaybackClockTime += CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds();
-            if (PlaybackShownTime >= PlaybackClockTime)
+            // (fpsAud4) a recorded frame plays once the clock is more than half a recording step
+            // (REPLAY_RECORD_INTERVAL / 2) past the one on show, not as soon as it is past it at all. A replay plays
+            // its recorded frames one a frame where the frames are the recording's (PC's 25 or 30 fps both times),
+            // and with no margin a frame that came a millisecond early or late (the frame limiter's own spread)
+            // played none and the next two: at 30 fps with frames 1 ms off their 33.3 ms, one frame in three held or
+            // skipped one, where PC plays one a frame. The playback's speed against the recording's is unchanged
+            if (PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2 >= PlaybackClockTime)
                 ProcessLookAroundCam();  // no new recorded frame: the look-around camera as PlayBackThisFrame runs it
-            while (Mode == REPLAY_MODE_PLAYBACK && PlaybackShownTime < PlaybackClockTime)
+            while (Mode == REPLAY_MODE_PLAYBACK && PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2 < PlaybackClockTime)
             {
                 PlayBackThisFrame();
                 PlaybackShownTime = CTimer::GetTimeInMilliseconds();
