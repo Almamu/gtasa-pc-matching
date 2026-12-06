@@ -4008,8 +4008,18 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
                                 ((CObject *)this)
                                     ->ObjectDamage(fMaxImpulseB, &aColPoints[0].GetPosition(),
                                                    &aColPoints[0].GetNormal(), pEntity, WEAPONTYPE_RUNOVERBYCAR);
+#if defined(GTA_FIXES)
+                            // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC reads pPhysical, the
+                            // vehicle here (this is the object), as a CObject: the byte at the object's damage-effect
+                            // offset inside a CVehicle, which is part of the vehicle's scratch sound (a pointer's low
+                            // byte on 32-bit builds), so by that byte an object under a car took the run-over damage
+                            // (50) whatever its own effect. The object's own effect decides, as in the branch above
+                            // where the car is this
+                            else if (((CObject *)this)->m_nCollisionDamageEffect >= D_EFFECT_SMASH_COMPLETELY)
+#else
                             // original bug: pPhysical is the vehicle here (this is the object), read as a CObject
                             else if (((CObject *)pPhysical)->m_nCollisionDamageEffect >= D_EFFECT_SMASH_COMPLETELY)
+#endif
                             {
                                 CMatrix matInv;
                                 CVector vecCentre =
