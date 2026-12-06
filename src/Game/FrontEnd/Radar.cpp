@@ -756,8 +756,17 @@ int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColou
 {
     UInt32 Index = 0;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The trace is read before the bound is tested, so
+    // with every trace in use the loop reads ms_RadarTrace[NUM_RADAR_TRACES], past the table. That read is undefined
+    // behaviour, and clang 22 and 23 (-O2, -O3) take it as proof that a free trace is always found: they drop the bound
+    // and the test below, and write the new blip over whatever follows the table. The bound first
+    while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
+        Index++;
+#else
     while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
         Index++;
+#endif
 
     if (Index < NUM_RADAR_TRACES)
     {
@@ -800,8 +809,14 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
 {
     UInt32 Index = 0;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as SetCoordBlip's: the bound first
+    while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
+        Index++;
+#else
     while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
         Index++;
+#endif
 
     if (Index < NUM_RADAR_TRACES)
     {
