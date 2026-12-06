@@ -196,6 +196,9 @@ void CAESound::NewVPSLentry()
     SetPhysicallyPlaying(FALSE);
     SetRequestedStopped(FALSE);
     SetAudioHardwareAware(FALSE);
+#if defined(GTA_FIXES)
+    m_nPlayTimeFraction = 0;
+#endif
 
     m_fHeadroom = AEAudioHardware.GetSoundHeadroom(m_SoundID, m_BankSlotID);
 
@@ -494,7 +497,23 @@ void CAESound::UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChan
         return;
     }
 
-#if defined(GTA_PORT)
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A virtual sound (one with no
+    // physical channel) moves on by its pitch times the frame's milliseconds, and PC kept only the whole milliseconds
+    // each frame. At frames of 0 or 1 ms (1,000 fps and over) a sound pitched below 1 never moved, so it never ended
+    // and held one of the 300 sounds for good: with traffic in the rain they filled up within about 15 s and no other sound
+    // could start (CJ's footsteps went silent); at 300 fps such a raindrop lasted 590 ms instead of 430. Here the
+    // fraction is kept for the next frame (in 1/65536 ms), so the time is the same at every frame rate; the whole
+    // milliseconds wrap as PC's do. At 25 fps the time is ahead of PC's by the fraction PC dropped, under 1 ms
+    {
+        float fPlayTime = m_nPlayTime + m_nPlayTimeFraction * (1.0f / 65536.0f) +
+                          m_RelativePlaybackFrequency * TimeElapsed;
+        Int32 nWhole = (Int32)fPlayTime;
+        m_nPlayTime = (Int16)nWhole;
+        float fFraction = fPlayTime - nWhole;
+        m_nPlayTimeFraction = fFraction > 0.0f ? (UInt16)(fFraction * 65535.0f) : 0;
+    }
+#elif defined(GTA_PORT)
     // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a time past 32767 wraps
     // negative (32800 seen)
     m_nPlayTime = (Int16)ClFtol(m_nPlayTime + m_RelativePlaybackFrequency * TimeElapsed);
