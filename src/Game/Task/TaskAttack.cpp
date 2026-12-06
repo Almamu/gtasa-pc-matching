@@ -4947,6 +4947,14 @@ CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed,
       m_nLosClearTime(0),
       m_iNeedToMoveInCloserTime(0)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_StrafeDirection as the task pool's
+    // slot held it (Android's constructor too), and ControlSubTask reads it for a ducking ped before any strafe has
+    // set it: left or right made the ped's duck moves (backing off a target that's too close) rolls, one each roll
+    // interval with no move between them, where any other value moves it every frame. No strafe has been chosen, so it
+    // starts at forward, which only the strafe code sets and doesn't roll
+    m_StrafeDirection = STRAFEDIR_FORWARD;
+#endif
     if (m_pTargetPed)
         REGREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
