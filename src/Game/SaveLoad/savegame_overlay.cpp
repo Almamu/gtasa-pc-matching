@@ -20,6 +20,9 @@
 #include "../Objects/Object.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Peds/population.h"
+#if defined(GTA_FIXES)
+#include "../Peds/PopCycle.h"  // POPCYCLE_ZONETYPES, for the zones' load bounds
+#endif
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Renderer/Streaming.h"
@@ -1082,24 +1085,76 @@ bool CTheZones::Load()
 {
     UInt16 loop;
     Init();
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the three counts from the save sized the loops with no
+    // test, so a broken or edited save (the checksum is a plain sum) wrote past the zone arrays; the level, a zone's
+    // info index and level and an info's population type are read later as indexes too. A count past its array, an
+    // info past the infos, a level past MAX_LEVELS or a type past POPCYCLE_ZONETYPES fails the load, as a read error
+    // does; PC's own saves never have one
+    {
+        Int32 SavedLevel;
+        UInt16 SavedNavigationZones, SavedZoneInfos, SavedMapZones;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedLevel, sizeof(SavedLevel));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNavigationZones, sizeof(SavedNavigationZones));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedZoneInfos, sizeof(SavedZoneInfos));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedMapZones, sizeof(SavedMapZones));
+        if ((UInt32)SavedLevel >= MAX_LEVELS || SavedNavigationZones > MAX_NAVIGATION_ZONES ||
+            SavedZoneInfos > MAX_ZONE_INFOS || SavedMapZones > MAX_MAP_ZONES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        m_CurrLevel = (eLevelName)SavedLevel;
+        TotalNumberOfNavigationZones = SavedNavigationZones;
+        TotalNumberOfZoneInfos = SavedZoneInfos;
+        TotalNumberOfMapZones = SavedMapZones;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&m_CurrLevel, sizeof(m_CurrLevel));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfNavigationZones, sizeof(TotalNumberOfNavigationZones));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfZoneInfos, sizeof(TotalNumberOfZoneInfos));
     CGenericGameStorage::LoadDataFromWorkBuffer(&TotalNumberOfMapZones, sizeof(TotalNumberOfMapZones));
+#endif
 
     for (loop = 0; loop < TotalNumberOfNavigationZones; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&NavigationZoneArray[loop], sizeof(CZone));
+#if defined(GTA_FIXES)
+        if (NavigationZoneArray[loop].ZoneInfoIndex >= MAX_ZONE_INFOS || NavigationZoneArray[loop].Level >= MAX_LEVELS)
+        {
+            NavigationZoneArray[loop].ZoneInfoIndex = 0;
+            NavigationZoneArray[loop].Level = LEVEL_GENERIC;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     for (loop = 0; loop < TotalNumberOfZoneInfos; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&ZoneInfoArray[loop], sizeof(CZoneInfo));
+#if defined(GTA_FIXES)
+        if (ZoneInfoArray[loop].ZonePopulationType >= POPCYCLE_ZONETYPES)
+        {
+            ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     for (loop = 0; loop < TotalNumberOfMapZones; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&MapZoneArray[loop], sizeof(CZone));
+#if defined(GTA_FIXES)
+        if (MapZoneArray[loop].ZoneInfoIndex >= MAX_ZONE_INFOS || MapZoneArray[loop].Level >= MAX_LEVELS)
+        {
+            MapZoneArray[loop].ZoneInfoIndex = 0;
+            MapZoneArray[loop].Level = LEVEL_GENERIC;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
     }
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&ZonesVisited[0][0], sizeof(ZonesVisited));
