@@ -7054,16 +7054,17 @@ void CAutomobile::PlayCarHorn()
         return;
     }
 
-#if defined(GTA_FIXES)
-    // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, ReduceHornCounter)
-    if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS ==
-        CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
-        return;
-#endif
-
     if (m_NoHornCount > 0)
     {
-        m_NoHornCount--;
+#if defined(GTA_FIXES)
+        // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, ReduceHornCounter). Only
+        // the count waits for a new 40 ms (#4956, fpsAud4): with the whole call gated, a call on a frame that starts
+        // none did nothing, and carai.cpp's stuck test calls once, on the frame it fires, so one stuck car in six at
+        // 30 fps (most from 60 fps) neither honked nor swore. A call with the count at 0 decides as PC's does
+        if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+#endif
+            m_NoHornCount--;
         return;
     }
 
