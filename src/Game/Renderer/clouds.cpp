@@ -23,6 +23,15 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 
+#if defined(GTA_FIXES)
+// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for the moon's alpha-only colour writes (D3DRS_COLORWRITEENABLE)
+#ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include)
+#include <d3d9.h>
+#else
+#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#endif
+#endif
+
 // The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
 // the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and
 // fgMovingFogAlphaFader (2602), so they're all defined here
@@ -92,6 +101,10 @@ static float fgMovingFogAlphaFader = 1.0f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's clouds.cpp has 150 of their 150 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the moon's brightness, 220 at 03:40 and less by one a minute either side, the
+// stars' 60 minutes of fading and random twinkle (& 31, & 127), the shooting star's 8192 ms period and 64 paths, full
+// colour channels and alphas, the sky polys' 6 indices and 4 vertices a quad, the clouds' 512 and 256 unit wrap, the
+// sky's average colour lifted by 64 (the fog's by 132) and clamped to 255, and the fog quad's corner numbers
 
 void CClouds::Init()
 {
@@ -174,8 +187,24 @@ void CClouds::Render()
                                             1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
 
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpMoonMask));
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): the moon's phases. The disc above wrote full alpha over the
+                // moon; the mask (particle.txd's lunar: black, alpha 0 in a disc and 255 around it) is to take the
+                // alpha away where the Earth's shadow is, so the moon below (blended by the destination's alpha) shows
+                // only its lit part. PC added the mask's alpha to the frame's instead (source alpha, one), which takes
+                // nothing away, so the moon was always full. It now replaces the frame's alpha (source alpha, zero)
+                // with the colour channels left alone, and with no alpha test, which would skip the mask's alpha-0
+                // pixels. It needs a back buffer with alpha (32-bit colour)
+                RwAlphaTestFunction alphaTestFunction;
+                RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTION, &alphaTestFunction);
+                RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
+                RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+                RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
+                RwD3D9SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_ALPHA);
+#else
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+#endif
 
                 float ShadowTravelX = ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 2.7f * 2.0f;
                 LunarCycle = (LunarCycle - 0.5f) * ShadowTravelX;
@@ -185,6 +214,11 @@ void CClouds::Render()
                                             CDraw::GetFarClipZ(), ScaleX * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f,
                                             ScaleY * (4.0f + CCoronas::MoonSize * 2.0f) * 1.7f, 0, 0, 0, 0,
                                             1.0f / CDraw::GetFarClipZ(), 255, 0, 0);
+#if defined(GTA_FIXES)
+                RwD3D9SetRenderState(D3DRS_COLORWRITEENABLE, D3DCOLORWRITEENABLE_RED | D3DCOLORWRITEENABLE_GREEN |
+                                                                 D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_ALPHA);
+                RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)alphaTestFunction);
+#endif
 
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDDESTALPHA);
                 RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
@@ -205,11 +239,11 @@ void CClouds::Render()
     }
 
     int32 StarsBrightNess, ThisStarsBrightNess;
-    if (CClock::ms_nGameClockHours >= 22 || CClock::ms_nGameClockHours <= 5)
+    if (CClock::ms_nGameClockHours >= STARS_RISE_HOUR || CClock::ms_nGameClockHours <= STARS_SET_HOUR)
     {
-        if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 5)
+        if (CClock::ms_nGameClockHours > STARS_RISE_HOUR || CClock::ms_nGameClockHours < STARS_SET_HOUR)
             StarsBrightNess = 255;
-        else if (CClock::ms_nGameClockHours == 22)
+        else if (CClock::ms_nGameClockHours == STARS_RISE_HOUR)
             StarsBrightNess = 255 * CClock::ms_nGameClockMinutes / 60;
         else
             StarsBrightNess = 255 * (60 - CClock::ms_nGameClockMinutes) / 60;
@@ -317,7 +351,7 @@ void CClouds::Render()
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 
-    if (CClock::GetGameClockHours() < 5 && IsExtraSunny(CWeather::OldWeatherType) &&
+    if (CClock::GetGameClockHours() < STARS_SET_HOUR && IsExtraSunny(CWeather::OldWeatherType) &&
         IsExtraSunny(CWeather::NewWeatherType))
     {
         // a shooting star for 800 ms of every 8.192 s, its path picked by which period it is
@@ -532,6 +566,7 @@ void CClouds::RenderBottomFromHeight()
             VecToX = RandomArray[i % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
             VecToY = RandomArray[(i + 1) % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
 
+            // each cloud repeats every 512 units: the nearest copy, within 256 of the camera each way
             VecToX -= ((Int32)VecToX & ~511) + 256;
             VecToY -= ((Int32)VecToY & ~511) + 256;
 
@@ -633,6 +668,7 @@ void CClouds::RenderBottomFromHeight()
             VecToX = FluffyCloudsX[C] + WindShift * 0.5f - TheCamera.GetPosition().x;
             VecToY = FluffyCloudsY[C] + WindShift * 0.5f - TheCamera.GetPosition().y;
 
+            // the same for the fluffy clouds, every 256 units
             VecToX -= ((Int32)VecToX & ~255) + 128;
             VecToY -= ((Int32)VecToY & ~255) + 128;
 
@@ -1073,7 +1109,9 @@ void CClouds::VolumetricCloudsRender()
 
     Int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2034;
+    // as many whole clouds as the temp vertex buffer holds (2034 vertices), drawn each time it's full
+    Int32 maxImmediateModeVerticesAvailable =
+        TEMPBUFFERVERTSIZE / NUM_VOLUMETRIC_CLOUD_VERTICES * NUM_VOLUMETRIC_CLOUD_VERTICES;
 
     for (Int32 c = 0; c < m_VolumetricCloudsUsedNum; c++)
     {
@@ -1081,8 +1119,20 @@ void CClouds::VolumetricCloudsRender()
         {
             float fCloudDistance = (ms_vc.pos[c] - posCamera).Magnitude();
 
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC moves each cloud
+            // by the wind times m_fVolumetricCloudWindMoveFactor once a frame, so the faster the frame rate, the
+            // faster the low clouds drifted: 2.5 m/s at a wind of 1 at 25 fps, 5.9 at 60, 13.8 at 140, 29.5 at 300
+            // and some 200 uncapped. Here that's the move a 25 fps frame, a frame of 2.0 of time step, so
+            // CLOUD_DRIFT_PER_TIME_STEP (0.5) of it a time step. At 25 fps nothing changes
+            ms_vc.pos[c].x +=
+                CWeather::WindDir.x * m_fVolumetricCloudWindMoveFactor * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+            ms_vc.pos[c].y +=
+                CWeather::WindDir.y * m_fVolumetricCloudWindMoveFactor * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
             ms_vc.pos[c].x += CWeather::WindDir.x * m_fVolumetricCloudWindMoveFactor;
             ms_vc.pos[c].y += CWeather::WindDir.y * m_fVolumetricCloudWindMoveFactor;
+#endif
 
             if (!ms_vc.bJustCreated[c] && fCloudDistance > m_fVolumetricCloudMaxDistance)
             {
@@ -1138,9 +1188,9 @@ void CClouds::VolumetricCloudsRender()
             Int32 colorIndex = 0;
             Int32 colorIndexCount = 0;
 
-            Int32 alpha[3];
+            Int32 alpha[NUM_VOLUMETRIC_CLOUD_QUADS];
 
-            for (Int32 a = 0; a < 3; a++)
+            for (Int32 a = 0; a < NUM_VOLUMETRIC_CLOUD_QUADS; a++)
             {
                 CVector vect = cloudPos - posCamera;
                 if (vect.x != 0.0f || vect.y != 0.0f || vect.z != 0.0f)
@@ -1156,7 +1206,7 @@ void CClouds::VolumetricCloudsRender()
             // libGTASA's DWARF declares color as a CRGBA[3] (2096, as Android's
             // CRGBA color[3] = {CRGBA(r, g, b, alpha[0]), ...}); with that form cl calls PC's out-of-line CRGBA::CRGBA and
             // differs (1013 bytes, and MovingFogRender with it), where the asm stores the bytes
-            RwRGBA color[3] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
+            RwRGBA color[NUM_VOLUMETRIC_CLOUD_QUADS] = {{r, g, b, alpha[0]}, {r, g, b, alpha[1]}, {r, g, b, alpha[2]}};
 
             for (Int32 i = 0; i < NUM_VOLUMETRIC_CLOUD_VERTICES; i++)
             {
@@ -1166,7 +1216,7 @@ void CClouds::VolumetricCloudsRender()
                                     color[colorIndex].blue, color[colorIndex].alpha);
 
                 colorIndexCount++;
-                if (colorIndexCount == 6)
+                if (colorIndexCount == NUM_VOLUMETRIC_CLOUD_VERTICES / NUM_VOLUMETRIC_CLOUD_QUADS)
                 {
                     colorIndex++;
                     colorIndexCount = 0;
@@ -1288,8 +1338,16 @@ void CClouds::MovingFog_Update()
 
         if (ms_mf.bUsed[i])
         {
+#if defined(GTA_FIXES)
+            // the same fix for San Fierro's moving fog (#4956): PC moved each patch by its share of the wind once a
+            // frame, 2.1 m/s for each unit of its share at 25 fps, 25 at 300 and over 200 uncapped. Per time step
+            // here, as the clouds' (VolumetricCloudsRender)
+            ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+            ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i] * CLOUD_DRIFT_PER_TIME_STEP * CTimer::GetTimeStep();
+#else
             ms_mf.pos[i].x += wind.x * ms_mf.fSpeedFactor[i];
             ms_mf.pos[i].y += wind.y * ms_mf.fSpeedFactor[i];
+#endif
 
             if (fDistance > fDistanceMax)
             {
@@ -1365,7 +1423,8 @@ void CClouds::MovingFogRender()
 
     Int32 n = 0;
 
-    Int32 maxImmediateModeVerticesAvailable = 2046;
+    // as many whole patches as the temp vertex buffer holds (2046 vertices), drawn each time it's full
+    Int32 maxImmediateModeVerticesAvailable = TEMPBUFFERVERTSIZE / NUM_MOVING_FOG_VERTICES * NUM_MOVING_FOG_VERTICES;
 
     const Int32 intensity = 132;
     Int32 r = CTimeCycle::GetFogRed() + intensity;

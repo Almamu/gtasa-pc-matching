@@ -39,6 +39,9 @@ enum
 #if defined(GTA_FIXES)
 // a slot of the horn history (CPad::Update, CVehicle::ProcessSirenAndHorn, #4956): PC's frame at its 25 fps
 #define PAD_HORN_HISTORY_SLOT_MS 40
+// a slot of the drunk driving delay's steering history (CPad::Update, SetDrunkInputDelay, #4956): PC's frame at its
+// 25 fps
+#define PAD_DRUNK_BUFFER_SLOT_MS 40
 #endif
 // the shakes' range from the camera, and the train's shake: its duration and the frequency it adds at the range's edge
 #define PAD_SHAKE_MAX_DIST 70.0f  // real name unknown

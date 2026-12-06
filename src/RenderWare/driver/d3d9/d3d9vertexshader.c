@@ -68,6 +68,13 @@ struct _rpD3D9VertexShaderCacheEntry
 /* The size of the text buffer the shaders are written into before they're assembled */
 #define D3D9VSTEXTSIZE 4096 /* real name unknown */
 
+/* The bare numbers left (#4452) are the shaders' own layout: the texture coordinates come in from v5 on (dcl_texcoord0
+   v5), so set i's register is v(i + 5) and the last one's v(numTexCoords + 4); a spot light's colour is its fourth
+   constant, after its group's constant of radii (offsetSpotLights + 1 + 3), and the cube map's three matrix rows follow
+   its camera position (offset + 1 to + 3). The caps' vertex shader version has the major version in its high byte and
+   the minor in its low one (0x300 is 3.0). Colours are scaled from 0-255 to 0-1, the three light lists are the
+   directional, point and spot lights, and D3DX's matrices are 16-byte aligned for its SSE code */
+
 /* The file's common, a global with no value, which the linker lays out after every file's .bss (c9b0c0) */
 RwV4d _rxD3D9VertexShaderConstants[D3D9VSCONSTANTSBUFFERSIZE];
 

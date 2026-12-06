@@ -409,15 +409,42 @@ void CObject::ProcessControl()
     if (!GetIsStuck() && !GetIsStatic() && !m_nPhysicalFlags.bDoorPhysics && !m_nPhysicalFlags.bHangingPhysics &&
         !m_nPhysicalFlags.bPoolBallPhysics)
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). An object goes static once
+        // its speeds, averaged over about two frames, have been under 0.003 times the time step for more than 10
+        // frames: 440 ms under 0.3 m/s at 25 fps, 79 ms under 0.054 m/s at 140. A traffic cone dropped tilted onto the
+        // runway came to rest leaning 21 degrees 2.2 s later at 25 fps and was still rocking 7 s later at 140 and
+        // 300 fps. Here the test is 25 fps's whatever the frame, as CAutomobile::ProcessControl's (its comment); at
+        // 25 fps nothing changes
+        float fAverageKept = CMaths::Pow(STATIC_TEST_AVERAGE_KEPT, CTimer::GetTimeStep() / STATIC_TEST_FRAME_TIME_STEP);
+        m_vecAverageMoveSpeed = m_vecAverageMoveSpeed * fAverageKept + m_vecMoveSpeed * (1.0f - fAverageKept);
+        m_vecAverageTurnSpeed = m_vecAverageTurnSpeed * fAverageKept + m_vecTurnSpeed * (1.0f - fAverageKept);
+        if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * STATIC_TEST_FRAME_TIME_STEP) &&
+            m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * STATIC_TEST_FRAME_TIME_STEP))
+        {
+            if (CTimer::GetTimeInMilliseconds() / STATIC_TEST_FRAME_MS !=
+                CTimer::GetPreviousTimeInMilliseconds() / STATIC_TEST_FRAME_MS)
+                m_nNoOfStaticFrames++;
+#else
         m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
         m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
         if (m_vecAverageMoveSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()) &&
             m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
         {
             m_nNoOfStaticFrames++;
+#endif
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES && !GetNeverGoStatic())
             {
+#if defined(GTA_FIXES)
+                // An object put to sleep stays asleep through the frames that don't count (#4956, fpsAud4), as a car
+                // does (#5401, CAutomobile::ProcessControl's comment). An animated object never goes static, so it
+                // takes this test every frame: left at the cap, it ran its physics on each frame between counts,
+                // where PC holds it still. And any object woken without moving (SetIsStatic(false)) ran one to three
+                // physics frames at 60-144 fps before going static again, where PC's goes static on its next frame
+                m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                 m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
 
                 if (!bIsAnimated)
                     SetIsStatic(true);
@@ -850,7 +877,12 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, boo
     {
         if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >=
             GetBoundRadius() * GetBoundRadius())
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); 256 steps and more wrap
+            nNumChecks = (uint8)ClFtol(CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius()));
+#else
             nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius());
+#endif
     }
     else if (m_nPhysicalFlags.bDoorPhysics)
     {

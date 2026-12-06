@@ -130,6 +130,14 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../IOP/cdstream/CdStream.h"
 #include "../RwStuff/ClumpLoad.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: model ids in the tables below, one-off timings
+// (the channels' load times, the next ped, gang and vehicle loads), frame staggers (& 127 == 106, & 63) and random
+// chances, the boats' 500 height and 80 reach, IsVeryBusy's 5 requests, LoadAllRequestedModels' 10 passes, a sector's
+// 50 units (World.h's macros where the code allows), the death's 3 sectors kept, the loops' model ranges (the first
+// 1000 ids, 50 vehicles), the gangs' first 5 members, LoadScene's 5 zone vehicles, the dealers' and spouses' picks, the
+// moving heli's 0.1f and the boot defaults of ms_memoryAvailable and desiredNumVehiclesLoaded (Streaming.h's
+// STREAMING_DEFAULT_* are Init's, other values)
+
 
 Int32 CurrentGangMemberToLoad;
 Int32 timeBeforeNextGangLoad;
@@ -186,6 +194,22 @@ uint32 CStreaming::ms_memoryAvailable = 25600000;
 int32 CStreaming::desiredNumVehiclesLoaded = 12;
 
 static bool bLoadVehiclesWhenLoadingScene = true;
+// the camera's height over the ground from which Update requests only the LODs (on the main map) and streams no
+// vehicles or peds, and RemoveLeastUsedModel lets the zone's peds and vehicles go first. Real name unknown: Android
+// has the literal
+#define STREAMING_HIGH_CAMERA_HEIGHT 50.0f  // real name unknown
+// AddModelsToRequestList's and InstanceLoadedModels' reach round the camera, on the main map and in an interior. Real
+// names unknown: Android has the literals
+#define STREAMING_RADIUS 80.0f  // real name unknown
+#define STREAMING_INTERIOR_RADIUS 40.0f  // real name unknown
+// the fewest zone ped models StreamZoneModels loads and RemoveLeastUsedModel keeps, and the fewest vehicle models it
+// keeps on the main map, or with the camera high or in an interior. Real names unknown: Android has the literals
+#define STREAMING_MIN_ZONE_PEDS 4  // real name unknown
+#define STREAMING_MIN_VEHICLES 7  // real name unknown
+#define STREAMING_MIN_VEHICLES_HIGH 4  // real name unknown
+// a request bigger than this many CdStream sectors is a large file (bIsLoadingLargeFile): RequestModelStream reads no
+// other large file or vehicle with it. Real name unknown: Android has the literal
+#define STREAMING_LARGE_FILE_SECTORS 200  // real name unknown
 // the emergency services' models, by level (eLevelName), and the cop lists' bike cop after the levels. Real name
 // unknown: Android has the literal
 #define COP_LIST_BIKE MAX_LEVELS  // real name unknown
@@ -376,7 +400,7 @@ void CStreaming::Update()
 
     if (!ms_disableStreaming && !CRenderer::IsLoadingPriority())
     {
-        if (height < 50.0f)
+        if (height < STREAMING_HIGH_CAMERA_HEIGHT)
         {
             if (CRenderer::ms_bRenderOutsideTunnels)
                 AddModelsToRequestList(TheCamera.GetPosition(), 0);
@@ -393,7 +417,7 @@ void CStreaming::Update()
     }
 
     if (!ms_disableStreaming && !CCutsceneMgr::IsCutsceneProcessing() && CGame::currArea == AREA_MAIN_MAP &&
-        !CReplay::IsPlayingBack() && height < 50.0f)
+        !CReplay::IsPlayingBack() && height < STREAMING_HIGH_CAMERA_HEIGHT)
     {
         StreamVehiclesAndPeds_Always(FindPlayerCoors());
         if (!IsVeryBusy())
@@ -533,9 +557,9 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
     Int32 LoopX, LoopY;
     float radius;
 
-    radius = 80.0f;
+    radius = STREAMING_RADIUS;
     if (CGame::currArea != AREA_MAIN_MAP)
-        radius = 40.0f;
+        radius = STREAMING_INTERIOR_RADIUS;
 
     MinX = posn.x - radius;
     MaxX = posn.x + radius;
@@ -546,10 +570,10 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
 
     nMiddleX = SECTOR_FROM_COORD(posn.x);
     nMiddleY = SECTOR_FROM_COORD(posn.y);
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
+    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
+    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -678,10 +702,10 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 
     int32 visAreaSector;
 
-    nLeft = MAX((Int32)(MinX / 200.0f + 15.0f), 0);
-    nBottom = MAX((Int32)(MinY / 200.0f + 15.0f), 0);
-    nRight = MIN((Int32)(MaxX / 200.0f + 15.0f), NUM_LOD_SECTORS_X - 1);
-    nTop = MIN((Int32)(MaxY / 200.0f + 15.0f), NUM_LOD_SECTORS_Y - 1);
+    nLeft = MAX((Int32)WORLD_TO_LOD_SECTOR(MinX), 0);
+    nBottom = MAX((Int32)WORLD_TO_LOD_SECTOR(MinY), 0);
+    nRight = MIN((Int32)WORLD_TO_LOD_SECTOR(MaxX), NUM_LOD_SECTORS_X - 1);
+    nTop = MIN((Int32)WORLD_TO_LOD_SECTOR(MaxY), NUM_LOD_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -702,9 +726,9 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     Int32 LoopX, LoopY;
     float radius;
 
-    radius = 80.0f;
+    radius = STREAMING_RADIUS;
     if (CGame::currArea != AREA_MAIN_MAP)
-        radius = 40.0f;
+        radius = STREAMING_INTERIOR_RADIUS;
 
     MinX = posn.x - radius;
     MaxX = posn.x + radius;
@@ -713,10 +737,10 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
 
     nMiddleX = SECTOR_FROM_COORD(posn.x);
     nMiddleY = SECTOR_FROM_COORD(posn.y);
-    nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
+    nLeft = MAX((Int32)SECTOR_FROM_COORD(MinX), 0);
+    nBottom = MAX((Int32)SECTOR_FROM_COORD(MinY), 0);
+    nRight = MIN((Int32)SECTOR_FROM_COORD(MaxX), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)SECTOR_FROM_COORD(MaxY), NUM_SECTORS_Y - 1);
 
     for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
@@ -1262,7 +1286,7 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
         return true;
     }
 
-    if (status == 255 || status == 250)
+    if (status == CDSTREAM_STATUS_READING || status == CDSTREAM_STATUS_QUEUED)
         return false;
     ms_channel[ch].error = status;
     ms_channel[ch].status = STATUS_ERROR;
@@ -1525,7 +1549,7 @@ void CStreaming::RequestModelStream(int32 ch)
             if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[MODEL_MALE01].GetStatus() != STRINFO_LOADED)
                 break;
         }
-        else if (bIsLoadingLargeFile && size > 200)
+        else if (bIsLoadingLargeFile && size > STREAMING_LARGE_FILE_SECTORS)
             break;
 
         ms_channel[ch].currentLoading[i] = index;
@@ -1550,7 +1574,7 @@ void CStreaming::RequestModelStream(int32 ch)
         }
         else
         {
-            if (size > 200)
+            if (size > STREAMING_LARGE_FILE_SECTORS)
                 bIsLoadingLargeFile = true;
         }
 
@@ -1806,6 +1830,7 @@ void CStreaming::DeleteAllRwObjects()
     int32 i;
 
     cameraPosn = TheCamera.GetPosition();
+    // the camera's sector, written out: WORLD_TO_SECTOR's brackets (World.h) change 5 bytes of this function's code
     posnSectorX = floor(cameraPosn.x / 50.0f + 60.0f);
     posnSectorY = floor(cameraPosn.y / 50.0f + 60.0f);
 
@@ -2406,11 +2431,11 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
         pToDelete = pToDelete->GetPrev();
     }
 
-    if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(0) > 50.0f)
+    if (TheCamera.GetPosition().z - TheCamera.CalculateGroundHeight(0) > STREAMING_HIGH_CAMERA_HEIGHT)
     {
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+        if (ms_numPedsLoaded > STREAMING_MIN_ZONE_PEDS && RemoveLoadedZoneModel())
             return true;
-        if (ms_vehiclesLoaded.CountMembers() > 4 && RemoveLoadedVehicle())
+        if (ms_vehiclesLoaded.CountMembers() > STREAMING_MIN_VEHICLES_HIGH && RemoveLoadedVehicle())
             return true;
     }
 
@@ -2418,19 +2443,21 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     {
         if (DeleteLeastUsedEntityRwObject(false, ignoreFlags))
             return true;
-        if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+        if (ms_numPedsLoaded > STREAMING_MIN_ZONE_PEDS && RemoveLoadedZoneModel())
             return true;
-        if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
+        if ((ms_vehiclesLoaded.CountMembers() > STREAMING_MIN_VEHICLES ||
+             (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > STREAMING_MIN_VEHICLES_HIGH)) &&
             RemoveLoadedVehicle())
             return true;
     }
 
     if (DeleteLeastUsedEntityRwObject(true, ignoreFlags))
         return true;
-    if ((ms_vehiclesLoaded.CountMembers() > 7 || (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > 4)) &&
+    if ((ms_vehiclesLoaded.CountMembers() > STREAMING_MIN_VEHICLES ||
+         (CGame::currArea != AREA_MAIN_MAP && ms_vehiclesLoaded.CountMembers() > STREAMING_MIN_VEHICLES_HIGH)) &&
         RemoveLoadedVehicle())
         return true;
-    if (ms_numPedsLoaded > 4 && RemoveLoadedZoneModel())
+    if (ms_numPedsLoaded > STREAMING_MIN_ZONE_PEDS && RemoveLoadedZoneModel())
         return true;
 
     return false;
@@ -3077,8 +3104,8 @@ void CStreaming::StreamZoneModels(const CVector &posn)
         ms_currentZoneType = CPopCycle::m_pCurrZoneInfo->ZonePopulationType;
         ms_numPedsLoaded = 0;
 
-        if (pedsLoaded < 4)
-            pedsLoaded = 4;
+        if (pedsLoaded < STREAMING_MIN_ZONE_PEDS)
+            pedsLoaded = STREAMING_MIN_ZONE_PEDS;
         for (i = 0; i < pedsLoaded; i++)
         {
             index = CPopCycle::PickPedMIToStreamInForCurrentZone();

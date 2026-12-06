@@ -7,6 +7,8 @@
 
 #include "../../plcore/baerr.h"
 
+/* The number left in this file is the 3 block headers a super block holds beside its allocation (#4452) */
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2heap.c#1 $";
 

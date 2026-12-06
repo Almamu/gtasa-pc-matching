@@ -17,6 +17,11 @@
 float CMonsterTruck::DUMPER_COL_ANGLEMULT = 0.0002f;
 float fWheelExtensionRate = 0.1f;
 
+// The numbers left bare in this file (#4452) are Android's literals too: the tyres' disks at 0.6f of the wheel's
+// radius, the ride height's 4.0f (Automobile.cpp's form), the 0.35f ground normal a wheel springs off, and the wheel's
+// push on a vehicle under it, a quarter of it sideways; the GTA_FIXES block's 40 is a 25 fps frame in ms. Named since:
+// the transmissions' wheels (DamageMgr.h's eWheels, as Automobile.cpp has them)
+
 CMonsterTruck::CMonsterTruck(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
@@ -206,12 +211,12 @@ void CMonsterTruck::PreRender()
     CVector wheelPosn, posn;
 
     pModelInfo->GetWheelPosn(0, wheelPosn, false);
-    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[0],
-                            m_aWheelSuspensionHeights[2], wheelPosn, true);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_F], m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL],
+                            m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL], wheelPosn, true);
 
     pModelInfo->GetWheelPosn(1, wheelPosn, false);
-    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[1],
-                            m_aWheelSuspensionHeights[3], wheelPosn, false);
+    SetTransmissionRotation(m_aCarNodes[TRUCK_TRANSMISSION_R], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL],
+                            m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], wheelPosn, false);
 
     if (GetModelIndex() == MODEL_DUMPER && m_aCarNodes[TRUCK_MISC_A])
     {

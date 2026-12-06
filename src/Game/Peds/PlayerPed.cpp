@@ -2429,10 +2429,25 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     {
         if (pPad->GetGroupControlForward())
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC disbands the
+            // group only on the frame the held time is exactly 1200 ms, so the frames' whole milliseconds have to
+            // add up to 1200 on the dot: at 25 fps (30 frames of 40 ms) they always do, but at 144 fps (frames of
+            // 6 and 7 ms), at 59.94 and at an uneven frame rate they mostly step over it, and holding the button
+            // then does nothing (the release only sends the group on below 1200 ms). Here the group is disbanded on
+            // the frame the held time reaches 1200 ms or passes it, once: at 25 fps nothing changes
+            UInt16 PressedBefore = GetPlayerData()->m_DPadUpPressedInMilliseconds;
+            GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
+            if (PressedBefore < PLAYER_GROUP_DISBAND_HOLD_TIME &&
+                GetPlayerData()->m_DPadUpPressedInMilliseconds >= PLAYER_GROUP_DISBAND_HOLD_TIME &&
+                !GetPlayerData()->m_GroupStuffDisabled)
+                DisbandPlayerGroup();
+#else
             GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
             if (GetPlayerData()->m_DPadUpPressedInMilliseconds == PLAYER_GROUP_DISBAND_HOLD_TIME &&
                 !GetPlayerData()->m_GroupStuffDisabled)
                 DisbandPlayerGroup();
+#endif
         }
         else
         {
@@ -2898,6 +2913,12 @@ void CPlayerPed::ResetPlayerBreath()
     GetPlayerData()->m_bRequireHandleBreath = false;
 }
 
+#if defined(GTA_FIXES)
+// the step drowning damage is dealt in (#4956): PC's 25 fps frame, 40 ms, and its time step there
+#define PLAYER_DROWN_FRAME_MS 40
+#define PLAYER_DROWN_FRAME_TIME_STEP 2.0f
+#endif
+
 void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
 {
     if (bUnderwater && !CCheat::IsCheatActive(CCheat::SCUBA_CHEAT))
@@ -2906,7 +2927,24 @@ void CPlayerPed::HandlePlayerBreath(bool bUnderwater, float fRate)
         if (GetPlayerData()->m_fBreath > 0.0f && m_nPedFlags.bDrownsInWater)
             GetPlayerData()->m_fBreath = CMaths::Max(0.0f, GetPlayerData()->m_fBreath - ts);
         else
+        {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC deals the time
+            // step times 3 a frame, cut to whole health, so the faster the frame rate the more is cut off, and from
+            // 150 fps (a step under 1/3) none is left: out of breath, CJ drowned in 20 s at 25 and 30 fps, 25 s at
+            // 60, 21 s at 140 and never at 300 fps or uncapped. Here PC's 25 fps damage, 6 a frame (times fRate,
+            // cut as PC cuts it), is dealt once for every 40 ms of the game clock the frame passed, PC's frame at
+            // its 25 fps: 20 s at every rate
+            Int32 nSteps = (Int32)(CTimer::GetTimeInMilliseconds() / PLAYER_DROWN_FRAME_MS -
+                                   CTimer::GetPreviousTimeInMilliseconds() / PLAYER_DROWN_FRAME_MS);
+            if (nSteps > 0)
+                CWeapon::GenerateDamageEvent(this, this, WEAPONTYPE_DROWNING,
+                                             nSteps * (Int32)(PLAYER_DROWN_FRAME_TIME_STEP * fRate * 3.0f),
+                                             PED_SPHERE_CHEST, 0);
+#else
             CWeapon::GenerateDamageEvent(this, this, WEAPONTYPE_DROWNING, (int32)(ts * 3.0f), PED_SPHERE_CHEST, 0);
+#endif
+        }
     }
     else if (GetPlayerData()->m_fBreath < CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER))
     {

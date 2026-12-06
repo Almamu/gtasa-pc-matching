@@ -64,6 +64,7 @@ void PortWindowGetMouseState(PortMouseState *state)
 
 bool PortWindowIsShiftDown(bool) { return false; }
 void PortWindowSetRelativeMouse(bool) {}
+void PortWindowHoldMouse(bool) {}
 
 // no pads: DirectInput's enumeration finds none, as on a PC with none attached
 int PortPadEnumerate() { return 0; }

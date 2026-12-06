@@ -22,8 +22,12 @@ RwRGBA SKID_COLOR_SAND = {69, 69, 61, 255};
 RwRGBA SKID_COLOR_MUD = {45, 31, 4, 255};
 RwRGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
 
+// The numbers left bare in this file (#4452) are Android's literals too: the two vertices a point (Point * 2, the
+// index list's C * 2 + k), the colours' 255 and 128, the day and night lighting's 0.6 and 0.4, and the 1000 ms
+// back that makes a new skidmark store its next point at once
+
 static RwTexture *gpSkidTex;
-static RwImVertexIndex SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6];  // two triangles per point
+static RwImVertexIndex SkidmarkIndexList[NUM_SKIDMARK_POINTS * SKIDMARK_INDICES_PER_POINT];
 
 void CSkidmarks::Init()
 {
@@ -42,13 +46,13 @@ void CSkidmarks::Init()
 
     for (int32 C = 0; C < NUM_SKIDMARK_POINTS; C++)
     {
-        SkidmarkIndexList[C * 6 + 0] = C * 2;
-        SkidmarkIndexList[C * 6 + 1] = C * 2 + 2;
-        SkidmarkIndexList[C * 6 + 2] = C * 2 + 1;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 0] = C * 2;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 1] = C * 2 + 2;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 2] = C * 2 + 1;
 
-        SkidmarkIndexList[C * 6 + 3] = C * 2 + 1;
-        SkidmarkIndexList[C * 6 + 4] = C * 2 + 2;
-        SkidmarkIndexList[C * 6 + 5] = C * 2 + 3;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 3] = C * 2 + 1;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 4] = C * 2 + 2;
+        SkidmarkIndexList[C * SKIDMARK_INDICES_PER_POINT + 5] = C * 2 + 3;
     }
 }
 
@@ -224,7 +228,8 @@ void CSkidmarks::Render()
 
             if (RwIm3DTransform(TempVertexBuffer.m_3d, pSkidmark->NumPoints * 2 + 2, NULL, rwIM3D_VERTEXUV))
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList, pSkidmark->NumPoints * 6);
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, SkidmarkIndexList,
+                                             pSkidmark->NumPoints * SKIDMARK_INDICES_PER_POINT);
                 RwIm3DEnd();
             }
         }
@@ -333,7 +338,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                         pSkidmark->SidesY[0] = pSkidmark->SidesY[1];
                     }
 
-                    if (pSkidmark->NumPoints > 8)
+                    if (pSkidmark->NumPoints > SKIDMARK_BLOODY_POINTS)
                         *pBloody = false;
                 }
                 else

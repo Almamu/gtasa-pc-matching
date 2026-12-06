@@ -52,6 +52,12 @@
 // SIN/COS commands go through Maths.h's DEGTORAD: libGTASA's rows 5907:26 and 5922:26 put the multiply and the divide
 // in one column (was `x * (PI / 180.0f)`)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script3.cpp has 4 of their 4 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+// Its ints left are the local text buffers' sizes (the label lengths beside them say what they hold) and the corona's
+// and the model's full alpha, 255.
+
 Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
 {
     Bool8 LatestCmpFlagResult;
@@ -88,7 +94,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         vCarUp = pVehicle->GetMatrix().GetUp();
-        if (vCarUp.z <= 0.3f)
+        if (vCarUp.z <= UPSIDEDOWN_CAR_MAX_UP_Z)
             LatestCmpFlagResult = true;
         else
             LatestCmpFlagResult = false;
@@ -477,11 +483,11 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
 #if defined(GTA_PORT)
         // the ports (#4670): cl converts a float to an unsigned through __ftol2's 64-bit integer, so a corona west or
         // south of -3000 (a negative value) wraps; clang leaves it undefined, and arm64 makes it 0
-        UniqueID = (UInt32)(Int64)((NewY - -3000.0f) * 12001.0f);
-        UniqueID = (UInt32)(Int64)(UniqueID + (NewX - -3000.0f));
+        UniqueID = (UInt32)(Int64)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
+        UniqueID = (UInt32)(Int64)(UniqueID + (NewX - -WORLD_HALF_SIZE));
 #else
-        UniqueID = (UInt32)((NewY - -3000.0f) * 12001.0f);
-        UniqueID += NewX - -3000.0f;
+        UniqueID = (UInt32)((NewY - -WORLD_HALF_SIZE) * SCRIPT_CORONA_ID_ROW_SIZE);
+        UniqueID += NewX - -WORLD_HALF_SIZE;
 #endif
         UniqueID += (u_native)this + (u_native)PCPointer;
         CCoronas::RegisterCorona(UniqueID, NULL, ScriptParams[6], ScriptParams[7], ScriptParams[8], 255,
@@ -624,7 +630,8 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
-        BlipIndex = CRadar::SetCoordBlip(BLIPTYPE_CONTACT, CVector(NewX, NewY, NewZ), 2, BLIPDISPLAY_BOTH, ScriptName);
+        BlipIndex = CRadar::SetCoordBlip(BLIPTYPE_CONTACT, CVector(NewX, NewY, NewZ), BLIP_COLOUR_BLUE,
+                                         BLIPDISPLAY_BOTH, ScriptName);
         CRadar::SetBlipSprite(BlipIndex, ScriptParams[3]);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);
@@ -638,7 +645,8 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
-        BlipIndex = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(NewX, NewY, NewZ), 5, BLIPDISPLAY_BOTH, ScriptName);
+        BlipIndex = CRadar::SetCoordBlip(BLIPTYPE_COORDS, CVector(NewX, NewY, NewZ), BLIP_COLOUR_RED_ALT,
+                                         BLIPDISPLAY_BOTH, ScriptName);
         CRadar::SetBlipSprite(BlipIndex, ScriptParams[3]);
         ScriptParams[0] = BlipIndex;
         StoreParameters(1);

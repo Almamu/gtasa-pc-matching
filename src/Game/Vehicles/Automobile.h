@@ -35,6 +35,11 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 // a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
 // unknown: Android has the literal
 #define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// the boosts (m_nNitroBoosts) the small, large and double nitro bottles fit (CVehicle::AddVehicleUpgrade). Real names
+// unknown: Android has the literals
+#define NITRO_BOOSTS_SMALL 2  // real name unknown
+#define NITRO_BOOSTS_LARGE 5  // real name unknown
+#define NITRO_BOOSTS_DOUBLE 10  // real name unknown
 // what the taxi and cabbie add to their address for the roof light's corona id (Vehicle.h has the other vehicle ids).
 // Real name unknown: Android has the literal
 #define AUTOMOBILE_TAXI_LIGHT_CORONA_ID_OFFSET 17  // real name unknown
@@ -58,6 +63,42 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 #define WHEELMATRIX_NO_STEER 2  // real name unknown
 #define WHEELMATRIX_NO_HOVER_TILT 4  // real name unknown
 #define WHEELMATRIX_NO_HOVER_SPRAY 8  // real name unknown
+// the rhino's suspension lines after the four wheels' (MAX_WHEELS): its tracks' road wheels, four a side, the left
+// side's (Door[REAR_LEFT_DOOR]'s extra wheel positions) from line 4 and the right side's from line 8. Real names
+// unknown: Android has the literals
+#define RHINO_ROAD_WHEELS_PER_SIDE 4  // real name unknown
+#define RHINO_LEFT_ROAD_WHEEL_LINE 4  // real name unknown
+#define RHINO_RIGHT_ROAD_WHEEL_LINE 8  // real name unknown
+// AddSingleWheelParticles' wheel index for a six-wheeler's middle wheels (CAR_WHEEL_LM, CAR_WHEEL_RM), after the four
+// wheels': their skid marks' id offset. Real names unknown: Android has the literals
+#define MIDDLE_LEFT_WHEEL_PARTICLES_INDEX 5  // real name unknown
+#define MIDDLE_RIGHT_WHEEL_PARTICLES_INDEX 6  // real name unknown
+// the steps the hydraulics' counter climbs past JACKED_COUNTER once jacked up. Real name unknown: Android has the
+// literal
+#define HYDRAULIC_JACKED_STEPS 4  // real name unknown
+// how long (ms of m_BlowUpTimer) a car's engine burns before the player's own car's engine fire starts and before it
+// blows up (as Bike.h's BIKE_BURN_TIME_TO_BLOW_UP). Real names unknown: Android has the literals
+#define AUTOMOBILE_BURN_TIME_TO_ENGINE_FIRE 2500.0f  // real name unknown
+#define AUTOMOBILE_BURN_TIME_TO_BLOW_UP 5000.0f  // real name unknown
+// SpawnFlyingComponent's piece's life (m_nEndOfLifeTime, ms): shorter the more temporary objects there are (over 20,
+// over 10, fewer). Real names unknown: Android has the literals
+#define FLYING_COMPONENT_MANY_TEMP_OBJECTS 20  // real name unknown
+#define FLYING_COMPONENT_SOME_TEMP_OBJECTS 10  // real name unknown
+#define FLYING_COMPONENT_LIFE_MANY 4000.0f  // real name unknown
+#define FLYING_COMPONENT_LIFE_SOME 10000.0f  // real name unknown
+#define FLYING_COMPONENT_LIFE_FEW 20000  // real name unknown
+// the police cars', ambulance's and fire truck's siren coronas, spread from SirenCoorsR to SirenCoorsL. Real name
+// unknown: Android has the literal
+#define AUTOMOBILE_NUM_SIREN_CORONAS 4  // real name unknown
+// the frames (m_HarvesterTimer) the combine harvester throws out body parts after it runs a ped down. Real name
+// unknown: Android has the literal
+#define HARVESTER_BODY_PART_FRAMES 20  // real name unknown
+// the least time (ms) between two of the rhino's shells (LastTimeBigGunFired). Real name unknown: Android has the
+// literal
+#define TANK_GUN_RELOAD_TIME 800  // real name unknown
+// how many vehicles the tow truck's hoist looks through for a tow hitch near its tow bar. Real name unknown: Android
+// has the literal
+#define TOWTRUCK_PICKUP_MAX_FOUND 16  // real name unknown
 
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
 
@@ -119,7 +160,7 @@ public:
     CEntity *pEntityThatSetUsOnFire;  // 0x928
     float m_fTransformPosition;  // 0x92c
     int16 m_nTransformState;  // 0x930
-    float m_fBasePositions[4];  // 0x934
+    float m_fBasePositions[4];  // 0x934: Android's size; nothing in this tree reads it yet (#4452)
     float LeftDoorOpenForDriveBys;  // 0x944
     float RightDoorOpenForDriveBys;  // 0x948
     float GunOrientation;  // 0x94c

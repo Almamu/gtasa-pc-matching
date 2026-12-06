@@ -21,6 +21,10 @@ HMODULE hWmvcore;
 
 #include "AEWMADecoder.h"
 
+// The numbers left bare in this file (#4452): the stereo 16-bit output it takes (2 channels, 16 bits, as
+// AEWaveDecoder.cpp's SUPPORTED_CHANNELS and SUPPORTED_BITS_PER_SAMPLE, local to that file), and Windows Media's
+// 100 ns units, 10000 a millisecond (0.0001f the other way)
+
 CAEWMADecoder::CAEWMADecoder(CAEDataStream *dataStream) : CAEStreamingDecoder(dataStream)
 {
     m_bInitialised = false;
@@ -148,7 +152,7 @@ bool CAEWMADecoder::Initialise()
                                 operator delete(pIndices);
                                 pHeaderInfo->Release();
                                 m_bInitialised = true;
-                                if (GetStreamLengthMs() >= 7000)
+                                if (GetStreamLengthMs() >= MIN_STREAM_LENGTH_MS)
                                     bResult = true;
                             }
                         }

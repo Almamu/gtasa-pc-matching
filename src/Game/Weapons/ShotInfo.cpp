@@ -13,6 +13,9 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 
+// The numbers left bare in this file (#4452), Android's literals too: the spread table's -0.05f in steps of 0.005f, and
+// a flamethrower shot's fires (cars within 4 m every fourth frame, the world within 0.1 m)
+
 static CShotInfo gaShotInfo[MAX_SHOTS];
 float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
 
@@ -51,7 +54,14 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
     int32 nRandTableIndex;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(eShotType, WEAPONSKILL_STD);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as CBulletInfo::AddBullet's: clang 22 and 23
+    // (-O2, -O3) take the read past a full table as proof that a slot is always free, drop the bound and the return
+    // below, and write the new shot over whatever follows gaShotInfo. The bound first
+    while (i < MAX_SHOTS && gaShotInfo[i].m_bShotActive)
+#else
     while (gaShotInfo[i].m_bShotActive && i < MAX_SHOTS)
+#endif
     {
         i++;
     }
