@@ -1842,6 +1842,18 @@ bool CRadar::Load()
     {
 #if !defined(GTA_PORT)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+#if defined(GTA_FIXES)
+        // A memory-safety fix of PC's own code (#4427, saveA): the blip's entry-exit is its pool index + 1 in the save,
+        // and GetSlot tests no index, so a broken or edited save (the checksum is a plain sum) read past the pool. An
+        // index past it fails the load, as a read error does; PC's own saves never have one
+        if (ms_RadarTrace[loop].pEntryExit &&
+            (UInt32)((int32)ms_RadarTrace[loop].pEntryExit - 1) >= (UInt32)CEntryExitManager::GetEntryExitPool().GetSize())
+        {
+            ms_RadarTrace[loop].pEntryExit = NULL;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
         if (ms_RadarTrace[loop].pEntryExit)
             ms_RadarTrace[loop].pEntryExit =
                 CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
@@ -1852,6 +1864,16 @@ bool CRadar::Load()
             memcpy(&ms_RadarTrace[loop], &Serialized, offsetof(sRadarTraceSerialize, pEntryExit));
             memcpy(&ms_RadarTrace[loop].nBlipSprite, &Serialized.nBlipSprite,
                    sizeof(sRadarTraceSerialize) - offsetof(sRadarTraceSerialize, nBlipSprite));
+#if defined(GTA_FIXES)
+            // the same fix (#4427, saveA) for the ports' 32-bit structure
+            if (Serialized.pEntryExit &&
+                (UInt32)(Serialized.pEntryExit - 1) >= (UInt32)CEntryExitManager::GetEntryExitPool().GetSize())
+            {
+                ms_RadarTrace[loop].pEntryExit = NULL;
+                CGenericGameStorage::SetStorageFailed(true);
+                return false;
+            }
+#endif
             ms_RadarTrace[loop].pEntryExit =
                 Serialized.pEntryExit ? CEntryExitManager::GetEntryExitPool().GetSlot(Serialized.pEntryExit - 1) : NULL;
         }
