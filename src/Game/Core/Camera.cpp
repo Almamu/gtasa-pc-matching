@@ -331,6 +331,9 @@ static float DrunkRotation = 0.0f;
 #define FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP 0.5f
 // PC's 25 fps frame in time step, for the follow cameras' least turn speeds (fPedBetaSpeedMin and the car's)
 #define FOLLOW_CAM_REFERENCE_TIME_STEP 2.0f
+// CameraColDetAndReact's least move for a zoom-out and its largest step, a time step's share of PC's per-frame values
+// (#4956): all of them in a frame of 32 ms (1.6 of time step) or more, so PC's 25 and 30 fps keep them
+#define CAM_COL_ZOOM_OUT_SHARE_PER_TIME_STEP 0.625f
 #endif
 // The camera's turn toward SET_HEADING_FOR_ATTACHED_PLAYER's heading this frame, in Process_M16_1stPerson and
 // Process_AimWeapon
@@ -10273,12 +10276,31 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
         CVector d = *pSource - gCamPosCached;
         float len = d.MagnitudeSqr();
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Once a collision has
+        // pulled the camera in, PC lets it back out only on frames where it moved more than 0.01 m since the last
+        // one, at most 0.05 of its distance a frame: 0.25 m/s at 25 fps, but 5 m/s at 500 fps, 10 at 1000 and 20 at
+        // 2000. So at high frame rates a camera pulled in by a wall stayed close to CJ walking, running or driving
+        // slowly, for good (and a script's IS_CHAR_ON_SCREEN saw less: SMOKE3's Big Smoke behind it never got on
+        // the bike). Both are now so much a time step, a 32 ms frame's; frames of 32 ms or more (PC's 25 and 30
+        // fps) keep PC's values to the bit
+        float zoomOutShare = CMaths::Min(1.0f, CTimer::GetTimeStep() * CAM_COL_ZOOM_OUT_SHARE_PER_TIME_STEP);
+        float minMove = gSpeedToConsiderZoomOut * zoomOutShare;
+        if (len > minMove * minMove)
+#else
         if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
+#endif
         {
             float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
             float amountToMove = moveDelta * (dist - gCurDistForCam);
+#if defined(GTA_FIXES)
+            float maxMove = gMaxAmountToZoomOutCurDistTForCamCollision * zoomOutShare;
+            if (amountToMove > maxMove)
+                amountToMove = maxMove;
+#else
             if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
                 amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
+#endif
 
             gCurDistForCam += amountToMove;
         }
