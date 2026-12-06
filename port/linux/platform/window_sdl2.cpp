@@ -1177,8 +1177,9 @@ void PortWindowSwap(bool vsync)
         return;
     // on the thread whose context is current (the render queue's): the flip's rwRASTERFLIPWAITVSYNC, which PC's
     // psCameraShowRaster passes with the frame limiter on (D3D9's _rwD3D9RasterShowRaster resets the device with
-    // D3DPRESENT_INTERVAL_ONE for it). Adaptive where the driver has it (a late frame swaps at once rather than a whole
-    // refresh later), else every refresh (#4654)
+    // D3DPRESENT_INTERVAL_ONE for it), and GTA_FIXES' in play at every frame limit (osw_linux.cpp's PlayFlipFlags: GL
+    // has no mailbox present, so a limit above the refresh is capped there). Adaptive where the driver has it (a late
+    // frame swaps at once rather than a whole refresh later), else every refresh (#4654)
     static int vsyncSet = -1;
     if (vsyncSet != (vsync ? 1 : 0)) {
         vsyncSet = vsync ? 1 : 0;
@@ -1342,6 +1343,16 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
 }
 
 bool PortWindowIsHeadless() { return false; }
+
+// the current mode's of the window's display: the desktop's, as a full-screen mode is the desktop's own
+// (SDL_WINDOW_FULLSCREEN_DESKTOP); SDL keeps it, updated when the display's mode changes, so this is cheap each frame
+int PortWindowRefreshRate()
+{
+    SDL_DisplayMode mode;
+    if (!window || SDL_GetCurrentDisplayMode(SDL_GetWindowDisplayIndex(window), &mode) != 0)
+        return 0;
+    return mode.refresh_rate;
+}
 
 int PortTakeTestModeRequest()
 {
