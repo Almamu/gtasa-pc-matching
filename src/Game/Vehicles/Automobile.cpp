@@ -100,6 +100,12 @@ static const float DOZER_COL_ANGLEMULT = 0.0002f;
 static const float FORKLIFT_MOVE_MULT = 0.0006f;
 static const float FORKLIFT_COLLISION_MOVERATE = -10.0f;
 static const float FORKLIFT_COLLISION_RETURNRATE = -20.0f;
+#if defined(GTA_FIXES)
+// CAutomobile::MovingPartStep (#4956): PC's 25 fps frame in time steps, over which PC moves a moving part by a whole
+// count, and m_nMovingPartFraction's units in a count
+static const float MOVING_PART_FRAME_TIME_STEP = 2.0f;
+static const float MOVING_PART_FRACTION_RANGE = 65536.0f;
+#endif
 static const float CAR_DEBRIS_TOWARDCAM_MULT = 5.0f;
 static const float BURNOUT_STEER_MULT = -0.002f;
 static const float GEARCHANGE_MULT = -0.008f;
@@ -386,6 +392,9 @@ CAutomobile::CAutomobile(int nModelIndex, UInt8 CreatedBy, UInt8 DoSuspensionLin
     fPrevSpeed = 0.0f;
     m_nSuspensionHydraulics = 0;
     m_nOldSuspensionHydraulics = 0;
+#if defined(GTA_FIXES)
+    m_nMovingPartFraction = 0;
+#endif
 
     for (int32 i = 0; i < MAX_WHEELS; i++)
     {
@@ -1021,6 +1030,27 @@ void CAutomobile::HydraulicControl()
     m_aSpecialHydraulicData[m_nSpecialColModel].aScriptControl[REAR_RIGHT_WHEEL] = 0.0f;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The moving parts (the forklift's
+// forks, the Dozer's blade, the Dumper's bed, the Packer's ramp, the Andromada's ramp, the cement truck's chute and the
+// firela's ladder, the tow truck's hoist, the Hydra's nozzles) keep their position in m_nSuspensionHydraulics, a whole
+// number, and PC adds its move a frame (a speed times the time step) truncated to a whole number: the higher the
+// frame rate, the more of each frame's move is lost. The forks took 5.0 s to rise at 25 fps, 5.2 at 60 and 120, 8.3 at
+// 300 and never moved from about 500 fps up. Here the move a time step is PC's whole move in a 25 fps frame (2.0 of
+// time step, truncated as PC truncates it) shared out over the time step, with the fraction of a count carried to the
+// next frame: at 25 fps the move is PC's to the count
+int16 CAutomobile::MovingPartStep(float fMovePerTimeStep)
+{
+    float fMovePerFrame = (float)(int16)(fMovePerTimeStep * MOVING_PART_FRAME_TIME_STEP);
+    float fMove = fMovePerFrame * CTimer::GetTimeStep() / MOVING_PART_FRAME_TIME_STEP +
+                  m_nMovingPartFraction / MOVING_PART_FRACTION_RANGE;
+    float fWhole = CMaths::Floor(fMove);
+    m_nMovingPartFraction =
+        (uint16)CMaths::Min(MOVING_PART_FRACTION_RANGE - 1.0f, (fMove - fWhole) * MOVING_PART_FRACTION_RANGE);
+    return (int16)fWhole;
+}
+#endif
+
 /* PC's, written from the asm (6a1460): Android caches the pad's up and down in fCarGunUpDown, and PC asks the pad each
    time, and its moves are int16s. The 524 and 544 code comes first and returns, as libGTASA's rows show (1255-1264,
    then the rest one level out) */
@@ -1060,6 +1090,22 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
         }
         else if (pPad)
         {
+#if defined(GTA_FIXES)
+            // the move's fraction carried (MovingPartStep)
+            if (pPad->GetCarGunUpDown() < -10.0f)
+            {
+                m_nSuspensionHydraulics = CMaths::Min(
+                    (float)DEFAULT_COLLISION_EXTENDLIMIT,
+                    (float)(m_nSuspensionHydraulics -
+                            MovingPartStep((2 * pPad->GetCarGunUpDown()) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+            }
+            else if (m_nSuspensionHydraulics > 0)
+            {
+                m_nSuspensionHydraulics = CMaths::Max(
+                    0.0f, (float)(m_nSuspensionHydraulics -
+                                  MovingPartStep((pPad->GetCarGunUpDown() + 100) * DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
+            }
+#else
             if (pPad->GetCarGunUpDown() < -10.0f)
             {
                 m_nSuspensionHydraulics = CMaths::Min(
@@ -1073,6 +1119,7 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
                     0.0f, (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() + 100) *
                                                                      DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
+#endif
         }
         return false;
     }
@@ -1107,9 +1154,15 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
             if (GetModelIndex() == MODEL_FORKLIFT)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
+#if defined(GTA_FIXES)
+            // the move's fraction carried (MovingPartStep; once, out of MAX, which reads its arguments twice)
+            int16 nMove = MovingPartStep(pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE);
+            m_nSuspensionHydraulics = MAX(0, m_nSuspensionHydraulics + nMove);
+#else
             m_nSuspensionHydraulics =
                 MAX(0, m_nSuspensionHydraulics +
                            (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
+#endif
             if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
                 m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
         }
@@ -7873,6 +7926,19 @@ void CAutomobile::TowTruckControl()
             if (m_pVehicleBeingTowed)
                 nMinHeight = TOWTRUCK_HOIST_UP_LIMIT;
 
+#if defined(GTA_FIXES)
+            // the move's fraction carried (MovingPartStep; once, out of MAX and MIN, which read their arguments twice)
+            if (pPad->GetCarGunUpDown() > 0.0f)
+            {
+                int16 nMove = MovingPartStep(pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_UP);
+                m_nSuspensionHydraulics = MAX(nMinHeight, m_nSuspensionHydraulics - nMove);
+            }
+            else if (m_nSuspensionHydraulics < TOWTRUCK_HOIST_DOWN_LIMIT)
+            {
+                int16 nMove = MovingPartStep(pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_DOWN);
+                m_nSuspensionHydraulics = MIN(TOWTRUCK_HOIST_DOWN_LIMIT, m_nSuspensionHydraulics - nMove);
+            }
+#else
             if (pPad->GetCarGunUpDown() > 0.0f)
             {
                 m_nSuspensionHydraulics =
@@ -7886,6 +7952,7 @@ void CAutomobile::TowTruckControl()
                         m_nSuspensionHydraulics -
                             (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() * TOWTRUCK_HOIST_SPEED_DOWN)));
             }
+#endif
         }
 
         if (m_nSuspensionHydraulics == TOWTRUCK_HOIST_DOWN_LIMIT && m_pVehicleBeingTowed == NULL)
