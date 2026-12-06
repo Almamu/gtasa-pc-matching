@@ -64,6 +64,15 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     // 5% more ground at 300 fps than at 25 fps and 8-9% more uncapped. The time is rounded to the nearest
     // millisecond instead, and truncated as PC's only on a frame that starts a new RAILS_LEAVE_TRUNCATE_MS of the game
     // clock (PC's 25 fps frame): every frame at 25 fps, so 25 fps is unchanged and other rates get 25 fps's share
+    // (fpsTr) PC works the time out in floats (the x87 in RenderWare's single precision, SSE in the ports), and past
+    // 2^24 ms of the game clock (4.7 hours; a save keeps its clock) a float holds it only to 2, 4, then 8 ms. So each
+    // frame the speed changed the car was moved up to 4 ms of its link back or on: unseen at 25 fps, where a frame
+    // moves it 40 ms, but at 500 fps a frame moves it 2 ms and the cars shook back and forth. And a car that had only
+    // just entered its link (within a frame, so at high rates within a millisecond or two) got a time past the clock.
+    // Interp's `Now - TimeToLeaveLink` is unsigned, so its Interp was then about 2^32 ms over the link's time: it was
+    // put far off its curve, into other cars (both switched to physics, often stuck in each other), or raced through
+    // a link a frame. That's "the traffic goes haywire" with the frame limiter off. Between the truncations the car's
+    // share of its link is taken off the clock in whole milliseconds, and a time past the clock is the clock
     if (CTimer::GetTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS !=
         CTimer::GetPreviousTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS)
 #if defined(GTA_PORT)
@@ -73,12 +82,14 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
         TimeToLeaveLink = (Int32)ClFtol(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink);
     else
         TimeToLeaveLink =
-            (Int32)ClFtol(CMaths::Floor(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink + 0.5f));
+            CTimer::GetTimeInMilliseconds() - (Int32)ClFtol(CMaths::Floor(Interp * TimeToGetToNextLink + 0.5f));
 #else
         TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
     else
-        TimeToLeaveLink = CMaths::Floor(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink + 0.5f);
+        TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - (Int32)CMaths::Floor(Interp * TimeToGetToNextLink + 0.5f);
 #endif
+    if ((Int32)(CTimer::GetTimeInMilliseconds() - TimeToLeaveLink) < 0)
+        TimeToLeaveLink = CTimer::GetTimeInMilliseconds();
 #elif defined(GTA_PORT)
     // the ports (#4427, ubG): PC's low 32 bits, as above
     TimeToLeaveLink = (Int32)ClFtol(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink);
