@@ -162,8 +162,10 @@ def script_fixes():
     checked out."""
     if not os.path.exists(os.path.join(SCM_SOURCES, ".git")) or not os.path.exists(SCM_BASE):
         return None
-    base = next(line.strip() for line in open(SCM_BASE) if line.strip() and not line.startswith("#"))
-    result = subprocess.run(["git", "-C", SCM_SOURCES, "log", "--reverse", "--format=%H%x00%s", f"{base}..HEAD"],
+    # the commits after the original PC 1.0 source (tag pc_1.00): the base was squash-merged together with the
+    # first fix (scm/base-commit is the base's own commit, tagged v1.0-base, off master), so master's first commit
+    # after pc_1.00 is the base and SYND4's fix, then one squashed commit per fix
+    result = subprocess.run(["git", "-C", SCM_SOURCES, "log", "--reverse", "--format=%H%x00%s", "0cd6863b8c4f4f431da5187298c7e547bd300673..HEAD"],
                             capture_output=True, text=True)
     if result.returncode:
         return None
