@@ -263,6 +263,15 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         CRunningScript *pNewOne;
         Int32 SeekPosition;
 
+#if defined(GTA_FIXES)
+        // all the scripts running: this one waits on this command, before the mission is read over the mission space
+        // (CTheScripts::AllScriptsRunning)
+        if (CTheScripts::AllScriptsRunning())
+        {
+            PCPointer -= sizeof(Int16);
+            return 1;
+        }
+#endif
         CollectParameters(1);
 
         if (CTheScripts::NumberOfExclusiveMissionScripts > 0)

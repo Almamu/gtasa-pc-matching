@@ -798,6 +798,9 @@ public:
     static void Process();
     static CRunningScript *StartNewScript(UInt8 *pStartPC);
     static CRunningScript *StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex);
+#if defined(GTA_FIXES)
+    static Bool8 AllScriptsRunning();  // GTA_FIXES only: no idle script left to start (said once on stderr)
+#endif
     static UInt16 GetScriptIndexFromPointer(CRunningScript *pScript);
     static void StartTestScript();
     static bool8 IsPlayerOnAMission();
