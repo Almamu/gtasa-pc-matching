@@ -168,7 +168,7 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Crea
 
     m_nDamageControlWaveCounter = 0;
     m_GunflashFxPtrs = NULL;
-    m_FiringRateMultiplier = 16;
+    m_FiringRateMultiplier = 16;  // in 16ths: the normal rate (Heli.cpp's too)
     m_FireMissilePressedTime = 0;
     m_pLastMissileTarget = NULL;
 
@@ -221,6 +221,12 @@ CPlane::~CPlane()
 // a plane's smoke (burning, damaged parts, the crop duster's spray and the stunt plane's trail), a 25 fps frame
 // (#4956): PC adds it once a frame
 #define PLANE_SMOKE_PUFFS_PER_FRAME 1
+// a bashed or missing rudder, elevator or aileron's hold on its control, a time step (#4956): PC keeps 1 - 0.2 of it a
+// damage level a frame, at its 25 fps a frame being 2.0 of time step; per time step the square root of that, sqrt(0.8)
+// and sqrt(0.6) (0.7745967f squares to 0.6f exactly, no float squares to 0.8f: 0.8944272f, the nearest root, gives a
+// float one below it)
+#define PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP 0.8944272f
+#define PLANE_MISSING_CONTROL_KEEP_PER_TIME_STEP 0.7745967f
 #endif
 
 void CPlane::ProcessControl()
@@ -299,6 +305,13 @@ void CPlane::ProcessControl()
     }
 }
 
+#if defined(GTA_FIXES)
+// the Vortex's yaw with the handbrake on (#4956): it moves once every 40 ms, PC's frame at its 25 fps, by that frame's
+// step (2.0 of time step)
+#define VORTEX_HANDBRAKE_YAW_FRAME_MS 40
+#define VORTEX_HANDBRAKE_YAW_TIME_STEP 2.0f
+#endif
+
 float HARRIER_NOZZLE_ROTATERATE = 25.0f;
 // Android's, after HARRIER_NOZZLE_ROTATERATE (its Planes.cpp:62); nothing here reads it. cl folds its constructor into a
 // value, and a file's folded objects come after its plain .data (8d33f0)
@@ -352,12 +365,38 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
     m_fRollControl = MIN(MAX(m_fRollControl, -1.0f), 1.0f);
     m_fPitchControl = MIN(MAX(m_fPitchControl, -1.0f), 1.0f);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With the handbrake on, the
+    // Vortex's yaw is multiplied by 1.5 below every frame and kept, and the pull to the stick here is 0.2 a time step:
+    // at 25 fps (a frame of 2.0) that's 0.6 x 1.5, 0.9 a frame, so the yaw follows the stick, but above 30 fps the
+    // 1.5 wins and the yaw locks at full lock whatever the stick (centred or full the other way, it spun at 247
+    // degrees a second from 60 fps). Here, with the handbrake on, the yaw takes 25 fps's step, the pull of a 2.0 time
+    // step and the 1.5, once every 40 ms of the game clock (PC's frame at its 25 fps), and keeps it in between
+    bool bYawStep = true;
+    if (GetModelIndex() == MODEL_VORTEX)
+    {
+        float fYawTimeStep = CTimer::GetTimeStep();
+        if (CPad::GetPad(CtrlNum)->GetHandBrake())
+        {
+            fYawTimeStep = VORTEX_HANDBRAKE_YAW_TIME_STEP;
+            bYawStep = CTimer::GetTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS !=
+                       CTimer::GetPreviousTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS;
+        }
+        if (bYawStep)
+        {
+            m_fYawControl += fYawTimeStep *
+                             (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fYawControl) * 0.2f;
+            m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
+        }
+    }
+#else
     if (GetModelIndex() == MODEL_VORTEX)
     {
         m_fYawControl += CTimer::GetTimeStep() *
                          (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fYawControl) * 0.2f;
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
+#endif
     else
     {
         float fYawControl = CPad::GetPad(CtrlNum)->GetLookRight();
@@ -379,24 +418,34 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
     if (GetModelIndex() == MODEL_VORTEX && CPad::GetPad(CtrlNum)->GetHandBrake())
     {
+#if defined(GTA_FIXES)
+        // between the 40 ms steps the kept yaw already has its 1.5 (above), and so has the steer angle made from it
+        if (bYawStep)
+        {
+            SetSteerAngle(GetSteerAngle() * 1.5f);
+            m_fYawControl *= 1.5f;
+        }
+#else
         SetSteerAngle(GetSteerAngle() * 1.5f);
         m_fYawControl *= 1.5f;
+#endif
     }
 
     m_fThrottleControl = (CPad::GetPad(CtrlNum)->GetAccelerate() - CPad::GetPad(CtrlNum)->GetBrake()) / 255.0f;
 
-    if (CPad::GetPad(CtrlNum)->ShockButtonRJustDown() && m_aWheelRatios[0] == 1.0f && m_aWheelRatios[1] == 1.0f &&
-        m_aWheelRatios[2] == 1.0f && m_aWheelRatios[3] == 1.0f && pFlyingHandling->fGearUpResMult < 1.0f &&
+    if (CPad::GetPad(CtrlNum)->ShockButtonRJustDown() && m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f &&
+        m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f && m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f &&
+        m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pFlyingHandling->fGearUpResMult < 1.0f &&
         GetModelIndex() != MODEL_RCBARON)
     {
         if (m_fLGearAngle == 0.0f)
         {
             m_fLGearAngle += CTimer::GetTimeStep() * PLANE_RETRACT_GEAR_RATE;
 
-            Damage.m_Wheel[0] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[1] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[2] = DT_WHEEL_MISSING;
-            Damage.m_Wheel[3] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_MISSING;
+            Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_MISSING;
         }
         else if (m_fLGearAngle == 1.0f)
         {
@@ -505,8 +554,28 @@ void CPlane::ProcessFlyingCarStuff()
             if (m_aCarNodes[nComp] && nDamageLevel > 0)
             {
                 int nBounceIndex = -1;
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A damaged
+                // rudder, elevator or aileron multiplied its control by 1 - 0.2 a damage level every frame, against
+                // ProcessControlInputs' pull to the stick of 0.2 a time step, so the higher the frame rate the less
+                // of the stick a damaged plane answered: a bashed aileron held 62% of full stick at 25 fps, 22% at
+                // 140, 12% at 300 and 1% uncapped. Here the control keeps that share a 25 fps frame, per time step
+                float fControlKeep = CMaths::Pow(nDamageLevel == DT_PLANE_BASHED ? PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP
+                                                                                 : PLANE_MISSING_CONTROL_KEEP_PER_TIME_STEP,
+                                                 CTimer::GetTimeStep());
+#endif
                 // original bug: reads past BouncingPanels[2] into ChassisDoor
+#if defined(GTA_FIXES)
+                // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): the panels there are. PC's fourth
+                // pass reads past BouncingPanels into ChassisDoor, which is undefined behaviour: gcc (16, -O2) takes it
+                // as proof that the loop ends by the third panel, never tests that one and gives every component not on
+                // the first two panels the third panel's index, so a damaged plane's controls bounced and pulled as if
+                // their part had a panel. PC's fourth read of ChassisDoor's m_fOpenAngle never matches a component in
+                // play
+                for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
                 for (int i = 0; i <= NUM_BOUNCING_PANELS; i++)
+#endif
                 {
                     if (BouncingPanels[i].m_nComponentIndex == nComp)
                     {
@@ -544,7 +613,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_YAW_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_YAW_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fYawControl *= fControlKeep;
+#else
                     m_fYawControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fYawControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
                                      CGeneral::GetRandomNumberInRange(-PLANE_YAW_DAMAGE_VAR, PLANE_YAW_DAMAGE_VAR) *
                                      CTimer::GetTimeStep();
@@ -575,7 +648,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_PITCH_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_PITCH_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fPitchControl *= fControlKeep;
+#else
                     m_fPitchControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fPitchControl +=
                         nDamageLevel * nDamageLevel * fDamageControlSpeed *
                         CGeneral::GetRandomNumberInRange(-PLANE_PITCH_DAMAGE_VAR, PLANE_PITCH_DAMAGE_VAR) *
@@ -608,7 +685,11 @@ void CPlane::ProcessFlyingCarStuff()
                     static float PLANE_ROLL_DAMAGE_BOUNCEVAR = 0.002f;
                     static float PLANE_ROLL_DAMAGE_BOUNCEMULT = 10.0f;
 
+#if defined(GTA_FIXES)
+                    m_fRollControl *= fControlKeep;
+#else
                     m_fRollControl *= (1.0f - 0.2f * nDamageLevel);
+#endif
                     m_fRollControl += nDamageLevel * nDamageLevel * fDamageControlSpeed *
                                       CGeneral::GetRandomNumberInRange(-PLANE_ROLL_DAMAGE_VAR, PLANE_ROLL_DAMAGE_VAR) *
                                       CTimer::GetTimeStep();
@@ -715,7 +796,8 @@ void CPlane::ProcessFlyingCarStuff()
                 pFlyingHandling = mod_HandlingManager.GetFlyingPointer(pHeliModelInfo->m_handlingId);
 
                 static float HARRIER_HOVER_THRUST_MULT = 0.25f;
-                if (m_fThrottleControl > 0.0 || !(nNoOfContactWheels >= 4 || m_nPhysicalFlags.bForceFullWaterCheck))
+                if (m_fThrottleControl > 0.0 ||
+                    !(nNoOfContactWheels >= MAX_WHEELS || m_nPhysicalFlags.bForceFullWaterCheck))
                     FlyingControl(FLIGHTMODEL_HELI, fApplyYawControl, fApplyPitchControl, -fApplyRollControl,
                                   HARRIER_HOVER_THRUST_MULT * m_fThrottleControl);
 
@@ -875,7 +957,14 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
                     nClosestComponent <= PLANE_GEAR_R)
                 {
                     // the original walks four panels: the fourth reads past BouncingPanels into ChassisDoor
+#if defined(GTA_FIXES)
+                    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as ProcessFlyingCarStuff's: the
+                    // panels there are, without the fourth pass into ChassisDoor, which newer compilers may leave out
+                    // or bend
+                    for (int i = 0; i < NUM_BOUNCING_PANELS; i++)
+#else
                     for (int i = 0; i <= 3; i++)
+#endif
                     {
                         if (BouncingPanels[i].GetCompIndex() == -1)
                         {
@@ -1081,12 +1170,12 @@ void CPlane::PreRender()
         }
     }
 
-    int nWheelOptions = 1;
+    int nWheelOptions = WHEELMATRIX_NO_TILT;
     UpdateWheelMatrix(CAR_WHEEL_RR, nWheelOptions);
     UpdateWheelMatrix(CAR_WHEEL_LR, nWheelOptions);
     UpdateWheelMatrix(CAR_WHEEL_RF, nWheelOptions);
     if (GetModelIndex() == MODEL_HYDRA)
-        nWheelOptions = 3;
+        nWheelOptions = WHEELMATRIX_NO_TILT | WHEELMATRIX_NO_STEER;
     UpdateWheelMatrix(CAR_WHEEL_LF, nWheelOptions);
 
     float fPropStep = m_fEngineSpeed * CTimer::GetTimeStep();
@@ -1459,10 +1548,12 @@ void CPlane::PreRender()
             static float SKIRT_LEAN_BLEND_RATE = 0.9f;
             float fRate = CMaths::Pow(SKIRT_LEAN_BLEND_RATE, CTimer::GetTimeStep());
 
-            float fAveFwdDiffZ = ((m_aWheelSuspensionHeights[0] - m_aWheelSuspensionHeights[1]) +
-                                  (m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[3])) *
-                                 0.5f;
-            fAveFwdDiffZ /= pColData->m_pLineArray[0].m_vecStart.y - pColData->m_pLineArray[1].m_vecStart.y;
+            float fAveFwdDiffZ =
+                ((m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL] - m_aWheelSuspensionHeights[REAR_LEFT_WHEEL]) +
+                 (m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL])) *
+                0.5f;
+            fAveFwdDiffZ /= pColData->m_pLineArray[FRONT_LEFT_WHEEL].m_vecStart.y -
+                            pColData->m_pLineArray[REAR_LEFT_WHEEL].m_vecStart.y;
 
             static float SKIRT_LEAN_SHEAR_FWD_LIMIT = 0.1f;
             if (fAveFwdDiffZ > SKIRT_LEAN_SHEAR_FWD_LIMIT)
@@ -1474,10 +1565,12 @@ void CPlane::PreRender()
             // multiply 5 columns after the right-hand side's start), and 0.5f first in fAveWheelZ's divisor (1392)
             matrix.GetForward().z = fRate * matrix.GetForward().z + (1.0f - fRate) * fAveFwdDiffZ;
 
-            float fAveRightDiffZ = ((m_aWheelSuspensionHeights[2] - m_aWheelSuspensionHeights[0]) +
-                                    (m_aWheelSuspensionHeights[3] - m_aWheelSuspensionHeights[1])) *
-                                   0.5f;
-            fAveRightDiffZ /= pColData->m_pLineArray[3].m_vecStart.x - pColData->m_pLineArray[1].m_vecStart.x;
+            float fAveRightDiffZ =
+                ((m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL] - m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL]) +
+                 (m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL] - m_aWheelSuspensionHeights[REAR_LEFT_WHEEL])) *
+                0.5f;
+            fAveRightDiffZ /= pColData->m_pLineArray[REAR_RIGHT_WHEEL].m_vecStart.x -
+                              pColData->m_pLineArray[REAR_LEFT_WHEEL].m_vecStart.x;
 
             static float SKIRT_LEAN_SHEAR_SIDE_LIMIT = 0.1f;
             if (fAveRightDiffZ > SKIRT_LEAN_SHEAR_SIDE_LIMIT)
@@ -1487,10 +1580,11 @@ void CPlane::PreRender()
 
             matrix.GetRight().z = fRate * matrix.GetRight().z + (1.0f - fRate) * fAveRightDiffZ;
 
-            float fAveWheelZ = (((m_aWheelSuspensionHeights[3] + m_aWheelSuspensionHeights[1]) +
-                                 m_aWheelSuspensionHeights[2]) +
-                                m_aWheelSuspensionHeights[0]) *
-                               0.25f;
+            float fAveWheelZ =
+                (((m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL] + m_aWheelSuspensionHeights[REAR_LEFT_WHEEL]) +
+                  m_aWheelSuspensionHeights[FRONT_RIGHT_WHEEL]) +
+                 m_aWheelSuspensionHeights[FRONT_LEFT_WHEEL]) *
+                0.25f;
             fAveWheelZ = 1.0f - (fAveWheelZ - wheelPosn.z) / (0.5f * pModelInfo->m_wheelScale);
 
             static float SKIRT_SCALE_Z_MAX_LIMIT = 1.3f;
@@ -1530,7 +1624,12 @@ void CPlane::PreRender()
         float fAbsDotProd = CMaths::Abs(dotProd);
         dotProd = fAbsDotProd - 32.0f;
         float fStreakAlpha = MAX(0.0f, dotProd);
+#if defined(GTA_PORT)
+        // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); 256 and more wrap
+        uint8 alpha = (uint8)ClFtol(fStreakAlpha);
+#else
         uint8 alpha = fStreakAlpha;
+#endif
 
         CVector wingOffset = pModelInfo->GetPosnOnVehicle(VEHICLE_MISC_D_POSN);
         CVector wingOffset2 = wingOffset;
@@ -1599,7 +1698,7 @@ void CPlane::PreRender()
 
 void CPlane::Render()
 {
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;  // seen in the last 3 s
 
     CVehicle::Render();
 }
@@ -1644,10 +1743,10 @@ void CPlane::SetGearUp()
     m_fLGearAngle = 1.0f;
     m_fAirResistance = pFlyingHandling->fGearUpResMult * (pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f);
 
-    Damage.m_Wheel[0] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[1] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[2] = DT_WHEEL_MISSING;
-    Damage.m_Wheel[3] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_MISSING;
+    Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_MISSING;
 }
 
 void CPlane::SetGearDown()
@@ -1655,10 +1754,10 @@ void CPlane::SetGearDown()
     m_fLGearAngle = 0.0f;
     m_fAirResistance = pHandling->fDragCoeff / GAME_AIR_RESISTANCE_MASS * 0.5f;
 
-    Damage.m_Wheel[0] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[1] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[2] = DT_WHEEL_INTACT;
-    Damage.m_Wheel[3] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[FRONT_LEFT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[REAR_LEFT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[FRONT_RIGHT_WHEEL] = DT_WHEEL_INTACT;
+    Damage.m_Wheel[REAR_RIGHT_WHEEL] = DT_WHEEL_INTACT;
 }
 
 void CPlane::OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample)
@@ -1807,7 +1906,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
             if (CGame::currArea == AREA_MAIN_MAP && NumPlanesAndHelis < PLANE_GEN_MAX_PLANES_AND_HELIS && !AreWeInNoPlaneZone() &&
                 !CCutsceneMgr::IsCutsceneProcessing())
             {
-                if (FindPlayerPed()->GetWantedLevel() > 3 && FindPlayerVehicle() &&
+                if (FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL3 && FindPlayerVehicle() &&
                     (FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE ||
                      FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_HELI))
                 {
@@ -1830,7 +1929,8 @@ void CPlane::DoPlaneGenerationAndRemoval()
                                 }
                             }
 
-                            if (NumPolicePlanes < 1 || (NumPolicePlanes < 2 && FindPlayerPed()->GetWantedLevel() > 4))
+                            if (NumPolicePlanes < 1 ||
+                                (NumPolicePlanes < 2 && FindPlayerPed()->GetWantedLevel() > WANTED_LEVEL4))
                             {
                                 GenPlane_ModelIndex = MODEL_HYDRA;
                                 GenPlane_Status = PGEN_PLANEPENDING;
@@ -2122,9 +2222,10 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     if (pCulprit == FindPlayerPed() || pCulprit == FindPlayerVehicle())
     {
-        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 20;
+        CWorld::Players[CWorld::PlayerInFocus].HavocCaused += BLOWN_UP_VEHICLE_HAVOC;
         CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 10.0f;
-        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 6000 + 4000);
+        CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % BLOWN_UP_VEHICLE_PROPERTY_SPREAD +
+                                                      BLOWN_UP_VEHICLE_PROPERTY_MIN);
     }
 
     if (GetStatus() == STATUS_PLAYER)

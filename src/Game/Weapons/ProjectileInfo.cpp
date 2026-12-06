@@ -251,7 +251,14 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
     {
         // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[MAX_PROJECTILES]
         int32 i = 0;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as CBulletInfo::AddBullet's: clang 22 and 23
+        // (-O2, -O3) take the read past a full table as proof that a slot is always free, drop the bound and the return
+        // below, and write the new projectile over whatever follows gaProjectileInfo. The bound first
+        while (i < MAX_PROJECTILES && gaProjectileInfo[i].m_bProjectileActive)
+#else
         while (gaProjectileInfo[i].m_bProjectileActive && i < MAX_PROJECTILES)
+#endif
         {
             i++;
         }

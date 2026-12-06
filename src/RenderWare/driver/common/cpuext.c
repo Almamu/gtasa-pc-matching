@@ -23,6 +23,37 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/comm
 #define CPUIDFEATUREMMX 0x00800000 /* real name unknown: cpuid 1's edx bit 23 */
 #define CPUIDFEATURESSEORSSE2 0x06000000 /* real name unknown: cpuid 1's edx bits 25 (SSE) and 26 (SSE2) */
 #define CPUIDFEATURESSE2 0x04000000 /* real name unknown: cpuid 1's edx bit 26 */
+#define CPUIDEXTFEATURE3DNOW (1 << 31) /* real name unknown: cpuid 0x80000001's edx bit 31, signed (see below) */
+
+/* cpuid's leaves (#4452): the vendor, the family and model with the feature bits, AMD's extended signature and
+   features, and the first of the brand string's three. The asm keeps the original's immediates (0x80000000 too, the
+   highest extended leaf, which only the asm asks for) */
+#define CPUIDLEAFVENDOR 0 /* real name unknown */
+#define CPUIDLEAFFEATURES 1 /* real name unknown */
+#define CPUIDLEAFEXTFEATURES 0x80000001 /* real name unknown */
+#define CPUIDLEAFBRAND 0x80000002 /* real name unknown */
+
+/* The ports' _rwPortCPUID fills regs with eax, ebx, ecx and edx (portcpu.h) */
+#define CPUIDNUMREGS 4 /* real name unknown */
+#define CPUIDREGEAX 0 /* real name unknown */
+#define CPUIDREGEBX 1 /* real name unknown */
+#define CPUIDREGECX 2 /* real name unknown */
+#define CPUIDREGEDX 3 /* real name unknown */
+
+/* The vendor string's 12 characters and the brand string's 48 (16 a leaf) */
+#define CPUIDVENDORLENGTH 12 /* real name unknown */
+#define CPUIDBRANDLENGTH 48 /* real name unknown */
+
+/* The processor families _rwCPUGetCPUName tells apart, Intel's and AMD's alike: the 486s, the Pentium and K5/K6, the
+   Pentium Pro to III and the Athlon, and the Pentium 4 */
+#define CPUIDFAMILY486 4 /* real name unknown */
+#define CPUIDFAMILY586 5 /* real name unknown */
+#define CPUIDFAMILY686 6 /* real name unknown */
+#define CPUIDFAMILYPENTIUM4 15 /* real name unknown */
+
+/* The bare numbers left (#4452): the model cases, which the names printed beside them say; the signature's family and
+   model nibbles (`>> 8`, `>> 4`, `& 0x0f`); the Windows versions, whose names are printed beside them too; and the
+   asm's immediates and offsets, as the original has them */
 
 /* The processor's name, as text: the brand string where cpuid has one, or else a name from the vendor, family and
    model. Android's cpuext.cpp has the signature, with no x86 to ask; the body is from the asm. AMD's family 6 model 4
@@ -58,9 +89,9 @@ void _rwCPUGetCPUName(RwChar *cpuName)
 #else
     /* the ports' (#4472): cpuid as an intrinsic (every x86-64 processor has it) */
     {
-        unsigned int regs[4];
+        unsigned int regs[CPUIDNUMREGS];
 
-        result = _rwPortCPUID(0, regs);
+        result = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
     }
 #endif
 
@@ -131,34 +162,34 @@ void _rwCPUGetCPUName(RwChar *cpuName)
         }
 #else
         {
-            unsigned int regs[4];
+            unsigned int regs[CPUIDNUMREGS];
             RwInt32 spaces;
 
-            if (_rwPortCPUID(0x80000004, regs))
+            if (_rwPortCPUID(CPUIDLEAFBRAND + 2, regs))
             {
-                _rwPortCPUID(0x80000002, regs);
-                memcpy(cpuName, regs, 16);
-                _rwPortCPUID(0x80000003, regs);
-                memcpy(cpuName + 16, regs, 16);
-                _rwPortCPUID(0x80000004, regs);
-                memcpy(cpuName + 32, regs, 16);
-                cpuName[48] = '\0';
+                _rwPortCPUID(CPUIDLEAFBRAND, regs);
+                memcpy(cpuName, regs, sizeof(regs));
+                _rwPortCPUID(CPUIDLEAFBRAND + 1, regs);
+                memcpy(cpuName + sizeof(regs), regs, sizeof(regs));
+                _rwPortCPUID(CPUIDLEAFBRAND + 2, regs);
+                memcpy(cpuName + 2 * sizeof(regs), regs, sizeof(regs));
+                cpuName[CPUIDBRANDLENGTH] = '\0';
 
                 for (spaces = 0; cpuName[spaces] == ' '; spaces++)
                     ;
 
                 if (spaces)
                 {
-                    memmove(cpuName, cpuName + spaces, 49 - spaces);
+                    memmove(cpuName, cpuName + spaces, CPUIDBRANDLENGTH + 1 - spaces);
                 }
             }
             else
             {
-                _rwPortCPUID(0, regs);
-                memcpy(cpuName, &regs[1], 4);
-                memcpy(cpuName + 4, &regs[3], 4);
-                memcpy(cpuName + 8, &regs[2], 4);
-                cpuName[12] = '\0';
+                _rwPortCPUID(CPUIDLEAFVENDOR, regs);
+                memcpy(cpuName, &regs[CPUIDREGEBX], sizeof(regs[0]));
+                memcpy(cpuName + sizeof(regs[0]), &regs[CPUIDREGEDX], sizeof(regs[0]));
+                memcpy(cpuName + 2 * sizeof(regs[0]), &regs[CPUIDREGECX], sizeof(regs[0]));
+                cpuName[CPUIDVENDORLENGTH] = '\0';
                 result = 1;
             }
         }
@@ -201,9 +232,9 @@ void _rwCPUGetCPUName(RwChar *cpuName)
             }
 #else
             {
-                unsigned int regs[4];
+                unsigned int regs[CPUIDNUMREGS];
 
-                haveCPUID = _rwPortCPUID(0, regs);
+                haveCPUID = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
             }
 #endif
 
@@ -246,27 +277,27 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                 }
 #else
                 {
-                    unsigned int regs[4];
+                    unsigned int regs[CPUIDNUMREGS];
 
-                    if (!_rwPortCPUID(0x80000001, regs) || !regs[0])
+                    if (!_rwPortCPUID(CPUIDLEAFEXTFEATURES, regs) || !regs[CPUIDREGEAX])
                     {
-                        _rwPortCPUID(1, regs);
+                        _rwPortCPUID(CPUIDLEAFFEATURES, regs);
                     }
 
-                    *pFamily = (RwInt32)((regs[0] >> 8) & 0x0f);
-                    *pModel = (RwInt32)((regs[0] >> 4) & 0x0f);
+                    *pFamily = (RwInt32)((regs[CPUIDREGEAX] >> 8) & 0x0f);
+                    *pModel = (RwInt32)((regs[CPUIDREGEAX] >> 4) & 0x0f);
                 }
 #endif
             }
 
-            if (!memcmp(cpuName, "GenuineIntel", 12))
+            if (!memcmp(cpuName, "GenuineIntel", CPUIDVENDORLENGTH))
             {
                 switch (family)
                 {
-                    case 4:
+                    case CPUIDFAMILY486:
                         strcpy(cpuName, "Intel 486");
                         break;
-                    case 5:
+                    case CPUIDFAMILY586:
                         if (model == 4 || model == 8)
                         {
                             strcpy(cpuName, "Intel Pentium MMX");
@@ -276,7 +307,7 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                             strcpy(cpuName, "Intel Pentium");
                         }
                         break;
-                    case 6:
+                    case CPUIDFAMILY686:
                         switch (model)
                         {
                             case 0:
@@ -299,19 +330,20 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                                 break;
                         }
                         break;
-                    case 15:
+                    case CPUIDFAMILYPENTIUM4:
                         strcpy(cpuName, "Intel Pentium 4");
                         break;
                 }
             }
-            else if (!memcmp(cpuName, "AuthenticAMD", 12) || !memcmp(cpuName, "AMD ISBETTER", 12))
+            else if (!memcmp(cpuName, "AuthenticAMD", CPUIDVENDORLENGTH) ||
+                     !memcmp(cpuName, "AMD ISBETTER", CPUIDVENDORLENGTH))
             {
                 switch (family)
                 {
-                    case 4:
+                    case CPUIDFAMILY486:
                         strcpy(cpuName, "AMD 486");
                         break;
-                    case 5:
+                    case CPUIDFAMILY586:
                         switch (model)
                         {
                             case 0:
@@ -335,7 +367,7 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                                 break;
                         }
                         break;
-                    case 6:
+                    case CPUIDFAMILY686:
                         switch (model)
                         {
                             case 1:
@@ -388,9 +420,9 @@ RwBool _rwCPUHaveMMX(void)
     }
 #else
     {
-        unsigned int regs[4];
+        unsigned int regs[CPUIDNUMREGS];
 
-        features = _rwPortCPUID(0, regs);
+        features = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
     }
 #endif
 
@@ -410,10 +442,10 @@ RwBool _rwCPUHaveMMX(void)
         }
 #else
         {
-            unsigned int regs[4];
+            unsigned int regs[CPUIDNUMREGS];
 
-            _rwPortCPUID(1, regs);
-            features = regs[3];
+            _rwPortCPUID(CPUIDLEAFFEATURES, regs);
+            features = regs[CPUIDREGEDX];
         }
 #endif
 
@@ -450,9 +482,9 @@ RwBool _rwCPUHaveSSE(void)
     }
 #else
     {
-        unsigned int regs[4];
+        unsigned int regs[CPUIDNUMREGS];
 
-        features = _rwPortCPUID(0, regs);
+        features = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
     }
 #endif
 
@@ -472,10 +504,10 @@ RwBool _rwCPUHaveSSE(void)
         }
 #else
         {
-            unsigned int regs[4];
+            unsigned int regs[CPUIDNUMREGS];
 
-            _rwPortCPUID(1, regs);
-            features = regs[3];
+            _rwPortCPUID(CPUIDLEAFFEATURES, regs);
+            features = regs[CPUIDREGEDX];
         }
 #endif
 
@@ -512,9 +544,9 @@ RwBool _rwCPUHaveSSE2(void)
     }
 #else
     {
-        unsigned int regs[4];
+        unsigned int regs[CPUIDNUMREGS];
 
-        features = _rwPortCPUID(0, regs);
+        features = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
     }
 #endif
 
@@ -534,10 +566,10 @@ RwBool _rwCPUHaveSSE2(void)
         }
 #else
         {
-            unsigned int regs[4];
+            unsigned int regs[CPUIDNUMREGS];
 
-            _rwPortCPUID(1, regs);
-            features = regs[3];
+            _rwPortCPUID(CPUIDLEAFFEATURES, regs);
+            features = regs[CPUIDREGEDX];
         }
 #endif
 
@@ -578,9 +610,9 @@ RwBool _rwCPUHave3DNow(void)
     }
 #else
     {
-        unsigned int regs[4];
+        unsigned int regs[CPUIDNUMREGS];
 
-        features = _rwPortCPUID(0, regs);
+        features = _rwPortCPUID(CPUIDLEAFVENDOR, regs);
     }
 #endif
 
@@ -604,9 +636,9 @@ RwBool _rwCPUHave3DNow(void)
         }
 #else
         {
-            unsigned int regs[4];
+            unsigned int regs[CPUIDNUMREGS];
 
-            features = _rwPortCPUID(0x80000001, regs);
+            features = _rwPortCPUID(CPUIDLEAFEXTFEATURES, regs);
         }
 #endif
 
@@ -626,14 +658,14 @@ RwBool _rwCPUHave3DNow(void)
             }
 #else
             {
-                unsigned int regs[4];
+                unsigned int regs[CPUIDNUMREGS];
 
-                _rwPortCPUID(0x80000001, regs);
-                features = (RwInt32)regs[3];
+                _rwPortCPUID(CPUIDLEAFEXTFEATURES, regs);
+                features = (RwInt32)regs[CPUIDREGEDX];
             }
 #endif
 
-            result = (features & (1 << 31)) != 0;
+            result = (features & CPUIDEXTFEATURE3DNOW) != 0;
         }
     }
 

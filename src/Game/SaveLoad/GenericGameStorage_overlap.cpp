@@ -344,6 +344,10 @@ bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
     return true;
 }
 
+// The numbers left bare in this file (#4452) are Android's literals too: ReportError's and GetCurrentVersionNumber's
+// text buffers (40, 100), the test that a block read is a whole number of 4 bytes (Android's align4bytes),
+// MakeValidSaveName's room for ".b" and its NUL (MAX_PATH - 3), and the GTA_PORT static_asserts' sizes, PC's as its
+// saves have them
 void CGenericGameStorage::ReportError(eBlocks block, eSaveLoadError error)
 {
     char blockName[40];
@@ -527,6 +531,27 @@ bool CGenericGameStorage::LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
 
     if (ms_WorkBufferPos + SizeOfData > ms_WorkBufferSize)
     {
+#if defined(GTA_FIXES)
+        // A memory-safety fix of PC's own code (#4427, saveA): PC takes what's left of the work buffer as its whole
+        // size, SAVE_WORK_BUFFER_SIZE. The file's last piece is shorter (a save is 202,752 bytes, 3 pieces and 49,152),
+        // so a read past the file's end, which a count from a broken save asks for, called itself with the same size
+        // forever (a stack overflow); and a read longer than a piece copied past the work buffer. What's left is the
+        // piece's own size here, a longer read goes on piece by piece, and the end of the file fails the load
+        int32 bufferSpaceLeft = ms_WorkBufferSize - ms_WorkBufferPos;
+
+        if (!LoadDataFromWorkBuffer(pData, bufferSpaceLeft))
+            return false;
+
+        SizeOfData -= bufferSpaceLeft;
+        pData = (uint8 *)pData + bufferSpaceLeft;
+
+        if (!LoadWorkBuffer())
+        {
+            ms_bFailed = true;
+            return false;
+        }
+        return LoadDataFromWorkBuffer(pData, SizeOfData);
+#else
         int32 bufferSpaceLeft = SAVE_WORK_BUFFER_SIZE - ms_WorkBufferPos;
 
         if (!LoadDataFromWorkBuffer(pData, bufferSpaceLeft))
@@ -537,6 +562,7 @@ bool CGenericGameStorage::LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
 
         if (!LoadWorkBuffer())
             return false;
+#endif
     }
 
     memcpy(pData, &ms_WorkBuffer[ms_WorkBufferPos], SizeOfData);

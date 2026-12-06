@@ -435,7 +435,16 @@ void CObject::ProcessControl()
 #endif
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES && !GetNeverGoStatic())
             {
+#if defined(GTA_FIXES)
+                // An object put to sleep stays asleep through the frames that don't count (#4956, fpsAud4), as a car
+                // does (#5401, CAutomobile::ProcessControl's comment). An animated object never goes static, so it
+                // takes this test every frame: left at the cap, it ran its physics on each frame between counts,
+                // where PC holds it still. And any object woken without moving (SetIsStatic(false)) ran one to three
+                // physics frames at 60-144 fps before going static again, where PC's goes static on its next frame
+                m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                 m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
 
                 if (!bIsAnimated)
                     SetIsStatic(true);
@@ -868,7 +877,12 @@ uint8 CObject::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, boo
     {
         if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >=
             GetBoundRadius() * GetBoundRadius())
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); 256 steps and more wrap
+            nNumChecks = (uint8)ClFtol(CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius()));
+#else
             nNumChecks = CMaths::Ceil(CMaths::Sqrt(fStepDistSqr) / GetBoundRadius());
+#endif
     }
     else if (m_nPhysicalFlags.bDoorPhysics)
     {

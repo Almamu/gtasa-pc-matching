@@ -102,7 +102,16 @@ CPhysical::CPhysical()
     m_pMovingListNode = NULL;
     m_nNoOfStaticFrames = 0;
     m_nNoOfCollisionRecords = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_LastMaterialToHaveBeenStandingOn
+    // as the pool's slot held it (the surface the slot's last car or ped stood on) until the entity's own collision
+    // sets it. A car the traffic makes in STATUS_SIMPLE (on its path, no collision) never sets it, yet
+    // ProcessVehicleRoadNoise picks its road noise by it, so it drove by with the grass or gravel sound of an older
+    // car. It starts at 0 (SURFACE_TYPE_DEFAULT), as Android's constructor sets it
+    m_LastMaterialToHaveBeenStandingOn = 0;
+#else
     // PC leaves m_LastMaterialToHaveBeenStandingOn alone
+#endif
 
     for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
     {
@@ -1347,6 +1356,12 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
     }
 }
 
+#if defined(GTA_FIXES)
+// the share of a ped's speed along a surface that its friction takes a time step (#4956): all of it a frame at PC's
+// 25 fps, a frame of 2.0 of time step
+#define PED_FRICTION_SHARE_PER_TIME_STEP 0.5f
+#endif
+
 bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
 {
     if (m_nPhysicalFlags.bInfiniteMass)
@@ -1366,6 +1381,18 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
             float fImpulseMagnitude = -fSpeedAlongSurface;
 
             fAdhesiveLimit *= CTimer::GetTimeStep() / m_fMass;
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A ped whose body
+            // rests on something without his feet on it (sliding down a face too steep to stand on, held on a slope
+            // in a fall, dead) loses here all of his speed along it, but for its z, once a frame; ApplyCollisionAlt
+            // then takes his speed into it, so what's left is a share of each frame's fall. He slides at a speed of
+            // so much a frame, not a second: down a 72 degree face of Mount Chiliad CJ slid at 7.3 m/s at 25 fps,
+            // 3.4 at 60, 1.9 at 140, 1.0 at 300 and 0.2 uncapped, and on a 68 degree face he stuck from 140 fps.
+            // Here the share is per time step, all of it in a 25 fps frame. The frame's own time step is the
+            // non-clipped one: CPhysical::ProcessCollision's steps change GetTimeStep(), and the friction is taken
+            // once a frame (SetHasContacted). At 25 fps (and below) nothing changes
+            fImpulseMagnitude *= MIN(1.0f, CTimer::GetTimeStepNonClipped() * PED_FRICTION_SHARE_PER_TIME_STEP);
+#endif
             if (fImpulseMagnitude < -fAdhesiveLimit)
                 fImpulseMagnitude = -fAdhesiveLimit;
 

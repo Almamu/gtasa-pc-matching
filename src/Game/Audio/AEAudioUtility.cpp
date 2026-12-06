@@ -31,6 +31,11 @@ int gScriptBanksLookup[30] = {
 
 float CAEAudioUtility::m_sfLogLookup[AE_LOG_LOOKUP_SIZE][2];
 
+// The numbers left bare in this file (#4452): the script bank events' 1800 (ScriptAudioEvents.h's
+// SOUND_BANK_VIDEO_POKER, which this file doesn't include) and the mission audio slots' 4 (AEScriptAudioEntity.h's
+// NUM_MISSION_AUDIO_SLOTS, likewise), AudioLog10's floor (log10 of 0.00001 is -5) and the 16-bit samples' 2 bytes
+// per sample over 1000 ms (0.002f), all Android's literals too; and PC's own clock's 1000 ms a second
+
 // Invented names: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
 // precompiled header lays out the last defined first
 // real name unknown: named from its use in CAEAudioUtility::GetCurrentTimeInMilliseconds (was unk_b610f8)
@@ -61,7 +66,7 @@ Bool8 CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent *pScr
     if (*pScriptSlotAudioEvent < 1800)
         return false;
 
-    if (*pScriptSlotAudioEvent < 2000)
+    if (*pScriptSlotAudioEvent < AE_SCRIPT_SOUND_EVENTS_START)
     {
         *pBankID = gScriptBanksLookup[*pScriptSlotAudioEvent - 1800];
         *pSoundID = -1;
@@ -77,8 +82,10 @@ Bool8 CAEAudioUtility::GetBankAndSoundFromScriptSlotAudioEvent(tAudioEvent *pScr
     }
     else
     {
-        *pBankID = (int)CMaths::Floor((*pScriptSlotAudioEvent - 2000) / 200.0f) + SND_BANK_SCRIPT_SCANNER_AREAS;
-        *pSoundID = (*pScriptSlotAudioEvent - 2000) % 200;
+        *pBankID = (int)CMaths::Floor((*pScriptSlotAudioEvent - AE_SCRIPT_SOUND_EVENTS_START) /
+                                      (float)AE_SCRIPT_SOUND_EVENTS_PER_BANK) +
+                   SND_BANK_SCRIPT_SCANNER_AREAS;
+        *pSoundID = (*pScriptSlotAudioEvent - AE_SCRIPT_SOUND_EVENTS_START) % AE_SCRIPT_SOUND_EVENTS_PER_BANK;
     }
 
     return true;

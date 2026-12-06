@@ -20,6 +20,8 @@ struct GLState
     bool blend = false;
     VkBlendFactor src = VK_BLEND_FACTOR_ONE, dst = VK_BLEND_FACTOR_ZERO;
     VkBlendFactor srcAlpha = VK_BLEND_FACTOR_ONE, dstAlpha = VK_BLEND_FACTOR_ZERO;
+    // rqColorWriteMask's channels: D3D9's bits are Vulkan's (red 1, green 2, blue 4, alpha 8)
+    VkColorComponentFlags colorWriteMask = 0xf;
     bool depthTest = false, depthWrite = true;
     VkCompareOp depthOp = VK_COMPARE_OP_LESS;
     bool stencil = false;
@@ -169,7 +171,7 @@ VkPipeline MakePipeline(VKShader *shader, VkPrimitiveTopology topology, const ui
     attachment.srcAlphaBlendFactor = state.srcAlpha;
     attachment.dstAlphaBlendFactor = state.dstAlpha;
     attachment.alphaBlendOp = VK_BLEND_OP_ADD;
-    attachment.colorWriteMask = 0xf;
+    attachment.colorWriteMask = state.colorWriteMask;
     VkPipelineColorBlendStateCreateInfo blend = {VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};
     blend.attachmentCount = 1;
     blend.pAttachments = &attachment;
@@ -312,6 +314,7 @@ bool PrepareDraw(VKShader *shader, VkPrimitiveTopology topology, const uint32_t 
         key.push_back((char)state.srcAlpha);
         key.push_back((char)state.dstAlpha);
     }
+    key.push_back((char)state.colorWriteMask);
     for (int i = 0; i < VAT_MAX; i++)
     {
         key.append((const char *)&formats[i], sizeof(formats[i]));
@@ -495,6 +498,9 @@ void RQ_Command_rqStencilWriteMask(char *&qData)
     state.stencilWriteMask = RQ_PopFromQueue<unsigned int>(qData);
     dynamicDirty = true;
 }
+
+// a part of the pipeline, as the blend is
+void RQ_Command_rqColorWriteMask(char *&qData) { state.colorWriteMask = RQ_PopFromQueue<unsigned int>(qData) & 0xf; }
 
 void RQ_Command_rqSetCull(char *&qData)
 {

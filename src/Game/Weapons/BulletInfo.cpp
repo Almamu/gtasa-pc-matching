@@ -26,6 +26,10 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the blood's and impacts' 8 particles, the
+// hit anims' 8.0f blend delta, the 99.9f collision damage multiplier from which an object doesn't move when shot, and
+// the shot's 7.5f push
+
 // Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
 // first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
@@ -56,7 +60,16 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
 {
     int32 i = 0;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The slot is read before the bound is tested, so
+    // with every bullet in use the loop reads gaBulletInfo[MAX_BULLETS], past the table. That read is undefined
+    // behaviour, and clang 22 and 23 (-O2, -O3) take it as proof that a free slot is always found: they drop the bound
+    // and the full table's return, and the new bullet is written over whatever follows the table (#5338's cause was the
+    // same in CMenuSystem::SwitchOffMenu). The bound first
+    while (i < MAX_BULLETS && gaBulletInfo[i].m_bBulletActive)
+#else
     while (gaBulletInfo[i].m_bBulletActive && i < MAX_BULLETS)
+#endif
     {
         i++;
     }

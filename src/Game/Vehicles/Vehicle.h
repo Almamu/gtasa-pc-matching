@@ -148,6 +148,16 @@ enum
 #define VEHICLE_HEALTH_SMOKING 650.0f  // real name unknown
 #define VEHICLE_HEALTH_ON_FIRE 250.0f  // real name unknown
 
+// what the player's havoc (HavocCaused) and PROPERTY_DESTROYED stat gain when they blow up a car, plane or helicopter
+// (the stat by a random 4000 to 9999), and when they damage a vehicle by more than 10 (by a random 5 to 24). Real
+// names unknown: Android has the literals
+#define BLOWN_UP_VEHICLE_HAVOC 20  // real name unknown
+#define BLOWN_UP_VEHICLE_PROPERTY_MIN 4000  // real name unknown
+#define BLOWN_UP_VEHICLE_PROPERTY_SPREAD 6000  // real name unknown
+#define DAMAGED_VEHICLE_HAVOC 2  // real name unknown
+#define DAMAGED_VEHICLE_PROPERTY_MIN 5  // real name unknown
+#define DAMAGED_VEHICLE_PROPERTY_SPREAD 20  // real name unknown
+
 // CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the
 // timed and ignition bombs once armed. Real names unknown: Android has the literals
 #define CARBOMB_NONE 0  // real name unknown
@@ -173,6 +183,30 @@ enum
 #define VEHICLE_LIGHTS_IGNORE_DAMAGE 4  // real name unknown
 #define VEHICLE_LIGHTS_DISABLE_FRONT 16  // real name unknown
 #define VEHICLE_LIGHTS_DISABLE_REAR 32  // real name unknown
+
+// AddSingleWheelParticles' nOptionFlags: the wheel is bloody (nothing reads it: pBloody tells), skid marks even while
+// it grips, and no skid smoke or marks while it skids (a car's or bike's front wheel that makes no skid smoke). Real
+// names unknown: Android has the literals
+#define WHEEL_PARTICLES_BLOODY 1  // real name unknown
+#define WHEEL_PARTICLES_MORE_SKIDMARKS 2  // real name unknown
+#define WHEEL_PARTICLES_NO_SKID 4  // real name unknown
+
+// m_storedCollisionLighting's size: two lightings from each of the two stored collision polys. Real name unknown:
+// Android has the literal
+#define NUM_STORED_COLLISION_LIGHTINGS 4  // real name unknown
+
+// DoHeadLightBeam's beam: five vertices, four triangles fanned around the fifth. Real names unknown: Android has the
+// literals
+#define HEADLIGHT_BEAM_NUM_VERTICES 5  // real name unknown
+#define HEADLIGHT_BEAM_NUM_INDICES 12  // real name unknown
+
+// how long (ms) the fire button has to be held on one target for a plane's heat-seeking missile to lock on
+// (FirePlaneGuns' secondary ordnance). Real name unknown: Android has the literal
+#define PLANE_MISSILE_LOCK_ON_TIME 1500  // real name unknown
+
+// the horn frames (m_cHorn) of an AI driver's honk (PlayCarHorn, the cars' and bikes'). Real name unknown: Android has
+// the literal
+#define AI_HORN_HONK_LENGTH 45  // real name unknown
 
 // CarAlarmState: an alarm that is fitted but not sounding (any other non-zero value is the time it still sounds, in
 // ms), and how long one sounds once set off (CPhysical's collisions, the car-jacking tasks). Real names unknown:
@@ -217,7 +251,7 @@ typedef struct
     float fJackedLower;
     float fStoppedUpper;
     float fStoppedLower;
-    float aScriptControl[4];
+    float aScriptControl[4];  // #4452: one a wheel, as Android has it
 } tHydraulicData;
 
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
@@ -387,7 +421,7 @@ public:
     UInt8 ComedyControlsState;  // 0x51a
     uint8 m_hassleStatus;  // 0x51b
     CStoredCollPoly StoredCollPolys[2];  // 0x51c
-    uint8 m_storedCollisionLighting[4];  // 0x574
+    uint8 m_storedCollisionLighting[NUM_STORED_COLLISION_LIGHTINGS];  // 0x574
     class FxSystem_c *m_fxSysEngOverheat;  // 0x578
     class FxSystem_c *m_fxSysEngFire;  // 0x57c
     class FxSystem_c *m_fxSysHeliDust;  // 0x580
@@ -514,6 +548,9 @@ public:
                           int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                           float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
                           tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
+#if defined(GTA_FIXES)
+    void NoteBodyAgainstWall();  // GTA_FIXES only: the tyres' sideways share against a wall (#4956, Vehicle.cpp)
+#endif
     void ProcessDelayedExplosion();
     void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
@@ -724,7 +761,7 @@ inline void CVehicle::ReduceVehicleDamage(float &fDamage)
     if (GetStatus() != STATUS_PLAYER)
         return;
 
-    if (CStats::GetPercentageProgress() >= 100.0f)
+    if (CStats::GetPercentageProgress() >= 100.0f)  // #4452: the game finished, at 100 percent
         fDamage *= 0.5f;
 }
 

@@ -3959,9 +3959,16 @@ CEventCarUpsideDown::CEventCarUpsideDown(CVehicle *pVehicle)
 
 CEventCarUpsideDown::~CEventCarUpsideDown()
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): PC registers the reference again
+    // here instead of cleaning it up, so the dead event's member (on the stack in CTaskSimpleCarDrive::ProcessPed, or
+    // a freed clone) stays registered, and deleting the car later writes NULL into whatever then uses that memory
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
+#else
     // The original registers the reference again here instead of cleaning it up (a bug in the game).
     if (m_pVehicle)
         REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
+#endif
 }
 
 bool CEventCarUpsideDown::AffectsPed(CPed *pPed) const

@@ -37,6 +37,9 @@
 
 #include "AEUserRadioTrackManager.h"
 
+// The numbers left bare in this file (#4452): the effects fader's 0.005f step a frame, and the menu volumes' 64
+// (Frontend.h's VOLUME_MAX, which this file doesn't include)
+
 CAudioEngine AudioEngine;
 
 void CAudioEngine::Service()
@@ -51,11 +54,11 @@ void CAudioEngine::Service()
     TrackPlayTime = AEAudioHardware.GetTrackPlayTime();
     AEAudioHardware.GetChannelPlayTimes(m_nAudioStreamClientHandle, NULL);
 
-    if (m_bPlayingMissionCompleteTrack && TrackPlayTime == -4)
+    if (m_bPlayingMissionCompleteTrack && TrackPlayTime == STREAM_STATUS_STARVED)
     {
         m_bStoppingMissionCompleteTrack = true;
     }
-    else if (m_bStoppingMissionCompleteTrack && TrackPlayTime == -6)
+    else if (m_bStoppingMissionCompleteTrack && TrackPlayTime == STREAM_STATUS_STOPPED)
     {
         m_bStoppingMissionCompleteTrack = false;
 
@@ -67,8 +70,19 @@ void CAudioEngine::Service()
     AEAmbienceTrackManager.Service(TrackPlayTime);
     AERadioTrackManager.Service(TrackPlayTime);
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, ubG; GTA_FIXES: the wiki's Fixes page): InitialisePostLoading
+    // calls Service before it makes m_pGlobalWeaponAudioEntity, so after a load PC calls ServiceAmbientGunFire on
+    // NULL. Mostly it reads no member there, but in LA's weather region, on a frame its ambient gunfire is due
+    // (EVERY_N_FRAMES(1024) on PC: a frame counter loaded as a multiple of 1024, or a new game's 0), it sets
+    // m_pGunFirePhysical's position through NULL, and in SF's fog or near LV's waterfall it starts a sound for a NULL
+    // entity. It's also undefined for every compiler. The gunfire waits for the entity, made a moment later
+    if (FindPlayerPed(0) && m_pGlobalWeaponAudioEntity)
+        m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
+#else
     if (FindPlayerPed(0))
         m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
+#endif
 
     m_CollisionAudioEntity.Service();
 

@@ -67,7 +67,7 @@ public:
         int32 areaCodeAndFlags;
         struct
         {
-            int32 areacode : 8;
+            int32 areacode : 8;  // #4452: the area code in the low byte, the flags in the rest
             int32 flags : 24;
         } aaf;
     };

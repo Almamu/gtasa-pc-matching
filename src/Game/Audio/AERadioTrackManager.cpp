@@ -975,8 +975,18 @@ void CAERadioTrackManager::UpdateRadioVolumes()
             }
             else if (m_fDialogueRadioDuckingVolume < 0.0f)
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). After a line of
+                // mission dialogue the radio comes back up by m_fDialogueRadioDuckingReleaseStep (2% of the duck) a
+                // frame, in 50 frames: 2.0 s at 25 fps, 0.36 s at 140 and 0.17 s at 300. Here the step is a time
+                // step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
+                m_fDialogueRadioDuckingVolume = MIN(
+                    m_fDialogueRadioDuckingVolume + m_fDialogueRadioDuckingReleaseStep * 0.5f * CTimer::GetTimeStep(),
+                    0.0f);
+#else
                 m_fDialogueRadioDuckingVolume =
                     MIN(m_fDialogueRadioDuckingVolume + m_fDialogueRadioDuckingReleaseStep, 0.0f);
+#endif
                 fRadioVolume = m_fDialogueRadioDuckingVolume - 4.0f;
             }
         }

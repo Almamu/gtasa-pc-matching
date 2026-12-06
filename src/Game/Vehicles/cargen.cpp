@@ -38,6 +38,10 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the ground probe from 1000 up to 1000 down
+// when no z is given, the hot dog vendor's place 3 units to the van's side and 0.6 up, looking the attach direction 3,
+// the alarm and lock rolls out of GetRandomNumberInRange(0, 100) and the rotation's degrees (`PI / 180.0f`)
+
 CCarGenerator CTheCarGenerators::CarGeneratorArray[NUM_CAR_GENERATORS];
 Int32 CTheCarGenerators::NumOfCarGenerators;
 UInt8 CTheCarGenerators::ProcessCounter;
@@ -250,7 +254,7 @@ void CCarGenerator::DoInternalProcessing()
 
         {
             uint32 nIndex = ((u_native)this - (u_native)CTheCarGenerators::CarGeneratorArray) / sizeof(CCarGenerator);
-            char str[9];
+            char str[CARPLATE_TEXT_LENGTH + 1];
             CTheCarGenerators::m_SpecialPlateHandler.Find(nIndex, str);
             if (str[0])
             {
@@ -328,8 +332,8 @@ void CCarGenerator::DoInternalProcessing()
     {
         if (pNewVehicle->GetModelIndex() == MODEL_TRACTOR || pNewVehicle->GetModelIndex() == MODEL_COMBINE)
         {
-            CNodeAddress NearestNode =
-                ThePaths.FindNodeClosestToCoors(pNewVehicle->GetPosition(), 0, 20.0f, false, false, false, false, true);
+            CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(
+                pNewVehicle->GetPosition(), 0, CARGEN_FARM_VEHICLE_NODE_RANGE, false, false, false, false, true);
             if (!NearestNode.IsEmpty())
             {
                 CPathNode *pNode = ThePaths.FindNodePointer(NearestNode);
@@ -341,14 +345,14 @@ void CCarGenerator::DoInternalProcessing()
                     {
                         pNewVehicle->SetVehicleCreatedBy(RANDOM_VEHICLE);
 
-                        pNewVehicle->AutoPilot.CruiseSpeed = 7;
+                        pNewVehicle->AutoPilot.CruiseSpeed = CARGEN_FARM_VEHICLE_CRUISE_SPEED;
                         pNewVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
                         pNewVehicle->SetStatus(STATUS_PHYSICS);
                         pNewVehicle->AutoPilot.OldNode = NearestNode;
                         pNewVehicle->AutoPilot.NewNode = OtherNode;
                         pNewVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
                         pNewVehicle->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
-                        iSetDriver = 4;
+                        iSetDriver = CARRATING_WORKER;
                         bWaitUntilFarFromPlayer = true;
                     }
                 }
@@ -498,7 +502,7 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
 Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 {
     float BoundingRadius;
-    CEntity *collidingObjs[8];
+    CEntity *collidingObjs[CARGEN_MAX_BLOCKING_OBJECTS];
     CBaseModelInfo *pBaseModelInfo;
     pBaseModelInfo = CModelInfo::GetModelInfo(CarModel);
 
@@ -514,8 +518,8 @@ Bool8 CCarGenerator::CheckForBlockage(int32 CarModel)
 
     Int16 Num;
 
-    CWorld::FindObjectsKindaColliding(CVector(GetX(), GetY(), GetZ()), BoundingRadius, true, &Num, 8, collidingObjs,
-                                      false, true, true, false, false);
+    CWorld::FindObjectsKindaColliding(CVector(GetX(), GetY(), GetZ()), BoundingRadius, true, &Num,
+                                      CARGEN_MAX_BLOCKING_OBJECTS, collidingObjs, false, true, true, false, false);
 
     for (int32 i = 0; i < Num; i++)
     {
@@ -641,7 +645,7 @@ Int32 CTheCarGenerators::CreateCarGenerator(const float x, const float y, const 
                                             const UInt16 imax_delay, const uint8 level,
                                             const Bool8 ignore_population_limit)
 {
-    if (VisMod != -1 && (VisMod < 400 || VisMod > 630))
+    if (VisMod != -1 && (VisMod < MODEL_LANDSTAL || VisMod > CARGEN_LAST_VEHICLE_MODEL))
         return -1;
 
     int32 i;
