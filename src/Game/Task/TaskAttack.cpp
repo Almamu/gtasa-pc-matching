@@ -2967,6 +2967,14 @@ CTaskSimpleGunControl::CTaskSimpleGunControl(CEntity *pTargetEntity, const CVect
     m_nDuration = nMaxDuration;
     m_bFirstTime = true;
     m_bBlockedLOS = false;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_bAimImmediate as the task pool's
+    // slot held it (Android's constructor too); only CTaskComplexKillPedOnFootArmed sets it, through SetAimImmediate.
+    // ProcessPed's first frame passes it to the CTaskSimpleUseGun it makes, and Clone copies it, so a script's gun task
+    // (TASK_SHOOT_AT_COORD: Ammu-Nation's shooting-range shooters) aimed at once or with the gun blended up by the
+    // slot's old byte, and its shots left the muzzle at another place. It starts unset
+    m_bAimImmediate = false;
+#endif
 }
 
 CTaskSimpleGunControl::~CTaskSimpleGunControl()
