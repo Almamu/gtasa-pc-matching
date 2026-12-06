@@ -11941,9 +11941,21 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as #5434's in
+    // Process_FollowCar_SA. The turn left to make is made a speed a time step by dividing by the time step, but PC
+    // divides by at least 1, a 50 fps frame. The turn left is itself the swing's share of a frame (and the
+    // camera-behind button's), so the shorter the frame, the slower the pad's camera swung round behind the player:
+    // CJ running square to the camera, it turned 125 degrees a second at 25 and 30 fps, 44 at 144 and 13 at 500; the
+    // camera-behind button left 20 degrees of 120 after a second at 25 and 30 fps, 84 at 144 and 110 at 500. Dividing
+    // by the time step itself (at least the timer's least one) gives 25 fps's swing at every rate; frames of 20 ms or
+    // more (PC's 25 and 30 fps) are unchanged
+    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep());
+#else
     // RV (#3296): libGTASA inlines CMaths::Max here (3513, Android's text; FollowCar's line has it too), but it gives
     // other bytes here (522d40 differs) (mth, 2026-11-21)
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
+#endif
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
     static float HEADING_TOWARD_PLAYER_FOR_ALPHA = HALFPI;
