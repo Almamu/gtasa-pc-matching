@@ -692,6 +692,15 @@ void CTaskSimpleCarOpenDoorFromOutside::FinishAnimCarOpenDoorFromOutsideCB(CAnim
     CTaskSimpleCarOpenDoorFromOutside *p = (CTaskSimpleCarOpenDoorFromOutside *)pData;
     p->m_pAnim = NULL;
     p->m_bIsFinished = true;
+#if defined(GTA_FIXES)
+    // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). The vehicle is a registered reference, so it's
+    // NULL once the vehicle is deleted (DELETE_CAR, a mission's clean-up). The anims are updated before the peds' tasks
+    // each frame, so when that happens in the open-door anim's last frame this callback comes before ProcessPed can see
+    // it, and PC reads the vehicle's handling through NULL. Here, as CTaskSimpleCarCloseDoorFromInside's callback does,
+    // nothing is opened when the vehicle is gone
+    if (p->m_pTargetVehicle == NULL)
+        return;
+#endif
     int animGroupId;
     int animId;
     p->ComputeAnimID(animGroupId, animId);
