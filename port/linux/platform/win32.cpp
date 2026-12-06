@@ -81,25 +81,46 @@ struct FileHandle : Handle {
     ~FileHandle() { close(fd); }
 };
 
+// A thread is a detached pthread, so its stack is freed when it ends, as Windows frees a thread's stack when it ends
+// whether or not its handle is closed. Until #4427 (audA) it was joinable and only CloseHandle detached it: a thread
+// whose handle the game never closes (the user track scan's, CUserTracksStuff::startUtraxThread, one per scan) kept its
+// 8 MB stack mapped for good. The handle object is the thread's and the handle's, as Windows' thread object is: it's
+// deleted when both have let it go (refs), and WaitForSingleObject waits for `finished`.
 struct ThreadHandle : Handle {
     pthread_t thread;
     LPTHREAD_START_ROUTINE start;
     LPVOID parameter;
     pthread_mutex_t lock;
     pthread_cond_t resumed;
+    pthread_cond_t ended;  // signalled when the thread has ended
     int suspendCount;
     bool started;
-    ThreadHandle() : Handle(HANDLE_THREAD), start(NULL), parameter(NULL), suspendCount(0), started(false)
+    bool finished;  // the thread's procedure has returned (or the thread was cancelled)
+    int refs;       // the handle's and the running thread's, under lock
+    ThreadHandle()
+        : Handle(HANDLE_THREAD), start(NULL), parameter(NULL), suspendCount(0), started(false), finished(false), refs(2)
     {
         pthread_mutex_init(&lock, NULL);
         pthread_cond_init(&resumed, NULL);
+        pthread_cond_init(&ended, NULL);
     }
     ~ThreadHandle()
     {
+        pthread_cond_destroy(&ended);
         pthread_cond_destroy(&resumed);
         pthread_mutex_destroy(&lock);
     }
 };
+
+// a reference let go (the handle's by CloseHandle, the thread's as it ends): the last one deletes the object
+void ReleaseThread(ThreadHandle *thread)
+{
+    pthread_mutex_lock(&thread->lock);
+    bool last = --thread->refs == 0;
+    pthread_mutex_unlock(&thread->lock);
+    if (last)
+        delete thread;
+}
 
 struct SemaphoreHandle : Handle {
     PortSemaphore semaphore;
@@ -124,6 +145,8 @@ __thread DWORD lastError;
 // the thread CreateThread started this one as, for SuspendThread's cooperative stop (Sleep)
 __thread ThreadHandle *currentThread;
 
+void UnlockMutex(void *mutex) { pthread_mutex_unlock(static_cast<pthread_mutex_t *>(mutex)); }
+
 // A suspended thread stops at its next Sleep: POSIX has no way to stop another thread where it is. The game's one
 // SuspendThread (CAEStreamThread::Pause) is on its stream thread, whose loop sleeps every pass (AEStreamThread.cpp)
 void WaitWhileSuspended()
@@ -134,9 +157,12 @@ void WaitWhileSuspended()
     pthread_mutex_lock(&thread->lock);
     if (thread->suspendCount > 0)
         PortWaitNote("ResumeThread (suspended by SuspendThread)", thread);
+    // the wait is a cancellation point (TerminateThread), which comes back holding the lock: it's let go there, for
+    // ThreadEnded to take
+    pthread_cleanup_push(UnlockMutex, &thread->lock);
     while (thread->suspendCount > 0)
         pthread_cond_wait(&thread->resumed, &thread->lock);
-    pthread_mutex_unlock(&thread->lock);
+    pthread_cleanup_pop(1);
     PortWaitNote(NULL);
 }
 
@@ -455,9 +481,12 @@ BOOL WINAPI CloseHandle(HANDLE object)
     if (!handle)
         return FALSE;
     if (handle->kind == HANDLE_THREAD) {
-        ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
-        if (thread->started)
-            pthread_detach(thread->thread);
+        // closed: no longer a handle, and the object goes once the thread has ended too
+        pthread_mutex_lock(&liveLock);
+        LiveHandles().erase(handle);
+        pthread_mutex_unlock(&liveLock);
+        ReleaseThread(static_cast<ThreadHandle *>(handle));
+        return TRUE;
     }
     delete handle;
     return TRUE;
@@ -492,12 +521,29 @@ static DWORD CallThreadStart(LPTHREAD_START_ROUTINE start, LPVOID parameter)
 #endif
 }
 
+// the thread's end, returned or cancelled (TerminateThread): WaitForSingleObject's waits end, and the thread lets its
+// object go
+static void ThreadEnded(void *parameter)
+{
+    ThreadHandle *thread = static_cast<ThreadHandle *>(parameter);
+    pthread_mutex_lock(&thread->lock);
+    thread->finished = true;
+    pthread_cond_broadcast(&thread->ended);
+    pthread_mutex_unlock(&thread->lock);
+    currentThread = NULL;
+    ReleaseThread(thread);
+}
+
 static void *ThreadMain(void *parameter)
 {
     ThreadHandle *thread = static_cast<ThreadHandle *>(parameter);
+    void *result;
     currentThread = thread;
+    pthread_cleanup_push(ThreadEnded, thread);
     WaitWhileSuspended();
-    return (void *)(uintptr_t)CallThreadStart(thread->start, thread->parameter);
+    result = (void *)(uintptr_t)CallThreadStart(thread->start, thread->parameter);
+    pthread_cleanup_pop(1);
+    return result;
 }
 
 HANDLE WINAPI CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE start, LPVOID parameter, DWORD flags,
@@ -507,11 +553,18 @@ HANDLE WINAPI CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE
     thread->start = start;
     thread->parameter = parameter;
     thread->suspendCount = (flags & CREATE_SUSPENDED) ? 1 : 0;
-    if (pthread_create(&thread->thread, NULL, ThreadMain, thread) != 0) {
+    pthread_attr_t attributes;
+    pthread_attr_init(&attributes);
+    pthread_attr_setdetachstate(&attributes, PTHREAD_CREATE_DETACHED);
+    int error = pthread_create(&thread->thread, &attributes, ThreadMain, thread);
+    pthread_attr_destroy(&attributes);
+    if (error != 0) {
         delete thread;
         return NULL;
     }
+    pthread_mutex_lock(&thread->lock);
     thread->started = true;
+    pthread_mutex_unlock(&thread->lock);
     if (id)
         *id = (DWORD)(uintptr_t)thread;
     return thread;
@@ -543,9 +596,13 @@ DWORD WINAPI SuspendThread(HANDLE object)
 BOOL WINAPI TerminateThread(HANDLE object, DWORD)
 {
     ThreadHandle *thread = static_cast<ThreadHandle *>(object);
-    if (!thread || !thread->started)
+    if (!thread)
         return FALSE;
-    return pthread_cancel(thread->thread) == 0;
+    // a detached thread's id means nothing once it has ended; while `finished` is false under the lock it hasn't
+    pthread_mutex_lock(&thread->lock);
+    BOOL cancelled = thread->started && !thread->finished && pthread_cancel(thread->thread) == 0;
+    pthread_mutex_unlock(&thread->lock);
+    return cancelled;
 }
 
 // Thread priorities are the scheduler's on Linux; the game only ever asks for normal ones
@@ -569,8 +626,10 @@ DWORD WINAPI WaitForSingleObject(HANDLE object, DWORD milliseconds)
     if (handle->kind == HANDLE_THREAD) {
         ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
         PortWaitNote("a thread's end (WaitForSingleObject)", thread);
-        if (thread->started && pthread_join(thread->thread, NULL) == 0)
-            thread->started = false;
+        pthread_mutex_lock(&thread->lock);
+        while (!thread->finished)
+            pthread_cond_wait(&thread->ended, &thread->lock);
+        pthread_mutex_unlock(&thread->lock);
         PortWaitNote(NULL);
         return WAIT_OBJECT_0;
     }
