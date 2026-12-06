@@ -1638,7 +1638,23 @@ bool CPathFind::Save()
 
 bool CPathFind::Load()
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): NumNodeSwitches from the save sized the loop with no test, so a broken
+    // or edited save (the checksum is a plain sum) wrote past NodeSwitches. A count past the array fails the load, as a read
+    // error does; PC's own saves never have one
+    {
+        Int32 SavedNumNodeSwitches;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumNodeSwitches, sizeof(SavedNumNodeSwitches));
+        if ((UInt32)SavedNumNodeSwitches > MAX_NUM_NODE_SWITCHES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        NumNodeSwitches = SavedNumNodeSwitches;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumNodeSwitches, sizeof(NumNodeSwitches));
+#endif
     for (Int32 C = 0; C < NumNodeSwitches; C++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&NodeSwitches[C], sizeof(CNodesSwitchedOnOrOff));
     return true;
