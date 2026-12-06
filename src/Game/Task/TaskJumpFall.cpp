@@ -2564,9 +2564,25 @@ bool CTaskSimpleClimb::TestForVault(CPed *pPed, CVector &vecHoldPos, float fHold
     vecTargetPos.y += CMaths::Cos(fHoldHeading) * ms_fAtEdgeOffsetHorz;
     vecTargetPos.z += ms_fAtEdgeOffsetVert;
 
+#if defined(GTA_FIXES)
+    // A change to PC's behaviour at the user's request (#4956, GTA_FIXES: the wiki's Fixes page). ScanToGrab turns the
+    // vault col model by the ped's matrix, which ProcessPed only turns to the hold heading at the end of the climb's
+    // first frame. When the ped is already near the hold position on that frame, PC tested along his run heading: at
+    // 45-60 degrees to a low fence the col model's front sphere lands in the fence itself, so he stood on top instead
+    // of vaulting. Whether that first frame is near enough depends on the jump launch's frames of latency, so it
+    // changed with the frame rate. Here the scan always looks along the hold heading, as fHoldHeading's offset does:
+    // CJ vaults at every angle and rate where there is room, including the cases where PC stood on top at 25 fps
+    CMatrix matPed = pPed->GetMatrix();
+    pPed->SetOrientation(0.0f, 0.0f, fHoldHeading);
+    bool bVault =
+        !m_pClimbEnt->GetIsTypeVehicle() && !ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, false, true, &vecTargetPos);
+    pPed->GetMatrix() = matPed;
+    return bVault;
+#else
     if (!m_pClimbEnt->GetIsTypeVehicle() && !ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, false, true, &vecTargetPos))
         return true;
     return false;
+#endif
 }
 
 bool CTaskSimpleClimb::TestForStandUp(CPed *pPed, CVector &vecHoldPos, float fHoldHeading)
