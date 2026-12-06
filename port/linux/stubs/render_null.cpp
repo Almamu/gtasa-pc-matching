@@ -409,9 +409,15 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 
 #ifndef GTASA_PORT_GLES2
 RwBool SetRenderState(RwRenderState, void *) { return TRUE; }
-RwBool GetRenderState(RwRenderState, void *value)
+RwBool GetRenderState(RwRenderState state, void *value)
 {
-    *(RwUInt32 *)value = 0;
+    // No state is kept: every state reads 0. The texture raster is a pointer, 8 bytes on a 64-bit target, the others 4
+    // (#4427, ubE: a 4-byte write left the top half of the caller's raster pointer as its stack had it, so
+    // fxEmitter.cpp's RenderBegin set the raster or not by the build's stack layout)
+    if (state == rwRENDERSTATETEXTURERASTER)
+        *(void **)value = NULL;
+    else
+        *(RwUInt32 *)value = 0;
     return TRUE;
 }
 RwBool Im2DLine(RwIm2DVertex *, RwInt32, RwInt32, RwInt32) { return TRUE; }
