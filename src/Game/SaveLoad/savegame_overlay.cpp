@@ -1763,7 +1763,23 @@ bool CGameLogic::Load()
 {
     Int32 C;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): NumAfterDeathStartPoints from the save sized the loop with no test, so a broken
+    // or edited save (the checksum is a plain sum) wrote past AfterDeathStartPoints. A count past the array fails the load, as a read
+    // error does; PC's own saves never have one
+    {
+        Int32 SavedNumAfterDeathStartPoints;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumAfterDeathStartPoints, sizeof(SavedNumAfterDeathStartPoints));
+        if ((UInt32)SavedNumAfterDeathStartPoints > MAX_AFTER_DEATH_START_POINTS)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        NumAfterDeathStartPoints = SavedNumAfterDeathStartPoints;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumAfterDeathStartPoints, sizeof(NumAfterDeathStartPoints));
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(&bPenaltyForDeathApplies, sizeof(bPenaltyForDeathApplies));
     CGenericGameStorage::LoadDataFromWorkBuffer(&bPenaltyForArrestApplies, sizeof(bPenaltyForArrestApplies));
     CGenericGameStorage::LoadDataFromWorkBuffer(&GameState, sizeof(GameState));
