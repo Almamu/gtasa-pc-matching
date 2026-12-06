@@ -2114,10 +2114,36 @@ bool CShopping::Load()
 {
     UInt32 loop;
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the two counts from the save sized the loop and the read
+    // with no test, so a broken or edited save (the checksum is a plain sum) wrote past ms_priceModifiers and
+    // ms_bHasBought. A count past its array fails the load, as a read error does; PC's own saves never have one
+    {
+        int32 SavedNumPriceModifiers;
+        uint32 SavedNumBuyableItems;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumPriceModifiers, sizeof(SavedNumPriceModifiers));
+        if ((UInt32)SavedNumPriceModifiers > SHOPPING_MAX_PRICE_MODIFIERS)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        ms_numPriceModifiers = SavedNumPriceModifiers;
+        for (loop = 0; loop < ms_numPriceModifiers; loop++)
+            CGenericGameStorage::LoadDataFromWorkBuffer(&ms_priceModifiers[loop], sizeof(ms_priceModifiers[loop]));
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumBuyableItems, sizeof(SavedNumBuyableItems));
+        if (SavedNumBuyableItems > SHOPPING_MAX_BUYABLE_ITEMS)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        ms_numBuyableItems = SavedNumBuyableItems;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numPriceModifiers, sizeof(ms_numPriceModifiers));
     for (loop = 0; loop < ms_numPriceModifiers; loop++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_priceModifiers[loop], sizeof(ms_priceModifiers[loop]));
     CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numBuyableItems, sizeof(ms_numBuyableItems));
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(ms_bHasBought, ms_numBuyableItems);
     return true;
 }
