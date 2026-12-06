@@ -26,9 +26,9 @@ class CRepeatSector;
 #define STATIC_TEST_FRAME_MS 40
 #define STATIC_TEST_FRAME_TIME_STEP 2.0f
 #define STATIC_TEST_AVERAGE_KEPT 0.5f
-// where a car, a bike or a train put to sleep leaves its count (#5401): one over PHYSICAL_MAX_STATIC_FRAMES, so it
-// stays asleep through the frames that don't start a new STATIC_TEST_FRAME_MS and don't count (PC leaves the cap, and
-// its next frame's count takes it over again)
+// where a car, a bike, a train or an object put to sleep leaves its count (#5401), and where CCarCtrl's removal pass
+// puts a kept car's (fpsAud4): one over PHYSICAL_MAX_STATIC_FRAMES, so it stays asleep through the frames that don't
+// start a new STATIC_TEST_FRAME_MS and don't count (PC leaves the cap, and its next frame's count takes it over again)
 #define STATIC_TEST_ASLEEP_FRAMES (PHYSICAL_MAX_STATIC_FRAMES + 1)
 #endif
 // the entities an entity that uses collision records remembers hitting (m_aCollisionRecordPtrs)
