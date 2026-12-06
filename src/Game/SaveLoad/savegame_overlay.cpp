@@ -70,6 +70,9 @@
 #include "../FrontEnd/Frontend.h"
 #include "../Text/text.h"
 #include "../Peds/PlayerPed.h"
+#if defined(GTA_FIXES)
+#include "../Task/TaskAttack.h"  // MCOMBO_UNARMED_1 and MCOMBO_NUM, for the peds' load bounds
+#endif
 #include <string.h>
 
 // The numbers left bare in this file (#4452) are Android's literals too, each with a line where it's used: the dots
@@ -453,6 +456,16 @@ void CPedSaveStructure::Extract(CPed *pPed)
 
     pPed->m_nHealth = m_nHealth;
     pPed->m_nArmour = m_nArmour;
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the save's weapon slot, weapon types and entry exit index
+    // were used as they are. A slot past m_WeaponSlots is the first (unarmed), a weapon type past the weapon infos
+    // is no weapon, an extra melee combo outside CTaskSimpleFight::m_aComboData is the ped's first (unarmed), and an
+    // entry exit past the pool is none
+    if ((UInt8)m_nCurrentWeapon >= NUM_WEAPON_SLOTS)
+        m_nCurrentWeapon = 0;
+    if (m_nExtraMeleeCombo < MCOMBO_UNARMED_1 || m_nExtraMeleeCombo >= MCOMBO_NUM)
+        m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
+#endif
     pPed->m_nCurrentWeapon = m_nCurrentWeapon;
     pPed->SetCharCreatedBy(m_CharCreatedBy);
     pPed->m_nExtraMeleeCombo = m_nExtraMeleeCombo;
@@ -465,7 +478,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
 #else
         CWeaponSaveStructure *pWeapon = &m_WeaponSlots[i];
 #endif
+#if defined(GTA_FIXES)
+        if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED && (UInt32)pWeapon->m_eWeaponType < WEAPONTYPE_LAST_WEAPONTYPE)
+#else
         if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED)
+#endif
         {
             int32 modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
             if (modelId != -1)
@@ -487,7 +504,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
     pPed->SetCurrentWeapon(m_nCurrentWeapon);
 
     pPed->SetAreaCode(m_nAreaCode);
+#if defined(GTA_FIXES)
+    if (m_lastEntryExit >= 0 && m_lastEntryExit < CEntryExitManager::GetEntryExitPool().GetSize())
+#else
     if (m_lastEntryExit != -1)
+#endif
         pPed->m_pLastEntryExit = CEntryExitManager::GetEntryExitPool().GetSlot(m_lastEntryExit);
     else
         pPed->m_pLastEntryExit = NULL;
@@ -1011,11 +1032,29 @@ bool CPools::LoadObjectPool()
 
     // unlike Android's, there's no failing on no objects and no checking for objects loaded on top of each other
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfObjectsToLoad, sizeof(NumOfObjectsToLoad));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the count, the pool slots and the models come from the
+    // save as they are. More objects than the pool holds, a slot past it, or a model the game doesn't have fails the
+    // load, as a read error does (a broken or edited save; the checksum is a plain sum)
+    if ((UInt32)NumOfObjectsToLoad > (UInt32)ms_pObjectPool->GetSize())
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
 
     for (; NumOfObjectsLoaded < NumOfObjectsToLoad; NumOfObjectsLoaded++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&PoolIndex, sizeof(PoolIndex));
         CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
+#if defined(GTA_FIXES)
+        if (PoolIndex < 0 || (PoolIndex >> POOL_INDEX_SHIFT) >= ms_pObjectPool->GetSize() ||
+            (UInt32)ModelIndex >= NUM_MODEL_INFOS || CModelInfo::GetModelInfo(ModelIndex) == NULL)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
 
         if ((pNewObject = ms_pObjectPool->GetSlot(PoolIndex >> POOL_INDEX_SHIFT)) != NULL)
             CPopulation::ConvertToDummyObject(ms_pObjectPool->GetSlot(PoolIndex >> POOL_INDEX_SHIFT));
@@ -1075,6 +1114,17 @@ bool CPools::LoadPedPool()
     CPed *pNewPed = NULL;
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumOfPedToLoad, sizeof(NumOfPedToLoad));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the count, the pool slots and the types come from the save
+    // as they are. PC saves only the player on foot (PEDTYPE_PLAYER1), so any other type, more peds than the pool
+    // holds, or a slot past it or already taken fails the load, as a read error does (a broken or edited save; the
+    // checksum is a plain sum). PC made no ped for another type and loaded its record into the last one (or NULL)
+    if ((UInt32)NumOfPedToLoad > (UInt32)ms_pPedPool->GetSize())
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
 
     // unlike Android's, only the player is made again: no special characters, no models streamed, and no other peds
     for (; NumOfPedsLoaded < NumOfPedToLoad; NumOfPedsLoaded++)
@@ -1082,6 +1132,14 @@ bool CPools::LoadPedPool()
         CGenericGameStorage::LoadDataFromWorkBuffer(&IndexNo, sizeof(IndexNo));
         CGenericGameStorage::LoadDataFromWorkBuffer(&ModelIndex, sizeof(ModelIndex));
         CGenericGameStorage::LoadDataFromWorkBuffer(&PedType, sizeof(PedType));
+#if defined(GTA_FIXES)
+        if (PedType != PEDTYPE_PLAYER1 || IndexNo < 0 || (IndexNo >> POOL_INDEX_SHIFT) >= ms_pPedPool->GetSize() ||
+            !ms_pPedPool->GetIsFree(IndexNo >> POOL_INDEX_SHIFT))
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
 
         if (PedType == PEDTYPE_PLAYER1)
         {
