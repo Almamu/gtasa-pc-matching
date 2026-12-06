@@ -2179,7 +2179,19 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
     pPed->m_nPedFlags.bInVehicle = false;
     pPed->UpdateStatLeavingVehicle();
     if (!m_bKnockedOffBike)
+    {
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). With no vehicle given, the ped is placed by
+        // his own vehicle (m_pMyVehicle), using this task's door, which belongs to m_pTargetVehicle. They differ when
+        // CTaskComplexEnterCar::MakeAbortable runs this task for a get-in cut short at once (FlushImmediately, as
+        // SET_CHAR_COORDINATES and CLEAR_CHAR_TASKS_IMMEDIATELY do): the ped is then put at the door of the car he
+        // last drove, wherever it is, and for a bike's front (CAR_WINDSCREEN) on an ordinary car the window get-in's
+        // anim has no hierarchy and the game crashes. Here he is placed by the vehicle the door is on
+        PositionPedOutOfCollision(pPed, m_pTargetVehicle, m_iTargetDoor);
+#else
         PositionPedOutOfCollision(pPed, NULL, m_iTargetDoor);
+#endif
+    }
     CCarEnterExit::RemoveCarSitAnim(*pPed);
     pPed->RestartNonPartialAnims();
     if (!m_bKnockedOffBike && !m_bFallingOutOfCar && m_pTargetVehicle->GetVehicleType() != VEHICLE_TYPE_BOAT)
