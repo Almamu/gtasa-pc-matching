@@ -2023,7 +2023,18 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             {
                 if (IsThisVehicleInteresting(pVehicle))
                 {
+#if defined(GTA_FIXES)
+                    // A fix of the still test's fix (#4956, fpsAud4; GTA_FIXES: the wiki's Fixes page). A kept car out
+                    // of range gets its count put at the cap every frame, so that it sleeps on its next still frame.
+                    // But that count moves only on a frame that starts a new 40 ms (CAutomobile::ProcessControl), so
+                    // on the frames between (one in six at 30 fps, most from 60 fps) the car was awake for that frame
+                    // unless its bForceStatic held it: a car left on its roof or side, or a fallen bike, ran its
+                    // physics once in every six frames at 30 fps, where PC keeps it asleep. One over the cap, it
+                    // sleeps on its next still frame whether or not that frame counts, as PC's does
+                    pVehicle->m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                     pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
                 }
                 else if (pVehicle->GetIsOnScreen())
                 {
