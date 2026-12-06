@@ -632,6 +632,19 @@ void CGangWarsSaveStructure::Construct()
 
 void CGangWarsSaveStructure::Extract()
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): the zone and zone info fought over are indexes in the save,
+    // the gangs index the zones' strengths and the blip's handle indexes the radar's traces, all with no test, so a
+    // broken or edited save (the checksum is a plain sum) pointed past those arrays. One out of range fails the load,
+    // as a read error does, before any is applied; PC's own saves never have one
+    if (m_ZoneInfoToFightOver < -1 || m_ZoneInfoToFightOver >= MAX_ZONE_INFOS || m_ZoneToFightOver < -1 ||
+        m_ZoneToFightOver >= MAX_NAVIGATION_ZONES || (UInt32)m_Gang1 >= NUM_GANGS || (UInt32)m_Gang2 >= NUM_GANGS ||
+        (m_RadarBlip != -1 && (m_RadarBlip & BLIP_INDEX_MASK) >= NUM_RADAR_TRACES))
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return;
+    }
+#endif
     CGangWars::bGangWarsActive = m_bGangWarsActive;
     CGangWars::State = m_State;
     CGangWars::TimeStarted = m_TimeStarted;
