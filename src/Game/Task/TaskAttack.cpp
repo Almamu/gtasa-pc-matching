@@ -286,7 +286,15 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3008).
         // one currentCombo, worked out here as the original does; Android and libGTASA's DWARF declare it
         // in the block arm and in the attack arm (lines 383 and 414), which cl 13 computes inside each arm
+#if defined(GTA_FIXES)
+        // A fix of PC's own pointer (#4427, ubF; GTA_FIXES: the wiki's Fixes page): with the idle or move set (0, 1)
+        // PC forms a reference to entry -4 or -3, before the table, which is undefined even unread. Only the arms
+        // below for the attack sets read it, so the others take entry 0, which they don't read either
+        tMeleeComboSet &currentCombo =
+            m_aComboData[m_nComboSet < MCOMBO_UNARMED_1 ? 0 : m_nComboSet - MCOMBO_UNARMED_1];
+#else
         tMeleeComboSet &currentCombo = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1];
+#endif
         if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW)
             pPed->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_CHAINSAW_ACTIVE);
 
@@ -1187,7 +1195,15 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
     if (m_nNextCommand < MCOMMAND_ATTACK_1 || m_nNextCommand > MCOMMAND_ATTACK_4 || m_nComboSet < MCOMBO_UNARMED_1)
         nChosenMove = MATTACK_2;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): with the idle or move set PC reads the
+    // flags of entry -4 or -3, before the table (characters of DefaultPCSaveFileName on PC), which is undefined.
+    // They're unused then (nChosenMove is already MATTACK_2), so they're 0 there, as Android has it
+    uint8 nCurrentComboFlags =
+        m_nComboSet >= MCOMBO_UNARMED_1 ? m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags : 0;
+#else
     uint8 nCurrentComboFlags = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags;
+#endif
     if (m_nComboSet > MCOMBO_UNARMED_1 && m_nComboSet <= MCOMBO_UNARMED_4)
         nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
 
@@ -1296,7 +1312,17 @@ int16 CTaskSimpleFight::ChooseAttackPlayer(CPed *pPed)
 
 int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): a fighter's step or shuffle command comes
+    // here with the idle or move set, and PC reads the flags of entry -4 or -3, before the table, which is undefined.
+    // PC's bytes there are characters of DefaultPCSaveFileName, so the move chosen depended on the user's folder, but
+    // StartAnim only tests it for < 0 with those commands, and every move here is >= 0. The flags are 0 there, as
+    // Android has them
+    uint8 nCurrentComboFlags =
+        m_nComboSet >= MCOMBO_UNARMED_1 ? m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags : 0;
+#else
     uint8 nCurrentComboFlags = m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].nFlags;
+#endif
     if (m_nComboSet > MCOMBO_UNARMED_1 && m_nComboSet <= MCOMBO_UNARMED_4)
         nCurrentComboFlags &= pPed->m_nExtraMeleeComboFlags;
     float fRandAttack = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
@@ -1331,8 +1357,19 @@ bool CTaskSimpleFight::FindTargetOnGround(CPed *pPed)
         return false;
 
     CVector vecTorsoPos(0.0f, 0.0f, 0.0f);
+#if defined(GTA_FIXES)
+    // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): ChooseAttackAI calls this with the idle
+    // or move set too, and PC reads the radius of entry -4 or -3, before the table, which is undefined. For the idle
+    // set PC's bytes are CGenericGameStorage::ms_WorkBufferPos, a byte count that reads as a float of about 0, so the
+    // radius is 0 for both. The answer is unused then (the flags are 0), and for a ped that isn't the player nothing
+    // here has an effect
+    float fGroundRangeFwd =
+        m_aHitOffset[MHIT_LEVEL_GROUND].y +
+        (m_nComboSet >= MCOMBO_UNARMED_1 ? m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aRadius[MATTACK_GROUND] : 0.0f);
+#else
     float fGroundRangeFwd =
         m_aHitOffset[MHIT_LEVEL_GROUND].y + m_aComboData[m_nComboSet - MCOMBO_UNARMED_1].aRadius[MATTACK_GROUND];
+#endif
     float fGroundRangeSide = fGroundRangeFwd + FIGHT_GROUND_TARGET_SIDE_MARGIN;
     fGroundRangeFwd += FIGHT_GROUND_TARGET_FWD_MARGIN;
 
