@@ -15,7 +15,7 @@ still put the count back at the cap:
 Measured headless (x86-64 null-renderer port, scratch scene hook and probe, never committed; every frame exactly
 1000/R ms). "main" is origin/main, "PC" is #5203's and #5413's blocks off.
 
-A Sentinel put on its roof 25 m behind the camera on the airport runway, registered as a kept car, left to settle
+An Infernus put on its roof 25 m behind the camera on the airport runway, registered as a kept car, left to settle
 10 s; then the player is moved 62 m away (out of range). Frames in the next 20 s in which the car moved or turned at
 all, and where it ended:
 
