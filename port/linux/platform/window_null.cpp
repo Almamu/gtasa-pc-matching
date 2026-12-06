@@ -86,6 +86,7 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
 }
 
 bool PortWindowIsHeadless() { return true; }
+int PortWindowRefreshRate() { return 0; }
 void PortWindowSetDisplay(int) {}
 int PortWindowGetNumDisplays() { return 1; }
 void PortWindowGetDisplayName(int, char *name, unsigned size) { snprintf(name, size, "Headless"); }

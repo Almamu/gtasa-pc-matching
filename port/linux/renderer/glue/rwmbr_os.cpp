@@ -388,14 +388,21 @@ void PortRendererWriteScreenshot(const char *name, int frame, const char *what, 
 
 namespace {
 
-// the flip's rwRASTERFLIPWAITVSYNC (#4654), set by the main thread between the render queue's finish and its
-// rqSwapBuffers: the next finish waits for that swap, so it's never set again while a swap reads it
+// the flip's rwRASTERFLIPWAITVSYNC (#4654) and PORT_RASTERFLIPMAILBOX (platform.h), set by the main thread between
+// the render queue's finish and its rqSwapBuffers: the next finish waits for that swap, so they're never set again
+// while a swap reads them
 bool swapVsync;
+bool swapMailbox;
 
 }  // namespace
 
-void PortRendererSetSwapVsync(bool vsync) { swapVsync = vsync; }
+void PortRendererSetSwapFlags(RwInt32 flags)
+{
+    swapVsync = (flags & rwRASTERFLIPWAITVSYNC) != 0;
+    swapMailbox = swapVsync && (flags & PORT_RASTERFLIPMAILBOX) != 0;
+}
 bool PortRendererSwapVsync() { return swapVsync; }
+bool PortRendererSwapMailbox() { return swapMailbox; }
 
 // ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
 //

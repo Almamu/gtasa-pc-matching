@@ -221,17 +221,25 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
 #if defined(GTA_FIXES)
 int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
 
-// osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
-// before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
-// starts the count again; uncapped, no wait; a replay's playback or a beat keeps PC's 30 at most
-static void WaitForFrameLimit()
+// osw.cpp's FrameLimitInUse: the menu's frame limit, or PC's 30 at most for a replay's playback or a beat; 0 uncapped
+static int32 FrameLimitInUse()
 {
-    static unsigned long long next;
     int32 limit = GetFrameLimit();
 
     if ((limit == 0 || limit > RsGlobal.maxFPS) &&
         (CReplay::Mode == REPLAY_MODE_PLAYBACK || AudioEngine.IsBeatInfoPresent()))
         limit = RsGlobal.maxFPS;
+    return limit;
+}
+
+// osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
+// before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
+// starts the count again; uncapped, no wait
+static void WaitForFrameLimit()
+{
+    static unsigned long long next;
+    int32 limit = FrameLimitInUse();
+
     if (limit <= 0) {
         next = 0;
         return;
@@ -250,6 +258,41 @@ static void WaitForFrameLimit()
     }
     next += period;
 }
+
+// osw.cpp's PlayFlipFlags: the flip outside the loading screens, which never tears. PC's frame limiter had its vsync
+// from the flip (rwRASTERFLIPWAITVSYNC); #4932's limit is WaitForFrameLimit's and left the flip without it, which
+// tore (Vulkan's IMMEDIATE, GL's swap interval 0: the user's report, 2026-12-05). A limit at or below the display's
+// refresh rate presents at the refresh (Vulkan's FIFO, GL's swap interval 1 or adaptive, Metal's displaySyncEnabled);
+// one above it, or none, adds PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its
+// limit; every other present waits for the refresh, capping it there. The refresh is the window's display's (60 when
+// it isn't known). $GTASA_PORT_VSYNC: 0 is PC's flip without vsync (it tears; for a test), 1 always waits for the
+// refresh, anything else (auto) chooses as above
+static RwUInt32 PlayFlipFlags()
+{
+    static int chosen = -1;  // 0, 1, 2 (auto)
+    static RwUInt32 traced = 0xffffffff;
+    if (chosen < 0) {
+        const char *vsync = getenv("GTASA_PORT_VSYNC");
+        chosen = vsync && strcmp(vsync, "0") == 0 ? 0 : vsync && strcmp(vsync, "1") == 0 ? 1 : 2;
+    }
+    int32 limit = FrameLimitInUse();
+    int refresh = PortWindowRefreshRate();
+    if (refresh <= 0)
+        refresh = 60;
+    RwUInt32 flags = rwRASTERFLIPWAITVSYNC;
+    if (chosen == 0)
+        flags = 0;
+    else if (chosen == 2 && (limit <= 0 || limit > refresh))
+        flags |= PORT_RASTERFLIPMAILBOX;
+    if (flags != traced && getenv("GTASA_PORT_TRACE")) {
+        const char *what = flags == 0 ? "no vsync ($GTASA_PORT_VSYNC=0)" : "vsync";
+        if (flags & PORT_RASTERFLIPMAILBOX)
+            what = "vsync, mailbox";
+        fprintf(stderr, "port: the flip in play, frame limit %d, refresh %d Hz: %s\n", (int)limit, refresh, what);
+    }
+    traced = flags;
+    return flags;
+}
 #endif
 
 void psCameraShowRaster(RwCamera *camera)
@@ -261,14 +304,18 @@ void psCameraShowRaster(RwCamera *camera)
     PortWindowKeepAlive("a frame's present");
     PortHangBeat();
 #if defined(GTA_FIXES)
-    // the limit is kept by WaitForFrameLimit (#4932): vsync only for the loading screens, as with PC's limiter off
+    // the limit is kept by WaitForFrameLimit (#4932); the loading screens wait for the refresh as on PC, and play
+    // presents as PlayFlipFlags says, never tearing
     if (CLoadingScreen::IsActive())
+        RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
+    else
+        RwCameraShowRaster(camera, PSGLOBAL(m_field0), PlayFlipFlags());
 #else
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
-#endif
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     else
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
+#endif
 }
 
 RwUInt32 psTimer() { return GetTickCount(); }
