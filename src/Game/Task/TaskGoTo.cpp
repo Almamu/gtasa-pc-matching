@@ -160,6 +160,14 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(const int iMoveState, const CVector &
       m_bSuccessful(false),
       m_bDontCompleteThisFrame(false)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_vLastPedPos as the task pool's slot
+    // held it (Android's constructor too), and ProcessPed's first frame reads it: a task that must overshoot its
+    // target (a point route's, as CTaskComplexWalkRoundCar's round a car) counted the target as passed when the slot's
+    // old bytes put the "last" position on its far side, so the ped took the next point at once and cut the corner,
+    // walking into the car. It starts at the target, so nothing is passed on the first frame
+    m_vLastPedPos = vTarget;
+#endif
 }
 
 CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint()
