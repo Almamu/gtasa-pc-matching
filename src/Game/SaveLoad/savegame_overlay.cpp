@@ -1913,7 +1913,16 @@ bool CTheCarGenerators::Load()
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&slot_to_write_to, sizeof(slot_to_write_to));
         if (slot_to_write_to < NUM_CAR_GENERATORS)
+        {
             CGenericGameStorage::LoadDataFromWorkBuffer(&CarGeneratorArray[slot_to_write_to], sizeof(CCarGenerator));
+#if defined(GTA_FIXES)
+            // and the generator's last car is a vehicle handle that Process gives to GetAt, which tests no slot: one
+            // past the vehicle pool is none (PC saves no vehicles, so the handle only ever names a slot of this game)
+            if (CarGeneratorArray[slot_to_write_to].LatestCarID < -1 ||
+                (CarGeneratorArray[slot_to_write_to].LatestCarID >> POOL_INDEX_SHIFT) >= CPools::GetVehiclePool().GetSize())
+                CarGeneratorArray[slot_to_write_to].LatestCarID = -1;
+#endif
+        }
     }
     CGenericGameStorage::LoadDataFromWorkBuffer(&m_SpecialPlateHandler.m_nSpecialPlates,
                                                 sizeof(m_SpecialPlateHandler.m_nSpecialPlates));
