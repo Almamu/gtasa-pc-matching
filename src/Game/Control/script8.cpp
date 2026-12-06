@@ -1606,6 +1606,13 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         }
         else
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own leak (#4427, GTA_FIXES: the wiki's Fixes page). The effect was taken above, but with no
+            // sequence to go with it the script is given -1, so nothing can return it: each such call keeps one of the
+            // 64 for good. Once all are kept, every ADD_ATTRACTOR fails, missions' too. Here it goes back
+            if (iAttractorID >= 0 && iAttractorID < CScripted2dEffects::MAX_NUM_SCRIPTED_EFFECTS)
+                CScripted2dEffects::ms_activated[iAttractorID] = false;
+#endif
             ScriptParams[0] = -1;
         }
         StoreParameters(1);
