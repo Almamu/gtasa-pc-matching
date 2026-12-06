@@ -1119,7 +1119,13 @@ void CBike::ProcessControl()
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
                 {
                     if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
+#if defined(GTA_FIXES)
+                        // a bike put to sleep stays asleep through the frames that don't count (#5401), as a car does
+                        // (CAutomobile::ProcessControl's comment)
+                        m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                         m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
 
                     bSkipPhysics = true;
 
