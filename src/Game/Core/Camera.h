@@ -717,27 +717,58 @@ public:
     CEntity *m_pExtrasEntitysToIgnore[2];  // 0xc4c
     float m_duckZMod;  // 0xc54
     float m_duckZMod_Aim;  // 0xc58
+#if defined(GTA_FIXES)
+    // A fix of PC's own precision late in the game (#4956, GTA_FIXES: the wiki's Fixes page). PC keeps the scripted
+    // camera's moves (the vector track and move, the FOV lerp, the shake) as start and end times of the game clock in
+    // floats and works their progress out from the clock as a float. The clock is saved, and past 2^24 ms (4.7 hours
+    // of play) a float holds it only to 2 ms, 8 ms at 27.6 hours and 256 ms at 40 days: the camera then moved in
+    // steps of that much of its move, frames apart at high frame rates (a frame at 144 fps is 7 ms) and at every rate
+    // late on. Each move keeps its start as the clock's whole milliseconds and its length, and its progress is the
+    // clock's milliseconds since the start (an exact integer) over the length. Below 2^24 ms that's PC's float to the
+    // bit for a whole number of milliseconds (the script commands' track, move and FOV times)
+    UInt32 m_vectorTrackStartTime;  // 0xc5c
+    float m_vectorTrackDuration;  // 0xc60
+#else
     float m_vectorTrackStartTime;  // 0xc5c
     float m_vectorTrackEndTime;  // 0xc60
+#endif
     CVector m_vectorTrackFrom;  // 0xc64
     CVector m_vectorTrackTo;  // 0xc70
     bool m_bVectorTrackSmoothEnds;  // 0xc7c
     CVector m_VectorTrackScript;  // 0xc80
     bool m_bVectorTrackScript;  // 0xc8c
     float m_DegreeHandShake;  // 0xc90
+#if defined(GTA_FIXES)
+    // as m_vectorTrackStartTime's (#4956)
+    UInt32 m_shakeStartTime;  // 0xc94
+    float m_shakeDuration;  // 0xc98
+#else
     float m_shakeStartTime;  // 0xc94
     float m_shakeEndTime;  // 0xc98
+#endif
     bool m_bShakeScript;  // 0xc9c
     int32 m_CurShakeCam;  // 0xca0
+#if defined(GTA_FIXES)
+    // as m_vectorTrackStartTime's (#4956)
+    UInt32 m_FOVLerpStartTime;  // 0xca4
+    float m_FOVLerpDuration;  // 0xca8
+#else
     float m_FOVLerpStartTime;  // 0xca4
     float m_FOVLerpEndTime;  // 0xca8
+#endif
     float m_FOVLerpStart;  // 0xcac
     float m_FOVLerpEnd;  // 0xcb0
     bool m_bFOVLerpSmoothEnds;  // 0xcb4
     bool m_bFOVScript;  // 0xcb5
     float m_MyFOV;  // 0xcb8
+#if defined(GTA_FIXES)
+    // as m_vectorTrackStartTime's (#4956)
+    UInt32 m_vectorMoveStartTime;  // 0xcbc
+    float m_vectorMoveDuration;  // 0xcc0
+#else
     float m_vectorMoveStartTime;  // 0xcbc
     float m_vectorMoveEndTime;  // 0xcc0
+#endif
     CVector m_vectorMoveFrom;  // 0xcc4
     CVector m_vectorMoveTo;  // 0xcd0
     bool m_bVectorMoveSmoothEnds;  // 0xcdc
@@ -778,8 +809,20 @@ public:
     void InitialiseScriptableComponents();
     void ResetDuckingSystem(CPed *pPed);
     void ForceCinemaCam(bool bSet) { m_bForceCinemaCam = bSet; }
+#if defined(GTA_FIXES)
+    // the milliseconds since the start, as ProcessVectorTrackLinear's (#4956)
+    bool IsCamTrackScriptRunning()
+    {
+        return (float)(CTimer::GetTimeInMilliseconds() - m_vectorTrackStartTime) <= m_vectorTrackDuration;
+    }
+    bool IsCamMoveScriptRunning()
+    {
+        return (float)(CTimer::GetTimeInMilliseconds() - m_vectorMoveStartTime) <= m_vectorMoveDuration;
+    }
+#else
     bool IsCamTrackScriptRunning() { return CTimer::GetTimeInMilliseconds() <= m_vectorTrackEndTime; }
     bool IsCamMoveScriptRunning() { return CTimer::GetTimeInMilliseconds() <= m_vectorMoveEndTime; }
+#endif
     void PersistLookAt(bool bSet) { m_bPersistCamLookAt = bSet; }
     void PersistPosition(bool bSet) { m_bPersistCamPos = bSet; }
     void PersistFOV(bool bSet) { m_bPersistFOV = bSet; }
