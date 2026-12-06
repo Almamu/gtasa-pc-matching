@@ -326,6 +326,11 @@ static float DrunkRotation = 0.0f;
 // SET_HEADING_FOR_ATTACHED_PLAYER's turn a time step (#4956): the script's step a frame at PC's 25 fps, a frame being
 // 2.0 of time step
 #define ATTACHED_HEADING_STEP_PER_TIME_STEP 0.5f
+// the follow cameras' least turn (gAlphaTol, gBetaTol), a time step (#4956): their 0.0001 rad a frame at PC's 25 fps,
+// a frame being 2.0 of time step
+#define FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP 0.5f
+// PC's 25 fps frame in time step, for the follow cameras' least turn speeds (fPedBetaSpeedMin and the car's)
+#define FOLLOW_CAM_REFERENCE_TIME_STEP 2.0f
 #endif
 // The camera's turn toward SET_HEADING_FOR_ATTACHED_PLAYER's heading this frame, in Process_M16_1stPerson and
 // Process_AimWeapon
@@ -12042,11 +12047,26 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fCamControlBetaSpeed < -fDiffCap)
         fCamControlBetaSpeed = -fDiffCap;
 
+#if defined(GTA_FIXES)
+    float fReferenceMult = CMaths::Pow(PEDCAM_SET[nType].fDiffBetaRate, FOLLOW_CAM_REFERENCE_TIME_STEP);
+    float fBetaSpeedAtReference = (1.0f - fReferenceMult) * fCamControlBetaSpeed + fReferenceMult * BetaSpeed;
+#endif
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
     // real name unknown: named from its use in CCam::Process_FollowPed_SA (was unk_8cce7c)
     static float fPedBetaSpeedMin = 0.0001f;
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The turn speed eases toward
+    // the stick's (and the swing behind the player's) by 1 - fDiffBetaRate^timestep a frame, and PC stops it whenever
+    // it's under fPedBetaSpeedMin. From rest, a frame's first step is that small share of the stick's speed: the
+    // shorter the frame, the smaller, so it was stopped again each frame and never got going: a sixth of the right
+    // stick turned the camera 3.5 degrees a second at 25 and 60 fps and not at all from 140 fps, a third of it 58
+    // degrees a second up to 300 fps and not at all uncapped. The test is now on the speed a 25 fps frame would have
+    // left, so at 25 fps nothing changes
+    if (CMaths::Abs(fBetaSpeedAtReference) < fPedBetaSpeedMin)
+#else
     if (CMaths::Abs(BetaSpeed) < fPedBetaSpeedMin)
+#endif
         BetaSpeed = 0.0f;
 
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
@@ -12122,12 +12142,26 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     static float gBetaTol = 0.0001f;
 
     float dA = gOldAlpha - Alpha;
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC holds the angles still
+    // when they'd turn less than 0.0001 rad in a frame, and drops that turn. That's a turn of 0.0025 rad/s at 25 fps,
+    // but the faster the frame rate, the faster a turn it holds: the pad's slow turns, the camera's swing behind the
+    // player or the car and its pitch stood still on some frames and moved on others (stop-start), or not at all:
+    // a slow pad turn of 3.5 degrees a second is under 0.0001 rad a frame from about 600 fps. The least turn is now
+    // per time step, 25 fps's a frame, so the same speed is held at every rate; at 25 fps nothing changes
+    if (CMaths::Abs(dA) < gAlphaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
+#else
     if (CMaths::Abs(dA) < gAlphaTol)
+#endif
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
+#if defined(GTA_FIXES)
+    if (CMaths::Abs(dB) < gBetaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
+#else
     if (CMaths::Abs(dB) < gBetaTol)
+#endif
         Beta = gOldBeta;
     gOldBeta = Beta;
 
@@ -12674,11 +12708,20 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fCamControlBetaSpeed < -fDiffCap)
         fCamControlBetaSpeed = -fDiffCap;
 
+#if defined(GTA_FIXES)
+    // as Process_FollowPed_SA's (#4956, GTA_FIXES): the least speeds are tested on what a 25 fps frame would leave
+    float fReferenceMult = CMaths::Pow(CARCAM_SET[nType].fDiffBetaRate, FOLLOW_CAM_REFERENCE_TIME_STEP);
+    float fBetaSpeedAtReference = (1.0f - fReferenceMult) * fCamControlBetaSpeed + fReferenceMult * BetaSpeed;
+#endif
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
     // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8ccebc)
     static float fCarBetaSpeedMin = 0.0001f;
+#if defined(GTA_FIXES)
+    if (CMaths::Abs(fBetaSpeedAtReference) < fCarBetaSpeedMin)
+#else
     if (CMaths::Abs(BetaSpeed) < fCarBetaSpeedMin)
+#endif
         BetaSpeed = 0.0f;
 
     if (bUsingMouse)
@@ -12707,6 +12750,9 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         }
     }
 
+#if defined(GTA_FIXES)
+    float fAlphaSpeedAtReference = (1.0f - fReferenceMult) * StickAlphaOffset + fReferenceMult * AlphaSpeed;
+#endif
     AlphaSpeed = (1.0f - fDiffMult) * StickAlphaOffset + fDiffMult * AlphaSpeed;
 
     if (StickAlphaOffset > 0.0f)
@@ -12719,7 +12765,11 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8cceb4)
     static float fCarAlphaSpeedMin = 0.0001f;
+#if defined(GTA_FIXES)
+    if (CMaths::Abs(fAlphaSpeedAtReference) < fCarAlphaSpeedMin)
+#else
     if (CMaths::Abs(AlphaSpeed) < fCarAlphaSpeedMin)
+#endif
         AlphaSpeed = 0.0f;
 
     if (bUsingMouse)
@@ -12750,12 +12800,21 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     static float gBetaTol = 0.0001f;
 
     float dA = gOldAlpha - Alpha;
+#if defined(GTA_FIXES)
+    // as Process_FollowPed_SA's (#4956, GTA_FIXES): the least turn is per time step, 25 fps's a frame
+    if (CMaths::Abs(dA) < gAlphaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
+#else
     if (CMaths::Abs(dA) < gAlphaTol)
+#endif
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
+#if defined(GTA_FIXES)
+    if (CMaths::Abs(dB) < gBetaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
+#else
     if (CMaths::Abs(dB) < gBetaTol)
+#endif
         Beta = gOldBeta;
     gOldBeta = Beta;
 
