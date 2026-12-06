@@ -7898,8 +7898,21 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
 
         float CurrentRoll = pPlane->GetRoll();
         static float Tweak = 30.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The roll is predicted
+        // Tweak time steps ahead from its change since the last frame, made a rate a time step by dividing by the
+        // time step, but PC divides by at least 1, a 50 fps frame. Above 50 fps the predicted roll was only the time
+        // step's share of what it should be, so the autopilot's roll steering was damped less and less: in a 90
+        // degree turn a Rustler's bank went to 44.5 degrees at 25 to 60 fps, 52 at 144 and 58 at 2000, and an RC
+        // Baron's to 36 and then 43, swinging back past level. Dividing by the time step itself (at least the
+        // timer's least one) gives 25 fps's roll at every rate; frames of 20 ms or more (PC's 25 and 30 fps) are
+        // unchanged
+        float PredictedRoll = CurrentRoll + (CurrentRoll - pPlane->m_fPreviousRoll) *
+                                                (Tweak / CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep()));
+#else
         float PredictedRoll =
             CurrentRoll + (CurrentRoll - pPlane->m_fPreviousRoll) * (Tweak / CMaths::Max(1.0f, CTimer::GetTimeStep()));
+#endif
         float RollChange = DesiredRoll - PredictedRoll;
         while (RollChange > PI)
             RollChange -= TWOPI;
