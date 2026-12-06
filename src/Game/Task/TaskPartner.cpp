@@ -240,7 +240,16 @@ CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
         CTaskComplexPartnerChat *pChatTask = (CTaskComplexPartnerChat *)this;
         if (pChatTask->m_useAudio)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). The partner is a registered reference,
+            // so it's NULL once that ped is deleted, and a scripted task (TASK_CHAT_WITH_CHAR) can still be waiting in
+            // this ped's events then. ControlSubTask checks for that (IsPartnerStillValid), but this first sub task
+            // asks for the conversation first, and RequestPedConversation reads the partner's speech through NULL. Here
+            // no partner counts as a refused conversation, and ControlSubTask ends the task
+            if (m_pPartner == NULL || CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner) == false)
+#else
             if (CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner) == false)
+#endif
             {
                 if (!pChatTask->m_defaultToNonAudio)
                 {
