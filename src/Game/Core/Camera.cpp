@@ -10420,8 +10420,22 @@ void CCam::Process()
                 CVector vecNewPosEstimate, vecNewTrendEstimate;
                 float fTimeScaledLevelSmooth, fTimeScaledTrendSmooth;
 
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The camera follows
+                // the player through a level-and-trend estimate of their position (the aim camera, also when aiming
+                // on the jet pack, and the follow camera with the pad), but PC skips it and takes the position itself
+                // when the time step is under 0.2 (frames shorter than 4 ms, above 250 fps), and its trend is a step's
+                // move only from 50 fps down (the divide by at least 1). From 50 to 250 fps the camera fell behind a
+                // moving player (at 20 m/s: 0.11 m at 60 fps, 0.47 m at 140, 0.59 m at 225), and with frames of
+                // about 4 ms, as at 200-300 fps, it caught up in one frame each time one was short: jumps of up to
+                // 0.65 m, 20 a second. Now the estimate runs at every frame rate and its trend is a time step's move;
+                // at 50 fps and below (a time step of 1 or more) neither test changes anything
+                if ((vecPedPosEst - vecTargetPedPos).MagnitudeSqr() > 3.0f * 3.0f || Using3rdPersonMouseCam() ||
+                    TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront)
+#else
                 if ((vecPedPosEst - vecTargetPedPos).MagnitudeSqr() > 3.0f * 3.0f || CTimer::GetTimeStep() < 0.2f ||
                     Using3rdPersonMouseCam() || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront)
+#endif
                 {
                     vecNewPosEstimate = vecTargetPedPos;
                     vecNewTrendEstimate = CVector(0.0f, 0.0f, 0.0f);
@@ -10445,9 +10459,16 @@ void CCam::Process()
                         (1.0f - fTimeScaledLevelSmooth) * (vecPedPosEst + vecPedPosTrend * CTimer::GetTimeStep());
                     vecNewPosEstimate.z = vecTargetPedPos.z;
 
+#if defined(GTA_FIXES)
+                    // the move a time step (see above); the timer's least step keeps a paused frame's 0 from dividing
+                    vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) /
+                                              CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep()) +
+                                          (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
+#else
                     vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) /
                                               CMaths::Max(1.0f, CTimer::GetTimeStep()) +
                                           (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
+#endif
                     vecNewTrendEstimate.z = 0.0f;
                 }
 
