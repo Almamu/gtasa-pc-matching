@@ -573,6 +573,27 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, found by the sanitizer run). The clear above keeps the big messages
+    // of the mission title's rows (BIG_MESSAGE_TITLE and BIG_MESSAGE_5), and a side mission's reward ("THREAT
+    // ELIMINATED", "Fire Fighter missions complete") is in one of them, as a pointer into the mission text freed
+    // below. When the next mission loads its text while that still shows, CMessages::Display reads the freed text.
+    // Here such a message goes with its text
+    for (Int16 Row = 0; Row < NUM_BIG_MESSAGE_ROWS; Row++)
+    {
+        for (Int16 C = 0; C < CMessages::MAX_NUM_BIG_MESSAGES; C++)
+        {
+            CQueuedMessage &Message = CMessages::BIGMessages[Row][C];
+            if (Message.pMessage >= MissionTextData.pBuffer &&
+                Message.pMessage < MissionTextData.pBuffer + MissionTextData.Count)
+            {
+                Message.pMessage = NULL;
+                Message.pShortMessage = NULL;
+            }
+        }
+    }
+#endif
+
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();
 
