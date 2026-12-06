@@ -70,8 +70,19 @@ void CAudioEngine::Service()
     AEAmbienceTrackManager.Service(TrackPlayTime);
     AERadioTrackManager.Service(TrackPlayTime);
 
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, ubG; GTA_FIXES: the wiki's Fixes page): InitialisePostLoading
+    // calls Service before it makes m_pGlobalWeaponAudioEntity, so after a load PC calls ServiceAmbientGunFire on
+    // NULL. Mostly it reads no member there, but in LA's weather region, on a frame its ambient gunfire is due
+    // (EVERY_N_FRAMES(1024) on PC: a frame counter loaded as a multiple of 1024, or a new game's 0), it sets
+    // m_pGunFirePhysical's position through NULL, and in SF's fog or near LV's waterfall it starts a sound for a NULL
+    // entity. It's also undefined for every compiler. The gunfire waits for the entity, made a moment later
+    if (FindPlayerPed(0) && m_pGlobalWeaponAudioEntity)
+        m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
+#else
     if (FindPlayerPed(0))
         m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
+#endif
 
     m_CollisionAudioEntity.Service();
 
