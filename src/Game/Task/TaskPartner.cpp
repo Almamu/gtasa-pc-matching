@@ -165,7 +165,18 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
             CTaskComplexPartner *pTaskPartner =
                 (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
             pTaskPartner->SetFirstToTargetFlag(false);
+#if defined(GTA_FIXES)
+            // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). Only the leader works out
+            // m_targetPosOther (CalcTargetPositions, for its partner), and the constructor leaves it as the task pool's
+            // slot held it (Android's too). So when the partner got to its point first, it gave the leader its unset
+            // m_targetPosOther as the leader's meeting point: a leader still waiting for its point walked to wherever
+            // the slot's old bytes said (to NaN with some), or stood waiting for good on zeros. The leader's point is
+            // its own, so only the leader passes its partner's on
+            if (m_isLeader)
+                pTaskPartner->SetTargetPos(&m_targetPosOther);
+#else
             pTaskPartner->SetTargetPos(&m_targetPosOther);
+#endif
             return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
     }
