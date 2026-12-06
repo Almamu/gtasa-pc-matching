@@ -1944,6 +1944,17 @@ bool CRestart::Load()
 
     Initialise();
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfHospitalRestarts, sizeof(NumberOfHospitalRestarts));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): The two counts from the save sized the loop with no test, so a broken
+    // or edited save (the checksum is a plain sum) wrote past the restart points. A count past the array fails the load, as a read
+    // error does; PC's own saves never have one
+    if (NumberOfHospitalRestarts > MAX_RESTART_POINTS)
+    {
+        NumberOfHospitalRestarts = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     for (loop = 0; loop < NumberOfHospitalRestarts; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&HospitalRestartPoints[loop], sizeof(CVector));
@@ -1953,6 +1964,14 @@ bool CRestart::Load()
                                                     sizeof(HospitalRestartWhenToUse[loop]));
     }
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumberOfPoliceRestarts, sizeof(NumberOfPoliceRestarts));
+#if defined(GTA_FIXES)
+    if (NumberOfPoliceRestarts > MAX_RESTART_POINTS)
+    {
+        NumberOfPoliceRestarts = 0;
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     for (loop = 0; loop < NumberOfPoliceRestarts; loop++)
     {
         CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceRestartPoints[loop], sizeof(CVector));
