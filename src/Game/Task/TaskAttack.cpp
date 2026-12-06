@@ -4172,6 +4172,14 @@ CTaskComplexKillPedOnFoot::CTaskComplexKillPedOnFoot(CPed *pTargetPed, int32 nDu
       m_bWaitForPlayerToBeSafe(false),
       m_bWaitingForPlayerToBeSafe(false)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_bShotFiredByPlayerFlag as the task
+    // pool's slot held it (Android's constructor too), and nothing ever sets it: ControlSubTask hands it to the armed
+    // or melee subtask, then clears it. With the bit left set, a ped told to duck when the player shoots
+    // (DUCK_WHEN_PLAYER_SHOOTING) ducked at once on the attack's first frame, by its duck chance, as if the player had
+    // fired. It starts unset
+    m_bShotFiredByPlayerFlag = false;
+#endif
     if (m_pTargetPed)
         REGREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
     m_nStartTime = CTimer::GetTimeInMilliseconds();
