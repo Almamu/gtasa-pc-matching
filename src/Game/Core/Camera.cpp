@@ -179,14 +179,31 @@ public:
 
     CEntity *pTarget;  // 0x00
     CVector positionToSlerpFrom;  // 0x04
+#if defined(GTA_FIXES)
+    // A fix of PC's own precision late in the game (#4956, GTA_FIXES: the wiki's Fixes page). PC keeps the idle
+    // camera's times as floats of the game clock and works its turns and zooms out from the clock as a float. The
+    // clock is saved, and past 2^24 ms (4.7 hours of play) a float holds it only to 2 ms, 8 ms at 27.6 hours and 256 ms
+    // at 40 days: the camera's 2 s turns and 1 s zooms then went in steps of that much, frames apart at high frame
+    // rates and at every rate late on. Its times are the clock's whole milliseconds (as the -1 PC starts them at, which
+    // as an unsigned difference is PC's one more than the clock), and each time since one is an integer difference
+    // before it's a float: below 2^24 ms, PC's floats to the bit
+    UInt32 timeSlerpStarted;  // 0x10
+#else
     float timeSlerpStarted;  // 0x10
+#endif
     float slerpDuration;  // 0x14
     CVector lastIdlePos;  // 0x18
     float slerpTime;  // 0x24
     float timeControlsIdleForIdleToKickIn;  // 0x28
+#if defined(GTA_FIXES)
+    UInt32 timeIdleCamStarted;  // 0x2c
+    int32 lastFrameProcessed;  // 0x30
+    UInt32 timeLastTargetSelected;  // 0x34
+#else
     float timeIdleCamStarted;  // 0x2c
     int32 lastFrameProcessed;  // 0x30
     float timeLastTargetSelected;  // 0x34
+#endif
     float timeMinimumToLookAtSomething;  // 0x38
     float timeTargetEntityWasLastVisible;  // 0x3c
     float timeToConsiderNonVisibleEntityAsOccluded;  // 0x40
@@ -198,7 +215,11 @@ public:
     int32 zoomState;  // 0x58
     float zoomFrom;  // 0x5c
     float zoomTo;  // 0x60
+#if defined(GTA_FIXES)
+    UInt32 timeZoomStarted;  // 0x64
+#else
     float timeZoomStarted;  // 0x64
+#endif
     float zoomNearest;  // 0x68
     float zoomFarthest;  // 0x6c
     float curFOV;  // 0x70
@@ -206,7 +227,11 @@ public:
     bool bForceAZoomOut;  // 0x78
     bool bHasZoomedIn;  // 0x79
     float timeBeforeNewZoomIn;  // 0x7c
+#if defined(GTA_FIXES)
+    UInt32 timeLastZoomIn;  // 0x80
+#else
     float timeLastZoomIn;  // 0x80
+#endif
     float increaseMinimumTimeFactorforZoomedIn;  // 0x84
     float degreeShakeIdleCam;  // 0x88
     float shakeBuildUpTime;  // 0x8c
@@ -474,7 +499,13 @@ static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 // order; here they stay ahead of the arrest cameras' enum, where they were when ProcessDWBustedCam1 came before it
 int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = NULL;
+#if defined(GTA_FIXES)
+// the clock's whole milliseconds (#4956, CIdleCam's timeSlerpStarted): ProcessDWBustedCam1's swing in to the arrest
+// went in steps of what a float holds of the clock late in the game
+static UInt32 gTimeDWBustedCamStarted = 0;
+#else
 static float gTimeDWBustedCamStarted = 0.0f;
+#endif
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
 
@@ -1093,14 +1124,25 @@ void CIdleCam::Reset(bool bResetControls)
     pTarget = NULL;
     positionToSlerpFrom = CVector(0.0f, 0.0f, 0.0f);
     lastIdlePos = CVector(0.0f, 0.0f, 0.0f);
+#if defined(GTA_FIXES)
+    // PC's -1 in the clock's milliseconds (#4956, CIdleCam's timeSlerpStarted)
+    timeSlerpStarted = (UInt32)-1;
+    timeIdleCamStarted = (UInt32)-1;
+    timeLastTargetSelected = (UInt32)-1;
+#else
     timeSlerpStarted = -1.0f;
     timeIdleCamStarted = -1.0f;
     timeLastTargetSelected = -1.0f;
+#endif
 
     zoomState = ZOOMED_OUT;
     zoomFrom = -1.0f;
     zoomTo = -1.0f;
+#if defined(GTA_FIXES)
+    timeZoomStarted = (UInt32)-1;
+#else
     timeZoomStarted = -1.0f;
+#endif
 
     timeTargetEntityWasLastVisible = -1.0f;
     bForceAZoomOut = false;
@@ -1109,7 +1151,11 @@ void CIdleCam::Reset(bool bResetControls)
     targetLOSCounter = 0;
     bHasZoomedIn = false;
 
+#if defined(GTA_FIXES)
+    timeLastZoomIn = (UInt32)-1;
+#else
     timeLastZoomIn = -1.0f;
+#endif
     slerpTime = 1.0f;
 
     if (bResetControls)
@@ -1163,7 +1209,11 @@ void CIdleCam::ProcessTargetSelection()
 {
     CEntity *pPlayer = FindPlayerPed();
 
+#if defined(GTA_FIXES)
+    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
     float time = CTimer::GetTimeInMilliseconds();
+#endif
     float tDelta = time - timeLastTargetSelected;
     if (zoomState != ZOOMED_OUT && targetLOSCounter <= 0)
         tDelta /= increaseMinimumTimeFactorforZoomedIn;
@@ -1278,7 +1328,11 @@ void CIdleCam::FinaliseIdleCamera(float curAngleX, float curAngleZ, float shakeD
 
 float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
 {
+#if defined(GTA_FIXES)
+    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
     float time = CTimer::GetTimeInMilliseconds();
+#endif
 
     CVector targetToLookAtPos;
     GetLookAtPositionOnTarget(pTarget, &targetToLookAtPos);
@@ -1318,7 +1372,11 @@ float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
 
 void CIdleCam::ProcessFOVZoom(float t)
 {
+#if defined(GTA_FIXES)
+    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
     float time = CTimer::GetTimeInMilliseconds();
+#endif
 
     bool bInFOVZoomRange = false;
     float localZoomNearest = zoomNearest;
@@ -1508,7 +1566,11 @@ void CIdleCam::SetTargetPlayer()
 
 void CIdleCam::SetTarget(CEntity *pEntity)
 {
+#if defined(GTA_FIXES)
+    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
     float time = CTimer::GetTimeInMilliseconds();
+#endif
 
     if (pTarget)
     {
@@ -3425,8 +3487,12 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
     {
         static float gTimeToStartDWBustedMotion = 0.0f;
         static float gTimeToApplyMotion = 1000.0f;
+#if defined(GTA_FIXES)
+        float timeExpired = CTimer::GetTimeInMilliseconds() - gTimeDWBustedCamStarted;
+#else
         float time = CTimer::GetTimeInMilliseconds();
         float timeExpired = time - gTimeDWBustedCamStarted;
+#endif
         float timeInMotion = timeExpired - gTimeToStartDWBustedMotion;
 
         {
@@ -6868,8 +6934,14 @@ void CCamera::HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource
 
 void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
 {
+#if defined(GTA_FIXES)
+    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
+    m_vectorMoveStartTime = CTimer::GetTimeInMilliseconds();
+    m_vectorMoveDuration = time;
+#else
     m_vectorMoveStartTime = CTimer::GetTimeInMilliseconds();
     m_vectorMoveEndTime = m_vectorMoveStartTime + time;
+#endif
     m_vectorMoveFrom = *pFrom;
     m_vectorMoveTo = *pTo;
     m_bVectorMoveSmoothEnds = bSetSmoothEnds;
@@ -6877,8 +6949,14 @@ void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bS
 
 void CCamera::VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
 {
+#if defined(GTA_FIXES)
+    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
+    m_vectorTrackStartTime = CTimer::GetTimeInMilliseconds();
+    m_vectorTrackDuration = time;
+#else
     m_vectorTrackStartTime = CTimer::GetTimeInMilliseconds();
     m_vectorTrackEndTime = m_vectorTrackStartTime + time;
+#endif
     m_vectorTrackFrom = *pFrom;
     m_vectorTrackTo = *pTo;
     m_bVectorTrackSmoothEnds = bSetSmoothEnds;
@@ -6893,14 +6971,26 @@ void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfS
 {
     m_DegreeHandShake = degreeOfShake;
     m_CurShakeCam = shakeCamId;
+#if defined(GTA_FIXES)
+    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
+    m_shakeStartTime = CTimer::GetTimeInMilliseconds();
+    m_shakeDuration = durationMs;
+#else
     m_shakeStartTime = CTimer::GetTimeInMilliseconds();
     m_shakeEndTime = m_shakeStartTime + durationMs;
+#endif
 }
 
 void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
 {
+#if defined(GTA_FIXES)
+    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
+    m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
+    m_FOVLerpDuration = time;
+#else
     m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
     m_FOVLerpEndTime = m_FOVLerpStartTime + time;
+#endif
     m_FOVLerpStart = from;
     m_FOVLerpEnd = to;
     m_bFOVLerpSmoothEnds = bSetSmoothEnds;
@@ -6908,6 +6998,17 @@ void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
 
 void CCamera::InitialiseScriptableComponents()
 {
+#if defined(GTA_FIXES)
+    // none running: a length of -1 ms is over at once (#4956, Camera.h's m_vectorTrackStartTime)
+    m_vectorTrackStartTime = 0;
+    m_vectorTrackDuration = -1.0f;
+
+    m_shakeStartTime = 0;
+    m_shakeDuration = -1.0f;
+
+    m_FOVLerpDuration = -1.0f;
+    m_FOVLerpStartTime = 0;
+#else
     m_vectorTrackStartTime = -1.0f;
     m_vectorTrackEndTime = -1.0f;
 
@@ -6917,6 +7018,7 @@ void CCamera::InitialiseScriptableComponents()
     // the end before the start, where Android's sets the start first
     m_FOVLerpEndTime = -1.0f;
     m_FOVLerpStartTime = -1.0f;
+#endif
     m_FOVLerpStart = 0.0f;
     m_FOVLerpEnd = 0.0f;
 
@@ -6924,8 +7026,13 @@ void CCamera::InitialiseScriptableComponents()
     m_bFOVLerpSmoothEnds = true;
     m_bVectorMoveSmoothEnds = true;
 
+#if defined(GTA_FIXES)
+    m_vectorMoveStartTime = 0;
+    m_vectorMoveDuration = -1.0f;
+#else
     m_vectorMoveStartTime = -1.0f;
     m_vectorMoveEndTime = -1.0f;
+#endif
 
     m_bPersistFOV = false;
     m_bPersistCamPos = false;
@@ -6938,12 +7045,22 @@ void CCamera::InitialiseScriptableComponents()
 
 void CCamera::ProcessVectorTrackLinear()
 {
+#if defined(GTA_FIXES)
+    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
+    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_vectorTrackStartTime);
+    if (elapsed <= m_vectorTrackDuration)
+    {
+        float t = elapsed / m_vectorTrackDuration;
+        ProcessVectorTrackLinear(t);
+    }
+#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorTrackEndTime)
     {
         float t = (curTime - m_vectorTrackStartTime) / (m_vectorTrackEndTime - m_vectorTrackStartTime);
         ProcessVectorTrackLinear(t);
     }
+#endif
     else if (m_bPersistCamLookAt)
     {
         m_bVectorTrackScript = true;
@@ -6970,12 +7087,22 @@ void CCamera::ProcessVectorTrackLinear(float t)
 
 void CCamera::ProcessVectorMoveLinear()
 {
+#if defined(GTA_FIXES)
+    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
+    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_vectorMoveStartTime);
+    if (elapsed <= m_vectorMoveDuration)
+    {
+        float t = elapsed / m_vectorMoveDuration;
+        ProcessVectorMoveLinear(t);
+    }
+#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorMoveEndTime)
     {
         float t = (curTime - m_vectorMoveStartTime) / (m_vectorMoveEndTime - m_vectorMoveStartTime);
         ProcessVectorMoveLinear(t);
     }
+#endif
     else if (m_bPersistCamPos)
     {
         m_bVectorMoveScript = true;
@@ -7002,22 +7129,42 @@ void CCamera::ProcessVectorMoveLinear(float t)
 
 void CCamera::ProcessShake()
 {
+#if defined(GTA_FIXES)
+    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
+    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_shakeStartTime);
+    if (elapsed <= m_shakeDuration)
+    {
+        float t = elapsed / m_shakeDuration;
+        ProcessShake(t);
+    }
+#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_shakeEndTime)
     {
         float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
         ProcessShake(t);
     }
+#endif
 }
 
 void CCamera::ProcessFOVLerp()
 {
+#if defined(GTA_FIXES)
+    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
+    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_FOVLerpStartTime);
+    if (elapsed <= m_FOVLerpDuration)
+    {
+        float t = elapsed / m_FOVLerpDuration;
+        ProcessFOVLerp(t);
+    }
+#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_FOVLerpEndTime)
     {
         float t = (curTime - m_FOVLerpStartTime) / (m_FOVLerpEndTime - m_FOVLerpStartTime);
         ProcessFOVLerp(t);
     }
+#endif
     else if (m_bPersistFOV)
     {
         m_bFOVScript = true;
@@ -8980,7 +9127,11 @@ extern float fUnusedCamControl3;
 
 void CIdleCam::Run()
 {
+#if defined(GTA_FIXES)
+    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
     float time = CTimer::GetTimeInMilliseconds();
+#endif
 
     ProcessTargetSelection();
 
@@ -11489,7 +11640,11 @@ bool CIdleCam::Process()
 
     if (IsItTimeForIdleCam())
     {
+#if defined(GTA_FIXES)
+        UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
+#else
         float time = CTimer::GetTimeInMilliseconds();
+#endif
         pCam = &TheCamera.Cams[TheCamera.ActiveCam];
         if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
         {
