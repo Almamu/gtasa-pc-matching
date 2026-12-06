@@ -2384,9 +2384,27 @@ bool CStuntJumpManager::Load()
     int32 numJumps;
 
     CGenericGameStorage::LoadDataFromWorkBuffer(&numJumps, sizeof(numJumps));
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): numJumps from the save sized the loop with no test, and
+    // the pool's New gives NULL once it's full, so a broken or edited save (the checksum is a plain sum) loaded a jump
+    // into NULL. A count past the pool fails the load, as a read error does; PC's own saves never have one
+    if ((UInt32)numJumps > NUM_STUNT_JUMPS)
+    {
+        CGenericGameStorage::SetStorageFailed(true);
+        return false;
+    }
+#endif
     for (int32 i = 0; i < numJumps; i++)
     {
         CStuntJump *pStuntJump = mp_poolStuntJumps->New();
+#if defined(GTA_FIXES)
+        if (pStuntJump == NULL)
+        {
+            m_iNumJumps = i;
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+#endif
         CGenericGameStorage::LoadDataFromWorkBuffer(pStuntJump, sizeof(CStuntJump));
     }
     m_iNumJumps = numJumps;
