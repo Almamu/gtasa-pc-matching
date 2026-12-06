@@ -772,6 +772,18 @@ int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle &vehicle, con
     return -1;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): PC reads
+// pPassengers[ComputePassengerIndexFromCarDoor(...)] with the index -1 for a door with no passenger seat (the driver's
+// door, a bike's or tandem seat's front ones, or 0 for "any seat"). That's undefined, though in PC's CVehicle the
+// pointer before pPassengers is pDriver, so PC gets the driver. This gives the same ped by name
+CPed *CCarEnterExit::ComputePassengerFromCarDoor(const CVehicle &vehicle, const int iDoor)
+{
+    const int iPassengerIndex = ComputePassengerIndexFromCarDoor(vehicle, iDoor);
+    return iPassengerIndex >= 0 ? vehicle.pPassengers[iPassengerIndex] : vehicle.pDriver;
+}
+#endif
+
 bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehicle, const int iEnterCarStartTime,
                                            CTask *pSubTask)
 {
