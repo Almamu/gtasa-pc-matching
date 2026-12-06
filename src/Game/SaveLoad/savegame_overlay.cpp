@@ -2377,7 +2377,23 @@ bool CSetPieces::Save()
 
 bool CSetPieces::Load()
 {
+#if defined(GTA_FIXES)
+    // A memory-safety fix of PC's own code (#4427, saveA): NumSetPieces from the save sizes CSetPieces::Update's loop
+    // with no test, so a broken or edited save (the checksum is a plain sum) read past aSetPieces every frame. A count
+    // past the array fails the load, as a read error does; PC's own saves never have one
+    {
+        Int32 SavedNumSetPieces;
+        CGenericGameStorage::LoadDataFromWorkBuffer(&SavedNumSetPieces, sizeof(SavedNumSetPieces));
+        if ((UInt32)SavedNumSetPieces > NUM_SETPIECES)
+        {
+            CGenericGameStorage::SetStorageFailed(true);
+            return false;
+        }
+        NumSetPieces = SavedNumSetPieces;
+    }
+#else
     CGenericGameStorage::LoadDataFromWorkBuffer(&NumSetPieces, sizeof(NumSetPieces));
+#endif
     CGenericGameStorage::LoadDataFromWorkBuffer(aSetPieces, sizeof(aSetPieces));
     return true;
 }
