@@ -234,6 +234,16 @@ CBike::CBike(int nModelIndex, UInt8 CreatedBy)
 
     m_nFixLeftHand = 0;
     m_nFixRightHand = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_nTestPedCollision as the vehicle
+    // pool's slot held it (Android's constructor too). ProcessControl counts it 0, 1, 2 while the player rides, and
+    // sets it 0 otherwise; ProcessEntityCollision adds the rider's collision only at 2, and at 1 a rider who already
+    // touches something sends it back to 0, so the rider's body doesn't push the bike about when he's put on it against
+    // a wall. A bike the player got on before ProcessControl had once run without him (a new bike he's warped onto)
+    // kept the slot's old byte: above 2 it stays there, and the rider's collision counted from the first frame. It
+    // starts at 0
+    m_nTestPedCollision = 0;
+#endif
 
     m_fMass = pHandling->fMass;
     m_fTurnMass = pHandling->fTurnMass;

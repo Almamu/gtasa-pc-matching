@@ -1385,6 +1385,16 @@ CTask *CTaskComplexTrackEntity::CreateFirstSubTask(CPed *pPed)
         else
             m_moveBlendRatio = 3.0f;
     }
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_distToTargetSq as the task pool's
+    // slot held it (Android's constructor too) until ControlSubTask's CalcTargetPos, but the parent reads it first:
+    // CTaskGangHassleVehicle::ControlSubTask runs ahead of this task's on the frame after it's made, and takes
+    // GetDistToTargetSq as the ped's distance from his place by the car. An old 0 put him in reach of the car wherever
+    // he stood: he went to aligning at once, and the look at the driver (a range of 2 m) was rolled from afar. The
+    // distance is measured here, as CalcTargetPos measures it, where the ped is first known
+    if (m_pEntity)
+        CalcTargetPos(pPed);
+#endif
     return CreateNextSubTask(pPed);
 }
 
