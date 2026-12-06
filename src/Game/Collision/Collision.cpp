@@ -1481,8 +1481,22 @@ bool CCollision::ProcessLineTriangle(const CColLine &line, const CollisionVector
         float c = normal.z;
         float d = fNormalOffset;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own (#4427, GTA_FIXES: the wiki's Fixes page). A line that lies in the triangle's plane (a
+        // vertical line against a wall, both its ends' distances 0) passes the test above, and t is its numerator,
+        // which rounds to a tiny non-zero value in this order of operations, over 0: an infinite t, a colpoint at NaN
+        // or infinity and a collision ratio of -infinity, which beats every real hit. CCarCtrl::DragCarToPoint's
+        // vertical line then gave a car on rails a NaN height, and with it NaN sounds (the 64-bit crash in
+        // CAEAudioEnvironment::GetDistanceAttenuation) and NaN collisions for whatever touched it. Such a line crosses
+        // the plane at no single point, so it's no hit
+        float fDenominator = a * vecDelta.x + b * vecDelta.y + c * vecDelta.z;
+        if (fDenominator == 0.0f)
+            return false;
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / fDenominator;
+#else
         float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
                   (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+#endif
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
@@ -1752,6 +1766,11 @@ bool CCollision::ProcessVerticalLineTriangle(const CColLine &line, const Collisi
         float c = normal.z;
         float d = fNormalOffset;
 
+#if defined(GTA_FIXES)
+        // the same fix as ProcessLineTriangle's (#4427): a vertical line in a vertical triangle's plane is no hit
+        if (c * ZDelta == 0.0f)
+            return false;
+#endif
         float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / (c * ZDelta);
 
         CVector vecInter = line.m_vecStart;
@@ -1986,8 +2005,20 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
         float c = normal.z;
         float d = fNormalOffset;
 
+#if defined(GTA_FIXES)
+        // the same fix as ProcessLineTriangle's (#4427): a stored poly whose plane holds the vertical line (a wall, or
+        // a degenerate poly, whose normal Normalise makes (1, 0, 0)) no longer gives the line one point
+        float fDenominator = a * vecDelta.x + b * vecDelta.y + c * vecDelta.z;
+        if (fDenominator == 0.0f)
+        {
+            pStoredPoly->bValidPolyStored = false;
+            return false;
+        }
+        float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) / fDenominator;
+#else
         float t = (d - a * line.m_vecStart.x - b * line.m_vecStart.y - c * line.m_vecStart.z) /
                   (a * vecDelta.x + b * vecDelta.y + c * vecDelta.z);
+#endif
         CVector vecInter = line.m_vecStart + vecDelta * t;
 
         float fInterA, fInterB;
