@@ -1175,6 +1175,13 @@ void CCarCtrl::GenerateOneRandomCar()
                         CTimer::GetTimeInMilliseconds() -
                         FractionBetweenLinks * pNewVehicle->AutoPilot.TimeToGetToNextLink;
 #endif
+#if defined(GTA_FIXES)
+                    // a fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): as
+                    // CAutoPilot::ModifySpeed's (autopilot.cpp), a leave time the float put past the clock is the
+                    // clock, or the car is put far off its curve here and every frame until the clock passes it
+                    if ((Int32)(CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink) < 0)
+                        pNewVehicle->AutoPilot.TimeToLeaveLink = CTimer::GetTimeInMilliseconds();
+#endif
 
                     Interp = ((float)(CTimer::GetTimeInMilliseconds() - pNewVehicle->AutoPilot.TimeToLeaveLink)) /
                              (float)pNewVehicle->AutoPilot.TimeToGetToNextLink;
