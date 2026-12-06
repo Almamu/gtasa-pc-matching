@@ -25,20 +25,20 @@ scrape takes the other surface's loop or gravel's, and a bullet hit is dirt's.
 **Measured** (the x86-64 headless port, clang-23 -O3 and ASan+UBSan, `setarch -R`, fpsF's save; a scratch director
 makes a driverless BMX every 3 s in front of the player on four Los Santos streets, tips it over and sends it sliding at
 15 m/s, and reports a bullet hit on it as `CWeapon::DoBulletImpact` does). A probe took PC's choice from the same
-floats' bits in the port, at each call. Release, 2.2 hours of game time:
+floats' bits in the port, at each call. Release, 10 minutes (3.9 hours of game time):
 
 | | calls | grass skid | gravel skid | metal scrape | water loop |
 |---|---:|---:|---:|---:|---:|
-| BMX scrape, PC | 21,028 | 10,801 (51%) | 2,608 (12%) | 2,648 (13%) | 4,971 (24%) |
-| BMX scrape, fixed | 21,028 | 0 | 19,558 | 1,470 (against a car) | 0 |
+| BMX scrape, PC | 37,089 | 18,790 (51%) | 4,493 (12%) | 4,849 (13%) | 8,957 (24%) |
+| BMX scrape, fixed | 37,089 | 0 | 33,946 | 3,143 (against a car) | 0 |
 
 | | hits | water | wood | metal | wall | dirt |
 |---|---:|---:|---:|---:|---:|---:|
-| bullet on a BMX, PC | 2,666 | 1,349 | 683 | 296 | 264 | 74 |
-| bullet on a BMX, fixed | 2,666 | 0 | 0 | 0 | 0 | 2,666 |
+| bullet on a BMX, PC | 4,689 | 2,332 | 1,229 | 517 | 484 | 127 |
+| bullet on a BMX, fixed | 4,689 | 0 | 0 | 0 | 0 | 4,689 |
 
 The other surfaces under the BMX were the road's (default, tarmac, pavement), wood, peds, cars and another BMX. ASan,
-the same director for 10 minutes: 14 global-buffer-overflow sites without the fix (2 from `PlayLoopingCollisionSound`, 12
+the same director for 10 minutes (1.4 hours of game time) each way: 14 global-buffer-overflow sites without the fix (2 from `PlayLoopingCollisionSound`, 12
 from `PlayBulletHitCollisionSound`), none with it. Gang members' own shots at the BMX reached `PlayBulletHitCollisionSound` without the director's hits too.
 
 **Fix.** Under `GTA_FIXES`, the two functions treat a surface past `NUM_SURFACE_TYPES` as none of the table's kinds,
