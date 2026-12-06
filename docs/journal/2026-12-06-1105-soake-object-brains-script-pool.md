@@ -19,7 +19,7 @@ has 96 scripts (`ScriptsArray`), and `StartNewScript` takes the first idle one w
 reads `[esi+4]` with `esi` NULL. Through the casinos' own doors the count reached 95 of 96.
 
 **Fix.** Under `GTA_FIXES`, `StartNewStreamedScriptBrain` starts no brain when no script is idle. An object stays in
-the waiting list (`EntitiesWaitingForScriptBrain`), which starts it as it starts the others, in range and once a
-script is free; a ped goes without one, as when its chance roll fails.
+the waiting list (`EntitiesWaitingForScriptBrain`), which starts it as it starts the others once a script is
+free; a ped goes without one, as when its chance roll fails.
 
 **Checked.** See the PR.
