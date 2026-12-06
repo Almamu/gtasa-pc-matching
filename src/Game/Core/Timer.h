@@ -14,6 +14,10 @@
 #define TIMER_MIN_TIME_STEP 0.01f  // real name unknown
 #define TIMER_MAX_TIME_STEP 3.0f  // real name unknown
 #define TIMER_LEAST_TIME_STEP 0.00001f  // real name unknown
+#if defined(GTA_FIXES)
+// the game clock's bits a float holds exactly, GetTimeInMillisecondsForPhase's (#4956): 2^24 ms, 4.7 hours
+#define TIMER_PHASE_MASK 0xFFFFFF
+#endif
 // The numbers left bare in this header (#4452) are the milliseconds a second, as Android has them
 
 // GTA_FIXES' frame-rate fixes take PC's default frame limiter's 25 fps as their reference (the user's choice,
@@ -142,6 +146,15 @@ public:
     static uint32 GetCurrentTimeInCycles();
     static uint32 GetCurrentTimeInMilleseconds() { return GetCurrentTimeInCycles() / GetCyclesPerMillisecond(); }
     static uint32 GetCurrentTimeInPauseMode() { return m_snTimeInMillisecondsPauseMode; }
+#if defined(GTA_FIXES)
+    // A fix of PC's own precision late in the game (#4956, GTA_FIXES: the wiki's Fixes page): the game clock for a
+    // sine's phase. PC puts the whole clock in a float there, and the clock is saved: past 2^24 ms (4.7 hours of play)
+    // a float holds it only to 2 ms, 8 ms at 27.6 hours and 256 ms at 40 days, and the phase's own float (the clock
+    // times its rate) loses more, so the wobble went in steps, frames apart at high frame rates and at every rate late
+    // on. Its low 24 bits are exact in a float, as PC's other phases mask the clock first (the pick-ups' `& 2047`, the
+    // water's): PC's value below 2^24 ms, and past it a phase that jumps once every 4.7 hours
+    static uint32 GetTimeInMillisecondsForPhase() { return m_snTimeInMilliseconds & TIMER_PHASE_MASK; }
+#endif
     static bool GetIsSlowMotionActive();
     static void StartUserPause();
     static void EndUserPause();

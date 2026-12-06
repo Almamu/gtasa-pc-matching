@@ -1930,7 +1930,13 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
 
     for (y = 0; y < RwRasterGetHeight(pRasterFrontBuffer); y += yoffset)
     {
+#if defined(GTA_FIXES)
+        // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase): late in the game the ripple went in
+        // steps, and its rows' offsets in the sine were lost in the clock's (at 40 days: steps of 0.4 and 0.5 rad)
+        xofs = xoffset * CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * speed + y * freq);
+#else
         xofs = xoffset * CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+#endif
         u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
         v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
 
@@ -1958,7 +1964,11 @@ void CPostEffects::UnderWaterRipple(RwRGBA col, float xoffset, float yoffset, in
     }
 
     // the last row's offset isn't scaled by xoffset, as in the original
+#if defined(GTA_FIXES)
+    xofs = CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * speed + y * freq);
+#else
     xofs = CMaths::Sin(CTimer::GetTimeInMilliseconds() * speed + y * freq);
+#endif
 
     u = (xofs + xoffset) / RwRasterGetWidth(pRasterFrontBuffer);
     v = (float)y / RwRasterGetHeight(pRasterFrontBuffer);
