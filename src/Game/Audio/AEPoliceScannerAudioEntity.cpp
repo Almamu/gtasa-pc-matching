@@ -518,8 +518,17 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, int Crim
         return;
 
     CrimeSlots[AE_PS_INSTRUCTION_SLOT].BankID = SND_BANK_SCRIPT_SCANNER_INSTRUCTIONS;
+#if defined(GTA_FIXES)
+    // A fix of PC's own read past the array (#4427, GTA_FIXES: the wiki's Fixes page). CAEAudioUtility's
+    // GetRandomNumberInRange includes its maximum, so PC's 0 to 3 picks index 3 one report in four: on PC that's the
+    // array's two padding bytes, 0, so "head to a 10" twice as often; elsewhere whatever the compiler puts after the
+    // array. Android's range is 0 to 2, as here
+    CrimeSlots[AE_PS_INSTRUCTION_SLOT].SoundID =
+        gnCrimeInstructions[CAEAudioUtility::GetRandomNumberInRange(0, AE_PS_NUM_CRIME_INSTRUCTIONS - 1)];
+#else
     CrimeSlots[AE_PS_INSTRUCTION_SLOT].SoundID =
         gnCrimeInstructions[CAEAudioUtility::GetRandomNumberInRange(0, AE_PS_NUM_CRIME_INSTRUCTIONS)];
+#endif
     CrimeSlots[AE_PS_NUMBER_SLOT].BankID = SND_BANK_SCRIPT_SCANNER_NUMBERS;
     CrimeSlots[AE_PS_NUMBER_SLOT].SoundID = gnCrimeNumberLookup[CrimeType];
 
