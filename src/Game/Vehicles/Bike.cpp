@@ -279,6 +279,20 @@ CBike::CBike(int nModelIndex, UInt8 CreatedBy)
         m_aWheelRatios[i] = 1.0f;
         m_aRatioHistory[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own read of a contact never made (#4427, soakD; GTA_FIXES: the wiki's Fixes page): for a few
+        // frames after a wheel leaves the ground, ProcessControl takes its contact from the wheel's second line when
+        // neither line touches, though only the first may ever have touched. That contact was then whatever the pool
+        // slot held before (another vehicle's members), so it starts as flat ground of the default surface
+        m_aWheelColPoints[i].SetPosition(0.0f, 0.0f, 0.0f);
+        m_aWheelColPoints[i].SetNormal(0.0f, 0.0f, 1.0f);
+        m_aWheelColPoints[i].SetSurfaceTypeA(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeA(0);
+        m_aWheelColPoints[i].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeB(0);
+        m_aWheelColPoints[i].SetLightingB(0);
+        m_aWheelColPoints[i].SetDepth(0.0f);
+#endif
     }
 
     nNoOfContactWheels = 0;
@@ -1105,7 +1119,13 @@ void CBike::ProcessControl()
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
                 {
                     if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
+#if defined(GTA_FIXES)
+                        // a bike put to sleep stays asleep through the frames that don't count (#5401), as a car does
+                        // (CAutomobile::ProcessControl's comment)
+                        m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
+#else
                         m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+#endif
 
                     bSkipPhysics = true;
 
@@ -1214,6 +1234,9 @@ void CBike::ProcessControl()
 
         Bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
 
+#if defined(GTA_FIXES)
+        NoteBodyAgainstWall();  // the tyres' sideways share against a wall (CVehicle::ProcessBikeWheel, #4956)
+#endif
         CPhysical::ProcessControl();
 
         m_fAirResistance = fDragCoefficient;
@@ -1914,6 +1937,7 @@ void CBike::ProcessControl()
         m_aWheelRatios[i] = BILLS_EXTENSION_LIMIT;
     }
 
+    // the pad's bump and surface shakes are cut for the last 1247 ms of every 2048, as the car's
     if ((CTimer::GetTimeInMilliseconds() & 2047) > 800)
     {
         if (fSurfaceShakePad >= 0.29f)
@@ -2262,7 +2286,7 @@ void CBike::ProcessControlCollisionCheck(bool bDoMovement)
         ApplyTurnSpeed();
 
         uint16 nCounter = 0;
-        while (CheckCollision() && nCounter++ < 5)
+        while (CheckCollision() && nCounter++ < 5)  // up to five tries to move clear, as the car's
         {
             GetMatrix() = matOld;
             ApplyMoveSpeed();
@@ -2382,17 +2406,17 @@ void CBike::PreRender()
 
             nWheelParticleFlags = 0;
             if (i == 0 && !bDoFrontSkidSmoke)
-                nWheelParticleFlags |= 4;
+                nWheelParticleFlags |= WHEEL_PARTICLES_NO_SKID;
 
             float fTyreTouchSide = GetColModel().GetBoundBoxMin().z * 0.8f * CMaths::Sin(RideAnimData.m_fLeanAngle);
             CVector vecRearWheelColPoint = m_aWheelColPoints[nUseWheelLine].GetPosition();
             vecRearWheelColPoint += fTyreTouchSide * GetMatrix().GetRight();
 
             if (bWheelBloody[i])
-                nWheelParticleFlags += 1;
+                nWheelParticleFlags += WHEEL_PARTICLES_BLOODY;
 
             if (bMoreSkidMarks[i])
-                nWheelParticleFlags += 2;
+                nWheelParticleFlags += WHEEL_PARTICLES_MORE_SKIDMARKS;
 
             if (RideAnimData.m_fLeanAngle > 0.0f)
                 fOutsideVector = -1.0f;
@@ -2594,7 +2618,7 @@ void CBike::Render()
     RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &alphaTestRef);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)1);
 
-    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;
+    DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 3000;  // seen in the last 3 s
 
     CVehicle::Render();
 
@@ -2832,6 +2856,8 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
 
     if (m_nVehicleFlags.bComedyControls)
     {
+        // full gas for 12 of every 16 periods of 1024 ms, the brakes released for 12 of them 6 periods out of step,
+        // and the steering drifting one way for 2048 ms and back the next
         if (CTimer::GetTimeInMilliseconds() / 1024 % 16 < 12)
             SetGasPedal(1.0f);
         if ((CTimer::GetTimeInMilliseconds() / 1024 + 6) % 16 < 12)
@@ -2878,7 +2904,7 @@ void CBike::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
     SetStatus(STATUS_WRECKED);
     m_nPhysicalFlags.bRenderScorched = true;
 
-    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, 0x4000);
+    CVisibilityPlugins::SetClumpForAllAtomicsFlag((RpClump *)m_pRwObject, VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES);
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
@@ -3179,31 +3205,31 @@ void CBike::PlayCarHorn()
         return;
     if (m_cHorn != 0)
         return;
-#if defined(GTA_FIXES)
-    // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, CAutomobile::ReduceHornCounter)
-    if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS ==
-        CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
-        return;
-#endif
     if (m_NoHornCount > 0)
     {
-        m_NoHornCount--;
+#if defined(GTA_FIXES)
+        // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956,
+        // CAutomobile::ReduceHornCounter); only the count waits for a new 40 ms (fpsAud4, CAutomobile::PlayCarHorn)
+        if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+#endif
+            m_NoHornCount--;
         return;
     }
 
-    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;
+    m_NoHornCount = (CGeneral::GetRandomNumber() & 127) + 150;  // 150 to 277 frames to the next honk
 
     r = m_NoHornCount & 7;
 
     if (r < 2)
     {
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else if (r < 4)
     {
         if (pDriver && AutoPilot.SlowingDownForCar)
             pDriver->Say(CONTEXT_GLOBAL_BLOCKED, 0, 1.0f, false, false, false);
-        m_cHorn = 45;
+        m_cHorn = AI_HORN_HONK_LENGTH;
     }
     else
     {

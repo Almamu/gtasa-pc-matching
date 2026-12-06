@@ -4,6 +4,9 @@
 #include "../RwStuff/PipelinePlugin.h"
 #if defined(GTA_FIXES)
 #include <rpskin.h>
+
+// The numbers left bare in this file (#4452): none counted. Named since: the day and night balance's times
+// (CustomBuildingRenderer.h)
 #endif
 
 CCustomBuildingRenderer::CCustomBuildingRenderer()
@@ -81,14 +84,14 @@ void CCustomBuildingRenderer::UpdateDayNightBalanceParam()
     const float minutes = CClock::GetMinutesSinceMidnight();
 
     // 1 is night and 0 day: night until 6:00, fading to day by 7:00, day until 20:00, fading to night by 21:00
-    if (minutes < 360.0f)
+    if (minutes < BUILDING_DN_DAWN_START)
         fBDN = 1.0f;
-    else if (minutes < 420.0f)
-        fBDN = (420.0f - minutes) / 60.0f;
-    else if (minutes < 1200.0f)
+    else if (minutes < BUILDING_DN_DAWN_END)
+        fBDN = (BUILDING_DN_DAWN_END - minutes) / BUILDING_DN_FADE_MINUTES;
+    else if (minutes < BUILDING_DN_DUSK_START)
         fBDN = 0.0f;
-    else if (minutes < 1260.0f)
-        fBDN = 1.0f - (1260.0f - minutes) / 60.0f;
+    else if (minutes < BUILDING_DN_DUSK_END)
+        fBDN = 1.0f - (BUILDING_DN_DUSK_END - minutes) / BUILDING_DN_FADE_MINUTES;
     else
         fBDN = 1.0f;
 

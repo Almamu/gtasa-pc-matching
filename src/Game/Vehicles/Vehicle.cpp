@@ -676,7 +676,7 @@ void CVehicle::SetRemap(int32 index)
 // m_storedCollisionLighting holds four lightings, the first two from StoredCollPolys[0] and the last two from [1]
 void CVehicle::SetCollisionLighting(uint8 light)
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_STORED_COLLISION_LIGHTINGS; i++)
         m_storedCollisionLighting[i] = light;
 }
 
@@ -692,7 +692,7 @@ void CVehicle::CalculateLightingFromCollision()
 {
     float lighting = 0.0f;
     float wheelLighting;
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_STORED_COLLISION_LIGHTINGS; i++)
     {
         wheelLighting = CColTriangle::CalculateLighting(m_storedCollisionLighting[i], 0.5f);
         lighting += wheelLighting;
@@ -1212,6 +1212,87 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // step, an Infernus turned 176 degrees in 4 s at 25 fps, 91 at 60 and 39 at 140. There the share is per time step, PC's
 // a 25 fps frame times BURNOUT_GRIP_SHARE_PER_TIME_STEP, then times the time step, so at 25 fps nothing changes
 #define BURNOUT_GRIP_SHARE_PER_TIME_STEP 0.5f
+// A fix of PC's own frame-rate dependence (#4956). A burst tyre adds a random sideways kick to the speed its tyre stops
+// (up to fBurstTyreMod of the forward speed, a bike's fBurstBikeTyreMod), a new one each frame, and the next frame the
+// tyres stop that sideways speed again: at 25 fps each kick moves the vehicle for a frame's 40 ms, so it wobbles and
+// drifts off its line. The tyres stop their whole share each frame however short it is, and their grip caps a frame's
+// push at a time step's, so the higher the frame rate the shorter each kick lasts and the less of it gets through: a
+// car on a burst front tyre at 20 m/s yawed 2.3 degrees a second on average at 25 fps, 0.45 at 140 and 0.02 uncapped,
+// and drifted 5 m off its line in 8 s at 25 fps (root mean square), 0.6 m at 140 and none uncapped; a bike 5.7, 2.7 and
+// 0.7 degrees a second. On a vehicle with a burst tyre the sideways share and the kick are per time step here (as in a
+// burnout, above), PC's a 25 fps frame times BURST_TYRE_SIDE_SHARE_PER_TIME_STEP, then times the time step, and each
+// wheel's kick is drawn once every BURST_TYRE_KICK_FRAME_MS of the game clock (PC's frame at its 25 fps) and kept in
+// between: drawn every frame, the kicks still average out. At 25 fps nothing changes
+#define BURST_TYRE_SIDE_SHARE_PER_TIME_STEP 0.5f
+#define BURST_TYRE_KICK_FRAME_MS 40
+
+// whether a car's or a bike's tyre is burst (the share above)
+static bool HasBurstTyre(CVehicle *pVehicle)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+    {
+        for (int32 i = 0; i < MAX_WHEELS; i++)
+            if (((CAutomobile *)pVehicle)->Damage.GetWheelStatus(i) == DT_WHEEL_BURST)
+                return true;
+    }
+    else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        for (int32 i = 0; i < NUM_BIKE_WHEELS; i++)
+            if (((CBike *)pVehicle)->m_nWheelStatus[i] == DT_WHEEL_BURST)
+                return true;
+    }
+    return false;
+}
+
+// a burst tyre's kick (above), drawn once every BURST_TYRE_KICK_FRAME_MS and kept for the vehicle's wheel, by its pool
+// slot; at 25 fps every frame draws a new one, as PC does
+static float BurstTyreKick(CVehicle *pVehicle, int32 nWheel, float fMod)
+{
+    static float s_afKick[NUM_VEHICLES][MAX_WHEELS];
+    static uint32 s_anKickStep[NUM_VEHICLES][MAX_WHEELS];  // the step the kick was drawn in, plus 1 (0: none yet)
+    int32 nSlot = CPools::GetVehiclePool().GetJustIndex(pVehicle);
+    uint32 nStep = CTimer::GetTimeInMilliseconds() / BURST_TYRE_KICK_FRAME_MS + 1;
+    if (s_anKickStep[nSlot][nWheel] != nStep)
+    {
+        s_afKick[nSlot][nWheel] = CGeneral::GetRandomNumberInRange(fMod * -1.0f, fMod);
+        s_anKickStep[nSlot][nWheel] = nStep;
+    }
+    return s_afKick[nSlot][nWheel];
+}
+
+// A fix of PC's own frame-rate dependence (#4956). A car or a bike driven or coasting along a wall, pointing a little
+// into it, scrapes it every frame. Each frame the wall (CPhysical::ApplyCollisionAlt) bounces the body off it, and the
+// tyres, which stop their whole share of their sideways speed each frame, then turn the vehicle's speed back along its
+// heading, into the wall. So every frame brings a new hit (at 300 fps half as hard as at 25, twelve times as often),
+// and the wall's friction, a share of each hit (CPhysical::ProcessCollisionSectorList), takes more speed a second the
+// more frames there are: an Admiral coasting along a wall from 15 m/s at 4 degrees was down to 8.2 m/s after 2 s at 25
+// fps, 7.3 at 60, 6.1 at 140 and 5.5 at 300, and an NRG-500 to 8.0 at 25 fps and 3.5 at 300. While the body has been
+// against a wall or anything fixed (bHasHitWall) within WALL_CONTACT_FRAME_MS of the game clock (PC's frame at its 25
+// fps; the hits come and go from frame to frame), the sideways share is per time step here, PC's a 25 fps frame times
+// WALL_GRIP_SIDE_SHARE_PER_TIME_STEP, then times the time step, at most all of it, so at 25 fps (and below) nothing
+// changes
+#define WALL_GRIP_SIDE_SHARE_PER_TIME_STEP 0.5f
+#define WALL_CONTACT_FRAME_MS 40
+
+// the game time a vehicle's body was last against a wall, plus 1 (0: not yet), by its pool slot
+static uint32 s_anWallContactTime[NUM_VEHICLES];
+
+// CAutomobile::ProcessControl and CBike::ProcessControl call this before CPhysical::ProcessControl clears the last
+// frame's bHasHitWall
+void CVehicle::NoteBodyAgainstWall()
+{
+    if (GetHasHitWall())
+        s_anWallContactTime[CPools::GetVehiclePool().GetJustIndex(this)] = CTimer::GetPreviousTimeInMilliseconds() + 1;
+}
+
+// the share of a tyre's sideways speed it stops a frame (1: PC's), per time step while the body is against a wall
+static float WallGripSideShare(CVehicle *pVehicle)
+{
+    uint32 nContactTime = s_anWallContactTime[CPools::GetVehiclePool().GetJustIndex(pVehicle)];
+    if (nContactTime == 0 || CTimer::GetTimeInMilliseconds() + 1 - nContactTime > WALL_CONTACT_FRAME_MS)
+        return 1.0f;
+    return MIN(1.0f, CTimer::GetTimeStep() * WALL_GRIP_SIDE_SHARE_PER_TIME_STEP);
+}
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
@@ -1252,20 +1333,28 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
     float fStopShareScale = 1.0f;
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR && ((CAutomobile *)this)->nBrakesOn)
         fStopShareScale = CTimer::GetTimeStep() * BURNOUT_GRIP_SHARE_PER_TIME_STEP;
+    // and sideways, per time step against a wall or with a burst tyre (above)
+    float fSideShareScale = MIN(fStopShareScale, WallGripSideShare(this));
+    if (HasBurstTyre(this))
+        fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
 #endif
 
     float fSpeedAlongRight = DotProduct(vecSpeed, vecRight);
     if (fSpeedAlongRight != 0.0f)
     {
 #if defined(GTA_FIXES)
-        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fStopShareScale;
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fSideShareScale;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
+                                    BurstTyreKick(this, WheelNum, fBurstTyreMod) * fSideShareScale;
 #else
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
-#endif
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstSpeedMax) *
                                     CGeneral::GetRandomNumberInRange(fBurstTyreMod * -1.0f, fBurstTyreMod);
+#endif
     }
 
     if (bDriving)
@@ -1461,11 +1550,23 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
 
     if (fSpeedAlongRight != 0.0f)
     {
+#if defined(GTA_FIXES)
+        // the sideways share and a burst tyre's kick, per time step against a wall or on a burst tyre (ProcessWheel's)
+        float fSideShareScale = WallGripSideShare(this);
+        if (HasBurstTyre(this))
+            fSideShareScale = CTimer::GetTimeStep() * BURST_TYRE_SIDE_SHARE_PER_TIME_STEP;
+        fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels * fSideShareScale;
+
+        if (nWheelDamage == 1)
+            fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
+                                    BurstTyreKick(this, WheelNum, fBurstBikeTyreMod) * fSideShareScale;
+#else
         fStopSpeedAlongRight = -fSpeedAlongRight / nNoOfContactWheels;
 
         if (nWheelDamage == 1)
             fStopSpeedAlongRight += MIN(fSpeedAlongForward, fBurstBikeSpeedMax) *
                                     CGeneral::GetRandomNumberInRange(fBurstBikeTyreMod * -1.0f, fBurstBikeTyreMod);
+#endif
     }
 
     if (bDriving)
@@ -1672,9 +1773,10 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
     {
         if (GetStatus() != STATUS_WRECKED)
         {
-            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += 2;
+            CWorld::Players[CWorld::PlayerInFocus].HavocCaused += DAMAGED_VEHICLE_HAVOC;
             CWorld::Players[CWorld::PlayerInFocus].CurrentChaseValue += 1.0f;
-            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % 20 + 5);
+            CStats::IncrementStat(PROPERTY_DESTROYED, CGeneral::GetRandomNumber() % DAMAGED_VEHICLE_PROPERTY_SPREAD +
+                                                          DAMAGED_VEHICLE_PROPERTY_MIN);
         }
     }
 
@@ -2748,10 +2850,10 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         bool bInAir = false;
         if (GetBaseVehicleType() != VEHICLE_TYPE_CAR ||
-            (GetModelIndex() != MODEL_VORTEX && ((CAutomobile *)this)->m_aWheelRatios[0] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[1] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[2] == 1.0f &&
-             ((CAutomobile *)this)->m_aWheelRatios[3] == 1.0f &&
+            (GetModelIndex() != MODEL_VORTEX && ((CAutomobile *)this)->m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f &&
+             ((CAutomobile *)this)->m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f &&
              (GetModelIndex() != MODEL_SKIMMER || !m_nPhysicalFlags.bIsInWater || fForwardSpd > 0.2f)))
             bInAir = true;
 
@@ -3517,7 +3619,7 @@ RwObject *SetVehicleAtomicVisibilityCB(RwObject *pObject, void *data)
 {
     if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK)
     {
-        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3) == (int32)(u_native)data)
+        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK) == (int32)(u_native)data)
             RpAtomicSetFlags(pObject, rpATOMICRENDER);
         else
             RpAtomicSetFlags(pObject, 0);
@@ -3964,7 +4066,13 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         }
 
         // A wave hit (a slam) is the volume under water rising by over 0.02 since fPrevVolume
+#if defined(GTA_PORT)
+        // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a fall of the volume
+        // by more than 3.2768 (-70000 seen) wraps
+        int16 nWaveHit = (int16)ClFtol((fVolumeUnderWater - fPrevVolume) * 10000.0f);
+#else
         int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
+#endif
 #if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC compares the volume
         // with the last frame's, and each frame of a slam pushes the hull up and brakes it. Over a short frame the
@@ -4897,7 +5005,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         }
         break;
     case WS_SKIDDING:
-        if (nOptionFlags & 4)
+        if (nOptionFlags & WHEEL_PARTICLES_NO_SKID)
             break;
         if (fSpeed > 0.03f && AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater) &&
             doRubberParticles)
@@ -5010,7 +5118,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         if (fSpeed > 0.03f)
             AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, false, wheelInWater);
         if (((m_nVehicleFlags.bAlwaysSkidMarks && (nWheelIndex & 1) && m_vecMoveSpeed.Magnitude2D() > 0.04f) ||
-             *pBloody || (nOptionFlags & 2)) &&
+             *pBloody || (nOptionFlags & WHEEL_PARTICLES_MORE_SKIDMARKS)) &&
             nWheelStatus != DT_WHEEL_BURST)
         {
             CVector wheelPos = *pVecPos;
@@ -5051,10 +5159,10 @@ bool CVehicle::GetSpecialColModel()
                 m_aSpecialColModel[i].AllocateData();
             m_aSpecialColModel[i] = CModelInfo::GetColModel(m_nModelIndex);
             m_aSpecialHydraulicData[i].fJackedUpper = 100.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[0] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[1] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[2] = 0.0f;
-            m_aSpecialHydraulicData[i].aScriptControl[3] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[FRONT_LEFT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[REAR_LEFT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[FRONT_RIGHT_WHEEL] = 0.0f;
+            m_aSpecialHydraulicData[i].aScriptControl[REAR_RIGHT_WHEEL] = 0.0f;
             return true;
         }
     }
@@ -5435,11 +5543,11 @@ bool CVehicle::SetVehicleUpgradeFlags(int32 modelId, int32 upgrade, int32 &repla
     }
     if (upgrade == VEH_UPGRADE_NITRO && GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        int8 nBoosts = 2;
+        int8 nBoosts = NITRO_BOOSTS_SMALL;
         if (modelId == MI_NITRO_BOTTLE_LARGE)
-            nBoosts = 5;
+            nBoosts = NITRO_BOOSTS_LARGE;
         else if (modelId == MI_NITRO_BOTTLE_DOUBLE)
-            nBoosts = 10;
+            nBoosts = NITRO_BOOSTS_DOUBLE;
         if (hFlagsLocal & HF_NOS_INSTALLED)
             replacing = MI_NITRO_BOTTLE_SMALL;
         ((CAutomobile *)this)->NitrousControl(nBoosts);
@@ -6474,7 +6582,7 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
             {
                 CEntity *pTarget = ScanAndMarkTargetForHeatSeekingMissile(plane->m_pLastMissileTarget);
                 uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > 1500)
+                if (pTarget && pTarget == plane->m_pLastMissileTarget && delta_ms > PLANE_MISSILE_LOCK_ON_TIME)
                 {
                     iFireOrdnance = ORDNANCE_TYPE_SECONDARY;
                     gCrossHair[0].m_red = 255;
@@ -6504,7 +6612,7 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
                 plane->m_FireMissilePressedTime = time_ms;
 
             uint32 delta_ms = time_ms - plane->m_FireMissilePressedTime;
-            if (delta_ms > 1500)
+            if (delta_ms > PLANE_MISSILE_LOCK_ON_TIME)
             {
                 gCrossHair[0].m_red = 255;
                 gCrossHair[0].m_green = 0;
@@ -7138,7 +7246,13 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONGREATER);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
 
+#if defined(GTA_PORT)
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a dot product past 1
+    // makes it negative, which wraps
+    uint8 col = (uint8)ClFtol(32.0f * (1.0f - CMaths::Abs(dotProd)));
+#else
     uint8 col = 32.0f * (1.0f - CMaths::Abs(dotProd));
+#endif
 
     float tilt = 0.15f;
     if (GetModelIndex() == MODEL_FORKLIFT)
@@ -7152,7 +7266,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     lightPos -= matVehicle.GetForward() * 0.1f;
 
     // the beam: four triangles fanned around the fifth vertex, the two far ones fully transparent
-    CVector verts[5];
+    CVector verts[HEADLIGHT_BEAM_NUM_VERTICES];
     verts[0] = lightPos - lightUpVec * 0.05f;
     verts[1] = lightPos + lightUpVec * 0.05f;
     verts[2] = lightPos + lightForward * 3.0f - lightUpVec * 0.5f;
@@ -7175,9 +7289,9 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     TempBufferRenderIndexList[10] = 2;
     TempBufferRenderIndexList[11] = 4;
 
-    TempBufferIndicesStored = 12;
+    TempBufferIndicesStored = HEADLIGHT_BEAM_NUM_INDICES;
 
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < HEADLIGHT_BEAM_NUM_VERTICES; i++)
     {
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2165).
         // Android has (i == 2 || i == 3) ? 0 : col in the macro's argument, with which cl works
@@ -7189,9 +7303,9 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
         RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[i], 255, 255, 255, alpha);
     }
 
-    TempBufferVerticesStored = 5;
+    TempBufferVerticesStored = HEADLIGHT_BEAM_NUM_VERTICES;
 
-    if (RwIm3DTransform(TempVertexBuffer.m_3d, 5, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
+    if (RwIm3DTransform(TempVertexBuffer.m_3d, HEADLIGHT_BEAM_NUM_VERTICES, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
     {
         RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
         RwIm3DEnd();
@@ -7567,10 +7681,18 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
                    (pCar && pCar->Damage.GetLightStatus(LEFT_HEADLIGHT) == DT_LIGHT_OK));
     bool bUseRR = (nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
                   (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the rear left light tests the left tail light's damage. PC tested the
+    // right one's, so a broken left tail light still lit and a broken right one put out both
+    bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) &&
+                  ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
+                   (pCar && pCar->Damage.GetLightStatus(LEFT_TAIL_LIGHT) == DT_LIGHT_OK));
+#else
     // the rear left light tests the right tail light's damage
     bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) &&
                   ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
                    (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
+#endif
 
     if (nLightFlags & VEHICLE_LIGHTS_DISABLE_FRONT)
     {

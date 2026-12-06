@@ -455,6 +455,41 @@ void CText::Load(bool8 bKeepMissionText)
     }
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). LoadMissionPackText and LoadMissionText keep the
+// mission title's big-message rows (ClearAllMessagesDisplayedByGame(true)) and then free the mission text those
+// messages may point into: a side mission's end message ("Taxi mission over", "Paramedic mission ended") is still up
+// when the next one loads its text. CMessages::Display then reads the freed block every frame until the message's
+// time is up, and InsertNumberInString and InsertPlayerControlKeysInString copy it, unbounded, into their 400-byte
+// stack buffers. PC's heap mostly leaves the old text in place, so PC shows the old message to its end; a heap that
+// reuses or scribbles on freed blocks (glibc with MALLOC_PERTURB_, ASan) overruns the stack. The kept messages are
+// copied out of the block before it goes, so they show what PC shows, for as long
+static char KeptBigMessageText[NUM_BIG_MESSAGE_ROWS][CMessages::MAX_NUM_BIG_MESSAGES][2][MAX_MESSAGE_LENGTH];
+
+static void CopyBigMessagesOutOfMissionText(char *pMissionText, Int32 MissionTextSize)
+{
+    for (Int32 Row = 0; Row < NUM_BIG_MESSAGE_ROWS; Row++)
+    {
+        for (Int32 Slot = 0; Slot < CMessages::MAX_NUM_BIG_MESSAGES; Slot++)
+        {
+            CQueuedMessage &Message = CMessages::BIGMessages[Row][Slot];
+            char **ppText[2] = {&Message.pMessage, &Message.pShortMessage};
+
+            for (Int32 Which = 0; Which < 2; Which++)
+            {
+                char *pText = *ppText[Which];
+                if (pText != NULL && pMissionText != NULL && pText >= pMissionText &&
+                    pText < pMissionText + MissionTextSize)
+                {
+                    CMessages::GxtStringCopy(KeptBigMessageText[Row][Slot][Which], pText, MAX_MESSAGE_LENGTH);
+                    *ppText[Which] = KeptBigMessageText[Row][Slot][Which];
+                }
+            }
+        }
+    }
+}
+#endif
+
 void CText::LoadMissionPackText()
 {
     // Found, MissionTextIndexToLoad and ReadTextDataFromMemoryCard are unused: libGTASA's DWARF (1249, 1252, 1257;
@@ -474,6 +509,9 @@ void CText::LoadMissionPackText()
 
     CFileMgr::SetDir("");
 
+#if defined(GTA_FIXES)
+    CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
+#endif
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();
 
@@ -572,6 +610,9 @@ void CText::LoadMissionText(char *pMissionTextStem)
     Char CheckName[10];
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
+#if defined(GTA_FIXES)
+    CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
+#endif
 
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();

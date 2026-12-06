@@ -180,8 +180,8 @@ class CAESoundManager
     CAEPhysicallyPlayingSound *m_PhysicallyPlayingSoundList;
     Int16 *m_ChannelPosition;
     tSoundReference *m_PrioritisedSoundList;
-    Int16 m_VirtualChannelSoundLengths[300];
-    Int16 m_VirtualChannelSoundLoopStartTimes[300];
+    Int16 m_VirtualChannelSoundLengths[MAX_VIRTUAL_SOUNDS];
+    Int16 m_VirtualChannelSoundLoopStartTimes[MAX_VIRTUAL_SOUNDS];
     UInt32 m_TimeLastCalled;
     Bool8 m_GamePausedLastFrame;
     Bool8 m_bManualPause;

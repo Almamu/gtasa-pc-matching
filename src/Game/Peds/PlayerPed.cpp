@@ -2429,10 +2429,25 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     {
         if (pPad->GetGroupControlForward())
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC disbands the
+            // group only on the frame the held time is exactly 1200 ms, so the frames' whole milliseconds have to
+            // add up to 1200 on the dot: at 25 fps (30 frames of 40 ms) they always do, but at 144 fps (frames of
+            // 6 and 7 ms), at 59.94 and at an uneven frame rate they mostly step over it, and holding the button
+            // then does nothing (the release only sends the group on below 1200 ms). Here the group is disbanded on
+            // the frame the held time reaches 1200 ms or passes it, once: at 25 fps nothing changes
+            UInt16 PressedBefore = GetPlayerData()->m_DPadUpPressedInMilliseconds;
+            GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
+            if (PressedBefore < PLAYER_GROUP_DISBAND_HOLD_TIME &&
+                GetPlayerData()->m_DPadUpPressedInMilliseconds >= PLAYER_GROUP_DISBAND_HOLD_TIME &&
+                !GetPlayerData()->m_GroupStuffDisabled)
+                DisbandPlayerGroup();
+#else
             GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
             if (GetPlayerData()->m_DPadUpPressedInMilliseconds == PLAYER_GROUP_DISBAND_HOLD_TIME &&
                 !GetPlayerData()->m_GroupStuffDisabled)
                 DisbandPlayerGroup();
+#endif
         }
         else
         {

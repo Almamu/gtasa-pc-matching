@@ -125,6 +125,9 @@ public:
 #if defined(GTA_FIXES)
 // how often the upside-down check is made (CPlayerInfo::Process, #4956): every 32 of PC's frames at its 25 fps
 #define PLAYER_UPSIDE_DOWN_CHECK_MS 1280
+// how often the HUD's money counter takes a step towards the money (CPlayerInfo::Process, #4956): once a frame at PC's
+// 25 fps
+#define DISPLAY_SCORE_STEP_MS 40
 #endif
 
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject: m_skinName follows CrossHair.

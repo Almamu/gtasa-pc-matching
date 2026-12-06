@@ -1705,8 +1705,15 @@ void CTimeCycle::Initialise(bool bPalFile)
             m_fPostFx2Red[Weathers][i] = fPostFx2Red;
             m_fPostFx2Green[Weathers][i] = fPostFx2Green;
             m_fPostFx2Blue[Weathers][i] = fPostFx2Blue;
+#if defined(GTA_PORT)
+            // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); timecyc.dat's alphas of
+            // 255 double to 510, a byte of 254 on PC, where arm64 saturates
+            m_fPostFx1Alpha[Weathers][i] = (UInt8)ClFtol(fPostFx1Alpha * 2.0f);
+            m_fPostFx2Alpha[Weathers][i] = (UInt8)ClFtol(fPostFx2Alpha * 2.0f);
+#else
             m_fPostFx1Alpha[Weathers][i] = fPostFx1Alpha * 2.0f;
             m_fPostFx2Alpha[Weathers][i] = fPostFx2Alpha * 2.0f;
+#endif
             m_fCloudAlpha[Weathers][i] = fCloudAlpha;
             m_nHighLightMinIntensity[Weathers][i] = nHighLightMinIntensity;
             m_nWaterFogAlpha[Weathers][i] = nWaterFogAlpha;

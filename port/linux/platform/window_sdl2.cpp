@@ -55,6 +55,11 @@ SDL_GLContext context;
 bool windowFullScreen;
 int wheelSinceRead;
 int gameWidth, gameHeight;  // the video mode's, which the renderer scales to the window
+// SDL's relative mode, asked for by DirectInput's exclusive mouse (PortWindowSetRelativeMouse) or by the game's play
+// (PortWindowHoldMouse, #5357), and whether it's on; the game's last warp while it was (in the window's coordinates,
+// heldX -1 for none), where the cursor goes when it ends
+bool relativeForDevice, relativeForPlay, relativeMouse;
+int heldX = -1, heldY;
 
 // the event pumps (#4742): the thread SDL's video was initialised on, the only one that may read the window system's
 // events, and when they were last read (PortNanoseconds; 0 before the first), for PortWindowKeepAlive and the trace's
@@ -1038,19 +1043,59 @@ void PortWindowWarpMouse(int x, int y)
         x = left + (int)((long long)x * width / gameWidth);
         y = top + (int)((long long)y * height / gameHeight);
     }
+    // in relative mode the cursor is held: the warp is only where it goes when it's freed. SDL 2.0.22 made a warp
+    // there a movement too (the warp's distance from the cursor's position), which the game would read
+    if (relativeMouse) {
+        heldX = x;
+        heldY = y;
+        return;
+    }
     SDL_WarpMouseInWindow(window, x, y);
 }
 
 void PortWindowShowCursor(bool show) { SDL_ShowCursor(show ? SDL_ENABLE : SDL_DISABLE); }
 
-void PortWindowSetRelativeMouse(bool relative)
+static void UpdateRelativeMouse()
 {
+    bool relative = relativeForDevice || relativeForPlay;
+    if (relative == relativeMouse)
+        return;
+    relativeMouse = relative;
     if (SDL_SetRelativeMouseMode(relative ? SDL_TRUE : SDL_FALSE) != 0)
         fprintf(stderr, "SDL_SetRelativeMouseMode: %s\n", SDL_GetError());
+    // the cursor, freed, where the game last put it (the menu's centre, CMenuManager::Initialise's), if the window
+    // still has the focus: not pulled back into it from another window's
+    if (!relative && heldX >= 0 && window && (SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS))
+        SDL_WarpMouseInWindow(window, heldX, heldY);
+    heldX = -1;
     // what moved before the switch isn't the game's to read
     SDL_GetRelativeMouseState(NULL, NULL);
     if (getenv("GTASA_PORT_TRACE"))
-        fprintf(stderr, "SDL2: mouse %s\n", relative ? "relative (DirectInput exclusive)" : "free");
+        fprintf(stderr, "SDL2: mouse %s\n",
+                !relative ? "free" : relativeForDevice ? "relative (DirectInput exclusive)" : "relative (in play)");
+}
+
+void PortWindowSetRelativeMouse(bool relative)
+{
+    relativeForDevice = relative;
+    UpdateRelativeMouse();
+}
+
+// The game's play holds the mouse (#5357). PC's play re-centres the cursor each frame (Idle's RsMouseSetPos), which
+// with the cursor hidden keeps it in the window while DirectInput reads the movement; the port's window is often a
+// window, where PC's play was only ever full screen, and since the menu no longer switches the mouse to exclusive
+// (Frontend.cpp's CMenuManager::SwitchMenuOnAndOff, GTA_FIXES) nothing else holds it. A warp can't do that job on
+// Wayland: a client can't move the pointer there, so SDL3 (sdl2-compat) either warps through a pointer lock's hint,
+// unlocked again at once (the pointer is free between frames and leaves the window, and the motion SDL makes up for
+// the warp sets the next movement's origin before the compositor has moved the pointer: choppy, and jumps), or turns
+// the warps into relative mode itself, but only once it sees two warps to the centre within 30 ms ("warp
+// emulation"). At the 30 fps frame limit they're 33 ms apart: on at the start of play only by chance (a late frame
+// then an early one), and once a focus change has ended it, not back. So SDL's relative mode in play, asked for:
+// on X11 and XWayland too (XInput2's raw motion and a pointer grab), and on macOS
+void PortWindowHoldMouse(bool hold)
+{
+    relativeForPlay = hold;
+    UpdateRelativeMouse();
 }
 
 void PortWindowGetMouseState(PortMouseState *state)

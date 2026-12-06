@@ -4,9 +4,9 @@
 // Pad.h ahead of Frontend.h, against Android's order: with Frontend.h first, GETTIMEINMILLISECONDS's body (Frontend.h)
 // sits below the precompiled CTimer::GetCurrentTimeInPauseMode in the file's own IL, so it waits to the end of the unit
 // (docs/symptoms/2026-11-25-1428-*), and so do DrawContollerScreenExtraText and DisplayHelperText, which inline it. The
-// original has both in place (57d8d0, 57e240). Pad.h's CPad bodies ahead of it are enough, but nothing names the header
-// that gave the original that IL, so Pad.h is chosen for its IL (#3751 fea)
-#include "../Core/Pad.h" // FAKEMATCH (#4361)
+// original has both in place (57d8d0, 57e240). Pad.h, which the file uses (CPad), is read there for its IL: its CPad
+// bodies ahead of Frontend.h are enough (#3751 fea). Which header gave the original's unit that IL isn't known
+#include "../Core/Pad.h"
 #include "Frontend.h"
 #include "Menus.h"
 // the settings file's version (6), a const with no name. Defined before Camera.h, as the original's .rdata has it right
@@ -1425,7 +1425,15 @@ void CMenuManager::DisplayHelperText(char *passedHelper)
         // every HELPER_FADE_TIME ms, and reset to 0 when it runs out
         if (CurrentHelperMessage != HELPER_NONE && CurrentHelperMessage != HELPER_APPLY)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The fade steps in a
+            // frame more than HELPER_FADE_TIME (10) ms after the last step, which at 25 fps is every frame and at 300 one
+            // frame in 4, so a helper text faded out in 6 s at 25 fps and 2 s at 140 and 300. Here a step is taken once a
+            // frame that starts a new HELPER_FADE_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
+            if (GETTIMEINMILLISECONDS() / HELPER_FADE_FRAME_MS != LastFlash / HELPER_FADE_FRAME_MS)
+#else
             if (GETTIMEINMILLISECONDS() - LastFlash > HELPER_FADE_TIME)
+#endif
             {
                 LastFlash = GETTIMEINMILLISECONDS();
                 DefaultsFadeCounter -= HELPER_FADE_STEP;

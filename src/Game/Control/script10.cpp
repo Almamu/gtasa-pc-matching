@@ -85,6 +85,12 @@
 
 const float default_object_activation_range = 5.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script10.cpp has 7 of their 7 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+// Its ints left are Android's literals too: the local text buffers' sizes, a brain's percentage chance (0-100), a
+// heli's cruise speed of 100 and a seek task's 1000 ms.
+
 void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
 {
     CObject *pObj;
@@ -145,7 +151,15 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
         {
             pTask =
                 new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTaskSecond);
+#if defined(GTA_FIXES)
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
+#else
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+#endif
         }
     }
 }
@@ -473,6 +487,17 @@ void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIn
 void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity,
                                                     Bool8 bPedCreatedAtAttractor)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). An object's brain starts as soon as the object
+    // is made if its script is already loaded (StartOrRequestNewStreamedScriptBrain), whatever its activation range, so
+    // in a casino, with the machines' and tables' scripts still loaded, dozens of brains can start in one frame. The
+    // game has 96 scripts, and main.scm's own take 32 of them in a late save, so they run out, and PC's
+    // CTheScripts::StartNewScript then reads the next idle script through NULL. Here the brain waits instead: an object
+    // stays in the waiting list, which starts it as it starts the others (ProcessWaitingForScriptBrainArray), and a
+    // ped goes without, as when its chance roll fails
+    if (CTheScripts::pIdleScripts == NULL)
+        return;
+#endif
     CRunningScript *pNewOne =
         CTheScripts::StreamedScripts.StartNewStreamedScript(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex);
     pNewOne->ScriptBrainType = ScriptBrainArray[ScriptBrainIndex].TypeOfBrain;
@@ -1139,7 +1164,8 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         const ePanels iPanel = (ePanels)ScriptParams[1];
         ((CAutomobile *)pVehicle)
-            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iPanel + 11), DAMAGE_THESHOLD, 1.0f);
+            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iPanel + CT_PANEL_FRONT_LEFT), DAMAGE_THESHOLD,
+                                 1.0f);
         return 0;
     }
     case COMMAND_SET_CAR_ROLL:
@@ -1253,7 +1279,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         const eDoors iDoor = (eDoors)ScriptParams[1];
         ((CAutomobile *)pVehicle)
-            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iDoor + 5), DAMAGE_THESHOLD, 1.0f);
+            ->Damage.ApplyDamage((CAutomobile *)pVehicle, (tComponent)(iDoor + CT_DOOR_BONNET), DAMAGE_THESHOLD, 1.0f);
         return 0;
     }
     case COMMAND_GET_RANDOM_CAR_IN_SPHERE:
@@ -1970,7 +1996,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         ItemID = ScriptParams[0];
         const char *pItemName = CShopping::GetNameTag(ItemID);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((char *)pGlobalVar, pItemName, 8);
+        strncpy((char *)pGlobalVar, pItemName, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     }
     case COMMAND_TASK_CLIMB:
@@ -2245,10 +2271,10 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     {
         const char *pShopName = CShopping::GetShopLoaded();
         char UpperCaseShopName[8];
-        strncpy(UpperCaseShopName, pShopName, 8);
+        strncpy(UpperCaseShopName, pShopName, sizeof(UpperCaseShopName));
         MakeUpperCase(UpperCaseShopName);
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        strncpy((char *)pGlobalVar, UpperCaseShopName, 8);
+        strncpy((char *)pGlobalVar, UpperCaseShopName, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     }
     case COMMAND_GET_BEAT_PROXIMITY:

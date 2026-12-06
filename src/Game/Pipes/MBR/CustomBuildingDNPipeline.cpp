@@ -30,6 +30,12 @@
 // render state cache, and AmbientSaturated (d3d9device.h, which d3d9rendst.h reads)
 #include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the vertex declaration's 5 elements (four and
+// D3DDECL_END), the environment map's 4 x 4 matrix and its diagonal, the specular level's byte (255) and the texture
+// factor's full alpha (0xFF000000). The day and night prelit colours are
+// worked out again once the balance has moved 0.01f, for an atomic's turn of the sixteen (the address's low bits) or
+// at once past 0.3f.
+
 // name ours, not the original's (unconfirmed): the geometry's day and night colour tables
 #define DNGEOMEXTENSION(_geometry) \
     ((CDNGeomExtension *)((uint8 *)(_geometry) + CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset))

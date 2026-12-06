@@ -136,7 +136,7 @@ class CBoat;
 uint8 CGame::bMissionPackGame;
 eLevelName CGame::currLevel;
 int32 CGame::currArea = 0;
-char CGame::aDatFile[32];
+char CGame::aDatFile[32];  // #4452: the level's .dat file name, as Android has it
 extern "C" CAutomobile *gpCar;
 CAutomobile *gpCar = NULL;
 extern "C" CBoat *gpBoat;
@@ -443,7 +443,7 @@ void CGame::ShutDownForRestart()
 
 void CGame::InitialiseWhenRestarting()
 {
-    CRGBA ScreenColor(255, 255, 255, 255);
+    CRGBA ScreenColor(255, 255, 255, 255);  // #4452: white, as an RGBA literal
     bool bWrongVersion;
 
     CTimer::Initialise();

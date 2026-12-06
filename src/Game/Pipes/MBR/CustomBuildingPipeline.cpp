@@ -15,6 +15,10 @@
 // RenderWare's D3D9 driver; not in the SDK's headers
 #include "../../../RenderWare/driver/d3d9/d3d9rendst.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the vertex declaration's 5 elements (four and
+// D3DDECL_END), the environment map's 4 x 4 matrix and its diagonal, the specular level's byte (255) and the texture
+// factor's full alpha (0xFF000000).
+
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 
 // 0x5D7360 and 0x5D7370, filed under CustomBuildingDNPipeline.cpp's chunk: cl emits a function that calls one defined

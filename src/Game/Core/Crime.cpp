@@ -17,6 +17,9 @@
 #include "../Peds/PedIntelligence.h"
 #endif
 
+// The numbers left bare in this file (#4452), Android's literals too: the immediate detection ranges (60, 30 and 14
+// m by crime), and a good citizen's 5000 ms message and 50 points
+
 float CCrime::FindImmediateDetectionRange(eCrimeType CrimeType)
 {
     switch (CrimeType)

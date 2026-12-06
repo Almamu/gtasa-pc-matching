@@ -1823,7 +1823,15 @@ int32 CVehicleModelInfo::GetNumRemaps()
 {
     int32 count = 0;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The remap is read before the bound is tested, so
+    // a model with all NUM_VEHICLE_REMAPS paint jobs reads m_remaps[NUM_VEHICLE_REMAPS], past the array. That read is
+    // undefined behaviour, and gcc (16, -O2) takes it as proof that the loop ends before it: it never reads the last
+    // remap and counts at most NUM_VEHICLE_REMAPS - 1 (no stock vehicle has four, a mod's can). The bound first
+    while (count < NUM_VEHICLE_REMAPS && m_remaps[count] != -1)
+#else
     while (m_remaps[count] != -1 && count < NUM_VEHICLE_REMAPS)
+#endif
         count++;
 
     return count;
