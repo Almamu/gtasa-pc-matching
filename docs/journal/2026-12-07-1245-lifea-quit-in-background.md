@@ -16,7 +16,7 @@ window had just taken the focus.
 
 | quit with another window focused | main (PC's code) | with the change |
 |---|---|---|
-| SIGTERM, SIGINT, window close | hung, 3 of 3 (100% CPU, killed after 20-30 s) | exit 0 in 0.07-0.21 s, 12 of 12 |
+| SIGTERM, SIGINT, window close | hung, 6 of 6 (100% CPU, killed after 20-30 s) | exit 0 in 0.07-0.21 s, 12 of 12 |
 
 On a desktop this is a game closed from a task bar or a dock while another window is in front, killed from a
 terminal (the terminal has the focus), or ended by a logout's SIGTERM. PC has the same code (WinMain's
@@ -27,3 +27,6 @@ terminal (the terminal has the focus), or ended by a logout's SIGTERM. PC has th
 a few lines later, stops the stream thread either way. In the foreground nothing changes.
 
 **Next.** The rest of lifeA's cases.
+
+*Note (lifeB, 2026-12-07):* this entry was merged saying "3 of 3", lifeA's first count. Its final measurement, in
+#5505's body, is 6 of 6, and the table now says so.

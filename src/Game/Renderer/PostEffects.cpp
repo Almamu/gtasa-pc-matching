@@ -877,19 +877,23 @@ void CPostEffects::Render()
         {
             CVisibilityPlugins::RenderWeaponPedsForPC();
             CVisibilityPlugins::ResetWeaponPedsForPC();
-            CFileMgr::SetDirMyDocuments();
-            uint32 file_count = 1;
-            sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-            // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
-            // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
-            FILE *fp;
-            while ((fp = fopen(gString, "r")))
+            // (fix) no photo written when the user's folder isn't there: PC wrote it into the current folder's Gallery,
+            // the game's (CFileMgr::SetDirMyDocuments)
+            if (CFileMgr::SetDirMyDocuments())
             {
-                file_count++;
+                uint32 file_count = 1;
                 sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
-                fclose(fp);
+                // the file is opened in the `while` test, as libGTASA has it: fp's declaration line (DWARF 3106) has no
+                // code, and both of the loop's fopen calls sit on the test's row (3107:18, the test at :5)
+                FILE *fp;
+                while ((fp = fopen(gString, "r")))
+                {
+                    file_count++;
+                    sprintf(gString, "Gallery\\gallery%d.jpg", file_count);
+                    fclose(fp);
+                }
+                JPegCompressScreenToFile(TheCamera, gString);
             }
-            JPegCompressScreenToFile(TheCamera, gString);
             CFileMgr::SetDir("");
         }
         CTimer::Resume();

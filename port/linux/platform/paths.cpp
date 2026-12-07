@@ -207,6 +207,13 @@ const char *PortUserDirectory()
         while (folder.size() > 1 && folder[folder.size() - 1] == '/')
             folder.erase(folder.size() - 1);
         MakeFolders(folder);
+        // a user folder that couldn't be made or can't be written (#4427, roA): the game only fails its writes there
+        // (CFileMgr::SetDirMyDocuments), never putting them in the data folder, so it's said once here
+        if (access(folder.c_str(), W_OK | X_OK) != 0)
+            fprintf(stderr,
+                    "gta_sa: the user folder %s can't be used (%s): saves, settings and photos won't be kept.\n"
+                    "        Give another with GTASA_USER_DIR=<folder>.\n",
+                    folder.c_str(), strerror(errno));
     }
     return folder.c_str();
 }
