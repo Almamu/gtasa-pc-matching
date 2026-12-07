@@ -725,7 +725,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   shader's SPIR-V (`spirv/<hash>.spv`, keyed by its GLSL source and stage; a second start compiles nothing), and the
   `VkPipelineCache` (`pipelines-<vendor>-<device>-<pipelineCacheUUID>.bin`, loaded if its header is the device's,
   saved at most every 300 frames when pipelines were made). Files are written under a temporary name and renamed.
-  `$GTASA_PORT_VULKAN_CACHE=0` turns both off.
+  `$GTASA_PORT_VULKAN_CACHE=0` turns both off. shaderc's first compile in a process takes 70 ms more than the others
+  (glslang builds its built-in symbol tables), so a start whose shaders came from the cache paid it in play, at the first
+  shader that wasn't there: an 80 ms frame. The backend's compiler is made as the device opens, and a thread of its own
+  compiles two small shaders with it (`WarmShaderCompiler`, #4427 hitchA), which pays it at start-up, off the render
+  queue's thread. glslang keeps the tables while a compiler lives: one made and released for the warm-up would free
+  them again.
 - **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
   queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
   pipelines made, with the time in each.
@@ -1258,11 +1263,18 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
-- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
-  with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
-  folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
-  which the kernel resolves to the folder itself: `getcwd` (the compat header's) does it for the data folder,
-  `InitUserDirectories` for the user folder.
+- **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
+  full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
+  compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
+  menu listed the empty file as a save, and loading it started a new game. `PopulateSlotInfo` took a short file's
+  mission name and date from the uninitialised stack.
+- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder with a folder
+  name appended, and a save's full name (`CGenericGameStorage::ms_LoadFileName`). A folder whose path is longer than
+  64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open, which the kernel resolves to the folder
+  itself: `getcwd` (the compat header's) does it for the data folder, `InitUserDirectories` for the user folder.
+  PC's buffers were 128 and 100 bytes, filled with `strcpy`, `strcat` and `sprintf`; since #4427 (pathA) they're
+  `MAX_PATH` long and filled with bounded copies, for the Windows exes, which give the game the user's documents folder
+  as it is (a save's name passed 100 bytes from a user folder of 89, and every load ran over the names after it).
 - **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
   game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
   `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion), `MoveFileExA` (a save put in its
@@ -1270,6 +1282,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
+- **The user's own names** (#4427, pathA). `ResolvePath` takes a component that's on disk as it's spelled as it is,
+  before Win32's rules (a name's trailing spaces and dots dropped) and the match without case, which are for the
+  game's names: a user or data folder named `Games.` or `Saves ` was cut to a name that isn't there, and `Saves` beside
+  `saves` was whichever came first in the listing, so new saves, photos and the user tracks' files failed or went to
+  the other folder. A user or data folder with a backslash in its path is given to the game as `/proc/self/fd/<n>`, as
+  a long one is (the game joins names with backslashes, each one a separator to `ResolvePath`), and `--data` and
+  `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
+  spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
+  through as they are.
 
 ### Languages
 

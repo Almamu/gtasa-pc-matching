@@ -221,6 +221,13 @@ FileHandle *AsFile(HANDLE object) { return static_cast<FileHandle *>(LiveHandle(
 
 // The game's path (DATA\\Paths\\..., any case) as the file on disk: backslashes to slashes, each component matched
 // without case. Also for the platform layer's fopen.
+//
+// A component that's on disk as it's spelled is taken as it is, before Win32's rules and the match without case (#4427,
+// pathA): those are for the game's own names, and the user's folders (the user folder, the data folder, the folders
+// in "User Tracks") have Linux names. A folder whose name ends in a space or a dot ("Games.") was cut to a name that
+// isn't there, and one beside another of the same letters in another case ("Saves" and "saves") was taken as
+// whichever came first in its parent's listing: a new file (a save, a gallery photo, sa-ufiles.dat) went to the wrong
+// folder or failed. The game's names are matched as before, as its spellings aren't on disk
 std::string ResolvePath(const char *path)
 {
     std::string text(path ? path : "");
@@ -238,6 +245,15 @@ std::string ResolvePath(const char *path)
         if (end == std::string::npos)
             end = text.size();
         std::string part = text.substr(start, end - start);
+        if (!part.empty() && part != "." && part != "..") {
+            std::string exact = resolved.empty() || resolved[resolved.size() - 1] == '/' ? resolved + part
+                                                                                       : resolved + "/" + part;
+            if (access(exact.c_str(), F_OK) == 0) {
+                resolved = exact;
+                start = end + 1;
+                continue;
+            }
+        }
         // Win32 drops a component's trailing spaces and dots ("DATA\DEFAULT.IDE " from a .dat line's CR LF)
         if (part != "." && part != "..")
             while (!part.empty() && (part[part.size() - 1] == ' ' || part[part.size() - 1] == '.'))

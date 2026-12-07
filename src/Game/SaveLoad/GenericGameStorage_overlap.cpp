@@ -625,8 +625,11 @@ bool CGenericGameStorage::OpenFileForReading(char *FileName, UInt32 SlotNumber)
 {
     if (FileName)
     {
-        strcpy(ms_LoadFileName, FileName);
-        sprintf(ms_LoadFileNameWithPath, "%s%i%s", DefaultPCSaveFileName, SlotNumber + 1, ".b");
+        // (fix) bounded: SAVE_FILE_NAME_LENGTH
+        strncpy(ms_LoadFileName, FileName, sizeof(ms_LoadFileName) - 1);
+        ms_LoadFileName[sizeof(ms_LoadFileName) - 1] = '\0';
+        snprintf(ms_LoadFileNameWithPath, sizeof(ms_LoadFileNameWithPath), "%s%i%s", DefaultPCSaveFileName,
+                 SlotNumber + 1, ".b");
     }
 
     ms_FileHandle = CFileMgr::OpenFile(ms_LoadFileName, "rb");
@@ -723,7 +726,7 @@ void CGenericGameStorage::MakeValidSaveName(int SlotNumber)
 
     BuildSaveName[0] = '\0';
 
-    sprintf(BuildSaveName, "%s%i", DefaultPCSaveFileName, SlotNumber + 1);
+    snprintf(BuildSaveName, sizeof(BuildSaveName), "%s%i", DefaultPCSaveFileName, SlotNumber + 1);  // (fix) bounded
 
     if (strlen(BuildSaveName) >= MAX_PATH - 3)
         BuildSaveName[MAX_PATH - 3] = '\0';
@@ -773,8 +776,13 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
     if (PcSaveHelper.GetErrorCode() != NO_ERR_SUCCESS)
         bFailed = true;
 
-    // the file's last four bytes are the checksum of all the bytes before them: take them out of the sum
-    if (ms_WorkBufferSize < SAVE_CHECKSUM_SIZE)
+    // the file's last four bytes are the checksum of all the bytes before them: take them out of the sum.
+    // (fix) PC tested only the last buffer's size, which OpenFileForReading sets to a whole buffer before any read: a
+    // file with nothing in it (an empty or not 4-byte aligned first buffer: a save made on a full disk by PC's exe,
+    // which emptied the slot's file before writing) read no buffer, and its "checksum" was compared with whatever the
+    // fresh work buffer held. Zeroed memory passed, so the menu listed the empty file as a good save and loading it
+    // started a new game. A file of which no buffer was read is corrupted
+    if (ms_FilePos == 0 || ms_WorkBufferSize < SAVE_CHECKSUM_SIZE)
         bFailed = true;
 
     if (bFailed)

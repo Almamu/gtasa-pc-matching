@@ -291,9 +291,10 @@ void CreateDirectoryIfMissing(const char *path) // real name unknown: named from
 char *InitUserDirectories()
 {
     // the original has these after the file's .bss, each 8-aligned, as a function's statics are
-    static char gUserTracksDir[256]; // real name unknown: named from its use here (was unk_c92168)
-    static char gGalleryDir[256]; // real name unknown: named from its use here (was unk_c92268)
-    static char gUserFilesDir[256]; // real name unknown: named from its use here (was unk_c92368)
+    // (fix) MAX_PATH long, PC's 256: the folders are opened by the A file functions, which take MAX_PATH
+    static char gUserTracksDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92168)
+    static char gGalleryDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92268)
+    static char gUserFilesDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92368)
     HKEY key = NULL;
     DWORD size;
     DWORD type;
@@ -301,9 +302,19 @@ char *InitUserDirectories()
     if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
                       &key) == ERROR_SUCCESS)
     {
-        size = sizeof(gUserFilesDir);
+        size = sizeof(gUserFilesDir) - 1;
 
-        if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size) == ERROR_SUCCESS)
+        // (fix) PC appended "\GTA San Andreas User Files", then "\Gallery" and "\User Tracks", with strcat: a documents
+        // folder of 229 bytes or more ran past the 256-byte buffers. A documents folder too long for the user folder and
+        // its "User Tracks" in MAX_PATH takes the way of one the registry doesn't give (below); the value is also ended
+        // here, as the registry keeps a REG_SZ without its 0 if it was written so
+        LONG result = RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size);
+
+        if (result == ERROR_SUCCESS)
+            gUserFilesDir[size] = '\0';
+
+        if (result == ERROR_SUCCESS &&
+            strlen(gUserFilesDir) + sizeof("\\GTA San Andreas User Files\\User Tracks") <= sizeof(gUserFilesDir))
         {
             HANDLE file;
 
