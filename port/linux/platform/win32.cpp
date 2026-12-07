@@ -650,12 +650,27 @@ DWORD WINAPI WaitForSingleObject(HANDLE object, DWORD milliseconds)
     if (handle->kind == HANDLE_THREAD) {
         ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
         PortWaitNote("a thread's end (WaitForSingleObject)", thread);
+        // a wait with a time limit (CUserTracksStuff::Func4f2fb0's, for a stopped scan) ends after it, as Win32's does
+        struct timespec until;
+        if (milliseconds != INFINITE) {
+            clock_gettime(CLOCK_REALTIME, &until);
+            until.tv_sec += milliseconds / 1000;
+            until.tv_nsec += (long)(milliseconds % 1000) * 1000000L;
+            if (until.tv_nsec >= 1000000000L) {
+                until.tv_sec++;
+                until.tv_nsec -= 1000000000L;
+            }
+        }
         pthread_mutex_lock(&thread->lock);
         while (!thread->finished)
-            pthread_cond_wait(&thread->ended, &thread->lock);
+            if (milliseconds == INFINITE)
+                pthread_cond_wait(&thread->ended, &thread->lock);
+            else if (pthread_cond_timedwait(&thread->ended, &thread->lock, &until) == ETIMEDOUT)
+                break;
+        bool ended = thread->finished;
         pthread_mutex_unlock(&thread->lock);
         PortWaitNote(NULL);
-        return WAIT_OBJECT_0;
+        return ended ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
     }
     if (handle->kind == HANDLE_SEMAPHORE) {
         SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(handle);
