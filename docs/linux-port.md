@@ -1257,6 +1257,10 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
   `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
   caches, are debug or Android code PC never reaches.
+- **UTF-8 names.** The ports' paths are UTF-8 bytes, passed through as they are. The Windows exes have the same since
+  #4427 (pathA): their manifest (`src/Game/win/gta_sa.manifest`) makes the process's ANSI code page UTF-8, which the A
+  file functions, the registry's A calls and the CRT's `fopen` then read; PC used the system's code page, and a user
+  name or folder with letters outside it came back as '?'.
 - **A save is written whole or not at all** (#4427, lifeA): `CGenericGameStorage::GenericSave` writes `GTASAsfN.b.tmp`
   beside the slot's file and puts it in its place only once it's whole (`MoveFileExA` with `MOVEFILE_WRITE_THROUGH`:
   win32.cpp's is an `fsync` and a `rename`). PC wrote over the slot's file, so a save cut short (the game killed with

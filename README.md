@@ -43,7 +43,9 @@ Visual Studio's MSVC with the Windows SDK and linked into an exe with three rend
 FFmpeg's). It finds Visual Studio by itself (or run it from a Developer Command Prompt), and fetches
 `build/windows-libs/` first. Vulkan's shaders want the Vulkan SDK's glslc, or a SPIR-V table made on another host
 (`tools/vkspirv.py --out FILE`, then `GTASA_VULKAN_SPIRV_TABLE=FILE`); without either the exe has D3D9 and OpenGL.
-[ide/README.md](ide/README.md) has the details.
+[ide/README.md](ide/README.md) has the details. Both ways embed `src/Game/win/gta_sa.manifest`: the game's ANSI code
+page is UTF-8 (Windows 10 1903 and later), so a user name, documents, install or user track folder named in any
+script works, where PC's system code page turned letters outside it into '?'.
 
 **Windows, in Visual Studio.** Run `python tools/windows_libs.py` once, then open `ide/vs2025/gtasa.sln` (Visual
 Studio 2019 to 2026), configuration Normal, Win32 or x64: the game built by Visual Studio's own compiler with the same
