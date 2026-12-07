@@ -13,6 +13,8 @@
 
 #if !defined(GTASA_VULKAN_SPIRV_TABLE)
 #include <shaderc/shaderc.h>
+
+#include <thread>
 #endif
 
 #include "RQVK.h"
@@ -1297,6 +1299,39 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
     return module;
 }
 
+// shaderc's first compile in a process takes 70 ms more than the others: glslang builds its built-in symbol tables
+// then, and keeps them while a compiler lives (the last one released frees them). The render queue's thread paid it at
+// the first shader that wasn't in the SPIR-V cache: in play, on a start whose shaders had all come from the cache so
+// far, an 80 ms frame (#4427, hitchA). The backend's compiler is made as the device opens, and a thread of its own
+// compiles two small shaders with it (shaderc's compiles may run on several threads at once), which builds the tables
+// before the game needs a compile; one that comes sooner waits inside glslang for them, as it would have built them
+// itself. The thread is joined at the renderer's shutdown (never destroyed while it runs: an exit without the shutdown
+// leaves it be)
+std::thread *shaderWarmUp;
+
+void WarmShaderCompiler()
+{
+    if (!compiler)
+        compiler = shaderc_compiler_initialize();
+    if (!compiler)
+        return;
+    shaderWarmUp = new std::thread([] {
+        static const char *const sources[2] = {
+            "#version 450\nlayout(location = 0) in vec4 Position;\nvoid main() { gl_Position = Position; }\n",
+            "#version 450\nlayout(location = 0) out vec4 Color;\nlayout(binding = 1) uniform sampler2D Diffuse;\n"
+            "void main() { Color = texture(Diffuse, vec2(0.5)); }\n"};
+        for (int i = 0; i < 2; i++)
+        {
+            shaderc_compile_options_t options = shaderc_compile_options_initialize();
+            shaderc_compile_options_set_target_env(options, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
+            shaderc_result_release(shaderc_compile_into_spv(compiler, sources[i], strlen(sources[i]),
+                                                            i ? shaderc_fragment_shader : shaderc_vertex_shader,
+                                                            "warm-up", "main", options));
+            shaderc_compile_options_release(options);
+        }
+    });
+}
+
 #endif
 
 VKImage *BackColor() { return &backColor; }
@@ -1572,6 +1607,10 @@ bool Open()
     vkGetDeviceQueue(device, queueFamily, 0, &queue);
     MemoryInit();
     CacheInit();
+#if !defined(GTASA_VULKAN_SPIRV_TABLE)
+    if (!shaderWarmUp)
+        WarmShaderCompiler();
+#endif
     // vertices and indices written in place where the device's memory is the host's (an integrated GPU, lavapipe),
     // else copied into device-local buffers
     sharedBuffers = (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ||
@@ -1729,6 +1768,14 @@ void RQ_Command_rqShutdown(char *&qData)
 {
     vkDeviceWaitIdle(vk::device);
     vk::CacheSave(0, true);
+#if !defined(GTASA_VULKAN_SPIRV_TABLE)
+    if (vk::shaderWarmUp)
+    {
+        vk::shaderWarmUp->join();
+        delete vk::shaderWarmUp;
+        vk::shaderWarmUp = NULL;
+    }
+#endif
 }
 
 const char *RQGetVendor() { return "Vulkan"; }
