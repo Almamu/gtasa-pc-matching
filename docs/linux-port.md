@@ -687,6 +687,23 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   one, and world sectors' one-pass forms (no second coordinates in their instance; PC's world has no matfx sectors).
   Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
+- **Shaders built before play** (#4427, pipeA): a shader flag set was built at the first draw that asked for it, and on
+  a cold start (no driver cache yet) that was in play: GL's compile and link took frames of 23-33 ms on radeonsi, and
+  Vulkan's SPIR-V and pipelines up to 100 ms on RADV, where a kind of scene was first met. Android kept the sets in
+  `scache.txt` and built them at its start (`ProcessShaderCache`); the port keeps its own list, the cache folder's
+  `shader-flags.txt` (`PortCacheDirectory()`, never the data folder; `gl2toes2/ImplShaderCache.cpp`, a line added when
+  a set is first built) plus the sets a play-through met, compiled in (`ImplShaderDefaults.h`), and
+  `PortRendererOpen` builds every one of them as the renderer opens (`emu_ShaderListPrebuild`: put in the shader
+  closet, nothing selected or drawn). The Metal backend compiles every set in the background itself (#5171) and is
+  left out. `$GTASA_PORT_SHADER_PREBUILD=0` turns the list and the build off.
+- **GL's program binaries** (#4427, pipeA; `rq/es2/RQES2Shader.cpp`): with GL ES 3.0's `glGetProgramBinary` (or
+  `GL_OES_get_program_binary`) and at least one binary format, each linked program's binary is kept in the cache
+  folder's `gl/<driver>/<key>.bin`, and a later start loads it with `glProgramBinary` instead of compiling. The folder
+  is named by a hash of `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION` and the binary formats, so a new driver starts a new
+  one; the key hashes the program's two sources and the attributes' bindings, so a change to the shaders gives new
+  files. A binary the driver refuses is deleted and the program compiled. `$GTASA_PORT_GL_CACHE=0` turns it off. On
+  Mesa the binary saves GLSL's front end only (the driver's compile of it comes from Mesa's own shader cache), so its
+  gain there is small; it's for drivers whose own cache is missing or off.
 
 ### Vulkan
 
