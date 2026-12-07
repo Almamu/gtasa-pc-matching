@@ -2384,6 +2384,12 @@ no assembly. What #4659 added:
   1,100 m from the player in the run that found it, on the sanitizer build's UBSan misalignment report. Under
   `GTA_PORT` the packet keeps PC's 32-bit matrix (`CMatrixSerialize`, as the saves do), so it is PC's 0x58 bytes on
   every target, and `static_assert`s check every packet's size against the size the recording steps over.
+- **The replay buffers' alignment** (#4427, repA): the packets are read and written in place in `CReplay::Buffers`
+  through their classes (4-byte alignment), but the `uint8` array asked for none, and the i386 build's linker put it at
+  an odd address: every packet access was misaligned (UBSan's `-fsanitize=alignment`: 416 sites in replay.cpp; x86
+  forgives it). The declaration asks for 4 (`__declspec(align(4))`). Every packet's offsets are PC's on i386, x86-64 and
+  aarch64, and a `replay.rep` written by any of the three plays back on the others position for position, frame by
+  frame (repA's results on #4427).
 
 Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
 error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
