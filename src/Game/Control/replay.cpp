@@ -628,7 +628,13 @@ void CReplay::Display()
 
 void CReplay::SaveReplayToHD()
 {
-    CFileMgr::SetDirMyDocuments();
+    // (fix) nothing written when the user's folder isn't there: PC wrote replay.rep into the current folder, the game's
+    // (CFileMgr::SetDirMyDocuments)
+    if (!CFileMgr::SetDirMyDocuments())
+    {
+        CFileMgr::SetDir("");
+        return;
+    }
     s_native fid = CFileMgr::OpenFileForWriting("replay.rep");
     if (fid >= 0)
     {

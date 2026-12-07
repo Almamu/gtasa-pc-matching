@@ -75,10 +75,17 @@ void CFileMgr::SetDir(const char *pDirName)
     chdir(ms_dirName);
 }
 
-void CFileMgr::SetDirMyDocuments()
+// (fix) PC didn't say whether the chdir worked. When the user's folder is missing and can't be made (a documents folder
+// that isn't there or can't be written; on the ports a user folder whose parent isn't writable, or $GTASA_USER_DIR on
+// a drive that isn't mounted), the current folder stayed the one before, the game's own (#4427, roA), and the files
+// its callers write by their bare names went there: gta_sa.set, stats.html, replay.rep and the gallery's photos were
+// written into the game's data folder, and a cancelled user-tracks scan deleted that folder's sa-ufiles.dat and
+// sa-utrax.dat. A read-only data folder (a Linux package, Flatpak, AppImage, Program Files without virtualization)
+// failed them all. The writers now check this and write nothing; the folder is still current when it's true
+bool CFileMgr::SetDirMyDocuments()
 {
     CopyDirName(ms_dirName, InitUserDirectories());
-    chdir(ms_dirName);
+    return chdir(ms_dirName) == 0;
 }
 
 int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize, const char *pReadString)

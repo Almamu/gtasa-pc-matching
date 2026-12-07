@@ -291,9 +291,13 @@ bool CUserTracksStuff::IsShortcutFile(const char *pName)
 void CUserTracksStuff::CancelScan()
 {
     TerminateThread(m_hThread, 0);
-    CFileMgr::SetDirMyDocuments();
-    DeleteFileA("sa-ufiles.dat");
-    DeleteFileA("sa-utrax.dat");
+    // (fix) nothing deleted when the user's folder isn't there: PC deleted the current folder's, the game's
+    // (CFileMgr::SetDirMyDocuments)
+    if (CFileMgr::SetDirMyDocuments())
+    {
+        DeleteFileA("sa-ufiles.dat");
+        DeleteFileA("sa-utrax.dat");
+    }
     CFileMgr::SetDir("");
     m_nScanState = USER_TRACKS_SCAN_IDLE;
 }

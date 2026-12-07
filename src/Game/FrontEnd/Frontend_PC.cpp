@@ -195,9 +195,9 @@ void CMenuManager::DisplayNoCDScreen()
 
 void CMenuManager::SaveSettings()
 {
-    CFileMgr::SetDirMyDocuments();
-
-    s_native fid = CFileMgr::OpenFile("gta_sa.set", "w+b");
+    // (fix) nothing written when the user's folder isn't there: PC wrote gta_sa.set into the current folder, the game's
+    // (CFileMgr::SetDirMyDocuments)
+    s_native fid = CFileMgr::SetDirMyDocuments() ? CFileMgr::OpenFile("gta_sa.set", "w+b") : 0;
 
     // three bytes spread through the file, which LoadSettings checks
     uint8 Check1 = SETTINGS_CHECK1;
@@ -1207,7 +1207,9 @@ void CMenuManager::SaveStatsToFile()
     char *MissionName;
     FILE *fid;
 
-    CFileMgr::SetDirMyDocuments();
+    // (fix) nothing written when the user's folder isn't there: PC wrote stats.html into the current folder, the game's
+    // (CFileMgr::SetDirMyDocuments)
+    bool InUserFolder = CFileMgr::SetDirMyDocuments();
 
     _strdate(StatsDate);
 
@@ -1216,7 +1218,7 @@ void CMenuManager::SaveStatsToFile()
     else
         MissionName = TheText.Get("ITBEG");
 
-    fid = fopen("stats.html", "w");
+    fid = InUserFolder ? fopen("stats.html", "w") : NULL;
 
     if (fid)
     {
