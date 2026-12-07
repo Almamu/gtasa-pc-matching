@@ -39,6 +39,24 @@
 // PC's save is always this long (198 KB), the checksum in its last 4 bytes. Our name, not the original's
 #define SAVE_FILE_SIZE 0x31800
 
+// (fix) PC wrote a save straight over the slot's file: OpenFileForWriting emptied it ("wb") before a byte of the new
+// save was written. A save cut short (the game killed or crashing, the power gone, a full disk) left a short file
+// the menu shows as corrupted, and the slot's old save was lost with it. The new save is written to a file of its own
+// beside the slot's, which replaces it only once it is whole; one cut short leaves the old save as it was. The file
+// itself is PC's, byte for byte. Our name
+static char SaveTempName[MAX_PATH + 4];
+
+// the slot's file replaced by the whole new one, or (whole false: the save failed) the new one thrown away. Our name
+static bool FinishSaveFile(bool whole, const char *slotFileName)
+{
+    if (whole && MoveFileExA(SaveTempName, slotFileName,
+                             MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        return true;
+
+    DeleteFileA(SaveTempName);
+    return false;
+}
+
 static void MakeSaveNameSave(char *pName);
 
 // The end is `if (!bCloseSuccess) return false;` with FixPadsAfterSave after it: Android's line table (libGTASA.so) has
@@ -60,6 +78,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
         if (!SaveDataToWorkBuffer(ms_BlockTagName, SAVE_BLOCK_TAG_LENGTH))
         {
             CloseFile();
+            FinishSaveFile(false, ms_ValidSaveName);
             return false;
         }
 
@@ -152,6 +171,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
         if (ms_bFailed)
         {
             CloseFile();
+            FinishSaveFile(false, ms_ValidSaveName);
             return false;
         }
     }
@@ -166,6 +186,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
             if (!SaveWorkBuffer(false))
             {
                 CloseFile();
+                FinishSaveFile(false, ms_ValidSaveName);
                 return false;
             }
         }
@@ -179,6 +200,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
     if (!SaveWorkBuffer(true))
     {
         CloseFile();
+        FinishSaveFile(false, ms_ValidSaveName);
         return false;
     }
 
@@ -186,7 +208,8 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
 
     strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, MAX_PATH - 1);
 
-    if (!bCloseSuccess)
+    // (fix) the slot's file replaced by the new save, now that it's whole (SaveTempName above)
+    if (!FinishSaveFile(bCloseSuccess, ms_ValidSaveName))
         return false;
 
     CPad::FixPadsAfterSave();
@@ -627,7 +650,9 @@ bool CGenericGameStorage::OpenFileForReading(char *FileName, UInt32 SlotNumber)
 
 bool CGenericGameStorage::OpenFileForWriting()
 {
-    ms_FileHandle = CFileMgr::OpenFile(ms_ValidSaveName, "wb");
+    // (fix) PC opened the slot's own file: the save goes to a file beside it first (SaveTempName above)
+    sprintf(SaveTempName, "%s.tmp", ms_ValidSaveName);
+    ms_FileHandle = CFileMgr::OpenFile(SaveTempName, "wb");
     if (ms_FileHandle == 0)
     {
         PcSaveHelper.SetErrorCode(LOAD_NOT_SUCCESS_OPEN_ERR);

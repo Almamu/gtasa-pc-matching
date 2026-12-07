@@ -1243,6 +1243,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
   `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
   caches, are debug or Android code PC never reaches.
+- **A save is written whole or not at all** (#4427, lifeA): `CGenericGameStorage::GenericSave` writes `GTASAsfN.b.tmp`
+  beside the slot's file and puts it in its place only once it's whole (`MoveFileExA` with `MOVEFILE_WRITE_THROUGH`:
+  win32.cpp's is an `fsync` and a `rename`). PC wrote over the slot's file, so a save cut short (the game killed with
+  SIGKILL or SIGHUP, which SDL doesn't turn into a quit, a crash, the power gone, a full disk) left a short file the menu
+  shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
+  SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
+  reads after the frame, and a save is written within one frame.
 - **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
   with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
   folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
@@ -1250,8 +1257,9 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `InitUserDirectories` for the user folder.
 - **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
   game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
-  `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion) and the CD stream's IMG archives
-  (cdstream_linux.cpp). The IMG archives' entries are already looked up without case (`CDirectory::FindItem`'s
+  `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion), `MoveFileExA` (a save put in its
+  place) and the CD stream's IMG archives (cdstream_linux.cpp). The IMG archives' entries are already looked up
+  without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
 
