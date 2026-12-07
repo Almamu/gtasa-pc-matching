@@ -335,6 +335,15 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
         m_trackStatus = STREAM_STATUS_READY;
 
     m_lastSlot = 0;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4956): UpdatePlayTime reckons the play time from the slot the cursor was in at the last
+    // refill (m_lastWrittenSlot), but a new stream kept the track before's. The whole buffer was filled above with the
+    // cursor at the start of slot 0, which is what 0 stands for. A 1 left by the track before (the radio's or a
+    // cutscene's, about half the time) put the play time a slot ahead (3072 ms on a 32 kHz track) until the cursor had
+    // reached slot 1 and the next once-a-second read. The lowrider and dance minigames' beats are read from that play
+    // time: their first arrows ran past early, were judged missed, and came round again when the time jumped back
+    m_lastWrittenSlot = 0;
+#endif
 
     SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
