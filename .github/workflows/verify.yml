@@ -52,8 +52,10 @@ jobs:
           else
             changed=everything
           fi
-          if [ -n "$changed" ] && ! grep -qv '^docs/' <<< "$changed"; then
-            echo "only docs/ changes: nothing to build" | tee -a "$GITHUB_STEP_SUMMARY"
+          # not code: docs/, Markdown anywhere, the licence, the release archives' text files, issue templates, .claude/
+          noncode='^docs/|\.md$|^LICENSE|^\.github/release/|^\.github/ISSUE_TEMPLATE/|^\.claude/'
+          if [ -n "$changed" ] && ! grep -qvE "$noncode" <<< "$changed"; then
+            echo "no code changed (docs, Markdown, licence, release texts): nothing to build" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "build=false" >> "$GITHUB_OUTPUT"
           else
             echo "build=true" >> "$GITHUB_OUTPUT"

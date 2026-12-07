@@ -18,6 +18,7 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/Camera.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
+#include "../Audio/RadioStations.h"  // LoadSettings's check of the radio station
 #include "../Core/controllerconfig.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -262,6 +263,22 @@ void CMenuManager::SaveSettings()
     CFileMgr::SetDir("");
 }
 
+// LoadSettings's (a fix of PC's own, #4427): whether a bool read from gta_sa.set holds 0 or 1, as a bool PC wrote does.
+// The byte is looked at as a byte: another value in a bool is undefined, and the ports' compilers flip one with an
+// exclusive or, so a 2 stayed on whatever the menu did (2, 3, 2...)
+static bool IsSavedBool(const bool *pValue)
+{
+    uint8 Byte;
+    memcpy(&Byte, pValue, sizeof(Byte));
+    return Byte <= 1;
+}
+
+// LoadSettings's (a fix of PC's own, #4427): a float PC wrote is a number (not NaN or an infinity)
+static bool IsSavedNumber(float Value)
+{
+    return Value - Value == 0.0f;
+}
+
 void CMenuManager::LoadSettings()
 {
     char FileHeader[50];  // a buffer with room to spare (only 29 bytes are read into it)
@@ -333,7 +350,27 @@ void CMenuManager::LoadSettings()
                 CFileMgr::Read(fid, (char *)&m_PrefsSubSystem, sizeof(m_PrefsSubSystem));
                 CFileMgr::Read(fid, (char *)&Check3, sizeof(Check3));
 
-                if (Check1 == SETTINGS_CHECK1 && Check2 == SETTINGS_CHECK2 && Check3 == SETTINGS_CHECK3)
+                // A fix of PC's own bug (#4427): PC took the values as the file had them once its three check bytes
+                // were right. A damaged gta_sa.set (or one changed by another tool) with a radio station past the
+                // stations overran the radio's tables (entering Audio Setup starts it; a station of 101-127 also ran
+                // its name's key past its buffer), an FX quality past the four left the menu unable to change it, a
+                // bool that wasn't 0 or 1 couldn't be turned off, and a NaN sensitivity or draw distance went into
+                // the camera and the renderer. A file with a value PC can't have written is taken as damaged, as one
+                // with a wrong check byte is: PC's defaults
+                bool bValuesSaved =
+                    m_PrefsRadioStation >= RS_POLICE_BAND && m_PrefsRadioStation <= RS_OFF &&
+                    FxQuality >= FX_QUALITY_LOW && FxQuality <= FX_QUALITY_VERY_HIGH &&
+                    IsSavedNumber(CCamera::m_fMouseAccelHorzntl) && IsSavedNumber(m_PrefsLOD) &&
+                    IsSavedBool(&MousePointerStateHelper.m_bUpAndDownInverted) &&
+                    IsSavedBool(&CVehicle::m_bEnableMouseSteering) && IsSavedBool(&CVehicle::m_bEnableMouseFlying) &&
+                    IsSavedBool(&m_PrefsMipMap) && IsSavedBool(&m_PrefsAutoMediaScan) &&
+                    IsSavedBool(&m_PrefsSavePhotosToGallery) && IsSavedBool(&m_PrefsJoyLeftXInvert) &&
+                    IsSavedBool(&m_PrefsJoyLeftYInvert) && IsSavedBool(&m_PrefsJoyRightXInvert) &&
+                    IsSavedBool(&m_PrefsJoyRightYInvert) && IsSavedBool(&m_PrefsJoyLeftAxisInvert) &&
+                    IsSavedBool(&m_PrefsJoyRightAxisInvert);
+
+                if (Check1 == SETTINGS_CHECK1 && Check2 == SETTINGS_CHECK2 && Check3 == SETTINGS_CHECK3 &&
+                    bValuesSaved)
                 {
                     CCamera::m_bUseMouse3rdPerson = m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD;
                     CRenderer::SetLodDistanceScale(m_PrefsLOD);
