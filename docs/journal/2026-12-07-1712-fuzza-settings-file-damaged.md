@@ -8,7 +8,9 @@ and UBSan, the null renderer). Each input went through `LoadSettings`, the pad b
 settings screen (Audio, Display, Advanced display, Language, User tracks, Controls, Mouse, Joypad, the main menu) and the
 user tracks' next track in each play mode. The seeds were setA's real files from PC and the ports, plus 259 files with
 one field each set to an edge value (out of its range, NaN, infinities, the type's limits). Before the change: about 87
-thousand inputs on x86-64 and 48 thousand on i386, then 20 minutes per build that went on past UBSan reports.
+thousand inputs on x86-64 and 48 thousand on i386, then 20 minutes per build that went on past UBSan reports. With this
+change: 70 minutes per build, 408 thousand inputs on x86-64 and 222 thousand on i386, with no finding; coverage had
+nearly stopped growing (4176 and 4240 edges).
 
 **Learned.** Once the version and the three check bytes are right, `LoadSettings` applies every value as the file has
 it.
