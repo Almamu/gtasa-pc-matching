@@ -1092,7 +1092,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
 - **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
   `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
-  buttons from SDL's relative motion. The cooperative level is PC's: leaving the menu for the game in a full-screen
+  buttons from SDL's relative motion. The wheel turns as the device does, positive away from the player, as
+  DirectInput's count: SDL's wheel under the system's "natural" scrolling (macOS's default, a Wayland compositor's
+  setting), which comes reversed and marked `SDL_MOUSEWHEEL_FLIPPED`, is turned back (#4427). The cooperative level is PC's: leaving the menu for the game in a full-screen
   mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
   relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
   Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
