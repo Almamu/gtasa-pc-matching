@@ -294,7 +294,10 @@ void CPhoneInfo::Update()
     CPlayerPed *pPlayerPed = FindPlayerPed();
     CPlayerInfo *pPlayer = &CWorld::Players[CWorld::PlayerInFocus];
 
-    if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer)
+    // A fix of PC's own (#4427, wrapA): PC tests `now > PhoneEnableControlsTimer`, so a phone message taken just before
+    // the clock wrapped past 2^32 ms (49.7 days) kept the player's controls off for 49.7 days (or gave them back at
+    // once when the sum came out past it). The timer is always a moment ahead: the clock's signed difference
+    if (bDisplayingPhoneMessage && (Int32)(CTimer::GetTimeInMilliseconds() - PhoneEnableControlsTimer) > 0)
     {
         pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 

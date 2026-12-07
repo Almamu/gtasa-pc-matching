@@ -418,7 +418,13 @@ void CCarGenerator::Process()
 
     if (LatestCarID == -1)
     {
-        if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter > 0 || CTimer::GetTimeInMilliseconds() >= NextGen)
+        // A fix of PC's own (#4427, wrapA): PC tests only `GetTimeInMilliseconds() >= NextGen`. The clock is saved, wraps
+        // to 0 after 2^32 ms (49.7 days) and starts again from 1 when a save's is over 4140000000 (savegame_overlay.cpp),
+        // and NextGen (saved too) is always a moment ahead, so after either no waiting generator made a car for 49.7
+        // days: no parked cars, safehouse cars included. The clock's signed difference from NextGen is taken too, so a
+        // NextGen from before the wrap or the load counts as passed; PC's own test still holds for one far behind
+        if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter > 0 || CTimer::GetTimeInMilliseconds() >= NextGen ||
+            (Int32)(CTimer::GetTimeInMilliseconds() - NextGen) >= 0)
         {
             if (GenerateCount > 0)
             {

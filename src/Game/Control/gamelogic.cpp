@@ -203,13 +203,19 @@ void CGameLogic::Update()
         }
         else if (DistBetweenPlayers > MaxPlayerDistance && nPrintFocusHelpCounter < COOP_FOCUS_HELP_MAX_TIMES)
         {
-            if (OldDistBetweenPlayers <= MaxPlayerDistance && CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer)
+            // A fix of PC's own (#4427, wrapA): PC tests only `now > nPrintFocusHelpTimer` here and below, so a time
+            // set before the clock wrapped past 2^32 ms (49.7 days) held the help back for 49.7 days. The clock's
+            // signed difference counts too; PC's own test still holds for its 0
+            if (OldDistBetweenPlayers <= MaxPlayerDistance &&
+                (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
+                 (Int32)(CTimer::GetTimeInMilliseconds() - nPrintFocusHelpTimer) > 0))
             {
                 CHud::SetHelpMessage(TheText.Get("WRN1_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_FIRST_DELAY;
                 nPrintFocusHelpCounter++;
             }
-            else if (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer)
+            else if (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
+                     (Int32)(CTimer::GetTimeInMilliseconds() - nPrintFocusHelpTimer) > 0)
             {
                 CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_REPEAT_DELAY;
@@ -986,7 +992,7 @@ void CGameLogic::UpdateSkip()
 
     // after mission first, where Android tests SK_READY_TO_GO first
     if ((SkipState == SK_READY_TO_GO_AFTER_MISSION || SkipState == SK_READY_TO_GO) &&
-        CTimer::GetTimeInMilliseconds() > SkipTimer + SKIP_OFFER_TIME)
+        CTimer::GetTimeInMilliseconds() - SkipTimer > SKIP_OFFER_TIME)  // PC: `now > SkipTimer + SKIP_OFFER_TIME` (#4427)
     {
         SkipState = SK_INACTIVE;
     }
@@ -1008,7 +1014,11 @@ void CGameLogic::UpdateSkip()
         }
         break;
     case SK_FADEOUT:
-        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        // A fix of PC's own (#4427, wrapA): PC tests `now > SkipTimer` here and in SK_FADEIN, so a trip skip taken just
+        // before the clock wrapped past 2^32 ms (49.7 days) left the screen black and the controls off for 49.7 days
+        // (or went at once when the sum came out past it). SkipTimer is always a moment ahead: the clock's signed
+        // difference. The offer's test above is the time since SkipTimer, an unsigned difference
+        if ((Int32)(CTimer::GetTimeInMilliseconds() - SkipTimer) > 0)
         {
             float Distance = 0.0f;
             CVector2D Temp;
@@ -1061,7 +1071,7 @@ void CGameLogic::UpdateSkip()
         }
         break;
     case SK_FADEIN:
-        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        if ((Int32)(CTimer::GetTimeInMilliseconds() - SkipTimer) > 0)  // PC: `now > SkipTimer` (#4427)
         {
             SkipState = SK_INACTIVE;
             CPad::GetPad(0)->EnableControlsShortCut();
