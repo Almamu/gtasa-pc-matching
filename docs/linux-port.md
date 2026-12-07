@@ -1246,6 +1246,15 @@ language screen, in PC's order, under PC's English entry and above Back. The loc
 `CLocalisation::SetFrenchGame` (as PC's menu does), German text plays the normal game, since PC's German game is
 chosen by `m_SystemLanguage`, which this exe never sets.
 
+The **keyboard's language** is another setting: PC takes it from the keyboard layout's language (`GetKeyboardLayout`,
+`m_PrefsKeyboardLanguage`), and it picks the default bindings (`InitDefaultControlConfiguration`: Z, Q, S, D to walk
+on a French layout, Z and Y swapped on a German one) and two key names. SDL names no
+layout, so the ports read it from the characters at four of a US keyboard's places (`PortWindowKeyboardLayout`): A at
+Q is French (AZERTY: French, Belgian), Z at Y is German with ß beside 0 (German, Austrian) or Swiss German (' there, ö
+at the semicolon), and Swiss French with é at the semicolon; ñ at the semicolon is Spanish, ò Italian, anything else
+English, as PC's other languages are. Canadian French looks like US English there, where Windows calls it French. The
+headless build, with no keyboard, takes the locale's (#4427).
+
 Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32-bit Windows release too):
 - `CText::Load` doesn't check that the language's file opened: a `gta_sa.set` saved in French, German or Italian
   crashes the US release's files at start (the first read of a null `FILE`). It loads English then.

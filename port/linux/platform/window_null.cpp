@@ -63,6 +63,7 @@ void PortWindowGetMouseState(PortMouseState *state)
 }
 
 bool PortWindowIsShiftDown(bool) { return false; }
+PortKeyboardLayout PortWindowKeyboardLayout() { return PORT_LAYOUT_UNKNOWN; }
 void PortWindowSetRelativeMouse(bool) {}
 void PortWindowHoldMouse(bool) {}
 

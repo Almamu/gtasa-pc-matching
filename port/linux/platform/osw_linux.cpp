@@ -367,7 +367,7 @@ RwBool psNativeTextureSupport() { return RwD3D9DeviceSupportsDXTTexture(); }
 void psTerminate() {}
 RwBool psAlwaysOnTop(RwBool) { return TRUE; }
 
-// InitialiseLanguage: the locale's language where Windows' gives the user's and the keyboard layout's
+// InitialiseLanguage: the locale's language where Windows' gives the user's, and the keyboard layout's from its keys
 static void InitialiseLanguage()
 {
     const char *names[] = {getenv("LC_ALL"), getenv("LC_MESSAGES"), getenv("LANG")};
@@ -389,7 +389,31 @@ static void InitialiseLanguage()
         keyboard = LANGUAGE_SPANISH;
     // Windows' LANG_ codes, which the movies' choice reads (LANG_FRENCH 0x0c, LANG_GERMAN 0x07, else LANG_ENGLISH 9)
     FrontEndMenuManager.OS_Language = keyboard == LANGUAGE_FRENCH ? 0x0c : keyboard == LANGUAGE_GERMAN ? 0x07 : 0x09;
-    FrontEndMenuManager.m_PrefsKeyboardLanguage = keyboard;
+    // the keyboard's language, PC's from the layout (GetKeyboardLayout), not the user's language: it picks the default
+    // bindings (InitDefaultControlConfiguration: Z, Q, S, D to walk on a French layout, Z and Y swapped on a German one)
+    // and two key names. The locale's only when the window layer can't tell (headless); the port took the locale's
+    // before, so an English desktop on an AZERTY keyboard walked with W and A, and a French one on QWERTY with Z and Q
+    // (#4427)
+    switch (PortWindowKeyboardLayout()) {
+    case PORT_LAYOUT_FRENCH:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_FRENCH;
+        break;
+    case PORT_LAYOUT_GERMAN:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_GERMAN;
+        break;
+    case PORT_LAYOUT_ITALIAN:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ITALIAN;
+        break;
+    case PORT_LAYOUT_SPANISH:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_SPANISH;
+        break;
+    case PORT_LAYOUT_OTHER:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
+        break;
+    default:
+        FrontEndMenuManager.m_PrefsKeyboardLanguage = keyboard;
+        break;
+    }
     // the locale's language when its GXT is in text\, else English (Frontend_PC.cpp's InitialiseLanguages, which also
     // lists the languages there in the language screen); PC's US exe takes Spanish or English
     InitialiseLanguages(keyboard);
