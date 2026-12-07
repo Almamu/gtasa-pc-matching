@@ -23,6 +23,17 @@ DSFXParamEq aBassEqParams[3][2] = {
     {{80.0f, 36.0f, -15.0f}, {80.0f, 36.0f, -15.0f}},
 };
 
+// A fix of PC's own race (#4427, tsanA). The play time is reckoned on two threads with no lock: the stream thread's
+// pass (UpdatePlayTime, then the refills that move m_lStreamTime and m_lastWrittenSlot) and the game's thread, whose
+// GetTrackPlayTime comes here every frame and, a second after the last reckoning, reckons it again itself. A reader
+// could take the new m_lPlayTime with the old m_timeLastUpdate, a second ahead, or one of the reckoning's unfinished
+// values: PC's stores the unreduced time first, a slot (2.2 to 3 s) ahead, at 4f1961, before the reduced one at 4f1981
+// and the clamp at 4f19b3. A reckoning on the game's thread during a refill took the new stream time with the old slot,
+// a slot out. Each lasted one frame; the dance and lowrider minigames' beats and the radio's place in a station are
+// read from it. The reckoning, its two results and the refill's two inputs now change under this lock, held for
+// microseconds (never across a decode)
+static CRITICAL_SECTION PlayTimeLock;
+
 // Android's, with PC's DirectSound and no numBuffered
 CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 channelID)
     : CAEAudioChannel(pDirectSound, channelID, 48000, 16),
@@ -42,6 +53,7 @@ CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 chan
       m_lStoppingFrameCount(0),
       m_lastWrittenSlot(0)
 {
+    InitializeCriticalSection(&PlayTimeLock);
 }
 
 CAEStreamingChannel::~CAEStreamingChannel()
@@ -81,14 +93,21 @@ long CAEStreamingChannel::GetLength()
 
 long CAEStreamingChannel::UpdatePlayTime()
 {
+    EnterCriticalSection(&PlayTimeLock);
     if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING)
     {
         m_lPlayTime = m_trackStatus;
-        return m_lPlayTime;
+        long Status = m_lPlayTime;
+        LeaveCriticalSection(&PlayTimeLock);
+        return Status;
     }
 
     if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
-        return GetPlayTime();
+    {
+        long PlayTime = GetPlayTime();
+        LeaveCriticalSection(&PlayTimeLock);
+        return PlayTime;
+    }
 
     DWORD playPos;
     m_pDirectSoundBuffer->GetCurrentPosition(&playPos, NULL);
@@ -120,7 +139,9 @@ long CAEStreamingChannel::UpdatePlayTime()
 
     m_lPlayTime = m_lPlayTime > 0 ? m_lPlayTime : 0;
     m_timeLastUpdate = CAEAudioUtility::GetCurrentTimeInMilliseconds();
-    return m_lPlayTime < 0 ? 0 : m_lPlayTime;
+    long PlayTime = m_lPlayTime < 0 ? 0 : m_lPlayTime;
+    LeaveCriticalSection(&PlayTimeLock);
+    return PlayTime;
 }
 
 // PC's: within a second of the last update, the play time moves on by the clock rather than being read again
@@ -128,9 +149,14 @@ long CAEStreamingChannel::GetPlayTime()
 {
     if (m_trackStatus == STREAM_STATUS_STARTING || m_trackStatus == STREAM_STATUS_PLAYING)
     {
+        EnterCriticalSection(&PlayTimeLock);
+        long PlayTime;
         if (CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate < 1000)
-            return m_lPlayTime + (long)(CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate);
-        return UpdatePlayTime();
+            PlayTime = m_lPlayTime + (long)(CAEAudioUtility::GetCurrentTimeInMilliseconds() - m_timeLastUpdate);
+        else
+            PlayTime = UpdatePlayTime();
+        LeaveCriticalSection(&PlayTimeLock);
+        return PlayTime;
     }
     return m_trackStatus;
 }
@@ -314,6 +340,13 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
     if (m_pDirectSoundBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER) >= 0)
     {
         unsigned long read = FillBuffer(pAudio, dwBytes);
+        // the stream time FillBuffer leaves and the slot it was written from (0: the whole buffer from its start)
+        // change together for UpdatePlayTime (PlayTimeLock)
+        EnterCriticalSection(&PlayTimeLock);
+        if (m_pCurrentStream)
+            m_lStreamTime = m_pCurrentStream->GetStreamPlayTimeMs();
+        m_lastWrittenSlot = 0;
+        LeaveCriticalSection(&PlayTimeLock);
         if (read != dwBytes)
         {
             memset((char *)pAudio + read, 0, dwBytes - read);
@@ -339,7 +372,9 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
     // cutscene's, about half the time) put the play time a slot ahead (3072 ms on a 32 kHz track) until the cursor had
     // reached slot 1 and the next once-a-second read. The lowrider and dance minigames' beats are read from that play
     // time: their first arrows ran past early, were judged missed, and came round again when the time jumped back
+    EnterCriticalSection(&PlayTimeLock);
     m_lastWrittenSlot = 0;
+    LeaveCriticalSection(&PlayTimeLock);
 
     SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
@@ -424,9 +459,7 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
             m_trackStatus = STREAM_STATUS_STARVED;
     }
 
-    if (m_pCurrentStream)
-        m_lStreamTime = m_pCurrentStream->GetStreamPlayTimeMs();
-
+    // PC stored m_lStreamTime here; its callers now store it with the slot it was written from (PlayTimeLock)
     return read;
 }
 
@@ -607,7 +640,11 @@ void CAEStreamingChannel::Service()
         else if (!m_bNeedToFinish)
         {
             read = FillBuffer(m_pReadBuffer, STREAM_SLOT_SIZE);
+            EnterCriticalSection(&PlayTimeLock);
+            if (m_pCurrentStream)
+                m_lStreamTime = m_pCurrentStream->GetStreamPlayTimeMs();
             m_lastWrittenSlot = playSlot;
+            LeaveCriticalSection(&PlayTimeLock);
         }
         else
         {
