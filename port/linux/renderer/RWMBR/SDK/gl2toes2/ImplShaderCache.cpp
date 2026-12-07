@@ -8,8 +8,10 @@
 
 #include "../../../Code/Core/fileMgr.h"
 #include "../../../../platform/platform.h"
-#include "../rq/RQBackend.h"
 #include "ImplShaderDefaults.h"
+
+// rq/RQBackend.cpp's (rq/RQBackend.h's headers clash with the game's, whose flags this unit has)
+bool RQBackendWantsMetalWindow();
 
 void InternalRegisterShader(unsigned int flags);
 
