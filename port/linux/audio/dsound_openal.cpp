@@ -20,8 +20,9 @@
 // at Efx).
 //
 // Panning (#4771): a 3D buffer is panned here with DirectSound's software-3D law on stereo speakers, as measured on
-// real Windows (PanGains), and a mono buffer reaches OpenAL Soft as stereo on direct channels, so its own panning
-// and listener aren't used.
+// real Windows (PanGains), and a mono buffer reaches OpenAL Soft in the device's channels on direct channels, so its
+// own panning and listener aren't used. On quad, 5.1, 6.1 or 7.1 speakers the device keeps its layout and a 3D buffer
+// is panned among them, as DirectSound's default algorithm does on a surround speaker setup (#4427, SurroundGains).
 //
 // The radio's bass EQ (#4631): SetFX's DirectSound ParamEq effects (CAEStreamingChannel::InitialiseEQ, SetBassEQ) are
 // peaking biquads run on the buffer's samples as the source reads them, as DirectSound runs its effect DMOs on a
@@ -209,7 +210,9 @@ pthread_mutex_t listenerLock = PTHREAD_MUTEX_INITIALIZER;
 // Windows. Distance, with a roll-off, is DirectSound's inverse law from its default minimum distance of 1 m.
 const float SOFTWARE_3D_GAIN = 0.5754399f;  // -4.8 dB
 
-void PanGains(const float position[3], float &left, float &right)
+// `position` against the listener in DirectSound's axes (x right, y ahead, z up, in metres) and DirectSound's level
+// for it: the software 3D's -4.8 dB, rolled off with distance if the listener has a roll-off
+void Relative(const float position[3], float &x, float &y, float &z, float &gain)
 {
     pthread_mutex_lock(&listenerLock);
     ListenerState l = listenerState;
@@ -226,23 +229,119 @@ void PanGains(const float position[3], float &left, float &right)
         sideLength = frontLength = topLength = 1.0f;
         side[0] = side[1] = side[2] = 0.0f;
     }
-    float x = (rel[0] * side[0] + rel[1] * side[1] + rel[2] * side[2]) / sideLength;
-    float y = (rel[0] * l.front[0] + rel[1] * l.front[1] + rel[2] * l.front[2]) / frontLength;
-    float z = (rel[0] * l.top[0] + rel[1] * l.top[1] + rel[2] * l.top[2]) / topLength;
+    x = (rel[0] * side[0] + rel[1] * side[1] + rel[2] * side[2]) / sideLength;
+    y = (rel[0] * l.front[0] + rel[1] * l.front[1] + rel[2] * l.front[2]) / frontLength;
+    z = (rel[0] * l.top[0] + rel[1] * l.top[1] + rel[2] * l.top[2]) / topLength;
 
-    float horizontal = sqrtf(x * x + y * y);
-    float t = 0.0f;
-    if (horizontal > 0.0f) {
-        t = x / (horizontal + fabsf(y) + 0.0183f * fabsf(z));
-        if (horizontal < 2.5f)
-            t *= horizontal / 2.5f;
-    }
-    float gain = SOFTWARE_3D_GAIN;
-    float distance = sqrtf(horizontal * horizontal + z * z);
+    gain = SOFTWARE_3D_GAIN;
+    float distance = sqrtf(x * x + y * y + z * z);
     if (l.rolloff > 0.0f && distance > 1.0f)
         gain /= 1.0f + l.rolloff * (distance - 1.0f);
+}
+
+// how much of the pan a sound gets (PanGains' t is the tangent of half its azimuth times this): 1 in the horizontal
+// plane from 2.5 m, less above or below and closer in, 0 straight above, below or at the listener
+float PanWidth(float x, float y, float z)
+{
+    float horizontal = sqrtf(x * x + y * y);
+    if (horizontal <= 0.0f)
+        return 0.0f;
+    float width = (horizontal + fabsf(y)) / (horizontal + fabsf(y) + 0.0183f * fabsf(z));
+    if (horizontal < 2.5f)
+        width *= horizontal / 2.5f;
+    return width;
+}
+
+void PanGains(const float position[3], float &left, float &right)
+{
+    float x, y, z, gain;
+    Relative(position, x, y, z, gain);
+    float horizontal = sqrtf(x * x + y * y);
+    float t = horizontal > 0.0f ? x / (horizontal + fabsf(y)) * PanWidth(x, y, z) : 0.0f;
     left = gain * sqrtf((1.0f - t) * 0.5f);
     right = gain * sqrtf((1.0f + t) * 0.5f);
+}
+
+// The output's speakers (#4427, surA). On PC, DirectSound's default 3D algorithm "pans the sound among the available
+// directional speakers" when Windows' speaker setup is a surround one (DSBUFFERDESC's DS3DALG_DEFAULT, on WDM
+// drivers), and plain left/right panning on stereo speakers, which is the law above. Until surA the port always gave
+// OpenAL Soft stereo (ALC_STEREO_BASIC_SOFT), so on quad, 5.1 or 7.1 speakers every sound was in the front pair (on
+// Windows and macOS) or copied front to back by the sound server (PulseAudio, PipeWire): a car behind the player was
+// heard ahead of him. Now the device's own layout is asked for (Device::Open), and on a surround one a 3D buffer is
+// panned among its speakers here (SurroundGains), with the stereo law's level and shape; a 2D buffer plays in the
+// front pair, as DirectSound plays a stereo or centred mono buffer, and the LFE channel gets nothing. Each layout is
+// OpenAL Soft's channel order for its format, with the speakers' azimuths in degrees clockwise from ahead (the usual
+// ITU placements); LFE has none.
+const float LFE = 1000.0f;
+struct SpeakerLayout
+{
+    const char *name;
+    int channels;
+    ALCint mode;          // ALC_OUTPUT_MODE_SOFT's
+    ALenum format;        // a 3D or mono buffer's samples, as floats in the device's own channels
+    DWORD speakerConfig;  // GetSpeakerConfig's DSSPEAKER_*
+    float azimuth[8];
+};
+const SpeakerLayout speakerLayouts[] = {
+    // DSSPEAKER_STEREO; PanGains' law, whose left and right are at -90 and 90 degrees
+    {"stereo", 2, ALC_STEREO_BASIC_SOFT, AL_FORMAT_STEREO_FLOAT32, 4, {-90.0f, 90.0f}},
+    // DSSPEAKER_QUAD
+    {"quad", 4, ALC_QUAD_SOFT, AL_FORMAT_QUAD32, 3, {-45.0f, 45.0f, -135.0f, 135.0f}},
+    // DSSPEAKER_5POINT1: FL FR FC LFE SL SR
+    {"5.1", 6, ALC_SURROUND_5_1_SOFT, AL_FORMAT_51CHN32, 6, {-30.0f, 30.0f, 0.0f, LFE, -110.0f, 110.0f}},
+    // DirectSound has no 6.1: DSSPEAKER_5POINT1. FL FR FC LFE BC SL SR
+    {"6.1", 7, ALC_SURROUND_6_1_SOFT, AL_FORMAT_61CHN32, 6, {-30.0f, 30.0f, 0.0f, LFE, 180.0f, -90.0f, 90.0f}},
+    // DSSPEAKER_7POINT1_SURROUND: FL FR FC LFE BL BR SL SR
+    {"7.1", 8, ALC_SURROUND_7_1_SOFT, AL_FORMAT_71CHN32, 8,
+     {-30.0f, 30.0f, 0.0f, LFE, -150.0f, 150.0f, -90.0f, 90.0f}},
+};
+const SpeakerLayout *speakerLayout = &speakerLayouts[0];  // the device's (Device::Open)
+bool directChannelsRemix;                                  // AL_SOFT_direct_channels_remix
+
+// DirectSound's software 3D on surround speakers: PanGains' law between the two speakers either side of the sound,
+// which on a stereo pair at -90 and 90 degrees is that law exactly. Between speakers a and b, b clockwise of a by s
+// degrees, a sound at d degrees from their middle has t = tan(d / 2) / tan(s / 4), -1 at a and 1 at b; a gets
+// (1 - t) / 2 of the power times PanWidth, and b (1 + t) / 2 times PanWidth. What PanWidth takes off the pan is
+// shared by every directional speaker alike, as the stereo law gives it to both channels. The power is constant at
+// -4.8 dB, as on stereo speakers. DirectSound's own law on surround speakers hasn't been measured (#4427).
+void SurroundGains(const float position[3], const SpeakerLayout &layout, float *gains)
+{
+    float x, y, z, gain;
+    Relative(position, x, y, z, gain);
+    float width = PanWidth(x, y, z);
+    float power[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    int directional = 0;
+    for (int i = 0; i < layout.channels; i++)
+        directional += layout.azimuth[i] != LFE;
+    if (width > 0.0f) {
+        float azimuth = atan2f(x, y) * (float)(180.0 / M_PI);
+        // the speakers either side: a the nearest at or anticlockwise of the sound, b the nearest clockwise of it
+        int a = -1, b = -1;
+        float fromA = 360.0f, toB = 360.0f;
+        for (int i = 0; i < layout.channels; i++) {
+            if (layout.azimuth[i] == LFE)
+                continue;
+            float back = fmodf(azimuth - layout.azimuth[i] + 720.0f, 360.0f);
+            float ahead = fmodf(layout.azimuth[i] - azimuth + 720.0f, 360.0f);
+            if (back < fromA) {
+                fromA = back;
+                a = i;
+            }
+            if (ahead > 0.0f && ahead < toB) {
+                toB = ahead;
+                b = i;
+            }
+        }
+        float spread = fromA + toB;
+        float t = tanf((fromA - spread * 0.5f) * (float)(M_PI / 360.0)) / tanf(spread * (float)(M_PI / 720.0));
+        power[a] += width * (1.0f - t) * 0.5f;
+        power[b] += width * (1.0f + t) * 0.5f;
+    }
+    for (int i = 0; i < layout.channels; i++)
+        if (layout.azimuth[i] != LFE)
+            power[i] += (1.0f - width) / (float)directional;
+    for (int i = 0; i < layout.channels; i++)
+        gains[i] = gain * sqrtf(power[i]);
 }
 
 // EAX 4.0's property ids (deps/eax40/include/eax.h's enums): the ones PC sets
@@ -283,10 +382,11 @@ const EFXEAXREVERBPROPERTIES eaxPresets[EAX_ENVIRONMENT_COUNT] = {
 // time. Between syllables and footsteps, where the tail is all there is, that's heard as the sound hopping from one
 // side to the other (the user's A/B of 2026-12-03: gone with GTASA_PORT_EAX=0). The game's positions don't come into
 // it: the tail swings as much for a still source as for one jittered by 20 cm a frame. Both tails' pans are therefore
-// focused towards the front by DEFAULT_FOCUS, which on stereo speakers (the port's only output, ALC_STEREO_BASIC_SOFT)
-// draws the two channels together (a correlation of 0.98): no 5 ms block of a tail is more than 3 dB off the middle,
-// and the presets' levels, delays and decays are EAX's as they were. GTASA_PORT_EAX_FOCUS sets it from 0 (EAX's
-// presets' zero pans, the full width; 0.5 and 0.6 leave a few swings) to 1 (one sound in the middle).
+// focused towards the front by DEFAULT_FOCUS, which on stereo speakers (ALC_STEREO_BASIC_SOFT) draws the two channels
+// together (a correlation of 0.98): no 5 ms block of a tail is more than 3 dB off the middle, and the presets' levels,
+// delays and decays are EAX's as they were; on surround speakers (speakerLayout) the tails lean to the front ones.
+// GTASA_PORT_EAX_FOCUS sets it from 0 (EAX's presets' zero pans, the full width; 0.5 and 0.6 leave a few swings) to 1
+// (one sound in the middle).
 const float STEREO_SEND_GAIN = 0.7071068f;  // -3 dB
 const float DEFAULT_FOCUS = 0.7f;
 struct Efx
@@ -604,12 +704,14 @@ class Buffer : public IDirectSoundBuffer8
     WORD channels, bits;
     DWORD fxCount;
     EqBand fx[MAX_FX];
-    // a mono buffer is given to OpenAL as stereo floats with its own gain per channel (Spread), so OpenAL Soft pans
-    // nothing: a 3D buffer at DirectSound's pan (PanGains, from its position, under lock), a 2D one at unity in each
-    // channel, as DirectSound plays a mono buffer at pan 0
+    // a mono buffer is given to OpenAL as floats in the device's channels (speakerLayout: stereo, or a surround
+    // layout) with its own gain per channel (Spread), so OpenAL Soft pans nothing: a 3D buffer at DirectSound's pan
+    // (PanGains or SurroundGains, from its position, under lock), a 2D one at unity in the front pair, as DirectSound
+    // plays a mono buffer at pan 0
     bool spread;
+    const SpeakerLayout *layout;  // the device's when the buffer was made
     float position[3];
-    float panLeft, panRight;  // the gains the last block ended at (OpenAL's mixer thread)
+    float pan[8];  // the gains the last block ended at (OpenAL's mixer thread)
     // what DirectSound would say of the buffer when OpenAL can't (a lost device stops every source): played and not
     // stopped since, nor at its end; under lock. And its pitch and the device it plays on, for playing on silently
     bool wantPlaying;
@@ -666,30 +768,41 @@ class Buffer : public IDirectSoundBuffer8
         return given;
     }
 
-    // a mono buffer's samples, read into the end of the block, as stereo floats from its start (each frame is
-    // written after it's read, and never over a frame still to be read), the gains going from the last block's to
-    // this one's across it
+    // the gains of a mono buffer's channels now: a 3D buffer's pan from its position, a 2D one's unity in the front
+    // pair (the first two channels of every layout)
+    void Gains(float *gains)
+    {
+        if (!(caps & DSBCAPS_CTRL3D)) {
+            for (int c = 0; c < layout->channels; c++)
+                gains[c] = c < 2 ? 1.0f : 0.0f;
+        } else if (layout->channels == 2)
+            PanGains(position, gains[0], gains[1]);
+        else
+            SurroundGains(position, *layout, gains);
+    }
+
+    // a mono buffer's samples, read into the end of the block, as floats in the layout's channels from its start
+    // (each frame is written after it's read, and never over a frame still to be read), the gains going from the last
+    // block's to this one's across it
     ALsizei Spread(unsigned char *to, ALsizei bytes)
     {
-        ALsizei frames = bytes / 8;
+        int count = layout->channels;
+        ALsizei frames = bytes / (4 * count);
         unsigned char *from = to + bytes - frames * blockAlign;
         ALsizei given = Read(from, frames * blockAlign) / blockAlign;
-        float left = 1.0f, right = 1.0f;
-        if (caps & DSBCAPS_CTRL3D)
-            PanGains(position, left, right);
+        float gains[8], steps[8];
+        Gains(gains);
+        for (int c = 0; c < count; c++)
+            steps[c] = given ? (gains[c] - pan[c]) / (float)given : 0.0f;
         float *out = (float *)to;
-        float stepLeft = given ? (left - panLeft) / (float)given : 0.0f;
-        float stepRight = given ? (right - panRight) / (float)given : 0.0f;
         for (ALsizei i = 0; i < given; i++) {
             float sample = bits == 16 ? ((short *)from)[i] * (1.0f / 32768.0f) : (from[i] - 128) * (1.0f / 128.0f);
-            float gainLeft = panLeft + stepLeft * (float)(i + 1);
-            float gainRight = panRight + stepRight * (float)(i + 1);
-            out[i * 2] = sample * gainLeft;
-            out[i * 2 + 1] = sample * gainRight;
+            for (int c = 0; c < count; c++)
+                out[i * count + c] = sample * (pan[c] + steps[c] * (float)(i + 1));
         }
-        panLeft = left;
-        panRight = right;
-        return given * 8;
+        for (int c = 0; c < count; c++)
+            pan[c] = gains[c];
+        return given * 4 * count;
     }
 
     static ALsizei AL_APIENTRY Callback(ALvoid *user, ALvoid *out, ALsizei bytes)
@@ -706,10 +819,12 @@ public:
     Buffer()
         : refs(1), primary(false), caps(0), source(0), alBuffer(0), data(NULL), size(0), sampleRate(0), blockAlign(1),
           volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0),
-          spread(false), panLeft(0.0f), panRight(0.0f), wantPlaying(false), pitch(1.0f), silentFrames(0.0),
+          spread(false), layout(speakerLayout), wantPlaying(false), pitch(1.0f), silentFrames(0.0),
           alDevice(NULL), next(NULL), previous(NULL)
     {
         position[0] = position[1] = position[2] = 0.0f;
+        for (int c = 0; c < 8; c++)
+            pan[c] = 0.0f;
         pthread_mutex_init(&lock, NULL);
         facet.owner = this;
     }
@@ -771,11 +886,8 @@ public:
         }
         spread = channels == 1;
         if (spread) {
-            alFormat = AL_FORMAT_STEREO_FLOAT32;
-            if (caps & DSBCAPS_CTRL3D)
-                PanGains(position, panLeft, panRight);
-            else
-                panLeft = panRight = 1.0f;
+            alFormat = layout->format;
+            Gains(pan);
         }
         alGenBuffers(1, &alBuffer);
         pAlBufferCallbackSOFT(alBuffer, alFormat, sampleRate, Callback, this);
@@ -784,10 +896,12 @@ public:
             return DSERR_GENERIC;
 
         // every buffer goes to the speakers as it is: a 2D buffer (the stream's, the silence) and a 3D one panned
-        // here (Spread)
+        // here (Spread). A surround buffer's channels that a device reopened on fewer speakers lacks are mixed into
+        // those it has, rather than dropped
         alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
         alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
-        alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
+        alSourcei(source, AL_DIRECT_CHANNELS_SOFT,
+                  spread && layout->channels > 2 && directChannelsRemix ? AL_REMIX_UNMATCHED_SOFT : AL_TRUE);
         // with EAX, a 3D buffer sends to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX)
         if ((caps & DSBCAPS_CTRL3D) && efx.on)
             efx.SetSend(source, 0);
@@ -900,7 +1014,7 @@ public:
             ended = false;
             // a sound starts at its own position's pan, not ramping from the last sound's
             if (spread && (caps & DSBCAPS_CTRL3D))
-                PanGains(position, panLeft, panRight);
+                Gains(pan);
         }
         pthread_mutex_unlock(&lock);
         if (state != AL_PLAYING)
@@ -1023,9 +1137,9 @@ public:
     void PlaySilently(double seconds, unsigned char *scratch, ALsizei size)
     {
         pthread_mutex_lock(&lock);
-        if (wantPlaying && size >= 8) {
+        ALsizei frameBytes = spread ? 4 * layout->channels : blockAlign;
+        if (wantPlaying && size >= frameBytes) {
             silentFrames += seconds * (double)sampleRate * (double)pitch;
-            ALsizei frameBytes = spread ? 8 : blockAlign;
             while (silentFrames >= 1.0 && wantPlaying) {
                 double frames = silentFrames < (double)(size / frameBytes) ? silentFrames : (double)(size / frameBytes);
                 ALsizei bytes = (ALsizei)frames * frameBytes;
@@ -1288,7 +1402,7 @@ class Device : public IDirectSound8
             if (!lost || now - lastTry < REOPEN_MS / 1000.0)
                 continue;
             lastTry = now;
-            // the default output, with the context's attributes (48000 Hz, stereo, no HRTF, EFX's send)
+            // the default output, with the context's attributes (48000 Hz, its speakers, no HRTF, EFX's send)
             bool back = ReopenDevice ? ReopenDevice(device, NULL, attributes) != ALC_FALSE
                                      : ResetDevice && ResetDevice(device, attributes) != ALC_FALSE;
             if (!back || DeviceLost(device))
@@ -1334,16 +1448,18 @@ public:
             fprintf(stderr, "gta_sa: no OpenAL device: no sound\n");
             return false;
         }
-        // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)), plain stereo and no HRTF (the 3D
-        // buffers are panned here, PanGains, and reach OpenAL Soft as stereo on direct channels)
+        // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)) and no HRTF (the 3D buffers are panned
+        // here, PanGains or SurroundGains, and reach OpenAL Soft in the device's channels on direct channels), on
+        // the device's speakers: plain stereo, or the surround layout it has (speakerLayout)
         int n = 0;
         attributes[n++] = ALC_FREQUENCY;
         attributes[n++] = 48000;
         attributes[n++] = ALC_HRTF_SOFT;
         attributes[n++] = ALC_FALSE;
+        int mode = -1;
         if (alcIsExtensionPresent(device, "ALC_SOFT_output_mode")) {
             attributes[n++] = ALC_OUTPUT_MODE_SOFT;
-            attributes[n++] = ALC_STEREO_BASIC_SOFT;
+            mode = n++;
         }
         // EAX's sources send to one slot, FXSlot0
         if (withEax && alcIsExtensionPresent(device, "ALC_EXT_EFX")) {
@@ -1351,11 +1467,34 @@ public:
             attributes[n++] = 1;
         }
         attributes[n] = 0;
+        speakerLayout = &speakerLayouts[0];
+        if (mode >= 0) {
+            // the layout OpenAL Soft picks for the device (its channel map, or OpenAL's own `channels` setting), kept
+            // if it's a surround one; GTASA_PORT_SURROUND=0 keeps stereo, as before #4427's surA
+            const char *surround = getenv("GTASA_PORT_SURROUND");
+            if (!(surround && surround[0] == '0')) {
+                attributes[mode] = ALC_ANY_SOFT;
+                context = alcCreateContext(device, attributes);
+                if (context && alcMakeContextCurrent(context) && alIsExtensionPresent("AL_EXT_MCFORMATS")) {
+                    ALCint output = 0;
+                    alcGetIntegerv(device, ALC_OUTPUT_MODE_SOFT, 1, &output);
+                    for (size_t i = 1; i < sizeof(speakerLayouts) / sizeof(speakerLayouts[0]); i++)
+                        if (speakerLayouts[i].mode == output)
+                            speakerLayout = &speakerLayouts[i];
+                }
+                alcMakeContextCurrent(NULL);
+                if (context)
+                    alcDestroyContext(context);
+                context = NULL;
+            }
+            attributes[mode] = speakerLayout->mode;
+        }
         context = alcCreateContext(device, attributes);
         if (!context || !alcMakeContextCurrent(context)) {
             fprintf(stderr, "gta_sa: no OpenAL context: no sound\n");
             return false;
         }
+        directChannelsRemix = alIsExtensionPresent("AL_SOFT_direct_channels_remix") != AL_FALSE;
         if (!alIsExtensionPresent("AL_SOFT_callback_buffer") ||
             !(pAlBufferCallbackSOFT = (LPALBUFFERCALLBACKSOFT)alGetProcAddress("alBufferCallbackSOFT"))) {
             fprintf(stderr, "gta_sa: OpenAL has no AL_SOFT_callback_buffer (OpenAL Soft 1.21 or later): no sound\n");
@@ -1381,8 +1520,8 @@ public:
         if (traceAudio) {
             ALCint frequency = 0;
             alcGetIntegerv(device, ALC_FREQUENCY, 1, &frequency);
-            fprintf(stderr, "gta_sa: OpenAL %s on %s, %d Hz, %s\n", alGetString(AL_VERSION),
-                    alcGetString(device, ALC_ALL_DEVICES_SPECIFIER), frequency,
+            fprintf(stderr, "gta_sa: OpenAL %s on %s, %d Hz, %s speakers, %s\n", alGetString(AL_VERSION),
+                    alcGetString(device, ALC_ALL_DEVICES_SPECIFIER), frequency, speakerLayout->name,
                     eax ? "EAX on EFX" : "no EAX");
         }
         return true;
@@ -1429,7 +1568,7 @@ public:
     HRESULT STDMETHODCALLTYPE SetCooperativeLevel(HWND, DWORD) { return DS_OK; }
     HRESULT STDMETHODCALLTYPE GetSpeakerConfig(LPDWORD config)
     {
-        *config = 4;  // DSSPEAKER_STEREO
+        *config = speakerLayout->speakerConfig;
         return DS_OK;
     }
 #if defined(_WIN32)
