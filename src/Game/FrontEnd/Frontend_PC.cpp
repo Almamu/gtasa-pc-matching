@@ -832,6 +832,54 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     return action_done;
 }
 
+#if defined(GTA_PORT)
+// The ports' languages (docs/linux-port.md#languages, not PC's). PC 1.0's US exe offers English and Spanish only
+// (aScreens's language screen), though the code above and CText::Load handle all five; its files have american.gxt
+// and spanish.gxt only. The European release's french.gxt, german.gxt and italian.gxt are the player's to copy into
+// text\. The language screen lists the languages whose GXT is there, in LANGUAGE order, with PC's first entry's place
+// and Back kept last; the system's language is the one in use when its GXT is there, else English (PC's US exe:
+// Spanish for a Spanish user, else English). gta_sa.set's saved language, read after this, wins as on PC.
+static bool8 LanguageTextExists(int32 Language)
+{
+    static const char *const Filenames[] = {"AMERICAN.GXT", "FRENCH.GXT", "GERMAN.GXT", "ITALIAN.GXT", "SPANISH.GXT"};
+
+    CFileMgr::SetDir("TEXT");
+    s_native fid = CFileMgr::OpenFile(Filenames[Language], "rb");
+    CFileMgr::SetDir("");
+    if (!fid)
+        return false;
+    CFileMgr::CloseFile(fid);
+    return true;
+}
+
+void InitialiseLanguages(int32 SystemLanguage)
+{
+    static const char *const Keys[] = {"FEL_ENG", "FEL_FRE", "FEL_GER", "FEL_ITA", "FEL_SPA"};
+    sMenuEntry *pEntries = aScreens[SCR_LANGUAGE].m_aEntries;
+    // PC's three entries, kept from the first call: English at the screen's place, Spanish placed after it, Back
+    static sMenuEntry First = pEntries[0];
+    static sMenuEntry Next = pEntries[1];
+    static sMenuEntry Back = pEntries[2];
+    int32 NumEntries = 0;
+
+    for (int32 Language = LANGUAGE_ENGLISH; Language <= LANGUAGE_SPANISH; Language++)
+    {
+        // English always: the game doesn't start without american.gxt
+        if (Language != LANGUAGE_ENGLISH && !LanguageTextExists(Language))
+            continue;
+        sMenuEntry Entry = NumEntries == 0 ? First : Next;
+        Entry.m_nAction = MENUOPT_LANGUAGE_ENGLISH + Language;
+        strncpy(Entry.m_szName, Keys[Language], sizeof(Entry.m_szName));
+        pEntries[NumEntries++] = Entry;
+    }
+    pEntries[NumEntries++] = Back;
+    memset(&pEntries[NumEntries], 0, (NUM_MENU_ENTRIES - NumEntries) * sizeof(sMenuEntry));
+
+    FrontEndMenuManager.m_PrefsLanguage =
+        SystemLanguage != LANGUAGE_ENGLISH && LanguageTextExists(SystemLanguage) ? SystemLanguage : LANGUAGE_ENGLISH;
+}
+#endif
+
 // List the mission packs (MPACK//MPACK<n>//MPACK.DAT in the user's documents, n up to 24): each file holds
 // '#'-separated fields, alternately a pack's id and its name. Then the pack list screen, or a "none found" one
 void CMenuManager::ProcessMissionPackNewGame()

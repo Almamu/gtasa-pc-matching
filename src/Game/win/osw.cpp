@@ -2104,7 +2104,17 @@ void InitialiseLanguage()
         break;
     }
 
+#if defined(GTA_PORT)
+    // the ports: the user's language when its GXT is in text\ (Frontend_PC.cpp's InitialiseLanguages, which also lists
+    // the languages there in the language screen), where PC's US exe takes Spanish or English
+    InitialiseLanguages(language == LANG_FRENCH    ? LANGUAGE_FRENCH
+                        : language == LANG_GERMAN  ? LANGUAGE_GERMAN
+                        : language == LANG_ITALIAN ? LANGUAGE_ITALIAN
+                        : language == LANG_SPANISH ? LANGUAGE_SPANISH
+                                                   : LANGUAGE_ENGLISH);
+#else
     FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
+#endif
 
     TheText.Unload(false);
     TheText.Load(false);
@@ -3067,6 +3077,18 @@ RwBool psInitialize()
 
     return TRUE;
 }
+
+#if defined(GTA_FIXES)
+// whether a movie the title sequence asks for is there (GTA_FIXES: the localised titles, below)
+static bool IntroMovieExists(const char *file)
+{
+    FILE *f = fopen(file, "rb");
+    if (!f)
+        return false;
+    fclose(f);
+    return true;
+}
+#endif
 
 void CreateVideoPlayer(int cmdShow, const char *file)
 {
@@ -4167,7 +4189,15 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     ReleaseVideoPlayer();
 
+#if defined(GTA_FIXES)
+                    // PC plays GTAtitlesGER.mpg on a French or German Windows whether it's there or not: the US
+                    // release has GTAtitles.mpg only, and its graph fails, a black screen until a key is pressed.
+                    // The titles the files have then
+                    if ((FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN) &&
+                        IntroMovieExists("movies\\GTAtitlesGER.mpg"))
+#else
                     if (FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN)
+#endif
                     {
                         CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
                     }

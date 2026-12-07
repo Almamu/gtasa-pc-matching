@@ -18,6 +18,13 @@ User Tracks, the gallery and settings.ini go in ~/.local/share/gtasa-pc ($XDG_DA
 PC's saves load as they are. The renderer (OpenGL ES 2 or Vulkan) is chosen in the selection window
 at every start. GTA_FIXES (the fixes of PC's own bugs) is on.
 
+Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
+French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
+folder into your game's text folder: Options > Language then lists every language whose file is
+there, and the locale (LANG) picks its language at the first start when its file is there (else English).
+The game asks for movies/GTAtitlesGER.mpg on a French or German locale: it plays it when
+it's there (from a European copy), else the US GTAtitles.mpg.
+
 Libraries: built on Ubuntu 24.04 against its packages, which it loads from the system (nothing is
 bundled): SDL2, EGL and GL ES 2 (Mesa or your GPU's driver), the Vulkan loader and shaderc, OpenAL
 Soft, libogg/libvorbisfile and FFmpeg 6 (libavformat60, libavcodec60, libavutil58, libswscale7,

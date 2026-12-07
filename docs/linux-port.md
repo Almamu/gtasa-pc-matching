@@ -1227,6 +1227,29 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
 
+### Languages
+
+PC 1.0's US exe offers **English and Spanish** in Options > Language (`aScreens`'s language screen has those two
+entries), and its files have only `american.gxt` and `spanish.gxt`. The code handles all five languages
+(`ProcessPCMenuOptions`'s `MENUOPT_LANGUAGE_*`, `CText::Load`'s file names, `InitialiseChangedLanguageSettings`), but
+only a `gta_sa.set` written by another copy can pick French, German or Italian there. `InitialiseLanguage` (osw.cpp)
+takes Spanish for a Spanish user and English for everyone else; a French or German system (`OS_Language`, the system
+language) gets `movies\GTAtitlesGER.mpg` for the title movie.
+
+The ports (`GTA_PORT`, Frontend_PC.cpp's `InitialiseLanguages`) offer **every language whose GXT is in `text/`**:
+copy `french.gxt`, `german.gxt` and `italian.gxt` from a European copy into the game's `text/` and they appear in the
+language screen, in PC's order, under PC's English entry and above Back. The locale (`LC_ALL`, `LC_MESSAGES`, `LANG`:
+`fr`, `de`, `it`, `es`; the user's language on Windows) picks its language when its file is there, else English.
+`gta_sa.set`'s saved language wins, as on PC. The German and French rules are PC's: French text sets
+`CLocalisation::SetFrenchGame` (as PC's menu does), German text plays the normal game, since PC's German game is
+chosen by `m_SystemLanguage`, which this exe never sets.
+
+Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32-bit Windows release too):
+- `CText::Load` doesn't check that the language's file opened: a `gta_sa.set` saved in French, German or Italian
+  crashes the US release's files at start (the first read of a null `FILE`). It loads English then.
+- The title movie: `GTAtitlesGER.mpg` on a French or German system whether it's there or not (PC's graph fails, a
+  black screen until a key; the port skipped the movie). `GTAtitles.mpg` then.
+
 ### Video modes
 
 PC offers only full-screen (exclusive) modes, from its D3D9 adapter, and starts in 800x600x32 (`psSelectDevice`). The
