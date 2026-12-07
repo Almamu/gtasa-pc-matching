@@ -52,10 +52,12 @@ static void CheckBadHandle(HANDLE handle)
     CHECK(GetLastError() == invalidHandle);
 }
 
+// The count is atomic: two of these run at once (CheckThreads' `early` and `late`), and a plain `+= 1`, one unlocked
+// `incl` on i386, lost one of the two when both came at the same moment: the check that both ran failed now and then
 static DWORD WINAPI ShortThread(LPVOID parameter)
 {
     Sleep(1);
-    *(volatile int *)parameter += 1;
+    __sync_fetch_and_add((volatile int *)parameter, 1);
     return 0;
 }
 
@@ -87,8 +89,12 @@ static void CheckThreads()
         while (ran < i + 1)
             Sleep(1);
     }
-    Sleep(50);  // each has returned: let them end
+    // each has returned: let them end. A kept stack never goes, so waiting longer on a loaded runner hides no leak
     long grown = MappedKb() - before;
+    for (int i = 0; i < 1000 && grown >= 64 * 1024; i++) {
+        Sleep(10);
+        grown = MappedKb() - before;
+    }
     CHECK(ran == 64);
     // 64 kept stacks were 512 MB; glibc keeps a few ended threads' stacks for reuse
     CHECK(grown < 64 * 1024);
@@ -106,7 +112,8 @@ static void CheckThreads()
     CHECK(CloseHandle(late));
     SetLastError(0);
     CHECK(!CloseHandle(late) && GetLastError() == invalidHandle);
-    for (int i = 0; i < 100 && ran < 66; i++)
+    // up to 10 seconds: long for a loaded runner, and a thread that never ends still fails
+    for (int i = 0; i < 1000 && ran < 66; i++)
         Sleep(10);
     CHECK(ran == 66);
 }
