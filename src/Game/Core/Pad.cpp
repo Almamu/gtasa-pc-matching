@@ -402,7 +402,10 @@ void CPad::StartShake(Int16 Duration, UInt8 Frequency, UInt32 DelayAfterThisOne)
         return;
     }
 
-    if (CTimer::GetTimeInMilliseconds() < NoShakeBeforeThis && Frequency <= NoShakeFreq)
+    // PC: `GetTimeInMilliseconds() < NoShakeBeforeThis`, so after the clock wrapped at 2^32 ms (49.7 days, which a save
+    // carries on) the pad dropped every shake no stronger than the last one before it until the clock came back round
+    // (#4427, wrapA): the signed difference
+    if ((Int32)(NoShakeBeforeThis - CTimer::GetTimeInMilliseconds()) > 0 && Frequency <= NoShakeFreq)
         return;
 
     if (Duration > ShakeDur)

@@ -2023,7 +2023,10 @@ void CShadows::UpdateStaticShadows()
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
             (!aStaticShadows[C].bFromTree ||
-             CTimer::m_snTimeInMilliseconds > aStaticShadows[C].TimeAdded + TREE_SHADOW_KEEP_TIME))
+             // PC: `m_snTimeInMilliseconds > TimeAdded + TREE_SHADOW_KEEP_TIME`, so a tree's shadow added before the
+             // clock wrapped at 2^32 ms (49.7 days) kept its slot until it came back round (#4427, wrapA): the time
+             // since (only ever the clock's time) is the unsigned difference, the same below the wrap
+             CTimer::m_snTimeInMilliseconds - aStaticShadows[C].TimeAdded > TREE_SHADOW_KEEP_TIME))
         {
             aStaticShadows[C].Free();
         }

@@ -318,10 +318,14 @@ void CHeli::ProcessControl()
                 {
                     CVector ShotOrigin = GetMatrix() * CVector(0.0f, 3.5f, -1.0f);
 
-                    if (CTimer::GetTimeInMilliseconds() >
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire &&
-                        CTimer::GetPreviousTimeInMilliseconds() <=
-                            m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    // A fix of PC's own (#4427, wrapA). PC compares the clock with the light's last miss plus the
+                    // wait, and the gun's next shot, as plain numbers, which go wrong when the clock wraps at 2^32 ms
+                    // (49.7 days, which a save carries on): a heli whose next shot was due then stopped firing until
+                    // the light lost the player, and one whose wait passed 2^32 opened fire at once. The times are
+                    // now the clock's signed differences from them; 0, a new heli's, still counts as long ago
+                    const UInt32 OpenFireTime = m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire;
+                    if ((Int32)(CTimer::GetTimeInMilliseconds() - OpenFireTime) > 0 &&
+                        (Int32)(CTimer::GetPreviousTimeInMilliseconds() - OpenFireTime) <= 0)
                     {
                         if (!CWorld::GetIsLineOfSightClear(ShotOrigin, TargetPos, true, false, false, false, false,
                                                            false, false))
@@ -331,10 +335,12 @@ void CHeli::ProcessControl()
                         }
                     }
 
-                    if (CTimer::GetTimeInMilliseconds() >
-                        m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)
+                    if (m_LastTimeSearchLightWasTooFarAwayToShoot == 0 ||
+                        (Int32)(CTimer::GetTimeInMilliseconds() -
+                                (m_LastTimeSearchLightWasTooFarAwayToShoot + WaitBeforeOpeningFire)) > 0)
                     {
-                        if (CTimer::GetTimeInMilliseconds() > m_LastTimeGunFired)
+                        if (m_LastTimeGunFired == 0 ||
+                            (Int32)(CTimer::GetTimeInMilliseconds() - m_LastTimeGunFired) > 0)
                         {
                             CVector TargetCoors, ToExtendAWeeBit, Temp;
 
@@ -893,7 +899,10 @@ void CHeli::UpdateHelis()
         bCreateNewsHeli = false;
 
     if (((bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_VCNMAV)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_POLMAV))) &&
-        CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
+        // PC: `GetTimeInMilliseconds() > TestForNewRandomHelisTimer`, so a test due when the clock wrapped at 2^32 ms
+        // (49.7 days) left no new police or news helis until it came back round (#4427, wrapA): the signed
+        // difference; 0, the start's, is due
+        (TestForNewRandomHelisTimer == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - TestForNewRandomHelisTimer) > 0))
     {
         TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + HELI_NEW_RANDOM_HELI_TIME;
 

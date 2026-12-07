@@ -105,7 +105,10 @@ void CSkidmarks::Update()
             }
             break;
         case CActiveSkidmark::INACTIVE:
-            if (CTimer::GetTimeInMilliseconds() > aSkidmarks[C].RemoveTime)
+            // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > RemoveTime`, so a skid mark fading
+            // when the clock wrapped at 2^32 ms (49.7 days) kept its slot (drawn at full strength, Render's test) until
+            // it came back round. Now the signed differences
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - aSkidmarks[C].RemoveTime) > 0)
             {
                 aSkidmarks[C].Status = CActiveSkidmark::EMPTY;
             }
@@ -178,7 +181,7 @@ void CSkidmarks::Render()
             int16 OverAllI;
 
             if (pSkidmark->Status == CActiveSkidmark::ACTIVE ||
-                CTimer::GetTimeInMilliseconds() < pSkidmark->FadeOutTime)
+                (Int32)(pSkidmark->FadeOutTime - CTimer::GetTimeInMilliseconds()) > 0)  // PC: `now < FadeOutTime`
             {
                 OverAllI = 255;
             }

@@ -55,7 +55,7 @@ void CExplosion::ClearAllExplosions()
         gaExplosion[i].m_fGroundZ = 0.0f;
         gaExplosion[i].m_pEntExplosionOwner = NULL;
         gaExplosion[i].m_pExplodingEntity = NULL;
-        gaExplosion[i].m_TimeExpires = 0.0f;
+        gaExplosion[i].m_TimeExpires = 0;
         gaExplosion[i].m_cExplosionActive = false;
         gaExplosion[i].m_ParticleTimer = 0.0f;
         gaExplosion[i].m_bMakeSound = true;
@@ -165,7 +165,10 @@ void CExplosion::Update()
 
         if (pExplosion->m_ActivationTime)
         {
-            if (CTimer::GetTimeInMilliseconds() > pExplosion->m_ActivationTime)
+            // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > m_ActivationTime`, so a delayed
+            // explosion waiting when the clock wraps at 2^32 ms (49.7 days, which a save carries on) never went off,
+            // and one whose delay passed 2^32 went off at once. The delay left is now the signed difference
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - pExplosion->m_ActivationTime) > 0)
             {
                 pExplosion->m_ActivationTime = 0;
                 if (pExplosion->m_fExplosionForce != 0.0f)
@@ -190,7 +193,11 @@ void CExplosion::Update()
         float fRad = pExplosion->m_fExplosionPropagationRate * CTimer::GetTimeStep();
         pExplosion->m_fExplosionRadius += fRad;
         CVector Temp = pExplosion->m_vecExplosionPosition;
-        int32 nTimeLeft = pExplosion->m_TimeExpires - CTimer::GetTimeInMilliseconds();
+        // (#4427, wrapA) PC keeps the end as a float and takes the clock from it as floats: past 2^24 ms the time left
+        // went in the float's steps (256 ms by 2^31), and when the clock wrapped at 2^32 ms (49.7 days, which a save
+        // carries on) an explosion going on then ended at once. The end is the clock's own time now, and the time
+        // left the signed difference; below 2^24 ms it's PC's
+        int32 nTimeLeft = (int32)(pExplosion->m_TimeExpires - CTimer::GetTimeInMilliseconds());
 
         switch (pExplosion->m_eExplosionType)
         {

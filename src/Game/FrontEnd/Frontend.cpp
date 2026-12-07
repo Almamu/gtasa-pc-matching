@@ -2189,7 +2189,10 @@ void CMenuManager::SwitchMenuOnAndOff()
                 {
                     CPlayerPed *pPlayer = FindPlayerPed();
                     if (pPlayer->GetWeapon()->m_eWeaponType != WEAPONTYPE_CAMERA ||
-                        CTimer::m_snTimeInMilliseconds >= pPlayer->GetWeapon()->m_nTimer)
+                        // PC: `m_snTimeInMilliseconds >= m_nTimer`, wrong across the clock's wrap at 2^32 ms
+                        // (#4427, wrapA; CWeapon::Update's note): the signed difference, 0 a new weapon's
+                        pPlayer->GetWeapon()->m_nTimer == 0 ||
+                        (Int32)(CTimer::m_snTimeInMilliseconds - pPlayer->GetWeapon()->m_nTimer) >= 0)
                     {
                         TheCamera.SetFadeColour(0, 0, 0);
                         TheCamera.Fade(0.0f, CCamera::FADE_OUT);

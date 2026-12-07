@@ -1834,7 +1834,12 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     if (FindPlayerVehicle()->GetModelIndex() != MODEL_AT400 &&
                         FindPlayerVehicle()->GetModelIndex() != MODEL_ANDROM)
                     {
-                        if (CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + PLANE_GEN_POLICE_PLANE_TIME)
+                        // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() >
+                        // GenPlane_LastTimeGenerated + ...` here and below, so after the clock wrapped at 2^32 ms
+                        // (49.7 days, which a save carries on) no plane was made until it came back round past the
+                        // last one's time. The time since the last one (only ever the clock's time, or 0) is now
+                        // the unsigned difference, the same below the wrap
+                        if (CTimer::GetTimeInMilliseconds() - GenPlane_LastTimeGenerated > PLANE_GEN_POLICE_PLANE_TIME)
                         {
                             Int32 NumPolicePlanes = 0;
                             CVehiclePool &VehPool = CPools::GetVehiclePool();
@@ -1871,7 +1876,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                             !(FindPlayerVehicle() &&
                               (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI ||
                                FindPlayerVehicle()->GetVehicleAppearance() == APR_PLANE)) &&
-                            CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + PLANE_GEN_SMALL_PLANE_TIME)
+                            CTimer::GetTimeInMilliseconds() - GenPlane_LastTimeGenerated > PLANE_GEN_SMALL_PLANE_TIME)
                         {
                             switch (CGeneral::GetRandomNumber() & 7)
                             {
@@ -1898,7 +1903,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     {
                         if (CPopCycle::m_bCurrentZoneIsGangArea && !CTheScripts::IsPlayerOnAMission())
                         {
-                            if (CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + PLANE_GEN_GANG_HELI_TIME)
+                            if (CTimer::GetTimeInMilliseconds() - GenPlane_LastTimeGenerated > PLANE_GEN_GANG_HELI_TIME)
                             {
                                 GenPlane_Status = PGEN_PLANEPENDING;
                                 GenPlane_ModelIndex = MODEL_POLMAV;
@@ -1920,7 +1925,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                             CWeather::WeatherRegion != WEATHERREGION_DESERT && !CPopCycle::m_bCurrentZoneIsGangArea &&
                             CWeather::OldWeatherType != WEATHER_SANDSTORM_DESERT &&
                             CWeather::NewWeatherType != WEATHER_SANDSTORM_DESERT &&
-                            CTimer::GetTimeInMilliseconds() > GenPlane_LastTimeGenerated + PLANE_GEN_BIG_PLANE_TIME &&
+                            CTimer::GetTimeInMilliseconds() - GenPlane_LastTimeGenerated > PLANE_GEN_BIG_PLANE_TIME &&
                             !AreWeInNoBigPlaneZone() &&
                             !(FindPlayerVehicle() &&
                               (FindPlayerVehicle()->GetVehicleAppearance() == APR_HELI ||
