@@ -1036,7 +1036,8 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   output's mixer starts (`ALC_DEVICE_CLOCK_SOFT` moves: about 1.5 s on a fresh PulseAudio null sink). Measured on the
   x86-64 port with OpenAL Soft 1.24.3 on a private PulseAudio of null sinks, fpsF's save, `pactl` removing every
   sink for 10 to 20 s and loading one back: in a car with the radio, mid-cutscene (SWEET1's), with the safehouse's
-  ambience and in the menu, the sound comes back within a second of the sink, the track where it would have been.
+  ambience and in the menu, the device is reopened within a second of the sink, and the sound plays again from where
+  the track would have been once the output starts (1.7 to 1.9 s on a fresh null sink).
   With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
   lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
   (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
