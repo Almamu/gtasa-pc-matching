@@ -207,6 +207,14 @@ CFire *CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
                                                  ? NumGenerationsAllowed
                                                  : gFireManager.m_nMaxGenerationsAllowed;
         pNewFire->m_Strength = 1.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC sets a fire's m_RemovalDist only in
+        // CFire::Initialise (FIRE_REMOVAL_DIST, at a new game or load), and a script's gang roadblock
+        // (CRoadBlocks::CreateRoadBlockBetween2Points) sets its burning wrecks' to ROADBLOCK_FIRE_REMOVAL_DIST after
+        // starting them. No start sets it (nor do Android's), so every later fire in a wreck's slot burnt on out to
+        // 92 m from the camera rather than 60. A new fire's distance starts at the default; the wrecks still set theirs
+        pNewFire->m_RemovalDist = FIRE_REMOVAL_DIST;
+#endif
 
         if (pStartedFireEntity)
             REGREF(pStartedFireEntity, &pNewFire->m_pEntityStartedFire);
@@ -294,6 +302,10 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
         pNewFire->m_bFirstGeneration = true;
         pNewFire->m_vLocation = vecLocation;
         pNewFire->m_Strength = 1.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): as in StartFire above
+        pNewFire->m_RemovalDist = FIRE_REMOVAL_DIST;
+#endif
 
         if (pBurningEntity->GetIsTypePed() && ((CPed *)pBurningEntity)->IsPlayer())
             pNewFire->m_nTimeToBurn = CTimer::GetTimeInMilliseconds() + FIRE_PLAYER_BURN_TIME;
@@ -704,6 +716,10 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
     pNewFire->m_pEntityStartedFire = NULL;
 
     pNewFire->m_Strength = Strength;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): as in StartFire above
+    pNewFire->m_RemovalDist = FIRE_REMOVAL_DIST;
+#endif
 
     if (pEntity)
     {
