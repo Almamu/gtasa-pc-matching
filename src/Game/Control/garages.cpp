@@ -584,7 +584,13 @@ void CGarage::Update(Int32 MyIndex)
             case GSTATE_CLOSED:
                 if (!CGarages::NoResprays)
                 {
-                    if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent)
+                    // A fix of PC's own (#4427, wrapA): PC tests only `GetTimeInMilliseconds() > TimeOfNextEvent`, 2 s
+                    // after the door shut. TimeOfNextEvent is saved, and the clock wraps to 0 after 2^32 ms (49.7
+                    // days) or starts again from 1 when a save's is over 4140000000 (savegame_overlay.cpp), so a
+                    // garage shut then stayed shut for 49.7 days, the player and car inside. The clock's signed
+                    // difference counts too; PC's own test still holds for a time far behind
+                    if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent ||
+                        (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfNextEvent) > 0)
                     {
                         SetState(GSTATE_OPENING);
                         bChargeMoney = false;
@@ -813,7 +819,9 @@ void CGarage::Update(Int32 MyIndex)
             break;
 
         case GSTATE_CLOSED:
-            if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent)
+            // PC: only `now > TimeOfNextEvent`, shut for 49.7 days after the clock's wrap or a load's restart (#4427)
+            if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent ||
+                (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfNextEvent) > 0)
             {
                 if (Type != GARAGE_BOMBSHOP3 || CStreaming::HasModelLoaded(MODEL_BOMB))
                 {
@@ -1111,7 +1119,9 @@ void CGarage::Update(Int32 MyIndex)
         case GSTATE_MISSIONCOMPLETED:
             if (Type == GARAGE_MISSION_KEEPCAR)
             {
-                if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent)
+                // PC: only `now > TimeOfNextEvent`, shut for 49.7 days after the clock's wrap or a load's restart (#4427)
+                if (CTimer::GetTimeInMilliseconds() > TimeOfNextEvent ||
+                    (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfNextEvent) > 0)
                 {
                     SetState(GSTATE_OPENING);
                 }
@@ -1852,7 +1862,10 @@ void CGarage::RemoveCarsBlockingDoorNotInside()
 
 void CGarages::PrintMessages()
 {
-    if (CTimer::GetTimeInMilliseconds() >= MessageStartTime && CTimer::GetTimeInMilliseconds() < MessageEndTime)
+    // PC: `now >= MessageStartTime && now < MessageEndTime`, which dropped a message on show at the clock's wrap past
+    // 2^32 ms and never showed one whose end came out past it (#4427, wrapA): the clock's signed differences instead
+    if ((Int32)(CTimer::GetTimeInMilliseconds() - MessageStartTime) >= 0 &&
+        (Int32)(CTimer::GetTimeInMilliseconds() - MessageEndTime) < 0)
     {
         // the original's DWARF declares pString here (Android's text nests TheText.Get in each call): cl evaluates
         // arguments right to left, and the original calls Get before the numbers are pushed
@@ -1941,8 +1954,9 @@ void CGarage::BuildRotatedDoorMatrix(CEntity *pDoor, float RotationAmount)
 // the inlined strcmp's first `cmp al, bl` is 38 D8 here, where cl gives 3A C3: nothing else differs
 void CGarages::TriggerMessage(char *pMessageID, Int16 NumberInString, UInt16 Duration, Int16 NumberInString2)
 {
-    if (strcmp(pMessageID, MessageIDString) == 0 && CTimer::GetTimeInMilliseconds() >= MessageStartTime &&
-        CTimer::GetTimeInMilliseconds() <= MessageEndTime)
+    // PC: `now >= MessageStartTime && now <= MessageEndTime`, as PrintMessages (#4427)
+    if (strcmp(pMessageID, MessageIDString) == 0 && (Int32)(CTimer::GetTimeInMilliseconds() - MessageStartTime) >= 0 &&
+        (Int32)(CTimer::GetTimeInMilliseconds() - MessageEndTime) <= 0)
     {
         if (CTimer::GetTimeInMilliseconds() - MessageStartTime > GARAGE_MESSAGE_REPEAT_AGE)
         {
