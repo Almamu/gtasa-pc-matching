@@ -9,7 +9,7 @@ definition order of the unit seems to move it. The two cases left on main are ha
 [11-27-0958](2026-11-27-0958-cl-13-writes-an-inlines-copy-where-its-body-is-parsed-so-definition-order-decides-and-every-called-inline-gets-one.md)
 says a copy is written where its body is parsed; this is what else can move it.
 
-**Try:** hdi's rules (#3750 [7259109766](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259109766);
+**Try:** hdi's rules (sa_modern#3750 [7259109766](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259109766);
 zsrv's scratch `fm/hdi/r9/t`, real cl 13 with `/O2 /Gy /GX /MT /J`, `kit/bb.sh`, and `kit/bbp.sh` for a real `/Yc` +
 `/Yu`):
 
@@ -66,5 +66,5 @@ IL of its own, as fea's entry already suspected
 No invented form is worth a ruling: the best is 5 → 4.
 
 **The lead that landed.** hdi's last line, that libGTASA's definition order might make handy's last five functions a
-later pass, was hdl's #4378 (see
+later pass, was hdl's sa_modern#4378 (see
 [the backed-order extension](2026-11-29-0628-a-cross-audit-of-the-other-fleets-merged-prs-runs-each-squash-against-its-parent-and-reads-a-fitted-order-against-libgtasas-definition-lines.md)).

@@ -1,6 +1,6 @@
-# 2026-12-05: the gym's training at high frame rates: the limits are time-based, the weights and the menu aren't (gym1, #4956)
+# 2026-12-05: the gym's training at high frame rates: the limits are time-based, the weights and the menu aren't (gym1, sa_modern#4956)
 
-Part of #4427 and #4956 (item 41). The user asked whether the gym's training limits are affected by the frame rate.
+Part of sa_modern#4427 and sa_modern#4956 (item 41). The user asked whether the gym's training limits are affected by the frame rate.
 The reference for these checks is 25 fps.
 
 **The machines.** They're streamed scripts in script.img (`gymtread`, `gymbike`, `gymbench`, `gymdumb`), object brains
@@ -27,7 +27,7 @@ With an unpinned bar (slower mashing), the treadmill's and bike's energy follow 
 drain is per time step).
 
 **Causes.**
-- The treadmill and bike are frame-rate independent with `GTA_FIXES`. Under PC's code the integer-ms clock (#4942)
+- The treadmill and bike are frame-rate independent with `GTA_FIXES`. Under PC's code the integer-ms clock (sa_modern#4942)
   slows the 250 ms ticks: 51.4 points a real minute at 60 fps and 48.2 at 300 on the treadmill. The uncapped excess is
   the time step's 0.01 floor (item 22, fpsF's): a fixed 8,000 fps run gave a gain every 2.88 s against 4.56. That floor
   is PC's own and is left as it is.
@@ -37,6 +37,6 @@ drain is per time step).
   hold of up to 400 ms at 25 fps, 200 at 60, 120 at 120 and 50 at 300. Uncapped, a 10 ms hold already failed.
 
 **No game-side fix.** Both are arithmetic and counters in the scripts' own variables, with no command to scale. They're
-written up on #5055 with offsets, and on the wiki's Known issues. No PR changes code.
+written up on sa_modern#5055 with offsets, and on the wiki's Known issues. No PR changes code.
 
 SilentPatch wasn't consulted: there was nothing in the game's code to fix.

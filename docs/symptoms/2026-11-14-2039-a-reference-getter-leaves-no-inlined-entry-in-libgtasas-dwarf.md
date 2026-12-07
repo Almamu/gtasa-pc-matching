@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
 Family: calls
 
 **Symptom:** a count-fragile function matches only with an unused local, and libGTASA's DWARF (`locals.py`'s `inlined`
-lines) lists no accessor where the draft calls a reference getter (#2511's rule: a getter the original didn't call is a
+lines) lists no accessor where the draft calls a reference getter (sa_modern#2511's rule: a getter the original didn't call is a
 temporary and a locals-class symbol too many). But the missing entry proves nothing for a getter that only returns a
 member's reference: it compiles to no instructions of its own, so clang leaves no `DW_TAG_inlined_subroutine` for it.
 `CPed::KillPedWithCar` (5f0360) has no `GetMoveSpeed` entry although Android's text (which matches libGTASA) calls

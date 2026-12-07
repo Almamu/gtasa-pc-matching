@@ -14,4 +14,4 @@ stores issue in statement order. `CSprite::Set4Vertices2D` 70e1c0 (54 bytes off)
 so did `sub_710d50` 710d50 (326) with `pBase = sub_70F930(n); pVertices = &pBase[k];`. In 70e1c0's log the first
 vertex's `fst [eax+12]` went from 25 successors to 41. A stepping `pv++` instead adds an `add eax, 1Ch` (196 bytes off).
 One pointer indexed (`&pv[n]`) doesn't help either. Android steps with `pv++`, so the reassignment is tagged FAKEMATCH
-#2826.
+sa_modern#2826.

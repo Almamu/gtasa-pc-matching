@@ -1,6 +1,6 @@
 # rw6b: RenderWare near-miss drafts, VC6 pass 6 (b)
 
-Half of the RW drafts left after #1950/#1959 (rw6pb list), statement-level forms as #1959 suggested.
+Half of the RW drafts left after sa_modern#1950/#1959 (rw6pb list), statement-level forms as sa_modern#1959 suggested.
 
 Matched: `RwD3D9DestroyVertexBuffer` (7f56a0), `RtAnimInterpolatorAddAnimTime` (7cd8d0),
 `RpHAnimHierarchyUpdateMatrices` (7c51d0). Each reference target checked by hand against the original's asm; the

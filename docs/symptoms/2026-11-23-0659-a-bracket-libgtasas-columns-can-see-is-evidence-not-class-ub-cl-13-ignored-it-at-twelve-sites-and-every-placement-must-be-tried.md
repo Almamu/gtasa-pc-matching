@@ -11,9 +11,9 @@ nothing?
 **Which brackets are class UB.** Only a bracket that no column can see. Examples are a float getter's
 `return (x);` ([11-22-1156](2026-11-22-1156-a-float-getters-return-bracket-is-a-header-form-that-turns-its-callers-x87-code-round.md))
 and a bracket round the second operand of `&&` (below). Those get a plain note under the maintainer's 2026-11-20
-ruling ([#3296](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7048409660)). A bracket that
-moves a column is evidence either way (lds17, #3899). If the form the columns show changes the bytes, the bracket is a
-`FAKEMATCH (#3818)` tag
+ruling ([gtasa-windows-matching#16](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7048409660)). A bracket that
+moves a column is evidence either way (lds17, sa_modern#3899). If the form the columns show changes the bytes, the bracket is a
+`FAKEMATCH (sa_modern#3818)` tag
 ([11-22-1800](2026-11-22-1800-a-kept-form-that-libgtasas-rows-or-dwarf-contradict-gets-a-fakematch-tag-unless-pcs-original-plausibly-differs.md)).
 
 `CShadows::StoreRealTimeShadow` (707ca0) is one of those tags. Its x line is
@@ -24,7 +24,7 @@ bracket on the x line would put 1336's `vmul` at 40. This is
 [11-21-0406](2026-11-21-0406-to-tell-whether-a-bracket-was-there-compare-the-rows-first-operator-column-with-a-never-bracketed-sister-row.md)'s
 sister-row test. Without the bracket, cl 13 gives 9 other bytes.
 
-**What cl 13 does with a redundant bracket (brk, #3907).** brk swept every accepted cl 13 function in cov's line-diff
+**What cl 13 does with a redundant bracket (brk, sa_modern#3907).** brk swept every accepted cl 13 function in cov's line-diff
 tables, in both directions. It changed 12 lines in 8 files, all with the same bytes (whole-file try-func):
 
 | site | function | change | libGTASA's row |
@@ -43,7 +43,7 @@ So cl 13 made the same code with and without each of these brackets. They cover 
 `x -= (a * k)` is the only redundant bracket seen so far that changes the bytes. A float bracket is still a paren node
 ([11-21-0004](2026-11-21-0004-a-redundant-float-bracket-is-one-paren-node-plus-one-on-every-later-tv-and-four-other-forms-give-the-same.md)),
 and it matters only where something later depends on the count. So try-func the whole file after each one. The tags
-whose invented part is a bracket stay tags: CastShadowEntityXY (#2735, rows 2812/2904) and FightHitCar (#2055, rows
+whose invented part is a bracket stay tags: CastShadowEntityXY (sa_modern#2735, rows 2812/2904) and FightHitCar (sa_modern#2055, rows
 1164/1168). Their rows agree that the original had no bracket there.
 
 **How a bracket moves the columns.** Removing one moves the columns inside it by -1 and those after it by -2. Adding
@@ -58,7 +58,7 @@ instructions put the first test's compare at the `&&`, though brk's PR says the 
 (below) is the exception: both its tests are free of side effects, and the code runs our second one first, so its
 `vcmpe` takes the `&&` column. Either way, a bracket
 round the first test shows as +1 at its operator and +2 at the `&&`. A bracket round the second operand has no column
-of its own unless that operand has columns, so it's class UB. Don't add it, as room isn't evidence (#3418).
+of its own unless that operand has columns, so it's class UB. Don't add it, as room isn't evidence (sa_modern#3418).
 
 **Try every placement.** A bracketed expression's start column can be read as the bracket's or as its first
 token's. In `CCollision::ProcessSphereSphere` (416450, Collision.cpp:1809), libGTASA's row 1056 has the `vcmpe`
@@ -77,7 +77,7 @@ that fits, round any node. Only sites with exactly one placement landed. brk lef
 brk also left 825 insertion candidates unverified, because one length change explains the row as well. The kit and
 lists are in `~/.cache/gtasa-pc/fm/brk/` (`README.txt`, `leads.txt`).
 
-**Pin the row's depth from a neighbouring row before reading a shift (aud31, #3919).** Work out the line's
+**Pin the row's depth from a neighbouring row before reading a shift (aud31, sa_modern#3919).** Work out the line's
 indentation from a row of the same block whose shape is fixed, then compute where the bare text's tokens fall at that
 depth. Don't take the offset from the row itself. In `DrawScriptSpritesAndRectangles`, the rows for script.cpp:1021-1022
 are 3063 and 3064, with the `vmul` at :18 and the `vadd`/`vsub` at :31. The `x2 += CentreX;` row below them, 3065, has
@@ -93,7 +93,7 @@ Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md]
 a readable form and need no FAKEMATCH tag where libGTASA differs, so the bracket tag above is history. The columns
 are still how to read where the original's brackets were.
 
-**A bracketed first test puts the condition-start rows on its `(` (lds23, #4048).** `CAERadioTrackManager::IsRadioOn`
+**A bracketed first test puts the condition-start rows on its `(` (lds23, sa_modern#4048).** `CAERadioTrackManager::IsRadioOn`
 (4e8350) loads `m_nRadioStatus` at 1211:6, and its final `cmpeq`/`beq` at 1211:5 and the `movs r0, #0x1` after it
 (line 0, column 5) sit one column left of that load (re-read). `\tif((m_nRadioStatus == RADIO_STOPPED)` puts the inner
 `(` at :5 and the member at :6. Without the bracket the branch would sit at the load's column. The next `&&` at :95

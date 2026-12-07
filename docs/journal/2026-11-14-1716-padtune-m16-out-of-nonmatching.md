@@ -6,8 +6,8 @@
   - CCam's four bump statics in Android's place and order, after `m_nCamBumpedTime`. `CAM_BUMPED_SWING_PERIOD` moved
     there from after `Process_Cam_TwoPlayer_InCarAndShooting`.
   - Pad.h's `GetAmountWheelMoved`, in Android's order after `GetMsWheelBackward`.
-  - Camera.cpp's M16 block, with its three includes where #2481 left them.
-- Two of WeaponInfo.h's invented reserve getters (#2109), `GetOnlyFreeAim` and `GetFirstPerson`, pay for them. Their
+  - Camera.cpp's M16 block, with its three includes where sa_modern#2481 left them.
+- Two of WeaponInfo.h's invented reserve getters (sa_modern#2109), `GetOnlyFreeAim` and `GetFirstPerson`, pay for them. Their
   call sites now use Android's `IsWeaponFlagSet(WEAPONINFO_...)`: TaskPlayer.cpp x3, PlayerPed.cpp x1.
 - No pad is added or changed. On main b57f109a7 (no pads left anywhere) every count-fragile function still matches.
 

@@ -1,10 +1,10 @@
-# 2026-11-14: colhdr, the bracketed normal decompression goes in (#2213, #2214)
+# 2026-11-14: colhdr, the bracketed normal decompression goes in (sa_modern#2213, sa_modern#2214)
 
 ## Done
 
 - `CompressedFloat.h`'s `DecompressNormalFloat` returns `(i / 4096.0f)` and `CColTrianglePlane::GetNormalOffset`
-  returns `(m_compressedNormalOffset / 128.0f)`, the header's own bracket style (fmz's lead, #2336). With them
-  `CCollision::SphereCastVersusVsPoly` (415cf0, #2213) and `CGlass::CarWindscreenShatters` (71c2b0, #2214) match with
+  returns `(m_compressedNormalOffset / 128.0f)`, the header's own bracket style (fmz's lead, sa_modern#2336). With them
+  `CCollision::SphereCastVersusVsPoly` (415cf0, sa_modern#2213) and `CGlass::CarWindscreenShatters` (71c2b0, sa_modern#2214) match with
   Android's unbracketed text, and their FAKEMATCH brackets are gone.
 - `CCollision::ProcessColModels` (4185c0), 8 bytes off under the new header, matches again: both wheel-offset statements
   bracket their three products, `(r * r) - (y * y) - (x * x)`, and the wheel test is Android's unbracketed one.

@@ -13,4 +13,4 @@ PedGroup.cpp's ComputeResponseGather (83e270) call 46a610, and nothing calls 46a
 
 **Try:** check which copy the object's code calls (`objdump -r` of the funclet: `??1CEntitySeekPosCalculatorStandard`)
 and which one nothing calls (the base's, which cl emits anyway), then swap the two rows' names in config/matched/ and
-drop the alias rows. Same bytes, and LINK's image loses the 3 differing `jmp`s (lft, 2026-11-25, #3736).
+drop the alias rows. Same bytes, and LINK's image loses the 3 differing `jmp`s (lft, 2026-11-25, sa_modern#3736).

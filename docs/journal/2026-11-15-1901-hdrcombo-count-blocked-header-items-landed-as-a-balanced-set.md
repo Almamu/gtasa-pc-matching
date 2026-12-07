@@ -27,7 +27,7 @@ keeps every function in its window:
 | train 6f8170 | -32..-18, -16..+31 |
 | carctrl 430050 (and 4341c0, 435830) | -32..-29, -25..+15, +18..+31 |
 
-Init_overlay is wider than #2655 said: only -1 and +1..+15 fail.
+Init_overlay is wider than sa_modern#2655 said: only -1 and +1..+15 fail.
 
 **Shift of each item** (Camera, Stats, Init_overlay, ControllerConfig, PedGroup, shopping, EventHandler, train, carctrl):
 

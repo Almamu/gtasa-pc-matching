@@ -1,6 +1,6 @@
 # 2026-11-13: scheduler-region pass over the capped drafts (rgn)
 
-**Done:** applied the 80-instruction region rule (symptoms 2026-11-13-0353 and 0442) to the capped drafts #2122 left
+**Done:** applied the 80-instruction region rule (symptoms 2026-11-13-0353 and 0442) to the capped drafts sa_modern#2122 left
 untried, then ran `capscan.py` over all 198 game drafts (52 have a capped block). `CHud::DrawCrossHairs` (58e020) went
 from 58 to 26 bytes: the M16 branch matches with ch_pos_x and ch_pos_y written alike, each with its right-hand side and
 its half-size product in brackets (six pseudo-instructions before the break, which then falls after the second Draw).
@@ -21,7 +21,7 @@ PlaceOnRoadProperly (x87 stack in an 18-node block), ProcessPlayerJet (30-node b
 (a store moved across a branch), DrawCrossHairs' last 26 bytes (register choice).
 
 **Next:** the natural sources of whole groups of nodes are what's missing: ScanWorld's 24 (six per frustum line?) and
-ProcessAIHeli's 6. Dropped float copies (0442) are the other kind of `#615`: a header or local form that passes floats
+ProcessAIHeli's 6. Dropped float copies (0442) are the other kind of `sa_modern#615`: a header or local form that passes floats
 through more copies is the place to look, not more brackets. Capped drafts not looked at here (claimed in the last
 hours or large): RenderHeatHaze/Render 4a1940/4a2c40, PrintMap, CRope::Update, CWeaponEffects::Render,
 CreateRoadBlockBetween2Points, ProcessOneOccluder, CarWindscreenShatters, UpdateCarOnRails 436540 (38 instructions),

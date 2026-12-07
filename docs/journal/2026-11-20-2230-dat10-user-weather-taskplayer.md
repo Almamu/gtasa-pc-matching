@@ -1,4 +1,4 @@
-# 2026-11-20: dat10, user.cpp's, Fire.cpp's and FileMgr.cpp's `.bss`, weather.cpp's last 4 bytes, TaskPlayer.cpp's statics (#2746)
+# 2026-11-20: dat10, user.cpp's, Fire.cpp's and FileMgr.cpp's `.bss`, weather.cpp's last 4 bytes, TaskPlayer.cpp's statics (sa_modern#2746)
 
 **user.cpp** (ba1788-ba1900, 0x178 bytes): Android's three definitions (`CUserDisplay::PlaceName`, `OnscnTimer`,
 `CurrentVehicle`) give the original's section. dat9 found that the original's `.CRT$XCU` for the file (8a4bb8) has only
@@ -26,5 +26,5 @@ asm's three labels there in config/labels. Both asm files are gone.
   means they're defined ahead of the names, where Android has them after (its FileMgr.cpp:15-16). The row grew at its
   end by hand (256 to 264 bytes), with the asm's two labels in config/labels.
 
-**Gates:** see the pull request. data-coverage.py on 4ad64a7f7 (with #3631) and after: `.bss` 0x73f8 bytes in 31 files
+**Gates:** see the pull request. data-coverage.py on 4ad64a7f7 (with sa_modern#3631) and after: `.bss` 0x73f8 bytes in 31 files
 to 0x6e90 in 28; `.data` 0x11f7 in 35 to 0x11e7 in 33; `.rdata` unchanged.

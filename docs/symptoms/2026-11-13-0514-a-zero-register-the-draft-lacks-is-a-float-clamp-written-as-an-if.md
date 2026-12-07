@@ -16,6 +16,6 @@ compiles to `fcom; fst; test ah, 41h; je; fstp st(0); fld 0.0f; fstp`, which nev
 stores one, inside the function's loop, and with it the zero is in ebp everywhere (the constants log already had the
 constant 0 at `refs=30` with the macro, and the allocator's log a `tv0` picked for ebp that no code used, so neither
 log shows the difference by itself). 496 bytes are left, which went with the `if`/`else`
-of the collision test turned round so that the long arm comes first, as the original lays it out (FAKEMATCH #2135 for
+of the collision test turned round so that the long arm comes first, as the original lays it out (FAKEMATCH sa_modern#2135 for
 both). So for a missing zero register, read every store of that register in the original, not only the pushes and
 compares: the one that isn't an integer in the source is the statement to rewrite.

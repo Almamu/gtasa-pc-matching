@@ -1,6 +1,6 @@
 # inlflag: what sets the inliner's caller flag 0x40000000
 
-#2566 left one term of cl 13's inline bonus unread: bit 0x40000000 at +84h of the caller's record adds
+sa_modern#2566 left one term of cl 13's inline bonus unread: bit 0x40000000 at +84h of the caller's record adds
 cost * w / 65534 to the argument bonus. This run found what sets it and checked the term.
 
 - The only writer is C2 107b863e. 107686ba calls it before the inliner, only for a function whose symbol carries bit
@@ -16,7 +16,7 @@ cost * w / 65534 to the argument bonus. This run found what sets it and checked 
   (18 sites). The bonus formula was checked by forcing the count: 15 initialiser sites dropped by exactly
   floor(cost78 * w / 65534). The divisor is 65534 (the magic multiply 0x20005).
 - 606ba0 (#55): its caller is a member function, so the flag can't be set there. The constructor's verdict split can't
-  come from the caller side, and the draft stays at 39 with #2566's notes. The other drafts whose comments blame an
+  come from the caller side, and the draft stays at 39 with sa_modern#2566's notes. The other drafts whose comments blame an
   inline verdict (463c50, 406df0, 407180, 5f7540, 712f50, 582780) are ordinary functions too, so the rule changes none
   of them.
 - IDA copy with names: ~/.cache/gtasa-pc/ida/inlflag/C2.DLL.i64 (`inl_mark_static_init_fn`,

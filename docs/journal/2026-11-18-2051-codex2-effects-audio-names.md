@@ -2,7 +2,7 @@
 
 ## Done
 
-Claimed the three small effects emitters under #3108: `AEFireAudioEntity.cpp`, `AEExplosionAudioEntity.cpp` and `AEWaterCannonAudioEntity.cpp`. Worked on `codex2-3108-effects-audio-names` from upstream main `67724cd77`, in the isolated codex2 checkout.
+Claimed the three small effects emitters under sa_modern#3108: `AEFireAudioEntity.cpp`, `AEExplosionAudioEntity.cpp` and `AEWaterCannonAudioEntity.cpp`. Worked on `codex2-3108-effects-audio-names` from upstream main `67724cd77`, in the isolated codex2 checkout.
 
 Named the fire, vehicle-thrust, collision-water, frontend and explosion bank/slot/sound IDs using existing `Audio/PC` enums. Named `AUDIO_EVENT_EXPLOSION`. Added the DWARF's anonymous `AE_WATER_CANNON_*` index enum to its owning header, and used its names for sound channels, loop bounds and the sound array's length.
 

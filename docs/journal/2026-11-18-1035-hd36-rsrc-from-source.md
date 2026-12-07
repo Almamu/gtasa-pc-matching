@@ -1,4 +1,4 @@
-# 2026-11-18: hd36, `.rsrc` from a resource script (#2746)
+# 2026-11-18: hd36, `.rsrc` from a resource script (sa_modern#2746)
 
 **Done:** `.rsrc` is built from `src/Game/win/gta_sa.rc` instead of `asm/rsrc/00cb0000.asm`. The script has the device
 selection dialog (104) that osw.cpp's `DialogFunc` runs, and the icon (group 100, icon 1). The icon is kept as text,

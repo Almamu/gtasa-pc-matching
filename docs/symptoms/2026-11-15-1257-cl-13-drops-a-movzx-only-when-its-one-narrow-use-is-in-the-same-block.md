@@ -19,6 +19,6 @@ colouring. Tiny cases a, b, d, g.cpp in ida/movzx/kit.
 the byte don't. A join that has only one way in is merged before the pass, so the boundary has to be a join whose
 other edge dies later. In 5d8980 `IsEnvirinmentMappingSupprted` the whole function matches with
 `RwBool r = (bool8)(pCaps->ShadeCaps >> 9); bool bDebug = false; if (bDebug) r = 0; return r & 1;` (an empty
-`for (i = 0; i < 0; i++)` loop does it too, `if (0)` doesn't). That text is invented (#2626's late-folded reader
+`for (i = 0; i < 0; i++)` loop does it too, `if (0)` doesn't). That text is invented (sa_modern#2626's late-folded reader
 family), and the function is PC only with nothing in libGTASA, so it stays a draft with the form in its comment. To
 get rid of an unwanted movzx, put the mask in the same statement as the widening, and give the value one use.

@@ -1,12 +1,12 @@
 # 2026-11-17: _rpD3D9GenerateVertexShader (75f0b0): the spot loop's read gone and the exe's frame
 
-**Done:** on top of #2967, `_rpD3D9GenerateVertexShader` (`src/RenderWare/driver/d3d9/d3d9vertexshader.c`) loses
+**Done:** on top of sa_modern#2967, `_rpD3D9GenerateVertexShader` (`src/RenderWare/driver/d3d9/d3d9vertexshader.c`) loses
 the volatile read in the spot loop and gets the exe's frame. try-func's scorer goes from 68 masked / 143 raw to
 63 / 66; the cut copy goes from 38 / 124 to 33 / 47. Still a draft.
 
 **Found:**
 - Spot loop: `offset = offsetSpotLights + 1 + i * 4;` at the top of the body, then `offset`, `offset + 1` and
-  `offset + 2` (tagged FAKEMATCH #2898). VC6 makes no "+ 2" temp, so numLightsGroup keeps ebx and the loop is the
+  `offset + 2` (tagged FAKEMATCH sa_modern#2898). VC6 makes no "+ 2" temp, so numLightsGroup keeps ebx and the loop is the
   exe's instruction for instruction. With a local for "+ 0" or "+ 3", or a running offset, it is the same as before
   or worse.
 - Frame: numLightsType, base and numLightsGroup declared in each light type's block (raw 118 -> 49), and useNormals

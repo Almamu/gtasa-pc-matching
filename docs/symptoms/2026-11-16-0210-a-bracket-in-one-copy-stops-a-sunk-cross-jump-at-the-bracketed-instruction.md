@@ -10,10 +10,10 @@ merges the outer else's two arms first and the i == iHighestY copy keeps its own
 on (4 masked instructions). Gotos, debug readers, arm orders, `?:` and locals for the argument all left `n=9`.
 
 **Try:** redundant brackets round the float expression in one copy: `CMaths::Floor((leftValue - leftDelta))`. The
-bracket's pseudo-instruction (`#615`) emits nothing but is still in the instruction list when the jump optimiser runs (the
+bracket's pseudo-instruction (`sa_modern#615`) emits nothing but is still in the instruction list when the jump optimiser runs (the
 scheduler, which consumes it, comes after), so the backward match stops there and the copy keeps everything ahead of it.
 72cae0 matched with the bracket in either of the two arms' copies, and not with it in both. It's invented text unless
-libGTASA's columns show the bracket, so tag it (FAKEMATCH #2749).
+libGTASA's columns show the bracket, so tag it (FAKEMATCH sa_modern#2749).
 
 (fm-2749, 2026-11-17) A same-type cast does the same: `CMaths::Floor((float)(leftValue - leftDelta))` in the
 i == iHighestY copy also matches 72cae0, so the cast of a float to float leaves a node in the instruction list like

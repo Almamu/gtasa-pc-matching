@@ -6,13 +6,13 @@ Family: tools
 free before an operand, and a nested bracket form fills them exactly, for example `0.5f + ((((scale *
 (camera->viewOffset.y)))))` for CameraBuildPerspViewMatrix's `+` at 432:33, `*` at 432:45 and `y` at 432:67 (libGTASA's
 bacamera.cpp). That form is what VC6 needs, so it reads as the original's text. r4f landed both view matrix builders
-that way in #4156 (main's bacamera.c:228) and closed #2291, as
+that way in sa_modern#4156 (main's bacamera.c:228) and closed sa_modern#2291, as
 [11-25-2232](2026-11-25-2232-a-vc6-scheduler-count-in-rw-code-can-come-from-the-brackets-libgtasas-columns-place-with-the-sdks-own-macros.md)
 records.
 
 **Try:** before calling a bracket count column-backed, put a one-pair form padded with spaces through colfit (fm's
 `colk/colfit.py`, [11-26-0033 method](2026-11-26-0033-the-originals-text-can-be-rebuilt-from-libgtasas-line-and-column-table-fit-candidates-with-colfit-then-test-the-fitting-text-under-cl-13.md)).
-The columns show where characters sit, not which characters they are. aud65 (#4161) spliced both builders into
+The columns show where characters sit, not which characters they are. aud65 (sa_modern#4161) spliced both builders into
 Android's RWMBR bacamera.cpp in libGTASA's line layout (`colfit.py CameraSync FILE --whole --inl`, the inlined
 callee's rows compared). The perspective builder's 33 rows came out identical, with the same instructions, for all of
 these:
@@ -33,8 +33,8 @@ Under VC6 (whole-file try-func on bacamera.c), the column-fitting one-pair forms
 +120) and 23 in CameraBuildParallelViewMatrix (from +10c), the plain SDK-macro numbers. In r4f's grid of 24
 column-consistent forms, only one matches, and moving one pair between lines costs 4 bytes. Each nested pair round
 float arithmetic is a VC6 scheduler paren node, so the total and where they sit are the scheduler's payment, the one
-the old local macro copies made, moved into the statements. aud65 reopened #2291, narrowed to the counts, and
-aud65's #4161 put a `FAKEMATCH (#2291)` paragraph back on them (main's bacamera.c:201 and 337), comments only, same
+the old local macro copies made, moved into the statements. aud65 reopened sa_modern#2291, narrowed to the counts, and
+aud65's sa_modern#4161 put a `FAKEMATCH (sa_modern#2291)` paragraph back on them (main's bacamera.c:201 and 337), comments only, same
 bytes. The SDK's RwV3dScale/RwV3dIncrementScaled (one row at column 5 per call) and `pos.z =
 -RwV3dDotProduct(&cameraLTM->pos, &cameraLTM->at)` (447:9 and 447:10, libGTASA's) stay, because those are backed.
 

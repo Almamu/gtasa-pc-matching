@@ -1,6 +1,6 @@
-# 2026-12-05: (numC) WaterLevel.cpp's numbers named (#4452)
+# 2026-12-05: (numC) WaterLevel.cpp's numbers named (gtasa-windows-matching#32)
 
-num5's #5030 named `WATER_MAX_POLY_SIZE` and left the rest of WaterLevel.cpp with a comment. This names what has a
+num5's sa_modern#5030 named `WATER_MAX_POLY_SIZE` and left the rest of WaterLevel.cpp with a comment. This names what has a
 meaning beyond its one use, all in `WaterLevel.h` next to the earlier water names, each invented (real names unknown;
 Android's WaterLevel.cpp has every one as a literal).
 

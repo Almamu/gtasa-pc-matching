@@ -1,4 +1,4 @@
-# 2026-11-23: #3750 (pch3) a precompiled inline waits by its place in the header, not for the end of the unit
+# 2026-11-23: sa_modern#3750 (pch3) a precompiled inline waits by its place in the header, not for the end of the unit
 
 **Asked:** how the original's precompiled header was made or used, so that cl 13 gives the class headers' accessors
 no first touch in `.bss` and no wait in emission order, while the maths headers' inlines still wait (pch2's leads).

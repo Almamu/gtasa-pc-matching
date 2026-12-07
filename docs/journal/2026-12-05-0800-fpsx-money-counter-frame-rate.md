@@ -1,6 +1,6 @@
-# 2026-12-05: the HUD's money counter rolls at the same speed at every frame rate (GTA_FIXES, fpsX, #4956)
+# 2026-12-05: the HUD's money counter rolls at the same speed at every frame rate (GTA_FIXES, fpsX, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsX's audit of the audio and HUD code (the list is on #4956). The reference for these
+Part of sa_modern#4427 and sa_modern#4956, from fpsX's audit of the audio and HUD code (the list is on sa_modern#4956). The reference for these
 fixes is 25 fps.
 
 **The counter.** `CPlayerInfo::Process` moves `DisplayScore`, the money the HUD shows, towards `Score` once a frame by
@@ -21,5 +21,5 @@ of exactly 1000/R ms of game time; uncapped on the real clock. The money changed
 | uncapped | 0.005 / 0.017 / 0.022 / 0.021 / 0.061 s | 0.69 / 2.25 / 2.85 / 2.85 / 7.37 s |
 
 **The change.** Under `#if defined(GTA_FIXES)` the step is taken only in a frame that starts a new
-`DISPLAY_SCORE_STEP_MS` (40) of the game clock, one of PC's 25 fps frames (as #5168's upside-down check). At 25 fps
+`DISPLAY_SCORE_STEP_MS` (40) of the game clock, one of PC's 25 fps frames (as sa_modern#5168's upside-down check). At 25 fps
 that's every frame, so nothing changes. Below 25 fps it stays a step a frame, as PC's.

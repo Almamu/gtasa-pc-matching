@@ -12,7 +12,7 @@ fld [a]; mov [esp+1Ch], 1; fsub [b]; fcomp [c]; fnstsw ax; test ah, 41h; je L; m
 L: fild [esp+1Ch]; fabs; fcomp [fZero]; fnstsw ax; test ah, 44h; jnp skip
 ```
 
-Seen in `CTaskComplexGoPickUpEntity::ControlSubTask` (691d50, #266), where Android has
+Seen in `CTaskComplexGoPickUpEntity::ControlSubTask` (691d50, sa_modern#266), where Android has
 `CMaths::Abs(fInputDirn - fTargetHeading) > PI / 4.0f`.
 
 **Try:** the bracket after the comparison, `CMaths::Abs(fInputDirn - fTargetHeading > PI / 4.0f)`. The `bool` is

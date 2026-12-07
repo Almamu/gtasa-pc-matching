@@ -1,6 +1,6 @@
-# 2026-12-07: the stream thread opens a track's pack by its full path (GTA_FIXES, hangA, #4427)
+# 2026-12-07: the stream thread opens a track's pack by its full path (GTA_FIXES, hangA, sa_modern#4427)
 
-Part of #4427. fpsRC saw one DRIV3 run at 1000 fps stop for good, one second into the mission. The port's hang
+Part of sa_modern#4427. fpsRC saw one DRIV3 run at 1000 fps stop for good, one second into the mission. The port's hang
 watchdog caught the main thread spinning in `CCutsceneMgr::LoadCutsceneData_preload` →
 `CAudioEngine::PreloadCutsceneTrack` → `CAEAudioHardware::Service`, with the stream thread asleep in its loop and the
 CD stream reader idle. A rebuild of that measuring tree puts the return address (`PreloadCutsceneTrack+0x11a`) in the
@@ -22,7 +22,7 @@ its own loads, and that open fails instead. DRIV3 starts with `LOAD_MISSION_TEXT
 are microseconds wide, so this is rare, but PC on Windows has the same code and the same per-process folder.
 
 **Reproduced.** A measuring tree of fpsRC's base with its kit (not committed): headless x86-64 Release, null
-renderer, OpenAL Soft's null output (and its wave writer), exact 1 ms frames, fpsF's save, DRIV3 started by #5342's
+renderer, OpenAL Soft's null output (and its wave writer), exact 1 ms frames, fpsF's save, DRIV3 started by sa_modern#5342's
 hook. Each spin of the wait loops was logged: the managers' states, the play time, the stream thread's flags, the
 channel's status and `CdStreamGetStatus`. 150 plain DRIV3 runs gave no hang and no failed open on this machine
 (fpsRC's was 1 in about 20), so a scratch stress was used. It does back-to-back cutscene-track preloads (random

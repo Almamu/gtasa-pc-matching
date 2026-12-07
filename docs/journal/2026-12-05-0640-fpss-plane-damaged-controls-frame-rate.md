@@ -1,6 +1,6 @@
-# 2026-12-05: a damaged plane answers the stick as much at every frame rate (GTA_FIXES, fpsS, #4956)
+# 2026-12-05: a damaged plane answers the stick as much at every frame rate (GTA_FIXES, fpsS, sa_modern#4956)
 
-Part of #4427 and #4956, item O9 of fpsO's second static audit of src/Game (a damping applied once a frame, fpsJ's shape,
+Part of sa_modern#4427 and sa_modern#4956, item O9 of fpsO's second static audit of src/Game (a damping applied once a frame, fpsJ's shape,
 missed by the first audit). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
@@ -31,9 +31,9 @@ two balance: 62% of the stick for a bashed part at 25 fps (0.32 / 0.52), 22% at 
 missing one.
 
 **The change.** The damping is per time step, `Pow(root, timeStep)` with the 25 fps frame's share's square root
-(#5137's form): `PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP` 0.8944272f (sqrt(0.8)) and
+(sa_modern#5137's form): `PLANE_BASHED_CONTROL_KEEP_PER_TIME_STEP` 0.8944272f (sqrt(0.8)) and
 `PLANE_MISSING_CONTROL_KEEP_PER_TIME_STEP` 0.7745967f (sqrt(0.6)). At 25 fps a frame is 2.0 of time step, so the
 damping is PC's 0.8 and 0.6: 0.7745967f squares to 0.6f exactly; no float squares to 0.8f, and the nearest root,
-0.8944272f, gives the float one below it (#5188's check). At other rates the control settles at 25 fps's share.
+0.8944272f, gives the float one below it (sa_modern#5188's check). At other rates the control settles at 25 fps's share.
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

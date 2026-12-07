@@ -1,11 +1,11 @@
-# 2026-11-29: #3751 (cpo8) census at 173 copies and 21,835 bytes, the end-game for #4308, and three packages
+# 2026-11-29: sa_modern#3751 (cpo8) census at 173 copies and 21,835 bytes, the end-game for sa_modern#4308, and three packages
 
-**Asked (maintainer):** for #4308's acceptance test (plain `build.py` with LINK 7.0 ends in `matches`):
+**Asked (maintainer):** for sa_modern#4308's acceptance test (plain `build.py` with LINK 7.0 ends in `matches`):
 1. a census of main by cause and owner, with image bytes, showing which rows are proved to have no backed form and which wait on a ruling;
 2. the end-game picture: what backed changes can reach, what needs rulings, and what nothing reaches;
 3. three next work packages.
 
-The work was read-only; nothing in src/ changed. On #3751:
+The work was read-only; nothing in src/ changed. On sa_modern#3751:
 - the census and end-game: [7261370826](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261370826);
 - the packages: [7261371120](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261371120).
 
@@ -13,9 +13,9 @@ The work was read-only; nothing in src/ changed. On #3751:
 
 ### Numbers
 
-I measured on 7e88d8b34 (#4387) with #4388 merged locally. That tree is main 885bdceef's, apart from one journal file.
+I measured on 7e88d8b34 (sa_modern#4387) with sa_modern#4388 merged locally. That tree is main 885bdceef's, apart from one journal file.
 
-| | c075065af (before #4387/#4388) | 885bdceef |
+| | c075065af (before sa_modern#4387/#4388) | 885bdceef |
 |-|-|-|
 | build, ld relink | `matches` | `matches` |
 | own functions out of place | 0 | 0 |
@@ -83,7 +83,7 @@ So the acceptance test can't pass on backed changes alone. It needs the yes/no a
 
 ## Next
 
-The packages (briefs on #3751):
+The packages (briefs on sa_modern#3751):
 
 - **WP-C:** Camera.cpp. The Syphon move in libGTASA's order, with a backed count payment for 51b850. 1-4 copies, ≈150-450 bytes.
 - **WP-E:** EventHandler.cpp, PC_GrassRenderer.cpp and TaskAttack.cpp. The own-header singles, by sim5's hold rules and definition order only. 0-5 copies, ≤ 790 bytes.
@@ -92,7 +92,7 @@ The packages (briefs on #3751):
 ## Learned
 
 - imgattr2 needs the **real** patched exe as `REF` and LINK's patched output as the image. cpo7's l7copy.sh saves LINK's patched exe as `patched.exe`, so that file is the image, not the reference. Take the reference from build/gta_sa.exe after the ld relink. Otherwise the table is LINK compared with itself (1,567 bytes).
-- Once #4387 landed, the patched build has no SecuROM refusal left. The compact build's 10 are all in the script, streaming and QuadTree runs.
+- Once sa_modern#4387 landed, the patched build has no SecuROM refusal left. The compact build's 10 are all in the script, streaming and QuadTree runs.
 
 Kit: `~/.cache/gtasa-maintainer/cpo8/` holds:
 - cpo7's scripts;

@@ -9,7 +9,7 @@ says the classes come "in the order the file first uses" them, and cpo's t11/t14
 ([11-27-0958](2026-11-27-0958-cl-13-writes-an-inlines-copy-where-its-body-is-parsed-so-definition-order-decides-and-every-called-inline-gets-one.md)),
 but a first call of a member doesn't always put its class first.
 
-**Try:** read the run with cp3's rules (2026-11-27, #4241; black-box units on the real cl 13, game flags, no `.pch`,
+**Try:** read the run with cp3's rules (2026-11-27, sa_modern#4241; black-box units on the real cl 13, game flags, no `.pch`,
 zsrv's scratch `fm/cp3/t/t20-t26` with `kit/cc.sh`, and cpo's t11/t14 re-run):
 
 | test | source | `.text` order |
@@ -41,7 +41,7 @@ zsrv's scratch `fm/cp3/t/t20-t26` with `kit/cc.sh`, and cpo's t11/t14 re-run):
   ([11-26-1812](2026-11-26-1812-inlining-an-own-function-defined-later-in-the-file-makes-the-caller-wait-as-calling-it-does.md)),
   and that's what moves own functions across the template batch.
 
-**PedAttractor.cpp (#4241).** cpo's census had 126 template copies out of order there, but among the template copies
+**PedAttractor.cpp (sa_modern#4241).** cpo's census had 126 template copies out of order there, but among the template copies
 only 5 were. The 126 was the census anchoring on ComputeAttractPos, ComputeAttractHeading and IsApproachable, which
 came out ahead of the batch in ours and after it in the original (5ea110, 5ea1c0, 5ea220, after 5e97d0-5ea0b0).
 libGTASA's definition order explains the first two: ComputeAttractTime, ComputeDeltaPos and ComputeDeltaHeading are
@@ -54,12 +54,12 @@ comment says so):
 
 | PedAttractor.cpp (scratch `fm/cp3/o/pa0..pa3`, `kit/obj.py`) | copies moved | own out of place |
 |-|-|-|
-| main before #4241 | 23 | 0 |
+| main before sa_modern#4241 | 23 | 0 |
 | libGTASA's definition order | 9 | 1 |
 | **the same, ComputeEffect\* after IsApproachable (landed)** | **8** | **0** |
 | and CPedAttractor's operator new/delete as inlines in the .cpp after AbortPedTasks (libGTASA's :523/:530) | 5 | 0, but PedGroup's 5f8180 is 9 bytes off |
 
-#4241 took seq3 from 1,001 to 986 (only PedAttractor.obj changed), `.text` in place 90.27% → 90.37%, pairreg 4 fixed,
+sa_modern#4241 took seq3 from 1,001 to 986 (only PedAttractor.obj changed), `.text` in place 90.27% → 90.37%, pairreg 4 fixed,
 0 regressed, same bytes. The operator new/delete move needs a backed payment for PedAttractor.h's includers first
 (PedGroup's room is -3..+2). PedAttractor's original shows T2-T4 at scale: rounds of {size, `operator*`}, then
 {capacity, `allocator()`, the `_Ptrit` constructor, base, `==`, `+`} and so on over the five vector element types in
@@ -70,6 +70,6 @@ Leads cp3 left: Pools.obj's 22 (the original has every `CPool<...>::Flush` a rou
 Flush is first referenced from `~CPool`'s body, main's Pool.h:59; and it has GetIsFree ahead of SetIsFree and
 SetReference for four pools, while main's Pool.h:23-36 declares SetIsFree, SetReference, GetIsFree, so under T3 the
 original's Pool.h declared GetIsFree first; Pool.h is count-fragile, measure with cwprobe. The maintainer's agent
-cpo has claimed Pool.h, #3750 7215109523), and
+cpo has claimed Pool.h, sa_modern#3750 7215109523), and
 AEUserRadioTrackManager's string and vector members (T2 class order). Kit: zsrv's scratch `fm/cp3/kit/` (cc.sh,
 obj.py, chunks.py, tplord.py).

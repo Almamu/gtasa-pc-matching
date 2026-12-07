@@ -1,4 +1,4 @@
-# 2026-12-04: the HUD's sprites and texts scale to the resolution (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: the HUD's sprites and texts scale to the resolution (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** The HUD and sprites part of SilentPatch's resolution scaling (SilentPatch for GTA SA, MIT, by Silent, used
 with his permission; the text box padding contributed there by Wesser), rewritten as plain source under `GTA_FIXES`:

@@ -1,6 +1,6 @@
 # 2026-11-07: CPlayerPed's constructor, group functions and the event inlines around them
 
-**Done:** #243, with Events.h on main: the constructor, SetupPlayerPed, SetInitialState, ControlButtonSprint (`CPlayerPed__GetMovingSpeed`),
+**Done:** sa_modern#243, with Events.h on main: the constructor, SetupPlayerPed, SetInitialState, ControlButtonSprint (`CPlayerPed__GetMovingSpeed`),
 TellGroupToStartFollowingPlayer, MakeGroupRespondToPlayerTakingDamage (sub_60a110), MakeThisPedJoinOurGroup, ProcessGroupBehaviour and
 CCheat::IsRecruitCheatActive (609380). The file's event inlines came with them: every out-of-line function of
 CEventNewGangMember, CEventDontJoinPlayerGroup and CEventPlayerCommandToGroupGather, and of the Attack class at 5f6340, which

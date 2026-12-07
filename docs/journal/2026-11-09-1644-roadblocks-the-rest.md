@@ -4,7 +4,7 @@
 
 - `CRoadBlocks::GenerateRoadBlockPedsForCar` (461170) matches with Android's body and five changes: each `case` sets
   `copType`, `modelId`, then `bCarIsVan`; `default` clears `bCarIsVan`; the gang test is `aGangStrengths[i] > 0`; the two
-  ped flags are set before the removal time; and `CPlaceable::SetOrientation` is written out (FAKEMATCH #1279, as the
+  ped flags are set before the removal time; and `CPlaceable::SetOrientation` is written out (FAKEMATCH sa_modern#1279, as the
   original inlines it here).
 - Three drafts, each with what differs and what was tried in its comment:
   - `GetRoadBlockNodeInfo` (460ee0), 7 bytes off. One `VecAlongRoadBlock.z = 0` store is scheduled one instruction

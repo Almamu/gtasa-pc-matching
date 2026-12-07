@@ -1,7 +1,7 @@
 # 2026-11-15: c1num, the locals-class (c1) numbers of UpdateCarAI and UpdateCarOnRails
 
 **Done**
-- 41da30 `CCarAI::UpdateCarAI` (8 bytes): #2532 said one more held c1 number from KILLPED_FARAWAY to
+- 41da30 `CCarAI::UpdateCarAI` (8 bytes): sa_modern#2532 said one more held c1 number from KILLPED_FARAWAY to
   APPROACHPLAYER_FARAWAY fixes both of its last pairings (41f137, 41f788). Measured with a no-code probe (symptom
   2026-11-15-0057-*): it does, but it turns DO_DRIVEBY_CLOSE's y term round (41f63a), which only takes a net shift of
   0. The probes match the whole function with +1 / +3 / +1 at three places (before APPROACHPLAYER_CLOSE, between it
@@ -11,7 +11,7 @@
   drop its third pool): 20 are the ten FindLinkPointer calls' Link parameters and split members, 16 the two
   SetMoveSpeed(CVector(0, 0, 0)) statements, 4 CalcCurvePoint's CVector constructor parameters, the rest split
   members. Passing OldLink/NewLink as locals drops a pool of C2 temporaries but not the c1 peak, and changes the code.
-- 430050 was matched by simsched (#2544); 5ea220 was claimed by solo94.
+- 430050 was matched by simsched (sa_modern#2544); 5ea220 was claimed by solo94.
 
 **Next**
 - 41da30: look for one statement form that holds a c1 symbol BEFORE the Sqrt's GetPosition() temporaries in

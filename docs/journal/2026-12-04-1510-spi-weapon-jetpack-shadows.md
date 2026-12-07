@@ -1,4 +1,4 @@
-# 2026-12-04: weapons and the jetpack cast shadows (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: weapons and the jetpack cast shadows (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "weapons and a jetpack now cast proper shadows" (SilentPatch for GTA SA, MIT, by Silent, used
 with his permission), rewritten as plain source under `GTA_FIXES` in `CShadowCamera::Update` and
@@ -18,4 +18,4 @@ anything else), and after the ped's clump it draws the weapon, placed on its bon
 jetpack through `RenderJetPack`. The weapon's atomics are drawn untextured and unlit like the ped's, their flags changed
 only once instanced (SilentPatch's care), and a hidden gun flash is skipped. Vehicles and objects are drawn as before.
 
-**Next.** The other shadow items of #5007's Visuals list.
+**Next.** The other shadow items of sa_modern#5007's Visuals list.

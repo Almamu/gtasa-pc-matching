@@ -32,13 +32,13 @@
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskManager.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
-// The DirectX 9.0b SDK's dsound.h (#3339's way to deps; the Platform SDK's prerelease one has another
+// The DirectX 9.0b SDK's dsound.h (sa_modern#3339's way to deps; the Platform SDK's prerelease one has another
 // IID_IDirectSoundCaptureFXAec): its 52 GUIDs, as <initguid.h> makes them (selectany), are the original's, ahead of its
 // MAX_HORIZ_MOUSE_ACCEL (859160-8594a0), GUID_DSCFX_SYSTEM_NS first and CLSID_DirectSound last, cl's reverse
 // definition order. After the game's headers, as the precompiled header writes the file's data last defined first
-// (gamelogic.cpp's d3d9.h and ddraw.h, #3688). <windows.h> comes in ahead of <initguid.h>, or its own headers' GUIDs,
+// (gamelogic.cpp's d3d9.h and ddraw.h, sa_modern#3688). <windows.h> comes in ahead of <initguid.h>, or its own headers' GUIDs,
 // which the exe doesn't have, would be made too. Nothing here reads them; the audio files do
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
@@ -46,13 +46,13 @@
 #include "../../../deps/dx90bsdk/sdk/Include/dsound.h"
 // GUID_NULL (859150, dsound.h's DS3DALG_DEFAULT): the 16 zeros ahead of dsound.h's GUIDs, so after them. No DirectX
 // 9.0b, Platform or WMF SDK header defines it as data (CGuid.h only declares it extern, ks.h has it only as a
-// DEFINE_GUIDSTRUCT; Uuid.lib's copy would be with the libraries' data). Written out, spelling unknown (aud98, #2746)
+// DEFINE_GUIDSTRUCT; Uuid.lib's copy would be with the libraries' data). Written out, spelling unknown (aud98, sa_modern#2746)
 DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 #endif
 
 #include "../Renderer/font.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the subtitles' colour argument (1 for the
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the subtitles' colour argument (1 for the
 // ped's line, 3 for the answers), the car ratings GetVehicleList gives back as `case`s (carctrl.h's CARRATING_*, a
 // header this unit doesn't include: 2, 3 and 9 rich family, executive and leisure boat, liked; 1, 4, 5 and 6 poor
 // family, worker, big and taxi, disliked), the eyeing chance's one value out of the mask, the attack rolls out of
@@ -264,7 +264,7 @@ void CConversations::AwkwardSay(Int32 WhatToSay, CPed *pSpeakingPed)
     m_AwkwardSayStatus = AWKWARDSAY_LOADING;
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
 // libGTASA has no else here: DotPr is at function scope in its DWARF (282) and the tests after the
 // distance test are at depth 1 (rows 282:28, 283:6, 287:6, 290:6). Without the else the function is 133 bytes off
 // from +59, and its three inlined copies differ. The else after the distance test's return keeps its copy of return

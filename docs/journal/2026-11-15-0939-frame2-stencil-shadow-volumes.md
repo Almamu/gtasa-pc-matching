@@ -1,6 +1,6 @@
 # 2026-11-15: frame gaps, second pass (frame2)
 
-**Matched:** `sub_70fae0` (70fae0) and `someShittyCrash_afterCarBlownUp` (710310), StencilShadows.cpp (#300).
+**Matched:** `sub_70fae0` (70fae0) and `someShittyCrash_afterCarBlownUp` (710310), StencilShadows.cpp (sa_modern#300).
 The frames of both were 12 bytes bigger than the original's. Read slot by slot (realign.py, then `frame-model.py
 original`, adding up each original offset's references), the original's frame isn't in the order the
 references-per-byte quicksort gives. Two runs are each sorted, and nothing ever touches -204. That only holds together
@@ -25,9 +25,9 @@ naturally (non-const, the member read directly, a CRenPar copy, a pointer, a ref
 P4.m_Z are read from the parameters in both builds, so the parameters don't escape.
 
 **Scan:** of the 72 game drafts, those whose first difference is a slot are 41da30 (c1 numbering, studied by
-#2553/#2565), 60dc50 and 4c8e60 (not frame-only: their instructions differ), and ones held by other agents (588050,
-557530, 4caea0, 5ea220). Those whose `sub esp` differs: 563950 (#2561: a late-folded reader), 5dad00, 6669d0 (x87),
+sa_modern#2553/#2565), 60dc50 and 4c8e60 (not frame-only: their instructions differ), and ones held by other agents (588050,
+557530, 4caea0, 5ea220). Those whose `sub esp` differs: 563950 (sa_modern#2561: a late-folded reader), 5dad00, 6669d0 (x87),
 5d9900 (EH) and 6e91d0.
 
-**Next:** a natural 48-byte object for 70fae0's edge points (#2611). For 6e91d0, what keeps cl from propagating a
+**Next:** a natural 48-byte object for 70fae0's edge points (sa_modern#2611). For 6e91d0, what keeps cl from propagating a
 by-value parameter's member copied through an inline getter.

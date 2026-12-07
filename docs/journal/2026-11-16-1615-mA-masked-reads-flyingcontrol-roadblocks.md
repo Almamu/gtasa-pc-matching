@@ -10,7 +10,7 @@
   order (4135/4143/4151's columns: the `+` at 45 ahead of the products, then res * x at 76 and the second `*` at 97),
   23 -> 20.
 - 4629e0: the masked read finds no statement, immediate or compare difference. Leaving out relocations, our
-  instructions and the original's are the same multiset. All 1127 bytes come from #2806's layout move.
+  instructions and the original's are the same multiset. All 1127 bytes come from sa_modern#2806's layout move.
 
 **Learned**
 - 6d85f0's register gap (pPad in edi rather than ebx, nType and the accelerate-minus-brake temporary rotated) came from that one
@@ -22,5 +22,5 @@
 - 6d85f0's last 20 are all x87 order: the Dodo's vecRudderArm copy and its two dot products, one fmul after
   MagnitudeSqr, the autogyro's `DotProduct(vecAirSpeed, vecRotorUp)` (x, z, y in the original) and the `add esp, 4`
   before `Max(-1.0f, ...)`. Swapping DotProduct's arguments changes nothing.
-- 4629e0 is #2806's jmp to the chain head. Nesting the body under `if (IsRegionLoaded)` in place of the `continue`
+- 4629e0 is sa_modern#2806's jmp to the chain head. Nesting the body under `if (IsRegionLoaded)` in place of the `continue`
   changes nothing either.

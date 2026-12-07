@@ -4,7 +4,7 @@ Family: flow
 
 **Symptom:** the original ends `test bl, bl; je L; test al, al; sete al; ret; L: xor al, al; ret`, and every `&&`
 spelling of `if (a && b == false) return true; return false;` gives `test al, al; jne; mov al, 1; ret` instead
-(CEventGunShot and CEventAcquaintancePed::TakesPriorityOver, 4ac780 and 4af8f0, #3464).
+(CEventGunShot and CEventAcquaintancePed::TakesPriorityOver, 4ac780 and 4af8f0, sa_modern#3464).
 
 **Try:** give b's false outcome a return statement that only b's test reaches. Measured on 13.00.9466 with a small test
 (crD, t/tp1-3.cpp), with both bools computed before the test. The `&&`'s `!a` exit and the `return false` after a true

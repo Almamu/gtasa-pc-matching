@@ -1,4 +1,4 @@
-# 2026-12-03: the shared helpers start with TIDYREF and REGREF, in Core/dma.h (#4892, hlp1)
+# 2026-12-03: the shared helpers start with TIDYREF and REGREF, in Core/dma.h (sa_modern#4892, hlp1)
 
 A community member suggested named helpers for forms written out at many sites. The names are the report's: TIDYREF
 and REGREF for entity references, then screen/HUD scaling, frame timing and the HUD layout. Android uses the same

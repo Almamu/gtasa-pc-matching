@@ -6,7 +6,7 @@ Family: data
 addresses to tell you which DWARF name goes with which value, or the order they were declared in.
 
 **Try:** don't read the declaration order from the addresses. In all four functions with several statics that aud5
-(#3575) checked, the address order is the reverse of the order in which PC's code first references them: the first one
+(sa_modern#3575) checked, the address order is the reverse of the order in which PC's code first references them: the first one
 referenced sits highest. Read from the compact exe:
 
 | function | references in code order | DWARF declaration order |

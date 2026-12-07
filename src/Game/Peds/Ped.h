@@ -313,7 +313,7 @@ protected:
     CPlayerPedData *m_pPlayerData;  // 0x480
     UInt8 CharCreatedBy;  // 0x484
 public:
-    AnimBlendFrameData *m_aPedFrames[19];  // 0x488: HierarchyIds.h's MAX_PED_NODES, not included here (#4452)
+    AnimBlendFrameData *m_aPedFrames[19];  // 0x488: HierarchyIds.h's MAX_PED_NODES, not included here (gtasa-windows-matching#32)
     AssocGroupId m_motionAnimGroup;  // 0x4d4
     CVector2D m_extractedVelocity;  // 0x4d8
     CAcquaintance m_acquaintances;  // 0x4e0
@@ -476,7 +476,7 @@ public:
             REGREF(m_pEntLockOnTarget, &m_pEntLockOnTarget);
     }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
-    // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977). Its
+    // whether there's a lock-on target; PC only, and nothing names it, so the name follows sa_modern#3299's rule (sa_modern#2977). Its
     // out-of-line copy is 5098e0, and Camera.cpp's Process_Rocket inlines it (511b86)
     // real name unknown: named from what it does, after Android's GetWeaponLockOnTarget (was sub_5098E0)
     bool HasWeaponLockOnTarget() { return m_pEntLockOnTarget != NULL; }

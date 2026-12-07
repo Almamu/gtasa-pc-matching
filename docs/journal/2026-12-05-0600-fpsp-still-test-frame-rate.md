@@ -1,6 +1,6 @@
-# 2026-12-05: cars and objects go to sleep as at 25 fps at every frame rate (GTA_FIXES, fpsP, #4956)
+# 2026-12-05: cars and objects go to sleep as at 25 fps at every frame rate (GTA_FIXES, fpsP, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsAud's audit (a car that stays in the air): the still test that puts a vehicle with no
+Part of sa_modern#4427 and sa_modern#4956, from fpsAud's audit (a car that stays in the air): the still test that puts a vehicle with no
 driver or a loose object to sleep counts frames.
 
 **The cause.** `CAutomobile::ProcessControl` (and `CBike`'s and `CTrain`'s, the same code) skips the physics of a car
@@ -32,7 +32,7 @@ tree; PC is main's code.
 | Admiral dropped 1 m (and 0.6 m rolled 45 or 80 degrees, 1 m nose down 30) | PC | asleep 1.12 s later (2.96, 3.32, 1.20) | 0.88 (2.77, 3.37, 0.98) | 1.02 (2.69, 3.74, 1.08) | 0.98 (3.30, 4.30, 1.09) |
 | | fix | 1.12 (2.96, 3.32, 1.20) | 1.12 (2.62, 3.57, 1.22) | 1.29 (2.96, 3.61, 1.19) | 1.28 (2.96, 3.74, 1.37) |
 
-The cars came to rest at the same places in both builds (heights within the 4 cm #5162 leaves, rolls under 0.7
+The cars came to rest at the same places in both builds (heights within the 4 cm sa_modern#5162 leaves, rolls under 0.7
 degrees): their speed is held at zero by `ProcessControl`'s rest stop before the still test ends, so only when they
 fall asleep changes. A PCJ-600 and a BMX left standing didn't fall over at any rate in either build. What's left:
 - the barrel's and the box's later rests come from how they roll and tip, which goes with the integration step (the box

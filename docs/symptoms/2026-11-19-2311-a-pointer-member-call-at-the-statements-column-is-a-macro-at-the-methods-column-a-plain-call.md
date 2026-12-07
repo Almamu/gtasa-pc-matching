@@ -8,12 +8,12 @@ statement starts, where our text compiled with r15c puts it further right. carai
 
 **Try:** read the call's column against its method name's. libGTASA's clang puts an ordinary pointer-member call's `blx`
 at the method name's column; a call at the statement's start column is a macro, whose tokens all take the macro
-name's column. mac4 found it for RegisterReference (360 of 363 compared calls at the statement column, #3446), and
-mcol checked every member call (#3466): of 6362 calls with one `blx` on the line, 5525 sat at the method name, 154 at
+name's column. mac4 found it for RegisterReference (360 of 363 compared calls at the statement column, sa_modern#3446), and
+mcol checked every member call (sa_modern#3466): of 6362 calls with one `blx` on the line, 5525 sat at the method name, 154 at
 the object's start, and 141 of those 154 were RegisterReference (121) and CleanUpOldReference (20). They're the only
-family; after #3452 and #3454 converted 280 + 140 and 136 sites, 12 calls were left at the object column. The macros,
+family; after sa_modern#3452 and sa_modern#3454 converted 280 + 140 and 136 sites, 12 calls were left at the object column. The macros,
 in Entity.h, take the call's own operands and add no cast, so no symbol in any unit, and every site kept cl's bytes.
-`CEventLeaderEnteredCarAsDriver`'s constructor, one of #3466's, has its call at Events.h:1951:4, its sibling stores
+`CEventLeaderEnteredCarAsDriver`'s constructor, one of sa_modern#3466's, has its call at Events.h:1951:4, its sibling stores
 at 3 and tests at 6:
 
 ```cpp
@@ -34,7 +34,7 @@ Three things that aren't the signal:
   SetEventResponseTask, UpdateRwMatrix and SetUsesCollision looked like families, and every one of their sites is
   inlined. Check for an inlined subroutine on the line first.
 - **A void call on a global object.** r15c compiling Android's own unchanged Camera.cpp puts
-  `TheCamera.SetColVarsVehicle(...)` at 3768:5, the statement column, as libGTASA's 4705:2 is (lds, #3482). Compile
+  `TheCamera.SetColVarsVehicle(...)` at 3768:5, the statement column, as libGTASA's 4705:2 is (lds, sa_modern#3482). Compile
   Android's text before calling a statement-column call a macro; the RegisterReference reading stands, as our compiled
   pointer calls landed at the method column.
 

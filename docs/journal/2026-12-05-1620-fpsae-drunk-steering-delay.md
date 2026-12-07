@@ -1,6 +1,6 @@
-# 2026-12-05: the stoned driving's steering lag is the same at every frame rate (GTA_FIXES, fpsAE, #4956)
+# 2026-12-05: the stoned driving's steering lag is the same at every frame rate (GTA_FIXES, fpsAE, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D4 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D4 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -28,4 +28,4 @@ SET_DRUNK_INPUT_DELAY sets. So the delay is a count of frames.
 of four stages of the stoned drive and down again, so 0 to 4.
 
 **Fix.** Under `GTA_FIXES` the history moves on once every 40 ms of the game clock (`PAD_DRUNK_BUFFER_SLOT_MS`,
-Pad.h), PC's 25 fps frame, as the horn history above it does since #5151. At 25 fps nothing changes.
+Pad.h), PC's 25 fps frame, as the horn history above it does since sa_modern#5151. At 25 fps nothing changes.

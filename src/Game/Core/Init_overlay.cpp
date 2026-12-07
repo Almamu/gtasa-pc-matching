@@ -2,7 +2,7 @@
 // follow the symbol numbers mod 64 of string literals it uses ("DATA" first), and in this order it matches with no pad,
 // with room for 48 more symbols ahead of it and none fewer (crX's cwprobe on main c6611453b; pay14 replaced blk2's
 // unbacked forward declarations here with the same count of libGTASA's DWARF-only declarations in Coronas.h,
-// CustomCarPlateMgr.h and glass.h; 29 more and 19 fewer with #3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
+// CustomCarPlateMgr.h and glass.h; 29 more and 19 fewer with sa_modern#3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
 // and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback sits before InitialiseRenderWare, which
 // installs it.
 
@@ -175,7 +175,7 @@ extern bool gPlayerPedVisible;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Init_overlay.cpp has 238 of their 251 values as literals too, and no
-// name is known for them, so they stay numbers (#4452).
+// name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 RwBool Initialise3D(void *param)
 {
@@ -902,7 +902,7 @@ void cHandlingDataMgr::Initialise()
 // that the number of declarations the file sees decides: two more externs in ModelIndices.h flipped both blocks, and
 // Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*).
 // Each section's `case`s are the columns of its handling.cfg lines, counted from the line's tag, and stay numbers as
-// Android writes them (#4452): the field each one fills says what it is
+// Android writes them (gtasa-windows-matching#32): the field each one fills says what it is
 void cHandlingDataMgr::LoadHandlingData()
 {
     s_native fid;
@@ -1588,12 +1588,12 @@ void CTimeCycle::Initialise(bool bPalFile)
     float fPostFx1Red, fPostFx1Green, fPostFx1Blue, fPostFx1Alpha;
     float fPostFx2Red, fPostFx2Green, fPostFx2Blue, fPostFx2Alpha;
     float fCloudAlpha;
-    // RV (#3296): libGTASA's location list starts fDirLightMult at a constant 1.28f (+0x1e), which Android's
+    // RV (gtasa-windows-matching#16): libGTASA's location list starts fDirLightMult at a constant 1.28f (+0x1e), which Android's
     // `float fDirLightMult = 1.28f;` reproduces under r15c. Its address goes to sscanf, so cl 13 keeps that store (953
     // bytes off from +0xf, and a 1.28f constant PC's .rdata doesn't have), and PC has none (cro)
     float fDirLightMult;
     s_native fid;
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3324).
     // libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
     // file's next two functions move): cl indexes with the int itself (esi, `lea edi, [esi+esi]`), where the original
     // keeps two offsets and a down-counter from 23, as cl does for an Int16. PC never holds i's value, so its code
@@ -1681,8 +1681,8 @@ void CTimeCycle::Initialise(bool bPalFile)
 
     CFileMgr::CloseFile(fid);
 
-    // A stand-in for text neither binary can recover (was FAKEMATCH #3489's fAzimuth local), accepted as class K by
-    // the maintainer (#3296, 2026-11-20), as SpawnFlyingComponent's 0.10666668f (#1075) is. Android writes
+    // A stand-in for text neither binary can recover (was FAKEMATCH sa_modern#3489's fAzimuth local), accepted as class K by
+    // the maintainer (gtasa-windows-matching#16, 2026-11-20), as SpawnFlyingComponent's 0.10666668f (sa_modern#1075) is. Android writes
     // -3.0f * PI / 4.0f at both calls, and libGTASA's DWARF has no local here (the direction folds to constants).
     // cl folds that product in double, so the double passed to cos and sin differs in its low bits (86a6c8); the
     // original's is the product rounded to float, and -2.3561945f is that float
@@ -1944,7 +1944,7 @@ void CCamera::Init()
     m_uiTimeWeEnteredIdle = 0;
 
     LODDistMultiplier = 1.0f;
-    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (#3901)
+    // written out, where Android's calls SetCamDirectlyBehind: the original has no copy of that inline (sa_modern#3901)
     m_bCamDirectlyBehind = false;
     m_bCamDirectlyInFront = false;
 

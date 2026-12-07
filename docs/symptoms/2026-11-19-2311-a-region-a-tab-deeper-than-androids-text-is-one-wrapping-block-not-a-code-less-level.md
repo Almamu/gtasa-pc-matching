@@ -3,10 +3,10 @@
 Family: flow
 
 **Symptom:** libGTASA's rows put a body one tab deeper than Android's text, with no code for the extra level, and it
-reads as a code-less statement round that body. #3445 untagged #2820's teargas `if (1)` in `CProjectileInfo::Update`
+reads as a code-less statement round that body. sa_modern#3445 untagged gtasa-windows-matching#10's teargas `if (1)` in `CProjectileInfo::Update`
 (738b20) that way: 847:10, 849:11 and 850:8 are each a tab deeper than Android's text.
 
-**Try:** map the depth over the whole function before reading one body's tab (v2820, #3453). There the extra tab is
+**Try:** map the depth over the whole function before reading one body's tab (v2820, sa_modern#3453). There the extra tab is
 region-wide: every row after the active test (778) to the loop's end is one deeper than Android's text, and the rocket
 arm (854, then 857:18, 862:27) has the same shape with no lines for an opener. The level belongs to the active test,
 which wraps the loop body where Android has `if (!...) continue;`; 778:7 and 778:18 put the member 11 columns after
@@ -26,14 +26,14 @@ for `if (1)`; it stays tagged, as cl needs it (without it, or with only the wrap
 longer, 0xd43 against 0xd40).
 
 The DWARF can't settle a code-less level: LLVM drops a lexical block that holds only another block. It can settle a
-block with locals: vdep (#3457) took a region as a real block only where libGTASA declares the region's locals in a
+block with locals: vdep (sa_modern#3457) took a region as a real block only where libGTASA declares the region's locals in a
 lexical block. `BreakObject_c::Init`'s pAtomic to objPos are in one, and Android's early return compiled with r15c gives
 8 scope differences against none for the `if (... == rpATOMIC) { ... }` form; `CPopulation::PlaceCouple`'s fRadius,
-bFoundGround, fGroundZ, z, pManPed and pWomanPed are at function level, so #3417's `if (couple) { ... }` (6 scope
-differences) went back to #2958's early return, same cl bytes. The block added ahead of the statics renamed them
+bFoundGround, fGroundZ, z, pManPed and pWomanPed are at function level, so sa_modern#3417's `if (couple) { ... }` (6 scope
+differences) went back to sa_modern#2958's early return, same cl bytes. The block added ahead of the statics renamed them
 (`?HD@` to `?HE@`), as in [11-16-2352](2026-11-16-2352-a-new-block-renumbers-a-functions-static-locals-and-only-the-full-link-sees-it.md).
 
-**An early return against a wrapping `if (!x)` (aud37, #3981).** The two give cl 13 the same bytes, and a whole body one
+**An early return against a wrapping `if (!x)` (aud37, sa_modern#3981).** The two give cl 13 the same bytes, and a whole body one
 tab deeper is the wrap's mark. The test's own row shows it too: the wrap puts the compare at the `!` and the member's
 load one column right of it. `CTaskComplexPartner::StreamRequiredAnims` (682310) has `ldrb.w r0, [r4, #0x6e]` at 614:7
 and `cmp r0, #0x0` at 614:6, which is `\tif (!m_animsReferenced)`. Every later row is a tab deeper than tal's early
@@ -43,12 +43,12 @@ lines from 630 to the closing brace at 635 hold the store and four `}`. The same
 with the same split at 711:7/:6 and 812:7/:6. aud37 spliced the wrapped form: every offset and column but one
 (`GetAnimationBlockIndex` at :23 against 622:24) is libGTASA's, the lists are the same and there is one lexical block,
 and whole-file try-func kept 682310. It's now `if (!m_animsReferenced) { ... }` (TaskPartner.cpp:372-395).
-lds21 (#4000) settled the one column left: the same +1 is on `RemoveStreamedAnims`' 652:24 and on PartnerGreet's 816:24
+lds21 (sa_modern#4000) settled the one column left: the same +1 is on `RemoveStreamedAnims`' 652:24 and on PartnerGreet's 816:24
 and 833:24, while PartnerDeal's 715:23 and 732:23 are exactly `\t\t\tint32 blockIndex = `, so it's spacing. It also
 gave `RemoveStreamedAnims` an else arm in place of its `return;`, from RemoveAnimBlockRef at 653:4 and both arms'
 merged stores at 0:4.
 
-**The DWARF's blocks against an early return (l0m, #4015).** l0m worked rsw12's block-placement class by comparing an
+**The DWARF's blocks against an early return (l0m, sa_modern#4015).** l0m worked rsw12's block-placement class by comparing an
 exact splice's lexical blocks with libGTASA's, with the same bytes each time. Each scope below was re-read:
 
 - **No block, so an early return.** `CCarCtrl::ScriptGenerateOneEmergencyServicesCar` (42fbc0) has `pNewCar` (12405)
@@ -69,16 +69,16 @@ exact splice's lexical blocks with libGTASA's, with the same bytes each time. Ea
   `else { ... }` gives the same block and PC's bytes (TaskCar.cpp:1506-1516).
 - **And where neither fits, a tag.** `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) has `DotPr` at
   function scope and every later test at depth 1, which is Android's flat text. The flat form lays out the distance test
-  differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (#3818). The function already had that
-  #3818 tag in the comment above it (conversations.cpp:847 (at 86bfb9efa)), and l0m's second copy inside it reached
-  main, because the fix landed on the branch after the squash. aud41 (#4032) removed the copy. Grep the whole function,
+  differently under cl 13 (133 bytes), so the else arm stays, tagged FAKEMATCH (sa_modern#3818). The function already had that
+  sa_modern#3818 tag in the comment above it (conversations.cpp:847 (at 86bfb9efa)), and l0m's second copy inside it reached
+  main, because the fix landed on the branch after the squash. aud41 (sa_modern#4032) removed the copy. Grep the whole function,
   and the comment block above it, before adding a tag.
 
 Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
 form like that else arm needs no FAKEMATCH tag even where libGTASA differs. The tags named here are history, and the
 depth and scope readings are ways to read the original, not reasons to tag.
 
-**A bare block LLVM drops, and a spelling pinned before reading depth (lds22, #4034).** Each scope and row below was
+**A bare block LLVM drops, and a spelling pinned before reading depth (lds22, sa_modern#4034).** Each scope and row below was
 re-read:
 
 - **LLVM drops a lexical block that holds no variables, however many blocks it holds.** In

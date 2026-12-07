@@ -5,13 +5,13 @@ Family: tools
 **Symptom:** cwpredict.py (crO's, crU's copy; [11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md))
 priced a change wrongly, both ways. Five passes of 2026-11-22 found it:
 
-- blk (#3792): TaskAnims.h's CTaskSimpleHitFromBehind and CTaskSimpleHitWall, which no fragile unit uses, priced +44;
+- blk (sa_modern#3792): TaskAnims.h's CTaskSimpleHitFromBehind and CTaskSimpleHitWall, which no fragile unit uses, priced +44;
   try-func saw +4. cheat.h's two enumerators in CCheat's enum priced 0; they're +2.
-- lds12 (#3799): a local in a header inline costs one symbol in every unit that reads the header, called or not.
-- ext (#3802): a function declared again still costs 1 + its parameters, but an `extern` declared again costs 0, where
+- lds12 (sa_modern#3799): a local in a header inline costs one symbol in every unit that reads the header, called or not.
+- ext (sa_modern#3802): a function declared again still costs 1 + its parameters, but an `extern` declared again costs 0, where
   cwpredict took off 1 for each one removed.
-- mem (#3801): a pad replaced by exactly one member of the same size costs 0, and each extra member 1.
-- rwt (#3783): under VC6 a type declaration costs a symbol, and cwpredict had no VC6 model.
+- mem (sa_modern#3801): a pad replaced by exactly one member of the same size costs 0, and each extra member 1.
+- rwt (sa_modern#3783): under VC6 a type declaration costs a symbol, and cwpredict had no VC6 model.
 
 **Try:** price a change with crX's copy of the tools (`~/.cache/gtasa-pc/research/crX/bin/`; README-crX.txt there).
 crX recalibrated their counter, symcount.py, against black-box compiles. `calib.py` writes a scratch file of
@@ -43,7 +43,7 @@ What cl 13 (C1XX 13.00.9466) charges, in symbol numbers:
 | destructor declared | 4, or 5 if virtual (own or inherited); it takes the implicit one's 4 or 5 back |
 | a base with constructors but no default one | -1 (-2 if polymorphic and the class declares no constructor) |
 | forward declaration | 1 for a new class, 0 for a known one |
-| class template forward declaration (`template <class T> class SArray;`) | 1 (dod2, #3862) |
+| class template forward declaration (`template <class T> class SArray;`) | 1 (dod2, sa_modern#3862) |
 | free function definition | 2 + parameters, also when declared before |
 | member definition, in or out of the class | 2 + parameters, +1 (`this`) unless static |
 | constructor body | 3 + parameters |
@@ -55,7 +55,7 @@ What cl 13 (C1XX 13.00.9466) charges, in symbol numbers:
 | class template | 3 + 1 per member or member function (its bodies aren't parsed: a body costs 1 + parameters); a function template 1 + parameters |
 
 The constructor row makes a body-less `X();` in a class that declares no other constructor free: 1 for the
-declaration, less 1 for the default constructor it stands in for. dod2 (#3862) landed six of them from libGTASA's DWARF
+declaration, less 1 for the default constructor it stands in for. dod2 (sa_modern#3862) landed six of them from libGTASA's DWARF
 for nothing: `CTrainDoor()` (door.h:16), `CFont()` (font.h:125), `CHud()` (hud.h:46), `CDefaultAnimCallback()`
 (TaskAnims.h:62), `CTaskTypes()` and `CTaskCategories()` (TaskTypes.h:10, 405). Nothing constructs these classes, so
 no unit has to call or define the constructor. dod2's `template <class T> class SArray;` (TaskBasic.h:815) is
@@ -93,14 +93,14 @@ were UNKNOWN: keys moved apart into an order no shift gives, which still need tr
 
 | Case | crU's counter | now | measured |
 |-|-|-|-|
-| #3802 put back (Camera.cpp's externs and prototypes, Init_overlay's RsRwInitialize) | Camera +32 (an extern -1 each, the definition after it missed) | Camera 0, Init_overlay +2 | 0, +2 |
-| #3801 put back (pads in place of the DWARF members) | 0 | 0 | 0 |
-| #3792's cheat.h enumerators | 0 (booked at the enum's first line) | +2 | +2 |
-| #3792's Sprite.h float Set6Vertices2D | +14 | +14 in Sprite.h, which only StencilShadows reads, after its key: 0 | 0 |
+| sa_modern#3802 put back (Camera.cpp's externs and prototypes, Init_overlay's RsRwInitialize) | Camera +32 (an extern -1 each, the definition after it missed) | Camera 0, Init_overlay +2 | 0, +2 |
+| sa_modern#3801 put back (pads in place of the DWARF members) | 0 | 0 | 0 |
+| sa_modern#3792's cheat.h enumerators | 0 (booked at the enum's first line) | +2 | +2 |
+| sa_modern#3792's Sprite.h float Set6Vertices2D | +14 | +14 in Sprite.h, which only StencilShadows reads, after its key: 0 | 0 |
 | TaskAnims.h without HitFromBehind and HitWall | -44 | -68 | -68 (Camera, EventHandler, TaskPolice) |
-| glass.h's `pModel` and VehicleAnimGroupData.h's `animGroup` (#3799) | +1 each | +1 each | +1 each (Init_overlay 5bd830 DIFFERS) |
-| Frontend.h's `_pad9c` as four `uint32`s (#3801's rule) | +3 | +3 | +3 |
-| Camera.cpp: `CamShakeNoPos` declared again / `extern CCamera TheCamera` again (#3802's rules) | +3 / +1 | +3 / 0 | +3 / 0 |
+| glass.h's `pModel` and VehicleAnimGroupData.h's `animGroup` (sa_modern#3799) | +1 each | +1 each | +1 each (Init_overlay 5bd830 DIFFERS) |
+| Frontend.h's `_pad9c` as four `uint32`s (sa_modern#3801's rule) | +3 | +3 | +3 |
+| Camera.cpp: `CamShakeNoPos` declared again / `extern CCamera TheCamera` again (sa_modern#3802's rules) | +3 / +1 | +3 / 0 | +3 / 0 |
 | random: a CAEExplosionAudioEntity subclass with an inline constructor | +13 | +19 | +19 |
 | random: a function-pointer typedef with two parameters, and a typedef | +2 | +4 | +4 |
 | random: an enumerator, a static member function, a static data member, a struct with a constructor, a header inline with a local and an `if`, two member declarations (an overload), a class-scope enum, a free declaration and a redeclaration | as now | +1, +3, +2, +10, +6, +6, +4, +6 | the same |

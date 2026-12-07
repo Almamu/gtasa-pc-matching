@@ -4,7 +4,7 @@
 - Measured VC6's `/Ob2` on generated files. It has a per-caller budget that grows with the caller's size, inlines the
   caller's own calls in source order first, and then the calls the inlined bodies bring in, last first
   ([symptom](../symptoms/2026-11-12-0130-vc6-inlines-each-level-in-turn-within-a-budget-set-by-the-callers-size.md)).
-  This explains why d3d9convrt.c needed its 16-bit helper (PR #1885), with the two `D3D9SelectConvertFn` calls it
+  This explains why d3d9convrt.c needed its 16-bit helper (PR sa_modern#1885), with the two `D3D9SelectConvertFn` calls it
   keeps, and why `D3D9System`'s inlining depends on the call site.
 
 **Left**

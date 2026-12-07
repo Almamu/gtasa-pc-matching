@@ -1,6 +1,6 @@
-# 2026-12-02: grove-rain's haze on real D3D9 is PC's frame-rate dependence (lx48, #4799)
+# 2026-12-02: grove-rain's haze on real D3D9 is PC's frame-rate dependence (lx48, sa_modern#4799)
 
-Part of #4427. lx43's laptop runs (#4798) had grove-rain much hazier on real D3D9 than the port: 8x8 41.5 (GTX 1050)
+Part of sa_modern#4427. lx43's laptop runs (sa_modern#4798) had grove-rain much hazier on real D3D9 than the port: 8x8 41.5 (GTX 1050)
 and 29.6 (HD 630), frame means 137 and 125 against the port's 96 (llvmpipe) and wine's 103. The laptop ran it at 90
 and 81 fps, the port and wine at 25-38.
 
@@ -13,7 +13,7 @@ draws all `NUM_RAIN_STREAKS` every frame (their fall and fade are per frame, so 
 but the number drawn is fixed). Android's `AddRain` has the same per-frame calls.
 
 **The measurement.** The x64 port on the RX 5700 XT (GL ES 2, radeonsi; offscreen, only /dev/dri in the sandbox),
-built with #4798's `scene-hook.patch` and a test-only switch that holds the real frame rate (`GTASA_SCENE_FPS`: a
+built with sa_modern#4798's `scene-hook.patch` and a test-only switch that holds the real frame rate (`GTASA_SCENE_FPS`: a
 wait in the hook's frame, from the scene's applied frame on). Three runs at each rate, 6 frames 1.5 s apart after
 ready; frames with a lightning flash (mean over 170) left out. Medians in docs/linux-port.md ("grove-rain's haze goes
 with the frame rate"): 103.5 at 30 fps, 130.9 at 78-81, 134.7 at 90, 131.4 uncapped (107-112). Against lx43's laptop

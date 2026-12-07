@@ -1,4 +1,4 @@
-# 2026-12-02: entryexits.obj's CPlaceable::SetHeading copy in place (#4475)
+# 2026-12-02: entryexits.obj's CPlaceable::SetHeading copy in place (sa_modern#4475)
 
 **Done:** entryexits.obj's last copy out of order is now in place. entryexits.cpp reads Placeable.h right after
 entryexits.h. Every function's bytes are unchanged, and `.bss` is the same.
@@ -6,7 +6,7 @@ entryexits.h. Every function's bytes are unchanged, and `.bss` is the same.
 **Why:** the original's run is Rect.h's and entryexits.h's copies first (CRect(CVector2D, float) 43e020 to
 CEntryExit::GetCentre 43e090), then CPlaceable::SetHeading (43e0c0), then Vector2D.h's (CVector2D() 43e0e0,
 operator-, operator=), then Camera.h's (43e130).
-- Since #4782, the unit parses Rect.h and entryexits.h itself, and Vector2D.h is precompiled.
+- Since sa_modern#4782, the unit parses Rect.h and entryexits.h itself, and Vector2D.h is precompiled.
 - The unit first read Placeable.h through Camera.h, after IplStore.h. That put SetHeading's body past Vector2D.h's
   precompiled ones.
 - Reading Placeable.h right after entryexits.h puts its body where the run has its copy.

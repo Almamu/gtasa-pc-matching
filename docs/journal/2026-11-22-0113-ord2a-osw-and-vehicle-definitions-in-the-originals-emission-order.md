@@ -1,7 +1,7 @@
-# 2026-11-22: #3750 (ord2a) osw.cpp's and Vehicle.cpp's definitions in the original's emission order
+# 2026-11-22: sa_modern#3750 (ord2a) osw.cpp's and Vehicle.cpp's definitions in the original's emission order
 
 **Done:** moved function definitions (whole, with the comments right above them, nothing else changed) in osw.cpp
-(30 out of place to 3) and Vehicle.cpp (109 to 63), two of the files ord left in #3750. No declaration was added and
+(30 out of place to 3) and Vehicle.cpp (109 to 63), two of the files ord left in sa_modern#3750. No declaration was added and
 no byte of the build changed; every gate passed. The before and after counts of `link7.py --compare` are in the pull
 request.
 

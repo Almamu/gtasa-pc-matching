@@ -16,10 +16,10 @@ same threshold (10 and 32 matched, 11 and 31 didn't), so it's an absolute bucket
 file. The `$<id>` suffixes in the listing (`_ppResults$96646`) count the same symbols, so a header that adds k of them moves
 the bucket by k: a plain member declaration counts 1, an inline getter more (`GetCurrentGear` and `GetGearMaxVel` together
 took 7). `ProcessArrestCamOne` (`518500`) and `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (`5f8180`, the
-#1602 pad, whose comment already says mod 64) behave the same way with symbols of their own.
+sa_modern#1602 pad, whose comment already says mod 64) behave the same way with symbols of their own.
 
 **Try:** no source form makes it independent of the headers; what decides is where the `extern` sits. Declared where
-Android's Camera.cpp defines `gHandShaker` (with the class, ahead of `gPlayerPedVisible`) it matched without #1910's
+Android's Camera.cpp defines `gHandShaker` (with the class, ahead of `gPlayerPedVisible`) it matched without sa_modern#1910's
 32-declaration pad and with every reproducer added (GetCurrentGear in Vehicle.h, GetGearMaxVel in Transmission.h, either
 as a declaration or inline, Init2dEffects/ReInit2dEffects in ModelInfo.h, IsFlagSet in AnimBlendSequence.h). It still
 breaks once the headers ahead of it gain enough symbols to push the bucket past 63 (after this change: 2 more symbols, so 1 is still fine), and then

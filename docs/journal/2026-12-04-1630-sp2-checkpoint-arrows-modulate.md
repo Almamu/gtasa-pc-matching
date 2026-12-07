@@ -1,4 +1,4 @@
-# 2026-12-04: race checkpoints' arrows take their colours before any entry marker (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: race checkpoints' arrows take their colours before any entry marker (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "racing checkpoints are now correctly colored even if no enex markers were displayed on-screen
 before" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under
@@ -18,4 +18,4 @@ didn't take their colours. SilentPatch sets the flag at the first `RpClumpRender
 Grove Street scene the cone geometry already had the flag in both builds when the scene was set, as the entry markers
 around CJ's house had been made by then, which agrees with the cause but doesn't show PC's wrong colours.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

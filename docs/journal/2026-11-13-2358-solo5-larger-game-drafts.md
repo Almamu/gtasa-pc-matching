@@ -1,4 +1,4 @@
-# 2026-11-13: solo5, the larger game drafts by the masked sequence diff (#266, #10)
+# 2026-11-13: solo5, the larger game drafts by the masked sequence diff (sa_modern#266, #10)
 
 ## Done
 

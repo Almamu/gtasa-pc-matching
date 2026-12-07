@@ -1,4 +1,4 @@
-# 2026-12-01: AEDataStream's SDK constructors in place: the destructor's libGTASA place and in-class E_NOTIMPL methods (#4475)
+# 2026-12-01: AEDataStream's SDK constructors in place: the destructor's libGTASA place and in-class E_NOTIMPL methods (sa_modern#4475)
 
 **Done:** AEDataStream.obj's two copies out of order, IStream's implicit `ISequentialStream()` (4dc480) and `IStream()`
 (4dc5a0), are in place, and with them `Release` (4dc5b0), which came out ahead of `IStream()`.

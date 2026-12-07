@@ -10,10 +10,10 @@ local, or as a file-scope global PC reads from `.data`/`.bss`.
 the lexical block it was declared in, and hoists only a static to the function
 ([11-20-0715](2026-11-20-0715-a-no-location-dwarf-variable-listed-before-the-parameters-is-a-function-local-static-whose-scope-the-dwarf-cant-show.md)).
 So a function-level DIE on a line inside a block can only be a static. With DIE order it settles static or local even
-when no located variable comes after it (lds8, #3709). Two cases where it settled one:
+when no located variable comes after it (lds8, sa_modern#3709). Two cases where it settled one:
 
 - CWaterLevel::RenderWater's unused `TweakDist` (DWARF 2142, inside the sea-bed loop; ours WaterLevel.cpp:1314-1316).
-- nol5 (#3714) ran it over every mapped cl 13 function and moved PedIK.cpp's two file statics into their functions:
+- nol5 (sa_modern#3714) ran it over every mapped cl 13 function and moved PedIK.cpp's two file statics into their functions:
   - `TEST_ABS_FOR_HIPS`: DIE in PitchForSlope, line 504 inside the block that runs [499,565], after `fHipAngle` (502)
     and `fApplyAngle` (503). Ours is at PedIK.cpp:412.
   - `bTestMoveNeck`: DIE ahead of RotateTorsoForArm's parameter, line 393 in the `if` block. Ours is at

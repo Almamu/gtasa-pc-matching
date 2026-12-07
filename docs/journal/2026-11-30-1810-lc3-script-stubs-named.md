@@ -1,9 +1,9 @@
-# 2026-11-30: script.obj's three stubs named by the naming rule (#4475)
+# 2026-11-30: script.obj's three stubs named by the naming rule (sa_modern#4475)
 
-**Done:** script.obj's stubs nullsub_236 (4634f0, defined inside PedIntelligence.h for script.cpp, FAKEMATCH #4561),
+**Done:** script.obj's stubs nullsub_236 (4634f0, defined inside PedIntelligence.h for script.cpp, FAKEMATCH sa_modern#4561),
 nullsub_237 (463530) and nullsub_238 (4650e0) are `EmptyScriptFunction1` to `EmptyScriptFunction3`, each with
 "real name unknown: an empty function nothing calls (was nullsub_NNN)", as streaming's, phones', tag's and Frontend's
-stubs are named (the maintainer's answer to #3296's "stub and nullsub names": the naming rule). config/matched's
+stubs are named (the maintainer's answer to gtasa-windows-matching#16's "stub and nullsub names": the naming rule). config/matched's
 symbols follow. No DWARF or Android name exists for any of them (no reference in the exe; libGTASA has no identity for
 them, docs/journal/2026-11-29-1930-wpi-*). PedIntelligence.h's definition sits under script.cpp's define, so no other
 unit's symbols change. Same bytes, the same copies out of order (seq2) and LINK 7 image as main, `.bss` the same.

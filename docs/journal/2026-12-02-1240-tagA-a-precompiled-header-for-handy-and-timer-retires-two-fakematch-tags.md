@@ -1,19 +1,19 @@
-# 2026-12-02: #4397 #4373 (tagA) a precompiled header for handy.cpp and Timer.cpp retires two FAKEMATCH tags
+# 2026-12-02: sa_modern#4397 sa_modern#4373 (tagA) a precompiled header for handy.cpp and Timer.cpp retires two FAKEMATCH tags
 
-**Done:** `frm`'s `.pch`-list lead (#4397 7267516939, #4373 7267517185), landed under the user's 2026-12-01 decision
+**Done:** `frm`'s `.pch`-list lead (sa_modern#4397 7267516939, sa_modern#4373 7267517185), landed under the user's 2026-12-01 decision
 that lets zsrv's agents open measured `.pch`-list changes. Both tagged forms give way to the text libGTASA has, with
 the same bytes, `.bss` and LINK 7 image:
 
 | tag | was | now |
 |-|-|-|
-| #4397 | GETANIMHIERARCHYFROMATOMIC's body in handy.cpp, after cbsCalcMeanBSphereCenterCB | its body in handy.h, at libGTASA's place (handy.h:125) |
-| #4373 | UpdateVariables' clamp written out as an if/else into a local | `SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));`, the DWARF's two inlined calls on line 394 |
+| sa_modern#4397 | GETANIMHIERARCHYFROMATOMIC's body in handy.cpp, after cbsCalcMeanBSphereCenterCB | its body in handy.h, at libGTASA's place (handy.h:125) |
+| sa_modern#4373 | UpdateVariables' clamp written out as an if/else into a local | `SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));`, the DWARF's two inlined calls on line 394 |
 
 - `src/Game/precompiled_handy.h` holds precompiled.h's headers up to TxdStore.h without matrix.h, which is the only one
   of them that brings Vector.h, and then handy.h. The headers are Timer.h, Clock.h, FileMgr.h, Draw.h, color.h,
   Quaternion.h, TxdStore.h and handy.h.
 - handy.cpp moves to it from NO_PCH_UNITS, and Timer.cpp moves to it from precompiled.h.
-- The wiring is the same "made and used as EMPTY_PCH_HEADER is" as #4610 and #4738. In tools/build.py that's
+- The wiring is the same "made and used as EMPTY_PCH_HEADER is" as sa_modern#4610 and sa_modern#4738. In tools/build.py that's
   `HANDY_PCH_HEADER`/`HANDY_PCH_UNITS` and `second_pch_header`. In tools/gen-ide.py it's
   `HANDY_PCH_THROUGH`/`HANDY_PCH_UNIT` (`gtasa_handy.pch`). ide/ is regenerated.
 
@@ -47,7 +47,7 @@ the same bytes, `.bss` and LINK 7 image:
 
 ## Measured
 
-On main 1b54afb45 (after #4802), against this change merged with it. The same numbers held on 86f655aaa before #4802:
+On main 1b54afb45 (after sa_modern#4802), against this change merged with it. The same numbers held on 86f655aaa before sa_modern#4802:
 
 | | main | this |
 |-|-|-|
@@ -66,7 +66,7 @@ Gates on this tree:
 - newsyms: 12,875 non-`.text` symbols, none moved.
 - objcmp:
   - handy.obj's 61 functions, Timer.obj's 17 and 2dEffect.obj's 42 have the same code and relocations. 2dEffect.cpp's
-    own header (#4802) is precompiled.h's plus handy.h, so it holds the body now too, and its order is unchanged.
+    own header (sa_modern#4802) is precompiled.h's plus handy.h, so it holds the body now too, and its order is unchanged.
   - Timer.obj gains the Min COMDAT.
   - handy.obj's unlinked header copies (sqrtf, CMaths::Sqr, GETSKINFROMATOMIC, GETATOMICFROMCLUMP,
     GETANIMHIERARCHYFROMSKINCLUMP) change places among themselves. LINK takes earlier objects' copies of these.

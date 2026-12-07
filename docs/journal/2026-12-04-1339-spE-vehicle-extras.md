@@ -1,4 +1,4 @@
-# 2026-12-04: extra6 can be picked, and asked-for extras don't carry over (GTA_FIXES, from SilentPatch, spE, #5007)
+# 2026-12-04: extra6 can be picked, and asked-for extras don't carry over (GTA_FIXES, from SilentPatch, spE, sa_modern#5007)
 
 **Done.** SilentPatch's "allowed extra6 parts to be picked when a random extra is to be picked" and "fixed a glitch
 allowing bikes without engines to spawn" (its reset of the requested extras, which also fixes lightless taxis)
@@ -23,4 +23,4 @@ as SilentPatch does.
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

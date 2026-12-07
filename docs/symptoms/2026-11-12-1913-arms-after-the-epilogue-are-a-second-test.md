@@ -16,7 +16,7 @@ the status and a copy of the refill in each arm, and every polarity/nesting of t
 flag's constant value, so its second test costs nothing, and the other arms' blocks come after the shared block. That
 matched 4f2550 from 102 differing instructions. Where the flag is set doesn't matter (top or end of the arm, or a true
 flag cleared there). A second test of the member itself (`if (m_trackStatus != STARVED)`) isn't threaded: cl keeps the
-compare (30 off). In a small function (`IsEnvirinmentMappingSupprted`, 5d8980) cl folds such flags away. It's #2034's
+compare (30 off). In a small function (`IsEnvirinmentMappingSupprted`, 5d8980) cl folds such flags away. It's sa_modern#2034's
 "test the flag twice" for a whole if-else chain, and complements it: there the threaded arm lands inside a later loop.
 To find such drafts, look for `jmp` back up to the block right after an earlier arm, or use the scan in
 `/home/owner/.cache/gtasa-pc/helpers/brt/` (tier B/D in `nearmiss/branch-only.txt`).

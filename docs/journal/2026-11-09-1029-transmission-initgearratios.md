@@ -1,4 +1,4 @@
-# 2026-11-09: cTransmission::InitGearRatios (#282)
+# 2026-11-09: cTransmission::InitGearRatios (sa_modern#282)
 
 **Done:** `InitGearRatios` (6d0460) matches with Android's `fIntermediate` local, the form the draft's comment said was
 right but for popping it in the else arm. It no longer differs with today's headers and the rest of the draft

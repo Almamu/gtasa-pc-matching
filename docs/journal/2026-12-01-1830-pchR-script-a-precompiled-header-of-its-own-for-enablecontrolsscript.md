@@ -1,4 +1,4 @@
-# 2026-12-01: script.cpp on a precompiled header of its own, Pad.h and Timer.h after color.h (#4475)
+# 2026-12-01: script.cpp on a precompiled header of its own, Pad.h and Timer.h after color.h (sa_modern#4475)
 
 **Done:** script.obj's CPad::EnableControlsScript (4633a0) is in place. The original has it after CCamera::ForceCinemaCam
 (463390, a copy of the unit's Camera.h) and ahead of CTimer's GetTimeElapsedInMillisecondsNonClipped and GetDebugTimer
@@ -8,7 +8,7 @@ A precompiled inline's copy comes out where the unit's own IL passes the inline'
 (docs/symptoms/2026-11-25-1428-*). EnableControlsScript is the last record of Pad.h's 12.2 KB of IL. So with Pad.h
 precompiled, it lands right ahead of whatever comes next in the list.
 
-`cen12` put Pad.h at each of the 17 places in the short header's list and found no gain (#4475): ahead of Timer.h, CTimer's
+`cen12` put Pad.h at each of the 17 places in the short header's list and found no gain (sa_modern#4475): ahead of Timer.h, CTimer's
 copies move past GetIsStatic's. Moving Timer.h with Pad.h fixes that: with both right after color.h, EnableControlsScript is
 at P 32469 and CTimer's at 33527-34381. The window is between ForceCinemaCam at U 27689 and GetIsStatic at U 41364.
 
@@ -26,7 +26,7 @@ color.h has the widest margins (4,780 / 6,983).
 
 **Left in script.obj:** EmptyScriptFunction3's row (4650e0, no form: `cen12`'s result).
 
-Measured on main 8663869ed (with #4737):
+Measured on main 8663869ed (with sa_modern#4737):
 
 | | main | this |
 |-|-|-|

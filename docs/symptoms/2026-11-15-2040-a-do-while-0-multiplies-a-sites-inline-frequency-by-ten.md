@@ -13,4 +13,4 @@ enters it, 2026-11-14-1115) though no code is left of it, so each wrapper multip
 `CPedAcquaintanceScanner::AddAcquaintanceEvent` (606ba0) CEventAcquaintancePedHateBadlyLit's constructor is at
 0.021 (early 50, weighted 385 against 74) and needs over 0.229: one wrapper (0.21) still calls it (0x280 bytes against
 0x2d0), two nested give 2.1, the constructor is inlined and the function matches. It's invented text, so it's a
-FAKEMATCH (#2672).
+FAKEMATCH (gtasa-windows-matching#4).

@@ -1,7 +1,7 @@
 # rw11: every RenderWare draft by how many bytes are left
 
 `try-func.py <source> <address> --symbol <symbol> --flags /DNONMATCHING` on each of the 421 RenderWare drafts outside
-batextur.c, on main after #1794's `RpBuildMeshGenerateTriStrip`. 272 of them are a different size from the
+batextur.c, on main after sa_modern#1794's `RpBuildMeshGenerateTriStrip`. 272 of them are a different size from the
 original, so their byte counts aren't comparable; the rest, smallest first, down to 12 bytes:
 
 | Bytes | Draft | What's left |

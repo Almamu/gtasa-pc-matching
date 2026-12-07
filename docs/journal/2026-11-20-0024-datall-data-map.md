@@ -1,4 +1,4 @@
-# 2026-11-20: datall, a map of the data left in asm/ (#2746)
+# 2026-11-20: datall, a map of the data left in asm/ (sa_modern#2746)
 
 **Done:** `tools/data-map.py` and its output, [docs/data-map.md](../data-map.md), generated on 5a16b4641.
 
@@ -16,7 +16,7 @@ The tool cuts what asm/data, asm/rdata and asm/bss still have at the asm's label
     bss-order.py's verdict for each owner (it caches the verdicts in build/, keyed by the source's text);
   - `count`: what's missing needs a declaration in a header that a count-fragile unit reads. For a piece with no
     name, the candidates are the variables libGTASA's unit of the same file defines and our source doesn't mention;
-  - `inlines`: a `.bss` name that a header's inline code reads (#3382);
+  - `inlines`: a `.bss` name that a header's inline code reads (sa_modern#3382);
   - `unknown`.
 
 Stats.cpp's lists (008cd8a0) and asm/imports aren't counted. From c9b0a8 to the end, `.bss` is the linker's commons

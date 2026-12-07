@@ -24,7 +24,7 @@ measurement (comments only, no code change):
 
 Claimed and released with nothing measured: `CRunningScript::ProcessCommands1900To1999` (46b460).
 
-**Learned:** the bDebug join that outlives the demanded-bits pass (#2626) also outlives the late-temporary numbering,
+**Learned:** the bDebug join that outlives the demanded-bits pass (sa_modern#2626) also outlives the late-temporary numbering,
 so a dead block is a no-code way to add temporaries ahead of a line, but only upward, and in steps that jump by pools.
 It turns a "count" hypothesis into a yes or no in one compile. KeepIt holds a locals-class number but does nothing for
 a constant's propagation, a zero-compare admission or a CSE temporary's number.

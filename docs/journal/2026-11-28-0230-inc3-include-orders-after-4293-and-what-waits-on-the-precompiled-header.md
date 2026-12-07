@@ -1,7 +1,7 @@
-# 2026-11-28: #3751 (inc3) the include orders after #4293, and what waits on the precompiled header
+# 2026-11-28: sa_modern#3751 (inc3) the include orders after sa_modern#4293, and what waits on the precompiled header
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only. Take the
-unclaimed include/parse-order copies of cpo3's census (102 of its unclaimed 188), now that #4288 and #4293 changed many
+unclaimed include/parse-order copies of cpo3's census (102 of its unclaimed 188), now that sa_modern#4288 and sa_modern#4293 changed many
 units' include expansions. Re-run inc's model on main, search per unit and per header-to-header include for orders the
 original's copy order backs, keep own functions at 18, `.bss` order and the count windows, and record what waits on the
 precompiled header.
@@ -88,7 +88,7 @@ PedGroup.cpp; Ped.h and Entity.h reach all of them.
 
 ## Method
 
-inc's kit (`model.py`, `opt.py`, `guided.py`) on main + #4293, guided.py over the 41 objects with unclaimed rows; then
+inc's kit (`model.py`, `opt.py`, `guided.py`) on main + sa_modern#4293, guided.py over the 41 objects with unclaimed rows; then
 by hand for each object with `ev.py` (compiles one unit, guided.py's measure: own out, seq2 copies out, `.bss` order,
 own bytes) and `tryo.py` (puts a list of include lines in a given order and measures). Header moves are checked
 over all 360 units at once (`evall.py`, `hexp.py`, about 1.5 minutes a move): `hverify.py` compiles `opt.py headers`'

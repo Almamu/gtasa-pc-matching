@@ -1,6 +1,6 @@
 # CShopping::GetExtraInfo matches
 
-`GetExtraInfo` (49ade0) was a draft that #1491's run listed as "both differ": cl 13 and VC10 gave the same wrong form,
+`GetExtraInfo` (49ade0) was a draft that sa_modern#1491's run listed as "both differ": cl 13 and VC10 gave the same wrong form,
 `sub ecx, 0` and `xor eax, eax`, where the compact exe and Steam both keep the 0 in edx. That pointed at the source,
 not at either compiler. A result local set to 0 after `FindItem`, assigned in each case, gives both: cl 13 matches the
 compact exe byte for byte (SecuROM moved it, but re-encoded it as cl had it), so it's accepted as matching, and VC10

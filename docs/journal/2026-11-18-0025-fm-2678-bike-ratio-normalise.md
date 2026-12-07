@@ -1,4 +1,4 @@
-# 2026-11-18: #2678, the bike's ratio is the air noise's normalise
+# 2026-11-18: sa_modern#2678, the bike's ratio is the air noise's normalise
 
 **Done:** `CAEPedAudioEntity::Service` (4e2ee0). The bike's `fRatio = (fForwardSpeed - 0.0f);` becomes
 `(fForwardSpeed - 0.0f) / (1.0f - 0.0f)`, which still matches. The air noise further down normalises the same way,

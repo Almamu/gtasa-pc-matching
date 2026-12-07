@@ -42,7 +42,7 @@ S waits, come out exact, and so do both of cheat.obj's tails (the DoCheats run, 
   put, though ClearVehiclePopulationCheats waits (it calls the later BeachPartyCheat). Inlining a waiting body always
   holds. ~CAESound is defined in AESoundManager.cpp, so it isn't a node of AudioEngine.cpp's and can't wait. That's
   why the model keeps the audio destructors in pass 1, as the black boxes do.
-- **Validation.** On AudioEngine.obj and AEVehicleAudioEntity.obj before #4320 (hld3's IL), the model gives our order
+- **Validation.** On AudioEngine.obj and AEVehicleAudioEntity.obj before sa_modern#4320 (hld3's IL), the model gives our order
   but for 1 and 0 functions, and our order differs from the original's by 7 and 2. On main, the model, ours and the
   original's agree but for AudioEngine's CAEGlobalWeaponAudioEntity(). The chain is CAESound() → CVector() by P (a gap
   of 11,698 bytes in AudioEngine, 13,272 in AEVehicleAudioEntity), then S through every entity constructor. hld3's six
@@ -53,7 +53,7 @@ S waits, come out exact, and so do both of cheat.obj's tails (the DoCheats run, 
   TaskGoTo 63, the other Task units). cl writes those with their vtable or class, not at their key, and the model
   doesn't cover that yet. Rows in those units are weak. That includes the Bmx and Vehicle virtuals (24 and 46
   mispredicted).
-- **What it says about cen7's census** (#3750
+- **What it says about cen7's census** (sa_modern#3750
   [7238726871](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7238726871)). Of the 19 copies
   classed `hold`, only 8 are hold differences: the 6 P gaps above, and 2 forward calls, CAEAmbienceTrackManager() →
   Reset (hld3's) and CEffectUserList() → Flush, which src/Game/Renderer/2DEffect.h:412 defines after the class. 6 are

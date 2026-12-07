@@ -1,6 +1,6 @@
-# 2026-12-01: the Vulkan backend on a real GPU, x86-64 and aarch64 (rv6, #4719)
+# 2026-12-01: the Vulkan backend on a real GPU, x86-64 and aarch64 (rv6, sa_modern#4719)
 
-Part of the renderer options (#4682), after rv1's backend (#4687) and rv4's memory, caches and CI (#4716-#4718). Port
+Part of the renderer options (sa_modern#4682), after rv1's backend (sa_modern#4687) and rv4's memory, caches and CI (sa_modern#4716-#4718). Port
 code, the nix shell and linux-port.yml only: nothing in `src/`, the matching builds unchanged.
 
 **Set-up.** AMD RX 5700 XT on Mesa's RADV (`AMD Radeon RX 5700 XT (RADV NAVI10)`, Vulkan 1.4.354), the nix shell's
@@ -15,15 +15,15 @@ applied for that build only).
 - **Mode changes in play drew a ghost on Vulkan and a band on both backends.** Changing to 640x480 from 800x600 showed
   the frame with a second copy blended over it, 1.25 times as large (Vulkan only); changing to 1024x768 left the
   columns right of 800 darker (GL and Vulkan). Both come from the camera's GPU copy into the post effects' front
-  buffer (`basprigl.cpp`'s `OpenGLCopyCameraToTexture`, #4645): it took the columns from the camera raster's stride,
+  buffer (`basprigl.cpp`'s `OpenGLCopyCameraToTexture`, sa_modern#4645): it took the columns from the camera raster's stride,
   which the game's `CameraSize` doesn't change (it writes the width and height alone; the CPU lock path sets the
-  stride, #4637), so the copy stayed 800 wide. Growing, the band past 800 kept an old frame. Shrinking, the rectangles
+  stride, sa_modern#4637), so the copy stayed 800 wide. Growing, the band past 800 kept an old frame. Shrinking, the rectangles
   were 800 wide over a 640-wide back buffer: GL's `glBlitFramebuffer` clips both rectangles together, but
   `rqTextureFromBackBuffer` on Vulkan clamped each alone, a 640-wide source into an 800-wide destination, so the
   copy was stretched. Now the columns come from the camera's width, and the Vulkan blit clips the two rectangles as
   GL does (`ClipBlit`: a cut from one takes the matching length from the other). Checked after the fix: 640x480,
   1024x768 and back to 800x600 in play are clean on both.
-- **The aarch64 cross build no longer linked** since #4685: `tools/prefix-backend.py`'s relocatable link of each
+- **The aarch64 cross build no longer linked** since sa_modern#4685: `tools/prefix-backend.py`'s relocatable link of each
   render queue backend ran the compiler without `--target` (so the build machine's `ld.bfd`), and `nm`/`objcopy` were
   the build machine's x86-only binutils. CMake now passes the compiler's target and the toolchain's `-fuse-ld` to that
   link, `cmake/aarch64-linux-gnu.cmake` takes `llvm-nm`/`llvm-objcopy` (else a distribution's

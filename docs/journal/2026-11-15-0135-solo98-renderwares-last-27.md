@@ -1,7 +1,7 @@
 # 2026-11-15: solo98, RenderWare's last 27 functions
 
 **Listed** (`report.py --summary`: 1,513 of 1,540): 27 drafts. Claimed by others and left alone: 805f40 and 749f70
-(rwz2 on #373/#337), 7f5b10 and 816a80 (rwz2 on #341). The other 23 taken: 74ca90, 752320, 754e20, 7578c0, 759790,
+(rwz2 on sa_modern#373/#337), 7f5b10 and 816a80 (rwz2 on sa_modern#341). The other 23 taken: 74ca90, 752320, 754e20, 7578c0, 759790,
 75b780, 75e5e0, 75f0b0, 761170, 763310, 7c78a0, 7c8060, 7c90d0, 7c9680, 7c9da0, 7ca240, 7ca330, 7ca410, 7ffff0, 8001e0,
 80e270, 8149e0, 81f360.
 

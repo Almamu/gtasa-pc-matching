@@ -1,10 +1,10 @@
-# 2026-11-30: #3736 (nrm) the compact and normal exes replace the patched one
+# 2026-11-30: sa_modern#3736 (nrm) the compact and normal exes replace the patched one
 
 **Asked (the user, 2026-11-30):** "can we go with compact exe and normal exe builds? compact exe must apply the securom
 changes, normal exe shouldn't". The choice was **no SecuROM at all in Normal, and drop the patched exe**. Refined the
 same day: Compact has one configuration, the SecuROM-matching build. Normal has a matching configuration held to a
 sha256 of its own, so that nothing changes it unseen, and an x32 one, which is today's NonMatching. x64 comes later
-and is only a placeholder (#4421).
+and is only a placeholder (sa_modern#4421).
 
 ## What the build makes now
 
@@ -59,7 +59,7 @@ stay Matching and NonMatching, since both matching configurations compile src/ t
 checked as build.py checks them. Today LINK's compact exe has 10,500 bytes off, and the pass refuses 8 functions.
 LINK's normal exe passes the slot check against that compact exe, in 196 slots, but isn't the pinned sha256.
 
-Notes for #4308 (the switch):
+Notes for sa_modern#4308 (the switch):
 - Regenerate ide/: CompactLink7 and NormalMatchingLink7 become Compact and NormalMatching. gen-ide.py reads
   `LINK7_BY_DEFAULT`, as before.
 - Its gate list drops "`build/gta_sa.exe` equals config/gta_sa_patched.sha256".

@@ -1,6 +1,6 @@
 # 2026-11-15: private compile folders, and a cache key that covers /FI (tl2)
 
-**Done:** the fix for docs/symptoms/2026-11-15-0251-* (#2569).
+**Done:** the fix for docs/symptoms/2026-11-15-0251-* (sa_modern#2569).
 - Only `build.py`'s own link compiles into `build/src`, `build/src-nonmatching` and `build/src-od` (`build.SHARED`, set
   by its `main`). Any other caller of `build.compile_source` (try-func, make-patch, report, rank-drafts, dual's cl 13
   side) compiles into `build/tmp/<pid>-<random>/`, made once per process and removed when it ends (`private_folder`).

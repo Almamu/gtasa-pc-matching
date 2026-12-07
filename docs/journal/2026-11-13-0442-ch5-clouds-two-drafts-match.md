@@ -1,6 +1,6 @@
 # 2026-11-13: clouds.cpp: RenderBottomFromHeight and VolumetricCloudsRender match, RenderSkyPolys is down to its order (ch5)
 
-**Done** (#226):
+**Done** (sa_modern#226):
 
 - `CClouds::RenderBottomFromHeight` (7154b0) matches, from 360 bytes off. The first loop's offsets are Android's
   `CVector`s again, built with constructors and their zero members where they're set, with Android's sums in full, and
@@ -18,7 +18,7 @@
 
 **Learned:** the four files of `docs/symptoms/2026-11-13-0442-*`: an expression written at each use for a vector the
 original keeps on the x87 stack; zero members of a constructor-built vector deciding which sums are shared; a branch
-that waits on a mismatch elsewhere in the function; and the scheduler's 82-node regions, with the `#615` nodes that
+that waits on a mismatch elsewhere in the function; and the scheduler's 82-node regions, with the `sa_modern#615` nodes that
 dropped float copies leave.
 
 **Decided:** `RenderSkyPolys` stays outside `#ifdef NONMATCHING` as before (its inline copies are needed), with its asm

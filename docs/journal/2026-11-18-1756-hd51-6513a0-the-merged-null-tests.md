@@ -1,6 +1,6 @@
 # 2026-11-18: hd51, 6513a0: the merged null tests (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off (GetRight's
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off (GetRight's
 null-arm `mov [esp + 28h], eax` where the original has the immediate 0). I looked for the pass that merges the
 water select's and GetRight's `m_pMat` tests. I also looked for a source order that gives the immediate with the tests
 still merged. I compiled about 80 small cases of the water block with the game's headers, ran the logging cl for blocks and

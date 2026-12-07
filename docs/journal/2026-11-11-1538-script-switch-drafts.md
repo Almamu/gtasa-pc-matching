@@ -20,7 +20,7 @@
   ATTACH_CAR_TO_OBJECT but a slot of its own (0x38 against TempVec's 0x5c); DEGTORAD on TempVec's members gets both.
 - `build/cs/cases.py` (per-case diff of a switch's try-func `--diff` listing, tagged by the original's jump table),
   `build/cs/vr.py` (try a list of source variants of one switch) and `build/cs/greedy.py` (bracket search, after the
-  #1706 agent's) are in the worktree.
+  sa_modern#1706 agent's) are in the worktree.
 
 ## Left
 

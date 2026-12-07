@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a backed header change (here CTaskComplexLeaveCarAndDie's constructor, Clone and GetTaskType inline in
-TaskCar.h, as Android's are, for #3751) flips a count-fragile function (Camera.cpp's 51a740), and header-pool.py offers
+TaskCar.h, as Android's are, for sa_modern#3751) flips a count-fragile function (Camera.cpp's 51a740), and header-pool.py offers
 only a few one-symbol `add`s in that header, too few to pay it. The change cost 10 symbols ahead of every Camera.cpp key
 (`il-dump.py src/Game/Core/Camera.cpp --grep 'gHCM|gHandShaker|TheText|BUSTED'`: gHCM 14 to 24 mod 64), and 51a740 keeps
 only with gHCM at 0-2 or 7-19.

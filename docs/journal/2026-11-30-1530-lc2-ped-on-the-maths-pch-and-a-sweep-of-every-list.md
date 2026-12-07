@@ -1,10 +1,10 @@
-# 2026-11-30: Ped.cpp on the maths `.pch`, and every list tried on the other objects with copies out of order (#4475)
+# 2026-11-30: Ped.cpp on the maths `.pch`, and every list tried on the other objects with copies out of order (sa_modern#4475)
 
 **Done:** Ped.obj's one copy out of order, CVector2D::operator+= (5de710), is in place with Ped.cpp moved from
 precompiled.h to MATHS_PCH_UNITS, with no change to its text (standing approval (2): better, `.bss` the same, count
 windows intact). Under the maths header the unit parses ColModel.h and Entity.h itself and Vector2D.h's copy comes
 ahead of CBoundingBox::SetBoundBoxMinZ (5de730), as the original's run has it. The mfirst header gives the same
-result (Ped 1 -> 0, same image bytes); the maths one is the smaller list. Measured on main 33ae8e073 (with #4567):
+result (Ped 1 -> 0, same image bytes); the maths one is the smaller list. Measured on main 33ae8e073 (with sa_modern#4567):
 
 | | main | this |
 |-|-|-|
@@ -21,7 +21,7 @@ NO_PCH, EMPTY, MATHS, TLATE, PLACEABLE, SHORT, MFIRST, VTIMER, ANIM) and scored 
 | unit | current | best | note |
 |-|-|-|-|
 | Ped | 1 (precompiled.h) | **0** (MATHS, MFIRST) | this PR |
-| script10, script12 | 1, 1 (SHORT, before #4567) | **0** (MATHS; MFIRST) | #4567, merged |
+| script10, script12 | 1, 1 (SHORT, before sa_modern#4567) | **0** (MATHS; MFIRST) | sa_modern#4567, merged |
 | script | 4 (SHORT) | 4 (ANIM ties) | EnableControlsScript; nullsub_238's three |
 | IplStore | 2 (PLACEABLE) | 2 (MATHS ties) | |
 | Collision | 1 (MATHS) | 1 | |

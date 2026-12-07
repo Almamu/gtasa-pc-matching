@@ -1,6 +1,6 @@
-# 2026-12-03: the SecuROM table holds its own rows (cfg2, #4886)
+# 2026-12-03: the SecuROM table holds its own rows (cfg2, sa_modern#4886)
 
-**Done.** Step 3 of #4886's design, as ruled: the 204 dual and equivalent functions keep their status in
+**Done.** Step 3 of sa_modern#4886's design, as ruled: the 204 dual and equivalent functions keep their status in
 `tools/securom/securom.csv`, which now says everything about each that the pass and report.py need, so neither reads
 `config/matched/`, `config/functions.csv` or `rewritten.csv` for them.
 
@@ -21,6 +21,6 @@
 `rewritten.csv` stays as find-rewritten.py's list of all 1,207 functions the crack rewrote, which try-func.py and
 dual.py compare with.
 
-**After #4908** (the SecuROM pass in C, which landed first): `tools/securom/securom.c` reads the new table alone (its
+**After sa_modern#4908** (the SecuROM pass in C, which landed first): `tools/securom/securom.c` reads the new table alone (its
 header, each row's size, kind and ranges) instead of the old table plus `rewritten.csv` and `config/functions.csv`,
 so the Compact build reads one SecuROM file. `securom.py --check-tool` holds it to securom.py's pass as before.

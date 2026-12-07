@@ -3,7 +3,7 @@
 Family: flow
 
 **Symptom:** a VC6 arm ends in the original with a conditional jump and then an unconditional jump to a label that isn't
-the return block, and ours cross-jumps the arm's tail into another arm's. PlaneSectorStreamRead (763310, #2864,
+the return block, and ours cross-jumps the arm's tail into another arm's. PlaneSectorStreamRead (763310, gtasa-windows-matching#11,
 babinwor.c) is the case. The exe's left world arm ends `add esp, 10h; mov [esi+8], eax; test eax, eax; jne 763492`
 (the right section) `; jmp 76352e`, and 76352e is the `fail:` label itself (`mov eax, [esi+8]; test; je 76359d`),
 the target of the arm's own FindChunk failure too. 76359d is the shared return-NULL tail (`pop` ×3; `xor eax, eax`;
@@ -36,12 +36,12 @@ babinwor.c on VC6, zsrv's scratch `fm/epm/d/`, `w2.py` for the forms, `v/exe7633
 | each right arm ends `if (!right) goto fail; return planeSector;`, plain left | 64 (68 with main's arm) |
 | the final test inverted, `if (rightSubTree) { return planeSector; }` | 66 (118 with main's arm) |
 
-No readable form gives `jne right; jmp fail`, and #2864 stays as it is.
+No readable form gives `jne right; jmp fail`, and gtasa-windows-matching#11 stays as it is.
 
-epm checked two more tags for the same lever, and neither has one. For _rwD3D9RWSetRenderState (7fe420, #2462) the
+epm checked two more tags for the same lever, and neither has one. For _rwD3D9RWSetRenderState (7fe420, gtasa-windows-matching#3) the
 epilogue copy is a back-end layout step and doesn't enter the front end's inline node count: the helper's shapes
 measured 74 to 78 nodes (nested ifs 76; both tests as braced early `return;` 78, unbraced 74; one early, one nested
 75), all 702 lines off and all over VC6's 40-node free limit, so `return;` costs +1 node and dropping a `{ }` block
--2, as tools/vc6-inline.py's table has it. For _rpD3D9VertexDeclarationInstTangent (754e20, #3024) the x arm sits in
+-2, as tools/vc6-inline.py's table has it. For _rpD3D9VertexDeclarationInstTangent (754e20, gtasa-windows-matching#15) the x arm sits in
 the triangle loop ahead of the y and z blocks, where a `return` ends the function and a `continue` skips y and z,
 and the one `return size;` comes after cp is out of scope, so there's no per-arm return to write.

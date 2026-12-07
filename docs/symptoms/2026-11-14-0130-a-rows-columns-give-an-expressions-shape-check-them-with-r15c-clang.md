@@ -5,9 +5,9 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
 Family: tools
 
 **Symptom:** a tag says only one spelling of an expression matches, where Android's differs: operands in another order
-(`CHeli::TestSniperCollision` 6c6890, #1793, matched only with GetRandomTrueFalse in a bool local), a copy passed instead
-of a built vector (`CPedGeometryAnalyser::IsWanderPathClear` 5f2f70, #1095), or a sign folded into a quotient
-(`CGeneral::GetATanOfXY` 53cc70, #470).
+(`CHeli::TestSniperCollision` 6c6890, sa_modern#1793, matched only with GetRandomTrueFalse in a bool local), a copy passed instead
+of a built vector (`CPedGeometryAnalyser::IsWanderPathClear` 5f2f70, sa_modern#1095), or a sign folded into a quotient
+(`CGeneral::GetATanOfXY` 53cc70, sa_modern#470).
 
 **Try:** `tools/lines.py libGTASA.so <mangled> --cols` in ../gtasa-android, then compile candidate lines with the
 original's compiler, `../gtasa-android/build/clang-r15c-build/bin/clang++ --target=armv7a-linux-androideabi -mthumb -O2

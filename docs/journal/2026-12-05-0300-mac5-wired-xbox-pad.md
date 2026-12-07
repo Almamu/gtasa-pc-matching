@@ -1,11 +1,11 @@
-# 2026-12-05: the wired Xbox Series pad on the Mac (#4666)
+# 2026-12-05: the wired Xbox Series pad on the Mac (sa_modern#4666)
 
 **Done.** Looked into the user's report that the joypad (an Xbox Series X|S controller, 045e:0b12, on USB) didn't
 work in the macOS build. It works with no change. macOS has its own driver for the wired pad (Apple's XboxGamepad
 DriverKit extension, a HID gamepad), and the Game Controller framework offers it. The bundled SDL (sdl2-compat on
 SDL3, no libusb) takes it through its MFi driver. A headless SDL program on the app's own libraries listed it about
 90 ms after init and counted 150 of the user's presses. In a windowed run the game took it through the hot-plug path
-(#4641), since it arrives after `diPadInit`, and with the user at the Mac it drove the menus.
+(sa_modern#4641), since it arrives after `diPadInit`, and with the user at the Mac it drove the menus.
 
 **Learned.** The user's earlier run had the pad connected badly: the kernel log shows its cable dropping at 02:19 and
 02:23, around that run. SDL's HIDAPI Xbox drivers stay off for this pad on macOS, even with their hints on, so libusb

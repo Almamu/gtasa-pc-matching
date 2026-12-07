@@ -1,6 +1,6 @@
 # 2026-11-15: bytereg, the byte temporary that takes al out of turn (4d47f0 matches)
 
-**Done:** followed #2588's lead. In 745920 and 4d47f0, a byte temporary takes al right after a `lea eax` for a call's
+**Done:** followed sa_modern#2588's lead. In 745920 and 4d47f0, a byte temporary takes al right after a `lea eax` for a call's
 argument, where the original takes the next register round. `CAnimManager::LoadAnimFile` (4d47f0) now MATCHES, with
 the ANP3 flag written as an if/else that calls `SetCompressed(true)` or `SetCompressed(false)`. libGTASA backs this:
 the test's columns at line 1112 fit `if(`, and the one inlined SetCompressed left there has call line 1118, the else

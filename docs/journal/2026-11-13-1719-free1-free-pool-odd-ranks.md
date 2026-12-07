@@ -3,7 +3,7 @@
 ## Done
 
 Built the free pool: every `nonmatching` row on origin/main 5c9ded51b (188) whose chunk issue had no comment naming its
-address since 10:25 UTC, minus Camera.cpp and the units of the two open PRs (#2299, #2300): 47 drafts. Ranked them by
+address since 10:25 UTC, minus Camera.cpp and the units of the two open PRs (sa_modern#2299, sa_modern#2300): 47 drafts. Ranked them by
 the s24 sequence diff (`helpers/s24/sd.py`, ties by bytes then address) into
 `/home/owner/.cache/gtasa-pc/nearmiss/free-pool.txt`; free1 took the odd ranks, free2 the even ones. Worked, closest first:
 
@@ -18,7 +18,7 @@ the s24 sequence diff (`helpers/s24/sd.py`, ties by bytes then address) into
 | 13 | 75eed0 | `_rpD3D9GetVertexShader` | note: low coloured before index |
 | 15 | 710d50 | `sub_710d50` | note: the first vertex store is a CSE'd address |
 | 17 | 6b9250 | `CBike::ProcessControl` | note: 6-10 symbols short; 22 bytes with a probe |
-| 19 | 5e0820 | `CPed::PositionPedOutOfCollision` | **matches** (FAKEMATCH #2303) |
+| 19 | 5e0820 | `CPed::PositionPedOutOfCollision` | **matches** (FAKEMATCH gtasa-windows-matching#2) |
 | 21 | 63e990 | `CTaskComplexEnterCar::CreateNextSubTask` | note: where the rotation starts |
 | 23 | 606ba0 | `CPedAcquaintanceScanner::AddAcquaintanceEvent` | note (read only) |
 | 25 | 4c4570 | `CAtomicModelInfo::SetupVehicleUpgradeFlags` | note: loop forms don't keep the first test |
@@ -45,4 +45,4 @@ the s24 sequence diff (`helpers/s24/sd.py`, ties by bytes then address) into
 
 - 6b9250: try Android's folded locals ahead of fDotProd's statement until the dummy count is met naturally.
 - 470510: a tools change so `--equivalent` takes `push eax; mov eax, imm; cmp reg, eax; lea; pop eax`.
-- #2303: find a natural two-level form for 5e0820's car node test.
+- gtasa-windows-matching#2: find a natural two-level form for 5e0820's car node test.

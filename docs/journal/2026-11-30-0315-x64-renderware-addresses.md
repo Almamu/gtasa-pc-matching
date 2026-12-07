@@ -1,4 +1,4 @@
-# 2026-11-30: RenderWare's addresses in RwUInt32 (#4421, class B)
+# 2026-11-30: RenderWare's addresses in RwUInt32 (sa_modern#4421, class B)
 
 **Done:** RenderWare aligns and offsets pointers in `RwUInt32` (`((RwUInt32)p + 15) & ~15`), which drops an
 address's top half on a 64-bit build. Under `GTA_PORT` those statements have a `uintptr_t` copy (`<stdint.h>`, as

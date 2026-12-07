@@ -1,4 +1,4 @@
-# 2026-11-22: #3750 (ord2c) hud.cpp's and QuadTree.cpp's definitions in the original's emission order
+# 2026-11-22: sa_modern#3750 (ord2c) hud.cpp's and QuadTree.cpp's definitions in the original's emission order
 
 **Done:** moved function definitions (whole, with the comments right above them, nothing else changed) in hud.cpp
 (12 out of place to 3) and QuadTree.cpp (4 to 2, redone on main's current text), and renamed the two function-static
@@ -11,4 +11,4 @@ compare the config names for the source with the new object's symbols and rename
 ([symptom](../symptoms/2026-11-22-0113-the-order-search-takes-seconds-when-seeded-and-limited-to-a-functions-neighbours.md),
 in ord2a's pull request).
 
-**Next:** what's left of #3750 is listed on the issue.
+**Next:** what's left of sa_modern#3750 is listed on the issue.

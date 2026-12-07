@@ -18,5 +18,5 @@ matched after both.
 **Left:** CPedModelInfo's constructor and destructor and the two CStore destructors (4c57a0, 4c62f0, 4c6370, 4c6390)
 compare clean from ModelInfo.cpp, but PedModelInfo.cpp's chunk (#94) is held. CPathNode::GetCoors (667310, TaskGoTo.cpp)
 is 6 bytes off, a `fild` scheduled after the copy where the original has it before, with four shapes tried. The copies
-of CVector's constructor (404350) and TreatAsPlayerForCollisions (541f70) are known cases (#1599). The other rows were
+of CVector's constructor (404350) and TreatAsPlayerForCollisions (541f70) are known cases (sa_modern#1599). The other rows were
 functions the file doesn't emit, CRT names and libjpeg.

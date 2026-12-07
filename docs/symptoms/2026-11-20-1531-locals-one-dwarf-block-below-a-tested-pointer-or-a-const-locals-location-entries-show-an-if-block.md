@@ -8,7 +8,7 @@ are a tab deeper than ours. It is [11-14-0233](2026-11-14-0233-a-dwarf-lexical-b
 case inside a `switch` case, and with `const` locals.
 
 **Try:** put the rest in `if (p) { ... }` (or `if (!flag) { ... }`), and check the locals' location lists under an
-r15c splice of each form (lds2 #3598):
+r15c splice of each form (lds2 sa_modern#3598):
 
 - `CCover::FindCoordinatesCoverPoint` (cover.cpp), the object case: the DWARF's `CObject *pObj` (956:45) is in the
   case's block and Radius/Diff one block deeper; the splice of the block form reproduces every row offset, the
@@ -37,9 +37,9 @@ r15c splice of each form (lds2 #3598):
   locations.
 
 Both gave the same bytes under cl. The scan inside Update's block then took the DWARF's `CSector &Sector`,
-`CPtrList &List`, `CPtrNode *pNode` and `while (pNode)` in place of our `for` over the building list (lds3 #3604).
+`CPtrList &List`, `CPtrNode *pNode` and `while (pNode)` in place of our `for` over the building list (lds3 sa_modern#3604).
 
-**An early `return false` that the end of the function repeats (erf2, #3811).** The same block decides between `if (p ==
+**An early `return false` that the end of the function repeats (erf2, sa_modern#3811).** The same block decides between `if (p ==
 NULL) return false; rest;` and `if (p) { rest }` when the rest falls through to the function's own `return false`: both
 paths then end at one return, and cl 13 gave the two forms the same bytes. `CTaskInteriorSitInChair::ProcessPed`
 (676d30) has `pInteriorGroup` (1211) in one block (0x52a11c-0x52a1c4) and `pInteriorInfo`, `pInterior` and `distSq`

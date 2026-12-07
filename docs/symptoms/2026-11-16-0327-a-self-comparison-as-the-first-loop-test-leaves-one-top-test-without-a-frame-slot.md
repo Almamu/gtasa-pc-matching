@@ -8,7 +8,7 @@ switch, so every `while`/`for (;;)`/goto spelling is rotated (docs/symptoms/2026
 increment isn't, but it halves the body's frequency, which changes inlining. Seen in
 `CReplay::PlayBackThisFrameInterpolation` (45f380, a draft).
 
-**Why:** rotation copies only the header block (#2583). With a first test whose value global optimisation can see,
+**Why:** rotation copies only the header block (sa_modern#2583). With a first test whose value global optimisation can see,
 `while (a && b)` rotates `a`, and both copies of `a` are then folded away, leaving `b` as a single top test that every
 back edge reaches. A dead flag (`bool bDone = false; while (!bDone && b)`) does it, but it also makes a register-held
 parameter's home slot live through the whole function (the logging compiler's `frame var` line for `_pAddress$` lists
@@ -25,7 +25,7 @@ code here.
 `[frame + k]`, where a `RwMatrix *pMatrix` local is worked out with `add eax, 10h` once the first stores are done
 (45f380, 10 masked lines).
 
-**Why the flag moves the frame and the self-comparison doesn't (cfb, 2026-11-25, #4129).** A register parameter's
+**Why the flag moves the frame and the self-comparison doesn't (cfb, 2026-11-25, sa_modern#4129).** A register parameter's
 home slot is live through the loop that holds its first IL reference
 ([11-25-1407](2026-11-25-1407-a-register-parameters-home-slot-is-live-through-the-loop-that-holds-its-first-il-reference.md)).
 Once the guard copy of `!bDone` is folded, pAddress's first reference is the 8 test inside the loop, so its slot is

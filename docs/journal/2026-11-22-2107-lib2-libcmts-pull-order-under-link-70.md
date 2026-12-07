@@ -1,4 +1,4 @@
-# 2026-11-22: #3752 (lib2) LIBCMT's pull order under LINK 7.0
+# 2026-11-22: sa_modern#3752 (lib2) LIBCMT's pull order under LINK 7.0
 
 **Done:** what made LIBCMT's members come in another order than the original's, found with LINK's `/VERBOSE`
 (`Found`/`Loaded`), fixed where the evidence says:
@@ -24,9 +24,9 @@
 The build's bytes don't change; every gate passed.
 
 `link7.py --compare` (878f4f3b0's tree, before / after):
-- LIBCMT: 218 of 216, 195 in order / 215 of 215, 210 in order (214 with lib2's D3DX pull request, #3843, whose early
+- LIBCMT: 218 of 216, 195 in order / 215 of 215, 210 in order (214 with lib2's D3DX pull request, sa_modern#3843, whose early
   shader members no longer ask for `__stricmp` and the rest ahead of the game's names); LIBCPMT 1 of 3 / 4 of 4;
-- all library members' code: 401 of 408, 361 in order / 401 of 408, 380 in order (396 of 402 with #3843);
+- all library members' code: 401 of 408, 361 in order / 401 of 408, 380 in order (396 of 402 with sa_modern#3843);
 - names joined by weak externals: 44 / 44 (`__alldiv` is no longer joined; `_chdir` is a new row of FileMgr's).
 
 **Learned:** LINK walks a library for the names unresolved in the order they were first referenced, objects in
@@ -44,4 +44,4 @@ files after it give the same order either way and keep `_stricmp`.
 `_stricmp` that ours doesn't, or UserTracks.cpp's functions come in another order. rwcore's `bapipe`/`baerr`: the RW
 3.6 SDK's baclump.obj asks for `_rxPipelineGlobalsOffset`, `RwResourcesFreeResEntry`, `_rwPluginRegistryInitObject`,
 `RwErrorSet`, `_rwPluginRegistryGetSize`, `RwCameraStreamGetSize` in that order (AtomicDefaultRenderCallBack first),
-ours in its own definition order (RpAtomicCreate first), which is #3750's kind for RenderWare.
+ours in its own definition order (RpAtomicCreate first), which is sa_modern#3750's kind for RenderWare.

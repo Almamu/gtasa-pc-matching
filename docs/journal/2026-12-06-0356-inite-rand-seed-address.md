@@ -1,6 +1,6 @@
-# 2026-12-06: the port's start state follows the building pool's address, not the environment (initE, #4427)
+# 2026-12-06: the port's start state follows the building pool's address, not the environment (initE, sa_modern#4427)
 
-initD's heap differential (#4427) hit a trap it didn't trace: some runs of the i386 ASan port started with another
+initD's heap differential (sa_modern#4427) hit a trap it didn't trace: some runs of the i386 ASan port started with another
 `rand()` state at the first logged frame, after loading fpsF's save through the scene hook. initD put this down to the
 environment's size and padded every run's environment to 4,096 bytes. initE looked for what consumes `rand()`.
 

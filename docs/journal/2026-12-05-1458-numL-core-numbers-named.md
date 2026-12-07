@@ -1,8 +1,8 @@
-# 2026-12-05: (numL) the last core, control, save and renderer files' numbers named (#4452)
+# 2026-12-05: (numL) the last core, control, save and renderer files' numbers named (gtasa-windows-matching#32)
 
-The final sweep of #4452, second part: SurfaceTable.h, World.h, user.cpp, obrstr.h, FileLoader.h, Directory.cpp,
+The final sweep of gtasa-windows-matching#32, second part: SurfaceTable.h, World.h, user.cpp, obrstr.h, FileLoader.h, Directory.cpp,
 Debug.cpp, restart.cpp, curves.cpp, pcsave.h, zonecull.cpp, Streaming.h, PostEffects.h, PlayerSkin.cpp and fxInfo.h
-had 2-4 counted literals each and no #4452 note.
+had 2-4 counted literals each and no gtasa-windows-matching#32 note.
 
 ## Done
 

@@ -14,7 +14,7 @@
 #include "../Task/TaskPolice.h"
 #include "../Vehicles/Automobile.h"
 
-// The number left bare in this file (#4452): the set pieces' cars start off at 2/3 of a unit a time step, as Android
+// The number left bare in this file (gtasa-windows-matching#32): the set pieces' cars start off at 2/3 of a unit a time step, as Android
 // has it
 
 Int32 CSetPieces::NumSetPieces;
@@ -48,7 +48,7 @@ void CSetPieces::AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D Activ
 
 // libGTASA's definition order (its setpieces.cpp:103, 171, 488, 547): each Update waits for the later function it calls,
 // and TryToGenerateCopPed comes out first, ahead of setpieces.h's GetGenerationCoors1 to GetHelperPoint2 copies, as the
-// original's do (499690, 4997a0-499860) (#3751)
+// original's do (499690, 4997a0-499860) (sa_modern#3751)
 void CSetPieces::Update()
 {
     Int32 Batch;

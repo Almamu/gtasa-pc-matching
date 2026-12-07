@@ -1,4 +1,4 @@
-# 2026-12-04: (num3) the col shapes' full lighting named (#4452)
+# 2026-12-04: (num3) the col shapes' full lighting named (gtasa-windows-matching#32)
 
 117 calls of CColSphere::Set and CColBox::Set across src/Game passed their lighting as a bare 255: the ped and car
 part spheres Init_overlay.cpp builds, the climb task's probe spheres (TaskJumpFall.cpp), the wheel spheres, and the

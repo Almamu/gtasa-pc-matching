@@ -1,7 +1,7 @@
-# 2026-12-06: effects made on a deleted car don't read its freed frame (GTA_FIXES, soakE, #4427)
+# 2026-12-06: effects made on a deleted car don't read its freed frame (GTA_FIXES, soakE, sa_modern#4427)
 
-A memory-safety fix of PC's own code, found by soakE's sanitizer run of the Linux port (#4427). The matching builds
-don't define `GTA_FIXES`, so their bytes are unchanged. It extends ubA's fix for effects on a ped's bone (#5336,
+A memory-safety fix of PC's own code, found by soakE's sanitizer run of the Linux port (sa_modern#4427). The matching builds
+don't define `GTA_FIXES`, so their bytes are unchanged. It extends ubA's fix for effects on a ped's bone (sa_modern#5336,
 `2026-12-05-1829-uba-fx-on-a-removed-peds-bone.md`) to the entity's own matrix.
 
 **Found.** The vigilante and firefighter soak (COPCAR and FIRETRU in turn, the criminals' cars blown up by the

@@ -9,8 +9,8 @@ the DWARF-only declarations left to pay with don't reach it, or reach other frag
 **Try:** Android's own include lists. A header the unit already reads after its key costs nothing there
 ([11-19-1828](2026-11-19-1828-a-header-only-some-fragile-units-read-pays-them-apart-and-a-unit-can-follow-only-what-precedes-one-include.md)),
 but an `#include` of it added to a header read before the key (Events.h is PedGroup.cpp's first include) moves its
-whole closure ahead of the key, and a .cpp include moved back below the key takes its symbols out. pay9 (#3693) paid
-#2103's last three moves (+5 ahead of 5f8180) both ways, each Android's:
+whole closure ahead of the key, and a .cpp include moved back below the key takes its symbols out. pay9 (sa_modern#3693) paid
+sa_modern#2103's last three moves (+5 ahead of 5f8180) both ways, each Android's:
 
 - PedGroup.cpp's TaskGoTo.h back at Android's place after TaskGangs.h (Android PedGroup.cpp:47). It had stood ahead of
   TaskBasic.h, untagged, only for the count: -25 at the key.
@@ -24,6 +24,6 @@ Android Events.h includes measured that way, each on the tree with the moves and
 TaskBasic.h's `#include "GenericGameStorage.h"` (its :15) pulls in windows.h and breaks EventHandler's 4c2610 (in the
 precompiled header, GenericGameStorage.h stops 66 units compiling, windows.h's `MoveMemory` against MemoryMgr.h,
 [11-21-0831](2026-11-21-0831-pedintelligence-h-and-player-h-in-the-precompiled-header-place-pedintelligence-bss-and-the-build-still-matches-protchecks-constants-follow-no-header-list.md)).
-Rooms after (cwprobe `--full`, #3693's tree): PedGroup -4..+1, Stats 0..0, ControllerConfig -2..0, Camera -9..+1,
+Rooms after (cwprobe `--full`, sa_modern#3693's tree): PedGroup -4..+1, Stats 0..0, ControllerConfig -2..0, Camera -9..+1,
 carctrl 0..+32, Init_overlay -31..+6, EventHandler -31..+10, train -31..+2. Raw:
 `~/.cache/gtasa-pc/enum/pay9/evsingles.txt` (zsrv's machine).

@@ -8,7 +8,7 @@ CenterOfDoorOne.z's memory stores. `unk_8cc824` became a file static (only CamCo
 reuses pTargetEntity's load across its store), with its alias row. The four stubs 509860, 509880, 509890 and 5098e0
 still wait for CamControl to match.
 
-**Learned:** the constants' colouring gap the last five passes chased through C2's split (#2688, #2699, #2702, #2798)
+**Learned:** the constants' colouring gap the last five passes chased through C2's split (sa_modern#2688, sa_modern#2699, sa_modern#2702, sa_modern#2798)
 came from one local's def site, not from the constants' own uses or pieces (symptom of this entry's time). The
 original's spill store of a constant-valued local inside an earlier block's float run says the def is in that block.
 

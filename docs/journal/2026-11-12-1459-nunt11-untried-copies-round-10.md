@@ -1,14 +1,14 @@
 # 2026-11-12: Untried copies, round 10 (nunt11)
 
-**Done:** diffed round 9's PR-flagged slots against a fresh sweep (no slot became free: the units #1990, #1991, #1994 and
-#1996 freed had no copies left), then ran the full fixed sweep (`sweep7all.py`, `ulistall.py`, `owner.py`) and the
+**Done:** diffed round 9's PR-flagged slots against a fresh sweep (no slot became free: the units sa_modern#1990, sa_modern#1991, sa_modern#1994 and
+sa_modern#1996 freed had no copies left), then ran the full fixed sweep (`sweep7all.py`, `ulistall.py`, `owner.py`) and the
 object-order method over free units. 63 functions match:
 
 - Pools.cpp (59 new, 17 renamed). The run filed under Placeable.cpp, `54f690`-`54ff10`, and the GetNoOfUsedSpaces copies
   `550300`-`550ef0` are the CPool copies Pools.cpp writes. Written in Android's function order (Initialise first), the
   object puts the classes in Initialise's order; `CObjectPool::GetStorageSize()` (a body for Android's declared
   `return sizeof(S)`) as the size of MakeSureSlotInObjectPoolIsEmpty's memcpy gives `54f690` (`mov eax, 19Ch`); the
-  pools' GetNoOfUsedSpaces come out with a bare call per pool in CheckPoolsEmpty (FAKEMATCH #2018), which also moves
+  pools' GetNoOfUsedSpaces come out with a bare call per pool in CheckPoolsEmpty (FAKEMATCH sa_modern#2018), which also moves
   CheckPoolsEmpty to the original's place after the deleting destructors. The slots: `54f6a0`/`54f6b0` the object pool's
   GetIsFree and GetNoOfUsedSpaces; `54f6d0`-`54f9f0` GetIsFree/SetIsFree/SetReference for PtrNodeSingleLink,
   PtrNodeDoubleLink, Ped, Vehicle, Object, Task, TaskAllocator, PedIntelligence, PedAttractor (no GetIsFree for Vehicle,
@@ -25,7 +25,7 @@ object-order method over free units. 63 functions match:
 **Decided:** left:
 - `59f020`: Object.cpp's copy of `CEntity::SetTypeObject` (`and al, 0FCh; or al, 4` sets the type to 4). Android's
   `SetTypeObject()` in `CObject::Init` emits it, but the new Entity.h inline moves ConstructStatLine (55a780) and
-  AllocateDefaultTasks (5f8180) after #2009; Stats.cpp and PedGroup.cpp are busy, so their pads weren't re-tuned.
+  AllocateDefaultTasks (5f8180) after sa_modern#2009; Stats.cpp and PedGroup.cpp are busy, so their pads weren't re-tuned.
 - `53c4e0`: Game.cpp's `std::_Ptr_cat<const CTask *>` copy, but PedAttractor.cpp has that name accepted at `5e9f10`
   (Game.cpp, earlier in the exe, is its first definer); PedAttractor is another agent's.
 - `4102f0`/`410300`/`410320`/`410330` (ColStore.cpp's run; claimed in the last 6 hours), `5b32e0` (FileLoader_overlay.cpp

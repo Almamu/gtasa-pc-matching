@@ -1,6 +1,6 @@
-# 2026-11-23: #3750 (hdr3) paying the hdrstop precompiled header under today's rules
+# 2026-11-23: sa_modern#3750 (hdr3) paying the hdrstop precompiled header under today's rules
 
-**Asked:** pay #3905 under the maintainer's rule that a payment may only declare things PC has, and that removing
+**Asked:** pay sa_modern#3905 under the maintainer's rule that a payment may only declare things PC has, and that removing
 declarations PC doesn't have is a negative payment. Merge main into the branch, take weather.h's Stored\_ statics out
 unless the exe has them, re-verify rmd's 44 removals after weather.h's audio headers, and find what's left.
 
@@ -10,7 +10,7 @@ unless the exe has them, re-verify rmd's 44 removals after weather.h's audio hea
 - Main's baseline (945ca6c57, built in this worktree): build.py `matches`; `link7.py --compare` 614 of 11810
   functions out of place in 139 objects.
 - Stored\_ statics: no PC evidence. No config row (data, labels, aliases, functions.csv) names a `Stored_` weather
-  static in any form; the only `Stored_` rows are CClock's. fmp2 (#3939) found the same. Out.
+  static in any form; the only `Stored_` rows are CClock's. fmp2 (sa_modern#3939) found the same. Out.
 - rmd's 44 re-checked: for SetMask, DrawTriangle, both DrawRotated, DrawSpecialRectForSniper, ClipVertices (CSprite2d),
   mp_CurrentWarpEntryExit, Render, GetActive, FindNearestDoorSectorList (CEntryExitManager), GetColName (CColStore),
   GetPricesLoaded (CShopping): no `name@class@@` or `class__name` in config/, no object in build/src defines or

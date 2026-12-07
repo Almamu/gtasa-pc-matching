@@ -1,4 +1,4 @@
-# 2026-11-16: lib5, the C runtime linked from LIBCMT.LIB, second half (#2745)
+# 2026-11-16: lib5, the C runtime linked from LIBCMT.LIB, second half (sa_modern#2745)
 
 **Done:** 350 more of the C runtime's functions leave asm/, 697 of its 743 in all from LIBCMT.LIB. Everything of LIBCMT
 the exe has is linked from it but `new2.obj`'s `operator new[]` (821195), which waits for LIBCPMT's `operator new`, and

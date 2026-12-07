@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: the world's, atomics' and Im3D's pipelines and the lights on RWMBR's; the world draws (lx10, #4578)
+# 2026-11-30: Linux port: the world's, atomics' and Im3D's pipelines and the lights on RWMBR's; the world draws (lx10, sa_modern#4578)
 
 **Done:**
 
@@ -13,12 +13,12 @@
   now gives the shaders the camera's position (Android's game does it in its `RenderScene`): without it the fog was
   measured from the world's origin and washed everything out.
 - The instancing-structure question: no generic unit reads `RxD3D9ResEntryHeader`/`RxD3D9InstanceData`, so the default
-  pipelines need no port set of `rpworld.h`; only skin2's `skind3d9plain.c` (#4450) and Pipes/MBR (#4451) do.
+  pipelines need no port set of `rpworld.h`; only skin2's `skind3d9plain.c` (sa_modern#4450) and Pipes/MBR (sa_modern#4451) do.
 - What stood between `GTASA_PORT_PLAY` and a drawn game, all port code:
   - `GTASA_PORT_PLAY` left the menu without ending the user pause the menu started, so the clock stood still behind a
     dark fade over the last loading screen (lx9's "into the game, state 9" was this: no game frame ever ran). It now
     calls `CTimer::EndUserPause` as the menu's exit does.
-  - With the clock running, #4569's crash came back: `CGeneral::GetRandomNumberInRange(int)` scales `rand() & 0xffff`
+  - With the clock running, sa_modern#4569's crash came back: `CGeneral::GetRandomNumberInRange(int)` scales `rand() & 0xffff`
     by 1/32768, and glibc's `rand` goes to 0x7fffffff, so `CEntity::GetRandom2dEffect` read past its candidates. The
     compat header maps `rand`/`srand` to MSVC's generator (0..0x7fff, a seed per thread, `crt.c`).
   - The null audio device answered -1 (`STREAM_STATUS_STARTING`) for the track forever: `StopAmbienceTrack(true)`
@@ -28,13 +28,13 @@
 
 **Verified** on Xvfb (Mesa llvmpipe, GL ES 3.2), windowed 800x600, `GTASA_PORT_PLAY=1`: the intro cutscene draws
 (Grove Street, the taxi, the police car, palms, lamps, the sky and the sun's glow, letterboxed), then the street
-view after it. CJ's body draws without his arms: skinned geometry is #4450. About 2,400-2,700 frames in, the render
-queue's thread crashes deleting a vertex buffer (#4601). The headless build's `-DGTASA_PORT_RENDERER=null` variant
+view after it. CJ's body draws without his arms: skinned geometry is sa_modern#4450. About 2,400-2,700 frames in, the render
+queue's thread crashes deleting a vertex buffer (sa_modern#4601). The headless build's `-DGTASA_PORT_RENDERER=null` variant
 still builds. Matching gates (nothing in `src/` changed): build `matches`, both exes 23343eaae1b8ec10, normal exe equal
 to config/gta_sa_normal.sha256, try-func `0 failed`, non-matching `built`, check-relocation 0 bytes with no pointer,
 link7 `--check` 0, count-windows `--shifts -2:2 --check` OK, gen-ide `--check` OK.
 
-**Left:** the render queue crash (#4601); the default pipelines' render callback and lights to PC's D3D9 rules:
-material colour on unlit meshes, lit materials, the shaders' three directional lights, fog (#4602); matfx and skin2
-(#4450); PC's building and car pipelines (#4451: they fall back to the default pipeline now, so no night colours and
-no env maps); the shaders' ×1.5 and other mobile looks (#4453, #4580).
+**Left:** the render queue crash (sa_modern#4601); the default pipelines' render callback and lights to PC's D3D9 rules:
+material colour on unlit meshes, lit materials, the shaders' three directional lights, fog (sa_modern#4602); matfx and skin2
+(sa_modern#4450); PC's building and car pipelines (sa_modern#4451: they fall back to the default pipeline now, so no night colours and
+no env maps); the shaders' ×1.5 and other mobile looks (sa_modern#4453, sa_modern#4580).

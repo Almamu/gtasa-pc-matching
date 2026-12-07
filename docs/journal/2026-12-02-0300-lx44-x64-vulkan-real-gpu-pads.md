@@ -1,8 +1,8 @@
-# 2026-12-02: x86-64 and Vulkan on the real GPU, side by side; a pad's stick held down and UV animation on 64-bit (lx44, #4719)
+# 2026-12-02: x86-64 and Vulkan on the real GPU, side by side; a pad's stick held down and UV animation on 64-bit (lx44, sa_modern#4719)
 
-After rv6's #4727 (the backend on RADV, the aarch64 cross link). Port code, linux-port.yml, docs, and one `GTA_PORT`
+After rv6's sa_modern#4727 (the backend on RADV, the aarch64 cross link). Port code, linux-port.yml, docs, and one `GTA_PORT`
 form in `src/RenderWare/plugin/uvanim`: the matching builds are unchanged. MoltenVK is skipped: macOS is on hold, and
-Metal is the plan there (#4680).
+Metal is the plan there (sa_modern#4680).
 
 **Set-up.** The scene hook (`port/linux/tools/scene-hook.patch`) in a scratch worktree, built four ways from the nix
 shell (i386 and `--arg x64 true`, each with `-DGTASA_PORT_VULKAN=on`). Every run in bwrap with `--unshare-net`, its
@@ -87,7 +87,7 @@ given the address that puts its data there); the matching builds keep the origin
 After it, the signs blink on x86-64 as on i386 (row above: Vulkan 0.0 / 99).
 
 **Free play**, a new game from the menu, a scratch hook driving it (never committed): the intro's cutscene played to
-its end; 300 frames after it the camera weapon's photo (`CWeapon::ms_bTakePhoto`, #4777's path) and a Sultan
+its end; 300 frames after it the camera weapon's photo (`CWeapon::ms_bTakePhoto`, sa_modern#4777's path) and a Sultan
 (`VehicleCheat`, `SetPedInCarDirect`); 100 s of driving on the test pad's keys (W held, A or D tapped); the mission
 ended and a save in slot 0; then out of the car and a walk. Five runs: x86-64 Vulkan (twice), x86-64 GL, i386 GL,
 i386 Vulkan, all at PC's 25 fps limiter, no crash, no error. Each wrote `Gallery/gallery1.jpg` (800x600 JFIF) and a
@@ -101,7 +101,7 @@ Game, the slot, on the test pad's keys), the x86-64 Vulkan build loaded the i386
 ran off as asked. The two saves have the same size and blocks; their bytes differ as two runs of one build do (2052
 against 1300).
 
-**aarch64**: the CI cross build links (#4765), and this one too with the hook. qemu-aarch64 (11.1, already on this
+**aarch64**: the CI cross build links (sa_modern#4765), and this one too with the hook. qemu-aarch64 (11.1, already on this
 machine) runs it on aarch64 Mesa's llvmpipe and lavapipe; RADV isn't reachable through qemu-user (no amdgpu ioctls:
 "no Vulkan 1.3 device with push descriptors"). grove-noon and underwater, GL and Vulkan, with this branch's fixes:
 the player in place (the pad fix holds there: CI's aarch64 build of main had the same folded `SetProperty`), against
@@ -120,5 +120,5 @@ driver has no Vulkan. All six jobs pass (run 46784712318).
 non-matching build `built`; `check-relocation.py` only the usual unmoved values; `link7 --check`, `gen-ide --check`
 and `count-windows --shifts -2:2 --check` pass.
 
-**Left:** NVIDIA and Intel GPUs on Linux (none here); MoltenVK / Metal (#4680); the aarch64 build on a real arm64
+**Left:** NVIDIA and Intel GPUs on Linux (none here); MoltenVK / Metal (sa_modern#4680); the aarch64 build on a real arm64
 GPU; the scene hook's `GTASA_LOAD_SLOT` leaving the menu on (a tool's, not the game's).

@@ -1,6 +1,6 @@
 # 2026-11-10: CTaskSimpleDoHandSignal::ProcessPed matches; two TaskGangs drafts looked at
 
-**Done:** #259's `CTaskSimpleDoHandSignal::ProcessPed` (`660940`), zsrv's draft, matches with one `return false` at the
+**Done:** sa_modern#259's `CTaskSimpleDoHandSignal::ProcessPed` (`660940`), zsrv's draft, matches with one `return false` at the
 end ([the symptom](../symptoms/2026-11-10-1946-one-trailing-return-false-shares-its-epilogue.md)).
 
 **Tried and left:** `CTaskComplexTrackEntity::CalcTargetPos` (`65f780`), still 6 bytes off in the epilogue: the two

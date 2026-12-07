@@ -1,6 +1,6 @@
-# 2026-12-04: (num4) the rest of RenderWare's numbers explained (#4452)
+# 2026-12-04: (num4) the rest of RenderWare's numbers explained (gtasa-windows-matching#32)
 
-#4987 explained the format arithmetic of the 16 RenderWare files with the most counted literals in block comments
+sa_modern#4987 explained the format arithmetic of the 16 RenderWare files with the most counted literals in block comments
 (which `tools/bare-literals.py` doesn't see). This takes the next ones by count that no comment covered yet.
 
 ## Decided

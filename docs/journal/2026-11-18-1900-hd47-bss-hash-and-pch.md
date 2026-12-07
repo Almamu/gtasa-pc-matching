@@ -1,4 +1,4 @@
-# 2026-11-18: hd47, the `.bss` name hash, and the original's precompiled header (#2746)
+# 2026-11-18: hd47, the `.bss` name hash, and the original's precompiled header (sa_modern#2746)
 
 **Done:** `tools/bss-order.py` has C1XX's name hash (`name_value`, `--hash TEXT` with no compile), checks every logged
 value against it, `--explain` (the original's `.bss` of the file laid out with asm/'s labels between ours: runs of

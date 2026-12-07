@@ -7,7 +7,7 @@ Family: calls
 **Symptom:** the original calls a small `static` helper of the same file that cl inlines, and the logging compiler
 scores the call far under `inlT` (`early=17 weighted=38`). The helper's own copy matches, and it takes an argument in a
 register (so it's `static` and was never inlined anywhere). Seen in `loadGrassModelSet` (`5dd220`, PC_PlantsMgr.cpp,
-#228), which calls `setGeometryPreLitLum` (`5dd1e0`) with `CRGBA(255, 255, 255, 255)`.
+sa_modern#228), which calls `setGeometryPreLitLum` (`5dd1e0`) with `CRGBA(255, 255, 255, 255)`.
 
 **Try:** declare the parameter as the class with the destructor rather than its POD base: `CRGBA color` instead of
 `RwRGBA color`. With `/GX` cl doesn't consider such a function for inlining at all (no `C2LOG` line for the call), and

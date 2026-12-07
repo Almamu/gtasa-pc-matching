@@ -17,7 +17,7 @@ on the real cl 13, `/O2 /Gy /GX /MT /J`, scratch `cpx/t/w2-w4.cpp`, `v1.cpp`, `v
   original was therefore held, and the cause can be read from what it calls:
   - **AudioFileQT** (PC only): loadQuickTime calls StartQuickTime and Initialise calls GetMovieMedia and
     GetSoundDescription, all defined later in the original. Defined after the destructor, ahead of their callees, both
-    wait, and the `??_G` comes out at 4e7c50 with the same bytes (AudioFileQT.cpp, #3751 cpx). The prototypes that order
+    wait, and the `??_G` comes out at 4e7c50 with the same bytes (AudioFileQT.cpp, sa_modern#3751 cpx). The prototypes that order
     needs are file-local.
   - **AEStaticChannel_PC**: SynchPlayback and Service are the unit's only CTimer::GetTimeInMilliseconds users and call
     nothing defined later, so they wait on the precompiled Timer.h inline: in the original's `.pch` it sat past their
@@ -32,5 +32,5 @@ on the real cl 13, `/O2 /Gy /GX /MT /J`, scratch `cpx/t/w2-w4.cpp`, `v1.cpp`, `v
   still follows the constructor, at the end (v2: `~C, Init, cb, Last, C(), ??_G`). That's AEVorbisDecoder.obj's
   original (the destructor at 5023f0, the constructor at 5026b0, `??_G` at 502700): its constructor stores the four
   vorbisfile callbacks, defined after it. Moved first with their prototypes, the object is in the original's order with
-  the same bytes (AEVorbisDecoder.cpp, #3751 cpx). An `inline` destructor (stb2's candidate) comes out after `??_G`
+  the same bytes (AEVorbisDecoder.cpp, sa_modern#3751 cpx). An `inline` destructor (stb2's candidate) comes out after `??_G`
   instead, as a copy, not first.

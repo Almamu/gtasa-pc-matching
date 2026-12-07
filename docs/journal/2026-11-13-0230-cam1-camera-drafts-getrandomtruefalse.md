@@ -1,6 +1,6 @@
 # cam1: Camera.cpp's drafts re-measured; PlaneSpotterCam and HeliChaseCam match through GetRandomTrueFalse's body
 
-**Done.** All 17 Camera.cpp drafts (#26) re-measured on main after #2019 (no change from before it):
+**Done.** All 17 Camera.cpp drafts (#26) re-measured on main after sa_modern#2019 (no change from before it):
 50eb70 778, 50f3f0 824, 50f970 2139, 5105c0 3673, 511b50 724, 512b10 4, 519810 2425, 51a740 2, 51b850 1908, 51c250 461,
 51c760 68, 51cc30 18, 51e560 4977, 521500 2381, 522d40 1255, 5245b0 3087, 527fa0 12177 bytes.
 
@@ -10,8 +10,8 @@
   first, then the two random bools), keeps the bracket round src.x's lerp, and needs gHCM's `extern` ahead of
   `AvoidTheGeometry`'s statics for its symbol number (docs/symptoms/2026-11-13-0230-process-dw-helichasecam-*).
 - The body change makes `CCarCtrl::ChoosePoliceCarModel` and `InteriorGroup_c::SetupHousePeds` test the bool again, so
-  their ternaries are if/else now. Those, the bracket and gHCM's place are FAKEMATCH #2103.
-- The PedGroup.cpp pad (#1602) flips: with 36 declarations instead of 38 it matches (of 30-41 only 36 did). Left at 38 for
+  their ternaries are if/else now. Those, the bracket and gHCM's place are FAKEMATCH sa_modern#2103.
+- The PedGroup.cpp pad (sa_modern#1602) flips: with 36 declarations instead of 38 it matches (of 30-41 only 36 did). Left at 38 for
   the maintainer. Stats.cpp's pad flipped with the if/return body and doesn't with the if/else one.
 - Camera.cpp's asm-only copies (420d90, 5097e0, 5097f0, 509820, 50e400, nullsub_292-307, and 420be0-420c30, which
   functions.csv puts under Placeable.cpp) have no references in the exe, not even from data. The 16 nullsubs are
@@ -28,4 +28,4 @@ both positions changed nothing). `Process_DW_PlaneCam2` (18): its pushes now mat
 into src is scheduled differently; without the brackets round its two scale factors it's 71. `Process_DW_PlaneCam1` (68)
 as na13 left it.
 
-**Next.** #2103's single body for both shapes; the PedGroup pad.
+**Next.** sa_modern#2103's single body for both shapes; the PedGroup pad.

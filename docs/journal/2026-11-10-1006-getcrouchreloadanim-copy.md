@@ -1,6 +1,6 @@
 # 2026-11-10: CWeaponInfo::GetCrouchReloadAnim, Weapon.cpp's copy
 
-**Done:** 1 inline copies on #263's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#263's list match, compiled from files that already emit them, with no source change:
 
 - 685700: `?GetCrouchReloadAnim@CWeaponInfo@@QAE?AW4AnimationId@@XZ`, from Weapon.cpp
 

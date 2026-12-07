@@ -1,6 +1,6 @@
-# 2026-12-01: Linux port: the offscreen driver's surface holds every mode (lx30, #4701)
+# 2026-12-01: Linux port: the offscreen driver's surface holds every mode (lx30, sa_modern#4701)
 
-Part of #4427. Test tooling only (`port/linux/platform/window_sdl2.cpp`); nothing in `src/`, the matching builds are
+Part of sa_modern#4427. Test tooling only (`port/linux/platform/window_sdl2.cpp`); nothing in `src/`, the matching builds are
 unchanged.
 
 **The problem.** On the real-GPU test runs (`SDL_VIDEODRIVER=offscreen`), the window's EGL surface is a pbuffer that

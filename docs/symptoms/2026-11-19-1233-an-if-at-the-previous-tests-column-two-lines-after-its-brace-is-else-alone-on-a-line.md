@@ -7,7 +7,7 @@ closing `}`, so it reads as a separate `if`; but a separate `if` changes cl 13's
 (6aab50): the second test, `TimeVal > 412`, has its compare at column 9, the first test's, two lines after the
 first's closing brace, and Android's separate `if` is 4828 bytes off from +812 (ld2).
 
-**Try:** `else` on a line of its own with the `if` under it at the same depth (#3425). It gives the rows (the `else`
+**Try:** `else` on a line of its own with the `if` under it at the same depth (sa_modern#3425). It gives the rows (the `else`
 line has none) and cl's `else if` bytes:
 
 ```cpp

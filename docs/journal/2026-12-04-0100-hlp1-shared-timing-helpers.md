@@ -1,4 +1,4 @@
-# 2026-12-04: frame timing through the shared helpers (#4892, hlp1)
+# 2026-12-04: frame timing through the shared helpers (sa_modern#4892, hlp1)
 
 The third shared-helper part adds the timing section to Core/dma.h, the same as Android's
 (Almamu/gtasa-android-matching#2909):

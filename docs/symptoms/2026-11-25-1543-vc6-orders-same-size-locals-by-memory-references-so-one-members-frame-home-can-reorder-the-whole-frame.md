@@ -4,14 +4,14 @@ Family: locals
 
 **Symptom:** a VC6 function's struct locals sit in another order than ours (`cp` below `edge1` and `edge2` in the
 exe, above them in ours), and the frame order is treated as a second target next to a missing frame home. Seen in
-_rpD3D9VertexDeclarationInstTangent (754e20, #3024, d3d9vertexdeclaration.c:1581), where vcv's
+_rpD3D9VertexDeclarationInstTangent (754e20, gtasa-windows-matching#15, d3d9vertexdeclaration.c:1581), where vcv's
 [11-25-1407](2026-11-25-1407-an-inlined-rwfastrealtouint32-is-an-asm-block-so-vc6-treats-it-as-a-call-for-memory-and-the-x87-stack.md)
 left both as the target.
 
 **Try:** count each local's memory references before looking for an order lever. VC6's frame list is cl 13's
 ([the stack frame](../decompiling.md#the-stack-frame), "Under VC6"): sorted by size, then by references, most first,
 and only operands still in memory count. In a small frame the list is the order, so of three 12-byte vectors the one
-with the most memory references gets the lowest offset. vcf (#4138, 2026-11-25; VC6 listings counted with
+with the most memory references gets the lowest offset. vcf (sa_modern#4138, 2026-11-25; VC6 listings counted with
 `~/.cache/gtasa-pc/fm/vcf/h/frefs.py`, toys in `fm/vcf/m/f1.c` and the 192-function sweep `m/sw/`) measured
 InstTangent:
 
@@ -29,4 +29,4 @@ its home gets the frame for free. A homed member adds its store and reloads to i
 can move a struct past its neighbours. Why VC6 homes cp.y and not cp.x is the other half
 ([11-25-1543](2026-11-25-1543-vc6-homes-the-struct-member-defined-first-of-two-live-across-a-test-unless-its-also-live-past-the-join.md)).
 
-**Issues:** #3024 (frame part explained; the tag stays, see the other half).
+**Issues:** gtasa-windows-matching#15 (frame part explained; the tag stays, see the other half).

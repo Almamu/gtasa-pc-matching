@@ -14,6 +14,6 @@ and leave the success block with only the flag and the `break`. In CCarCtrl::Pic
 applied to all three neighbour loops (with loop 2's flag clears also moved ahead of `TempLink =`), removed every register and slot difference (rank-drafts 108, all of it but the x87 order, and the 14 missing bytes
 that came with them). Moved in only one or two of the loops, it made the others worse (a head piece appeared in loop 2, which the
 original lacks), so try every combination. Android's text has the copy in the success block and libGTASA gives neither
-variable a location, so the moved copy is an invented form (FAKEMATCH #3014). The 13 left were the long-link test's
+variable a location, so the moved copy is an invented form (FAKEMATCH sa_modern#3014). The 13 left were the long-link test's
 x87 order. Five more locals-class symbols, placed anywhere in the function, fixed it: they move the split GetCoors().y
 fields' numbers up by a pool of 32, and the add's commute ranks then sort the x term first (2946.. -> 2978..).

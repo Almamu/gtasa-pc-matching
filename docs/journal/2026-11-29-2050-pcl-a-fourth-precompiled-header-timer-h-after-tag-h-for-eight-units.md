@@ -1,11 +1,11 @@
-# 2026-11-29: #3751 (pcl) a fourth precompiled header, precompiled.h's with Timer.h after tag.h, for eight units
+# 2026-11-29: sa_modern#3751 (pcl) a fourth precompiled header, precompiled.h's with Timer.h after tag.h, for eight units
 
-**Asked (maintainer, cpo8's WP-T, #3751 [7261371120](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261371120)):**
+**Asked (maintainer, cpo8's WP-T, sa_modern#3751 [7261371120](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261371120)):**
 build `pcg`'s 4th precompiled header (Timer.h after tag.h), offered to pcg first, and land the best measured unit set
 under the user's standing approval for precompiled-header list changes (measured better, `.bss` unchanged, count
 windows intact, each unit listed with its evidence).
 
-**Answer:** landed for 8 units. On main 24baa5833 (after #4390, #4394 and #4395):
+**Answer:** landed for 8 units. On main 24baa5833 (after sa_modern#4390, sa_modern#4394 and sa_modern#4395):
 
 | | main | this PR |
 |-|-|-|
@@ -24,11 +24,11 @@ No other object's copies change. The other fragile units aren't on the list, so 
 
 ## Done
 
-- pcg didn't answer the offer (#3751 [7261648977](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261648977),
+- pcg didn't answer the offer (sa_modern#3751 [7261648977](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261648977),
   19:54Z) in 30 minutes, so I built it.
 - **src/Game/precompiled_tlate.h**: precompiled.h's include list with `Timer.h` moved from first to right after `tag.h`.
   Nothing ahead of tag.h includes Timer.h, so the move is real. If precompiled.h's list changes, this one has to follow.
-- **tools/build.py**: `TLATE_PCH_HEADER` and `TLATE_PCH_UNITS`, a branch in `second_pch_header`, as #4346/#4363 did.
+- **tools/build.py**: `TLATE_PCH_HEADER` and `TLATE_PCH_UNITS`, a branch in `second_pch_header`, as sa_modern#4346/#4363 did.
 - **A fix to the second headers' cache key.** `empty_pch_digest` hashed only the header's text, so a change to a header
   that precompiled_maths.h (or now precompiled_tlate.h) includes didn't make a new `.pch`, and the units under it would
   have been compiled against the stale one. It now adds what the header's includes reach, as `pch_digest` does. The

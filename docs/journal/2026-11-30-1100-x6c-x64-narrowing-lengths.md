@@ -1,4 +1,4 @@
-# 2026-11-30: x64 class C, string lengths and container sizes kept in 32 bits (#4471)
+# 2026-11-30: x64 class C, string lengths and container sizes kept in 32 bits (sa_modern#4471)
 
 **Done:** the 64-to-32 bit narrowings of `modern.py --x64` that come from a `strlen`, an `fread`/`fwrite` count or a
 `std::vector`'s `size()` (55 places -> 0), each written out with an explicit cast to the type it is stored in:

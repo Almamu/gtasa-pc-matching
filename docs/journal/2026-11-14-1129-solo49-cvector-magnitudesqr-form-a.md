@@ -11,7 +11,7 @@
   - `CVehicle::UpdateTractorLink` (6e0050): Android's line, without the outer brackets.
   - `CPhysical::ApplySoftCollision(CPhysical *)` (54a2c0): the last branch's Ma and Mb as Android's and the DWARF's single
     statements, with no TurnMassA/TurnMassB. The two one-ped branches keep theirs.
-  - `CBike::ProcessControl` (6b9250): FAKEMATCH #2345's bracket in the static-frames test comes off. That fixes its
+  - `CBike::ProcessControl` (6b9250): FAKEMATCH sa_modern#2345's bracket in the static-frames test comes off. That fixes its
     `m_vecAveGroundNormal +=`, but a later Magnitude (line 1743) then sums its squares in another order.
   - `CVehicle::ProcessBikeWheel` (6d73b0): one of fMassRot's two bracket pairs comes off. The other is still needed.
 - With those, `try-func.py --all` under A gives `7 failed`: `GetControllerSettingTextKeyBoard` (52fe10),
@@ -22,7 +22,7 @@
 
 **Learned**
 - A direct MagnitudeSqr() under A is one more C2 node, and Magnitude() is the same count as on main. Several brackets
-  and locals that matched functions carry on main stand for that node: ProcessWheel's, UpdateTractorLink's, #2345's,
+  and locals that matched functions carry on main stand for that node: ProcessWheel's, UpdateTractorLink's, sa_modern#2345's,
   half of ProcessBikeWheel's and ApplySoftCollision's last TurnMassA/B. They come off under A, which is cl 13's own
   evidence for the DWARF's header, alongside VC10's 4619c0.
 - What resists is all node or symbol counts that our text gets right only on main:

@@ -26,9 +26,9 @@ declared in the class and defined after it. Nothing is inlined from 156, a 9-lin
 | Vector.h | failed |
 |---|---|
 | A + the order only (FromMultiply/3X3 moved to 95-96) | the same 7 |
-| A + the four declarations, no reorder | 10: 52fe10 and 6240b0 stay or move, and 4e6f60, 518500, 51a740, 4c2610 (#1157's pad) flip |
+| A + the four declarations, no reorder | 10: 52fe10 and 6240b0 stay or move, and 4e6f60, 518500, 51a740, 4c2610 (sa_modern#1157's pad) flip |
 | A + both | 10: 6240b0 matches; 52fe10 and the four above don't |
-| A + both, compound operators defined after the class, `*=(const CVector &)` declared only | 7: 52fe10 and 6240b0 match; 4e6f60 and 51b120 (#1980's pad) flip |
+| A + both, compound operators defined after the class, `*=(const CVector &)` declared only | 7: 52fe10 and 6240b0 match; 4e6f60 and 51b120 (sa_modern#1980's pad) flip |
 | A + both, the four with guessed inline bodies in the class | 7: 52fe10 and 6240b0 match; 4e6f60 and 51a740 flip |
 | A + both, compound operators after the class, `*=(const CVector &)` defined there too (`x *= v.x; ...`) | **6**: 51b120, 55a780, 5f8180 (the pads) and 66fda0, 6b1880, 6b9250 |
 | the same with the free operators moved ahead of the member definitions (as at 112-122) | the same 6 |
@@ -46,7 +46,7 @@ every added symbol (as solo49's sweep showed: odd N match), so it's the whole li
   Android's braced limits, `GetBrakePedal()`, `CTimer::ms_fTimeStep` for GetTimeStep, the test's comparison turned round,
   brackets round CVector expressions, constants or calls. DotProduct for MagnitudeSqr is +8, Magnitude +5.
 - `CBike::ProcessControl` (6b9250): `fSpeedMag = m_vecMoveSpeed.Magnitude()` (line 1744) squares tv6819, tv6823, tv6827
-  (x, y, z) and sums y, x, z. Main with #2345's bracket has 6817/6821/6825, which match, and main without the bracket
+  (x, y, z) and sums y, x, z. Main with sa_modern#2345's bracket has 6817/6821/6825, which match, and main without the bracket
   6816/6820/6824. So under A the original has two fewer of these nodes than our text, as in 6b1880: in both functions
   the original's count is what our text gives with the static-frames test's two MagnitudeSqr() as main's (no paren).
   tvwhy's model gives no uniform shift that sums x, y, z from A's numbers (-8..-1: z first; +1..+3: y, x, z; +4..+7:

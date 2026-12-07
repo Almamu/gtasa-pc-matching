@@ -11,6 +11,6 @@ the shared `xor ebx, ebx` every other zero store in the function uses, where the
 **Try:** count the stores in the logging compiler's `constant ... key=0 refs=<n>` line. A small `for` loop that cl unrolls
 whole (`for (i = 0; i < 4; i++) a[i] = 0;`) is unrolled after the constants pass, so its stores never join the shared
 zero (refs=11 with the loop, 15 with the four statements in `CGarages::Init`, 447120) and get a zero of their own,
-scheduled first. So stores from the shared zero were written as statements (#778), and a pair with a zero of their own
+scheduled first. So stores from the shared zero were written as statements (sa_modern#778), and a pair with a zero of their own
 ahead of the next loop was a loop of its own (`CHeli::InitHelis`, 6c4560: `pHelis` cleared in a loop before the lights'
-loop, #791; in one loop they take the lights' zero). The allocator and constants lines are otherwise the same both ways.
+loop, sa_modern#791; in one loop they take the lights' zero). The allocator and constants lines are otherwise the same both ways.

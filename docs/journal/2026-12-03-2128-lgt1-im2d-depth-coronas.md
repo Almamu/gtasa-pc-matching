@@ -1,4 +1,4 @@
-# 2026-12-03: the Linux port's coronas hidden by the depth test: Im2D's screen z as D3D9's depth (#4931, lgt1)
+# 2026-12-03: the Linux port's coronas hidden by the depth test: Im2D's screen z as D3D9's depth (sa_modern#4931, lgt1)
 
 **Done.** The user's report on the port (Vulkan, RX 5700 XT): at the parking booth near (1729, -1008), 02:00, the
 bollard lights' glow was cut off by a straight line across the pavement or missing, depending on the camera's angle,

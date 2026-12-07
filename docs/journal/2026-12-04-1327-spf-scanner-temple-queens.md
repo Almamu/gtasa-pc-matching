@@ -1,4 +1,4 @@
-# 2026-12-04: the police scanner names Temple and Queens right (GTA_FIXES, from SilentPatch, spF, #5007)
+# 2026-12-04: the police scanner names Temple and Queens right (GTA_FIXES, from SilentPatch, spF, sa_modern#5007)
 
 **Done.** SilentPatch's "Temple and Queens are now correctly called on the police scanner" (SilentPatch for GTA SA, MIT,
 by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -17,4 +17,4 @@ called by another area's name. SilentPatch writes `WESTP` into entry 113 and `??
 **The change.** Under `#if defined(GTA_FIXES)` the table's two rows have `WESTP` at 113 and `????` at 134; the
 original rows are in the `#else`.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

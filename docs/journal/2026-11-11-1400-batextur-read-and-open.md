@@ -2,7 +2,7 @@
 
 ## Done
 
-- `RwTextureRead` (7f3ac0, #364) matches. The texture found and the texture read share one `return texture`, inside
+- `RwTextureRead` (7f3ac0, sa_modern#364) matches. The texture found and the texture read share one `return texture`, inside
   an `if`/`else`, and the missing mask name is printed as `"(null)"`, not `"NULL"`.
 - `TextureDefaultMipmapName` (7f4080) and its inline `CalculateIndexCharacter` match. They're Android's, with the
   index character set in an `if`/`else`. The table has an alias row to unk_8846d8.
@@ -24,5 +24,5 @@
 
 ## Left
 
-- Free in #364: `TextureDefaultRead`, `PalettizeMipmaps`, `TextureImageReadAndSize`, `TextureDefaultMipmapRead` and
+- Free in sa_modern#364: `TextureDefaultRead`, `PalettizeMipmaps`, `TextureImageReadAndSize`, `TextureDefaultMipmapRead` and
   `TextureRasterDefaultBuildMipmaps`. They're still in asm and declared `extern` in batextur.c.

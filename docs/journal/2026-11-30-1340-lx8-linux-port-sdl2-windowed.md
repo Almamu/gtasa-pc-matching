@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: linked against an i386 SDL2, windowed run into the front end (lx8, #4448)
+# 2026-11-30: Linux port: linked against an i386 SDL2, windowed run into the front end (lx8, sa_modern#4448)
 
 **Done:**
 
@@ -20,7 +20,7 @@
   `SDL_VIDEODRIVER=x11`. It reports the window, the game states and how the game ended. Options: a window manager,
   keys sent through XTEST, and a close by SIGTERM or Alt+F4.
 - docs/linux-port.md: where it stands, a Video modes section, how to try it, the dependencies.
-- Issue #4569: starting a game from the menu crashes in `CPopulation::GeneratePedsAtAttractors`.
+- Issue sa_modern#4569: starting a game from the menu crashes in `CPopulation::GeneratePedsAtAttractors`.
 
 **Verified** (port only: nothing in `src/` changed; the matching gates pass as before):
 
@@ -30,12 +30,12 @@
   with `_NET_WM_STATE_FULLSCREEN`, and Alt+F4 through openbox closes it with exit 0. Without a window manager it stays
   640x480, because SDL's full-screen request needs one.
 - Keys through XTEST: Return, Return (Start Game, New Game) starts a game (states 8, 9). The game then crashes in its
-  first population update, every time (#4569). `GTASA_PORT_PLAY` runs 60 s into a game in the SDL2 build and 3,000
+  first population update, every time (sa_modern#4569). `GTASA_PORT_PLAY` runs 60 s into a game in the SDL2 build and 3,000
   frames headless, on the same tree.
 - The headless build (`-DGTASA_PORT_WINDOW=headless`) still builds and runs.
 - An early test without the Wayland guard opened the window on the real desktop of the machine, as SDL prefers
   Wayland. That's why xvfb-check.py drops `WAYLAND_DISPLAY`.
 
-**Left:** the renderer (#4449: GL context, swap, scaling the back buffer into a full-screen window). The
-menu-started game's crash (#4569). Pads (phase 4). Real display modes (a mode change rather than desktop full
+**Left:** the renderer (sa_modern#4449: GL context, swap, scaling the back buffer into a full-screen window). The
+menu-started game's crash (sa_modern#4569). Pads (phase 4). Real display modes (a mode change rather than desktop full
 screen) were not tried on a real X display.

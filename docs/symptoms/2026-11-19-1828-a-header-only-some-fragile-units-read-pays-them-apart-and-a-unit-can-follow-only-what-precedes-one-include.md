@@ -2,7 +2,7 @@
 
 Family: locals
 
-**Symptom:** moving #3042, #3043 and #3052's bodies into their headers (2026-11-19, inl) moved PedGroup.cpp's 5f8180,
+**Symptom:** moving sa_modern#3042, sa_modern#3043 and sa_modern#3052's bodies into their headers (2026-11-19, inl) moved PedGroup.cpp's 5f8180,
 Camera.cpp's 51a740 and 518500, ControllerConfig.cpp's 52fe10, carctrl.cpp's 430050, Stats.cpp's 55a780 and
 AEPoliceScannerAudioEntity.cpp's FinishedPlayingScannerDialogue (4e6c30) in turn, as each payment tried fixed some and
 moved others. Vector2D.h reaches all of them, so a Vector2D.h addition can't separate Stats from PedGroup. Rect.h is read
@@ -20,7 +20,7 @@ number shows the order classes arrive in). A header read by only some of the uni
 comes in after the key symbol costs that unit nothing.
 
 The narrowest case is a header that, of all the fragile units, only one reads ahead of its key. A payment there moves
-that unit and nothing else. pay14 (#3833) listed each fragile unit's headers from cwbase's `x.i` `#line` lists
+that unit and nothing else. pay14 (sa_modern#3833) listed each fragile unit's headers from cwbase's `x.i` `#line` lists
 (`~/.cache/gtasa-pc/enum/pay14/hdr-*.txt`). For Init_overlay they include Coronas.h, CustomCarPlateMgr.h, onsctime.h,
 2dEffect.h and credits.h. It paid Init_overlay's -6 in Coronas.h, CustomCarPlateMgr.h and glass.h with DWARF-only
 member declarations

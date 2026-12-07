@@ -1,6 +1,6 @@
-# 2026-12-05: peds dodge an oncoming car and answer the horn as at 25 fps at every frame rate (GTA_FIXES, fpsR, #4956)
+# 2026-12-05: peds dodge an oncoming car and answer the horn as at 25 fps at every frame rate (GTA_FIXES, fpsR, sa_modern#4956)
 
-Part of #4427 and #4956, items O7 and O21 (its horn half) of fpsO's second static audit of src/Game (#5167's shape: a
+Part of sa_modern#4427 and sa_modern#4956, items O7 and O21 (its horn half) of fpsO's second static audit of src/Game (sa_modern#5167's shape: a
 random chance drawn every frame, here two AI decisions in the same response). The reference for these fixes is 25 fps.
 
 **Measured.** Scratch test blocks on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -48,7 +48,7 @@ answers it every frame:
   chance a frame.
 
 **The change.** `VEHICLE_COLLISION_RESPONSE_ROLL_MS` (40, PC's frame at its 25 fps): both chances are taken only on a
-frame where the game clock crosses a 40 ms boundary (#5151's and #5167's form); on the other frames a ped that can't see
+frame where the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form); on the other frames a ped that can't see
 the car doesn't react to it, and the horn draws nothing. At 25 fps every frame crosses one, so nothing changes. The
 other half of O21 (the decision makers re-rolling repeated events) wasn't measured and is left as found.
 

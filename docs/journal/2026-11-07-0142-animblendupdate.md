@@ -1,4 +1,4 @@
-# 2026-11-07: AnimBlendUpdate.cpp (#103)
+# 2026-11-07: AnimBlendUpdate.cpp (sa_modern#103)
 
 **Done:** the 19 functions of the file itself match: `CDefaultAnimCallback::DefaultAnimCB`, `CAnimBlendAssociation`'s
 `UpdateTimeStep`, `UpdateTime` and `UpdateBlend`, `RpAnimBlendNodeUpdateKeyframes`, `RpAnimBlendClumpGetFirstAssociation`,
@@ -15,4 +15,4 @@ and Android calls that function this. `DefaultAnimCB` went inline in `TaskAnims.
 `sub_4D38E0` is a vector deleting destructor calling `CAnimBlendAssocGroup`'s destructor, so it's for whichever file does the
 `delete[]`.
 
-**Next:** those 20, once the chunks around them say what they are. Three FAKEMATCH issues, #662 to #664.
+**Next:** those 20, once the chunks around them say what they are. Three FAKEMATCH issues, sa_modern#662 to sa_modern#664.

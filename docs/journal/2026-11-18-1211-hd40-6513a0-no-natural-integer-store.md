@@ -1,6 +1,6 @@
 # 2026-11-18: hd40, 6513a0: no natural integer-class store (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. hd38 found
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. hd38 found
 that an integer store of a float's bytes gives a block a range with the same code. I listed the float stores in each
 block where the water pointer, the gravity pointer and pAnim need points. Then I tried the natural spellings that could
 make one integer-class (struct copies, memset, named copies, other literals) and checked libGTASA's DWARF for integer

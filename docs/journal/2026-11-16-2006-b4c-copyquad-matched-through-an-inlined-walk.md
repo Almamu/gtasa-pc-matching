@@ -2,7 +2,7 @@
 
 **Done:** a short pass at four small drafts (4c8e60, 4caae0, 5dad00, 4c4570), read with registers and esp slots
 masked first. rwD3D9RasterCopyQuad (4caae0, d3d9raster.c, game cl 13) MATCHED: both top-raster walks go through an
-invented inlined static, `sub_4caae0_inline`, that walks its own parameter (FAKEMATCH #2892). Its draft notes are
+invented inlined static, `sub_4caae0_inline`, that walks its own parameter (FAKEMATCH gtasa-windows-matching#13). Its draft notes are
 replaced by the tag's comment.
 
 **Learned:**

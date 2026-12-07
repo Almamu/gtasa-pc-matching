@@ -1,7 +1,7 @@
 # 2026-11-23: symptoms from the aud36, rol3, tal2, cro4, shp3, ivm and spl passes (doc39)
 
-**Done:** I wrote up the rules from aud36 #3969, rol3 #3970, tal2 #3971, cro4 #3973 and shp3 #3974, and from two
-passes with no PR: ivm's measurement on #3962 and spl's re-splice audit. All five PRs are merged. shp3's #3974 was
+**Done:** I wrote up the rules from aud36 sa_modern#3969, rol3 sa_modern#3970, tal2 sa_modern#3971, cro4 sa_modern#3973 and shp3 sa_modern#3974, and from two
+passes with no PR: ivm's measurement on sa_modern#3962 and spl's re-splice audit. All five PRs are merged. shp3's sa_modern#3974 was
 still open when I began, so I first read it from its head 1d357a4e5. It merged while I worked, and I then merged
 origin/main (last d2eb199e5) and re-read every line of ours I cite on that tree, with the enclosing function checked.
 
@@ -65,7 +65,7 @@ Extended:
 - shp3's IsRespondingToEvent "0-then-1 from `b = (x || y)`": the 1 range starts after the else arm's literal select
   (85:68) and covers the `||` arm too. So the list doesn't come from the `||` alone. What settles it is that ours
   reproduces it and the literal forms change r15c's code. The correction says that.
-- The cast-costs-a-symbol rule is written as rol3's measurement at one site, as asked. cpy's #3979 merged during this
+- The cast-costs-a-symbol rule is written as rol3's measurement at one site, as asked. cpy's sa_modern#3979 merged during this
   pass with a general cast table, and that is for the next pass.
 
 **Decided:**
@@ -76,10 +76,10 @@ Extended:
   wrong rule. aud36 did the same with doc37's switch file.
 - Stale cites in files I touched were re-pointed to main d2eb199e5. These were carctrl.cpp, font.cpp, darkel.cpp,
   Vehicle.cpp, Camera.cpp, Sprite.cpp, occlusion.cpp, TaskBasic.cpp, TaskPartner.cpp, TaskGoTo.cpp, Physical.cpp and
-  VisibilityPlugins.cpp, after #3975-#3988.
+  VisibilityPlugins.cpp, after sa_modern#3975-#3988.
 
-**Next:** for the next docs pass, cpy #3979 (casts as a count payment: the cast table, CHandShaker's twitch), aud37
-#3981 (StreamRequiredAnims' wrapping test, the Sprite.cpp tag, the audit of #3963-#3971), rvs #3980 (RV notes
-re-tested: StartFrenzy, Resume, bPlayerInAir, the passenger `f`, GetCameraAvoidVehicle), lds20 #3976 (BytesRead, the DN
-destructor macros, the Multiplier tag), pvl #3975, fmo2 #3977, fmo3 #3984, flt #3982, i3324 #3986 and #3987, i3473
-#3988, and the hdr and lnk6 passes (#3905, #3978).
+**Next:** for the next docs pass, cpy sa_modern#3979 (casts as a count payment: the cast table, CHandShaker's twitch), aud37
+sa_modern#3981 (StreamRequiredAnims' wrapping test, the Sprite.cpp tag, the audit of sa_modern#3963-#3971), rvs sa_modern#3980 (RV notes
+re-tested: StartFrenzy, Resume, bPlayerInAir, the passenger `f`, GetCameraAvoidVehicle), lds20 sa_modern#3976 (BytesRead, the DN
+destructor macros, the Multiplier tag), pvl sa_modern#3975, fmo2 sa_modern#3977, fmo3 sa_modern#3984, flt sa_modern#3982, i3324 sa_modern#3986 and sa_modern#3987, i3473
+sa_modern#3988, and the hdr and lnk6 passes (sa_modern#3905, sa_modern#3978).

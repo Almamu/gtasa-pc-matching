@@ -6,7 +6,7 @@ Family: calls
 
 **Symptom:** a RenderWare static with one caller (offered by VC6 whatever its size) is expanded into its caller, where
 the SDK object keeps a copy and calls it, and nothing in the static's own text is big enough to stop it (rtbmp.c's
-BMPWriteRow, 342 nodes, into RtBMPImageWrite: #457 kept it external).
+BMPWriteRow, 342 nodes, into RtBMPImageWrite: sa_modern#457 kept it external).
 
 **Try:** Android's call tree. A callee's own calls only get the budget left after its size divided by the calls left
 (docs/decompiling.md#vc6s-inliner), so each level between the caller and the static takes its share first. RtBMPImageWrite

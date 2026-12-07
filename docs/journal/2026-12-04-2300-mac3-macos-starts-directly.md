@@ -1,4 +1,4 @@
-# 2026-12-04: the macOS port starts directly (mac3, #4682)
+# 2026-12-04: the macOS port starts directly (mac3, sa_modern#4682)
 
 **Done.** The user decided (2026-12-04) that macOS, whose only renderer is Metal, needs no start-up selection window
 just to pick a renderer. `PortSelectDevice` (`port/linux/platform/osw_linux.cpp`) now skips the window whenever the

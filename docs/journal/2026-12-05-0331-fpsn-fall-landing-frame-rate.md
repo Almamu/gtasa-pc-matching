@@ -1,6 +1,6 @@
-# 2026-12-05: a long fall's landing costs the same at every frame rate (GTA_FIXES, fpsN, #4956)
+# 2026-12-05: a long fall's landing costs the same at every frame rate (GTA_FIXES, fpsN, sa_modern#4956)
 
-Part of #4427 and #4956: the two differences fpsI left as found after rows 4 and 5 (#5177). The reference for these
+Part of sa_modern#4427 and sa_modern#4956: the two differences fpsI left as found after rows 4 and 5 (sa_modern#5177). The reference for these
 fixes is 25 fps.
 
 **Measured.** A scratch test block on fpsF's and fpsI's scene-hook kit (not committed), on the headless null-renderer

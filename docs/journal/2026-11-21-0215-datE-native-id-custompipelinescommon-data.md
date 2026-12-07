@@ -1,4 +1,4 @@
-# 2026-11-21: datE, native.c's `Id` and CustomPipelinesCommon.cpp's `.data`; what's left of datB's unnamed bytes (#2746)
+# 2026-11-21: datE, native.c's `Id` and CustomPipelinesCommon.cpp's `.data`; what's left of datB's unnamed bytes (sa_modern#2746)
 
 **Done:** two of the files datB left because their sections had unnamed values next to the named ones. In both, the
 unnamed values turned out to be no new data: one is the linker's alignment and the other is a struct's members.
@@ -17,7 +17,7 @@ unnamed values turned out to be no new data: one is the linker's alignment and t
 - **CustomPipelinesCommon.cpp:** the 14 unnamed labels between `material` and `surfaceProps` are the members of the
   `D3DMATERIAL9`: Diffuse, Ambient, Specular and Emissive, each `{0, 0, 0, 1.0f}`, then a `Power` of 0, 0x44 bytes in
   all. After it come `surfaceProps` `{1.0f, 0, 0}` and `whiteColour` `{255, 255, 255, 255}`, 8d1328, which keeps its
-  #3299 marker. The section ends at 8d132c, where PC_GrassRenderer.cpp's placed `CGrassRenderer::m_farDist` begins.
+  sa_modern#3299 marker. The section ends at 8d132c, where PC_GrassRenderer.cpp's placed `CGrassRenderer::m_farDist` begins.
   libGTASA's CustomPipelinesCommon.cpp unit has no variables, so the names stay as they were.
 
 **Left:**

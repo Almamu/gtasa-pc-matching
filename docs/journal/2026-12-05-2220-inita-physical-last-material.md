@@ -1,6 +1,6 @@
-# 2026-12-05: a new car's or ped's last surface starts at the default one, as Android's (GTA_FIXES, initA, #4427)
+# 2026-12-05: a new car's or ped's last surface starts at the default one, as Android's (GTA_FIXES, initA, sa_modern#4427)
 
-An uninitialised read in PC's own code, from ubB's sanitizer run (#4427, comment 7444326770: surface 190 is ASan's
+An uninitialised read in PC's own code, from ubB's sanitizer run (sa_modern#4427, comment 7444326770: surface 190 is ASan's
 0xbe fill) and checked with initA's fill-byte differential of the Linux port. The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 

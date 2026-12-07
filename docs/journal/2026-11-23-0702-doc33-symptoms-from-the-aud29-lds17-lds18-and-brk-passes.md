@@ -1,9 +1,9 @@
 # 2026-11-23: symptoms from the aud29, lds17, lds18 and brk passes (doc33)
 
-**Done:** I wrote up the rules from aud29 (an audit with no PR), lds17 #3899, lds18 #3904 and brk #3907 that no
+**Done:** I wrote up the rules from aud29 (an audit with no PR), lds17 sa_modern#3899, lds18 sa_modern#3904 and brk sa_modern#3907 that no
 symptoms file had yet. I re-read each row I cite from libGTASA (`tools/lines.py --cols` in ../gtasa-android) and
 read the unreferenced-type DIEs from cst's `unref.jsonl`. The landed lines are cited as they are on main 633808be6,
-with #3907 merged.
+with sa_modern#3907 merged.
 
 New files:
 

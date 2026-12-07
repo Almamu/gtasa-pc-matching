@@ -1,6 +1,6 @@
-# 2026-12-04: (num4) the camera's numbers named (#4452)
+# 2026-12-04: (num4) the camera's numbers named (gtasa-windows-matching#32)
 
-Camera.cpp had the most counted literals left. Nearly all of them are tuning floats, which #4974-#4978's comment at
+Camera.cpp had the most counted literals left. Nearly all of them are tuning floats, which sa_modern#4974-#4978's comment at
 the top of the file already covers. This PR takes the integers: table sizes, cycle lengths, ids and masks.
 
 ## Done

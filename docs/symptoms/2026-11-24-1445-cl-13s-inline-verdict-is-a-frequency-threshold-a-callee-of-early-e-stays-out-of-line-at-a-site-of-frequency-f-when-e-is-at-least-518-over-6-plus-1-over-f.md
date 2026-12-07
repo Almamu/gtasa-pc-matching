@@ -39,16 +39,16 @@ nested site uses its callee's own frequencies, so it's 1.0 in a straight-line ca
 So only a branch makes a site colder, and only a loop makes it hotter. A verdict is reachable only where the text has
 a construct with the right frequency at the right place. inl2's four issues (no PR, as none does):
 
-- #2303, PositionPedOutOfCollision: `operator-` (early 14) needs f <= 0.0323, and its block has 0.1133. But
+- gtasa-windows-matching#2, PositionPedOutOfCollision: `operator-` (early 14) needs f <= 0.0323, and its block has 0.1133. But
   GetHeading and SetHeading (early 19) in the bNearestCoors block need f > 0.047. So the cooling must be local to the
   comparison, and only a folded test in the car arm gives that. A `do`/`while` side loop made everything after it 3.6
   times colder: `operator-` went out (76), but so did Get/SetHeading (103), and 6 functions failed.
-- #2820, CProjectileInfo::Update (738b20): `GetRandomNumberInRange(0, 100)` (early 43) needs f <= 0.165, one more
+- gtasa-windows-matching#10, CProjectileInfo::Update (738b20): `GetRandomNumberInRange(0, 100)` (early 43) needs f <= 0.165, one more
   halving than the teargas arm's 0.3125. Even with no argument bonus (early 53) the weight is 69. Only a branch inside
   the teargas arm or above it would do, and the binary has none there.
-- #2672, CPedAcquaintanceScanner::AddAcquaintanceEvent (606ba0): the BadlyLit constructor (early 50) needs f > 0.229,
+- gtasa-windows-matching#4, CPedAcquaintanceScanner::AddAcquaintanceEvent (606ba0): the BadlyLit constructor (early 50) needs f > 0.229,
   11 times its 0.0208, or an early of 13 or less. Only a loop could heat it, and there's no natural one.
-- #3175, CRoadBlocks::GenerateRoadBlocks (4629e0): this one is the block layout, which is a reverse postorder. The
+- sa_modern#3175, CRoadBlocks::GenerateRoadBlocks (4629e0): this one is the block layout, which is a reverse postorder. The
   batch has to be explored before the store, and the store before init's end, so it needs a branch ahead of the outer
   test whose target reaches the batch. Five new forms (early-outs with `goto`, nested arms, `== 0 || == NULL`) each
   were 904 to 1127 bytes off.
@@ -63,7 +63,7 @@ weight is `1 << loop depth`, and no code-less test changes a priority
 ([11-25-1407](2026-11-25-1407-no-code-less-test-changes-register-priority-a-blocks-colouring-weight-is-1-shifted-by-its-loop-depth-not-the-inliners-frequency.md)).
 And every spelling of a code-less test halves the frequency, but they differ in what else they change: a literal
 (`if (1)`, a `const`) only the frequency and the locals' numbers, a variable with a known value
-(`bool b = true; if (b)`) also the block layout and the late temporaries. So #2820 needs a literal test (a variable
-moves the layout, 2479 bytes), and #3175's always-true local is a layout lever, not an inliner one: `if (1)` gives the
+(`bool b = true; if (b)`) also the block layout and the late temporaries. So gtasa-windows-matching#10 needs a literal test (a variable
+moves the layout, 2479 bytes), and sa_modern#3175's always-true local is a layout lever, not an inliner one: `if (1)` gives the
 no-test bytes there, and `Int32 nOne = 1; if (nOne)` matches
 ([11-25-1407](2026-11-25-1407-a-code-less-tests-spelling-class-decides-which-c2-passes-it-reaches-a-literal-a-known-variable-or-a-threaded-repeat.md)).

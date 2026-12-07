@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** a file's `.bss` order points at a header that #3573's 20-header precompiled header doesn't hold, and you want
+**Symptom:** a file's `.bss` order points at a header that sa_modern#3573's 20-header precompiled header doesn't hold, and you want
 to know whether adding that header fits the rest of the original. There are two leads:
 - **datU:** PedIntelligence.cpp's c0afe0-c0b030 (`CDecisionMakerTypes::m_types`, `ScriptReferenceIndex`,
   `m_bIsActive`) only comes out in the original's order if PedIntelligence.h is precompiled, since its inline
@@ -41,7 +41,7 @@ What the rows show:
   - **Count:** a unit that already includes part of the header's closure moves less. Camera.cpp and PedGroup.cpp move
     0 mod 64, AEPoliceScanner and StencilShadows -1, and Stats and ControllerConfig +5.
   - **carai and carctrl:** UpdateCarAI and 42f3c0 (which isn't on the fragile list) follow FindPlayerCoors' number,
-    #3573's commute-rank band. The header's symbols go ahead of carai.cpp's and carctrl.cpp's own `player.h`, so that
+    sa_modern#3573's commute-rank band. The header's symbols go ahead of carai.cpp's and carctrl.cpp's own `player.h`, so that
     number leaves the band. player.h ahead of PedIntelligence.h in the header gives FindPlayerCoors its number inside
     the header, and both match again at every shift.
   - player.h has no data evidence of its own: it is only what the counts need.

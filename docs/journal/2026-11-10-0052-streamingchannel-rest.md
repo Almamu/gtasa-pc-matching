@@ -1,4 +1,4 @@
-# The rest of AEStreamingChannel.cpp (#134)
+# The rest of AEStreamingChannel.cpp (sa_modern#134)
 
 **Done:** the chunk's other 15 functions, reversed from this binary with Android's names where it has them (Android's
 channel is OpenAL's, PC's DirectSound's). 14 match: `UpdatePlayTime` (4f18a0), `InitialiseEQ` (4f1ae0), `RemoveEQ`

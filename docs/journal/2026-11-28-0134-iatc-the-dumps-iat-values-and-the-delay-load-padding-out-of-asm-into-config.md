@@ -1,7 +1,7 @@
 # 2026-11-28: the dump's IAT values and the delay-load names' padding out of asm/, into config/ (iatc)
 
 **Asked (maintainer, 2026-11-28):** move the data only the dump has out of asm/ into config/, so asm/ holds only HASP4
-and SecuROM (#3736; adt's journal of #4296 listed the files).
+and SecuROM (sa_modern#3736; adt's journal of sa_modern#4296 listed the files).
 
 **Done**
 - config/import-tables.csv has a `dumped` column: each import's dword in the compact exe's IAT, what the dumping
@@ -34,5 +34,5 @@ and SecuROM (#3736; adt's journal of #4296 listed the files).
 **Next**
 - Still in asm/ for ld until the LINK flip, written by LINK itself: rdata/00858380 (the debug directory), 00884c39
   (the padding after `d3d9.dll`), 0088df44 (the CodeView record), data/008a5a4c (the zeros before `.data`); and
-  0085eedc until #4296.
-- library-data.py's DATA_FOLDERS still lists `imports`; #4296's skip of a gone folder covers it.
+  0085eedc until sa_modern#4296.
+- library-data.py's DATA_FOLDERS still lists `imports`; sa_modern#4296's skip of a gone folder covers it.

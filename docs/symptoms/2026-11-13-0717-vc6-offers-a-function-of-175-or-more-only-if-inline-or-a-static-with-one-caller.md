@@ -22,6 +22,6 @@ far bigger than anything else VC6 expands.
 This narrows docs/symptoms/2026-11-13-0349-*, which says a function of 175 or more never has a verdict: that's so for an
 external function, and for a static with more than one caller, unless it's `__inline`.
 
-**Try:** when the original calls a static that VC6 expands here (rw1's `DecodeAlpha3BitLinear`, #967's five in
+**Try:** when the original calls a static that VC6 expands here (rw1's `DecodeAlpha3BitLinear`, sa_modern#967's five in
 d3d9rendst.c), check its size and its callers first: a static with one caller is always offered, so only the caller's
 budget can keep it out (2026-11-13-0349). When the original expands something big in two places, it's `__inline` or under 175.

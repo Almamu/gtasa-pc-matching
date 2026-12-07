@@ -16,7 +16,7 @@ columns for the ternary). With the if/return, cl 13 keeps the select and
 `CPedAttractorManager::RestoreStuffFromMem` (5ef710) matches as written. Every other GetSlot caller compiles the same;
 the one other flip was `CRadar::DrawRadarSection` (586110, two x87 loads in the other order: one more front-end node
 from `CTxdStore::GetTxd`'s inlined GetSlot), which goes back with Android's own `TransformRealWorldToTexCoordSpace`
-(`texCoord /= 500.0f;`, unbracketed difference) - a FAKEMATCH (#2503) site gone.
+(`texCoord /= 500.0f;`, unbracketed difference) - a FAKEMATCH (sa_modern#2503) site gone.
 
 The original also defines GetSlot AFTER the class (DWARF decl_line 347, with New, Delete, GetAt, GetIndex and eleven
 more). Doing that adds exactly two symbols to every unit from Pool.h on (il-dump on PedGroup.cpp and Stats.cpp: every

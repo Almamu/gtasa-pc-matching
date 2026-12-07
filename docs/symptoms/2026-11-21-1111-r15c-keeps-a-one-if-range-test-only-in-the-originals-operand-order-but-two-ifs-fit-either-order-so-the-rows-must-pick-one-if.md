@@ -6,7 +6,7 @@ Family: flow
 Android's text or ours could have it as one `if` or as two, with the range's two compares either way round. An r15c
 splice of each gives libGTASA's bytes for most of them, so the bytes alone don't say which.
 
-**Try:** splice the forms in both shapes and read them together with the rows. lds7 (#3686) on `RsSetPresetView`
+**Try:** splice the forms in both shapes and read them together with the rows. lds7 (sa_modern#3686) on `RsSetPresetView`
 (619780, skeleton.cpp), 164 bytes in libGTASA:
 
 - one `if` with PC's order, `!camera || !NumPresetViews || viewNum >= NumPresetViews || viewNum < 0`: 164/164;

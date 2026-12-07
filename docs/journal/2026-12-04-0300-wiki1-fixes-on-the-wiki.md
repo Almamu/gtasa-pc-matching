@@ -18,4 +18,4 @@ The maintainer chose the repository's GitHub wiki as the place that documents ev
 
 decompiling.md's Fixes section and linux-port.md point to the pages, and CONTRIBUTING.md asks a PR that adds a
 `GTA_FIXES` or `GTA_PORT` fix to update the wiki. The per-frame countdowns that still drop fractions of a millisecond
-(#4937's follow-up) go on the Fixes page when their PR merges.
+(sa_modern#4937's follow-up) go on the Fixes page when their PR merges.

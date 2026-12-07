@@ -1,6 +1,6 @@
 # Lone-call brackets: a bracketed DotProduct (fmp)
 
-Issues #1873 #1855 #1848 #1831 #1829 #1784 #1782 #1776 #1766 #1763 #1719 #1713 #1692 #1622 #1188 #628 #732: FAKEMATCH
+Issues sa_modern#1873 sa_modern#1855 sa_modern#1848 sa_modern#1831 sa_modern#1829 sa_modern#1784 sa_modern#1782 sa_modern#1776 sa_modern#1766 sa_modern#1763 sa_modern#1719 sa_modern#1713 sa_modern#1692 sa_modern#1622 sa_modern#1188 sa_modern#628 sa_modern#732: FAKEMATCH
 brackets round lone calls or operands. Looked for one header-level cause first.
 
 - DotProduct shapes tried against 16 functions (10 that bracket the call, 5 that call it bare, the ProcessWheel draft):
@@ -11,7 +11,7 @@ brackets round lone calls or operands. Looked for one header-level cause first.
   CAutomobile::ProcessControl matched with Android's text, IsPointBehindOccluder with its two subtractions as separate
   statements, ProcessBikeWheel with `(fBurstBikeTyreMod * -1.0f)` (found by the nveh parentheses search).
   ProcessSuspension didn't: its rhino loop's operand order needs either of its two dot products unbracketed (FAKEMATCH
-  #1985, a file-local unbracketed copy).
+  sa_modern#1985, a file-local unbracketed copy).
 - `MagnitudeSqr`/`Magnitude` bracketed on top: 43 / 15 matched functions changed (the 5 above included) (TaskGoTo.cpp throughout), rejected.
 - Leftovers not caused by DotProduct: ImproveNearClip's three Magnitude brackets (26-33 bytes each without),
   TestLineSphere's Magnitude/MagnitudeSqr brackets (32 combinations with Android's text tried), the AESound doppler

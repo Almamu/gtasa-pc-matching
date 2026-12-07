@@ -7,7 +7,7 @@
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
 #include "../Core/Camera.h"
 // Android's includes too, though its file has them after AudioEngine.h (AEStreamingChannel.h after AESoundManager.h):
-// only both of them, ahead of AudioEngine.h, let the destructor come out in the original's place (#3750)
+// only both of them, ahead of AudioEngine.h, let the destructor come out in the original's place (sa_modern#3750)
 #include "AEStreamingChannel.h"
 #include "../Core/Physical.h"
 // placed by the original's layout, not Android's list (its file gets AEScriptAudioEntity.h and AECollisionAudioEntity.h
@@ -37,7 +37,7 @@
 
 #include "AEUserRadioTrackManager.h"
 
-// The numbers left bare in this file (#4452): the effects fader's 0.005f step a frame, and the menu volumes' 64
+// The numbers left bare in this file (gtasa-windows-matching#32): the effects fader's 0.005f step a frame, and the menu volumes' 64
 // (Frontend.h's VOLUME_MAX, which this file doesn't include)
 
 CAudioEngine AudioEngine;

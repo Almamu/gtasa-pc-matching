@@ -19,4 +19,4 @@ source order (Android's, `if (!x) ; else b = true;`, the flag assigned in both a
 the arm). The optimiser threads each test's jump past the flag's test to the outcome (`retarget known`), and which
 outcome's block stays in line follows the flag's value on the fall-through path, not the order of the source's arms. So
 for a flag's two outcomes laid out the other way round, turn the flag's default round before reordering the code it
-guards (FAKEMATCH #2145, as only the layout says which the original wrote).
+guards (FAKEMATCH sa_modern#2145, as only the layout says which the original wrote).

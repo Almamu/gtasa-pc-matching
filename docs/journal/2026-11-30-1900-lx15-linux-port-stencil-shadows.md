@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: PC's stencil shadows, StencilShadows.cpp as it is on RWMBR's stencil states (lx15, #4451)
+# 2026-11-30: Linux port: PC's stencil shadows, StencilShadows.cpp as it is on RWMBR's stencil states (lx15, sa_modern#4451)
 
 **Done:**
 
@@ -16,9 +16,9 @@
   through `renderer/glue/rwmbr_stencil.cpp` (`PC D3D9:`): RenderWare's `RwStencilFunction` is D3DCMPFUNC's and GL's
   order, its `RwStencilOperation` is D3DSTENCILOP's (D3D9's INCR/DECR wrap: `GL_INCR_WRAP`/`GL_DECR_WRAP`; the SAT
   ones clamp: `GL_INCR`/`GL_DECR`). The masks start at D3D9's (and GL's) all ones, where Android's were 1.
-- The render queue's command table is Android's fixed one and rq/ was being changed for #4601, so the stencil calls go
+- The render queue's command table is Android's fixed one and rq/ was being changed for sa_modern#4601, so the stencil calls go
   through `rqDebugMarker`'s slot, which no port code queues: the glue puts its handler there and queues four words.
-  #4633 is to give the queue its own commands.
+  sa_modern#4633 is to give the queue its own commands.
 - PC's camera clear clears the stencil whenever it clears the depth (`_rwD3D9CameraClear`'s back buffer path with a
   stencil buffer); RWMBR's only on `rwCAMERACLEARSTENCIL`. `baintogl.cpp` now does as PC (`PC:`).
 
@@ -32,16 +32,16 @@ translucent darkening (alpha 50 times the timecycle's shadow strength over 256, 
 with the stencil test failed (the same switch), the ground in that outline is 7-9% darker in four frames (54.0 vs
 58.5 ... 57.5 vs 63.1 mean level) and the lit ground beside it within 1%. The intro cutscene's cars and peds are
 cutscene objects, not in the vehicle pool, so they cast none, as on PC. A run reaches play at about frame 2600 now
-(#4601's crash was at the exit). The other volumes in these frames (objects with shadow meshes, 16-26 of them) leave
+(sa_modern#4601's crash was at the exit). The other volumes in these frames (objects with shadow meshes, 16-26 of them) leave
 no counted pixel in view in these frames (not looked into further). Not checked against the
 Windows exe side by side.
-The texture colours in these frames are right (the HUD, CJ, the cars, the sky), so #4579 isn't needed for this and
+The texture colours in these frames are right (the HUD, CJ, the cars, the sky), so sa_modern#4579 isn't needed for this and
 stays open. Nothing in `src/` changed beyond the two guards; matching gates: see the PR.
 
 **Not stencil:** peds have no stencil shadows on PC (`CStencilShadowObject` is for buildings and vehicles only); CJ's
 and the peds' shadows are `CRealTimeShadow`'s, rendered to a texture, which this doesn't touch; in these frames CJ has
-none (#4636).
+none (sa_modern#4636).
 
-**Left:** #4633 (the queue's own stencil commands); #4636 (the real-time shadows); a side-by-side with the Windows
-exe of a car's and an object's shadow (wine); the rest of #4451's units (d3d9raster, d3d9texdic, TexturePool, RwCam,
+**Left:** sa_modern#4633 (the queue's own stencil commands); sa_modern#4636 (the real-time shadows); a side-by-side with the Windows
+exe of a car's and an object's shadow (wine); the rest of sa_modern#4451's units (d3d9raster, d3d9texdic, TexturePool, RwCam,
 Main.cpp) still open.

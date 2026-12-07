@@ -1,4 +1,4 @@
-# 2026-11-19: hd62, the last folders' and osw.cpp's IDA placeholders named (#3299)
+# 2026-11-19: hd62, the last folders' and osw.cpp's IDA placeholders named (sa_modern#3299)
 
 **Done:** the 35 placeholders of src/Game/Peds, Task, ModelInfo, Weapons, Clothes, Collision, Animation,
 EventHandler, IOP and Maths, and osw.cpp's 42, have names; the C-side names of their rows in `config/aliases/`,
@@ -23,5 +23,5 @@ EventHandler, IOP and Maths, and osw.cpp's 42, have names; the C-side names of t
   the key-message helpers nothing calls). deps/rw36 has the SDK's libraries and headers but not its skeleton
   sources, so nothing there names them.
 
-**Left in #3299's list:** only comment mentions of addresses (the RenderWare files' and a few game files' notes on
+**Left in sa_modern#3299's list:** only comment mentions of addresses (the RenderWare files' and a few game files' notes on
 asm labels such as im3dpipe.c's sub_80e990), which name nothing in code.

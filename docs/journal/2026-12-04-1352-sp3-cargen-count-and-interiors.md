@@ -1,4 +1,4 @@
-# 2026-12-04: car generators count down a fixed number of cars, and interior ones are drawn (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: car generators count down a fixed number of cars, and interior ones are drawn (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** Two of SilentPatch's fixes in `CCarGenerator::DoInternalProcessing` (cargen.cpp), rewritten as plain source
 under `GTA_FIXES` (SilentPatch for GTA SA, MIT, by Silent, used with his permission): "car generator counters now work
@@ -28,4 +28,4 @@ off, the probe code only in a scratch tree):
   1269.9 -835.0 1084.8, model 571); the first one's car comes out in area 0 without the fix, area 13 with it.
 Not checked: a fixed-count generator running out in play, and the mansion's cars on screen.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

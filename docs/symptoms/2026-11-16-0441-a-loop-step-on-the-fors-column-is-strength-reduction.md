@@ -4,7 +4,7 @@ Family: loops
 
 **Symptom:** `lines.py --cols` shows one of several identical loops with its counter's `add` (and a down-counter's
 `sub`) on the `for` keyword's column, where its siblings have them at their `++` and `<` columns, so the counter-name
-rule (#2765: an `x++` at column c after t tabs is a name of c-t-1 characters) seems to say that loop was written
+rule (sa_modern#2765: an `x++` at column c after t tabs is a name of c-t-1 characters) seems to say that loop was written
 differently. 42de80 PickNextNodeRandomly's first loop (5114:2 against 5151:41/23 and 5186:41/23).
 
 **Try:** first read the loop's own instructions. If its counter starts at 1, the body uses it minus 1 (42de80: the

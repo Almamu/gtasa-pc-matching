@@ -1,7 +1,7 @@
-# 2026-12-05: (numG) the interior manager's, collision store's, car generators' and save game's numbers named (#4452)
+# 2026-12-05: (numG) the interior manager's, collision store's, car generators' and save game's numbers named (gtasa-windows-matching#32)
 
-InteriorManager.cpp, savegame_overlay.cpp, ColStore.cpp and cargen.cpp had no #4452 note yet. num6's #5065
-(InteriorManager.cpp) and #5075 (savegame_overlay.cpp) named some of theirs and put lines on others; their choices
+InteriorManager.cpp, savegame_overlay.cpp, ColStore.cpp and cargen.cpp had no gtasa-windows-matching#32 note yet. num6's sa_modern#5065
+(InteriorManager.cpp) and sa_modern#5075 (savegame_overlay.cpp) named some of theirs and put lines on others; their choices
 are kept. This names what's left with a meaning and puts the note on the rest.
 
 ## Done

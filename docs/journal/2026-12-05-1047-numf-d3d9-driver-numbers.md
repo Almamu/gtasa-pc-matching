@@ -1,7 +1,7 @@
-# 2026-12-05: (numF) the D3D9 driver's numbers named (#4452)
+# 2026-12-05: (numF) the D3D9 driver's numbers named (gtasa-windows-matching#32)
 
-num3's #4987 explained the format arithmetic of d3d9vertexdeclaration.c, d3d9convrt.c, d3d9dxttex.c,
-d3d9vertexshader.c, skind3d9instance.c and baimage.c in block comments, but none of them said #4452, and
+num3's sa_modern#4987 explained the format arithmetic of d3d9vertexdeclaration.c, d3d9convrt.c, d3d9dxttex.c,
+d3d9vertexshader.c, skind3d9instance.c and baimage.c in block comments, but none of them said gtasa-windows-matching#32, and
 d3d9texdic.c (src/Game/RwStuff) had no pass at all.
 
 ## Done
@@ -19,13 +19,13 @@ d3d9texdic.c (src/Game/RwStuff) had no pass at all.
   D3DX's 16-byte alignment.
 - d3d9dxttex.c: a note for the DDS reader's bit counts, strides, the 32-bit image and 16-bit DXT rasters, and
   A16B16G16R16's high bytes.
-- #4987's block comments in d3d9convrt.c, d3d9vertexdeclaration.c, d3d9dxttex.c, skind3d9instance.c and baimage.c now
-  say `(#4452)`, so a grep finds them; baimage.c's also covers the free lists' block sizes.
+- sa_modern#4987's block comments in d3d9convrt.c, d3d9vertexdeclaration.c, d3d9dxttex.c, skind3d9instance.c and baimage.c now
+  say `(gtasa-windows-matching#32)`, so a grep finds them; baimage.c's also covers the free lists' block sizes.
 
 ## Decided
 
 - The vertex declaration's ranges (255, 32767, 65535, 511), the pixel conversions' masks and the DXT arithmetic keep
-  #4987's choice: explained, not named. Neither the D3D9 SDK's headers nor RenderWare's have names for them.
+  sa_modern#4987's choice: explained, not named. Neither the D3D9 SDK's headers nor RenderWare's have names for them.
 - The vertex shader version stays `0x300`/`0x200`/`0x100`: d3d9types.h's `D3DVS_VERSION` includes the 0xFFFE0000 tag
   that the code masks off.
 - `#define`s only, no new includes. Same bytes.

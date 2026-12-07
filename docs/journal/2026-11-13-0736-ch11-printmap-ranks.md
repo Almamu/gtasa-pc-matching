@@ -1,6 +1,6 @@
 # 2026-11-13: CMenuManager::PrintMap's two products in numbers (ch11)
 
-**Done** (#181, Game/FrontEnd/Frontend.cpp): `CMenuManager::PrintMap` (575130) read with the commute log; code
+**Done** (sa_modern#181, Game/FrontEnd/Frontend.cpp): `CMenuManager::PrintMap` (575130) read with the commute log; code
 unchanged, its comment gains the numbers.
 
 **Learned:** the section loop's CRect has four products of a stretch's front-end temporary and a converted index kept

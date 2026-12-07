@@ -16,5 +16,5 @@ and an `else` one more. A ternary, brackets, and a second `return` after the fir
 static data member two. So the if-only Min and Max add 2 and the if/else pair 4. `static int zzS31a;` in Maths.h,
 which adds 2 with the ternary bodies left alone, flips the same four functions. With 4, and with the definitions moved
 out of the class after it, the set is `CAEPoliceScannerAudioEntity::PlayLoadedDialogue` (4e6f60, which has no pad,
-#853), `CCam::Process_DW_HeliChaseCam` (51a740) and the Stats and PedGroup pads, and ProcessArrestCamOne no longer
+sa_modern#853), `CCam::Process_DW_HeliChaseCam` (51a740) and the Stats and PedGroup pads, and ProcessArrestCamOne no longer
 flips. Count-fragile functions are the ones to read when choosing between bodies that compile alike.

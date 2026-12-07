@@ -3,10 +3,10 @@
 **Done**
 - `CameraBuildParallelViewMatrix` (7ef1f0) matches (6 instructions off the SDK object before). Probing k bracket pairs
   on one statement showed that exactly 8 more nodes ahead of pos.y put RwMatrixOptimize's pushes among pos.z's loads.
-  The form that keeps the dot products' order uses CameraSync's vector macros (#2291) in the second half, plus the first
-  half's member brackets repeated there. This falls under FAKEMATCH #2291.
+  The form that keeps the dot products' order uses CameraSync's vector macros (sa_modern#2291) in the second half, plus the first
+  half's member brackets repeated there. This falls under FAKEMATCH sa_modern#2291.
 - `VectorMultPoints` (7ed670) matches (9 off before): 12 more nodes in the loop body, with the steps in Android's order.
-  FAKEMATCH #2325.
+  FAKEMATCH sa_modern#2325.
 - `CameraBuildPerspClipPlanes` (7ee740): 9 -> 5 off. One bracket round the first scale's argument turns every address
   temporary by one, which the commute ranks predicted for plane 0. Plane 3's sum order is left.
 - `ImageResampleGetSpan` (80ca20): note only. This is x87 stack allocation (nArea is popped at the else arm's start and

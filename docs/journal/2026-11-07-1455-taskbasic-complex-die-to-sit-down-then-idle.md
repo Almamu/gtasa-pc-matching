@@ -1,6 +1,6 @@
 # 2026-11-07: TaskBasic.cpp, CTaskComplexDie to CTaskComplexSitDownThenIdleThenStandUp
 
-**Done:** the second part of #239 (`Game/Task/TaskBasic.cpp`), built on the first (#969): `CTaskComplexDie`,
+**Done:** the second part of sa_modern#239 (`Game/Task/TaskBasic.cpp`), built on the first (sa_modern#969): `CTaskComplexDie`,
 `CTaskSimpleDead`, `CTaskSimpleTired`, `CTaskSimpleSitDown`, `CTaskSimpleSitIdle`, `CTaskSimpleStandUp` and
 `CTaskComplexSitDownThenIdleThenStandUp` (`630040`..`631790`, their clones at `636060`..`636390`, and the deleting
 destructors and virtuals cl emitted later, `637910`..`637db0` and `639960`). 60 of the 62 match, from Android's source with

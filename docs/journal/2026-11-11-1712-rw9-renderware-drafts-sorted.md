@@ -5,16 +5,16 @@ them into the documented 9044 families and everything else. The list is at the e
 
 ## Matched
 
-- baframe.c (#361): `_rwFrameInternalDeInit` (`7f0470`), `RwFrameDestroy` (`7f05a0`), `RwFrameDeInit` (`7f06f0`),
+- baframe.c (sa_modern#361): `_rwFrameInternalDeInit` (`7f0470`), `RwFrameDestroy` (`7f05a0`), `RwFrameDeInit` (`7f06f0`),
   `RwFrameAddChildNoUpdate` (`7f09c0`), `RwFrameAddChild` (`7f0b00`) and `RwFrameRemoveChild` (`7f0cd0`). Their old
   comment said they all differed by one byte in `rwFrameRemoveChildMacro`'s loop; that was so for two of them. The loop as
   a `for` with its step in the header fixed it (2026-11-11-1712-a-list-walk-that-loads-through-the-copy-is-a-for-loop).
   The two AddChild functions also needed the root in a local, as `rwSetHierarchyRoot(child, parent->root)`'s argument
   would be. Destroy and DeInit inline `_rwFrameInternalDeInit`, which cl scores early=297 (limit 105): `__forceinline`,
-  FAKEMATCH #1752.
-- d3d9device.c (#341): `D3D9DeviceReleaseVideoMemory` (`7f7f70`). It differed only by inlining `D3D9ClearCacheMatrix`
+  FAKEMATCH sa_modern#1752.
+- d3d9device.c (sa_modern#341): `D3D9DeviceReleaseVideoMemory` (`7f7f70`). It differed only by inlining `D3D9ClearCacheMatrix`
   (early=140): that one is now `__forceinline` and external, and ReleaseVideoMemory external as only drafts call it,
-  FAKEMATCH #1755. `RwD3D9GetCurrentD3DDevice` now inlines it too, but it keeps its 0 in ebx where the original uses eax.
+  FAKEMATCH sa_modern#1755. `RwD3D9GetCurrentD3DDevice` now inlines it too, but it keeps its 0 in ebx where the original uses eax.
 
 ## A quick test for inlining drafts
 

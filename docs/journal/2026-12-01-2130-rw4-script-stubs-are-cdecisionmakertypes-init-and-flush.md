@@ -1,8 +1,8 @@
-# 2026-12-01: script.obj's two empty stubs are CDecisionMakerTypes' Init and Flush (#4475, closes #4561)
+# 2026-12-01: script.obj's two empty stubs are CDecisionMakerTypes' Init and Flush (sa_modern#4475, closes sa_modern#4561)
 
 **Done:** script.obj's last copy out of order is in place. The original has EmptyScriptFunction3 (4650e0) in the end
 batch, between CDecisionMaker() (4650a0) and CDecisionMakerTypes() (4650f0). EmptyScriptFunction1 (4634f0, FAKEMATCH
-#4561's `#ifdef` stub in PedIntelligence.h) sits right after CDecisionMaker::SetDefault (4634d0). Both are `ret`, and
+sa_modern#4561's `#ifdef` stub in PedIntelligence.h) sits right after CDecisionMaker::SetDefault (4634d0). Both are `ret`, and
 nothing in the exe refers to either. They are PedIntelligence.h's `CDecisionMakerTypes::Init` and `Flush`, the copies
 of a call from `CTheScripts::Init`.
 
@@ -35,12 +35,12 @@ SetDefault. All of this is written in comments next to the code.
 **Count payment:** the two bodies add 5 symbols to every reader of PedIntelligence.h. PedGroup.cpp's 5f8180 (room
 -3..+2) differed by 9 bytes without a payment. The payment is three declarations libGTASA's DWARF has (:1979-1984),
 which no libGTASA unit defines, PC has no function for, and nothing calls: CInterestingEvents'
-GetIgnoreEventsBehindPlayer, SetIgnoreEventsBehindPlayer and SetEventRadius. That is #4258's kind of payment.
+GetIgnoreEventsBehindPlayer, SetIgnoreEventsBehindPlayer and SetEventRadius. That is sa_modern#4258's kind of payment.
 PedGroup's AllocateDefaultTasks key is 41706 before and after (il-dump).
 
 **Changes:**
 - PedIntelligence.h: `void Init() { Flush(); }` goes in CDecisionMakerTypes' class.
-- PedIntelligence.h: `inline void CDecisionMakerTypes::Flush() {}` replaces #4561's `#ifdef SCRIPT_DEFINES_NULLSUB_236` stub.
+- PedIntelligence.h: `inline void CDecisionMakerTypes::Flush() {}` replaces sa_modern#4561's `#ifdef SCRIPT_DEFINES_NULLSUB_236` stub.
 - PedIntelligence.h: three CInterestingEvents declarations come out, as the payment.
 - script.cpp: `CTheScripts::Init` calls `GetDecisionMakerTypes()->Init()`. The define and EmptyScriptFunction3 go.
 - config/matched: 4634f0 and 4650e0 take the new names.
@@ -67,4 +67,4 @@ Also:
   moves by 5.
 - `count-windows.py --shifts -2:2 --check` passes, with the csv unchanged.
 
-**Next:** #4561 can close: its `#ifdef` stub is gone.
+**Next:** sa_modern#4561 can close: its `#ifdef` stub is gone.

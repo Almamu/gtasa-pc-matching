@@ -1,9 +1,9 @@
-# 2026-11-09: Automobile.cpp's six big leftovers (#273, part four)
+# 2026-11-09: Automobile.cpp's six big leftovers (sa_modern#273, part four)
 
 **Done:** ProcessSuspension matches. The other five stay drafts, each much closer:
 HydraulicControl 2 bytes off (same size), ProcessControl 30 bytes (same size, was 4 bytes bigger in frame and code),
 ProcessAI 182 bytes (same size, was 0x5c bigger), VehicleDamage three spots (the health loss now matches), PreRender
-still 0x97 bytes too big but with fewer differing blocks. Built on #1207, which landed while this was in progress.
+still 0x97 bytes too big but with fewer differing blocks. Built on sa_modern#1207, which landed while this was in progress.
 
 **Learned:** most of what was left were PC's own forms rather than compiler noise: `+=` for flag bits, `a || b && (c)`
 without Android's parentheses, the literal `1.0f` at some sites and `BILLS_EXTENSION_LIMIT` at others (the data check's

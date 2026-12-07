@@ -1,6 +1,6 @@
 # 2026-11-14: solo77, osw.cpp's Resolutions and MainWndProc
 
-**Done:** took the two osw.cpp drafts that came out of the 12-hour window (#335). `MainWndProc` (747eb0) went from 150
+**Done:** took the two osw.cpp drafts that came out of the 12-hour window (sa_modern#335). `MainWndProc` (747eb0) went from 150
 bytes off to 2: all of its register differences were one step of the scratch-register rotation, starting at
 WM_SIZING's reload of `window`, and an aggregate local for the width and height (RwRect, height first) fixes that case
 and every one after it. What's left is one jump table entry (0x20a goes to LBUTTONUP's epilogue copy, the original's

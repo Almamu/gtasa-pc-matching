@@ -1,7 +1,7 @@
 # 2026-11-06: First chunk, CKeyGen
 
-**Done:** all 4 functions of `Game/Core/KeyGen.cpp` (#158), the first code to leave `asm/`, going through the whole workflow:
-claim, branch, compare, a FAKEMATCH with its `cleanup` issue (#386), `--accept`, the checks and a pull request.
+**Done:** all 4 functions of `Game/Core/KeyGen.cpp` (sa_modern#158), the first code to leave `asm/`, going through the whole workflow:
+claim, branch, compare, a FAKEMATCH with its `cleanup` issue (sa_modern#386), `--accept`, the checks and a pull request.
 
 **Learned:**
 

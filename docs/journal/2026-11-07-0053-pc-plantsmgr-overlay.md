@@ -1,6 +1,6 @@
 # 2026-11-07: PC_PlantsMgr_overlay
 
-**Done:** five of #229's seven functions, from Android's `Code/Pipes/PC_PlantsMgr_overlay.cpp`, in
+**Done:** five of sa_modern#229's seven functions, from Android's `Code/Pipes/PC_PlantsMgr_overlay.cpp`, in
 `src/Game/Pipes/PC_PlantsMgr_overlay.cpp`, with partial `PC_PlantsMgr.h`, `PC_GrassRenderer.h`,
 `VU/CustomGrassPipe/PlantSurfPropMgr.h` and `Core/SurfaceTable.h`: `CPlantSurfPropMgr::AllocSurfProperties`,
 `LoadPlantsDat` and `Initialise`, `CGrassRenderer::Initialise` and `CPlantMgr::ReloadConfig`. `CPlantMgr::Initialise`
@@ -16,11 +16,11 @@ and `sub_5DDB60` are left in asm.
   fails. The defaults set the wind bending before the density.
 - The asm's `getSurfacePtr` (`6f9de0`) is `CPlantSurfPropMgr::GetSurfProperties`, so its label was renamed to Android's.
 - `ReloadConfig` copies zero `CVector`s, which cl builds once on the stack, and sets the list links through the arrays
-  (FAKEMATCH #636).
+  (FAKEMATCH sa_modern#636).
 - `CPlantMgr::Initialise` calls the static `loadGrassModelSet` with registers, so it has to be compiled with it, in
-  `PC_PlantsMgr.cpp` (#228) (`docs/symptoms/2026-11-07-0053-...`).
+  `PC_PlantsMgr.cpp` (sa_modern#228) (`docs/symptoms/2026-11-07-0053-...`).
 
 **Decided:** `sub_5DDB60` returns false and nothing calls it. Android has no function like it here, so it has no name and
 is left alone.
 
-**Next:** `CPlantMgr::Initialise` with #228's `loadGrassModelSet`.
+**Next:** `CPlantMgr::Initialise` with sa_modern#228's `loadGrassModelSet`.

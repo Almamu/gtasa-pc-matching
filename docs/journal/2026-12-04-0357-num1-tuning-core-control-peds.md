@@ -1,6 +1,6 @@
-# 2026-12-04: (num1) Core's, Control's and the peds' tuning literals explained (#4452)
+# 2026-12-04: (num1) Core's, Control's and the peds' tuning literals explained (gtasa-windows-matching#32)
 
-Part of the leftover pass on #4452, as the vehicles', audio's and effects' PR did: one comment per tuning-heavy file,
+Part of the leftover pass on gtasa-windows-matching#32, as the vehicles', audio's and effects' PR did: one comment per tuning-heavy file,
 before its first function, saying its bare float literals are tuning and arithmetic with no name known, and how many of
 their values Android's file of the same name also has as literals.
 

@@ -2,7 +2,7 @@
 
 **Done**
 
-- `CTrain::ProcessControl` (6f86a0, #284): 17 to 7 differing instructions of the masked sequence diff, still a
+- `CTrain::ProcessControl` (6f86a0, sa_modern#284): 17 to 7 differing instructions of the masked sequence diff, still a
   draft. Three changes: Android's six track sums without the draft's brackets round each product; the getter
   `CTrainNode::GetLengthFromStart` bracketed in train.h as GetCoorsX already was (the rest of train.cpp still
   matches); and one more bracket ahead of the sums (`(DesiredSpeed / 50.0f) - LinearSpeed`, though five other single
@@ -11,9 +11,9 @@
 - `CVehicleModelInfo::PreprocessHierarchy` (4c8e60, #96): 55 to 30 masked (69 to 42 unmasked), still a draft:
   `pFrame = (RwFrame *)nameAssoc.pObject;` at the start of each of the first loop's three arms. The first loop is now
   the original's; the second loop's zero in ebp is what's left.
-- `CPlayerPed::FindWeaponLockOnTarget` (60dc50, #243): a note only (zero-store probes round the tag search; the
+- `CPlayerPed::FindWeaponLockOnTarget` (60dc50, sa_modern#243): a note only (zero-store probes round the tag search; the
   five `false`s stay immediates).
-- `CProjectileInfo::Update` (738b20, #329) and `CCarCtrl::PickNextNodeRandomly` (42de80, #27): measured, unchanged.
+- `CProjectileInfo::Update` (738b20, sa_modern#329) and `CCarCtrl::PickNextNodeRandomly` (42de80, #27): measured, unchanged.
   The outer index declared once, the particle loop's index renamed and `gaProjectileInfo + i` change nothing in
   Update. In PickNextNodeRandomly the first loop's ecx is the inlined FindSequenceElement's argument, loaded once at
   the head of the body in the original and reloaded in each arm here; three other bodies of FindSequenceElement

@@ -9,8 +9,8 @@ be a later Android commit's reading, not its import's.
 
 **Try:** run `git log -L '/<function>/,+N:<file>'` in `../gtasa-android` over the lines you took, and cite the commit
 that wrote them. Where the rows can't tell your form from another one, say that in the note too, and name the text
-you followed. aud17 (#3717) did this for nol5's (#3714) CQuadTreeNode::FindSector (QuadTree.cpp:204-209). Android's
-first import (#125) had an unused `Int32 ChildIndex;` and `return -1;`. Its arm64 rows pass (#2012, commit 7a79b2d,
+you followed. aud17 (sa_modern#3717) did this for nol5's (sa_modern#3714) CQuadTreeNode::FindSector (QuadTree.cpp:204-209). Android's
+first import (sa_modern#125) had an unused `Int32 ChildIndex;` and `return -1;`. Its arm64 rows pass (sa_modern#2012, commit 7a79b2d,
 which isn't a PC-forms wave) changed that to `Int32 ChildIndex = -1;` and `return ChildIndex;`. The DWARF backs the
 initialiser (const -1 at 311, after `bTop`), but not the return. libGTASA's `moveq r0,#-1` is on the test's row
 (314:5), and the return has no row of its own. So the note now reads:
@@ -18,13 +18,13 @@ initialiser (const -1 at 311, after `bTop`), but not the return. libGTASA's `mov
 ```cpp
     Int32 ChildIndex = -1;  // the DWARF's const -1 (QuadTree.cpp:311, after bTop)
 
-    // `return ChildIndex` is Android's text (from its #2012; its first import had `return -1`): libGTASA's rows can't
+    // `return ChildIndex` is Android's text (from its sa_modern#2012; its first import had `return -1`): libGTASA's rows can't
     // tell the two apart, as the -1's move sits on the test's row (314:5) and the return has no row of its own
 ```
 
 The same check found that ProcessLightsForEntity's `DotProduct(TheCamera.GetPosition() - Pos, DirR)`
-(Coronas.cpp:1134) and its `Int32 F` (Coronas.cpp:1156) come from Android's import (#364), and nol3's
-RenderTheScriptDebugLines `Int16 C` (#3703, checked by aud16) from #469. Neither came from a PC-forms wave, so neither
+(Coronas.cpp:1134) and its `Int32 F` (Coronas.cpp:1156) come from Android's import (sa_modern#364), and nol3's
+RenderTheScriptDebugLines `Int16 C` (sa_modern#3703, checked by aud16) from sa_modern#469. Neither came from a PC-forms wave, so neither
 was a PC reading carried over. A form that rests on a later commit is still Android's text, but the commit tells a
 reviewer how much the form is worth: whether it is the import's, another pass that read the same rows, or a PC-forms
 wave that read PC's bytes. aud17 also left a lead: FindSector's rows show nested if-returns at depth 3 (330:4) and a

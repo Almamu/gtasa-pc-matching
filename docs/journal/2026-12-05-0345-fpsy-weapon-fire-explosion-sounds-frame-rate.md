@@ -1,6 +1,6 @@
-# 2026-12-05: gunshot tails, weapon loops, fire and explosion sounds fade as fast at every frame rate (GTA_FIXES, fpsY, #4956)
+# 2026-12-05: gunshot tails, weapon loops, fire and explosion sounds fade as fast at every frame rate (GTA_FIXES, fpsY, sa_modern#4956)
 
-Part of #4427 and #4956, items X13, X14, X15 and X16 of fpsX's audit of the audio code (the list is on #4956). The
+Part of sa_modern#4427 and sa_modern#4956, items X13, X14, X15 and X16 of fpsX's audit of the audio code (the list is on sa_modern#4956). The
 reference for these fixes is 25 fps.
 
 **The sounds.** `CAEWeaponAudioEntity::UpdateParameters`, once a frame for each weapon sound: a gunshot's tail indoors

@@ -1,6 +1,6 @@
-# 2026-12-05: flocks of birds appear as often at every frame rate (GTA_FIXES, fpsAF, #4956)
+# 2026-12-05: flocks of birds appear as often at every frame rate (GTA_FIXES, fpsAF, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D17 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D17 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed): headless
 i386 with the null renderer and null audio, address randomisation off (`setarch -R`), every frame exactly 1000/R ms of
@@ -26,5 +26,5 @@ the same.
 rates the sky was always near its 6.
 
 **Fix.** The try is made on a frame that starts a new `BIRDS_CREATION_INTERVAL_MS` (20,480 ms, 512 of PC's 25 fps
-frames, birds.h) of the game clock, as #5000's area weapons and #5137's rule do for something once a frame. So it's
+frames, birds.h) of the game clock, as sa_modern#5000's area weapons and sa_modern#5137's rule do for something once a frame. So it's
 every 20.5 s at every rate, 25 fps's.

@@ -4,7 +4,7 @@ Family: calls
 
 **Symptom:** an accessor call matches on PC where Android's text reads the member or calls through another path, and
 you're about to reject it because libGTASA's DWARF has no `DW_TAG_inlined_subroutine` for that accessor on the line.
-The first case was `CAnimBlendHierarchy::MoveMemory` (4cf800, #3258). `GetAnimSequence(0)->IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM)`
+The first case was `CAnimBlendHierarchy::MoveMemory` (4cf800, sa_modern#3258). `GetAnimSequence(0)->IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM)`
 matches. Android's `m_pSequences[0].IsFlagSet(...)` is 57 bytes off: cl hoists the block delta out of the copy loop.
 libGTASA inlines IsFlagSet at 338 and has no GetAnimSequence there (its only GetAnimSequence is at 348, in the copy
 loop).

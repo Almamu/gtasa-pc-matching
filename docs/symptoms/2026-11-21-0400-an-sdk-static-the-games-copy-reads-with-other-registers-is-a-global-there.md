@@ -6,7 +6,7 @@ Family: data
 registers than the original's: with `static RwRaster *_RwD3D9CurrentRasterTarget`, d3d9raster.c's
 `D3D9RasterClearGeneric` (4caea0) has `ecx` where the original has `ebp`, 4 bytes, and the rest matches.
 
-**Try:** make it a plain global. datF (#3661) defined it without `static`, and 4caea0 matched, with the file's `.bss`
+**Try:** make it a plain global. datF (sa_modern#3661) defined it without `static`, and 4caea0 matched, with the file's `.bss`
 still in the SDK object's order:
 
 ```c

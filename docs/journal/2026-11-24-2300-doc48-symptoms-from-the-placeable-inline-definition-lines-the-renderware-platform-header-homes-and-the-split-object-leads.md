@@ -1,17 +1,17 @@
 # 2026-11-24: symptoms from the Placeable inline definition lines, the RenderWare platform-header homes and the split-object leads (doc48)
 
-**Done:** I wrote up our passes merged since doc47's #4104, and two audits that opened no PR:
+**Done:** I wrote up our passes merged since doc47's sa_modern#4104, and two audits that opened no PR:
 
-- merged PRs: rwh #4105 (RenderWare declarations to their DWARF and Android homes), ordy #4106 (#3750:
-  CPlaceable::SetOrientation after the class) and aud53 #4107 (the audit of #4101 and #4103: AudioEngine.cpp's include
+- merged PRs: rwh sa_modern#4105 (RenderWare declarations to their DWARF and Android homes), ordy sa_modern#4106 (sa_modern#3750:
+  CPlaceable::SetOrientation after the class) and aud53 sa_modern#4107 (the audit of sa_modern#4101 and sa_modern#4103: AudioEngine.cpp's include
   comment);
-- the rest of ordz #4101, whose include rule doc47 already had: the 65-unit search and the separate-object leads;
-- no PR: aud54 (the audit of #4105: right, three nits) and aud55 (the audit of #4106: right, one older comment wrong
-  in Placeable.h, which sits in another agent's #3750 claim).
+- the rest of ordz sa_modern#4101, whose include rule doc47 already had: the 65-unit search and the separate-object leads;
+- no PR: aud54 (the audit of sa_modern#4105: right, three nits) and aud55 (the audit of sa_modern#4106: right, one older comment wrong
+  in Placeable.h, which sits in another agent's sa_modern#3750 claim).
 
-Almamu's own passes aren't documented here. The branch started on main aabfbd74d (#4107 in) and took main 27d2206eb
-(ordf's #4108) before the checks. Every line of ours I cite was read on that tree, and the libGTASA lines are marked as
-libGTASA's. #4108 is only mentioned (its count and rooms), for the next pass to write up. I re-checked the DWARF lines
+Almamu's own passes aren't documented here. The branch started on main aabfbd74d (sa_modern#4107 in) and took main 27d2206eb
+(ordf's sa_modern#4108) before the checks. Every line of ours I cite was read on that tree, and the libGTASA lines are marked as
+libGTASA's. sa_modern#4108 is only mentioned (its count and rooms), for the next pass to write up. I re-checked the DWARF lines
 for CPlaceable and CMatrix (`DW_AT_specification` DIEs, with aud55's parser) and for MatFXDualData and rwPathCallBack,
 and Android's include lines for badevice.cpp, font.cpp, AudioEngine.cpp and skin.h.
 
@@ -45,15 +45,15 @@ Extended:
   AEStreamingChannel.h (2 out of place there, 1 at ordz's), so the "Try" no longer says to use Android's place.
 - 11-24-1058 (inlines calling later ones): the census counted SetOrientation as DWARF-backed through GetPosition's
   comment. The DWARF defines it after GetPosition, so its callers didn't wait in the original.
-- 11-24-1400 (Android's order in passes): the #3750 count after #4101 and #4106, 281 of 11810 in 93 objects, and
-  278 after ordf's #4108, which merged while I worked.
+- 11-24-1400 (Android's order in passes): the sa_modern#3750 count after sa_modern#4101 and sa_modern#4106, 281 of 11810 in 93 objects, and
+  278 after ordf's sa_modern#4108, which merged while I worked.
 - 11-24-0731 (inline cost): the 1-plus-parameters rule, with a link.
-- 11-19-2311 (DWARF-only declarations): #4106 spent two of dod3's to pay a backed definition place.
+- 11-19-2311 (DWARF-only declarations): sa_modern#4106 spent two of dod3's to pay a backed definition place.
 - 11-24-2113 (decl_file): rwh took the effectPipesD3D9.h lead.
-- 11-24-2113 (VC6): `_rwMatrixSetOptimizations` landed in #4105. aud53's check that baresour.h was never in main's
+- 11-24-2113 (VC6): `_rwMatrixSetOptimizations` landed in sa_modern#4105. aud53's check that baresour.h was never in main's
   baclump.c, and a link to the prototype file.
-- 11-24-1647 (rooms): the RW rooms after #4105 (d3d9convrt -31..+20, batextur -9..+3, bamatrix -18..+17, baclump
-  -9..+14). The game's rooms didn't move with #4101, #4105 or #4106. #4108 then moved carctrl to -16..+27 and
+- 11-24-1647 (rooms): the RW rooms after sa_modern#4105 (d3d9convrt -31..+20, batextur -9..+3, bamatrix -18..+17, baclump
+  -9..+14). The game's rooms didn't move with sa_modern#4101, sa_modern#4105 or sa_modern#4106. sa_modern#4108 then moved carctrl to -16..+27 and
   AEPedSpeech to -8..+32.
 
 `repoint3.py` from cdc0735d7 to aabfbd74d found one cite of ours to move, in 11-22-0402 (skind3d9.c). That file
@@ -71,6 +71,6 @@ unique matches.
 
 **Next:** the leads the passes left. QuadBike's PreRender through matrix.h's `Translate(float, float, float)` (about +4
 everywhere, in the precompiled header). aud55's comment fix for Placeable.h:94-96, for whoever holds Placeable.h's
-#3750 claim. p2core.h's three chase types, which need a backed +33..+56 in baclump.c. The skin2/win and p2/d3d9
+sa_modern#3750 claim. p2core.h's three chase types, which need a backed +33..+56 in baclump.c. The skin2/win and p2/d3d9
 folder moves, and the autopilot.cpp, ColTriangle.cpp and curves.cpp splits, which need config changes the maintainer
 makes.

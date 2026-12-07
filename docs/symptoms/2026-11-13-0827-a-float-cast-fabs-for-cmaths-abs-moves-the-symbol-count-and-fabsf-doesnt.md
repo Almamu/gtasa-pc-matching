@@ -15,7 +15,7 @@ counts, so of two arguments numbered n and n + 1 the lower goes first only when 
 two sites (either pair) didn't match and four did, which fits one symbol each (three wasn't tried), where `fabsf(x)`
 at the same four doesn't move it, and
 `fabs(x)` uncast does but turns a float compare into a double one. Here the four are the function's own move-speed
-tests, which is what was accepted, as a FAKEMATCH (#2189): no natural form with the same count was found (Android's
+tests, which is what was accepted, as a FAKEMATCH (sa_modern#2189): no natural form with the same count was found (Android's
 `GetModelIndex()` for `m_nModelIndex`, `m_pPedIntelligence` for its getter, and `fabs` on the pair compared with a
 double literal didn't move it, alone or together). The same swap at all ten `CMaths::Abs` of the function broke
 later sums, so it's a probe for one line's count and not `CMaths::Abs`'s definition.

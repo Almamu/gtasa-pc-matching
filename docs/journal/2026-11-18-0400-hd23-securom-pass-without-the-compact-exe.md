@@ -1,6 +1,6 @@
 # 2026-11-18: the SecuROM pass without the compact exe: tails and sequences from the asm objects (hd23)
 
-The user: "we shouldn't need the original compact exe to build this". #3157's pass read 65 tails from
+The user: "we shouldn't need the original compact exe to build this". sa_modern#3157's pass read 65 tails from
 `deps/compact/gta_sa_compact.exe` and left 29 functions with SecuROM's sequences on asm/.
 
 **Done:**
@@ -19,7 +19,7 @@ The user: "we shouldn't need the original compact exe to build this". #3157's pa
     outside the refused functions); without it, it still writes the table. Funclets are checked against their asm
     objects, and their fill comes from `config/matched/`'s `funclet_fill`.
 - `build.py` no longer reads the compact exe for the pass (only `compare()` and `patched_original()` do, as before
-  #3157), and its last line counts the functions with sequences. `report.py --summary` counts them as
+  sa_modern#3157), and its last line counts the functions with sequences. `report.py --summary` counts them as
   `complete with SecuROM sequences from asm/`. `ci-pr-files.py` validates the new columns.
 
 **Learned:**

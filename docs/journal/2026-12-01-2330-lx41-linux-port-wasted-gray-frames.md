@@ -1,8 +1,8 @@
-# 2026-12-01: Linux port: gray frames on the WASTED screen, every frame captured (lx41, #4741)
+# 2026-12-01: Linux port: gray frames on the WASTED screen, every frame captured (lx41, sa_modern#4741)
 
 Reported from playing the port (RX 5700 XT, RADV, 2560x1440 desktop, `Renderer=gles2`, maybe Vulkan too): the WASTED
 screen is right most of the time, but on some frames the world is gray. lx35 had captured a few frozen frames of each
-death and found nothing (#4741's comments); an intermittent per-frame fault needs every frame.
+death and found nothing (sa_modern#4741's comments); an intermittent per-frame fault needs every frame.
 
 **Capture.** lx35's scene hook and kill switch (scratch only, never in `src/`), plus a scratch-only per-frame dump:
 from the death on, every frame for 300 to 2500 frames, which covers the dead-baby camera, the WASTED text, the fade to
@@ -47,7 +47,7 @@ sampled, so `BeginRendering`'s barrier (fragment shader to colour attachment out
 frame's clear. Neither the swapchain runs before nor after showed such a frame, so this may not be what the player
 sees, and GL has no such gap (its swap's blit is ordered by GL itself).
 
-**Still open** (#4741 stays open): the player's report doesn't say how CJ died or where. A screenshot or a short
+**Still open** (sa_modern#4741 stays open): the player's report doesn't say how CJ died or where. A screenshot or a short
 recording of a gray frame, the death (shot, explosion, fall, drowning, in a car, in an interior), and whether it
 happens on Vulkan as well as GL would point at the next place to look.
 

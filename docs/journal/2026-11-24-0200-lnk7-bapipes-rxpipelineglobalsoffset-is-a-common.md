@@ -1,4 +1,4 @@
-# 2026-11-24: lnk7, bapipe.c's _rxPipelineGlobalsOffset is a common (#3736)
+# 2026-11-24: lnk7, bapipe.c's _rxPipelineGlobalsOffset is a common (sa_modern#3736)
 
 **Done:** src/RenderWare/src/pipe/p2/bapipe.c defines `RwInt32 _rxPipelineGlobalsOffset;` with no initialiser. VC6
 makes a C global with no value a common, which has no section; config/data/'s row (c9bc60, 0x20) gives it its room in

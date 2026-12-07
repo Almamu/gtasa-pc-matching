@@ -1,6 +1,6 @@
-# 2026-12-03: peds' voices outdoors: not EAX, the Doppler shift at high frame rates (#4923, snd3)
+# 2026-12-03: peds' voices outdoors: not EAX, the Doppler shift at high frame rates (sa_modern#4923, snd3)
 
-After #4928 the user still heard peds' voices sound wrong when walking among them outdoors, frame limiter off. EAX
+After sa_modern#4928 the user still heard peds' voices sound wrong when walking among them outdoors, frame limiter off. EAX
 was the suspect, since the earlier A/B had pointed at it.
 
 **What EAX does outdoors: nothing.** PC's EAX calls are FXSlot0's environment and Room (`SetReverbAndDepth`, from
@@ -23,7 +23,7 @@ each frame's whole milliseconds. At PC's limiter that's 33-40 ms. Uncapped, fram
 frames came 3 to a 14 ms tick) carry the sound's and the camera's movement over the frame's fractional time step. The
 speed then comes out up to twice too high, often past the 35 m/s clamp, or as no Doppler at all when two frames share
 a millisecond (`GetDopplerRelativeFrequency` returns 1). This is PC's own code, so PC does the same with the limiter
-off. The fix is under GTA_FIXES (docs/decompiling.md), as #4799's rain and #4850's doors were:
+off. The fix is under GTA_FIXES (docs/decompiling.md), as sa_modern#4799's rain and sa_modern#4850's doors were:
 `CAESound::SetPosition` times the positions by the frames' time steps added up, and keeps the reference at least
 40 ms (1/25 s) old. A frame that long makes the last frame the reference, as PC does. A shorter one moves the
 reference along the line to the last frame, to 40 ms ago. At 25 fps nothing changes.

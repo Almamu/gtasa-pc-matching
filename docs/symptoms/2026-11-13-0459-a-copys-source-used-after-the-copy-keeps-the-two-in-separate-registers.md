@@ -12,7 +12,7 @@ The allocator's log has `a`'s piece wanting the other's register and not getting
 free: esi edi ebx prefer: ebp:2`, `pick ... -> esi`, ebp being `_NewNode$`'s.
 
 **Try:** put the source's last use ahead of the copy: `arr[n++] = b; a = b;`. With `b` dead at the copy the two don't
-interfere, the copy's preference is granted and it leaves no instruction. It matched with that alone (FAKEMATCH #2129,
+interfere, the copy's preference is granted and it leaves no instruction. It matched with that alone (FAKEMATCH sa_modern#2129,
 as Android has the copy first). Using the copy afterwards instead (`a = b; arr[n++] = a;`) changes nothing: cl puts `b`
 back. So when a `prefer:` line names a register the range didn't get, look for a use of the copy's other side after
 the copy.

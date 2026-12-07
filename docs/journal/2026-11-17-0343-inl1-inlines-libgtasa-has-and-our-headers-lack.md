@@ -3,7 +3,7 @@
 **Done.** An inventory of every `DW_TAG_inlined_subroutine` in libGTASA whose abstract origin is declared in a game
 header (`Code/...*.h`, mobile folders `Android/` and `AndNSight/` left out): 3,180 inlines, 62,171 call sites. Each was
 looked up in our `src/**/*.h` by class and member name (overloads not told apart), and each call site's enclosing
-function matched by name against `config/matched` (matching or dual). #2815 and #2842 had already done the getters our
+function matched by name against `config/matched` (matching or dual). sa_modern#2815 and sa_modern#2842 had already done the getters our
 headers declare, so this is about the rest.
 
 | kind | inlines | call sites | sites in PC-matched functions |

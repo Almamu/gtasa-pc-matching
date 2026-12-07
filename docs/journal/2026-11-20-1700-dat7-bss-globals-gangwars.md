@@ -1,4 +1,4 @@
-# 2026-11-20: dat7, Android's Globals.cpp and gangwars.cpp's `.bss` (#2746)
+# 2026-11-20: dat7, Android's Globals.cpp and gangwars.cpp's `.bss` (sa_modern#2746)
 
 **Done:**
 - **Globals.cpp (new, data only):** the 32 bytes of `.bss` at b72940-b72960, between Game.cpp's and the next unit's,
@@ -17,8 +17,8 @@
 **Found and left:**
 - **ColAccel.cpp** (bc4090-bc40bc) comes out in the original's order with Android's definitions and `= 0` on the
   seven the original has last (`m_iCacheState` to `m_iNumColBounds`). Its section can't be placed, though:
-  FAKEMATCH #3017's `unusedColAccelItem` puts 32 bytes after the header constants, where the original has 4, and
-  that runs over FileLoader_overlay.cpp's `tempBuffer` (bc40d8). It waits on #3017.
+  FAKEMATCH sa_modern#3017's `unusedColAccelItem` puts 32 bytes after the header constants, where the original has 4, and
+  that runs over FileLoader_overlay.cpp's `tempBuffer` (bc40d8). It waits on sa_modern#3017.
 - **IplStore.cpp** (8e3ef8-8e3fb8) comes out in order with `ppEntityIndexArray` defined ahead of
   `numEntityIndexArrays` and `m_onlyBB = false`. data-coverage.py says all its 228 bytes differ, though. The section
   sits in the raw tail of the exe's `.data` (below 8e4000), the same as eecdstream_osw.cpp's start (8e3fe0), and the

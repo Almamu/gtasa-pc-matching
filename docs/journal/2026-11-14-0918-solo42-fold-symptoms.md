@@ -16,7 +16,7 @@ New sections:
   misranked; variant sweeps only count where the asm shows the form (9 files).
 - **The original's debug info** (27): `locals.py`, `lines.py --cols`, r15c clang, what columns, lexical blocks, line
   order, line 0 and location lists show, the tabs-or-spaces caveat, what it can't prove. **CMaths::Min and Max** (6):
-  the original's `if` and two returns from the line table, the header's ternary still FAKEMATCH #2426, the macros.
+  the original's `if` and two returns from the line table, the header's ternary still FAKEMATCH sa_modern#2426, the macros.
 - **Statements the asm shows**, with Android's unused declarations (9), tests and branches (18, the byte flag tested
   after a join among them), reads and arguments (12), floats (9), loops and 16-bit values (13), constants and data (10).
 - **cl 13's inliner weights** (6): the `weighted` formula, the frequency table, `||` costing 4, inline-call arguments 3.
@@ -25,9 +25,9 @@ New sections:
 - **Inline copies and function order** (9): copies placed by file, body-less accessors, VC6's emission order.
 
 Added to: the logging compiler (stale `C2.DLL`, the C1001 fix), VC6's inliner (11; the 175 rule narrowed), the register
-allocator (26), the scheduler (19: regions of 82 nodes, `#615` nodes, two issues a cycle), VC6's scheduler (5), the
+allocator (26), the scheduler (19: regions of 82 nodes, `sa_modern#615` nodes, two issues a cycle), VC6's scheduler (5), the
 block layout (26: the jump-list rules, what a layout says the source was), VC6's block layout (6), operand order (27:
-C2's two numbering passes from #2421, `$T` against `tv`), VC6's operand order (8), the stack frame (24), dual matches
+C2's two numbering passes from sa_modern#2421, `$T` against `tv`), VC6's operand order (8), the stack frame (24), dual matches
 (4: Steam as a second witness, only for rewritten functions), the rewritten forms (2), static initialisers (1) and
 things that look like bugs (`build.py`'s offsets are file offsets).
 
@@ -38,11 +38,11 @@ things that look like bugs (`build.py`'s offsets are file offsets).
   fix), 1522 (not yet a match), 1533 (form not found), 1738 (form not found), 1821-vc6 (statement order open),
   2026-11-14-0447 (form not found), 2026-11-14-0621 (partial).
 - One function's tricks with no general rule: 0111-two-flags (a grid of orders), 0407-a-member-zeroed, 0922-a-named-byte
-  (still a draft), 1316-a-reference-local (one byte, not in its PR), 2343 (FAKEMATCH #2335), 2026-11-14-0147-a-call
-  (FAKEMATCH #2356), 2026-11-14-0343-copy-order.
+  (still a draft), 1316-a-reference-local (one byte, not in its PR), 2343 (FAKEMATCH sa_modern#2335), 2026-11-14-0147-a-call
+  (FAKEMATCH sa_modern#2356), 2026-11-14-0343-copy-order.
 - Superseded or corrected, and not folded for that reason: 0008-what-only-a-named-local-gives (its "take the local as
   the original's" is contradicted by 2026-11-14-0434-a-local and -0751: without a DWARF local the asm isn't evidence,
-  and #2396/#2397 replaced those locals); 1344-the-layout-pass-copies (resolved by 1511-a-constant-kept: the callee was
+  and sa_modern#2396/#2397 replaced those locals); 1344-the-layout-pass-copies (resolved by 1511-a-constant-kept: the callee was
   `inline`); 1428-every-comparison (its kept flip was wrong, 1445-a-comparison).
 
 ## Learned

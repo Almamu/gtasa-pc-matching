@@ -4,7 +4,7 @@ Family: data
 
 **Symptom:** a unit's `.rdata` copies of header static consts (aggregates or floats) come out in another order than the
 original's, and moving definitions or reads doesn't seem to follow any rule. script9.cpp's COLMISSION pair is the
-known case: #4010's probe reads the tube's colour from COLMISSIONTORUS so that the copies at 85a32f and 85a333 swap
+known case: gtasa-windows-matching#17's probe reads the tube's colour from COLMISSIONTORUS so that the copies at 85a32f and 85a333 swap
 ([11-26-0033](2026-11-26-0033-a-column-fit-can-prove-androids-text-is-the-originals-so-an-rdata-order-that-needs-another-read-is-the-precompiled-headers-not-the-sources.md),
 main's script9.cpp:569).
 
@@ -22,7 +22,7 @@ units under build.py's `/O2 /Gy /GX /MT /J` (`fm/s9p/t1`, `run2.sh TAG unit PCHH
   doesn't reference it, and referenced ones come out in first-reference order. Without `/Yu` every one is emitted. That
   fits handlingMgr.h and Camera.h not being precompiled: 230 units carry their initialisers.
 
-**The #4010 explanation** (posted on #4010). In the original, the four COLMISSION definitions weren't in script9.cpp's
+**The gtasa-windows-matching#17 explanation** (posted on gtasa-windows-matching#17). In the original, the four COLMISSION definitions weren't in script9.cpp's
 precompiled text. The unit parsed them itself, after Camera.h's and handlingMgr.h's constants, while specialfx.h
 itself (with `CSpecialFX::TriggerCameraFlash`) was precompiled. Android's plain text, with all four tube reads from
 COLMISSIONTUBE, then gives the whole exe byte for byte. s9p showed it with a scratch build (A2): specialfx.h stays
@@ -36,6 +36,6 @@ Camera 518500, 51a740 and 51b850, Stats 55a780, PedGroup 5f8180 and Events' Comp
 
 Neither landed. libGTASA puts the four definitions in specialfx.h in all 47 CUs that have them (libGTASA's
 specialfx.h:176-179), with CSpecialFX in the same file, so a separate header is a declaration outside its DWARF home,
-and A2's -4 needs a payment too. The maintainer's 10:29Z test (#3296 Q5) had already shown that script9.cpp without the
+and A2's -4 needs a payment too. The maintainer's 10:29Z test (gtasa-windows-matching#16 Q5) had already shown that script9.cpp without the
 precompiled header fails on `.bss`. The way out left is a tools-side one, the maintainer's: build script9.cpp alone
-against precompiled.h minus specialfx.h, which gives the original's bytes. #4010's probe stays until then.
+against precompiled.h minus specialfx.h, which gives the original's bytes. gtasa-windows-matching#17's probe stays until then.

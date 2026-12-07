@@ -1,4 +1,4 @@
-# 2026-11-23: #3863 (vs02) src/Game/Renderer/Occlusion.h and occlusion.h: one header, occlusion.h
+# 2026-11-23: sa_modern#3863 (vs02) src/Game/Renderer/Occlusion.h and occlusion.h: one header, occlusion.h
 
 **Done:**
 - **The clash**: `src/Game/Renderer/Occlusion.h` was a 10-line partial (`COcclusion` with only `IsPositionOccluded`,

@@ -4,7 +4,7 @@ The user asked for a build step that makes SecuROM's modifications to the functi
 from source too, while the patched exe keeps building as it does without it.
 
 **Done:**
-- `tools/securom.py`: sr1's rules from #2526 ([11-14-2207](../symptoms/2026-11-14-2207-securoms-re-encoding-is-a-deterministic-reassembly.md)),
+- `tools/securom.py`: sr1's rules from sa_modern#2526 ([11-14-2207](../symptoms/2026-11-14-2207-securoms-re-encoding-is-a-deterministic-reassembly.md)),
   written again as a tool, on capstone and nothing else. `rewrite()` re-encodes a moved function's cl code as a whole
   (base and index swapped, zero displacements dropped but an `ebp` base's, `cmp r8, r8` as `38`, `test r, r` turned
   round, 16-bit immediates as `66 83`, the padding a short `jmp` skips as nops, branches laid out again short where they
@@ -25,7 +25,7 @@ from source too, while the patched exe keeps building as it does without it.
 
 **Learned:**
 - 175 of the 204 dual and equivalent functions come out as the compact exe's bytes: 168 of 195 dual and 7 of 9
-  equivalent (after hd19's #3154 made 451b70 dual), 164 moved and all 11 patched. 110 fill their slot with nops after the code, and 65 need the cracked exe's
+  equivalent (after hd19's sa_modern#3154 made 451b70 dual), 164 moved and all 11 patched. 110 fill their slot with nops after the code, and 65 need the cracked exe's
   bytes there. The 29 refused are all moved functions whose bytes differ where SecuROM had one of its inline sequences:
   27 dual and 2 equivalent (45cea0, 4600f0).
 - The rules leave all 982 rewritten functions that already match byte for byte unchanged (685 patched, 297 moved). For

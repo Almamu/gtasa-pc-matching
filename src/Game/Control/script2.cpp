@@ -40,7 +40,7 @@
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script2.cpp has 26 of their 26 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
 {

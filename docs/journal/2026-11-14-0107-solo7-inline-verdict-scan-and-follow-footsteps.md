@@ -1,4 +1,4 @@
-# 2026-11-14: solo7, the inline-verdict scan and the follow-footsteps ControlSubTask (#267)
+# 2026-11-14: solo7, the inline-verdict scan and the follow-footsteps ControlSubTask (sa_modern#267)
 
 ## Done
 

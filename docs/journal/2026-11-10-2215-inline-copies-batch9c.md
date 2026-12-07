@@ -1,6 +1,6 @@
 # 2026-11-10: inline copies next to their classes' other copies
 
-**Done:** 10 `sub_` copies, accepted with no source change (#240, #254, #31, #278, #330):
+**Done:** 10 `sub_` copies, accepted with no source change (sa_modern#240, sa_modern#254, #31, sa_modern#278, sa_modern#330):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|
@@ -15,4 +15,4 @@
 | 6c8e00 | `?ShockButtonRJustDown@CPad@@QAE_NXZ` | `Game/Vehicles/Planes.cpp` | `ZN6CPlaneC2Eih` (6c8e20), `Game/Vehicles/Planes.cpp` |
 | 73a260 | `?GetWeaponFiringRate@CWeaponInfo@@QAEHXZ` | `Game/Weapons/Weapon.cpp` | `CWeaponInfo__weaponAimRelated` (73a2b0), `Game/Weapons/WeaponInfo.cpp` |
 
-**How they were tied:** Nothing calls these addresses, as every call inlined, so the names come from where they are. Each sits in a run of inline copies next to matched copies of the same class or from the same file: 5fe900, 5feac0, 5feb20 and 5fec40 in the run of PedIntelligence.cpp's copies after PedIK.cpp's functions (5fe960, 5fe9c0 `CPedType::IsGangType`, and 5febe0, 5fece0 and 5fed10 in #1573); 62eba0 and 62ebc0 right after `CTaskTimer::GetTimeLeft` (62eb80, from TaskBasic.cpp); 421280 and 4212a0 right before `CAtomicModelInfo::GetIsAnyTree` (4212c0, from carctrl.cpp) and `CCarCtrl::Init`; 6c8e00 right before `CPlane::CPlane` (6c8e20), Planes.cpp's first function; 73a260 right before `CWeaponInfo::GetReloadSampleTimeA` (73a280) and `GetReloadSampleTimeB` (73a2b0), Weapon.cpp's copies. Each is byte for byte, relocations masked, the copy the listed file's object emits under that name, with no other compiled function giving the same bytes.
+**How they were tied:** Nothing calls these addresses, as every call inlined, so the names come from where they are. Each sits in a run of inline copies next to matched copies of the same class or from the same file: 5fe900, 5feac0, 5feb20 and 5fec40 in the run of PedIntelligence.cpp's copies after PedIK.cpp's functions (5fe960, 5fe9c0 `CPedType::IsGangType`, and 5febe0, 5fece0 and 5fed10 in sa_modern#1573); 62eba0 and 62ebc0 right after `CTaskTimer::GetTimeLeft` (62eb80, from TaskBasic.cpp); 421280 and 4212a0 right before `CAtomicModelInfo::GetIsAnyTree` (4212c0, from carctrl.cpp) and `CCarCtrl::Init`; 6c8e00 right before `CPlane::CPlane` (6c8e20), Planes.cpp's first function; 73a260 right before `CWeaponInfo::GetReloadSampleTimeA` (73a280) and `GetReloadSampleTimeB` (73a2b0), Weapon.cpp's copies. Each is byte for byte, relocations masked, the copy the listed file's object emits under that name, with no other compiled function giving the same bytes.

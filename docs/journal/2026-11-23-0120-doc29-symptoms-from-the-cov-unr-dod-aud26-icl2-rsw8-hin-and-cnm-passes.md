@@ -1,8 +1,8 @@
 # 2026-11-23: symptoms from the cov, unr, dod, aud26, icl2, rsw8, hin and cnm passes (doc29)
 
-**Done:** wrote up the rules from cov #3847, unr #3848, dod #3850, aud26 #3851, icl2 #3852, rsw8 #3853, hin #3855 and
-cnm #3858 that no symptoms file had yet. I worked on origin/main b60dff99c. hin's #3855 was still open, so it is cited
-by number and not merged. I checked the claims against that tree and #3855's head, against libGTASA's rows
+**Done:** wrote up the rules from cov sa_modern#3847, unr sa_modern#3848, dod sa_modern#3850, aud26 sa_modern#3851, icl2 sa_modern#3852, rsw8 sa_modern#3853, hin sa_modern#3855 and
+cnm sa_modern#3858 that no symptoms file had yet. I worked on origin/main b60dff99c. hin's sa_modern#3855 was still open, so it is cited
+by number and not merged. I checked the claims against that tree and sa_modern#3855's head, against libGTASA's rows
 (`tools/lines.py --cols` in ../gtasa-android) and against build.py and dual.py. UseEntryExit's `vmul` (52610a) and `vdiv`
 (526112) are both at 6789:28. ComputeClosestPeds' rows are 739 [4 13 52] and 761 [3 12 51], PlaceObject's 1135 [10 21
 24] and CMessages::Display's 228 [3 41 78]. dual.py compiles VC10's side without the PCH, and garages.cpp and tag.cpp
@@ -23,7 +23,7 @@ New files:
 - order: [cl 13's same bytes for for/while heads and swapped setters](../symptoms/2026-11-23-0047-cl-13-gives-the-same-bytes-for-a-for-or-a-while-loop-head-and-for-swapped-independent-inline-setters-but-not-two-stores-to-one-object-or-swapped-and-operands.md)
   covers icl2's equivalences and its two exceptions (the RV notes).
 - tools: [a pure definition move leaves line-diff unchanged](../symptoms/2026-11-23-0047-a-pure-definition-move-leaves-line-diffs-results-unchanged-so-check-a-move-by-its-line-multiset-and-blank-separated-chunks.md)
-  is rsw8's check of #3840.
+  is rsw8's check of sa_modern#3840.
 
 Extended rather than duplicated:
 
@@ -31,7 +31,7 @@ Extended rather than duplicated:
   spliced an unrolled loop" lead and leaves the constructor reason as the only one of dwl's three that holds. It also
   has the landed header inlines (unr, cov, hin), hin's non-zero initialiser, and aud26's correction of fin's Wanted
   column reason. fin's 29-character AllocateTasks bound is corrected to 36.
-- 11-22-2018 (chain rows): aud26's lowest-address rule was already in it (#3851), and it agrees with aud26's result
+- 11-22-2018 (chain rows): aud26's lowest-address rule was already in it (sa_modern#3851), and it agrees with aud26's result
   file. Only the UseEntryExit paragraph changed, as rsw8 landed DEGTORAD.
 - 11-22-2235 (icl's kit): the anchor and loop-form leads now point to the files that landed them, and there is
   icl2's `icmp.py` note.
@@ -40,7 +40,7 @@ Extended rather than duplicated:
   enumerator as a second case. ObrsPrintfString is now spent.
 - 11-20-0038 (parameter names): hin's 25 of 1,836, CVector's `this->x = x`, and GetLodPtrList's `int32`.
 
-**Learned:** p3d (#3574, 11-20-1050) had already compared header inlines in its own DWARF sweeps, so cov's "never
+**Learned:** p3d (sa_modern#3574, 11-20-1050) had already compared header inlines in its own DWARF sweeps, so cov's "never
 covered" holds for tyc's line-diff tables, not for every sweep, and the new file says so. rsw8's libGTASA addresses for
 UseEntryExit (0x52607a-0x526094) don't fall inside the function (5260cc), so the file cites the addresses that lines.py
 gives.

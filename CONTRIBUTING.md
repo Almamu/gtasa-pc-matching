@@ -29,24 +29,24 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   wrong and will impact counts in the normal build" (maintainer, 2026-11-24). That covers a local copy of a header
   inline in a .cpp or .c, an inline living in another header, a variant or unbracketed copy of an inline or macro, and
   an invented static inline helper standing in for one.
-- **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has one. Where none is known, give it a name that fits, in the code's existing conventions, based on what the code does with it, and mark it with a comment such as `// real name unknown: named from its use in CFoo::Bar (was unk_8a1234)`, keeping the old address. A real name always replaces an invented one when it turns up (#3299).
+- **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has one. Where none is known, give it a name that fits, in the code's existing conventions, based on what the code does with it, and mark it with a comment such as `// real name unknown: named from its use in CFoo::Bar (was unk_8a1234)`, keeping the old address. A real name always replaces an invented one when it turns up (sa_modern#3299).
 - **Class membership needs no tag.** A function written as a member of the class whose fields it uses stays a member,
   with no FAKEMATCH tag or issue, unless Android says otherwise or there's strong evidence of another arrangement:
-  membership can't be validated either way (maintainer, #3296 item 1).
+  membership can't be validated either way (maintainer, gtasa-windows-matching#16 item 1).
 - **One-column macros need no tag.** An expression libGTASA's line table puts on one column may be written as a macro
-  without a FAKEMATCH tag, as long as the macro's name follows the naming rule above (maintainer, #3296 item 9).
+  without a FAKEMATCH tag, as long as the macro's name follows the naming rule above (maintainer, gtasa-windows-matching#16 item 9).
 - **Inline bodies stay with their class.** An inline body lives in its class's own .h or .cpp, never in another file
-  (maintainer, #3045).
+  (maintainer, sa_modern#3045).
 - **Line layout isn't tagged.** Formatting will come from an autoformatter, so a form that differs from the evidence
-  only in how its lines are laid out needs no FAKEMATCH tag (maintainer, #3296, #3437).
+  only in how its lines are laid out needs no FAKEMATCH tag (maintainer, gtasa-windows-matching#16, sa_modern#3437).
 - **Live code over dead pads.** Live code that does a pad's job is preferred to a dead pad, as long as it adds no noise
-  (maintainer, #2726).
-- **Accepted as the original's.** These forms get a plain note, not a FAKEMATCH tag (maintainer, 2026-11-20, #3296):
+  (maintainer, sa_modern#2726).
+- **Accepted as the original's.** These forms get a plain note, not a FAKEMATCH tag (maintainer, 2026-11-20, gtasa-windows-matching#16):
   - a plain form libGTASA can't tell from Android's (identical splice, or the row-less room it needs) where cl rejects
     every other plain form tried (U);
   - one of two or more plain forms that give identical bytes, with the alternatives named (T);
-  - a stand-in for text neither binary can recover, like #533's `throw()`, including dead code or a dead store the PC
-    binary proves was there, where mobile compiled it out or the code is PC-only (K; extended 2026-11-20, #3523);
+  - a stand-in for text neither binary can recover, like sa_modern#533's `throw()`, including dead code or a dead store the PC
+    binary proves was there, where mobile compiled it out or the code is PC-only (K; extended 2026-11-20, sa_modern#3523);
   - a placeholder stub with some evidence, named under the naming rule (ST);
   - a one-column macro whose body is shaped for the bytes (ruling 9 covers the body too, M9);
   - the plain parts of RW D3D9 code read off the SDK object;
@@ -55,13 +55,13 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
     isn't PC's SDK object (RW);
   - a bracket libGTASA's columns can't see (UB), and a local Android declares and never uses, used as PC's (VL).
 
-  PC-only code where the tagged form is plain and every other plain form measured differs (P1, #3513), and a statement
-  the asm executes exactly (S1, #3514), are the same. Pads, dead blocks kept only for C1/C2 numbering, volatiles, invented helpers and forms the
+  PC-only code where the tagged form is plain and every other plain form measured differs (P1, sa_modern#3513), and a statement
+  the asm executes exactly (S1, sa_modern#3514), are the same. Pads, dead blocks kept only for C1/C2 numbering, volatiles, invented helpers and forms the
   evidence contradicts stay tagged.
 
 ## Adding, moving or removing a file
 
-`ide/vs2025/`'s Visual Studio projects are the build's source (#4817): every build (tools/build.py, and every IDE's
+`ide/vs2025/`'s Visual Studio projects are the build's source (sa_modern#4817): every build (tools/build.py, and every IDE's
 Matching and Normal) compiles the units they list, with each project's compiler and flags and each unit's
 precompiled header. To add a file:
 
@@ -76,8 +76,8 @@ precompiled header. To add a file:
    goes into its archive's `link/lib/<archive>.rsp`.
 
 Don't give a file per-file settings to make it match: a file that matches only under other flags is a clue to its real
-source. Precompiled headers are the exception the maintainer ruled on (the no-PCH exception, #3750, and the other
-headers, #3751): changing a unit's `PrecompiledHeader` or `PrecompiledHeaderFile` needs the measurement and
+source. Precompiled headers are the exception the maintainer ruled on (the no-PCH exception, sa_modern#3750, and the other
+headers, sa_modern#3751): changing a unit's `PrecompiledHeader` or `PrecompiledHeaderFile` needs the measurement and
 evidence those rulings ask for, written as an XML comment on the item, like the entries already there.
 Removing or renaming a file goes the same way: change the project, run gen-ide.py, and fix the response files.
 

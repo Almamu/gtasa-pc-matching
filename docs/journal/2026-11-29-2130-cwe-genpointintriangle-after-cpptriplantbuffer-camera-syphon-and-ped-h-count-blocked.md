@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (cwe) GenPointInTriangle after CPPTriPlantBuffer; Camera's Syphon move and Ped.h's include are count-blocked
+# 2026-11-29: sa_modern#3751 (cwe) GenPointInTriangle after CPPTriPlantBuffer; Camera's Syphon move and Ped.h's include are count-blocked
 
-**Asked (maintainer, cpo8's packages #3751 7261371120):** WP-C, Camera.cpp's Process_SpecialFixedForSyphon in libGTASA's
+**Asked (maintainer, cpo8's packages sa_modern#3751 7261371120):** WP-C, Camera.cpp's Process_SpecialFixedForSyphon in libGTASA's
 place with a backed count payment for 51b850; WP-E, the own-header singles in EventHandler.cpp, PC_GrassRenderer.cpp and
 TaskAttack.cpp, by hold rules and definition order.
 

@@ -1,12 +1,12 @@
 #include "effectPipes.h"
 #include "d3d9/effectPipesD3D9.h"
 
-/* The numbers left in this file: the free list's block size and the 32-bit images the mask is blended in (#4452) */
+/* The numbers left in this file: the free list's block size and the 32-bit images the mask is blended in (gtasa-windows-matching#32) */
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/matfx/rpmatfx.c#1 $";
 
-/* The rest of rpmatfx.c is still in asm (#382) */
+/* The rest of rpmatfx.c is still in asm (sa_modern#382) */
 
 static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128; /* a free list's default block size */
 static RwInt32 _rpMatFXMaterialDataFreeListPreallocBlocks = 1;
@@ -241,7 +241,7 @@ RwTexture *_rpMatFXTextureMaskCreate(const RwTexture *baseTexture, const RwTextu
     return result;
 }
 
-/* From here on: #382 */
+/* From here on: sa_modern#382 */
 
 #include <string.h>
 
@@ -725,7 +725,7 @@ static RwStream *MatFXMaterialStreamWrite(RwStream *stream, RwInt32 binaryLength
     return stream;
 }
 
-/* Accepted as the original's: classes U and T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2316). libGTASA's rows
+/* Accepted as the original's: classes U and T, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2316). libGTASA's rows
    can't tell `if (texture)` from `texture != NULL` (rwnull, below), and VC6 rejects Android's bare form; any 3 to 8
    explicit comparisons give the same bytes (idavc6, below), so which tests are spelled out is open.
    The five texture tests are written `!= NULL` (Android: `if (texture)`) for VC6's inline budget.

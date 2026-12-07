@@ -15,6 +15,6 @@ parameter where Android has `if (n == 1)` (`CPlayerPed::SetupPlayerPed` 60d790: 
 order).
 
 **Try:** cl 13 doesn't repeat a store to a local, turn an assignment into an `or`, or emit a switch's `dec` chain for an
-if, so the statement is the original's: drop the FAKEMATCH tag and say in the comment which instruction shows it (#887,
-#925, #1011, #1051, #1400). It doesn't apply where the asm only shows the statement's side effects (a dead store that
-cl removed, an extra EH state, an extra register-allocation block: #677, #1196, #1233 stay).
+if, so the statement is the original's: drop the FAKEMATCH tag and say in the comment which instruction shows it (sa_modern#887,
+sa_modern#925, sa_modern#1011, sa_modern#1051, sa_modern#1400). It doesn't apply where the asm only shows the statement's side effects (a dead store that
+cl removed, an extra EH state, an extra register-allocation block: sa_modern#677, sa_modern#1196, sa_modern#1233 stay).

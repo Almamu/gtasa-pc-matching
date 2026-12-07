@@ -1,4 +1,4 @@
-# 2026-12-04: (num3) the font's numbers named (#4452)
+# 2026-12-04: (num3) the font's numbers named (gtasa-windows-matching#32)
 
 font.cpp's glyph metrics were on num1's list of files that aren't simple tuning.
 

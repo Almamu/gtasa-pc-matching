@@ -18,7 +18,7 @@
 **Learned:** see the three symptom files from 1524 to 1526. Adding members to Camera.h flips Stats.cpp's and
 PedGroup.cpp's pad-tuned functions, so members that only drafts use go under `#ifdef NONMATCHING`, with the pad kept in
 `#else`. A separate local for one branch's copy of a split variable brought Process's two swapped slots back. Writing
-the source again after a copy keeps the copy in memory. The parentheses search (#1706's greedy.py) found nothing for
+the source again after a copy keeps the copy in memory. The parentheses search (sa_modern#1706's greedy.py) found nothing for
 Process.
 
 **Next:** TryToStartNewCamMode's cross-jumping. Find what makes the original keep MOVIECAM1's and MOVIECAM20's tails,

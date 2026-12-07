@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** a function is out of the original's address order (`link7.py --compare`), and #3750's census
+**Symptom:** a function is out of the original's address order (`link7.py --compare`), and sa_modern#3750's census
 ([journal 11-25-2100](../journal/2026-11-25-2100-mtx-matrix-cpps-last-two-in-place-and-the-census-after-the-no-pch-units.md))
 gives one of two reasons. Either "the model puts it in place, cl doesn't" (`CWorld::CameraToIgnoreThisObject`, 563f40),
 or the function is held on a later-defined function that has no code of its own
@@ -11,7 +11,7 @@ or the function is held on a later-defined function that has no code of its own
 **Try:** start from cl 13's emission order, as ord10 modelled it
 ([11-25-1535](2026-11-25-1535-a-units-emission-order-is-its-il-records-in-order-held-on-a-late-pch-inline-a-later-or-held-own-record-or-an-implicit-member-first-used-there-except-in-a-call-cycle.md)).
 cl 13 first emits a unit's functions that need nothing, in definition order. Then it emits the unit's late batch of
-header inlines. Last come the waiting functions, in definition order, each once what it calls is out. ol0 (#4168; #3750
+header inlines. Last come the waiting functions, in definition order, each once what it calls is out. ol0 (sa_modern#4168; sa_modern#3750
 86 to 84 of 11735, data rows identical, same bytes) added three rules.
 
 - **Use libGTASA's definition order where the model says "in place".** Take each function's first row with
@@ -38,7 +38,7 @@ header inlines. Last come the waiting functions, in definition order, each once 
 
 The l0s lead for CameraToIgnoreThisObject was its block structure, from libGTASA's line-0 epilogues
 ([11-26-0320 line 0](2026-11-26-0320-a-reversed-line-0-row-means-androids-text-writes-an-exit-in-more-places-than-the-original-and-line-0-epilogues-mean-another-return-structure.md)).
-By itself it moved nothing (86 out of place before and after). The definition order did the work. #4168 keeps the form
+By itself it moved nothing (86 out of place before and after). The definition order did the work. sa_modern#4168 keeps the form
 because the rows give it and it has PC's bytes. CTaskSimpleKillPedWithCar::ProcessPed (6564a0) stays held: it waits on
 header inlines (CVector::Magnitude, CModelInfo::GetColModel(int)) that ours holds to the unit's late batch, and nothing
 in its body changes that. Kit: `~/.cache/gtasa-pc/fm/ol0/kit/lateobj.py SOURCE OBJ` (pchx's late.py on any object, such

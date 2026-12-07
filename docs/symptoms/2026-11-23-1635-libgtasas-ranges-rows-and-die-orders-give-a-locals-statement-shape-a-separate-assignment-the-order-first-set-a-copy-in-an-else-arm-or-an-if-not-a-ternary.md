@@ -2,13 +2,13 @@
 
 Family: locals
 
-**Symptom:** a local is tagged #3818 because the declaration form libGTASA backs (an initialiser, a declaration order,
+**Symptom:** a local is tagged sa_modern#3818 because the declaration form libGTASA backs (an initialiser, a declaration order,
 a block) changed bytes under cl 13 when it was tried. Sometimes only the declaration itself was tried: `SetupLighting`'s
 tag had put the product on the declaration line. But the ranges, rows and DIE order also show which statement sets the
 local, and where.
 
 **Try:** read the statement's shape off the ranges, rows and DIE order, splice that shape into Android's file with r15c
-until the rows and ranges come out exact, and then try it under cl 13. vlt (#3951) did this for #3818's local tags
+until the rows and ranges come out exact, and then try it under cl 13. vlt (sa_modern#3951) did this for sa_modern#3818's local tags
 (rck's `vloc.py`, now in `~/.cache/gtasa-pc/fm/vlt/kit/`). Six tags came off, all with the same bytes. Four rules came
 out of it:
 
@@ -40,7 +40,7 @@ out of it:
   `IsInCurrentArea` and plant tests (779:11, 792:11) are a column deeper than the scan-code test (775:10). The
   `if (... == MI_TYPE_ATOMIC) pAtomicModelInfo = ...;` form landed (PC_PlantsMgr.cpp:428-432). Its else arm and a
   `= NULL` initialiser give the same DWARF and the same bytes, so which of those two the original had is undetermined.
-- **A float set in if/else arms, not by `?:` or an initialiser and an `if` (llx, #4013).** `CAnimBlendNode::Update`
+- **A float set in if/else arms, not by `?:` or an initialiser and an `if` (llx, sa_modern#4013).** `CAnimBlendNode::Update`
   (4d06c0) has `fAlpha` (136) in D0 over [+0xca,+0xd0) and an empty range at +0x12a, inside a block
   (re-read). Our `?:` gave no early range and merged a row to line 0. Android's `float fAlpha = 0.0f;` and
   then an `if` give a const 0 range libGTASA lacks. A bare declaration and `if (pKeyFrame2->m_fDeltaTime != 0.0f)

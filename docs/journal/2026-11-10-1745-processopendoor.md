@@ -14,5 +14,5 @@
 
 **Decided:** the six anim group ids AnimManager.h doesn't name are in a file-local enum in Vehicle.cpp, with Android's
 names. Adding them to `AssocGroupId` in AnimManager.h moved two registers in `CStats::FindCriminalRatingString`
-(Stats.cpp's #1259 pad), so they can move there once that pad is retuned. The door time indices went into
+(Stats.cpp's sa_modern#1259 pad), so they can move there once that pad is retuned. The door time indices went into
 VehicleAnimGroupData.h, which flipped nothing.

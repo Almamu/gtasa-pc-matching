@@ -9,7 +9,7 @@ real line.
 
 **Try:** place the copies where libGTASA's row steps leave exactly the lines they need, splice that text tab-indented
 into Android's file, and check that the line-0 rows and every other row's line step come out as libGTASA's. tal2
-(#3971) landed three functions this way, all with the same bytes (kit `~/.cache/gtasa-pc/fm/tal2/kit/side.py`, which
+(sa_modern#3971) landed three functions this way, all with the same bytes (kit `~/.cache/gtasa-pc/fm/tal2/kit/side.py`, which
 prints ours and libGTASA's instructions side by side with line:col round each line-0 event):
 
 - **A failure tail on line 0, with a `{`/call/`return`/`}` gap after each test, is one guard per test.**

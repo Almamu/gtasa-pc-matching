@@ -11,7 +11,7 @@
 // Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, sa_modern#383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
 #include "../Core/Camera.h"
 #include "GameState.h"
@@ -36,7 +36,7 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Control/replay.h"
-// The DirectX 9.0b SDK's strmif.h (#3339's way to deps): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
+// The DirectX 9.0b SDK's strmif.h (sa_modern#3339's way to deps): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
 // wherever it's included (selectany, with or without <initguid.h>), and the original's file has it ahead of its
 // MAX_HORIZ_MOUSE_ACCEL (874738). After the game's headers, as the precompiled header writes the file's data last
 // defined first. Nothing reads it
@@ -53,7 +53,7 @@
 #include "../Renderer/PostEffects.h"
 
 // The file's constants are win.h's (the dialog, the video modes, DirectX and Windows versions, key bits) and
-// WinUser.h's. Left bare on purpose (#4452): CPUID's registers and leaves; the local text and path buffers; Windows'
+// WinUser.h's. Left bare on purpose (gtasa-windows-matching#32): CPUID's registers and leaves; the local text and path buffers; Windows'
 // own version numbers; the waits in milliseconds, each used once (the single-instance check's 50 tries 100 ms apart,
 // the restart's 30 s, the media control's 10 ms); the pads' axis scale (0.0005f, 1 / JOYSTICK_AXIS_RANGE) and dead
 // zone; CGamma's ramp; the 32-bit images and pixels written; and 1000 ms a second.
@@ -131,7 +131,7 @@ RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use i
 #define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
-// TxdLoad.cpp's, which the texture loader reads (#4819: under the name it's defined by, as the original's object asked
+// TxdLoad.cpp's, which the texture loader reads (sa_modern#4819: under the name it's defined by, as the original's object asked
 // for it)
 extern bool AnisoAvailable;
 
@@ -168,7 +168,7 @@ struct IGraphBuilderSlots : public IUnknown
 
 #include "../Core/Main.h"
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2950; closed as unimprovable, maintainer
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#2950; closed as unimprovable, maintainer
 // 2026-11-19)
 // GetFirstByte is the copy of a thiscall getter of an unknown class's first byte (`mov al, [ecx]`),
 // among osw.cpp's header inline copies, which nothing in the exe calls. Without the class it's a free function with its
@@ -417,13 +417,13 @@ RwUInt32 psTimer()
 
 // here, after psTimer, as the original has it (7452b0, ahead of psMouseSetVisibility): cl lists a function's imports
 // after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
-// order (#3736)
+// order (sa_modern#3736)
 #if defined(GTASA_RENDER_SETS)
 // modern.py --link's renderers (tools/modernrender.py): the one in use
 extern "C" const char *PortRenderSetSelected();
 
-// The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
-// pixels instead, which RWMBR's camera lock reads back from the frame being drawn (as D3D9's X8R8G8B8, #4579), as the
+// The clang-built exe's OpenGL (and RWMBR's other renderers, sa_modern#4725): no D3D9 front buffer to read. The camera raster's
+// pixels instead, which RWMBR's camera lock reads back from the frame being drawn (as D3D9's X8R8G8B8, sa_modern#4579), as the
 // Linux port's psGrabScreen (port/linux/platform/osw_linux.cpp) takes them
 static RwImage *GrabCameraRaster(RwCamera *camera)
 {
@@ -826,14 +826,14 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // it is one turn off; constant-first keeps the original's dword load and `and ecx, 1` with a byte test (`test cl, cl`).
 // `0 < x` gives the same code with `jle` for `je`, and `-x` gives `neg ecx` for the test. Steam's VC10 copy (779990)
 // is a changed source (other aspect list, capital Xs), so it can't back a form here. The earlier attempts are in this
-// comment's history (git log -p) and in #2978.
+// comment's history (git log -p) and in sa_modern#2978.
 // (fm-2978, 2026-11-18) Still 222 bytes with the constant on the right: C-style locals at the top (with or without
 // index), other local orders, nested ifs, a `continue` guard, `> 639`, a pointer to vm, SendMessageA's result passed
 // straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
 // constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
 // CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
 // pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs. (fmb, 2026-11-20) Was FAKEMATCH
-// #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
+// sa_modern#2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
 // and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
 // tests of this flag (fm9) are in other statements, so they don't decide this one.
 static void Resolutions(HWND wnd)
@@ -971,10 +971,10 @@ RwUInt8 isCurrentModeFullscreen()
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
 #if defined(NONMATCHING)
-// The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
+// The non-matching builds' renderer choice (sa_modern#4685, sa_modern#4686): a third list in the device selection dialog (gta_sa.rc's
 // NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
 // offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
-// (tools/modernrender.py, #4688), whose PortRenderSetLinked says which it has and PortRenderSetSelect picks one
+// (tools/modernrender.py, sa_modern#4688), whose PortRenderSetLinked says which it has and PortRenderSetSelect picks one
 // before RwEngineInit (GTASA_RENDER_SETS); any other build has D3D9 only (the forms below)
 static const struct
 {
@@ -1021,7 +1021,7 @@ static RwBool rendererOpened;
 static RwBool deviceSelected;
 
 // What the last start's renderer said, shown under the dialog's lists (control 1007), as the Linux port's selection
-// window shows settings.ini's RendererNote (#4745): why it didn't start, or that it stopped the game while starting.
+// window shows settings.ini's RendererNote (sa_modern#4745): why it didn't start, or that it stopped the game while starting.
 // The renderer stays chosen; the player picks another (the user's ruling, 2026-12-01: no renderer is taken in the
 // place of one that can't start). Kept in the registry beside "Renderer"
 #define RENDERER_NOTE "RendererNote"
@@ -1334,7 +1334,7 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     }
 }
 
-// INT_PTR, DLGPROC's return type: int on Win32, as BOOL is, so the same code and name; x64's DLGPROC needs it (#4421)
+// INT_PTR, DLGPROC's return type: int on Win32, as BOOL is, so the same code and name; x64's DLGPROC needs it (sa_modern#4421)
 INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     switch (message)
@@ -1553,7 +1553,7 @@ RwBool psSelectDevice()
     }
 
 #if defined(NONMATCHING)
-    // the non-matching builds show the dialog on every start, with the renderer's list (#4686), where PC shows it
+    // the non-matching builds show the dialog on every start, with the renderer's list (sa_modern#4686), where PC shows it
     // only with more than one adapter; its adapter and renderer are the saved ones, its mode the menu's (gta_sa.set),
     // and the choices are saved again on OK
     if (!multiMonitor)
@@ -1940,7 +1940,7 @@ UInt32 SumCodeDwords(UInt32 *start, UInt32 *end)
 // the sum
 void CheckCodeSum() // real name unknown: named from what it does (PC only) (was sub_746800)
 {
-    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2869).
+    // Accepted as the original's, one of equal forms: class T, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2869).
     // The frame says the two addresses are one 8-byte object below the sum: an array, where a struct of two members
     // gives the same frame and code
     UInt32 *range[2];
@@ -2469,7 +2469,7 @@ bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
     return false;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#2929; closed as unimprovable, maintainer
 // 2026-11-19)
 // IsExtendedKey is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It tests bit 24 of a dword, a WM_KEY lParam's extended-key flag. Only the ternary gives the
@@ -2479,7 +2479,7 @@ bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC o
     return n & KEY_LPARAM_EXTENDED ? true : false;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#2929; closed as unimprovable, maintainer
 // 2026-11-19)
 // GetKeyScanCode is written as a free function with an invented name, as ClearKeyContextBit is: nothing in
 // the exe refers to it. It reads byte 2 of what its argument points to, a WM_KEY lParam's scan code, as
@@ -2491,7 +2491,7 @@ UInt32 GetKeyScanCode(const Int8 *p)
     return (UInt32)p[2] & 0xFF;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#2929; closed as unimprovable, maintainer
 // 2026-11-19)
 // ClearKeyContextBit is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameter are unknown, and only its address puts it here. It clears bit 29 of a
@@ -3170,7 +3170,7 @@ void SetGamma(float fGamma) // real name unknown: named from what it does (PC on
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
-// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found. That goto was #2660's FAKEMATCH,
+// WM_CLOSE's has to be written after every other one. PC only, no Steam copy found. That goto was sa_modern#2660's FAKEMATCH,
 // replaced by the case order below (fm-2660).
 // (small, 2026-11-15) Cases leaving by `break` to one shared `return 0;` at the end, with `default:` and the old
 // `break` cases each returning DefWindowProcA: 1212-1258 bytes off from +5 (all ten `return 0`s, all but WM_CLOSE's,
@@ -3521,7 +3521,7 @@ void diPadInit()
     DIPROPDWORD property;
     DIDEVCAPS caps;
 
-    // Accepted as the original's: class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1803). PC-only code (no
+    // Accepted as the original's: class P1, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#1803). PC-only code (no
     // Android text, rows or DWARF); the while is plain, and the for inlines initPads, where the original calls it
     int i = 0;
     while (i < 2)
@@ -3615,7 +3615,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
 
 #if defined(NONMATCHING)
-    // a restart for another renderer (#4688): the old process gone first
+    // a restart for another renderer (sa_modern#4688): the old process gone first
     WaitForRestartedProcess();
 #endif
 
@@ -3665,7 +3665,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                                                   FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
 #if defined(NONMATCHING)
-    // the saved renderer's driver, before RenderWare starts (#4688)
+    // the saved renderer's driver, before RenderWare starts (sa_modern#4688)
     SelectSavedRenderer();
 #endif
 
@@ -3805,7 +3805,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 // One copy of the skip test per state, which cross-jumping merges into the one block both table
                 // entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx, eax` after
                 // the first GetPad(0) (5 bytes), and splitting the || chain leaves the same 5. (fmb, 2026-11-20) Was
-                // FAKEMATCH #2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
+                // FAKEMATCH sa_modern#2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
                 // shared by both states would be the same text), and every other plain form measured differs, so it's
                 // taken as PC's own source
                 case GS_LOGO_MPEG:

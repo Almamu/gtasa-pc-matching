@@ -1,11 +1,11 @@
-# 2026-12-01: #4475 (cen13) a precompiled header of CustomBuildingDNPipeline.cpp's own
+# 2026-12-01: sa_modern#4475 (cen13) a precompiled header of CustomBuildingDNPipeline.cpp's own
 
 **Done:** CustomBuildingDNPipeline.obj's last two copies out of order are now in place, with the same bytes and `.bss`.
 This lands under the user's 2026-12-01 decision that lets zsrv's agents open measured `.pch`-list changes.
 
 - `src/Game/precompiled_pipes.h` holds precompiled.h's 23 headers with one more: CustomPipelinesCommon.h, right
   before CustomCarEnvMapPipeline.h. CustomBuildingDNPipeline.cpp is its only unit, and nothing in that file changes.
-- It's wired as #4738's header is:
+- It's wired as sa_modern#4738's header is:
   - in tools/build.py, `PIPES_PCH_HEADER`/`PIPES_PCH_UNITS` and `second_pch_header`;
   - in tools/gen-ide.py, `PIPES_PCH_THROUGH`/`PIPES_PCH_UNIT` (`gtasa_pipes.pch`);
   - ide/ is regenerated.

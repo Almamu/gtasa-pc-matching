@@ -1,6 +1,6 @@
 # 2026-11-15: do source lines move the count-fragile windows? (solo100)
 
-**Question:** solo95 (#2556, docs/symptoms/2026-11-15-0106-*) found that two comment lines in Vehicle.h, with the
+**Question:** solo95 (sa_modern#2556, docs/symptoms/2026-11-15-0106-*) found that two comment lines in Vehicle.h, with the
 getter's `& 0xF`, made 51a740 fail at shift 1, with no symbol moved. Was something other than symbol numbers deciding
 the windows, such as line numbers?
 
@@ -38,7 +38,7 @@ run.
 line-based, and the `& 0xF` alone moves no window either.
 
 **Decided:** docs only. The 0106 symptom is marked retracted, and decompiling.md's count-fragile section says to sweep
-one run at a time. No code changed, no pads. The comment that #2556 moved to Vehicle.cpp could go back to Vehicle.h,
+one run at a time. No code changed, no pads. The comment that sa_modern#2556 moved to Vehicle.cpp could go back to Vehicle.h,
 but that's left to whoever next edits the getter. For tools (not changed here): per-run output folders for
 `--flags` compiles, and the `/FI` file's contents in the cache key, would make parallel sweeps safe. The poisoned
 entries can't be reached any more (their `/FI` files are gone), so they do no harm.

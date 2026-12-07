@@ -7,9 +7,9 @@ in its scheduling, its integer registers, a stack slot or an `lea`'s base, and t
 look at what the original's headers could have had: an inline getter's return bracketed (crY's lever: two
 AESoundManager.h float getters gave `CAESound::CalculateVolume` its bytes), `const` on it, a `const` parameter, or a
 member's type. crZ (2026-11-22) took 19 of trt's backed-form variants for the scheduling, register, slot and SIB groups
-(#2329 both jets, #1766 GetIsLineOfSightClear/ProcessLineOfSight and GeneratePedCreationCoors, #2302, #2504a, #2055,
-#2387's fx, mat, atm and pga sites, #2397's ParseToken, #2335, #2625's CanIKReachThisTarget, #2390, #2264, #2012, #3091,
-#2011). It listed each one's inlined callees from a logging compile (two levels), and for every one-line class inline
+(sa_modern#2329 both jets, sa_modern#1766 GetIsLineOfSightClear/ProcessLineOfSight and GeneratePedCreationCoors, sa_modern#2302, #2504a, sa_modern#2055,
+sa_modern#2387's fx, mat, atm and pga sites, sa_modern#2397's ParseToken, sa_modern#2335, sa_modern#2625's CanIKReachThisTarget, sa_modern#2390, sa_modern#2264, sa_modern#2012, sa_modern#3091,
+sa_modern#2011). It listed each one's inlined callees from a logging compile (two levels), and for every one-line class inline
 among them compiled the variant with that one definition changed: return bracketed, outer bracket dropped, `const`
 added or removed, a `const T` parameter made plain. That was 157 variants, 115 of which compiled. None matched. 112
 left the target's difference byte for byte as it was. The others: `CTimer::GetTimeStepInSeconds` bracketed or

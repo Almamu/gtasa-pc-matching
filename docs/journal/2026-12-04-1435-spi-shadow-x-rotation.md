@@ -1,4 +1,4 @@
-# 2026-12-04: shadows and lights land on objects rotated about X (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: shadows and lights land on objects rotated about X (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "shadows and lights now cast correctly on map objects rotated along the X axis" (SilentPatch for
 GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -16,4 +16,4 @@ beside the surface it was cut against, or above or under it.
 (`pEntity->GetMatrix() * pToList[C]`), as SilentPatch does by replacing the transform with `CMatrix * CVector`. On an
 object turned about Z only the result is the same.
 
-**Next.** The other shadow items of #5007's Visuals list.
+**Next.** The other shadow items of sa_modern#5007's Visuals list.

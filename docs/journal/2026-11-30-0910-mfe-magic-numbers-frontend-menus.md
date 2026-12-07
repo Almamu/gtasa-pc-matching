@@ -1,4 +1,4 @@
-# 2026-11-30: (mfe) magic numbers: the front-end menus (#4523, part of #4452)
+# 2026-11-30: (mfe) magic numbers: the front-end menus (sa_modern#4523, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -33,7 +33,7 @@
 
 ## Next
 
-- Frontend_PC.cpp (settings file, redefine screen, helper text) in the next PR under #4523.
+- Frontend_PC.cpp (settings file, redefine screen, helper text) in the next PR under sa_modern#4523.
 - Left: one-off drawing coordinates (the background boxes, the mouse pointer and its shadow, the scan bar, the map's
   legend window and border rects, the brief's arrows, DrawWindow and MessageScreen); the colours (`CRGBA(172, 203,
   241)` is HUD_COLOUR_LIGHTBLUE's value, `74, 90, 107` HUD_COLOUR_DARKBLUE_FRONTEND's, but naming them would change

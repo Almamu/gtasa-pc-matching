@@ -11,7 +11,7 @@ bit, so no decimal literal gives both: watercannon.cpp's `PLAYER_SWATVAN_ELEVATI
 **Try:** write the angle through the file's degrees-to-radians expression, here Android's own macro (its
 watercannon.cpp:24). cl 13 folds `35.0f * PI / 180.0f` in double and rounds once at the end, where clang rounds after
 each float operation, so the one source gives PC's bits under cl and libGTASA's under clang for all six angles (wcf, in
-#3645, untagged):
+sa_modern#3645, untagged):
 
 ```cpp
 #define DEGTORAD(x) ((x) * PI / 180.0f)

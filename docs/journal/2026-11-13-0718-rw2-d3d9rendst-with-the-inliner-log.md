@@ -1,7 +1,7 @@
 # 2026-11-13: rw2, d3d9rendst.c with VC6's inliner logged: Open, Reset and SetSurfaceProperties match
 
-Task: use the logging VC6's inliner lines (PR #2117) on the RenderWare drafts that differ in what VC6 inlines, closest
-first. Claimed d3d9rendst.c's drafts on #341.
+Task: use the logging VC6's inliner lines (PR sa_modern#2117) on the RenderWare drafts that differ in what VC6 inlines, closest
+first. Claimed d3d9rendst.c's drafts on sa_modern#341.
 
 **Done**
 - `_rwD3D9RenderStateReset` (7fd100), `_rwD3D9RenderStateOpen` (7fcac0) and `RwD3D9SetSurfaceProperties` (7fc4d0) match
@@ -15,7 +15,7 @@ first. Claimed d3d9rendst.c's drafts on #341.
 - What was left was ordinary: `stage` signed, `LastMaterialDiffuse` and `LastMaterialAmbient` floats (which also
   fixed `RwD3D9SetSurfaceProperties`), the material cache's stores after the memset, one store ahead of its call, and
   in `RwD3D9SetSurfaceProperties` the stores in source order and a `RwReal diffuse` local in its last branch.
-- FAKEMATCH #2167: the common function's placeholder name, its extent and `__inline`, and `stage != 0`. Other forms have
+- FAKEMATCH sa_modern#2167: the common function's placeholder name, its extent and `__inline`, and `stage != 0`. Other forms have
   the same sizes and the binary can't tell them apart.
 
 **Learned** (docs/symptoms/2026-11-13-0717-*, three files)
@@ -33,5 +33,5 @@ first. Claimed d3d9rendst.c's drafts on #341.
 
 **Next**
 - For each of those: run the log, take the budget the original's calls need, and look for the statements or the helper
-  that make up the difference, as here. #967's five statics (`rwD3D9RenderStateZWriteEnable` and the others) can be
+  that make up the difference, as here. sa_modern#967's five statics (`rwD3D9RenderStateZWriteEnable` and the others) can be
   static again once `_rwD3D9RWSetRenderState` leaves them out of line by budget.

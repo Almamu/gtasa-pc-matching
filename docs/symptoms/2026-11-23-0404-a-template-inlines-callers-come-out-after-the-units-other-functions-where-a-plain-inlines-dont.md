@@ -4,7 +4,7 @@ Family: order
 
 **Symptom:** a unit's functions that call one small header inline all come out after the rest of the unit, in a second
 pass, while the original has them in their places among the others. reorder.py finds no better order, as no definition
-order brings them forward. savegame_overlay.cpp (nam, #3750, on 4791757bb): 27 of its 77 functions out of place, every
+order brings them forward. savegame_overlay.cpp (nam, sa_modern#3750, on 4791757bb): 27 of its 77 functions out of place, every
 `Load` (CObject::Load, CStreaming::Load, CGarages::Load...) held back while its `Save` came out at once.
 
 **Why:** they all called `CGenericGameStorage::LoadDataFromWorkBuffer`, which GenericGameStorage.h had as Android's

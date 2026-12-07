@@ -1,4 +1,4 @@
-# 2026-12-04: the renderer's LOD and in-the-sky tests follow a remote-controlled vehicle (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: the renderer's LOD and in-the-sky tests follow a remote-controlled vehicle (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's "correct streaming when using RC vehicles" (SilentPatch for GTA SA, MIT, by Silent, used with
 his permission; its changelog names Supply Lines), rewritten as plain source under `GTA_FIXES` in
@@ -24,4 +24,4 @@ left out.)
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

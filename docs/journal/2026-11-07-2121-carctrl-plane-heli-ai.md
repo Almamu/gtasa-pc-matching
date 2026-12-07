@@ -1,10 +1,10 @@
 # 2026-11-07: carctrl.cpp's plane, heli and boat AI (#27, part 2)
 
-**Done:** on top of #966 (part 1), 32 functions of carctrl.cpp: the plane AI (`FlyAIPlaneInCertainDirection`, its
+**Done:** on top of sa_modern#966 (part 1), 32 functions of carctrl.cpp: the plane AI (`FlyAIPlaneInCertainDirection`, its
 flight height helpers, the dog fight, the guns and the steering wrappers), the heli AI (`FlyAIHeliToTarget_FixedOrientation`,
 `FlyAIHeliInCertainDirection`, the steering wrappers, `FireHeliRocketsAtTarget`), the three boat steering functions,
 `TestForThisAngle`, `ClipTargetOrientationToLink`, `SteerAICarBlockingPlayerForwardAndBack` and the vehicle pool's
-`GetIndex`. 26 match (one FAKEMATCH, #1028), 6 are drafts. The placeholders took Android's names by their callers and by
+`GetIndex`. 26 match (one FAKEMATCH, sa_modern#1028), 6 are drafts. The placeholders took Android's names by their callers and by
 the order of Android's file (FindPercDependingOnDistToLink, FindIntersection2Lines, ClipTargetOrientationToLink).
 
 **Learned:** the PC code differs from Android's in small ways the asm shows (symptoms files of this time): vector sums

@@ -4,7 +4,7 @@ Family: calls
 
 **Symptom:** a RenderWare function needs a few more or fewer front-end nodes for VC6's inliner to make the SDK object's
 decisions (docs/decompiling.md#vc6s-inliner), and the tagged fix is a code-free spelling such as `!= 0`, `!= NULL` or
-braces (#2167, #2316). The question is whether RenderWare's own text, which is full of RWFUNCTION, RWASSERT, RWRETURN
+braces (sa_modern#2167, sa_modern#2316). The question is whether RenderWare's own text, which is full of RWFUNCTION, RWASSERT, RWRETURN
 and MACRO_START/MACRO_STOP, gives the count naturally.
 
 **Measured** (crH, 2026-11-20: the logging VC6 with `/O2 /G5 /Ob2`, the `size=` of each function's `inline` line, with
@@ -32,17 +32,17 @@ function (C allows it), which costs 6 nodes and a call. Paste rpdbgerr.h's relea
 - The release macros add nothing but a closing `RWRETURNVOID()` (1) and RWRETURN's bracket round a float (1). Every
   other code-free node in an SDK file comes from braces, explicit comparisons, casts to another type or float brackets,
   which nothing in the binary tells apart.
-- #2167 (_rwD3D9RenderStateOpen, 7fcac0): Open needs 762 to 764 with the 237-node common part, and is 760 with
+- sa_modern#2167 (_rwD3D9RenderStateOpen, 7fcac0): Open needs 762 to 764 with the 237-node common part, and is 760 with
   `if (stage)`. A closing `RWRETURNVOID()` is 1 (fm6 measured bytes and saw no change, which is right: 761 still fails);
   with one in the common part too it's 761 against 238, budget 1284, below the 1287 needed. So the SDK's macros don't
   reach the window without another code-free node, and Open's `!= 0` stays one of several forms. Reset never needed its
   copy: with `if (stage)` it's 865 (budget 1730, 1493 after the common part, inside its 1444 to 1514), and the log
   still has its first 19 RwD3D9SetRenderState calls expanded and no sampler call, as the SDK object. So Reset's test is
   bare now and only Open's is tagged.
-- #2316 (MatFXMaterialStreamRead, 811410): 510 with braces, window 515 to 527. The function returns pointers, so
+- sa_modern#2316 (MatFXMaterialStreamRead, 811410): 510 with braces, window 515 to 527. The function returns pointers, so
   RWRETURN adds nothing, and no release macro adds 5 to 17 nodes without code. Explicit comparisons (or 3 to 8 of them
   anywhere) stay the only way, so the tag stays.
-- #2864 (PlaneSectorStreamRead, 763310): its empty then-arm is 4 nodes, but there it's the layout, not the size, that
+- gtasa-windows-matching#11 (PlaneSectorStreamRead, 763310): its empty then-arm is 4 nodes, but there it's the layout, not the size, that
   needs it. Its badVersion flag is needed in every subtree arm: of the 16 ways to test the `||` in the arm's own `if`
   in some arms and through the flag in the others, only all four through the flag is 0 (one plain arm: 39 to 85
   instructions off; all four plain: 76).

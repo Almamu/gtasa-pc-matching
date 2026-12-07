@@ -1,6 +1,6 @@
-# 2026-11-23: def, the repeated pairs' one home each (#3906)
+# 2026-11-23: def, the repeated pairs' one home each (sa_modern#3906)
 
-The third part of #3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
+The third part of sa_modern#3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
 
 **Done:**
 - `MI_GANG_SMOKE` and `MI_GANG_DRINK` -> ModelIndices.h, each right after the variable it names (`miCjCiggy`,

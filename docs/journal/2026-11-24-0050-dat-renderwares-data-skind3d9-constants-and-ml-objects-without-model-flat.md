@@ -1,4 +1,4 @@
-# 2026-11-24: dat, RenderWare's data under LINK 7.0: skind3d9.c's rcsid and constants, and ML objects without .model flat (#3736)
+# 2026-11-24: dat, RenderWare's data under LINK 7.0: skind3d9.c's rcsid and constants, and ML objects without .model flat (sa_modern#3736)
 
 **Done:**
 - skind3d9.c defines the SDK object's `rcsid` (one zero byte), `One` and `Zero`, which nothing reads: VC6 emits them

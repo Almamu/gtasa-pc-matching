@@ -15,7 +15,7 @@ callee in asm (declared only), the caller matches.
 When the parameter is only ever the target of a store (`*pResultShading = ...;`), the caller treats the local it passed
 as a plain local after the call. Use that parameter in any other way and the caller keeps the local in memory again.
 In 6e6ef0, a reference local (`float &Shading = *pResultShading; Shading = ...;`) or a pointer local holding the
-parameter matched both functions (FAKEMATCH #2168). Reading `*pResultShading` back also fixed the caller, but it
+parameter matched both functions (FAKEMATCH sa_modern#2168). Reading `*pResultShading` back also fixed the caller, but it
 changed the callee's code. Copying `pNormal` or `pResultHeight` changed nothing. Only the parameter whose local the
 caller writes to after the call matters. This is the other side of
 2026-11-09-0651-callees-defined-in-the-file-let-addresses-stay-unescaped: there, a visible body made the original's

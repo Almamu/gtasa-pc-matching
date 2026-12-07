@@ -9,7 +9,7 @@ free out of 188; free1 took the odd ranks and wrote the ranking to `nearmiss/fre
   `Temp`, declared in the hit block; the path is set with `FromSubtract` (an assignment from `operator-` copies through
   a temporary) and vec2DPedDist's members are set x first. The store-before-load order of the position copy is cl's
   alias edge for a local whose address escapes (Normalise takes it); symptom 1717-a-store-ahead-*.
-- `CAEVehicleAudioEntity::ProcessAIHeli` (4fee20, #137): FAKEMATCH #2302, six redundant bracket pairs ahead of the
+- `CAEVehicleAudioEntity::ProcessAIHeli` (4fee20, sa_modern#137): FAKEMATCH sa_modern#2302, six redundant bracket pairs ahead of the
   capped region's end (any six or seven match) and one in the Apache arm.
 - `CTaskComplexGotoDoorAndOpen::CreateFirstSubTask` (66bd40, #52): the three door offsets in .data made `static`, with
   Android's `m_target1 = ...; m_target2 = ...;`. A non-static global may be aliased, so cl kept m_target1's stores

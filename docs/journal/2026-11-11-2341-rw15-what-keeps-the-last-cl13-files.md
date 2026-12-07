@@ -16,7 +16,7 @@
   `RpClumpForAllLights(clump, CountLight, ...)`, and nothing else calls it. 10 drafts of the file match under VC6.
 - `d3d9device.c`: `D3D9ClearCacheShaders`, `D3D9ClearCacheMatrix` and `D3D9CalculateMaxMultisamplingLevels` are only
   called out of line by `D3D9System`, a draft VC6 inlines all three into.
-- `baframe.c`: `_rwFrameInternalDeInit` (FAKEMATCH #1752) is inlined into `RwFrameDestroy` and `RwFrameDeInit` and also
+- `baframe.c`: `_rwFrameInternalDeInit` (FAKEMATCH sa_modern#1752) is inlined into `RwFrameDestroy` and `RwFrameDeInit` and also
   emitted in the SDK's object. VC6 doesn't emit an external `__forceinline` or `__inline` function whose calls all
   inline, and doesn't inline it as a plain function; Android's `RwFrameRemoveChild` call in place of the macro isn't
   inlined either (it's defined later).

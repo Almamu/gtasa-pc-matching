@@ -1,4 +1,4 @@
-# 2026-11-23: #3750 (pch2) the precompiled header's list, header by header: it stays as it is
+# 2026-11-23: sa_modern#3750 (pch2) the precompiled header's list, header by header: it stays as it is
 
 **Done:** the maintainer asked for the list to be settled one header at a time, keeping only the changes that both the
 function order and the `.bss` back. Measured, nothing changes in the build. The evidence, per header, is the table in

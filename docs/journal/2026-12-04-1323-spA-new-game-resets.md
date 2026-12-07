@@ -1,4 +1,4 @@
-# 2026-12-04: a New Game resets what the last game left behind (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: a New Game resets what the last game left behind (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's New Game resets (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten
 as plain source under `GTA_FIXES` at the start of `CGame::ReInitGameObjectVariables` (Game.cpp).
@@ -22,4 +22,4 @@ ones (the penalties, the free resprays and bombs, the help text flag) back after
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list: the text IPL's pickups, car generators and stunt jumps on a New Game.
+**Next.** sa_modern#5007's list: the text IPL's pickups, car generators and stunt jumps on a New Game.

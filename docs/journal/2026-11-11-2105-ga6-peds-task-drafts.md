@@ -8,7 +8,7 @@ instruction: none had a neg / sbb that the original lacks, and only 695090 (a du
 Most of what's left in these drafts is registers.
 
 - `CTaskSimpleAffectSecondaryBehaviour::ProcessPed` (691320) matches with an else-if chain and one `return bReturn;`,
-  plus a redundant `bReturn = false;` (FAKEMATCH #1751, symptom 2026-11-11-2105). It uses Android's
+  plus a redundant `bReturn = false;` (FAKEMATCH sa_modern#1751, symptom 2026-11-11-2105). It uses Android's
   CPedIntelligence wrappers (GetTaskSecondary, AddTaskSecondary) now.
 - `CTaskComplexKillCriminal::ControlSubTask` (68e950) stays a draft, but two of its differences were the source: the
   drive-by's `CruiseSpeed + 10.0f` is a float add (fild / fadd / __ftol2) where Android adds the integer 10, and the

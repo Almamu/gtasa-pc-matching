@@ -1,10 +1,10 @@
 # 2026-11-06: CAEStreamTransformer
 
-**Done:** `Initialise` and `TransformBuffer` from `Game/Audio/AEStreamTransformer.cpp` (#117) match.
+**Done:** `Initialise` and `TransformBuffer` from `Game/Audio/AEStreamTransformer.cpp` (sa_modern#117) match.
 
 **Learned:** `Initialise` is simpler here than on Android, which has it as a workaround for LLVM (see `docs/symptoms/`).
 
-**Decided:** three functions of the chunk stay in asm, and #117 stays open:
+**Decided:** three functions of the chunk stay in asm, and sa_modern#117 stays open:
 
 - `ZN20CAEStreamTransformerC2Ev`, `0x4DC190`: the constructor is inline, so `cl` only emits it where it's used, and nothing
   in the asm calls it.

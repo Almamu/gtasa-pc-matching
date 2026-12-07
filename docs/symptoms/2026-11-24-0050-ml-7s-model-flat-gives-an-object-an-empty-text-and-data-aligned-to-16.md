@@ -9,4 +9,4 @@ ld's build doesn't show it: the script places each section by address.
 **Try:** ML 7 writes `.text` and `.data` sections of 0 bytes, aligned to 16, for `.model flat`, though the file only
 uses its own segments (`_rwcseg`, `_rwdseg`), and LINK aligns to an empty section like any other. The SDK's objects
 (ML 6.15) have only their own segments. Leave out `.model flat` and `assume cs:FLAT, ds:FLAT, es:FLAT, ss:FLAT`
-instead: the three objects' segments, relocations and symbols are the same, and the empty sections go (dat, #3736).
+instead: the three objects' segments, relocations and symbols are the same, and the empty sections go (dat, sa_modern#3736).

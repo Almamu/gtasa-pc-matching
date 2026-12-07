@@ -1,6 +1,6 @@
 # 2026-11-10: CEffectUserList::IsUserType, PedIntelligence.cpp's copy
 
-**Done:** 1 inline copies on #240's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#240's list match, compiled from files that already emit them, with no source change:
 
 - 5fe960: `?IsUserType@CEffectUserList@@QAE_NH@Z`, from PedIntelligence.cpp
 

@@ -1,4 +1,4 @@
-# 2026-11-19: hd62, Renderer's and RwStuff's IDA placeholders named (#3299)
+# 2026-11-19: hd62, Renderer's and RwStuff's IDA placeholders named (sa_modern#3299)
 
 **Done:** the 58 placeholders defined in src/Game/Renderer and src/Game/RwStuff have names, with their declarations
 in Core, FrontEnd and Control; the C-side names of their rows in `config/aliases/`, `config/data/` and

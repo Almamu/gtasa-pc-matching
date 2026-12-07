@@ -1,6 +1,6 @@
-# 2026-12-06: CTaskSimpleCarSetPedOut places the ped by the vehicle its door is on (GTA_FIXES, soakA, #4427)
+# 2026-12-06: CTaskSimpleCarSetPedOut places the ped by the vehicle its door is on (GTA_FIXES, soakA, sa_modern#4427)
 
-A crash in PC's own code, found by a mission soak run of the Linux port (#4427, soakA). The matching builds don't define
+A crash in PC's own code, found by a mission soak run of the Linux port (sa_modern#4427, soakA). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** The game crashed in `CVehicleAnimGroup::ComputeAnimDoorOffsets` on a NULL anim hierarchy, from

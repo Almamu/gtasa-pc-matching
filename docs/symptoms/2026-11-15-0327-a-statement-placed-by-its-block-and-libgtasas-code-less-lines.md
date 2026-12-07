@@ -9,7 +9,7 @@ declaration or inside an `else if` lands one block early or with the wrong compa
 line that libGTASA's rows rule out. Seen in `CCarCtrl::TestCollisionBetween2MovingRects` (425b30) and `CWeapon::Fire`
 (742300).
 
-**Try:** the exact scheduler (#2528) only orders nodes inside a block, so a statement's source position matters only
+**Try:** the exact scheduler (sa_modern#2528) only orders nodes inside a block, so a statement's source position matters only
 through WHICH block it lands in (and ties). Find the block the original's instruction is in, then look for lines in
 libGTASA's table that have no rows (`tools/line-diff.py <src> <addr> -v`; gaps between consecutive rows, or
 `llvm-dwarfdump --debug-line` of the range): a constant store kept in a register has no row on ARM either, so it sits in

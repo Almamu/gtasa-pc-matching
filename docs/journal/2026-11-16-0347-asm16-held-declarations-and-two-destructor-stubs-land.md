@@ -16,10 +16,10 @@
   into the range where ProcessArrestCamOne has room.
 - conversations.h's P2PSTATE_* and onsctime.h's COUNTER_DISPLAY_* (Android's, hdrcombo's spare ones): +9 for
   LoadHandlingData only.
-- Camera.cpp: #2103's top-of-file block and the ZOOM_*/Zm* arrays go ahead of gHCM in Android's order, as the original has
+- Camera.cpp: sa_modern#2103's top-of-file block and the ZOOM_*/Zm* arrays go ahead of gHCM in Android's order, as the original has
   them; that block's FAKEMATCH comment goes, and the HELI_CAM_* constants, still by Process_DW_HeliChaseCam, carry the
-  #2103 tag instead.
-- PedGroup.cpp's tagged pad (#2719) goes from 52 to 15 declarations: the headers now bring 49 more symbols ahead of
+  sa_modern#2103 tag instead.
+- PedGroup.cpp's tagged pad (sa_modern#2719) goes from 52 to 15 declarations: the headers now bring 49 more symbols ahead of
   CTaskComplexSequence's constructor.
 
 Solo86's other held item, CCam's bump statics, and ControllerConfig's win.h had already landed.

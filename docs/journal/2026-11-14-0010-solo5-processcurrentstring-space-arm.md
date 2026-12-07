@@ -1,9 +1,9 @@
-# 2026-11-14: solo5, CFont::ProcessCurrentString's space arm (#304)
+# 2026-11-14: solo5, CFont::ProcessCurrentString's space arm (sa_modern#304)
 
 ## Done
 
 - A scan of the ranked game drafts' diffs for byte registers the original clears or tests and ours doesn't (the
-  pattern that matched 690fc0 in #2339) picked out `CFont::ProcessCurrentString` (71a220).
+  pattern that matched 690fc0 in sa_modern#2339) picked out `CFont::ProcessCurrentString` (71a220).
 - **71a220 closer (766 -> 756 bytes, 34 -> 33 masked instructions), still a draft.** After a word, the original pushes
   0 for GetCharacterSize and steps past the space with no test: PC's text is `GetCharacterSize(0); pNewStringChars++;`,
   where Android's `*pNewStringChars - ' '` and `if (*pNewStringChars == ' ')` belong to its Japanese arm. GetNextSpace

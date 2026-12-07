@@ -1,6 +1,6 @@
-# 2026-12-05: (numK) the lights', occluders', texture stores' and other renderer files' numbers named (#4452)
+# 2026-12-05: (numK) the lights', occluders', texture stores' and other renderer files' numbers named (gtasa-windows-matching#32)
 
-Thirteen renderer, RwStuff and pipe files had no #4452 note yet. This names what has a meaning and notes the rest.
+Thirteen renderer, RwStuff and pipe files had no gtasa-windows-matching#32 note yet. This names what has a meaning and notes the rest.
 
 ## Done
 

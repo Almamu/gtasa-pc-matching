@@ -1,6 +1,6 @@
-# 2026-12-05: burning and blowing-up vehicles keep their times at every frame rate (GTA_FIXES, fpsH, #4956)
+# 2026-12-05: burning and blowing-up vehicles keep their times at every frame rate (GTA_FIXES, fpsH, sa_modern#4956)
 
-Part of #4956 (sub-issue of #4427), item 35 of fpsH's audit of systems nobody had reported: three timers in burning and
+Part of sa_modern#4956 (sub-issue of sa_modern#4427), item 35 of fpsH's audit of systems nobody had reported: three timers in burning and
 blowing-up vehicles that count frames.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -72,7 +72,7 @@ undamageable so it lasts), 40 s; explosions it threw out:
 - `DELAYED_EXPLOSION_FRAME_MS` / `DELAYED_EXPLOSION_FRAME_COUNT` (40 / 33, PC's count a 25 fps frame): the count taken
   off is the difference of the clock's counts at this frame and the last, worked out whole (`ms / 40 * 33 + ms % 40 * 33
   / 40`) so no fraction is lost between frames; a clock set back takes off nothing.
-- `BURNING_AIRCRAFT_EXPLOSION_FRAME_MS` (40): the chance is drawn when the clock crosses a 40 ms boundary (#5151's
+- `BURNING_AIRCRAFT_EXPLOSION_FRAME_MS` (40): the chance is drawn when the clock crosses a 40 ms boundary (sa_modern#5151's
   form).
 
 At 25 fps every frame crosses one 40 ms boundary and takes off 33, so nothing changes.

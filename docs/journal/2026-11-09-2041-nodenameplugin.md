@@ -1,7 +1,7 @@
 # NodeNamePlugin
 
 **Done:** all of Android's `Code/RwStuff/NodeNamePlugin.cpp` in `src/Game/RwStuff/NodeNamePlugin.cpp`: `NodeNamePluginAttach`
-(`72fab0`), `SetFrameNodeName` (`sub_72FB00`), `GetFrameNodeName` (`72fb30`), and the six callbacks #318 lists as
+(`72fab0`), `SetFrameNodeName` (`sub_72FB00`), `GetFrameNodeName` (`72fb30`), and the six callbacks sa_modern#318 lists as
 `pl253F2FE_construct` to `pl253F2FE_getSize` (`72f9c0` to `72fa80`), which are this plugin's (ID `0x253F2FE`), as
 `NodeNameConstructor`, `NodeNameDestructor`, `NodeNameCopy`, `NodeNameStreamWrite`, `NodeNameStreamRead` and
 `NodeNameStreamGetSize`. Nine functions, all matching, the callbacks and `gPluginOffset` `static` as Android has them.

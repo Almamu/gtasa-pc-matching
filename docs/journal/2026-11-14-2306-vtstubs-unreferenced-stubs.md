@@ -1,6 +1,6 @@
 # vtstubs: the remaining asm-only game stubs
 
-The plan was to name the ~90 bare stubs left by #2498 by the vtable slots that point at them. That doesn't work, because
+The plan was to name the ~90 bare stubs left by sa_modern#2498 by the vtable slots that point at them. That doesn't work, because
 none of them has a reference. Re-checked against main at 982d0f226, 148 of the 177 functions in
 nearmiss/asm-only-game.txt are still unplaced. Leaving out the static initialisers and EH handlers leaves 127, and a raw
 byte scan of the compact exe finds no absolute pointer or rel32 call to 123 of them. The only real references are

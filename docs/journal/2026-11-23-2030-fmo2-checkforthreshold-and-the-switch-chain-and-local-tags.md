@@ -1,12 +1,12 @@
 # 2026-11-23: fmo2, CheckForThreshold's two-step test, ComputeDeadPedResponse's switch, and the switch/local tags fmo, fmt and fmv didn't reach
 
 **Job:** fmo's two leads (CEventHandler::ComputeDeadPedResponse's untagged `switch (iTaskType)`, CStats::CheckForThreshold's
-#3489 tag), then open FAKEMATCH tags anywhere whose reasoning rests on a switch, on whether a local is assigned, on
+sa_modern#3489 tag), then open FAKEMATCH tags anywhere whose reasoning rests on a switch, on whether a local is assigned, on
 if/else-if structure, on a mixed-type comparison's operand order or on merged stores.
 
 ## Notes as I go
 
-### CStats::CheckForThreshold (5595f0), #3489: LANDED
+### CStats::CheckForThreshold (5595f0), sa_modern#3489: LANDED
 
 The tag kept an `||` with `valid_new_value = true;` in the arm because Android's early return is 40 bytes off under cl
 13, and libGTASA's three DIEs of valid_new_value are `DW_AT_const_value (0)`. fmo looked for a single-return form that
@@ -43,7 +43,7 @@ at 600: cl 13's switch. An if chain in Android's case order tests 0xc8, 0x38f, .
 bytes off), and no written order of equality tests gives a `jg`. PC's code excludes mobile's form: a plain RV note on
 the switch, no tag.
 
-### CTaskSimpleIKChain::ProcessPed (633c80), #2515: LANDED
+### CTaskSimpleIKChain::ProcessPed (633c80), sa_modern#2515: LANDED
 
 The tag read the m_endTime test's two columns (5207:6 and :10) as Android's `m_endTime = m_time; if (m_time != -1)
 m_endTime += currTime;`. Two things say otherwise:
@@ -60,18 +60,18 @@ same with `m_endTime = -1;` (whole file 0 failed; a T note naming it), but not f
 
 ### Read, not changed
 
-- CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume (4d6e60, #3489, bFadeOut): the reverse of CheckForThreshold.
+- CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume (4d6e60, sa_modern#3489, bFadeOut): the reverse of CheckForThreshold.
   libGTASA's list is =0 over [39102c, 39135a) and =1 after (the =1 starts in the riots block at 628, a layout
   position, not the Sandstorm arm's); ours (the store after the area test) gives const 0 under r15c, Android's (ahead
   of it) the =0 =1. Those are the arm's only two plain places, and cl needs ours (1448 bytes). Tag stays.
-- CStats::GetFatAndMuscleModifier (559af0, #3818, FIGHT_SPEED's return): JUMP_SPEED's and FIGHT_SPEED's clamps have
+- CStats::GetFatAndMuscleModifier (559af0, sa_modern#3818, FIGHT_SPEED's return): JUMP_SPEED's and FIGHT_SPEED's clamps have
   no rows in libGTASA (41c036 is one tail at line 0 for both, then a branch to the shared clamp), so clang merged two
   identical `if (fModifier < 0.8f) fModifier = 0.8f; break;` tails, and the one epilogue row (3042:2) rules the return
   out, as the tag says. No new form.
-- CEventGunShot / CEventAcquaintancePed::TakesPriorityOver (#3464): PC's code is `test bl, bl; je` to a `xor al, al`
+- CEventGunShot / CEventAcquaintancePed::TakesPriorityOver (sa_modern#3464): PC's code is `test bl, bl; je` to a `xor al, al`
   return, and `test al, al; sete al` in the other; libGTASA's row (the `&&` at :16) is on an `if(` line. Nothing new
-  to try past #3403's 12 forms.
-- CWanted::Update (562c90, #3489, bNothingMoved): PC's block has two printf calls mobile lacks, so mobile's text
+  to try past sa_modern#3403's 12 forms.
+- CWanted::Update (562c90, sa_modern#3489, bNothingMoved): PC's block has two printf calls mobile lacks, so mobile's text
   differs there; libGTASA's bEmptySlot is const 0 though the loop sets it (another dropped dbg.value). No form tried.
 
 ## Learned
@@ -91,7 +91,7 @@ same with `m_endTime = -1;` (whole file 0 failed; a T note naming it), but not f
 
 ## Next
 
-- The const-DIE sites loc's sweep left out because Android's text shares them (#3489's body says it skipped those)
+- The const-DIE sites loc's sweep left out because Android's text shares them (sa_modern#3489's body says it skipped those)
   are worth an r15c pass with two-step forms like CheckForThreshold's.
-- player.cpp:406 (at 8fc5426d7) (#2515): Android's nested test matches the function, but the copies inlined later in
+- player.cpp:406 (at 8fc5426d7) (sa_modern#2515): Android's nested test matches the function, but the copies inlined later in
   player.cpp grow; untried here.

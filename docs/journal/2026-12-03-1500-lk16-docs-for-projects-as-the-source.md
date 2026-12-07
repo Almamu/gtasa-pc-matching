@@ -1,4 +1,4 @@
-# 2026-12-03: the docs say the vs2025 projects are the source, and how to add a file (#4817)
+# 2026-12-03: the docs say the vs2025 projects are the source, and how to add a file (sa_modern#4817)
 
 **Done** (lk16, step (c) of "projects as the source", after (a) and (b)):
 
@@ -12,7 +12,7 @@
   `ExcludedFromBuild`), and that gen-ide.py derives vs2010, vs2005, vs2002 and matching.targets from them. The tables
   name `ide\pch\` for the creators and the projects' flags for the libraries.
 - README.md, docs/workflow.md (the gen-ide gate) and the match-chunk skill say the same. The skill's verify list is
-  brought up to the current gates (its `link7.py --nonmatching --check` went with #4871). docs/decompiling.md notes
+  brought up to the current gates (its `link7.py --nonmatching --check` went with sa_modern#4871). docs/decompiling.md notes
   where the no-PCH list went.
 - gen-ide.py's, bss-order.py's and link7.py's texts no longer name build.py's lists or config/libraries.csv's flags.
   matching.targets' header comment changes with them.
@@ -22,5 +22,5 @@ precompiled-header list. It keeps the tool plumbing: the compile cache, PCH crea
 units, `PCH_UNIT` for `GTASA_PCH_FILE` experiments, the deps/ prerequisites list and the link and compare steps.
 config/ holds what the projects can't express, which is about the original's addresses, not the build: matched/,
 data/, libraries.csv's paths and sha256s with libraries/'s slots, functions.csv, the SecuROM, crack and Steam tables
-and import-tables.csv. cfg1 (#4886) is emptying that part, and has already moved the patcher's data, the sha256s and
+and import-tables.csv. cfg1 (sa_modern#4886) is emptying that part, and has already moved the patcher's data, the sha256s and
 the count windows beside their tools.

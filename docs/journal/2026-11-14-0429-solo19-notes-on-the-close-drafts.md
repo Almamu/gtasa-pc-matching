@@ -1,6 +1,6 @@
 # 2026-11-14: solo19, notes on three close drafts that stay drafts
 
-**Done:** after #2391, worked `IsEnvirinmentMappingSupprted` (5d8980, 4 bytes), `Resolutions` (745920) and
+**Done:** after sa_modern#2391, worked `IsEnvirinmentMappingSupprted` (5d8980, 4 bytes), `Resolutions` (745920) and
 `MainWndProc`'s WM_MOUSEMOVE (747eb0) with this week's levers, and left notes. 5d8980's movzx folds through 17 more
 spellings (the reused flag, struct members, inlines with UInt8 or bool8 in either direction, casts, `?:`). For 745920 a
 scratch file (`logging-cl.py /FAs` on many small functions at once, much faster than try-func per form) shows cl 13

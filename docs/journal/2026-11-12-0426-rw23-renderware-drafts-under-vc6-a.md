@@ -8,7 +8,7 @@ worked since 2026-11-11.
   image depths as an if chain with 32 first, and two error messages without the full stop the game's strings don't
   have.
 - `D3D9AtomicAllInOneNode` (7575f0, nodeD3D9AtomicAllInOne.c) matches and is accepted, with the mesh header read again
-  at the start of the instancing arm (FAKEMATCH #1926, new).
+  at the start of the instancing arm (FAKEMATCH sa_modern#1926, new).
 - `_rpD3D9GetVertexShader` (75eed0, d3d9vertexshader.c) from 293 bytes to 29: the search's result is the flag tested
   for the shared tail, with `index = 0` when the last shader is the one asked for.
 - `_rxD3D9VertexShaderAtomicAllInOneNode` (7582f0) from 887 bytes to 821 with the same mesh header re-read.

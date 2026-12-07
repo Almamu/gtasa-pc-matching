@@ -1,10 +1,10 @@
-# 2026-12-04: The game clock keeps its millisecond fractions at high frame rates (#4937, clk1)
+# 2026-12-04: The game clock keeps its millisecond fractions at high frame rates (sa_modern#4937, clk1)
 
 **Done.** Under `GTA_FIXES` (PC's code in the `#else`), `CTimer::UpdateVariables` and `CTimer::Update` carry each
 frame's fraction of a millisecond to the next frame for `m_snTimeInMilliseconds`, `m_snTimeInMillisecondsNonClipped`
 and `m_snTimeInMillisecondsPauseMode`, and add the whole milliseconds as integers. `CTheScripts::Process` does the same
 for the scripts' `TIMERA`/`TIMERB` step. The time step, the 300 ms clamp (a clamped frame drops its fraction with the
-rest of it) and the pauses (no time added, the fraction kept) are PC's. Found by cam1 in #4933; the user asked for the
+rest of it) and the pauses (no time added, the fraction kept) are PC's. Found by cam1 in sa_modern#4933; the user asked for the
 fix on 2026-12-03.
 
 **Learned.** PC loses each frame's fraction in four places, not one:
@@ -16,7 +16,7 @@ fix on 2026-12-03.
 - The scripts' `TIMERA`/`TIMERB` don't use the clocks. They add `GetTimeElapsedInMillisecondsNonClipped()`, the time
   step's whole milliseconds, so they drifted the same way on their own. Script `WAIT`s go by `m_snTimeInMilliseconds`.
 
-The Doppler fix (#4923, `CAESound::SetPosition`) has its own clock built from the time steps, and the rain and door
+The Doppler fix (sa_modern#4923, `CAESound::SetPosition`) has its own clock built from the time steps, and the rain and door
 fixes go by the time step, so this change doesn't touch them. No other `GTA_FIXES` code reads the millisecond clocks.
 The clocks' other users compare an interval's crossing (`now / N != previous / N`, `now - last > T`) or take
 differences over frames (record.cpp's playback speed). None of them depends on the drift. The drift was never a fixed
@@ -26,7 +26,7 @@ countdowns (139 uses) still truncate the time step. They are not part of this ch
 Measured headless with a scratch hook (never committed). The hook logs the three clocks, the scripts' summed step, the
 time of day and the real time (QueryPerformanceCounter) every frame. Slot 0 of a copy of the user's save, CJ standing,
 about 40 s a run. The port: bwrap, Xvfb :200+, null audio, Vulkan on lavapipe. The PC exe: `build.py --nonmatching
---fixes` under wine, on llvmpipe. #4933's limiter set each rate. Game clock milliseconds per real second (all four
+--fixes` under wine, on llvmpipe. sa_modern#4933's limiter set each rate. Game clock milliseconds per real second (all four
 clocks agree within 1 ms), and a game minute's real length:
 
 | run | fps | before: ms / real s | before: game minute | after: ms / real s | after: game minute |
@@ -45,4 +45,4 @@ clocks agree within 1 ms), and a game minute's real length:
 (±1 ms is the endpoints' frame. Uncapped rates are before / after; they vary with the host's load.) 60 fps loses more
 than 140 because a 16.67 ms frame drops 0.67 ms and a 7.14 ms frame drops 0.14 ms.
 
-Gates (after #4914) on the final tree: listed in the PR.
+Gates (after sa_modern#4914) on the final tree: listed in the PR.

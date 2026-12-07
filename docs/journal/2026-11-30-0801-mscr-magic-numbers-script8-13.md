@@ -1,11 +1,11 @@
-# 2026-11-30: (mscr) magic numbers: script8.cpp to script13.cpp (#4500, part of #4452)
+# 2026-11-30: (mscr) magic numbers: script8.cpp to script13.cpp (sa_modern#4500, part of gtasa-windows-matching#32)
 
 ## Done
 
 - `Control/script.h` gains the task commands' time arguments (`SCRIPT_TIME_DEFAULT` -1, `SCRIPT_TIME_FOREVER` -2),
   the look-at's and seek's default times (`SCRIPT_LOOK_AT_TIME`, `SCRIPT_LOOK_AT_FOREVER`, `SCRIPT_SEEK_TIME`), the
   searchlight state's active bit (`SEARCHLIGHT_STATE_ACTIVE`, 0x80) and `NUM_CARDS_IN_DECK` (52).
-- script8-script13 use them and #4503's / #4511's names: text label lengths, the find-the-ground z, speeds,
+- script8-script13 use them and sa_modern#4503's / sa_modern#4511's names: text label lengths, the find-the-ground z, speeds,
   node-search distances, the entity buffers, the searchlight handle's shift, the card shuffle, and the array loops
   of the suppressed and blocked car models, brains, waiting entities, resources, streamed scripts, connected LODs and
   attached anim groups.

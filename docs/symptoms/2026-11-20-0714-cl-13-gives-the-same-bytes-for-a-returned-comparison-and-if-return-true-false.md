@@ -7,7 +7,7 @@ Family: flow
 for a getter our text writes as `return a == b;` or `return x != false;`, or a single return where ours has early
 returns, and you need to know whether cl 13 cares.
 
-**Try:** take libGTASA's form; for small getters cl doesn't tell them apart. epi (#3559) found `return a == b;` and `if (a == b) return TRUE;
+**Try:** take libGTASA's form; for small getters cl doesn't tell them apart. epi (sa_modern#3559) found `return a == b;` and `if (a == b) return TRUE;
 return FALSE;` (and the `!x`, `!= false`, `a || b` and ternary variants) the same bytes in all 15 getters it tried, and
 landed the if forms: CLocalisation's GermanGame, FrenchGame, Metric, ScreamsFromKills, ShootLimbs, KnockDownPeds,
 KillFrenzy, StealFromDeadPed, KillPeds and PedsOnFire, CPhoneInfo::IsMessageBeingDisplayed (`return

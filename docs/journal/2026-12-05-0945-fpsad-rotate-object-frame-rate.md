@@ -1,6 +1,6 @@
-# 2026-12-05: ROTATE_OBJECT turns objects as fast at every frame rate (GTA_FIXES, fpsAD, #4956)
+# 2026-12-05: ROTATE_OBJECT turns objects as fast at every frame rate (GTA_FIXES, fpsAD, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D2 in its list on #4956). SLIDE_OBJECT was fixed by #5208 (item 44,
+Part of sa_modern#4956, from fpsAD's third static audit (D2 in its list on sa_modern#4956). SLIDE_OBJECT was fixed by sa_modern#5208 (item 44,
 Robbing Uncle Sam's door); ROTATE_OBJECT, next to it in script4.cpp, has the same shape and wasn't. The reference for
 these fixes is 25 fps.
 

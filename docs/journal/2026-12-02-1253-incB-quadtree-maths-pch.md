@@ -1,6 +1,6 @@
-# 2026-12-02: QuadTree.cpp on the maths precompiled header, without its IL-only Route.h line (FAKEMATCH #4415 retired)
+# 2026-12-02: QuadTree.cpp on the maths precompiled header, without its IL-only Route.h line (FAKEMATCH gtasa-windows-matching#31 retired)
 
-**Done:** QuadTree.cpp no longer reads Route.h for its IL. The line and its `FAKEMATCH (#4415)` comment go, and the unit
+**Done:** QuadTree.cpp no longer reads Route.h for its IL. The line and its `FAKEMATCH (gtasa-windows-matching#31)` comment go, and the unit
 moves to MATHS_PCH_UNITS. That existing header holds Maths.h, Vector.h, Vector2D.h and matrix.h.
 
 **Why it works:** the original's QuadTree.obj starts with CRect::DoesIntersect's copy (5524e0). Then come the
@@ -20,7 +20,7 @@ destructor, the two FindSectors and InSector, then CPool<CQuadTreeNode>'s copies
   That copy is gone now.
 
 
-**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (#4361, #4331, #4415, #4416, #4405), on
+**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (sa_modern#4361, gtasa-windows-matching#22, gtasa-windows-matching#31, sa_modern#4416, gtasa-windows-matching#30), on
 main 86f655aaa, as run `c1` against base run `b0`. Each change touches only its own units' lists and text, so their
 objects are the same alone as together. This branch was then built alone too (below).
 - build.py: `matches` twice, sha 23343eaae1b8ec10, and the normal exe matches.

@@ -1,6 +1,6 @@
-# 2026-12-06: a chat task whose partner is gone crashes as it starts (GTA_FIXES, soakC, #4427)
+# 2026-12-06: a chat task whose partner is gone crashes as it starts (GTA_FIXES, soakC, sa_modern#4427)
 
-A crash in PC's own code, found by a soak run of the Linux port (#4427, soakC). The matching builds don't define
+A crash in PC's own code, found by a soak run of the Linux port (sa_modern#4427, soakC). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakC's side-mission run (taxi, paramedic, firefighter, vigilante and pimping in turn, each kept going by a

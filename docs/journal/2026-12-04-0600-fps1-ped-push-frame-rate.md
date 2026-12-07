@@ -1,6 +1,6 @@
-# 2026-12-04: CJ no longer shoves parked cars along at high frame rates (GTA_FIXES, fps1, #4956)
+# 2026-12-04: CJ no longer shoves parked cars along at high frame rates (GTA_FIXES, fps1, sa_modern#4956)
 
-Part of #4427. The user, playing with the frame limit off, saw CJ move vehicles and other things by walking into
+Part of sa_modern#4427. The user, playing with the frame limit off, saw CJ move vehicles and other things by walking into
 them. PC's own limiter gives 30 fps.
 
 **Measured.** A scratch addition to `scene-hook.patch` (not committed) holds the pad's stick forward from the scene's

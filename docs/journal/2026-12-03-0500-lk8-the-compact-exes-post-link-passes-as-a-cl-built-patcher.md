@@ -1,6 +1,6 @@
-# 2026-12-03: the compact exe's post-link passes as a cl-built patcher, securom.py the one Python step (#4822)
+# 2026-12-03: the compact exe's post-link passes as a cl-built patcher, securom.py the one Python step (sa_modern#4822)
 
-**Done** (#4822 form B, the user's of 2026-12-03): the four non-SecuROM passes on LINK's link leave Python for a small C
+**Done** (sa_modern#4822 form B, the user's of 2026-12-03): the four non-SecuROM passes on LINK's link leave Python for a small C
 program, and the compact build is now LINK -> `postlink.exe` (cl 13) -> securom.py -> the compact exe.
 - **The patcher**, `tools/postlink/postlink.c`: plain C, stdio only, cl 13 and LINK 7.0 from deps/ (`/O2 /W4`, cl's
   default LIBC, `/SUBSYSTEM:CONSOLE`; clean at /W4). `postlink.exe <linked.exe> <output.exe> <config folder>` runs
@@ -33,5 +33,5 @@ truncated; the normal check passes) both end in `matches` with the patcher, comp
 `link7.py --matching` matches; `--compiled --only-passes` with a supplied `postlink.exe` matches without building one.
 The VS.NET 2002 project itself is untested in the IDE (its settings are the command lines played under wine).
 
-**Next:** lk7's NMake makefile (#4821) can run `postlink.exe` the same way (cl /O2 /W4 /c postlink.c, LINK
+**Next:** lk7's NMake makefile (sa_modern#4821) can run `postlink.exe` the same way (cl /O2 /W4 /c postlink.c, LINK
 /SUBSYSTEM:CONSOLE), then securom.py.

@@ -1,6 +1,6 @@
-# 2026-12-05: (numI) the small ped and task files' numbers named (#4452)
+# 2026-12-05: (numI) the small ped and task files' numbers named (gtasa-windows-matching#32)
 
-Six files with no #4452 note yet: Task/TaskSeekEntity.h (numH's #5274 named its seek and follow times), TaskFlee.cpp,
+Six files with no gtasa-windows-matching#32 note yet: Task/TaskSeekEntity.h (numH's sa_modern#5274 named its seek and follow times), TaskFlee.cpp,
 Peds/pedplacement.cpp, PedIntelligence.h, PedAttractor.h and PedAttractor.cpp.
 
 ## Done

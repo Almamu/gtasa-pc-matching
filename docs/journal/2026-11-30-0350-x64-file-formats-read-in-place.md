@@ -1,4 +1,4 @@
-# 2026-11-30: the file formats read in place (#4421, class E)
+# 2026-11-30: the file formats read in place (sa_modern#4421, class E)
 
 **Done:** the game reads some of its data files straight into structures that hold pointers, so on a 64-bit build the
 file's 32-bit fields land in the wrong places. Under `GTA_PORT` each one now reads PC's 32-bit layout and widens it,

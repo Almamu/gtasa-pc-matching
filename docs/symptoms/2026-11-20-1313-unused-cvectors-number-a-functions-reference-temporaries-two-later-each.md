@@ -12,7 +12,7 @@ from the same arm are neutral.
 From a logging compile of each, the two CVectors move every front-end `$T` of the function by 2 in C1's numbers
 ($T138068 to $T138070, from the function's first line on). So C1 numbers a function's temporaries after its whole body,
 not where they appear. In C2's numbering they move by 4: each CVector's inline constructor costs 2, and an unused float
-costs 0 (crA's costs). The DotProduct's two reference temporaries go from #662 and #659 to #666 and #663. Their commute
+costs 0 (crA's costs). The DotProduct's two reference temporaries go from sa_modern#662 and sa_modern#659 to sa_modern#666 and sa_modern#663. Their commute
 ranks are n mod 8 times 32 (`1.c008`/`1.6008` to `1.4008`/`1.e008`), so the higher-ranked operand changes sides. For
 that term the order holds while the C2 shift mod 8 is 0, 1, 5, 6 or 7, and it turns at 2, 3 and 4.
 

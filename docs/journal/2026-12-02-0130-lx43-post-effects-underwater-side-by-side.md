@@ -1,6 +1,6 @@
-# 2026-12-02: Linux port: the post effects and an underwater scene side by side, the CCTV lines a row low (lx43, #4735)
+# 2026-12-02: Linux port: the post effects and an underwater scene side by side, the CCTV lines a row low (lx43, sa_modern#4735)
 
-The task: #4735's item 8 (night and infrared vision, heat haze, speed blur and the rest of `CPostEffects::Render`) and
+The task: sa_modern#4735's item 8 (night and infrared vision, heat haze, speed blur and the rest of `CPostEffects::Render`) and
 item 1's underwater scene. Each effect was framed in the port (GL and Vulkan) and in the Windows exe under wine, then
 compared. Real D3D9 on the laptop came later (below).
 
@@ -25,9 +25,9 @@ the same random sequence in both builds. The port's `rand` is MSVC's (`crt.c`).
 between the builds.
 
 **The fix: the CCTV lines** (`baim2dgl.cpp`, port code). They were a row low: 52.8 per pixel, PSNR 9.0 before, 0.9 /
-36.2 after. RWMBR's half-pixel shift (#4744) put a quad's edges exactly on GL's pixel centres. In a flipped target GL
+36.2 after. RWMBR's half-pixel shift (sa_modern#4744) put a quad's edges exactly on GL's pixel centres. In a flipped target GL
 breaks those ties the other way from D3D9's top-left rule. The shift is now 0.5 - 1/128 pixel, so no edge lands on a
-centre. shadow-noon (the #4744 case) and grove-hud are unchanged (8x8 0.9 and 0.7).
+centre. shadow-noon (the sa_modern#4744 case) and grove-hud are unchanged (8x8 0.9 and 0.7).
 
 **Real D3D9.** Two runs on the laptop (`gta_sa.exe` on the GTX 1050) didn't reach the scene marker. The user was at the
 laptop, so the scheduled task's window couldn't take the foreground, and the game's main loop spun in `PeekMessage`

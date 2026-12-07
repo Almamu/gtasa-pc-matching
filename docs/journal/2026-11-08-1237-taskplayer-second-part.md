@@ -1,4 +1,4 @@
-# TaskPlayer.cpp, second part (#264)
+# TaskPlayer.cpp, second part (sa_modern#264)
 
 **Done:** `PlayerControlDucked`, `PlayerControlZelda`, `CTaskSimpleSwim::ProcessSwimmingResistance` and
 `ProcessEffects` match. `PlayerControlFighter`, `ProcessSwimAnims` and `ProcessControlInput` are new drafts.

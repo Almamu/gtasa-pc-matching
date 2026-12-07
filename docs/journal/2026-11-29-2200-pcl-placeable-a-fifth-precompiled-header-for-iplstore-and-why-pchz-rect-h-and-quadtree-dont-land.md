@@ -1,13 +1,13 @@
-# 2026-11-29: #3751 (pcl) a fifth precompiled header, the maths headers and Placeable.h, for IplStore; pchz, Rect.h and QuadTree don't land
+# 2026-11-29: sa_modern#3751 (pcl) a fifth precompiled header, the maths headers and Placeable.h, for IplStore; pchz, Rect.h and QuadTree don't land
 
-**Asked (maintainer, cpo8's census rows, #3751 [7261370826](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261370826)):**
+**Asked (maintainer, cpo8's census rows, sa_modern#3751 [7261370826](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7261370826)):**
 measure the precompiled-header rows game-wide and land what meets the standing approval: measured better, `.bss`
 unchanged, count windows intact. The rows are:
 - (b) pchz: weather.h and CutsceneMgr.h last, for Events, pickups, Heli, World and script6;
 - (c) Rect.h: QuadTree, 841 bytes;
 - (d) what else the maths header held: IplStore and Collision, 2,265 bytes.
 
-(a), the 4th header, is #4403.
+(a), the 4th header, is sa_modern#4403.
 
 **Answer:**
 - **(d) IplStore: a fifth precompiled header, the maths headers plus Placeable.h, for IplStore.cpp alone.** On main
@@ -25,7 +25,7 @@ unchanged, count windows intact. The rows are:
   | weather.h last | 174 (weather +1) | 23,053 / 21,630 |
   | CutsceneMgr.h last (in one build with the maths change above) | script7 +1 | not separated |
 
-  None of them reaches pickups, script6, World, Events or Heli. That agrees with ilw's floors (#3751, 20:10Z): those
+  None of them reaches pickups, script6, World, Events or Heli. That agrees with ilw's floors (sa_modern#3751, 20:10Z): those
   copies need about 30-200 KB more `.pch` IL ahead of them, and no reorder of the list gives that.
 - **(c) Rect.h and QuadTree: no list form.**
 
@@ -44,8 +44,8 @@ unchanged, count windows intact. The rows are:
 - **src/Game/precompiled_placeable.h**: precompiled_maths.h's four includes, then Core/Placeable.h.
 - **tools/build.py**:
   - `PLACEABLE_PCH_HEADER` and `PLACEABLE_PCH_UNITS` (IplStore.cpp, out of `MATHS_PCH_UNITS`);
-  - a branch in `second_pch_header`, the mechanism of #4346, #4363 and #4403;
-  - #4403's `empty_pch_digest` already keys the header by what Placeable.h reaches.
+  - a branch in `second_pch_header`, the mechanism of sa_modern#4346, sa_modern#4363 and sa_modern#4403;
+  - sa_modern#4403's `empty_pch_digest` already keys the header by what Placeable.h reaches.
 - **tools/gen-ide.py**: the fifth header in `SECOND_PCHS`, and ide/ regenerated.
 
 IplStore.obj's run (404190-4043c0) is now the original's apart from two adjacent swaps. CSimpleTransform::GetTranslate
@@ -53,7 +53,7 @@ IplStore.obj's run (404190-4043c0) is now the original's apart from two adjacent
 GetLodDistanceUnscaled (4043b0). Each is one 16-byte slot off, so seq2 still counts them, but the object's bytes go
 from 2,074 to 36. Before, both copies were 100-plus records late (GetPosition was the unit's 198th record).
 
-res3's IplStore lead (player.h moved up, #3751 19:52Z) is IL-only. This header takes the same two copies without
+res3's IplStore lead (player.h moved up, sa_modern#3751 19:52Z) is IL-only. This header takes the same two copies without
 touching IplStore.cpp.
 
 ## Learned

@@ -1,4 +1,4 @@
-# 2026-12-04: passengers comment on running peds over, not on pushing them (GTA_FIXES, from SilentPatch, spG, #5007)
+# 2026-12-04: passengers comment on running peds over, not on pushing them (GTA_FIXES, from SilentPatch, spG, sa_modern#5007)
 
 **Done.** SilentPatch's "Pushing pedestrians against the wall with a vehicle will not trigger passenger's voice lines
 anymore - instead, now they are triggered when the player runs over pedestrians" (SilentPatch for GTA SA, MIT, by
@@ -21,4 +21,4 @@ a `GetColModel` call in `KillPedWithCar`'s knock-down branch (`5F05CA`, 1.0 US) 
   before.
 The originals are in the `#else` branches.
 
-**Next.** spG's speech items on #5007 are done.
+**Next.** spG's speech items on sa_modern#5007 are done.

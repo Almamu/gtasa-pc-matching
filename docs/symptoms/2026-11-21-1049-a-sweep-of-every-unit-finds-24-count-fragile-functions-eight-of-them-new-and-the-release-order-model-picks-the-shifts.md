@@ -63,7 +63,7 @@ The list (`-a..+b` = symbols that can go ahead of every key, shifts -31..+32 as 
 
 - **Not count-fragile:** UpdateCarAI (41da30) keeps at all 64 top-of-file shifts and at own-stream ±1. CCarCtrl 42f3c0
   kept at all 42 shifts the sweep gave carctrl.cpp, in both modes. What breaks them is the order
-  `FindPlayerCoors` is declared in (#3690, crS: PedIntelligence.h in the PCH without player.h ahead of it). A pad can't
+  `FindPlayerCoors` is declared in (sa_modern#3690, crS: PedIntelligence.h in the PCH without player.h ahead of it). A pad can't
   find that, so they stay on the list by hand. Check them after any header move or PCH change.
 - **Cascades:** at +42, seven more AEPoliceScannerAudioEntity.cpp functions (4e6dc0, 4e6e00, 4e6e90, 4e6ed0, 4e71b0,
   4e7590, 4e7630) differ only by a reference "from another function", 4e6c30's statics. At +10 and +11, carctrl.cpp's

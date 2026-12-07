@@ -12,7 +12,7 @@ m_cameraMatrix.tx (37 + 13), with the twelve `pMatrix->...` stores after them in
 number) an edge to every later store through a pointer, and a local declared in a block (`_Right$85656`) none. Taking
 its address doesn't change this: block-scope Right was passed to calls, and its address stored in a static pointer,
 and still had no such edges. At function scope Right.z had 38 + 14 and went first, and 45d060 matched (FAKEMATCH
-#2895). This corrects 2026-11-13-1533's last paragraph, which said a frame local never gains alias successors. The
+sa_modern#2895). This corrects 2026-11-13-1533's last paragraph, which said a frame local never gains alias successors. The
 same edges show on ProcessLookAroundCam's CamPos (12 pointer stores). That's the other way to tell where a local was
 declared: when a local's loads wait for pointer stores in the original, its scope is wider than the block.
 

@@ -1,6 +1,6 @@
 # 2026-11-10: three inline copies other compiled files emit
 
-**Done:** 3 inline copies on #124's list match, compiled from files that already emit them, with no source change:
+**Done:** 3 inline copies on sa_modern#124's list match, compiled from files that already emit them, with no source change:
 
 - 4e3340: `??1CAEPedSpeechSlot@@QAE@XZ`, from AEPedSpeechAudioEntity.cpp
 - 4e3350: `?Initialise@CAEPedSpeechSlot@@QAEXXZ`, from AEPedSpeechAudioEntity.cpp

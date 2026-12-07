@@ -1,6 +1,6 @@
-# 2026-12-05: tyre smoke, dust, sand, grass and spray from wheels at the same rate at every frame rate (GTA_FIXES, fps6, #4956)
+# 2026-12-05: tyre smoke, dust, sand, grass and spray from wheels at the same rate at every frame rate (GTA_FIXES, fps6, sa_modern#4956)
 
-Part of #4427 and #4956, after the user's question about a bike's exhaust at 120 fps (the exhaust is its own PR).
+Part of sa_modern#4427 and sa_modern#4956, after the user's question about a bike's exhaust at 120 fps (the exhaust is its own PR).
 
 **The cause.** `CVehicle::AddSingleWheelParticles` runs once a frame for each wheel on the ground:
 - a spinning wheel adds one smoke particle a frame;
@@ -73,7 +73,7 @@ the run's window (2-6 s).
 
 A first try drew a random number against `0.5 * time step` each frame; uncapped (1% chances) an idling bike got 112
 puffs for 150 due, and it drew random numbers PC doesn't, so the clock steps replaced it. It's the "once every 40 ms" form of
-Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (#5168) and fps5's bike stop (#5176) have it.
+Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (sa_modern#5168) and fps5's bike stop (sa_modern#5176) have it.
 
 Not changed: `CAutomobile`'s hover-wheel spray (the Vortex and the "cars fly" cheat, one a wheel a frame), left for a
 later look.

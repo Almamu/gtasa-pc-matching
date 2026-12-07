@@ -10,7 +10,7 @@ honest"), but only where the match is one to one.
 **Try:** pair by the neighbours, not the offset. Where mobile dropped a run of members, the members on either side of
 the gap are still in the same order. A placeholder that sits right before or after a member we've already named, in
 the same place as a DWARF member next to that same name, is that member, as long as PC's code uses it wherever
-Android's text uses the DWARF name. ivf (#3784) renamed five CMenuManager members this way (Frontend.h:150-206), with
+Android's text uses the DWARF name. ivf (sa_modern#3784) renamed five CMenuManager members this way (Frontend.h:150-206), with
 the same bytes:
 
 - `m_field21` (0x21) to `m_PrefsDisplayHud` (the DWARF's 0x19), the member after `m_PrefsUseVibration` in both, typed
@@ -31,7 +31,7 @@ Splitting a pad into the DWARF's members (`_pad9c[0x10]` is exactly gpJpgTex, m_
 ScreenXOffset and ScreenYOffset) costs member symbols in every unit that reads the header, so price it with cwprobe
 first. Renaming a member costs none and doesn't change the layout.
 
-**A pad replaced by one member costs nothing; each extra member of a split costs 1 (mem, #3801).** mem renamed four
+**A pad replaced by one member costs nothing; each extra member of a split costs 1 (mem, sa_modern#3801).** mem renamed four
 placeholders by the same neighbour rule, with the same bytes and cwprobe `--full` keeping all 21 fragile functions:
 `CPed::_pad53c[4]` to `eMoveState m_eStoredMoveState` (Android Ped.h:308), `CGangWarsSaveStructure::m_f54` to
 `m_Difficulty` (Android's savegame_overlay.cpp:762/796 copy CGangWars::Difficulty through it), CMenuManager's

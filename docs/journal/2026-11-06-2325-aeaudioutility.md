@@ -10,4 +10,4 @@ where Android asks its OS layer. `cl` moves the constant in `a * 0.002f * b` so 
 **Decided:** `sub_4D9FA0` to `sub_4DA020` are unreferenced functions reading `CAESound`'s offsets, so they're left.
 `sub_4da030` to `sub_4da2c0` weren't looked at.
 
-**Next:** `CAEAudioUtility::StaticInitialise` at 5b97f0 (#214), which has the log table and sets `Frequency`.
+**Next:** `CAEAudioUtility::StaticInitialise` at 5b97f0 (sa_modern#214), which has the log table and sets `Frequency`.

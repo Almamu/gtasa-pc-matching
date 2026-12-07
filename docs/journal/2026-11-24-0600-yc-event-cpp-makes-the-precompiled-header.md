@@ -1,4 +1,4 @@
-# 2026-11-24: yc, event.cpp makes the game's precompiled header (`/Yc`), its `.bss` from source (#3736)
+# 2026-11-24: yc, event.cpp makes the game's precompiled header (`/Yc`), its `.bss` from source (sa_modern#3736)
 
 **Job:** the maintainer's decision of 2026-11-24: src/Game/win/event.cpp is the game's "Create Precompiled Header"
 unit (`/Yc`), in place of build.py's synthetic one. One project-wide setting, as a VS precompiled-header project has

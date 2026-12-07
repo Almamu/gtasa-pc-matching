@@ -6,7 +6,7 @@ Family: locals
 at columns that a bare declaration can't explain. Ours has a bare call statement there.
 
 **Try:** read the columns as the right-hand side of `T name = `. A row there is the initialiser's, and the length of
-the text before it fixes the declarator. nol (#3587) found two, both landing with the same bytes:
+the text before it fixes the declarator. nol (sa_modern#3587) found two, both landing with the same bytes:
 
 - `NewTileRendererCB` (53d950, Main.cpp): rows 1852:26 and 1852:49 are the call and `Scene.world` after the
   24-character `\tRpWorld *CamTileWorld = `:

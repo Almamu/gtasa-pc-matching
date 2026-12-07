@@ -17,5 +17,5 @@ CustomCarEnvMapPipeline.cpp's `IsGeometryFlagSet`, TaskCarUtils.cpp's `CMatrix::
 every call was inlined, or one the original's file never defined.
 
 **Try:** list them as the symbols of LINK's map at an address where the reference link's map has none of the names.
-A definition no PC function uses and Android has for a function PC hasn't goes (streaming.cpp's two, #3736). An
+A definition no PC function uses and Android has for a function PC hasn't goes (streaming.cpp's two, sa_modern#3736). An
 inline written out needs the source's order to make cl not write it, as the original's didn't.

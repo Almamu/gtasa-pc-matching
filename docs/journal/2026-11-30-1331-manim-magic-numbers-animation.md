@@ -1,4 +1,4 @@
-# 2026-11-30: (manim) magic numbers: the animation system (#4583, part of #4452)
+# 2026-11-30: (manim) magic numbers: the animation system (sa_modern#4583, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -21,7 +21,7 @@
 - `Animation/RpAnimBlend.h`: `MAX_SKIN_BONE_POSITIONS` (64), RpAnimBlendClumpInitSkinned's table.
 - AnimBlendAssocGroup.cpp's case fold `-= 32` is `-= 'a' - 'A'`.
 
-About 75 literals. Cutscenes (CutsceneMgr*) and ModelInfo are separate PRs under #4583.
+About 75 literals. Cutscenes (CutsceneMgr*) and ModelInfo are separate PRs under sa_modern#4583.
 
 ## Decided
 

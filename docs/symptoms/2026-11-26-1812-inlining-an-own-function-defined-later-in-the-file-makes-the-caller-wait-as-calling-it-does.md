@@ -30,7 +30,7 @@ it twice on df0888c19:
 
 So when a reorder leaves a function a pass late, list its inlined callees too, not only its relocations. The
 `.cpp`-level form of this is cen2's "inline definitions in a .cpp count as forward callees" (TaskCar's StartBopping,
-which inlines the later UpdateBopping, #4203).
+which inlines the later UpdateBopping, sa_modern#4203).
 
 **What's open in AECollisionAudioEntity.** With the Magnitude hold, ReportWaterSplash(CPhysical*) (main's
 AECollisionAudioEntity.cpp:601, its Magnitude at :656) can only be in place if everything after it in the original is

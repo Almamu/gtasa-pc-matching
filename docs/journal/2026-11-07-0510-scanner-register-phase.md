@@ -1,7 +1,7 @@
 # 2026-11-07: why FinishedPlayingScannerDialogue's registers follow the headers
 
-**Done:** #693. The function isn't one of the rewritten ones, as `deps/game/gta_sa.exe` has no `jmp` in it. It stops depending on
-the headers with `AudioEngine` declared on the file's first line, which is a FAKEMATCH (#802).
+**Done:** sa_modern#693. The function isn't one of the rewritten ones, as `deps/game/gta_sa.exe` has no `jmp` in it. It stops depending on
+the headers with `AudioEngine` declared on the file's first line, which is a FAKEMATCH (sa_modern#802).
 
 **Learned:** scanning `struct Dn;` lines added to the preprocessed file gives a period of exactly 64 and a window of 15, which
 only follows the lines ahead of AudioEngine's declaration, and whose start moves with the constant of the call that uses it.

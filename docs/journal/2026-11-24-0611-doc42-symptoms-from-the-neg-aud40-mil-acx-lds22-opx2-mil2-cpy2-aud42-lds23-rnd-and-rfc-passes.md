@@ -1,10 +1,10 @@
 # 2026-11-24: symptoms from the neg, aud40, mil, acx, lds22, opx2, mil2, cpy2, aud42, lds23, rnd and rfc passes (doc42)
 
-**Done:** I wrote up the rules from our neg #4022, aud40 #4025, mil #4028, acx #4031, aud41 #4032 (its base
-initializer was already in doc41's file; aud42 refines it), lds22 #4034, opx2 #4037, mil2 #4042, cpy2 #4043, aud42
-#4047 and lds23 #4048, from rnd's #4049, and from rfc, which opened no PR but fixed the splice
+**Done:** I wrote up the rules from our neg sa_modern#4022, aud40 sa_modern#4025, mil sa_modern#4028, acx sa_modern#4031, aud41 sa_modern#4032 (its base
+initializer was already in doc41's file; aud42 refines it), lds22 sa_modern#4034, opx2 sa_modern#4037, mil2 sa_modern#4042, cpy2 sa_modern#4043, aud42
+sa_modern#4047 and lds23 sa_modern#4048, from rnd's sa_modern#4049, and from rfc, which opened no PR but fixed the splice
 kit. Almamu's own passes (fma's ruling conversions, fin's link7) aren't here. The branch started from main 4365b7fd8,
-and origin/main dbc567ae3 is merged in (#4049 to #4052). lds24's #4051, sjc's #4050 and cln's #4052 landed too late
+and origin/main dbc567ae3 is merged in (sa_modern#4049 to sa_modern#4052). lds24's sa_modern#4051, sjc's sa_modern#4050 and cln's sa_modern#4052 landed too late
 for this pass; only lds24's landing of opx2's leads is mentioned.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
@@ -59,4 +59,4 @@ line says such tags are history and the evidence is a way to read the original. 
 - The ProcessPlayerJet range that rfc's proper splices are compared with starts at +0xe6 in libGTASA, not doc41's
   +0x3a0, which belongs to another function.
 
-**Next:** sjc's #4050, lds24's #4051 and cln's #4052, and whatever our passes land next.
+**Next:** sjc's sa_modern#4050, lds24's sa_modern#4051 and cln's sa_modern#4052, and whatever our passes land next.

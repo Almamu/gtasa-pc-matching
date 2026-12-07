@@ -13,7 +13,7 @@ exact match, accepted in the matching build.
 - **The combine** needed nothing: line 7908's columns put fAveWheelZ at 32 after `-CMaths::ATan2(`, and 7911's add is
   `fAngX + PI`, so asm19's unbacked form is libGTASA's.
 - **The siren zeroes (4 -> 0).** The colours are declared at the top (the DWARF's line 7179) and zeroed in the siren
-  block with Blue2's zero first: `Red1 = Green1 = Blue1 = Red2 = Green2 = Blue2 = 0;`, FAKEMATCH #2782 (symptom 0502).
+  block with Blue2's zero first: `Red1 = Green1 = Blue1 = Red2 = Green2 = Blue2 = 0;`, FAKEMATCH sa_modern#2782 (symptom 0502).
 - For the accept: CEMENT_TILT_ANGLE and CEMENT_ROT_SPEED_MULT are `static const` (the original reads them in .rdata,
   871050/54), PACKER_COL_ANGLEMULT and FORKLIFT_MOVE_MULT are used by name (libGTASA's columns, PC's reads of 87100c and
   871014), and the wheel loop compares with a literal 1.0f (the original reads the shared 1.0f, not

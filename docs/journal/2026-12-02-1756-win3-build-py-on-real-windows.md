@@ -1,6 +1,6 @@
-# 2026-12-02: build.py on real Windows, linked by LINK 7.0 (win3, #4713)
+# 2026-12-02: build.py on real Windows, linked by LINK 7.0 (win3, sa_modern#4713)
 
-Follows win2's clang build on the same laptop (#4830): this ran the matching build, `tools\build.py`, on the user's
+Follows win2's clang build on the same laptop (sa_modern#4830): this ran the matching build, `tools\build.py`, on the user's
 Windows 11 laptop (Spanish locale, no Visual Studio, no MSYS2, no wine), over ssh.
 
 **Installed:** `capstone` 5.0.9 (approved by the user) in a venv, `C:\gtasa-test\tools\pyenv` (`py -3 -m venv`, the
@@ -14,7 +14,7 @@ prerequisite check ("i686-w64-mingw32-ld isn't on the PATH"), and everything was
 - `build.py --link7` from scratch: every unit of `src\` compiled by cl 13 and VC6 natively, 82 asm/ files by ML, and
   LINK 7.0's link with the SecuROM pass, in 86 s (61 s again with nothing to compile). The compact exe is
   `f266d2df...2094` and the normal one `1f6afc80...a323`, the same bytes as the Linux `--link7` build of the same commit
-  (which doesn't match config/'s sha256 on Linux either: LINK's function order, #3750/#3736). No game exe is in that
+  (which doesn't match config/'s sha256 on Linux either: LINK's function order, sa_modern#3750/#3736). No game exe is in that
   `deps\`, so it doesn't list where it differs.
 - `build.py --link7 --nonmatching --link-only` and `--nonmatching --fixes`: `built`; the exe differs from Linux's in its
   time stamp and debug GUID only (21 bytes), as two Linux links of it do.

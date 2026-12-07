@@ -27,13 +27,13 @@ From main at 2c326a45f. IDA copy: `~/.cache/gtasa-pc/ida/copyprop/C2.DLL.i64` (a
   (t4 storeloop).
 
 **Applied**
-- 6e91d0 (#287): the original keeps the four Start*Waves copies and propagates P1.m_Z and P4.m_Z. So P1 and P4 aren't
+- 6e91d0 (sa_modern#287): the original keeps the four Start*Waves copies and propagates P1.m_Z and P4.m_Z. So P1 and P4 aren't
   escaped (b3: that would keep the Z copies too), and the four locals themselves are in the kill sets. An `if (0)`
   passing their addresses gives the original's frame and its integer copies, with 61 bytes left (1361 before;
   `volatile` leaves 97). What's left is one scheduling window in the P4 block. Android's text and the DWARF don't show
   such code: 58 lines without rows in libGTASA between the switch's second Floor and CamPos, where Android has 11, is
   all there is. So the draft isn't changed; a note says what's needed.
-- 4e2ee0 (#124): there is no call between `fRatio = fForwardSpeed` and the bike clamp, so kill sets don't come into it:
+- 4e2ee0 (sa_modern#124): there is no call between `fRatio = fForwardSpeed` and the bike clamp, so kill sets don't come into it:
   with 1073957e patched out the clamp still compares against st(1). Escaping either variable doesn't change the
   compares either (857 and 746 bytes, as the frame grows). The original's text must have a second definition of fRatio
   that reaches the clamp, or a live redefinition of fForwardSpeed before it. Earlier agents' arm-by-arm stores were

@@ -1,6 +1,6 @@
 # 2026-11-07: CAEVehicleAudioEntity's sounds
 
-**Done:** a second part of #137, built on #990: 31 of the 32 functions from `AddAudioEvent` (`004F6420`) to `Terminate`
+**Done:** a second part of sa_modern#137, built on sa_modern#990: 31 of the 32 functions from `AddAudioEvent` (`004F6420`) to `Terminate`
 (`004FB8C0`) are in `src/Game/Audio/AEVehicleAudioEntity.cpp`, 26 matching and 5 drafts (`AddAudioEvent(int, CEntity *)`,
 `Initialise`, `ProcessVehicleRoadNoise`, `PlayHornOrSiren`, `ProcessTrainTrackSound`, each 3 to a few dozen bytes off with
 the difference in its comment). `AddAudioEvent(int, float)` (4.4 KB) wasn't started. The file is in address order, and its
@@ -20,6 +20,6 @@ files (early returns and -1 in a register, a parenthesised product, clamping a l
 **Decided:** the destructor at `006D0A10` and the stubs `sub_6D0A80` to `dummy_6D0AF0` stay in asm: they sit right before
 `Vehicle.cpp`'s first function (`6d0b10`), so they're that file's out-of-line inline copies, and the destructor can only be
 compiled from a file that destroys a `CAEVehicleAudioEntity` (`CVehicle`'s constructor or destructor), none of which is
-matched yet. `ProcessVehicleFlatTyre` has a FAKEMATCH (#1011) for a doubled `Volume = -100.0f`.
+matched yet. `ProcessVehicleFlatTyre` has a FAKEMATCH (sa_modern#1011) for a doubled `Volume = -100.0f`.
 
-**Next:** `AddAudioEvent(int, float)`, the five drafts, and the rest of #137 from `ProcessPlayerVehicleEngine` on.
+**Next:** `AddAudioEvent(int, float)`, the five drafts, and the rest of sa_modern#137 from `ProcessPlayerVehicleEngine` on.

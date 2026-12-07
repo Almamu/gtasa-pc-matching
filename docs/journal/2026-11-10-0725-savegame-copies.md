@@ -1,6 +1,6 @@
 # 2026-11-10: four inline copies other compiled files emit
 
-**Done:** 4 inline copies on #219's list match, compiled from files that already emit them, with no source change:
+**Done:** 4 inline copies on sa_modern#219's list match, compiled from files that already emit them, with no source change:
 
 - 5d28b0: `??1CPedSaveStructure@@QAE@XZ`, from savegame_overlay.cpp
 - 5d28f0: `??1CVehicleSaveStructure@@QAE@XZ`, from savegame_overlay.cpp

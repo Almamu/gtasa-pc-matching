@@ -9,7 +9,7 @@ sets the members in the body while libGTASA's stores sit on lines above the cons
 **Try:** clang gives each mem-initializer's store the line its entry is written on. Both clang and cl 13 still
 initialise in declaration order, so the list's text order never changes a byte. libGTASA's store lines therefore give
 the original's text order of the list, and a store on a line above the `{` row (the prologue row, where the vtable store
-also sits) can only be a list entry. ord2 (#4012) put 89 constructors in that order, all with the same bytes. Each row
+also sits) can only be a list entry. ord2 (sa_modern#4012) put 89 constructors in that order, all with the same bytes. Each row
 below was re-read:
 
 - **A list in another order.** `CTaskSimpleSitDown::CTaskSimpleSitDown` (631030) has the base constructor at 1307:3,
@@ -35,12 +35,12 @@ list has two more lines than our entries) and `CEventGroup::CEventGroup` (its lo
 `~/.cache/gtasa-pc/fm/ord2/` (`ordx.py` finds the inversions, `prop.py` reorders a list, `conv.py` moves body stores
 into one), and the table is `~/.cache/gtasa-pc/fm/ord2-result.txt`.
 
-**The base class's call places an explicit base initializer (aud41, #4032).** With an implicit base initializer,
+**The base class's call places an explicit base initializer (aud41, sa_modern#4032).** With an implicit base initializer,
 r15c puts the `bl` to the base constructor on the signature line. Where libGTASA has it at column 3 on the list's
 first line, the list started with an explicit `CTaskSimple()` or `CTaskComplex()`. `CTaskSimpleSitIdle` (631160) has
 it at -4:3 and `CTaskComplexWalkRoundCar` (6541b0) at -8:3, so both lists now start with the base, and a `CTaskTimer`
 member's explicit default initializer gave up its line (the member gets the same constructor call either way). mil
-(#4028) put 40 more constructors' stores where the rows put them, and aud41 left seven more base-call constructors as
+(sa_modern#4028) put 40 more constructors' stores where the rows put them, and aud41 left seven more base-call constructors as
 leads (`~/.cache/gtasa-pc/fm/aud41-result.txt`).
 
 This is the cheapest backed order fix there is: it costs no byte and no symbol. Most of the sweep's other "order" flags
@@ -48,7 +48,7 @@ weren't real, as
 [the rsw12 caveats](2026-11-24-0257-rsw12s-sweep-classes-over-report-line-0-is-the-first-rows-line-order-flags-come-from-androids-inlined-callees-and-e-is-no-list-not-no-location.md)
 say.
 
-**mil's sweep of the other 553 constructors (#4028) added three readings.** It moved 40 constructors in 18 files, with
+**mil's sweep of the other 553 constructors (sa_modern#4028) added three readings.** It moved 40 constructors in 18 files, with
 the same bytes. Each row below was re-read:
 
 - **A row on the signature line, at the column after `) : `, is a list written on that line.** `CPedIK::CPedIK` (5fd8c0)
@@ -68,14 +68,14 @@ the same bytes. Each row below was re-read:
   neighbours puts them on the free lines 4915 and 4918 (TaskAttack.cpp:3879-3887). Where that would scatter them
   (`CPedIntelligence`) or libGTASA's list has more or fewer lines than ours, only the rowed entries' order changed.
 
-Since then aud42 (#4047) gave twelve more constructors an explicit base initializer, ten of them read from an
-inlined base's call line, and mil2 (#4042) found the `{ Init(); }` bodies. Both are in
+Since then aud42 (sa_modern#4047) gave twelve more constructors an explicit base initializer, ten of them read from an
+inlined base's call line, and mil2 (sa_modern#4042) found the `{ Init(); }` bodies. Both are in
 [the inlined constructors file](2026-11-24-0551-an-inlined-constructors-call-line-shows-how-a-constructor-was-written-decl-plus-0-is-an-implicit-base-a-list-line-an-explicit-one-and-a-same-class-init-at-decl-plus-2-a-body-of-init.md).
-mil2 also landed aud41's seven base-call leads and mil's three waiting on #4017 (ProstituteSolicit's 19 body stores
+mil2 also landed aud41's seven base-call leads and mil's three waiting on sa_modern#4017 (ProstituteSolicit's 19 body stores
 into the list, Facial's two list entries into the body, HoldEntity's list order). Use rsw12's whole-definition splice
 for any list form: splx.py and splxf.py splice only the body, so the list stays Android's (aud41).
 
-**Byte-different splices still give the lines: pair the stores by member offset (mil3, #4055).** Where the splice's
+**Byte-different splices still give the lines: pair the stores by member offset (mil3, sa_modern#4055).** Where the splice's
 bytes differ from libGTASA's (a PC-only value, a mobile edit), the rows can't be paired by code offset. mil3 aligned
 the two instruction streams on their equal runs and then paired each store by its `[reg, #imm]`, the member's offset.
 An `stm` or `strd` that merges two members hides one of them, so read those from the listing by hand. mil3 landed four

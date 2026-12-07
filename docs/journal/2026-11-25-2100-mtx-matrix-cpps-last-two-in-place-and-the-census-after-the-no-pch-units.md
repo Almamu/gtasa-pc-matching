@@ -1,9 +1,9 @@
-# 2026-11-25: #3750 (mtx) Matrix.cpp's last two in place, and the census after the no-PCH units
+# 2026-11-25: sa_modern#3750 (mtx) Matrix.cpp's last two in place, and the census after the no-PCH units
 
-**Asked:** after #4153 (14 units built without the precompiled header, 121 to 89), put Matrix.cpp's last two in place
+**Asked:** after sa_modern#4153 (14 units built without the precompiled header, 121 to 89), put Matrix.cpp's last two in place
 by definition order: `SetRotate(const CQuaternion &)`, which only matched in Android's place while the `.pch` held it,
 and `SetUnity`, which comes out late. Then take a fresh census of what's left, apply whatever definition-order or
-include-order moves the model finds, and record the rest per unit on #3750.
+include-order moves the model finds, and record the rest per unit on sa_modern#3750.
 
 **Answer:** Matrix.cpp is at 0, so the game's functions out of place go from 89 to **87** of 11735, in 45 objects (46).
 Nothing else moves under the model: ord10's single and paired search, Android's whole order (ord11's `andall.sh`) and

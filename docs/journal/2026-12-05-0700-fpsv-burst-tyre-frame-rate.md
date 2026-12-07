@@ -1,6 +1,6 @@
-# 2026-12-05: a burst tyre pulls a car or a bike as much at every frame rate (GTA_FIXES, fpsV, #4956)
+# 2026-12-05: a burst tyre pulls a car or a bike as much at every frame rate (GTA_FIXES, fpsV, sa_modern#4956)
 
-Part of #4427 and #4956, item O19 of fpsO's second static audit of src/Game, left open by fpsS (a kick held once every
+Part of sa_modern#4427 and sa_modern#4956, item O19 of fpsO's second static audit of src/Game, left open by fpsS (a kick held once every
 40 ms only got part of the pull back). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null

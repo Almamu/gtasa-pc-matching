@@ -1,6 +1,6 @@
 # 2026-11-10: CTaskGangHassleVehicle::ControlSubTask matches
 
-**Done:** #259's `CTaskGangHassleVehicle::ControlSubTask` (`6637c0`, 2528 bytes), from Android's, in four compiles. The
+**Done:** sa_modern#259's `CTaskGangHassleVehicle::ControlSubTask` (`6637c0`, 2528 bytes), from Android's, in four compiles. The
 classes it needed (`CTaskSimpleFight`, `CTaskSimpleShakeFist`, `CCollision::ProcessColModels`) have landed since zsrv
 left it. TaskGangs.cpp gains `Collision.h` and `ColPoint.h` and the three car hassle anim IDs (296 to 298) next to the
 file's other Android anim constants; nothing else in the file moved.

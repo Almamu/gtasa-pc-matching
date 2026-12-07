@@ -1,6 +1,6 @@
-# 2026-12-06: the camera stays pulled in after a collision at high frame rates (GTA_FIXES, fpsMis2, #4956)
+# 2026-12-06: the camera stays pulled in after a collision at high frame rates (GTA_FIXES, fpsMis2, sa_modern#4956)
 
-Part of #4956, from fpsMis2's mission-level runs at 30, 240, 500, 1000 and 2000 fps, after #5401's reporter asked for
+Part of sa_modern#4956, from fpsMis2's mission-level runs at 30, 240, 500, 1000 and 2000 fps, after sa_modern#5401's reporter asked for
 the game to behave with the limiter off. Earlier mission runs (fpsMis) stopped at 140 fps, where this doesn't show.
 
 **How it was found.** A measuring tree of main with the scene hook, hookA's mission start and fpsMis's scratch logger
@@ -43,7 +43,7 @@ make the runs diverge.
 
 **Fix (GTA_FIXES).** Both values are a time step's share of PC's per-frame ones, `Min(1, timestep * 0.625)`: all of
 them in a frame of 32 ms or more (1.6 of time step), so PC's 25 fps and 30 fps frames keep PC's values to the bit
-(#4956's rule after fpsAud4: 25 and 30 fps identical to PC), and shorter frames take 31.25 fps's per second. The
+(sa_modern#4956's rule after fpsAud4: 25 and 30 fps identical to PC), and shorter frames take 31.25 fps's per second. The
 zoom-out's own rate (`speedZoomOut` times the time step) was already per time step. PC's code stays in `#else`.
 
 Kit (zsrv's scratch): `fpsMis2/kit` (`camtest.sh`, `camsum.py`, `matrix.sh`, `rates.py`) and the measuring tree's diff.

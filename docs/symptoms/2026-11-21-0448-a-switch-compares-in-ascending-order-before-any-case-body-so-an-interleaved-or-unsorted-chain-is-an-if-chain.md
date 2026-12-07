@@ -33,7 +33,7 @@ k; jne; test edx, edx; je` pairs after a `cdq`, still all ahead of the bodies. O
 [11-14-1103](2026-11-14-1103-cl13-lowers-a-small-switch-as-a-sub-chain-only-when-a-delta-is-1-or-2.md)). Under /O1 cl
 writes chains of subtractions up to 7 targets and tables only from 8, but the game is built /O2.
 
-This settles the switches that #3403 lists as cl-needs-ours. PC's text there is an if chain, unlike mobile's, so ours
+This settles the switches that sa_modern#3403 lists as cl-needs-ours. PC's text there is an if chain, unlike mobile's, so ours
 stays:
 
 - `CTaskSimpleFight::GetHitLevel` (5bd360): PC compares `'H'`, `'L'`, `'G'`, `'B'` (0x48, 0x4c, 0x47, 0x42) in
@@ -44,7 +44,7 @@ stays:
 - `CClothes::RequestMotionGroupAnims` (5a8120): 0x37 and 0x38 give `sub eax, 0x37; je; dec eax; je` from a switch, where
   PC has `cmp ebx, 0x37; jne` and then `cmp ebx, 0x38`, with the `add edi, 0x63e7` that both later arms share moved
   between the two compares.
-- `CTrafficLights::DisplayActualLight`'s ped lights (49dab0, #2808's PedLight): PC tests `cmp eax, 2` (RED) and then
+- `CTrafficLights::DisplayActualLight`'s ped lights (49dab0, sa_modern#2808's PedLight): PC tests `cmp eax, 2` (RED) and then
   `test eax, eax` (GREEN). Android's `switch (LightForPeds())` with its `default:` falling into GREEN gives `sub eax, 0;
   je; sub eax, 2; je` (t/tl.cpp), and so do the other four switches on 0 and 2 or on 0, 1 and 2 tried there (an
 `(int)` cast, the cases reordered, GREEN's draw repeated in the default, YELLOW as a case of its own). PC's dispatch is our if chain over one value,

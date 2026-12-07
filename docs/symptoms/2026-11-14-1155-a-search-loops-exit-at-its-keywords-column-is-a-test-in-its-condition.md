@@ -14,7 +14,7 @@ the loop's condition (`while (i < 32 && !(a[i].x == k)) i++;`, or the same as a 
 column, the step at the `<` and the compare at the `&&`, and a `for`'s `++` has no row of its own. In
 `CSkidmarks::RegisterOne` (720930) libGTASA has 598:2 / 598:12 / 598:32 and 704:3 / 704:11 / 704:30 (each loop's
 exit at its keyword), and the second loop's `C++` on its own line, 706:5, so that one is a `while` whose body is
-`C++;`. Both written as `while (C < 32 && ...) C++;` the function matches with no FAKEMATCH (#1803's skidmarks spot),
+`C++;`. Both written as `while (C < 32 && ...) C++;` the function matches with no FAKEMATCH (sa_modern#1803's skidmarks spot),
 where Android's `for`s with a break inline `IsSphereVisible` (0x5bd bytes against 0x590). The first loop's rows are
 the same for a `for` with the test in its condition, so its columns (the `<` at 12, the `&&` at 32, against 11/16 for
 `while (C < 32 &&` and 16/21 for `for (C = 0; C < 32 &&`) and cl's verdict are what say `while`. Both bounds are a

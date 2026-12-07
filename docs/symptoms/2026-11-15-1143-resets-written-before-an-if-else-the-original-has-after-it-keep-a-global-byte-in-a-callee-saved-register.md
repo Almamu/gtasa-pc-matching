@@ -11,7 +11,7 @@ sits in the join of an if/else that tests the global byte, where Android's text,
 
 **Try:** move the resets after the if/else. cl moves no store across a branch, so the join is where the original's
 source had them. The global byte's range then ends at its last test and no longer reaches the resets' block (n=7 in
-`CFont::ProcessCurrentString`, 71a220), so its #2451 priority falls from -38 to -58 and the local (-52) is coloured
+`CFont::ProcessCurrentString`, 71a220), so its sa_modern#2451 priority falls from -38 to -58 and the local (-52) is coloured
 first. With the other stores put after the branches they follow in the original (an else-arm store of TempCoorx = x
 in both arms that set it, and fCurrentX's 0 in an else arm), 71a220 went from 45 masked instructions to 3. Generalises
-#2616's repeated store: look in the original's join and else blocks for stores the draft makes before the branch.
+sa_modern#2616's repeated store: look in the original's join and else blocks for stores the draft makes before the branch.

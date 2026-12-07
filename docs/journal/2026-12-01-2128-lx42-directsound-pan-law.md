@@ -1,11 +1,11 @@
-# 2026-12-01: Linux port: DirectSound's software-3D pan law in dsound_openal.cpp (lx42, #4771)
+# 2026-12-01: Linux port: DirectSound's software-3D pan law in dsound_openal.cpp (lx42, sa_modern#4771)
 
 **Done:**
 
 - `dslevels.cpp` got 21 more cases: azimuths 22.5°, 67.5° and 135°, elevations from 10° to 80° up and 45° down,
   distances from 0.5 m to 4 m, and a source at the listener. They were measured on the user's laptop (Windows 11,
   software 3D, stereo wide speakers) with the same program and WASAPI loopback, as win1 measured the first eight
-  (#4770).
+  (sa_modern#4770).
 - The law fits all 28 3D cases within 0.2 dB. It is constant power at -4.8 dB, the right channel taking (1 + t) / 2
   and the left (1 - t) / 2. t is the tangent of half the horizontal azimuth, x / (h + |y| + 0.0183 |z|), scaled by
   h / 2.5 within 2.5 m horizontally. See docs/linux-port.md, Real Windows results.
@@ -24,4 +24,4 @@ nothing (above is as ahead), and a source to the side and above isn't fully in o
 only DirectSound's default minimum distance (1 m) measured, the 2.5 m can't be told apart from 2.5 × the minimum
 distance. The game never sets one.
 
-**Next:** nothing on the pan. #4735 still has the gamma ramp by eye, the post effects and an underwater scene.
+**Next:** nothing on the pan. sa_modern#4735 still has the gamma ramp by eye, the post effects and an underwater scene.

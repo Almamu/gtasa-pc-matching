@@ -1,6 +1,6 @@
-# 2026-12-04: boats plane and the Skimmer takes off the same at every frame rate (GTA_FIXES, fpsB, #4956)
+# 2026-12-04: boats plane and the Skimmer takes off the same at every frame rate (GTA_FIXES, fpsB, sa_modern#4956)
 
-Part of #4427 and #4956 (row 14: "the Skimmer's take-off speed differs with the limiter"). The reference for these fixes
+Part of sa_modern#4427 and sa_modern#4956 (row 14: "the Skimmer's take-off speed differs with the limiter"). The reference for these fixes
 is 25 fps.
 
 **Measured.** A scratch addition to `scene-hook.patch` (not committed): the scene's vehicle made on the sea off Santa

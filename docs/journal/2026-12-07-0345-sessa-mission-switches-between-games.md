@@ -1,12 +1,12 @@
-# 2026-12-07: a mission's world switches are reset between games (GTA_FIXES, sessA, #4427)
+# 2026-12-07: a mission's world switches are reset between games (GTA_FIXES, sessA, sa_modern#4427)
 
-A fix of PC's own bug, found by sessA's two-session differential of the Linux port (#4427). The matching builds don't
+A fix of PC's own bug, found by sessA's two-session differential of the Linux port (sa_modern#4427). The matching builds don't
 define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** Every differential before this one ran one session per process. sessA's scratch harness plays session A,
 then loads a save (or starts a New Game) through the pause menu's own path (`DoSettingsBeforeStartingAGame`,
 `WantsToLoad`) in the same process. It dumps the game's statics after the restart, and prints a census of every global
-that `CMissionCleanup::Process` puts back. Session A was one of 68 missions, started by #5342's hook on fpsF's "Los
+that `CMissionCleanup::Process` puts back. Session A was one of 68 missions, started by sa_modern#5342's hook on fpsF's "Los
 Sepulcros" save with FM's autopilot for up to 150 s, and session B was the same save loaded again, or a New Game.
 Measured against a fresh process, eight missions left values in the next game:
 

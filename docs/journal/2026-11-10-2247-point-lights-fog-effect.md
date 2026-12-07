@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CPointLights::RenderFogEffect` (7002d0, #297) is a draft in `PointLights.cpp`. It's Android's source changed to the
+- `CPointLights::RenderFogEffect` (7002d0, sa_modern#297) is a draft in `PointLights.cpp`. It's Android's source changed to the
   PC's older shape:
   - the coordinates are cut to 16 bits (`(Int16)MinX`) and rounded down with `X - X % 4`;
   - the sprite's index is `((X >> 2) ^ (Y >> 2)) & 15` (`X / 2` for point lights), tested on its low bit and then

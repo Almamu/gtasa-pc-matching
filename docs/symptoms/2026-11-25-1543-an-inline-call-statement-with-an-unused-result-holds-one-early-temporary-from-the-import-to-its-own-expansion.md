@@ -5,7 +5,7 @@ Family: calls
 **Symptom:** a probe that is an inline call whose result nobody uses (`CModelInfo::GetModelInfo(i);`) matches in some
 places and not in others, and it isn't clear what it holds or for how long.
 
-**Try:** diff the hooked symbol timelines with and without it. lds (#4139, 2026-11-25, PrintMap 575130; pool hooks on
+**Try:** diff the hooked symbol timelines with and without it. lds (sa_modern#4139, 2026-11-25, PrintMap 575130; pool hooks on
 the logging C2, `~/.cache/gtasa-pc/fm/lds/kit/tl.py` and `pers.py`) found the probe's events:
 
 - at the import (the whole function is imported before any inline expansion): 2 early-class (`c0`) allocations and 1
@@ -25,4 +25,4 @@ Compare a float bracket pair, whose early temporary is held through the late pas
 itself. A readable stand-in for such a probe is an inline call with a used result expanded after the race, at a place
 where it gives the same code.
 
-**Issues:** #2970 (the mechanism of its probe).
+**Issues:** gtasa-windows-matching#14 (the mechanism of its probe).

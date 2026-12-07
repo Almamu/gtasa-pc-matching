@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a body that the original writes in pass 1 is held to the end in ours by the `.pch` offset rule
 ([11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)),
-and no change to the `.pch`'s contents or order can free it. hld5 found two (#3750
+and no change to the `.pch`'s contents or order can free it. hld5 found two (sa_modern#3750
 [7238726871](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7238726871)):
 
 - fluff.obj's CEscalator(), the unit's first record, at `ex` offset 0x18. It inlines CVector() (our `.pch` 0x33fe) and
@@ -42,7 +42,7 @@ in the unit and Translate at 21,687 in the `.pch`. It fits a `.pch` without matr
 This is evidence for the maintainer's open `.pch` decision, not a conclusion. That decision covers pcho's options C1
 and C2
 ([pcho's entry](../journal/2026-11-28-0414-pcho-the-precompiled-headers-options-each-built-and-measured-for-the-maintainers-decision.md))
-and uil2's two `.pch` places (#3751
+and uil2's two `.pch` places (sa_modern#3751
 [7234977243](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7234977243)). The bounds assume our
 `ex` offsets equal the original's, and they come from hld5's model, which misses vtable-only virtual bodies
 ([the predictor file](2026-11-28-1157-hld5s-whole-program-hold-predictor-p-f-s-puts-our-order-right-but-for-1697-of-24810-functions-and-a-call-to-a-waiting-out-of-line-function-waits-too.md)).

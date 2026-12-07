@@ -60,7 +60,7 @@ const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's TaskCarAccessories.cpp has 41 of their 41 values as literals too, and
-// no name is known for them, so they stay numbers (#4452).
+// no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(
     CVehicle *pTargetVehicle, const int iMoveState, const bool bIsDriver, const int iTargetSeat,
@@ -287,7 +287,7 @@ CTask *CTaskComplexGoToCarDoorAndStandStill::CreateSubTask(const int iSubTaskTyp
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
         break;
-    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #3418). Android has
+    // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#3418). Android has
     // no default, but spliced into Android's file under r15c it gives libGTASA's code, location lists and rows (its
     // store has no row of its own), so libGTASA can't tell; without it cl lowers the switch to a sub chain
     default:

@@ -1,22 +1,22 @@
-# 2026-12-06: GARAG1's crash in the GTA_FIXES=OFF port is #5354's brief overflow; CPlaceName::Display's no-zone name (GTA_FIXES, placeA)
+# 2026-12-06: GARAG1's crash in the GTA_FIXES=OFF port is sa_modern#5354's brief overflow; CPlaceName::Display's no-zone name (GTA_FIXES, placeA)
 
-fixDiff's ON-against-OFF mission differential (#4427) left two leads in `CPlaceName::Display`:
+fixDiff's ON-against-OFF mission differential (sa_modern#4427) left two leads in `CPlaceName::Display`:
 - GARAG1's opening cutscene crashed the `-DGTASA_FIXES=OFF` port in 2 of 15 runs, with a SIGSEGV in
   `CKeyArray::BinarySearch` reached through `CText::Get` <- `CZone::GetTranslatedName` <- `CPlaceName::Display`;
 - `Display` passes an uninitialised `DisplayName` on when there's no zone.
 
 **Done.**
 - Builds: fixDiff's kit at its base (0a4d06887), x86-64 clang 23 -O3 headless null-renderer ports, fpsF's save, the
-  #5342 hook starting GARAG1 at Grove Street with a fixed 1000/30 ms step. Three builds:
+  sa_modern#5342 hook starting GARAG1 at Grove Street with a fixed 1000/30 ms step. Three builds:
   - `off`;
-  - `off` with only `CMessages::AddToPreviousBriefArray`'s bound tested first (#5354's line, forced in the `#else`);
+  - `off` with only `CMessages::AddToPreviousBriefArray`'s bound tested first (sa_modern#5354's line, forced in the `#else`);
   - `on`.
 - GARAG1 to 10 s of game time, 12-16 runs at once:
 
   | build | crashed |
   |---|---|
   | off | 42 of 196 |
-  | off with #5354's brief line | 0 of 148 |
+  | off with sa_modern#5354's brief line | 0 of 148 |
   | on | 0 of 248 |
 
   All 42 crashes are at the same two addresses, `CText::Get` (text.cpp:135) called from `CPlaceName::Display`.
@@ -31,7 +31,7 @@ fixDiff's ON-against-OFF mission differential (#4427) left two leads in `CPlaceN
   the mission key array shows a subtitle's shift setting it to {NULL, 1443116528} after that.
 
 **Learned.**
-- The cause is #5354's, not a new one. clang 23 drops the bound of PC's brief-history scan. Its `GTA_FIXES` fix
+- The cause is sa_modern#5354's, not a new one. clang 23 drops the bound of PC's brief-history scan. Its `GTA_FIXES` fix
   only reaches the ON build, so the OFF port still writes the history over `TheText`.
 - How the shifted fields line up depends on how many subtitles were added by the time of the place name's lookup, and
   that varies with load. The same seed crashed in one batch and not in another (s8). The seed has no effect, and the
@@ -47,6 +47,6 @@ fixDiff's ON-against-OFF mission differential (#4427) left two leads in `CPlaceN
 
 **Decided.**
 - `CPlaceName::Display`: Android's `else DisplayName = NULL;`, under `GTA_FIXES`, with PC's text in the `#else`.
-- No new fix for the crash. #5354 already fixes it under `GTA_FIXES`. Whether the OFF port should take bound-first
-  fixes like #5349's and #5354's unconditionally is the maintainer's call. They don't change PC's behaviour, only what
+- No new fix for the crash. sa_modern#5354 already fixes it under `GTA_FIXES`. Whether the OFF port should take bound-first
+  fixes like sa_modern#5349's and sa_modern#5354's unconditionally is the maintainer's call. They don't change PC's behaviour, only what
   clang 22 and 23 make of it. ubD found that no compiler flag turns this off.

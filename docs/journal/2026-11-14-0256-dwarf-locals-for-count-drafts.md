@@ -1,6 +1,6 @@
 # 2026-11-14: the original's DWARF against the count drafts (dlocals)
 
-**Done.** Followed #2367's rule (compare a count draft and its inlined helpers with `../gtasa-android/tools/locals.py`
+**Done.** Followed sa_modern#2367's rule (compare a count draft and its inlined helpers with `../gtasa-android/tools/locals.py`
 before probing) on the drafts whose comments record a symbol or C2-temporary count: PrintMap (575130),
 CreateRoadsignAtomicA (6feda0), CRope::Update (557530), pluginEnvMatStreamWriteCB (5d8cd0) and PreprocessHierarchy
 (4c8e60), and read the DWARF of GetIsLineOfSightClear (5f5a30), CCover::Update (6997e0), CInformGroupEventQueue::Add

@@ -8,8 +8,8 @@ and not in the original, or the other way round, because of an inline in a share
 its callee and the other behind it (ord6's rule,
 [11-24-1058](2026-11-24-1058-an-inline-that-calls-an-inline-whose-body-comes-later-is-compiled-at-the-end-of-the-unit-and-no-il-releases-its-callers.md)).
 
-**Try:** build the whole table at once and compare it with our headers, instead of one header at a time. ordw (#4110,
-#3750) did this with ordy's reading of the specification DIEs
+**Try:** build the whole table at once and compare it with our headers, instead of one header at a time. ordw (sa_modern#4110,
+sa_modern#3750) did this with ordy's reading of the specification DIEs
 ([11-24-2250 (DWARF lines)](2026-11-24-2250-libgtasas-specification-dies-give-each-header-inlines-definition-line-so-an-in-class-body-the-dwarf-has-after-the-class-shows-which-inlines-waited-in-the-original.md)).
 Its kit is in `~/.cache/gtasa-pc/fm/ordw/kit/`:
 
@@ -23,7 +23,7 @@ Its kit is in `~/.cache/gtasa-pc/fm/ordw/kit/`:
 
 Five headers differed in a way that changes waits. All the lines below are libGTASA's, from the DWARF:
 
-| header | libGTASA | ours before #4110 | what waits | symbols per reader |
+| header | libGTASA | ours before sa_modern#4110 | what waits | symbols per reader |
 |---|---|---|---|---|
 | matrix.h | `Translate(float, float, float)` after the class (242), `Translate(const CVector &)` in it (123) | both in the class, float overload first | `Translate(const CVector &)` and its callers: QuadBike's PreRender, Vehicle.cpp's and Automobile.cpp's | +4 |
 | ModelInfo.h | `GetModelInfo(int)` after the class (110), `GetColModel(int)` and `GetBoundingBox(int)` in it (82, 83) | the other way round | every caller of `GetColModel(int)` and `GetBoundingBox(int)`: Entity, World, Object, Vehicle, TaskGoTo, Interior, Ropes, Physical, garages, Trailer, carctrl, Events | -2 |
@@ -31,7 +31,7 @@ Five headers differed in a way that changes waits. All the lines below are libGT
 | Pool.h | `GetIsFree`, `GetReference`, `SetIsFree`, `SetReference` in the class (80, 81, 93, 97); `New`, `Delete`, `Init` and the rest after it (197-424) | accessors in the class, below `New` and `Delete` | nothing in libGTASA; in ours, every pooled class's `operator new` and `delete` ([2353 (templates)](2026-11-24-2353-class-template-members-wait-by-the-same-rule-so-a-pools-flag-accessors-below-new-and-delete-held-every-pooled-operator-new-and-delete.md)) | 0 |
 | AnimManager.h | `GetAnimBlendAssoc` in the class (150) | after the class | nothing (the payment) | -2 |
 
-#4110 put ours in libGTASA's order for the first four, as matrix.h:107-108 and 145-150, ModelInfo.h:6, 41, 79-80 and
+sa_modern#4110 put ours in libGTASA's order for the first four, as matrix.h:107-108 and 145-150, ModelInfo.h:6, 41, 79-80 and
 85-88, PtrList.h:105-142 and Pool.h:19-37 now have them. matrix.h and AnimManager.h are in the precompiled header, so
 their +4 and -2 reach every unit. ModelInfo.h's -2 reaches every unit that reads it, which is every count-fragile cl
 13 unit but SurfaceTable.cpp. The net is 0 in all of those, and +2 in SurfaceTable, inside its room. What each kind of
@@ -47,7 +47,7 @@ move costs is in [11-24-2250
   Population 7 to 10.
 
 All five together, then `reorder.py --rounds 2` on the units they change, took the count from 278 to 215 of 11810 on
-27d2206eb (#4108 in), and from 93 objects to 83. COMDATs from the wrong object stayed 0 of 16173, `.rdata` went from
+27d2206eb (sa_modern#4108 in), and from 93 objects to 83. COMDATs from the wrong object stayed 0 of 16173, `.rdata` went from
 296 to 298 of 331, and no object's `.data` or `.bss` layout changed. The bytes are the same. reorder.py gave carctrl
 19 to 3, Population 10 to 2, PedGeometryAnalyser 4 to 0, TaskCarUtils 3 to 1, TaskSecondary 3 to 1, TaskCar 2 to 1,
 TaskGoTo 4 to 3, Automobile 6 to 3 and TaskAttack 7 to 6. TaskPolice.cpp went from 2 to 3, the only unit that got
@@ -59,7 +59,7 @@ state of the old headers, so the ModelInfo.h move alone took it from 10 to 21. W
 search brought it to 3.
 Judge a header move only after reordering every unit it changes, as ord6 found for Timer.h.
 
-**Judgment calls** (in #4110's body, for the maintainer):
+**Judgment calls** (in sa_modern#4110's body, for the maintainer):
 
 - Pool.h isn't the DWARF's literal layout. Defining `New`, `Delete` and the rest after the class would cost a
   declaration and a definition per function in every Pool.h reader. Moving the four accessors to the top of the
@@ -82,7 +82,7 @@ calls hold up:
 
 - **AnimManager.h is a correction, not only a payment.** libGTASA's DWARF declares `GetAnimBlendAssoc` at 150, and its
   definition DIEs, in 15 compile units, have no line of their own: a body in the class. Ours had it after the class
-  because the commit for #679 (4a66a4f6c) copied Android's text (Android's AnimManager.h declares it at its line 109 and
+  because the commit for sa_modern#679 (4a66a4f6c) copied Android's text (Android's AnimManager.h declares it at its line 109 and
   defines it after the class at 136). That's Android's own layout, not one copied from ours. So the -2 that pays for the
   other moves comes from a header the DWARF backs, and it doesn't steer anything.
 - **Pool.h's accessors-first is the cheapest layout with the DWARF's waits.** The DWARF's literal layout puts about
@@ -95,11 +95,11 @@ calls hold up:
   the include at the top is the simplest readable way.
 - **TaskPolice.cpp's 2 to 3 is the cost of a correct ModelInfo.h.** `CTaskComplexPolicePursuit::CreateSubTask` waits
   on the in-class `GetColModel(int)`, which the original's text calls there: libGTASA inlines it at its
-  TaskPolice.cpp:1311. No definition order gets under 3. ordr's #4113 got it back to 2 by writing the inline's body
+  TaskPolice.cpp:1311. No definition order gets under 3. ordr's sa_modern#4113 got it back to 2 by writing the inline's body
   out at the call
   ([11-25-0139 (written out)](2026-11-25-0139-a-caller-held-by-a-waiting-in-class-inline-comes-out-in-place-when-the-inlines-body-is-written-out-at-the-call.md)).
 
-**Re-checked after #4110 (ordr, #4113).** ordr regenerated the comparison on main 63e59f452 and matched it against
+**Re-checked after sa_modern#4110 (ordr, sa_modern#4113).** ordr regenerated the comparison on main 63e59f452 and matched it against
 the held functions of all 82 units with anything out of place. Every flip left is a name collision across classes,
 so no header move pays: PedIntelligence.h's GetTaskSecondaryDuck, Say and Attack call CTaskManager's
 GetTaskSecondary, not CPedIntelligence's; TaskBasic.h's `Contains` makes virtual GetTaskType calls; LinkList.h's

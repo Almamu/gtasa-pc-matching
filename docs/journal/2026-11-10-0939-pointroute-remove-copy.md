@@ -1,6 +1,6 @@
 # 2026-11-10: CPointRoute::Remove, TaskSeekEntity.cpp's copy
 
-**Done:** 1 inline copies on #237's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#237's list match, compiled from files that already emit them, with no source change:
 
 - 5f13a0: `?Remove@CPointRoute@@QAEXH@Z`, from TaskSeekEntity.cpp
 

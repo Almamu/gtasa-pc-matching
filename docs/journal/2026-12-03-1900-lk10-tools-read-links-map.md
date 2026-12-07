@@ -1,4 +1,4 @@
-# 2026-12-03: the tools read LINK's own map; the response file is the order's source of truth (#4869, first of two)
+# 2026-12-03: the tools read LINK's own map; the response file is the order's source of truth (sa_modern#4869, first of two)
 
 **Done:** every reader of the script's layout map (build/obj/gta_sa.map) that the build and the gates use now reads
 LINK's own /MAP of the matching link, build/link7/gta_sa.map, through the new `tools/linkmap.py`. The order a link
@@ -10,7 +10,7 @@ takes comes from the checked-in response file:
   uncontested names, config/labels/'s labels, the libraries' labels (`linksymbols.script_names`). So are LINK's own
   delay-load names (`__tailMerge_*`, `__sz_*`, `__NULL_DELAY_IMPORT_DESCRIPTOR`, `\177*_NULL_THUNK_DATA_DL[ABN]`).
   build/gta_sa.symbols.txt and gta_sa_normal.symbols.txt are byte for byte what origin/main's linksymbols.py writes
-  from the layout map of the same build, 24,926 lines each. The 2,394 real data names this leaves out are #4873's.
+  from the layout map of the same build, 24,926 lines each. The 2,394 real data names this leaves out are sa_modern#4873's.
 - `try-func.py`'s labels: LINK's publics and statics as the objects name them (no underscore to guess back), plus
   config/labels/' labels by their slot's base, for the accept path's alias rows. `try-func.py --all` 0 failed.
 - `bss-order.py`'s original addresses: LINK's publics, and the file's own statics by its object (a RenderWare member

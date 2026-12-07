@@ -17,7 +17,7 @@ temporary when an earlier use dominates it: one `found_pack = true` is an immedi
 temporary, which then lives across the calls between them, can only have `ebx`, and has it everywhere in the function, so
 the unrelated stores use `bl` and `ebx` is saved at entry. The flag is a copy of the temporary, takes the same register,
 and the copies leave no instruction. `CMenuManager::ProcessFileActions` (578d60) matched with `found_pack = true;` repeated
-in the `if (fid > 0)` arm, before or after `CloseFile` alike (FAKEMATCH #2113, as Android's has no such line): `refs=4`,
+in the `if (fid > 0)` arm, before or after `CloseFile` alike (FAKEMATCH sa_modern#2113, as Android's has no such line): `refs=4`,
 `_found_pack$ prio=17 weight=10 -> ebx`, the temporary `-> ebx`, SaveSucessFull on the stack. What doesn't do it, each
 removed before the constants are counted or leaving a `cmp`: `== true`, `>= 1` and `< 1` spellings of the tests (the
 constant gets `ebx`, but the `cmp bl` stays), a non-zero initial value for the other local, dead stores to an unused

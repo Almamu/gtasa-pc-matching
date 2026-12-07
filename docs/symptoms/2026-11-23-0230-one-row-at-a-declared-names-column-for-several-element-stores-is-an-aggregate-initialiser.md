@@ -14,9 +14,9 @@ zero stores of `orien` (`strd r5, r5, [sp, #24]` at 5591be, `str r5, [sp, #0x20]
 in the declaration. Ours has it at 19, which is 10 plus the depth's 9. So the rows back Android's `float orien[3] =
 {0.0f, 0.0f, 0.0f};`, which is what the tag's text already says the original had.
 
-That doesn't close the tag. #1640's three assignments (Automobile.cpp:4916-4919) stay. The initialiser gives the same
+That doesn't close the tag. sa_modern#1640's three assignments (Automobile.cpp:4916-4919) stay. The initialiser gives the same
 three stores, but the last DotProduct then loads `m_vecMoveSpeed.x` after the forward vector's x, and the original loads
 it first. That is a difference on cl's side (one release order, so no count changes it:
 [11-22-1155](2026-11-22-1155-no-header-count-gives-a-backed-form-pcs-bytes-most-tagged-functions-have-one-release-order.md)).
 Use the rule to back an initialiser elsewhere. Where cl gives the same bytes both ways, write the initialiser. tgrA's
-note is on #1640.
+note is on sa_modern#1640.

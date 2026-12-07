@@ -4,7 +4,7 @@
 claims (Vehicle.cpp, Automobile.cpp and carctrl.cpp for zsrv; Camera.cpp's big functions for SalihOPP; WaterLevel.cpp
 and the audio for zyqvolt). Each was worked from its first difference. Two now match.
 
-- **6669d0 `CTaskComplexProstituteSolicit::ControlSubTask`** (64 masked to 0, FAKEMATCH #2754). Two gaps:
+- **6669d0 `CTaskComplexProstituteSolicit::ControlSubTask`** (64 masked to 0, FAKEMATCH sa_modern#2754). Two gaps:
   - The quit path. The original's failed pad path goes straight to the `= 8000` store and its PROS_01 block has no
     `test bl, bl`; Android's else-if chain keeps that second pad test (cl 13 threads only from a block testing the same
     operands) and gives the constant 3000 iRand's `ebp`. The pad test nested (`if (bPadQuitPressed) { if (...) ...;
@@ -13,7 +13,7 @@ and the audio for zyqvolt). Each was worked from its first difference. Two now m
     the subtraction in each arm (`c ? a.x - v.x : b.x - v.x`) the difference has two definitions, isn't forwarded
     into its push and goes through a slot: 50 to 0, with the original's 0x30 frame. Named `fY`/`fX` locals give the
     same bytes, but the DWARF has none, so they aren't used.
-- **604500 `CCollisionEventScanner::ScanForCollisionEvents`** (224 masked to 0, FAKEMATCH #2755). Three gaps:
+- **604500 `CCollisionEventScanner::ScanForCollisionEvents`** (224 masked to 0, FAKEMATCH sa_modern#2755). Three gaps:
   - The ped, object and building events read `ped.m_fDamageImpulseMagnitude` and `ped.m_pDamageEntity`. With the
     getters, cl 13 keeps the impulse in a front-end `$T` (an EH function, the inlined constructor's float parameter),
     which sat in the sorted frame's first slot and turned every event's argument registers. libGTASA's DWARF has no

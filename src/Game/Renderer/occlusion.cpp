@@ -8,10 +8,10 @@
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../skeleton/skeleton.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855010-8550b0, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855010-8550b0, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 
-// The numbers left bare in this file (#4452) are a box occluder's geometry: its 8 corners and 6 faces, the corners and
+// The numbers left bare in this file (gtasa-windows-matching#32) are a box occluder's geometry: its 8 corners and 6 faces, the corners and
 // faces each edge joins as ProcessLineSegment's and bFaceFacingCamera's subscripts, a flat occluder's 4 corners, and
 // the angles' degrees (360, 180), as Android has them.
 
@@ -537,7 +537,7 @@ bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
 // Matched (ch20, 2026-11-13) from a draft 1055 bytes off, all of them registers and the frame's size: the original
 // keeps the occluder in ebp and the col model in edi and spills the model info (a frame of 0xac), where the draft had
 // the occluder in edi, the col model in ebx and the model info in ebp (0xa8). Two things:
-// - Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2244): the first corner's test is three arms setting
+// - Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2244): the first corner's test is three arms setting
 //   bVisible, where Android has one `||` and one store. In the allocator's log one store puts bVisible at 48, behind
 //   the occluder's address (tv998, 50), and three at 64: registers are allocated before cross-jumping merges the three
 //   `mov bl, 1` into the original's one (docs/symptoms/2026-11-13-1204-a-register-priority-*). The bytes decide three

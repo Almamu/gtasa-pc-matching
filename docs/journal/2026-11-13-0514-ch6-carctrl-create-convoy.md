@@ -1,6 +1,6 @@
 # 2026-11-13: carctrl.cpp's CreateConvoy (ch6)
 
-**Done** (#27): `CCarCtrl::CreateConvoy` (42c740, 1,168 bytes) matches and is accepted (FAKEMATCH #2135).
+**Done** (#27): `CCarCtrl::CreateConvoy` (42c740, 1,168 bytes) matches and is accepted (FAKEMATCH sa_modern#2135).
 
 - The draft was Android's text and 908 bytes off: the original keeps 0 in ebp for the whole function and ours had no
   zero register. One of the original's uses of ebp is a float store, the new car's speed clamped to zero after a

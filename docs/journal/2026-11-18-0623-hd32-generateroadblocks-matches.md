@@ -1,4 +1,4 @@
-# 2026-11-18: hd32, GenerateRoadBlocks (4629e0) matches with a folded test (FAKEMATCH #3175)
+# 2026-11-18: hd32, GenerateRoadBlocks (4629e0) matches with a folded test (FAKEMATCH sa_modern#3175)
 
 **Done:** `CRoadBlocks::GenerateRoadBlocks` (4629e0, #54) matches and is accepted. Its asm and its funclet's are gone.
 
@@ -20,8 +20,8 @@ the late pass and after it.
 - `if (1)` and `if (true)` are folded by the front end and give the old layout.
 
 **Decided:** accepted with `bool bTrue = true; if (bTrue)` round Android's outer test and the init. The else arm ends in
-`goto Script;`. All of it is tagged FAKEMATCH under #3175, which names ProcessCollision's natural form as the closest
+`goto Script;`. All of it is tagged FAKEMATCH under sa_modern#3175, which names ProcessCollision's natural form as the closest
 precedent. The draft's long notes block is replaced by a short comment, as the function now matches.
 
-**Next:** #3175, the statement that made the original's edge. It would be a test that only cl's optimiser folds, ahead
+**Next:** sa_modern#3175, the statement that made the original's edge. It would be a test that only cl's optimiser folds, ahead
 of the outer test, whose false edge goes to the batch.

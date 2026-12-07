@@ -1,6 +1,6 @@
 # 2026-11-16: x42, PickNextNodeRandomly's loop columns
 
-**Done:** followed #2765's lead on 42de80 `CCarCtrl::PickNextNodeRandomly` (libGTASA puts the first loop's compare and
+**Done:** followed sa_modern#2765's lead on 42de80 `CCarCtrl::PickNextNodeRandomly` (libGTASA puts the first loop's compare and
 steps on the `for`'s column) and checked every local's DWARF location. Notes only; the draft is unchanged at 292 (210
 masked) and its comment records the measurements.
 

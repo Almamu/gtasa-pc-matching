@@ -1,8 +1,8 @@
 # rw8: RenderWare drafts, VC6 pass 8 (inlined helpers' return shapes, jump tables, statement placement)
 
-A sweep of the remaining RenderWare drafts (92 on main at 11:00 UTC) for the forms #1965 and #1960/#1961 found.
+A sweep of the remaining RenderWare drafts (92 on main at 11:00 UTC) for the forms sa_modern#1965 and sa_modern#1960/#1961 found.
 
-**Jump tables (#1965/#1727):** every draft whose original has a jump table (14 of them: ChangeVideoMode, the three DXT
+**Jump tables (sa_modern#1965/#1727):** every draft whose original has a jump table (14 of them: ChangeVideoMode, the three DXT
 decompressors, InstWeights, InstV3dMorph, GenerateVertexShader, SkinInstance, Image32GetFromRaster,
 Raster24_32LinearSetFromImage, RasterSetFromImage, SubmitNode, RWSetRenderState and MatFXMaterialCopy) already
 has the same tables, entry for entry (same pattern of shared targets), and no draft has a table where

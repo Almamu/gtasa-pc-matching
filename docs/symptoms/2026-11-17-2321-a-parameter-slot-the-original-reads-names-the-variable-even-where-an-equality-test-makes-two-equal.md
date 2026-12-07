@@ -14,4 +14,4 @@ it twice. The outer test is the same kind of thing: the original has `cmp esi, e
 test, and it keeps a comparison's operands in source order, so the slot and the `cmp`'s operand order are the source's.
 libGTASA can't tell such names apart (clang's GVN replaces one by the other after the `bne`), so where Android's
 decompiled text and the PC slots disagree, the slots win: 6ee5a0 matches with X3 as the seventh argument (the vertex
-X3, Y3, P3, as the other two arms pass it) and `if (Y1 < Y3)`, which closed FAKEMATCH #2769 without a code change.
+X3, Y3, P3, as the other two arms pass it) and `if (Y1 < Y3)`, which closed FAKEMATCH sa_modern#2769 without a code change.

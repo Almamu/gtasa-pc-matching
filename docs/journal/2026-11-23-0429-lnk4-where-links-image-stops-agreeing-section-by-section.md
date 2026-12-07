@@ -1,6 +1,6 @@
-# 2026-11-23: lnk4, where LINK's image stops agreeing with the original, section by section (#3736)
+# 2026-11-23: lnk4, where LINK's image stops agreeing with the original, section by section (sa_modern#3736)
 
-**Job:** with `--emulate-order` standing in for the function order (#3750), run the matching attempt and
+**Job:** with `--emulate-order` standing in for the function order (sa_modern#3750), run the matching attempt and
 postlink.py on it, find each section's first drift and its cause, fix what has evidence, and record the rest.
 
 **Done:**
@@ -55,6 +55,6 @@ byte counts (`--compare`'s first lines) went .rdata 22.41% to 26.89% and .data 9
 - LINK's delay-load pad byte changes between links (`R`, `*`), so it's buffer contents and no input decides it.
 
 **Next:** the 15 functions written out (each its file's order or a definition PC hasn't), replay.cpp's 4 bytes, and
-the 7 IAT slots (the order AEPCTrackLoader.cpp and osw.cpp ask for their imports in). The function order is #3750's.
+the 7 IAT slots (the order AEPCTrackLoader.cpp and osw.cpp ask for their imports in). The function order is sa_modern#3750's.
 
 **Gates:** see the pull request.

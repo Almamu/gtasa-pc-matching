@@ -1,7 +1,7 @@
-# 2026-12-07: the camera snaps forward onto a moving player at 200-300 fps (GTA_FIXES, jit2, #4956)
+# 2026-12-07: the camera snaps forward onto a moving player at 200-300 fps (GTA_FIXES, jit2, sa_modern#4956)
 
-The user's report (row 45 of #4956: on the 64-bit Linux port, uncapped, the camera "jitters", mostly in the jetpack
-and when turning) was still there after #5322 (vsync). jit1 (#5426) found the mouse camera smooth headless, at 140 fps
+The user's report (row 45 of sa_modern#4956: on the 64-bit Linux port, uncapped, the camera "jitters", mostly in the jetpack
+and when turning) was still there after sa_modern#5322 (vsync). jit1 (sa_modern#5426) found the mouse camera smooth headless, at 140 fps
 and uncapped (~3,000 fps), and both are outside the range where this bug is.
 
 **The user's recording.** The maintainer ran a recording build of the user's real session: one line a frame after
@@ -56,7 +56,7 @@ bit-identical between runs.
 timer's least step, so a paused frame's 0 doesn't divide). At a steady speed the estimate is then on the player, as at
 25 fps, and changes of speed are smoothed the same in real time at every rate.
 
-**Not changed.** Camera collision (`CameraColDetAndReact`, #5433's back-off) and the follow camera's own easing. The one
+**Not changed.** Camera collision (`CameraColDetAndReact`, sa_modern#5433's back-off) and the follow camera's own easing. The one
 0.58 m drop in mode 4 of the user's log was not reproduced.
 
 Kit (scratch): `jit2/run.py`, `matrix.sh`, `table.py`, `snaps.py` (the user's log and the headless logs), `sim.py` (the

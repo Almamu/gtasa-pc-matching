@@ -1,4 +1,4 @@
-# 2026-11-19: hd64, Physical.cpp's, Coronas.cpp's and CutsceneMgr.cpp's `.data` from source (#2746)
+# 2026-11-19: hd64, Physical.cpp's, Coronas.cpp's and CutsceneMgr.cpp's `.data` from source (sa_modern#2746)
 
 **Done:**
 - **Physical.cpp**: its globals are in Android's order (`HIGHSPEED_ELASTICITY_MULT_COPCAR` and

@@ -20,7 +20,7 @@ at function level where we build it in a block, and moving it there changes the 
   address-taken local in the function. That's `CShadows::CastShadowEntityXYZ` (70a040): PC's `Xaxis` (passed to
   RwMatrixRotate) shares a slot with the later blocks' `center` and `collNormal`, which it can't do at the DWARF's
   function level (Shadows.cpp:3481; the frame grows by 0xc). libGTASA never uses its Xaxis (mobile has no rotate), so
-  there's no form to find there (FAKEMATCH #2933 stays).
+  there's no form to find there (FAKEMATCH sa_modern#2933 stays).
 - **Assigned, not built**: `CVector v = a + b * k;` constructs the inline operator's result in `v`, where `CVector v;
   ... v = a + b * k;` makes the front end's `$T` for the result and copies it. If `v` escapes, both get slots (live
   together over the copy). If not, `v` is copy-propagated into the `$T`, which takes its place in the frame and the
@@ -34,6 +34,6 @@ the DWARF's `decreaseFogTexBanding` (line 377, const 0, declared and unused) and
 (the DWARF has no float copies). On main d6474b4ae: ScreenCoors as a CVector alone gives the same code (loc3's 2-byte
 register swap was gone); EndPoint alone moves the directional branch's RelY (`fstp`/`fld` for an `fst`); EndPoint
 without fX/fY moves one `fsub` in the point light's CamDist; EndPoint, no fX/fY and decreaseFogTexBanding give the
-whole file's bytes (FAKEMATCH #3489's two parts there). Before giving up on a DWARF scope that "changes the frame",
+whole file's bytes (FAKEMATCH sa_modern#3489's two parts there). Before giving up on a DWARF scope that "changes the frame",
 check whether the change is the frame at all, or one temporary's number, and look for the DWARF locals our text lacks
 (unused ones, const_value ones) to count with.

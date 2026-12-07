@@ -46,7 +46,7 @@
 // LittleTest
 #include "../Core/Pad.h"
 
-// The numbers left bare in this file (#4452) are the shadow volumes' geometry: a triangle's 3 corners and 3 edges, a
+// The numbers left bare in this file (gtasa-windows-matching#32) are the shadow volumes' geometry: a triangle's 3 corners and 3 edges, a
 // quad's 6 vertices (two triangles) and its 4 corners as subscripts, and the colours' components and alphas, written as
 // literals by Android too.
 
@@ -85,7 +85,7 @@ public:
     void Shutdown();
 };
 
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (854aa0-854b40, #383), and then
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854aa0-854b40, sa_modern#383), and then
 // constructs these (854b60)
 CStencilShadowObject aStencilShadowObjects[MAX_STENCIL_SHADOW_OBJECTS];
 
@@ -155,7 +155,7 @@ inline bool IsStencilShadowCasterHidden(CEntity *pEntity)
     return false;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#2925; closed as unimprovable, maintainer 2026-11-19)
 // StencilShadowsReturnThis is the copy of a thiscall function of an unknown class that returns its object
 // (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
 // and `__fastcall` passes its object in ecx as `this` would be.
@@ -165,12 +165,12 @@ void *__fastcall StencilShadowsReturnThis(void *p)
     return p;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2925; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2925; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_449 is written as a free function with its placeholder name:
 // nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 // It's defined ahead of AreStencilShadowsEnabled, as cl writes a function where its body is parsed: the original has
 // that inline's copy (70f9b0) after it (definition order fitted to the original's layout, untagged: maintainer's ruling
-// 2026-11-28 12:43Z, #3750; #3751 wp5)
+// 2026-11-28 12:43Z, sa_modern#3750; sa_modern#3751 wp5)
 void nullsub_449()
 {
 }
@@ -187,7 +187,7 @@ inline bool AreStencilShadowsEnabled()
 }
 #if defined(__clang__)
 // the other units' calls (Shadows.cpp, specialfx.cpp) take cl's out-of-line copy of the inline (70f9b0); clang and gcc
-// emit one only where a use isn't inlined, so the port (and modern.py's clang link at -O2, #4714) takes its address
+// emit one only where a use isn't inlined, so the port (and modern.py's clang link at -O2, sa_modern#4714) takes its address
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
 #endif
 
@@ -253,7 +253,7 @@ static void AddStencilShadowEdge(CStencilShadowEdge *pEdges, UInt16 *pNumEdges, 
 // and the point pointers before numPoints (the order of their four stores), and the vertex count's `+= 3` in both
 // arms (the jump optimiser merges the tails, so the add isn't scheduled into the loop test).
 // The 48-byte object is the edge's quad, its four corners in one array: the two points, then each one pushed away from
-// the light (fm4, 2026-11-19, #2611), where two separate far points left vec[2] and vec[3] unused. Both orders of the
+// the light (fm4, 2026-11-19, sa_modern#2611), where two separate far points left vec[2] and vec[3] unused. Both orders of the
 // far corners give the same bytes; the index order (vec[2] from vec[0], vec[3] from vec[1]) is kept.
 // real name unknown: named from what it does (PC only) (was sub_70fae0)
 bool BuildVehicleStencilShadowVolume(CStencilShadowObject *pObject, const CVector &vecCentre)
@@ -820,7 +820,7 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[3] = first + 3;
             pIndices[4] = first + 4;
             pIndices[5] = first + 5;
-            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
+            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2826;
             // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
             // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
             // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off
@@ -856,7 +856,7 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
             pIndices[0] = first;
             pIndices[1] = first + 1;
             pIndices[2] = first + 2;
-            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826;
+            // Accepted as the original's: PC-only code, class P1, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2826;
             // mobile has no stencil shadows, so there's no Android text, row or DWARF). The vertex pointer set again
             // for each vertex keeps each one's colour store next to its position: with one pointer cl's scheduler sinks
             // them below all the positions, and a CVector array with the setters in a loop is 804 bytes off

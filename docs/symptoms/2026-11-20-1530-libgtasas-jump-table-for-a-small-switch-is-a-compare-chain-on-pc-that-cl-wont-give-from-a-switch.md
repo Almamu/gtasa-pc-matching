@@ -7,8 +7,8 @@ it), PC's code is a short `test`/`cmp` chain, and ours is an if/else chain. Andr
 rows.
 
 **Try:** keep the chain. A switch of two to four cases on PC isn't the same switch under cl 13: it gives a jump table
-for four cases on an `int8`, and another chain for two cases and a default. mac (#3599), each measured with a
-whole-file try-func and listed as cl-needs-ours on #3403:
+for four cases on an `int8`, and another chain for two cases and a default. mac (sa_modern#3599), each measured with a
+whole-file try-func and listed as cl-needs-ours on sa_modern#3403:
 
 - `CWeaponInfo::GetWeaponInfo` (743c60): libGTASA's tbb on 128, cases on 129-135. Android's `switch (nSkillLevel)` is
   73 bytes off from +0, as cl makes a jump table where PC has `test cl, cl; jne`. Ours stays:

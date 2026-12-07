@@ -1,9 +1,9 @@
-# 2026-12-03: open car doors swing shut by game time, not by frame (GTA_FIXES, lx52, #4850)
+# 2026-12-03: open car doors swing shut by game time, not by frame (GTA_FIXES, lx52, sa_modern#4850)
 
-Part of #4427. The user, playing the Linux port (i386, Vulkan on RADV, 95-110 fps), found that open car doors don't
+Part of sa_modern#4427. The user, playing the Linux port (i386, Vulkan on RADV, 95-110 fps), found that open car doors don't
 swing shut when turning fast, as they do in the normal game. Their `gta_sa.set` has the frame limiter **off** (byte
 2869, seven bytes after the first check byte 0x54, is 0), so the game runs at the GPU's rate. PC's limiter runs at
-25 fps (lx49's note, #4799).
+25 fps (lx49's note, sa_modern#4799).
 
 **Measured.** A scratch addition to `scene-hook.patch` (not committed) holds the scene's Infernus 4 m in the air.
 Every frame it sets the car's heading, `m_vecMoveSpeed` (20 m/s along the heading) and `m_vecTurnSpeed` (w rad/s), with
@@ -31,7 +31,7 @@ goes with the time step. At 100 fps the damping is 4x harder per second, and a d
 2.5 rad/s to latch. `CAutomobile::ProcessSwingingDoor`'s bonnet drag is added once a frame too.
 
 **The change.** Under `#if defined(GTA_FIXES)`, with the original in `#else`: `m_fAngVel` counts radians per 2.0 of
-time step (1/25 s, the limiter's rate, as #4799's rain). Let `fFrames` be the time step / 2. The per-frame damping
+time step (1/25 s, the limiter's rate, as sa_modern#4799's rain). Let `fFrames` be the time step / 2. The per-frame damping
 factors are raised to the power `fFrames`, the angle moves by `m_fAngVel * fFrames`, the test for starting to move
 compares the push with `DOOR_SPEED_MIN_LIMIT * fFrames`, and the bonnet's drag is multiplied by `fFrames`. The
 caps, the latch speed and the bounces stay as they were, since they're in the same units. The swinging chassis
@@ -48,7 +48,7 @@ With the fix (port, `GTASA_FIXES` on), the same cases at 25 / 30 / 60 / 100 fps:
 | 2.0 rad/s | 0.280 s | 0.267 s | 0.283 s | 0.280 s |
 | 3.0 rad/s | 0.240 s | 0.233 s | 0.233 s | 0.230 s |
 
-The Windows build compiled by cl 13 with the fix gives the same logs (2240 angles, to 1e-6). That build needed a `#define GTA_FIXES` at the top of both files: `build.py --nonmatching --link7 --fixes` and `link7.py --nonmatching --fixes` compile a fully matching unit as the matching build does, without the define (#4851). 0.5 rad/s doesn't latch at either 25 or 100 fps. A bonnet half open at 25 m/s straight ahead flies open and off in
+The Windows build compiled by cl 13 with the fix gives the same logs (2240 angles, to 1e-6). That build needed a `#define GTA_FIXES` at the top of both files: `build.py --nonmatching --link7 --fixes` and `link7.py --nonmatching --fixes` compile a fully matching unit as the matching build does, without the define (sa_modern#4851). 0.5 rad/s doesn't latch at either 25 or 100 fps. A bonnet half open at 25 m/s straight ahead flies open and off in
 0.4 s at both 25 and 100 fps.
 
 Left as it was: `CDoor::ProcessImpact` (a door popping open) compares each frame's change in velocity with a fixed

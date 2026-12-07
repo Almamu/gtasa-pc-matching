@@ -13,4 +13,4 @@ mechanism: with an empty case its label is joined to the switch's end before the
 line in `blocks ... order regs`), and with the dead store it's still a block of its own there (`L74989@1360`), so the
 lowering keeps its test; the store is deleted only afterwards. So the original's case held such a statement. Look
 for a local the DWARF has and nothing reads (here Android's `bInvertBass`, left from a bass channel): the store to it
-is the original's shape, though its value can't be read off the code (#1196).
+is the original's shape, though its value can't be read off the code (sa_modern#1196).

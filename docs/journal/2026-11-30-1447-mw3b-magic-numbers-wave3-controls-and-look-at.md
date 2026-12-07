@@ -1,4 +1,4 @@
-# 2026-11-30: (mw3b) magic numbers, wave 3: the disabled-controls bits and LookAt's usual arguments (#4611, part of #4452)
+# 2026-11-30: (mw3b) magic numbers, wave 3: the disabled-controls bits and LookAt's usual arguments (sa_modern#4611, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -26,6 +26,6 @@ header through the file's own include lines before the use.
 - The names are `#define`s, so they add no symbol to the count-fragile units that read Pad.h.
 - DisableControlsCranes and DisableControlsFadeOut have no body in libGTASA or here, so their bits are unknown and
   are left unnamed.
-- Frontend.cpp's `DisablePlayerControls = 1` stays a literal. It's #4475's claim, and it sets the whole word, not the
+- Frontend.cpp's `DisablePlayerControls = 1` stays a literal. It's sa_modern#4475's claim, and it sets the whole word, not the
   camera bit.
 - The calls in src/Game/Control/ (script8, script9, script13, conversations) are left to wave 3's Control agent.

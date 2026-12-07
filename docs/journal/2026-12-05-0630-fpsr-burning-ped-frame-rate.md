@@ -1,6 +1,6 @@
-# 2026-12-05: a knocked-down burning ped burns as fast at every frame rate (GTA_FIXES, fpsR, #4956)
+# 2026-12-05: a knocked-down burning ped burns as fast at every frame rate (GTA_FIXES, fpsR, sa_modern#4956)
 
-Part of #4427 and #4956, item O11 of fpsO's second static audit of src/Game (#5168's shape: damage dealt every frame
+Part of sa_modern#4427 and sa_modern#4956, item O11 of fpsO's second static audit of src/Game (sa_modern#5168's shape: damage dealt every frame
 while a condition holds). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -31,7 +31,7 @@ event isn't added and `GenerateDamageEvent` deals 5 instead, every frame: 125 a 
 1,500 at 300.
 
 **The change.** `ON_FIRE_DAMAGE_FRAME_MS` (40, PC's frame at its 25 fps): the 5 is dealt once for every 40 ms boundary the
-game clock crossed this frame (fpsO's drowning fix's form, #5202), and nothing on a frame that crossed none. At 25 fps
+game clock crossed this frame (fpsO's drowning fix's form, sa_modern#5202), and nothing on a frame that crossed none. At 25 fps
 that's 5 a frame, as PC's.
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

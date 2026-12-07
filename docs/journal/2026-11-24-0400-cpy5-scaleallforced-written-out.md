@@ -1,10 +1,10 @@
-# 2026-11-24: cpy5, ScaleAllForced written out, the copy LINK's first .text drift came from (#2781, #3736, #3901)
+# 2026-11-24: cpy5, ScaleAllForced written out, the copy LINK's first .text drift came from (gtasa-windows-matching#9, sa_modern#3736, sa_modern#3901)
 
 **Job:** the last two inline copies the original lacks (replay.cpp's `ScaleAllForced`, d3d9raster.c's
 `rwD3D9RasterGetTopRaster`), then the movie tool's three `.data` tables. The maintainer's rule of 2026-11-23 applies:
 right bytes and readable code are enough, and an unbacked form is tagged FAKEMATCH under its site's issue.
 
-## ScaleAllForced (460630, #2781)
+## ScaleAllForced (460630, gtasa-windows-matching#9)
 
 lnk6, fi, cpy3 and cpy4 tried about 300 written-out forms, and every one stayed 1 byte off at +89e: case 18's Extract
 test, `test byte ptr [eax + edx]` where the original has `[edx + eax]`. That byte is a `commute` sort of
@@ -42,7 +42,7 @@ compiled outside src/, the flag tests' `commute` lines read back), so only candi
 | `(float)` casts in the loops | no change |
 | camera loop through operator*=, NewMatrix's element by element, Pad0 of 29 terms, one dead GetSlot | same bytes |
 
-Done: the helper is gone. Case 5's loops are written out with the FAKEMATCH tag under #2781 saying what each part
+Done: the helper is gone. Case 5's loops are written out with the FAKEMATCH tag under gtasa-windows-matching#9 saying what each part
 stands in for. The probe stays, now 29 terms in one local and a GetSlot call.
 
 ## Measured
@@ -55,7 +55,7 @@ stands in for. The probe stays, now 29 terms in one local and a GetSlot call.
 | .text in place | 0x61e0f bytes (9.17%) | 0x13e0fb (29.81%) |
 | drift rows | 7 | 7 (460630 gone; x3d_quat.obj's alignment row 7bb77c is back behind 4cd360's +0x10) |
 
-## rwD3D9RasterGetTopRaster (4cd360, #2892): left
+## rwD3D9RasterGetTopRaster (4cd360, gtasa-windows-matching#13): left
 
 d3d9raster.c is under src/Game/RwStuff, so build.py compiles it with cl 13 (/J, the precompiled header), not
 RenderWare's VC6. The same scratch method (a copy compiled outside src/, rwD3D9RasterCopyQuad's bytes against the
@@ -81,7 +81,7 @@ the tables stay in asm/.
 
 ## Left
 
-- 4cd360 rwD3D9RasterGetTopRaster (#2892), and the movie tool's tables (above).
+- 4cd360 rwD3D9RasterGetTopRaster (gtasa-windows-matching#13), and the movie tool's tables (above).
 
 ## Learned
 

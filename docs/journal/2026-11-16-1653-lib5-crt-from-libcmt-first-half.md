@@ -1,4 +1,4 @@
-# 2026-11-16: lib5, the C runtime linked from VS.NET 2002's LIBCMT.LIB, first half (#2745)
+# 2026-11-16: lib5, the C runtime linked from VS.NET 2002's LIBCMT.LIB, first half (sa_modern#2745)
 
 **Done:** 347 of the C runtime's 743 functions (820cb0-829b80) leave asm/. They're linked from the user's own
 `deps/vc7/LIB/LIBCMT.LIB`, the library cl 13.00.9466 links `/MT` code with, the way lib2 linked QuickTime.

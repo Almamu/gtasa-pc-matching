@@ -1,4 +1,4 @@
-# 2026-12-04: a full object pool frees temporary objects in view too (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: a full object pool frees temporary objects in view too (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's fix for the vending machine crash after long use (SilentPatch for GTA SA, MIT, by Silent, used
 with his permission), rewritten as plain source under `GTA_FIXES` in `CObject::TryToFreeUpTempObjects` (Object.cpp).
@@ -17,4 +17,4 @@ first pass frees enough, nothing changes.
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

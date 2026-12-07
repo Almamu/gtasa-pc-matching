@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
 
 Family: locals
 
-**Symptom:** a float result only matches through a named local that libGTASA's DWARF doesn't list (#2396's shape:
+**Symptom:** a float result only matches through a named local that libGTASA's DWARF doesn't list (sa_modern#2396's shape:
 the value stays on the x87 stack for the next use, `fstp st(0)` after a `pop`), and Android's text, the expression
 passed straight in or converted in place, is many bytes off.
 

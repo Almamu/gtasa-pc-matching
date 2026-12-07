@@ -1,6 +1,6 @@
-# 2026-12-05: cutscenes stay in sync and cut on time at high frame rates (GTA_FIXES, cut1, #4956)
+# 2026-12-05: cutscenes stay in sync and cut on time at high frame rates (GTA_FIXES, cut1, sa_modern#4956)
 
-Part of #4427 and #4956, after two of the user's reports from the uncapped Linux port (2026-12-05). In "Sweet's Girl"
+Part of sa_modern#4427 and sa_modern#4956, after two of the user's reports from the uncapped Linux port (2026-12-05). In "Sweet's Girl"
 the cutscene goes out of sync and gets stuck, and the camera doesn't change to Sweet. In "Robbing Uncle Sam" the
 warehouse door rolls up at once.
 
@@ -79,17 +79,17 @@ scripted door, gate and lift slid faster the higher the frame rate: the 0.1 m do
 14 at 140, 30 at 300, and at once uncapped.
 
 Under `GTA_FIXES` the increments are multiplied by `CTimer::GetTimeStep() * SCRIPT_SLIDE_PER_TIME_STEP` (0.5, script.h),
-which is 25 fps's step a frame, as #5147 did for `ADD_TO_CAR_ROTATION_VELOCITY`. Arrival is unchanged: the last step
+which is 25 fps's step a frame, as sa_modern#5147 did for `ADD_TO_CAR_ROTATION_VELOCITY`. Arrival is unchanged: the last step
 still snaps to the destination and returns true. 25 fps is unchanged. These numbers come from the handler's arithmetic
 (a fixed step a call, one call a frame), not from a run of the mission.
 
-## Not fixed here: Sweet's Girl's phone-call scene locks up from about 55 fps (main.scm, #5055)
+## Not fixed here: Sweet's Girl's phone-call scene locks up from about 55 fps (main.scm, sa_modern#5055)
 
 The "camera doesn't change to Sweet" lock-up is in SWEET5's scripted scene after the cutscene. Phase 3 moves the camera
 to Sweet only when its 2 s timer passes while the dialogue's line index `352@` is exactly 3. The dialogue spends a few
 frames of bookkeeping a line, so from about 55 fps `352@` is already 4 when the timer passes, and the scene waits
 forever. The margin is +320 ms at 25 fps, +40 at 50, -17 at 60 and -213 uncapped. Measured with the real mission and
-written up on #5055 (a script fix: `>= 3`). It's main.scm's own bug, so nothing in the game changes for it.
+written up on sa_modern#5055 (a script fix: `>= 3`). It's main.scm's own bug, so nothing in the game changes for it.
 
 **Checked:** `build.py` ends in `matches`, both exes start 23343eaae1b8ec10, `try-func --all` 0 failed, `--nonmatching
 --link-only` and `--nonmatching --fixes --link-only` build, relocation, count windows, gen-ide, build tools and the

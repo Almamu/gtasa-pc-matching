@@ -1,4 +1,4 @@
-# 2026-12-01: #4475 (ee) entryexits.cpp on a precompiled header of its own, and the .bss rule that lets it
+# 2026-12-01: sa_modern#4475 (ee) entryexits.cpp on a precompiled header of its own, and the .bss rule that lets it
 
 **Done:** six of entryexits.obj's seven copies out of order are now in place, with the same bytes and `.bss`.
 It lands under the user's 2026-12-01 decision that lets zsrv's agents open measured `.pch`-list changes.
@@ -8,7 +8,7 @@ It lands under the user's 2026-12-01 decision that lets zsrv's agents open measu
 - entryexits.cpp's static definitions are in libGTASA's order. Five of them are initialised: mp_QuadTree, mp_Active,
   mp_poolEntryExits, ms_numVisibleEntities and gpEntryExitCycle. gpEntryExitCycle moves to libGTASA's :780, ahead of
   GotoNextEntryExit.
-- It's wired as #4753's header is:
+- It's wired as sa_modern#4753's header is:
   - in tools/build.py, `ENTRYEXITS_PCH_HEADER`/`ENTRYEXITS_PCH_UNITS` and `second_pch_header`;
   - in tools/gen-ide.py, `ENTRYEXITS_PCH_THROUGH`/`ENTRYEXITS_PCH_UNIT` (`gtasa_entryexits.pch`);
   - ide/ is regenerated.

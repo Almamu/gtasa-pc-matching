@@ -1,6 +1,6 @@
 # 2026-11-12: al1, the close register drafts classified with the allocator log
 
-Task: for every close draft (under about 40 bytes off) that differs only in registers, run the allocator log (#2036, #2047)
+Task: for every close draft (under about 40 bytes off) that differs only in registers, run the allocator log (sa_modern#2036, sa_modern#2047)
 and classify it: (a) the priority order is wrong and the source has a natural way to change it; (b) the numbers are fixed by
 the optimiser; (c) it isn't allocation. Then work the (a)s.
 

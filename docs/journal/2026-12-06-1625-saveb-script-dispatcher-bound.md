@@ -1,6 +1,6 @@
-# 2026-12-06: a script command past the handlers' table ends its script (GTA_FIXES, saveB, #4427)
+# 2026-12-06: a script command past the handlers' table ends its script (GTA_FIXES, saveB, sa_modern#4427)
 
-A memory-safety fix of PC's own code that saveA's save fuzzing left (#4427, comment 7460083236). The matching builds
+A memory-safety fix of PC's own code that saveA's save fuzzing left (sa_modern#4427, comment 7460083236). The matching builds
 don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CRunningScript::ProcessOneCommand` (0x469eb0) reads the command word, masks off its NOT bit and calls
@@ -28,5 +28,5 @@ reads a handle or an index from the wrong bytes, and the handlers use what `GetA
 with it, as they do for any script. The 19 real saves of fpsF's kit load as before: the re-save on the first frame is
 the same byte for byte but for its time stamp and checksum, and initA's fixed-frame log is the same for 300 frames.
 
-**Not fixed: the player's handle moved** (saveA's other gap). See the results comment on #4427: no load-time test can
+**Not fixed: the player's handle moved** (saveA's other gap). See the results comment on sa_modern#4427: no load-time test can
 tell a moved handle from a real one.

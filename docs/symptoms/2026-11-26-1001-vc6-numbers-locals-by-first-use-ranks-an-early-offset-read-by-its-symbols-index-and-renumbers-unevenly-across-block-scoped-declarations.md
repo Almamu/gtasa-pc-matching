@@ -4,8 +4,8 @@ Family: locals
 
 **Symptom:** a VC6 (RenderWare) function whose sum terms or product operands load in the wrong order, with a `volatile`
 read or an odd bracket in ours to steer them. Moving declarations around or respelling a term changes nothing.
-#2668 (`_rpD3D9VertexDeclarationInstWeights`, 752320) and #2799 (`Blend2Weights`, 7ca410) were both such tags.
-Both are now closed: #4172 with `RwUInt8 *dst = mem;` per case, and #4178 with
+sa_modern#2668 (`_rpD3D9VertexDeclarationInstWeights`, 752320) and sa_modern#2799 (`Blend2Weights`, 7ca410) were both such tags.
+Both are now closed: sa_modern#4172 with `RwUInt8 *dst = mem;` per case, and sa_modern#4178 with
 `const RwV3d *inNormal = originalNormals;`.
 
 **Try:** know what moves VC6's numbers. Read each variant's ranks from the logging compiler's commute log, with
@@ -38,9 +38,9 @@ nothing held fixed.
   it is 13 lines off. When no folded or dead-store text moves one region's temporaries against another's, try one
   walking pointer per block.
 - **The blocks renumber forwarded `_res` symbols too** (aud73). UBYTE4N's forwarded `_res` went from 2.3f7b with one
-  function-level dst to 2.413b with the blocks. #4172's comment had computed dst+1's class with `_res` held fixed and
+  function-level dst to 2.413b with the blocks. sa_modern#4172's comment had computed dst+1's class with `_res` held fixed and
   called it 0. The log gives dst+1's `[tv1673]` 2.4022, so class 1, under `_res` at 2.413b (dst+2's `[tv1551]` is
-  2.c022, class 3). #4173 corrected the comment and
+  2.c022, class 3). sa_modern#4173 corrected the comment and
   decompiling.md's volatile line. A rank target computed with one symbol held fixed can name the wrong class even
   when the bytes match.
 - **Integer sums** (v6m). `0xff - a - b - c` is one n-ary add sorted by rank, highest first. Integer brackets and
@@ -50,9 +50,9 @@ nothing held fixed.
   fold into `sub reg,[m]`. A store through any pointer type, or to a global, makes the bytes re-read. A store to
   the same base at another offset, or to a local, doesn't.
 
-Limits: block scope and first-use numbering can't separate tails VC6's cross-jumper merges (#2864: block-scoped result
-locals were 28 lines off, the same as plain, v6d). They don't decide an x87 home (#3024: 12 scope forms, all 29) or a
-scheduler count (#2291). See
+Limits: block scope and first-use numbering can't separate tails VC6's cross-jumper merges (gtasa-windows-matching#11: block-scoped result
+locals were 28 lines off, the same as plain, v6d). They don't decide an x87 home (gtasa-windows-matching#15: 12 scope forms, all 29) or a
+scheduler count (sa_modern#2291). See
 [11-26-1001's colouring file](2026-11-26-1001-vc6-a-named-copy-of-a-value-changed-in-place-moves-colour-priorities-the-x87-home-is-a-stack-slot-decision-and-locals-have-scheduler-node-costs.md).
 Kits: `~/.cache/gtasa-pc/fm/v6m/k` (tv.py batch ranks), `fm/b2s/k` (gen.py, beamc.py: hold a solved site as a
 constraint when a beam keeps renumbering it).

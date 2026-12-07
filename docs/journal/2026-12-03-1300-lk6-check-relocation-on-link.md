@@ -1,4 +1,4 @@
-# 2026-12-03: check-relocation.py's moved link is LINK's (#4478, second of three)
+# 2026-12-03: check-relocation.py's moved link is LINK's (sa_modern#4478, second of three)
 
 **Done:** the moved link no longer goes through ld and build.py's script.
 - `tools/check-relocation.py` links the matching build by LINK from link/gta_sa.rsp

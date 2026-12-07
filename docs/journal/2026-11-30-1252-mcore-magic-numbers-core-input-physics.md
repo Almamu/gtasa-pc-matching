@@ -1,4 +1,4 @@
-# 2026-11-30: (mcore) magic numbers: the pads, the controller config and the physics (#4543, part of #4452)
+# 2026-11-30: (mcore) magic numbers: the pads, the controller config and the physics (sa_modern#4543, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -38,5 +38,5 @@ has no enumerator for them.
 
 ## Next
 
-- The rest of Core (#4543): World, Entity, Renderer, player, Wanted, Ropes; then Init_overlay, FileLoader, Stats,
+- The rest of Core (sa_modern#4543): World, Entity, Renderer, player, Wanted, Ropes; then Init_overlay, FileLoader, Stats,
   TimeCycle and the small units.

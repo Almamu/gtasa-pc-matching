@@ -9,7 +9,7 @@ stores' `GetSize` statics from the DWARF, and two copies objects already emitted
 `CAnimBlendClumpData::GetList`).
 
 **Learned:** the header symbols these accessors add flip the count-fragile functions: Camera.cpp's three (one pad
-since #2492, now 7), PedGroup.cpp's AllocateDefaultTasks (pad 3, the only count that works), and two that main had just
+since sa_modern#2492, now 7), PedGroup.cpp's AllocateDefaultTasks (pad 3, the only count that works), and two that main had just
 freed of pads, EventHandler.cpp's 4c2610 (pad 29 of 2-56) and Init_overlay.cpp's LoadHandlingData (pad 26 of 4-49).
 Six more copies were identified but left out because they flip functions without a pad (ControllerConfig.cpp's
 52fe10) or too many at once: 61c170 `CWeaponInfo::GetAnim2FireTime`, 61c1e0 `CTaskSimpleFight` base attack range,
@@ -28,7 +28,7 @@ ControllerConfig.cpp pad if the maintainer wants them.
 
 ## Update: merged with main (b57f109a7, then bb0cf1269), no pads (2026-11-14)
 
-The maintainer asked for no pad the tree doesn't need. Merged main (#2500, #2502, #2508, #2512) instead of rebasing,
+The maintainer asked for no pad the tree doesn't need. Merged main (sa_modern#2500, sa_modern#2502, sa_modern#2508, sa_modern#2512) instead of rebasing,
 took main's Camera.cpp and ControllerConfig.cpp, and removed every pad this branch had (Camera, PedGroup, Stats,
 ControllerConfig, Init_overlay). Five functions failed then: 518500 and 51a740 (Camera), 52fe10 (ControllerConfig),
 55a780 (Stats), 5f8180 (PedGroup).

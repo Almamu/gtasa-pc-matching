@@ -1,6 +1,6 @@
 # 2026-12-06: ZONES' load bounds the level, the counts, the zones' infos and levels and the infos' population types (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CTheZones::Load` reads `m_CurrLevel` and the three counts straight into the globals and loops over them, and takes each zone's info index and level and each info's population type as they are. A broken or edited save wrote past `ZoneInfoArray`, `NavigationZoneArray` and `MapZoneArray`, and later lookups (`GetZoneInfo`, the gang wars, the population cycle's tables) read past them.
 

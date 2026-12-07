@@ -1,8 +1,8 @@
-# 2026-12-02: #4399 (tagB) 2dEffect.cpp in libGTASA's order on a precompiled header of its own, CEffectUserList() back in class
+# 2026-12-02: gtasa-windows-matching#28 (tagB) 2dEffect.cpp in libGTASA's order on a precompiled header of its own, CEffectUserList() back in class
 
-**Done:** FAKEMATCH #4399 is gone. `CEffectUserList() { Flush(); }` is back in the class, as libGTASA's DWARF and
+**Done:** FAKEMATCH gtasa-windows-matching#28 is gone. `CEffectUserList() { Flush(); }` is back in the class, as libGTASA's DWARF and
 Android's 2DEffect.h have it, and its out-of-class `inline` definition in 2dEffect.cpp is removed. 2dEffect.obj keeps
-the same bytes, the same order and the same `.bss`. The cause is `hold2`'s (#4399, 2026-11-30); this lands it under the
+the same bytes, the same order and the same `.bss`. The cause is `hold2`'s (gtasa-windows-matching#28, 2026-11-30); this lands it under the
 user's 2026-12-01 decision that lets zsrv's agents open measured `.pch`-list changes.
 
 - 2dEffect.cpp's functions are in libGTASA's definition order, which is also Android's 2dEffect.cpp's:
@@ -13,7 +13,7 @@ user's 2026-12-01 decision that lets zsrv's agents open measured `.pch`-list cha
 
   The bodies are unchanged.
 - `src/Game/precompiled_2deffect.h` holds precompiled.h's headers, then handy.h. 2dEffect.cpp is its only unit.
-- It's wired as #4782's header is:
+- It's wired as sa_modern#4782's header is:
   - in tools/build.py, `EFFECT2D_PCH_HEADER`/`EFFECT2D_PCH_UNITS` and `second_pch_header`;
   - in tools/gen-ide.py, `EFFECT2D_PCH_THROUGH`/`EFFECT2D_PCH_UNIT` (`gtasa_2deffect.pch`);
   - ide/ is regenerated.
@@ -30,7 +30,7 @@ user's 2026-12-01 decision that lets zsrv's agents open measured `.pch`-list cha
     An in-class body that inlines a later member waits too (real cl 13 boxes, `hold2`'s c1-c3 against c1b-c3b). Since
     every later function also waits, it comes first in round 2, ahead of Init: 6fa6d0.
   - Ours had been in emission order, so nothing else waited and the in-class constructor came out alone at the end.
-    That's why #4406 moved its definition into the .cpp.
+    That's why sa_modern#4406 moved its definition into the .cpp.
 - **handy.h has to be precompiled for the last two.** With the unit reading handy.h itself (through 2DEffect.h),
   RpGeometry2dEffectDestructor and PluginAttach stay in pass 1, so they're 2 own functions out. With handy.h
   precompiled, C2dEffect::Shutdown's DESTROYATOMIC is a precompiled inline, so the destructor waits on it. PluginAttach
@@ -68,6 +68,6 @@ Gates on this tree:
 
 ## Next
 
-- `tagA` (#4397/#4373) is putting a body back in handy.h and adding a handy.h `.pch` for handy.cpp and Timer.cpp. That
+- `tagA` (sa_modern#4397/#4373) is putting a body back in handy.h and adding a handy.h `.pch` for handy.cpp and Timer.cpp. That
   touches precompiled_2deffect.h's last header, so whichever of the two lands second re-gates 2dEffect.obj and
   Init_overlay's room on the merged tree.

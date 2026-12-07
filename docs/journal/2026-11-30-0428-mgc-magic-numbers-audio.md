@@ -1,4 +1,4 @@
-# 2026-11-30: (mgc) magic numbers: audio (#4493, part of #4452)
+# 2026-11-30: (mgc) magic numbers: audio (sa_modern#4493, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -15,7 +15,7 @@
 
 ## Learned
 
-- Bank, slot and sound ids were already enums, from #3108, and so were the SOUND_* flags and the stream states
+- Bank, slot and sound ids were already enums, from sa_modern#3108, and so were the SOUND_* flags and the stream states
   (Android's names). What was left were values.
 - AEStaticChannel_PC.cpp reads no audio header that has AEBasicDefinitions.h, so its one `-100.0f` stays rather than
   gain an include.

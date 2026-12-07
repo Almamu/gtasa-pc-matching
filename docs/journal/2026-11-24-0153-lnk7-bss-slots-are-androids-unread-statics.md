@@ -1,4 +1,4 @@
-# 2026-11-24: lnk7, three .bss gaps LINK closes are Android's unread statics (#3736)
+# 2026-11-24: lnk7, three .bss gaps LINK closes are Android's unread statics (sa_modern#3736)
 
 **Job:** lnk7's end-to-end audit of LINK 7.0's link under `link7.py --emulate-order --emulate-copies`: with function
 order and the copies the original lacks emulated, every place where LINK's address for a name minus the original's

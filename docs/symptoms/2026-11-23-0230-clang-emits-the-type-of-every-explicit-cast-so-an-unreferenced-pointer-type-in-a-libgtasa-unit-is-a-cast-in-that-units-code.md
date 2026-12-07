@@ -8,7 +8,7 @@ file. The rows fit the cast's length, but a column alone doesn't show a type. Or
 
 **Try:** read that pointer type as a cast. clang 5 writes a type DIE for the target type of every explicit cast in the
 unit's code, even when no variable has that type. So a pointer type that nothing else in the unit refers to marks a cast
-somewhere in the unit. That backs a cast form that Android's text lacks. fin2 (#3861) landed one in
+somewhere in the unit. That backs a cast form that Android's text lacks. fin2 (sa_modern#3861) landed one in
 `CPhysical::ProcessCollision` (54dfb0). The trailer arm now writes `((CTrailer *)this)->m_aWheelRatios[j] = 1.0f;`
 (Physical.cpp:4612). The include `#include "../Vehicles/Trailer.h"` (Physical.cpp:32) is part of the same form, as the
 member access needs the complete class and no header Physical.cpp reads includes it. Same bytes. The evidence is:
@@ -26,7 +26,7 @@ member access needs the complete class and no header Physical.cpp reads includes
 Look for the cast on a line whose columns fit the class name's length. fin2's kit and splices are in
 `~/.cache/gtasa-pc/fm/fin2/` (`v/`, `cc/`).
 
-**What a cast type does and doesn't show (cst, #3879).** cst scanned all 732 libGTASA units: 978 type DIEs nothing
+**What a cast type does and doesn't show (cst, sa_modern#3879).** cst scanned all 732 libGTASA units: 978 type DIEs nothing
 refers to, 836 of them pointer types. 364 units map to our files. The scanner and its splice kit are in
 `~/.cache/gtasa-pc/fm/cst/` (`README.txt`; `kit/unref.py` lists a unit's unreferenced types, `kit/spl.py` splices an
 edit into Android's file). Read the DIEs this way:
@@ -47,7 +47,7 @@ edit into Android's file). Read the DIEs this way:
   `CEventGunAimedAt *` (0x00e372b4), so `CTaskComplexKillPedOnFootArmed::MakeAbortable` casts without const
   (TaskAttack.cpp:4796). EventHandler.cpp's `CEventChatPartner *` (0x007aa025) is the same case
   (`ComputeChatPartnerResponse`, EventHandler.cpp:564, where the local stays const as the DWARF has it).
-- **A const cast to a type a local already has leaves nothing new (aud28, #3888).** The type is the local's DIE, now
+- **A const cast to a type a local already has leaves nothing new (aud28, sa_modern#3888).** The type is the local's DIE, now
   referenced. So the evidence for a const cast is that the non-const type is missing. EventHandler.cpp's only
   `CEventPedToFlee` pointer types are const: 0x007aa0d3 is the local `pEventPedToFlee`'s type (DWARF 4809), and
   0x007b0265 is the declaration's `this`. The function has concrete inlined instances, so a non-const cast would have
@@ -64,14 +64,14 @@ try-func of all five units kept every function, the count-fragile TaskAttack.cpp
 DIEs choose the form. The rows help where the type's name changes the length: Bike.cpp's
 `((CBmx *)pVehicle)->m_nFixRightHand = 0;` (Bike.cpp:3298, with `#include "Bmx.h"`) fits the store's row, 5628:39 (the
 `strbne` at 567a34), with two tabs, where the CBike form gives 40. cst's result file calls it 43:39, counted from
-the function's first row (5585). Not every DIE had a site. cst's leads are in `~/.cache/gtasa-pc/fm/cst-result.txt`. cst2 (#3890) has since
+the function's first row (5585). Not every DIE had a site. cst's leads are in `~/.cache/gtasa-pc/fm/cst-result.txt`. cst2 (sa_modern#3890) has since
 landed PedIntelligence's `IsInACarOrEnteringOne` (the unit has no `CTaskComplexEnterCar *`, so both of the old casts
 were contradicted), Vehicle.cpp's `KillPedsGettingInVehicle`, TaskTypes.cpp's `IsFleePedTask` and script11's
 `CHeli *`. TaskGoTo.cpp's non-const event casts, PedGroup's two reference casts and AEPedAudioEntity's `CAutomobile *`
 are still open. A cast of ours with no DIE in the unit (`FindPlayerTrain`'s `(CTrain *)`, cheat.cpp's
 `(CBmx *)`) is a downcast the code needs, so it can't simply go.
 
-**The spelling, the arms and the spacing (cst2, #3890).** cst2 added three rules:
+**The spelling, the arms and the spacing (cst2, sa_modern#3890).** cst2 added three rules:
 
 - **A cast spelled through a typedef leaves a DIE named after the typedef.** The DIE is a pointer to the
   `DW_TAG_typedef`, not to the class. TaskGoTo.cpp's unit has an unreferenced `TTaskComplexSeekEntityFixedPos *`, and
@@ -110,7 +110,7 @@ local (133) from a non-const cast. `CRunningScript::GivePedScriptedTask` casts t
 the unit has only an unreferenced const one. The rest of cst's two lists are header inline casts, mobile-only or
 PC-only code, or template instances (`~/.cache/gtasa-pc/fm/cst2-result.txt`).
 
-**A cast inside a comparison, a base-typed local, and template instances (lds18, #3904):**
+**A cast inside a comparison, a base-typed local, and template instances (lds18, sa_modern#3904):**
 
 - **A cast in a comparison shifts every column after it by the cast's length.** The columns before it don't move. In
   `CShotInfo::Update` (739e60), row ShotInfo.cpp:284 has `SprayResult`'s test at :12 and the `&&` (`cmp r0, #0x2`,

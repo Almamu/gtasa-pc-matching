@@ -8,11 +8,11 @@ the draft's object refers to (same bytes, same operand size), read-only and writ
 
 | function | hint | what it was | before | after |
 | --- | --- | --- | --- | --- |
-| `CBrightLights::Render` (7241c0, specialfx.cpp) | `.rdata` literal 0.1f `goes to 8d5e48, ... the other kind` | `static float Size = 0.1f;` in the function (8d5e48 follows `C3dMarker::Render`'s static at 8d5e44) | 2 bytes | **matches**, with a named `Angle` (FAKEMATCH #2206) |
+| `CBrightLights::Render` (7241c0, specialfx.cpp) | `.rdata` literal 0.1f `goes to 8d5e48, ... the other kind` | `static float Size = 0.1f;` in the function (8d5e48 follows `C3dMarker::Render`'s static at 8d5e44) | 2 bytes | **matches**, with a named `Angle` (FAKEMATCH sa_modern#2206) |
 | `CBulletTraces::AddTrace` (723750, specialfx.cpp) | `is at both 858b50 and 859ef8` | two `> 0.0f` are `> 0.0` (a double zero, `fcomp qword ptr`) | 38 bytes | 36 bytes |
 | `sub_5f1fa0` ComputeEntityBoundingBoxCornersUncached (PedGeometryAnalyser.cpp) | original reads 6.0f at 86c6a8, not the shared literal | a constant of the file after `ms_fClearTargetSearchDistance` (86c6a4); placeholder `unk_86c6a8`, Android has no name | 2487 bytes | 2487 bytes (the reference is now the original's) |
-| `CAutomobile::PreRender` (6aab50, Automobile.cpp) | original reads 0.0002f at 871010 | `m_nSuspensionHydraulics * 0.0002f` is `DOZER_COL_ANGLEMULT`, which the file has | - | not edited (zsrv's draft): noted on #273 |
-| `CHeli::ProcessControl` (6c7050, Heli.cpp) | original reads a writable 0.15f at 8d33a4 | the `GetRandomNumberInRange(0.0f, 1.0f) < 0.15f` compares with a `static float` | - | not edited (zyqvolt's #277): noted there |
+| `CAutomobile::PreRender` (6aab50, Automobile.cpp) | original reads 0.0002f at 871010 | `m_nSuspensionHydraulics * 0.0002f` is `DOZER_COL_ANGLEMULT`, which the file has | - | not edited (zsrv's draft): noted on sa_modern#273 |
+| `CHeli::ProcessControl` (6c7050, Heli.cpp) | original reads a writable 0.15f at 8d33a4 | the `GetRandomNumberInRange(0.0f, 1.0f) < 0.15f` compares with a `static float` | - | not edited (zyqvolt's sa_modern#277): noted there |
 | `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900) | original reads 254.0f at 86be90 | already known (the file's comment on 0x86BE90) | - | nothing to do |
 
 False hits, dropped: a double whose low half is a float's bytes (`CTrain::ProcessControl`'s 872508, 0.99975, for

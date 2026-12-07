@@ -13,7 +13,7 @@ drops the self-assignment and stores the constant with `mov [m], imm`, and `g = 
 **Try:** the result in a named float local stored by a second statement (`float PercCops = CMaths::Max(m_fPercCops,
 0.1f); m_fPercCops = PercCops;`). cl keeps a float local on the x87 stack and stores it with `fstp`; no form without
 a local does. It's the same signature as docs/symptoms/2026-11-12-2235-a-value-left-deep-on-the-x87-stack-is-a-named-local.md,
-so the local is the original's (#616, #695 closed). One local per value or one reused for all four gives the same bytes.
+so the local is the original's (sa_modern#616, sa_modern#695 closed). One local per value or one reused for all four gives the same bytes.
 
 A two-sided clamp too (ch12): `CReplay::ProcessLookAroundCam` (45d760, a draft) clamps a global to 3..15 with `fld x`,
 `fld x; fcomp 3.0`, `fstp st(0); fld 3.0`, `fld 15.0` in the other arm and one `fstp x`. The local has to be set in

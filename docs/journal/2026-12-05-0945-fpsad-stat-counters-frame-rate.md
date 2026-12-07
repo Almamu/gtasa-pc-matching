@@ -1,6 +1,6 @@
-# 2026-12-05: exercise and driving skills count the time spent at every frame rate (GTA_FIXES, fpsAD, #4956)
+# 2026-12-05: exercise and driving skills count the time spent at every frame rate (GTA_FIXES, fpsAD, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D3 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D3 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -28,7 +28,7 @@ uncapped).
 
 **Cause.** `m_FatCounter`, `m_DrivingCounter`, `m_FlyingCounter` and `m_BikeCounter` are whole numbers. Once a frame,
 `UpdateFatAndMuscleStats` adds `ms * rate / 10` in integers, and the skill updates add `rate * ms` as a float that is cut
-back to a whole number. #4943 made the milliseconds themselves exact (whole ms with the fraction carried), but each of
+back to a whole number. sa_modern#4943 made the milliseconds themselves exact (whole ms with the fraction carried), but each of
 these adds still drops its own fraction: at 140 fps a 7 ms frame gives 3 for 3.5, and uncapped frames of 0 or 1 ms
 give 0.
 

@@ -11,7 +11,7 @@ small ints and bools that nothing reads (-307, -1021, 308, 1024, 15, 53, ..., 01
 **Try:** for the first, the original wrote literals where we have named file-scope constants: written as Android's
 literals they become `__real@` COMDATs, each function's last used first (AreWeInNoPlaneZone's second test's four, its
 first test's four, then the CVector's two). In AreWeInNoBigPlaneZone this also let Android's own form match, which with
-the named constants had been 103 bytes off (#3464), as the literals' symbol numbers aren't the constants'. For the
+the named constants had been 103 bytes off (sa_modern#3464), as the literals' symbol numbers aren't the constants'. For the
 second, VC7's `<limits>` defines every specialisation's static constants and `_Num_base`'s, `_Num_int_base`'s and
 `_Num_float_base`'s as COMDATs wherever it's included (98 sections, read or not), and the first file in link order to
 include it has them, after its own `.rdata` when it's included ahead of the game headers. The 1-byte ones can't be told
@@ -22,16 +22,16 @@ out at startup had invented named constants (`CAM_UNUSED_DIST_1/2`) for their 3.
 two as `__real@40566666` and `__real@40bb3333` at 86ab80 and 86ab84, after the file's last string, not among its named
 constants at 86a45c-86a470, and libGTASA's DWARF names no float constants in the file but `MIN_REAL_GROUND_DIST` and
 `INIT_TARGET_ZM_CLOSE_IN`. Written as literals in the initialisers (`3.35f - MIN_REAL_GROUND_DIST`,
-Init_overlay.cpp:142-144) they land there, with rows of their own (datH, #3687).
+Init_overlay.cpp:142-144) they land there, with rows of their own (datH, sa_modern#3687).
 
-**A value two units read is a literal, not one unit's static (datJ, #3702).** PedIntelligence.cpp had an invented
+**A value two units read is a literal, not one unit's static (datJ, sa_modern#3702).** PedIntelligence.cpp had an invented
 function static `fMinCollisionDot` for 0.923f at 86cd98, but TaskGoTo.cpp's code reads the same address. Only a
 COMDAT is shared that way, so it's the `__real@3f6c49ba` of Android's literal `fDot >= 0.923f`
 (PedIntelligence.cpp:902, TaskGoTo.cpp:2700). Written as the literal, it got a row of its own
 (config/data/Game/Peds/PedIntelligence.csv:33). Object.cpp's 0.0225f at 866fc0 is the same case: PedFight.cpp reads
 that copy too, and Object.cpp's literal (Object.cpp:1169) only needed a row (`__real@3cb851ec`).
 
-**Count every copy of the value and its readers (inv #3711, datL #3715).** Where Android's text has a literal and ours
+**Count every copy of the value and its readers (inv sa_modern#3711, datL sa_modern#3715).** Where Android's text has a literal and ours
 has a named static (or the other way round), look for every 4-aligned copy of the value in `.rdata`/`.data` and count
 each copy's readers. The `__real@` COMDAT is the copy most units read. A copy only one function reads is that unit's
 own, a static in the original. Three outcomes:
@@ -53,7 +53,7 @@ inv's per-marker table (`~/.cache/gtasa-pc/fm/inv-result.txt`) gives each invent
 of its value. datL's `bin/realq.py` asks the converse question of the alias rows: a `__real@` name that resolves to
 two addresses in different units means one of them is a unit's own copy, so a static in the original.
 
-**A named constant is always its unit's own copy, so a sweep by address is complete (lit, #3722).** cl 13 reads a
+**A named constant is always its unit's own copy, so a sweep by address is complete (lit, sa_modern#3722).** cl 13 reads a
 named `static const float` from the unit's own storage, and only a literal reads the shared `__real@` COMDAT:
 Collision.cpp's `DISK_MOVEMENT_HIT`/`DISK_NORM_DOTPROD_LIM` (Collision.cpp:81, 83) stay local to the placed
 858c00 section (config/data/Game/Collision/Collision.csv:2), and Vehicle.cpp's constant at 871d94 is inside its own

@@ -1,8 +1,8 @@
 # 2026-11-17: 2862c, CTaskComplexEnterCar::CreateNextSubTask (63e990): backed forms swept, a third departure tagged
 
 **Done.**
-- Notes only. 63e990 still matches with both #2862 parts. A dated line in the function's comment lists what was tried.
-  A third FAKEMATCH (#2862) site now marks the aborting switch's case order, which was untagged. Android writes the
+- Notes only. 63e990 still matches with both sa_modern#2862 parts. A dated line in the function's comment lists what was tried.
+  A third FAKEMATCH (sa_modern#2862) site now marks the aborting switch's case order, which was untagged. Android writes the
   SET_PED_IN pair (SET_PED_OUT) first, and with that order the function is one scratch turn off at 63e9ed (edx against
   eax, 4 bytes).
 - Swept on Android's early `if (!p->HasAchievedDoor())` form (64 bytes off): Android's 25 `== true`/`== false` tests
@@ -20,7 +20,7 @@
 
 **Learned.**
 - In this function the rotor turns come from the order of the arms in the source, not from tree numbering. The
-  constant-first and `== true` levers (#2983, #2990) renumber C2's temporaries but give no pick here.
+  constant-first and `== true` levers (sa_modern#2983, sa_modern#2990) renumber C2's temporaries but give no pick here.
 - Android's single label list isn't evidence against separate bodies, because clang merges every FINISHED tail into
   one tail call. The order of the eight is the invented part.
 - Android's order for the aborting switch with Android's order for the eight is 8 bytes off. The two turns add up, so

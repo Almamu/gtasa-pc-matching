@@ -1,6 +1,6 @@
-# 2026-12-05: (numG) the shops' and conversations' numbers named (#4452)
+# 2026-12-05: (numG) the shops' and conversations' numbers named (gtasa-windows-matching#32)
 
-shopping.cpp/.h and conversations.cpp/.h had no #4452 note yet. conversations.h's tuning was named by #4609; this
+shopping.cpp/.h and conversations.cpp/.h had no gtasa-windows-matching#32 note yet. conversations.h's tuning was named by sa_modern#4609; this
 takes what's left with a meaning and puts the note on the rest.
 
 ## Done

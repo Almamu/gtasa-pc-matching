@@ -8,7 +8,7 @@ quite match our text's: a parameter's range ends early, a local starts in a para
 local we don't (or lacks one we have).
 
 **Try:** read the parameter's list against the locals' first ranges, then splice our exact text, with the change, into
-Android's file and compare every parameter's list and every local's name. pvl (#3975) and pvl2 (#3989) scanned every
+Android's file and compare every parameter's list and every local's name. pvl (sa_modern#3975) and pvl2 (sa_modern#3989) scanned every
 mapped cl 13 function this way. Their kits are `~/.cache/gtasa-pc/fm/pvl/kit/` (`scan.py` sorts the cases, `sx.py`
 splices with shims for PC-only spellings, `cmp.py` compares lists and names) and `~/.cache/gtasa-pc/fm/pvl2/kit/`
 (`sx4.py`, `batch4.sh`, and `dies.py`, which prints libGTASA's DIE tree for an address). Every change below kept the
@@ -68,7 +68,7 @@ The leads left are `CKeyGen::GetKey`'s `crc`/`data`, `DoPathSearch`, `PlayOneSho
 `CMemoryHeap::Malloc`'s `index`, and `CamShake`, which waits for Camera.cpp's count room. They're in
 `~/.cache/gtasa-pc/fm/pvl-result.txt` and `pvl2-result.txt`.
 
-**A copy's range start places the copy only once the source has left its register (aud38, #3993).** While the source
+**A copy's range start places the copy only once the source has left its register (aud38, sa_modern#3993).** While the source
 stays in its entry register, a copy shares the range wherever it's written. In `atomicConvertToTLcb`, the copy placed
 inside the arm (`pretval = (bool *)pData; *pretval = false;`) and the split `bool *pretval; pretval = ...;` both give
 [+0x4,+0x1a) [+0x2c,+0x34) and the same 52 bytes. What places `pretval` is its DIE's line, two below the parameters'

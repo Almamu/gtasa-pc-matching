@@ -1,10 +1,10 @@
-# 2026-11-30: (mobj) magic numbers: collision (#4525, part of #4452)
+# 2026-11-30: (mobj) magic numbers: collision (sa_modern#4525, part of gtasa-windows-matching#32)
 
 ## Done
 
 All new names are marked `// real name unknown`:
 - `Collision/ColPoint.h`: `MAX_COLLISION_POINTS` (32), the size of the CColPoint arrays ProcessColModels fills; its
-  six `nNoOfCollisions < 31` are `MAX_COLLISION_POINTS - 1` (#4498 asked for this name).
+  six `nNoOfCollisions < 31` are `MAX_COLLISION_POINTS - 1` (sa_modern#4498 asked for this name).
 - `Collision/Collision.h`: ProcessColModels' static list sizes `MAX_COLMODEL_TEST_SPHERES/LINES/BOXES/TRIANGLES`
   (128, 16, 64, 600, with the triangle lists' `599` caps as `- 1`), `MAX_MADE_INVISIBLE_ENTITIES` (10),
   `COL_MODEL_CACHE_SIZE` (50), and the camera cache's `COL_CACHE_TRI_BACK` (0xffff) and `COL_CACHE_TRI_FRONT_END`

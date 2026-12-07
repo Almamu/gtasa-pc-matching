@@ -10,7 +10,7 @@ same block in another function comes out right. Seen in `_rwD3D9CameraClear` (7f
 `zRasterExt->texture` load of its camera-texture branch (`[zTopRaster + _RwD3D9RasterExtOffset]`), where
 `_rwD3D9CameraBeginUpdate`'s copy of the block matches.
 
-**Seen**, with the logging VC6 (`tools/logging-cl.py --vc6`, #2047) on the real file:
+**Seen**, with the logging VC6 (`tools/logging-cl.py --vc6`, sa_modern#2047) on the real file:
 
 - The higher-numbered live range is the base. In the draft, `zTopRaster` is range 72 and the offset's temporary 32:
   `[eax + ecx]`. With the swap-chain branch's first four viewport stores deleted, `zTopRaster` is range 30 and the

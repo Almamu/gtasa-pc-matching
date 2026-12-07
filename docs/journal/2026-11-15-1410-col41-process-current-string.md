@@ -11,7 +11,7 @@
 - **cl 13.** `&& isAscii` with `bool isAscii = true;` (the DWARF lists isAscii at 1553 as const 1) and `&& 1` change
   nothing, as cl folds them first. A real second read, `&& *pNewStringChars`, `&& *pNewStringChars != '\0'`, or
   `*pNewStringChars && *pNewStringChars != '\0'`, gives the original's second entry test with its own load, and the
-  function matches (3 masked -> 0). Accepted as FAKEMATCH #2647 with colour2's asm-only store placement.
+  function matches (3 masked -> 0). Accepted as FAKEMATCH sa_modern#2647 with colour2's asm-only store placement.
 
 Helpers (~/.cache/gtasa-pc/helpers/col41/, paths set for .wt/col41): var.py compiles Android's font.cpp with lines replaced and prints the function's rows on
 those lines, orig.py and rows.py print libGTASA's rows with instructions, and spec1.py is the cl variant spec for

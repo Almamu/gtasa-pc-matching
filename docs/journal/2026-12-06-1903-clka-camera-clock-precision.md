@@ -1,6 +1,6 @@
-# 2026-12-06: the scripted, idle and arrest cameras keep their precision late in the game (GTA_FIXES, clkA, #4956)
+# 2026-12-06: the scripted, idle and arrest cameras keep their precision late in the game (GTA_FIXES, clkA, sa_modern#4956)
 
-Part of #4956, after fpsTr's #5414: its traffic bug was an absolute time of the game clock put through a float, which
+Part of sa_modern#4956, after fpsTr's sa_modern#5414: its traffic bug was an absolute time of the game clock put through a float, which
 needs both a long-played save and a high frame rate to show. This is the camera's share of the sweep for others.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch logger (not committed): headless

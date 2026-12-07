@@ -1,7 +1,7 @@
 # 2026-11-16: dC, CTaskComplexEnterCar::CreateNextSubTask matches; FlyingControl notes
 
 **Done:**
-- **63e990 `CTaskComplexEnterCar::CreateNextSubTask` matches** (FAKEMATCH #2862, two parts). The GO_TO_CAR_DOOR case
+- **63e990 `CTaskComplexEnterCar::CreateNextSubTask` matches** (FAKEMATCH sa_modern#2862, two parts). The GO_TO_CAR_DOOR case
   has the !HasAchievedDoor FINISHED as the `else` of `if (p->HasAchievedDoor())` round the rest (44 -> 8 masked). The
   eight FINISHED-only cases are separate bodies in Android's order, with WAIT_UNTIL_PED_OUT_CAR ahead of
   SET_PED_IN_AS_DRIVER (8 -> 0). That replaces x3's invented order and grouping. HasAchievedDoor's copy (63a0d0) still

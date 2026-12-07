@@ -1,6 +1,6 @@
-# 2026-12-03: the tools read what the link placed (cfg2, #4886)
+# 2026-12-03: the tools read what the link placed (cfg2, sa_modern#4886)
 
-**Done.** Step (e) of #4886's design, as ruled ("names, addresses and sizes come from LINK's map and the objects"):
+**Done.** Step (e) of sa_modern#4886's design, as ruled ("names, addresses and sizes come from LINK's map and the objects"):
 `tools/placed.py` says what the matching link placed from `src/`'s objects, and the tools that only wanted names and
 addresses read it instead of `config/matched/` and `config/data/`.
 

@@ -1,7 +1,7 @@
 # 2026-11-12: swap/move sweep over the drafts pass 3 a and c left unchanged (swp)
 
 **Done**
-- Ran gp3b's `gen.py` with its `swap` and `move` generators (plus the others) over 32 drafts that #1991 (gp3a) and #2001
+- Ran gp3b's `gen.py` with its `swap` and `move` generators (plus the others) over 32 drafts that sa_modern#1991 (gp3a) and sa_modern#2001
   (gp3c) left unchanged or only closer, which those passes ran without `swap`/`move`. One greedy round per draft, every
   kept variant read, and closer ones checked with an in-place try-func.
 - Matched `CAEPedSpeechAudioEntity::GetCurrentCJMood` (4e53b0), 67 normalised instructions to a match. The `move`
@@ -25,4 +25,4 @@
   62e540, but it's there for such drafts.
 
 **Next**
-- Weapon.cpp's 73d1e0 uses Magnitude(); re-check it once #2019 (Magnitude in Vector.h) lands.
+- Weapon.cpp's 73d1e0 uses Magnitude(); re-check it once sa_modern#2019 (Magnitude in Vector.h) lands.

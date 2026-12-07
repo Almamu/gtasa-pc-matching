@@ -1,6 +1,6 @@
-# 2026-12-04: (num4) the vehicle's numbers named (#4452)
+# 2026-12-04: (num4) the vehicle's numbers named (gtasa-windows-matching#32)
 
-Vehicle.cpp's floats are tuning and already covered by the file's comment from #4974-#4978. This PR takes its masks,
+Vehicle.cpp's floats are tuning and already covered by the file's comment from sa_modern#4974-#4978. This PR takes its masks,
 timers and ids.
 
 ## Done

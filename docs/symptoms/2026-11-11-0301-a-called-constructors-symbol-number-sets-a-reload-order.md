@@ -23,6 +23,6 @@ time, a few seconds each, where `try-func.py` takes 13 seconds a try):
   they only add up to the count.
 
 **Try:** when a function's registers or reloads follow unrelated header changes, list what it takes the address of or
-calls with constants (a constructor passed to `__vector_constructor` here, a global loaded with a constant in #693), and
+calls with constants (a constructor passed to `__vector_constructor` here, a global loaded with a constant in sa_modern#693), and
 sweep 64 pad counts at the top of the file; bisect where one more line stops counting on the preprocessed file. Here it
-became a pad of 30 `struct` declarations ahead of PedGroup.cpp's includes (FAKEMATCH #1602), as with train.cpp's #1204.
+became a pad of 30 `struct` declarations ahead of PedGroup.cpp's includes (FAKEMATCH sa_modern#1602), as with train.cpp's sa_modern#1204.

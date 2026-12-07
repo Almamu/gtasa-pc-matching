@@ -1,4 +1,4 @@
-# 2026-11-25: #3750 (pch5) what a `/Yu` unit waits for, and what the `/Yc` unit can't change
+# 2026-11-25: sa_modern#3750 (pch5) what a `/Yu` unit waits for, and what the `/Yc` unit can't change
 
 **Asked:** find the game-wide cause behind pchm's 17 "empty precompiled header" units (40 functions) and the 99 held in
 one build and not the other: what exactly a `/Yu` unit waits for when the `.pch` holds an inline's body, whether

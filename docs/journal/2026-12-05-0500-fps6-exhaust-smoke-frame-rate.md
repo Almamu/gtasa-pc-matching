@@ -1,6 +1,6 @@
-# 2026-12-05: vehicles' exhaust smoke at the same rate at every frame rate (GTA_FIXES, fps6, #4956)
+# 2026-12-05: vehicles' exhaust smoke at the same rate at every frame rate (GTA_FIXES, fps6, sa_modern#4956)
 
-Part of #4427 and #4956. The user, playing at about 120 fps on the Mac: "could it be that the smoke particles coming
+Part of sa_modern#4427 and sa_modern#4956. The user, playing at about 120 fps on the Mac: "could it be that the smoke particles coming
 from a bike also need to take into account frame?" Yes.
 
 **The cause.** `CVehicle::AddExhaustParticles` runs once a frame for every vehicle within 16 m of the camera (one frame
@@ -65,9 +65,9 @@ the run's window (2-6 s).
 
 A first try drew a random number against `0.5 * time step` each frame; uncapped (1% chances) an idling bike got 112
 puffs for 150 due, and it drew random numbers PC doesn't, so the clock steps replaced it. It's the "once every 40 ms" form of
-Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (#5168) and fps5's bike stop (#5176) have it.
+Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (sa_modern#5168) and fps5's bike stop (sa_modern#5176) have it.
 
-The other emitters are #4956's fps6 PRs for wheels, water, and smoke trails and explosions.
+The other emitters are sa_modern#4956's fps6 PRs for wheels, water, and smoke trails and explosions.
 
 **Gates.** build.py matches; both exes 23343eaae1b8ec10; try-func 0 failed; `--nonmatching --link-only` and
 `--nonmatching --fixes` built; check-relocation 0 bytes unexplained, 0 misaligned; count windows intact; gen-ide

@@ -1,4 +1,4 @@
-# 2026-11-24: #3750 (ord4) include order: the unit's own IL ahead of the header inline that waits
+# 2026-11-24: sa_modern#3750 (ord4) include order: the unit's own IL ahead of the header inline that waits
 
 **Asked:** the fourth pass on function order, under the maintainer's rule that right bytes and readable code are
 enough (a source arrangement no longer has to be proven original). Largest objects first: TaskAttack.cpp 40,
@@ -6,7 +6,7 @@ player.cpp 12, Collision.cpp 10, pickups.cpp 10, Weapon.cpp 9 and the rest. Mid-
 inlines stay in their own header (no body moved into a .cpp or another header, none defined in a unit or made out of
 line). This pass changes nothing of the kind: only include order within a unit and definition order.
 
-**Baseline:** 5f5e18b75 (#4027), `matches`, `link7.py --compare` 529 of 11810 in 131 objects; ord3's `sweep.py` 516
+**Baseline:** 5f5e18b75 (sa_modern#4027), `matches`, `link7.py --compare` 529 of 11810 in 131 objects; ord3's `sweep.py` 516
 in the game's cl 13 units. Rebased twice onto main (fbe6616d7, then 91a9af109).
 
 ## Notes as I go

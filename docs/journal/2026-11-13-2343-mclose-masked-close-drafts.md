@@ -3,7 +3,7 @@
 ## Done
 
 - **CAEPedSpeechAudioEntity::RequestPedConversation (4e50e0) matches** with a block-scope reference to pPed1's speech
-  entity before the voice test (FAKEMATCH #2335, symptom of the same time). It had nd=0 in the masked ranking: only the
+  entity before the voice test (FAKEMATCH sa_modern#2335, symptom of the same time). It had nd=0 in the masked ranking: only the
   order of the two GetAllocatedVoice calls differed.
 - Notes added, no change: 6098f0 (reference and pointer forms for nGroupChoice and requiredMotionGroup), 5ea220 (1 to 9
   reference probes before fDot, with Android's text too), 627600 (Android's per-style side tests, 83-93 masked), 486720
@@ -13,7 +13,7 @@
 
 ## Learned
 
-- The reference-local lever (#2324) also changes the ORDER of two calls in one expression, not only allocation counts.
+- The reference-local lever (sa_modern#2324) also changes the ORDER of two calls in one expression, not only allocation counts.
 - 5d9600/5d9780: in the colour log pDstData (prio 42) is coloured before offsetInObject (26/30), so its edi preference
   no longer counts when offsetInObject picks at the 0/0/0 tie. The original needs an edi-preferring range still
   uncoloured at that point, which no form tried so far gives.

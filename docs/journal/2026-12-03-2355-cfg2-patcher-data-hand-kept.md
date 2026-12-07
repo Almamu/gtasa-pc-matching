@@ -1,6 +1,6 @@
-# 2026-12-03: the patcher's data is hand-kept (cfg2, #4886)
+# 2026-12-03: the patcher's data is hand-kept (cfg2, sa_modern#4886)
 
-**Done.** Step (g) of #4886's design, as ruled: `config/import-tables.csv` retired with what only it fed.
+**Done.** Step (g) of sa_modern#4886's design, as ruled: `config/import-tables.csv` retired with what only it fed.
 
 - Gone: `config/import-tables.csv`, `config/libraries/imports-padding.csv`, `tools/imports.py` (it wrote the import
   tables from them, for `--regenerate` and the Python IAT check), `tools/iat.py`, `tools/fix-pe-header.py`, and

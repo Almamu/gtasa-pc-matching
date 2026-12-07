@@ -1,4 +1,4 @@
-# 2026-12-05: cutscene actors and props missing at random on the 64-bit ports (#5198)
+# 2026-12-05: cutscene actors and props missing at random on the 64-bit ports (sa_modern#5198)
 
 **Done.** The user (Mac, Metal) saw cutscenes with nobody in them and none of their props, such as Sweet's kitchen
 scene with the fridge (`sweet1b`), and different things missing on different tries of the same cutscene. The cause
@@ -18,7 +18,7 @@ the matching builds are unchanged.
 **How it was found.** Headless on the Mac, a test-only addition to the scene hook (`GTASA_SCENE_CUTSCENE`, which loads
 and starts a named cutscene after the scene is set; not committed) played `sweet1a`, `sweet1b`, `sweet2a` and
 `sweet3a` on Metal, with and without the user's `gta_sa.set` and save, at noon and at night, and before and after
-#5182's background shader compile. Every actor and prop drew, and the Linux port's Vulkan build drew `sweet3a` the
+sa_modern#5182's background shader compile. Every actor and prop drew, and the Linux port's Vulkan build drew `sweet3a` the
 same. So no draw path failed, and the user's "random" pointed at memory. A test-only change to `CPool::New` that
 fills each new slot with 0xA5 (`MTL1_POISON`) made every cutscene object vanish in `sweet1b`, both on the Mac's Metal
 build and on the Linux port's x86-64 Vulkan build. With the fix and the same fill, they all draw. A scan of `src/`

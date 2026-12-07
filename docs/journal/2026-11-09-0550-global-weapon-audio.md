@@ -1,6 +1,6 @@
 # 2026-11-09: CAEGlobalWeaponAudioEntity's constructor, destructor and ServiceAmbientGunFire
 
-**Done:** the three functions #121 had left that are this class's: the constructor (`5075b0`), the destructor (`506c50`)
+**Done:** the three functions sa_modern#121 had left that are this class's: the constructor (`5075b0`), the destructor (`506c50`)
 and `ServiceAmbientGunFire` (`4df210`), from Android's source. No FAKEMATCHes, no header changes.
 
 **Learned:**
@@ -14,7 +14,7 @@ and `ServiceAmbientGunFire` (`4df210`), from Android's source. No FAKEMATCHes, n
   are cl's, so it was accepted.
 - The accept wrote a `CMaths::Min` alias that links to the wrong address (symptom of the same time); fixed by hand.
 
-**Left:** `sub_4dfb20` (`CAEBankLoader`'s destructor, by #113's journal), `dummy_4DFB10` and `sub_506cc0`, which I didn't
+**Left:** `sub_4dfb20` (`CAEBankLoader`'s destructor, by sa_modern#113's journal), `dummy_4DFB10` and `sub_506cc0`, which I didn't
 look at.
 
 **Next:** more chunks.

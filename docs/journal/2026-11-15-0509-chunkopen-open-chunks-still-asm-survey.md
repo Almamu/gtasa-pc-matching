@@ -2,11 +2,11 @@
 
 **Done**
 - Surveyed the 103 open `decomp-chunk` issues against origin/main 715e61f23: 128 listed functions have no
-  `config/matched/` row and still have an `asm/text/` file. 15 are static initialisers (#383, #384), 2 are the linker's
-  `Direct3DCreate9` thunks (#374), and nearly all of the rest are the unreferenced stubs #2498 and #2533 went through. The
+  `config/matched/` row and still have an `asm/text/` file. 15 are static initialisers (sa_modern#383, sa_modern#384), 2 are the linker's
+  `Direct3DCreate9` thunks (sa_modern#374), and nearly all of the rest are the unreferenced stubs sa_modern#2498 and sa_modern#2533 went through. The
   list, with what blocks each one, is in `~/.cache/gtasa-pc/nearmiss/open-chunk-asm.txt`.
 - Placed two copies that the objects now emit because their only users stopped being drafts, with no source change:
-  421120 `CVehicleModelInfo::IncreaseNumTimesUsed` (carctrl.cpp; GenerateOneRandomCar matched in #2544) and 509870
+  421120 `CVehicleModelInfo::IncreaseNumTimesUsed` (carctrl.cpp; GenerateOneRandomCar matched in sa_modern#2544) and 509870
   `CPad::GetAmountWheelMoved` (Camera.cpp; Process_M16_1stPerson now matches). Camera.cpp's source is untouched.
 
 **Learned**

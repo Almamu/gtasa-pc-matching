@@ -4,10 +4,10 @@ Family: calls
 
 **Symptom:** a copy is held to the end of pass 1 in ours and isn't in the original, and a form that differs from
 Android's gives the function the same bytes and puts the copy at the original's address. It reads like the
-maintainer's 2026-11-27 ruling (#3296
+maintainer's 2026-11-27 ruling (gtasa-windows-matching#16
 [7212981592](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7212981592)): "where mobile can't
 tell two forms apart and PC's bytes accept only one, PC's form is the original's", accepted with an (RV)-style note.
-hld3 found one (#3750 [7236702796](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236702796)).
+hld3 found one (sa_modern#3750 [7236702796](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236702796)).
 CAEAmbienceTrackManager's constructor is in its class, and it calls Reset(), as Android's does
 (src/Game/Audio/AEAmbienceTrackManager.h:51-55):
 
@@ -44,16 +44,16 @@ the same bytes for both, so PC's bytes don't rule out Android's `Reset();`. Only
 the copy is written. Choosing the written-out form to place the constructor steers a hold. It's the same kind of
 question as count-chosen include positions
 ([the include-block file](2026-11-28-0933-an-include-block-placed-by-a-count-sweep-is-honest-but-not-evidence-of-the-originals-place-so-whether-it-is-steering-is-the-maintainers-call.md)).
-zsrv's coordinator corrected hld3's outcome to say so (#3750
+zsrv's coordinator corrected hld3's outcome to say so (sa_modern#3750
 [7236727919](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236727919)). It didn't land, and the
 patch stays in scratch as a lead for the maintainer. No other form was measured.
 
-Compare what the same pass did land, #4316 (cd9f04a8d). It moves whole definitions to libGTASA's DWARF order, which is
+Compare what the same pass did land, sa_modern#4316 (cd9f04a8d). It moves whole definitions to libGTASA's DWARF order, which is
 evidence of the original's text. libGTASA's Events.cpp has CEventPotentialWalkIntoFire's destructor at :6981, its
 AffectsPed at :6985 and CEventFireNearby's constructor at :7020, and Android's file agrees. In that order AffectsPed
 is held a pass, and lands ahead of `??_GCEventFireNearby` at the original's 4b6890 and 4b6940. FireNearby's
 constructor and destructor stay at their 4b1f10 and 4b1f80. seq3 went 318 → 317, and strict byte-exact 16171 →
-16174, with 0 lost (aud125, #3750
+16174, with 0 lost (aud125, sa_modern#3750
 [7237122122](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7237122122)). So the test is where
 the form comes from:
 

@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (inl3) CPad::UserTrackSkipButtonJustPressed inline in Pad.h, paid with Android's Pad.h declarations
+# 2026-11-22: sa_modern#3751 (inl3) CPad::UserTrackSkipButtonJustPressed inline in Pad.h, paid with Android's Pad.h declarations
 
 **Done:** CPad::UserTrackSkipButtonJustPressed (PC only) is an in-class body in Pad.h rather than a Pad.cpp function.
 The original has it at 4e7f20 among AERadioTrackManager.cpp's inline copies (4e7ee0-4e7f70), right ahead of that

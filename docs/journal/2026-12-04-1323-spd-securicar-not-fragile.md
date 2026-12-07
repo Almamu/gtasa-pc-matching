@@ -1,4 +1,4 @@
-# 2026-12-04: Securicars aren't fragile against the player (GTA_FIXES, from SilentPatch, spD, #5007)
+# 2026-12-04: Securicars aren't fragile against the player (GTA_FIXES, from SilentPatch, spD, sa_modern#5007)
 
 **Done.** SilentPatch's "revert leftover GTA III code making Securicars very fragile against the player" (SilentPatch
 for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in

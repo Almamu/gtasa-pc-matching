@@ -7,17 +7,17 @@ small amount, though each one's bytes and order are right. On main 6efad14b7, Ca
 in-class destructor and constructor (16 bytes each) sat at 509a20 and 50e490, where the original has them at 50e080 and
 5173f0. Each pushed what followed it by 0x10 until the next copy that was out of place. So 155 of Camera.obj's
 functions, in two runs (509a30..50e07f and 50e4a0..5173ef, aud132's ranges), sat exactly +0x10 off their addresses. The
-class was at the top of Camera.cpp, where #3774's ord2b order put it.
+class was at the top of Camera.cpp, where sa_modern#3774's ord2b order put it.
 
-**Try:** cam2's #4329 moved `class CHeliCamSettings` to libGTASA's place, Camera.cpp:17533, right after
+**Try:** cam2's sa_modern#4329 moved `class CHeliCamSettings` to libGTASA's place, Camera.cpp:17533, right after
 Finalise_DW_CineyCams (:17464) and ahead of RandomiseABit (:17582), with nothing defined between (now
 src/Game/Core/Camera.cpp:7320, after Finalise_DW_CineyCams at :7258). Android's Camera.cpp has the class at the same
-place (:13269), and has had it since #1149, before PC's #1176. The destructor's copy then comes out in the first pass at
+place (:13269), and has had it since sa_modern#1149, before PC's sa_modern#1176. The destructor's copy then comes out in the first pass at
 50e080, ahead of RandomiseABit, and the constructor, which calls SetDefault, waits to the second pass's end at 5173f0
-(the original's `call 50e180; mov eax, ecx; ret`). aud132's audit (#3750
+(the original's `call 50e180; mov eax, ecx; ret`). aud132's audit (sa_modern#3750
 [7241403837](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7241403837)):
 
-| measure, main 6efad14b7 → #4329 | before | after |
+| measure, main 6efad14b7 → sa_modern#4329 | before | after |
 |-|-|-|
 | `.text` in place | 0x3ff884 | 0x40c9d9 (**+53,589** bytes, of the 54,704 the two runs span) |
 | LINK 7 image bytes differing, compact / patched | 192,677 / 190,669 | **140,782 / 138,774** (-51,895) |

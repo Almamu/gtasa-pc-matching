@@ -8,7 +8,7 @@
 typedef struct
 {
     int32 nCarIndex;
-    char szNumPlate[9];  // the plate's text and its 0: VehicleModelInfo.h's CARPLATE_TEXT_LENGTH + 1 (#4452)
+    char szNumPlate[9];  // the plate's text and its 0: VehicleModelInfo.h's CARPLATE_TEXT_LENGTH + 1 (gtasa-windows-matching#32)
 } TSpecialPlate;
 
 class CSpecialPlateHandler

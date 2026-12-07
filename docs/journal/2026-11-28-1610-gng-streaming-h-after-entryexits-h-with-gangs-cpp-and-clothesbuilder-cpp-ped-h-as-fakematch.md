@@ -1,6 +1,6 @@
-# 2026-11-28: #3751 (gng) Streaming.h after entryexits.h, with Ped.h in Gangs.cpp and ClothesBuilder.cpp as FAKEMATCH
+# 2026-11-28: sa_modern#3751 (gng) Streaming.h after entryexits.h, with Ped.h in Gangs.cpp and ClothesBuilder.cpp as FAKEMATCH
 
-**Asked (maintainer, with the user's ruling, 2026-11-28):** land E2 from gng's journal (#4327,
+**Asked (maintainer, with the user's ruling, 2026-11-28):** land E2 from gng's journal (sa_modern#4327,
 docs/journal/2026-11-28-1420-gng-*), with both include lines tagged FAKEMATCH under a new cleanup issue.
 
 **Done:**
@@ -11,7 +11,7 @@ docs/journal/2026-11-28-1420-gng-*), with both include lines tagged FAKEMATCH un
 - **Gangs.cpp:** `#include "Ped.h"` after Camera.h.
 - **ClothesBuilder.cpp:** `#include "../Peds/Ped.h"` ahead of OctTree.h.
 
-Both include lines are `// FAKEMATCH (#4331)`. What's proven is the original's own IL ahead of ChooseGangPedModel (at
+Both include lines are `// FAKEMATCH (gtasa-windows-matching#22)`. What's proven is the original's own IL ahead of ChooseGangPedModel (at
 least about 0x4264 more than ours, relative to IplStore) and ahead of OctTree.h (about 0x5100 more). Which header
 made it up isn't proven: Ped.h is one of several that fit.
 

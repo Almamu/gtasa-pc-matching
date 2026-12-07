@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: changing the video mode in play no longer overruns the heap (lx16, #4637)
+# 2026-11-30: Linux port: changing the video mode in play no longer overruns the heap (lx16, sa_modern#4637)
 
 **Root cause:** two heap overruns in RWMBR's CPU path for a camera raster, reached because a mode change grows the
 camera after the post effects sized their front buffer for the old mode.

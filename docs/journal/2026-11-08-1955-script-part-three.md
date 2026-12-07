@@ -2,7 +2,7 @@
 
 **Done:** #57's `CRunningScript::ProcessCommands0To99` (465e60) and `CMissionCleanup::Process` (468560) match.
 `ProcessCommands100To199` (466de0) and `ProcessCommands200To299` (469390) are drafts from Android's script.cpp.
-`CStuckCarCheck::Process` stays #1116's draft.
+`CStuckCarCheck::Process` stays sa_modern#1116's draft.
 
 **Left:** 100To199 has a 0x44-byte frame against 0x38 (IS_POINT_ON_SCREEN's CVector temporary gets a slot of its own) and
 registers rotated from GET_CHAR_COORDINATES on, where the original copies the position once after the join and keeps x,
@@ -18,8 +18,8 @@ DoFadeScrewUpCheck, EnableAmbientCrime, ForceCinemaCam, DisableAllEntryExits and
 instruction each), so they'll be equivalent at best.
 
 **Decided:** CCamera gets the two-player modes (0x45 to 0x4c) and m_bForceCinemaCam (0xcf0), CTaskComplexSequence
-SetCanBeEmptied and Flush, TaskBasic.h CTaskComplexUseMobilePhone as #1031 declares it, PedGroup.h Android's
-CPedGroupDefaultTaskAllocatorTypes. ADD_FLOAT_VAR_TO_FLOAT_VAR is a FAKEMATCH (#1118).
+SetCanBeEmptied and Flush, TaskBasic.h CTaskComplexUseMobilePhone as sa_modern#1031 declares it, PedGroup.h Android's
+CPedGroupDefaultTaskAllocatorTypes. ADD_FLOAT_VAR_TO_FLOAT_VAR is a FAKEMATCH (sa_modern#1118).
 
 **Next:** 100To199's frame (what lets a temporary share a slot) and the GET_CHAR_COORDINATES copy; 200To299's register
 swap first, as the symptom files say the first case that goes off decides the rest.

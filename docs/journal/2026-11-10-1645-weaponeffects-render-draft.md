@@ -1,6 +1,6 @@
 # CWeaponEffects::Render is a draft
 
-One of the two functions of WeaponEffects.cpp still in asm (#332, 742cf0, 3888 bytes; CWeaponInfo_dtor is the other), translated from Android's.
+One of the two functions of WeaponEffects.cpp still in asm (sa_modern#332, 742cf0, 3888 bytes; CWeaponInfo_dtor is the other), translated from Android's.
 It's 0xf16 bytes against 0xf30. The flight lock-on and the two-player block match; what's left is all in the standard
 crosshair, listed in the draft's comment: two stack slots swapped (fOuterRadius and the loop's pointer into
 `CWorld::Players`), the co-op arrow's inline dot products (the original goes x, z, y) and where its constant arguments

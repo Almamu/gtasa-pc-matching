@@ -1,4 +1,4 @@
-# 2026-11-30: (mveh) magic numbers: vehicles, CAutomobile (#4498, part of #4452)
+# 2026-11-30: (mveh) magic numbers: vehicles, CAutomobile (sa_modern#4498, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -26,8 +26,8 @@ About 199 literals.
 - `m_aWheelAngularVelocity[1]` stays a number in the heli code: there it's the rotor's speed, not a wheel's.
 - The bouncing-panel loops that run to 4 (`<= 3`, `< 4`) over a 3-panel array keep their literal, as Android's text
   has it; only the loop to 3 uses `NUM_BOUNCING_PANELS`. `m_fBasePositions[4]` has no reader, so its size stays.
-- Left for the owners' headers (sibling PRs of #4498): the BombOnBoard values and fuse times and the health levels
-  (Vehicle.h, #4504), the engine status levels (DamageMgr.h), the 32-point collision array's `31` (Collision), and
+- Left for the owners' headers (sibling PRs of sa_modern#4498): the BombOnBoard values and fuse times and the health levels
+  (Vehicle.h, sa_modern#4504), the engine status levels (DamageMgr.h), the 32-point collision array's `31` (Collision), and
   the pad axes' ranges (Pad.h). Automobile.cpp can use them once those land.
 - The physics tuning floats with no stated meaning (shake frequencies, burnout and friction forces) stay literals;
   most of the file's named tunables are already Android's static consts.

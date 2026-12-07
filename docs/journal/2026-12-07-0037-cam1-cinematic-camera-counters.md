@@ -1,9 +1,9 @@
-# 2026-12-07: the cinematic cameras' blocked-view counts at high frame rates (GTA_FIXES, cam1, #4956)
+# 2026-12-07: the cinematic cameras' blocked-view counts at high frame rates (GTA_FIXES, cam1, sa_modern#4956)
 
 Second fix out of the user's camera audit (2026-12-07; the aim cameras' fix and the method are in
-`2026-12-07-0034-cam1-aim-camera-frame-rate.md`, the full mode-by-rate table in the results comment on #4956).
+`2026-12-07-0034-cam1-aim-camera-frame-rate.md`, the full mode-by-rate table in the results comment on sa_modern#4956).
 
-**Found by reading.** fpsQ (#5209) made the cam man's blocked-view count (`Process_DW_CamManCam`'s `timeout`) go by the
+**Found by reading.** fpsQ (sa_modern#5209) made the cam man's blocked-view count (`Process_DW_CamManCam`'s `timeout`) go by the
 time step and noted it alone. The other cinematic cameras have the same kind of counts, one a call:
 - `Process_DW_HeliChaseCam`: `gFramesBeenOutOfSight` (the view of the car blocked for 60 more calls than clear: give
   the car up and look at where it was), `gLockDestTimeOut` (30 calls of that before the shot ends) and `gTimeSlowTime`
@@ -33,8 +33,8 @@ gave the car up 4 times at 25 fps, 7 at 60, 7 at 300 and 9 uncapped; with the fi
 between runs; the blocked times above are not.
 
 **Fix (GTA_FIXES).** Each count goes by the time step, `CINEY_CAM_COUNT_PER_TIME_STEP` (0.5) times the time step a
-call: 1 a call at 25 fps, as #5209's cam man. The counts are floats under `GTA_FIXES` (the heli's two members of
-`CHeliCamSettings` keep their size). The tests are written as #5209's (`count -= step; if (count < 0)`, and the clear
+call: 1 a call at 25 fps, as sa_modern#5209's cam man. The counts are floats under `GTA_FIXES` (the heli's two members of
+`CHeliCamSettings` keep their size). The tests are written as sa_modern#5209's (`count -= step; if (count < 0)`, and the clear
 branch `if (count > default) count = default; else count += step`), which give PC's calls at a step of 1. At 25 fps
 nothing changes.
 

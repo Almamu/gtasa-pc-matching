@@ -2,8 +2,8 @@
 
 Family: locals
 
-**Symptom:** a RenderWare (VC6) FAKEMATCH reads a value through `*(volatile T *)&x` (#2666, #2668, #3024, the skin
-blends' D3D9SKINVOLATILE in #2715 #2762 #2799), and a natural spelling with the same effect is wanted.
+**Symptom:** a RenderWare (VC6) FAKEMATCH reads a value through `*(volatile T *)&x` (sa_modern#2666, sa_modern#2668, gtasa-windows-matching#15, the skin
+blends' D3D9SKINVOLATILE in sa_modern#2715 sa_modern#2762 sa_modern#2799), and a natural spelling with the same effect is wanted.
 
 **Measured** (crH, 2026-11-20, black box: the project's VC6 through `tools/logging-cl.py --vc6` with `/O2 /G5 /Ob2`,
 small C files, the asm listing and the logged inliner sizes; `*v&x` below is `*(volatile T *)&x`):
@@ -30,7 +30,7 @@ small C files, the asm listing and the logged inliner sizes; `*v&x` below is `*(
   against the exe): `cp.y * (((RwReal)1) / cp.x)` and the other casts of 1 the SDK's macros write, brackets round either
   operand, `(1.0f / cp.x) * cp.y`, and RwFabs or a cast on the test all give the plain bytes (37 lines off);
   `cp.y / cp.x` and brackets round the whole product are worse (42 and 48). Only the volatile read is 0. Volatile
-  doesn't stop VC6 factoring a sum (`f1 * *v&f2 + f3 * f1` still comes out `(f2 + f3) * f1`). The other #3024 part, the
+  doesn't stop VC6 factoring a sum (`f1 * *v&f2 + f3 * f1` still comes out `(f2 + f3) * f1`). The other gtasa-windows-matching#15 part, the
   tangent pointers, has no plainer form either: `tangents[a].x -= t` with no pointers is 283 lines off, the pointers set
   c, b, a 245, one pointer re-pointed before each update 279, set after the x block's cross product 279; `tangents + a`
   is the same as `&tangents[a]`.
@@ -54,7 +54,7 @@ chains, v2.json and v3.json the InstTangent forms for `run.sh`).
 type-based aliasing, so a store through any pointer, a call or an `__asm` block (an inlined `RwFastRealToUInt32`) does
 make it read again
 ([11-25-1407](2026-11-25-1407-vc6-has-no-type-based-aliasing-so-any-pointer-or-global-store-struct-copy-call-or-asm-block-makes-later-pointer-reads-load-again.md)).
-But the re-read keeps the first read's address temporary and rank, so at the rank sites (#2668, #2715, #2762, #2799)
+But the re-read keeps the first read's address temporary and rank, so at the rank sites (sa_modern#2668, sa_modern#2715, sa_modern#2762, sa_modern#2799)
 "a value read after a store the original made" gives the plain order
 ([11-25-1407](2026-11-25-1407-a-vc6-re-read-forced-by-aliasing-keeps-its-address-temporary-so-only-volatile-gives-a-read-a-rank-of-its-own.md)).
 It can still be the answer where the volatile only stands for a reload.

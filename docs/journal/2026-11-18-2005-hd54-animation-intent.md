@@ -1,6 +1,6 @@
-# 2026-11-18: Game/Animation states its intent (#3107)
+# 2026-11-18: Game/Animation states its intent (sa_modern#3107)
 
-**Done:** Game/Animation's bare numbers that Android names became the names (#3107, part of #3105):
+**Done:** Game/Animation's bare numbers that Android names became the names (sa_modern#3107, part of sa_modern#3105):
 AnimBlendUpdate.cpp and RpAnimBlendClump.cpp test and set the frame flags as `ANIMFRAME_*` (AnimBlendClumpData.h
 already had them), CutsceneMgr_overlay.cpp compares the fade status with `DARK_SCREEN`, and AnimManager.cpp's
 `GetFirstAssocGroup` loops to and returns `ANIM_NUM_ASSOCGROUPS`. The other nine files were checked and have nothing

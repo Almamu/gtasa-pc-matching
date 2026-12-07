@@ -7,10 +7,10 @@ apply. Two now match, each with only its invented parts tagged:
 - 627600 `CTaskSimpleGangDriveBy::LookForTarget`: FIXED_RHS written ahead of FIXED_LHS and leaving by a `goto` to a
   label ahead of AI_SIDE's `break;`. The goto's jump is threaded with the AI_SIDE arms' and lands ahead of them in
   the switch end's list, and with the case first FIXED_LHS's copy is merged before it, so FIXED_RHS's own
-  `mov al, 3; jmp` after the table jump is kept: #2539's requirement met. FAKEMATCH #2686.
+  `mov al, 3; jmp` after the table jump is kept: sa_modern#2539's requirement met. FAKEMATCH gtasa-windows-matching#5.
 - 695090 `CTaskComplexFollowPedFootsteps::ControlSubTask`: the two `else return pNewSubTask;` as gotos to the final
   return. pNewSubTask's last piece then has no reads in those blocks before allocation (weight 0, memory), the
-  constant 1 gets ebx from the top and the frame is the original's. FAKEMATCH #2691.
+  constant 1 gets ebx from the top and the frame is the original's. FAKEMATCH sa_modern#2691.
 
 **Tried, not reached** (a line in each draft's comment where it's new): 72cae0 (gotos don't delay the iHighestY
 arm's sunk), 629920 (`do { } while (0)` and KeepIt don't move register weights), 745920 (KeepIt round the flag

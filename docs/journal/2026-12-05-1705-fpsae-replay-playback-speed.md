@@ -1,10 +1,10 @@
-# 2026-12-05: the instant replay plays back at the speed it was recorded at, at every frame rate (GTA_FIXES, fpsAE, #4956)
+# 2026-12-05: the instant replay plays back at the speed it was recorded at, at every frame rate (GTA_FIXES, fpsAE, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D6 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D6 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **What the audit had and what's real.** The audit worked out 2x at 60 fps and 8-9x at 300 from the record gate and one
 recorded frame played a frame. But a playback never runs faster than 30 fps: osw.cpp's main loop keeps it to
-`RsGlobal.maxFPS` (30) with PC's limiter off, and `WaitForFrameLimit` does the same under `GTA_FIXES` (#4932). So the
+`RsGlobal.maxFPS` (30) with PC's limiter off, and `WaitForFrameLimit` does the same under `GTA_FIXES` (sa_modern#4932). So the
 real fault is the other way: a replay recorded above 60 fps plays slow.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):

@@ -1,7 +1,7 @@
-# 2026-12-05: (numK) the script commands', cheats', entry exits' and other control files' numbers named (#4452)
+# 2026-12-05: (numK) the script commands', cheats', entry exits' and other control files' numbers named (gtasa-windows-matching#32)
 
 script7.cpp, script6.cpp, script.h, setpieces.cpp, onsctime.cpp, entryexits.cpp, cheat.cpp/.h and tag.cpp had no
-#4452 note yet. This names what has a meaning, notes the rest, and takes numF's two follow-ups (#5269's journal).
+gtasa-windows-matching#32 note yet. This names what has a meaning, notes the rest, and takes numF's two follow-ups (sa_modern#5269's journal).
 
 ## Done
 

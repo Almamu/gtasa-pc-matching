@@ -1,7 +1,7 @@
-# 2026-11-27: #3750/#3751 (pchc) the copies that follow own functions are stubs at header places, and what the precompiled copies say about the original's .pch
+# 2026-11-27: sa_modern#3750/#3751 (pchc) the copies that follow own functions are stubs at header places, and what the precompiled copies say about the original's .pch
 
 **Asked (maintainer, 2026-11-27):** the goal is a final build from the sources and the original tools only, LINK 7.0
-with no order emulation. This pass takes the precompiled-copy causes of cpo's census (#3750 7216644711):
+with no order emulation. This pass takes the precompiled-copy causes of cpo's census (sa_modern#3750 7216644711):
 - the 310 copies that only follow own functions, which cpo read as a precompiled-header merge (PedIntelligence.obj's
   102, then script 38, streaming 38, AEUserRadioTrackManager 23, Main 16 and AESoundManager 16);
 - the precompiled copies merged at another place (101 + 37).
@@ -76,7 +76,7 @@ This entry changes only docs/, so those numbers stand.
   - Quaternion.h, Rect.h, Vector2D.h, AnimBlendHierarchy.h, CompressedFloat.h and AESoundManager.h's copies come
     earlier in the original than ours. That fits an earlier place, or more IL of the units' own ahead of them.
 
-  This is the same direction as pco's fit (#4193) and ord2's "Timer.h's accessors first" tension.
+  This is the same direction as pco's fit (sa_modern#4193) and ord2's "Timer.h's accessors first" tension.
 - **Content.** Nothing in the copies says a header was out of the `.pch`. carctrl's maths copies and IplStore's CRect
   copies come ahead of records no `.pch` offset can be below (`ex` 0x72, 0x61f). So those units had IL of their own
   ahead of the record, or the record came later in their parse. That's an include and IL question (inc's), not the

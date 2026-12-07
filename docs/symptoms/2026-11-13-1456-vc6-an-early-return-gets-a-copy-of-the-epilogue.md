@@ -17,5 +17,5 @@ loses Android's `if (!result) return FALSE;` copy and branches to the shared ret
 gets the copy follows which arm ends in the `jmp`: in `_rwD3D9Im2DRenderOpen` (7fb480) the success arm's `jmp@112` is
 copied, where the original's success arm falls into the return and the inlined close arm, laid out after it, has the
 copy. A `pull L<n> after jmp@<line>` line is the same pass laying out a block that nothing falls into right after a
-jump: `RwD3D9SetLight`'s FAKEMATCH (#1915) keeps the compare's false path falling into the copy so that the copy's block
+jump: `RwD3D9SetLight`'s FAKEMATCH (sa_modern#1915) keeps the compare's false path falling into the copy so that the copy's block
 isn't pulled after the growing loop.

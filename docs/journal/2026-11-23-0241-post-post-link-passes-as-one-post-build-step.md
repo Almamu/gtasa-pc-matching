@@ -1,4 +1,4 @@
-# 2026-11-23: post, the post-link passes as one post-build step, `tools/postlink.py` (#3737)
+# 2026-11-23: post, the post-link passes as one post-build step, `tools/postlink.py` (sa_modern#3737)
 
 **Done:** `tools/postlink.py IN_EXE MAP OUT_EXE [--patched] [--objects DIR]... [--compact] [--keep-going]` runs, in
 order, every pass that runs on the linked exe. Each pass keeps its own tool, and postlink.py only sequences them.
@@ -47,6 +47,6 @@ The trial, on `link7.py`'s plain matching attempt (`postlink.py build/link7/gta_
 
 **Next:** postlink.py's iat pass applies once LINK pulls KERNEL32's and USER32's imports in the original's order. Add
 a delay-load names pass, or check whether LINK's padding byte is fixed. Have the VS.NET 2002 Matching configuration
-(#3739, #3736) call postlink.py as its post-build step once LINK links the matching exe.
+(sa_modern#3739, sa_modern#3736) call postlink.py as its post-build step once LINK links the matching exe.
 
 **Gates:** see the pull request.

@@ -6,8 +6,8 @@ Family: tools
 going over again in case one of them now closes.
 
 **Try:** run the source over the tags, but expect leads and sharper notes, not closures. tgrA and tgrB (no PR,
-2026-11-23) re-tested every open tag. tgrA took the 62 below #2700 and tgrB the 42 from #2700 up, leaving out #3296 and
-#3818. They checked each one against what had landed since its last test: icl's inlined call lines
+2026-11-23) re-tested every open tag. tgrA took the 62 below sa_modern#2700 and tgrB the 42 from sa_modern#2700 up, leaving out gtasa-windows-matching#16 and
+sa_modern#3818. They checked each one against what had landed since its last test: icl's inlined call lines
 ([11-22-2235](2026-11-22-2235-libgtasas-inlined-call-lines-place-statements-line-diff-cant-and-icls-kit-compares-them-for-every-function.md)),
 cov's widened line-diff tables and inline-only shapes, the nol6 scan, the erf, and, fin and unr lists, and the form
 rules of the last passes (chain stores, `&&` splits, flat counters, one-line ifs, loop heads, named constants from
@@ -20,8 +20,8 @@ The tags fall into three groups:
   PC-only code (the replay, CAEBankLoader) have no libGTASA twin.
 - **Mobile edited the body** (an ME note), so libGTASA's rows and records describe another function.
 - **The backed form is known and cl gives other bytes.** That's most of the rest. Re-run on today's tree, the trials are
-  as far off as before: `CWeapon::TakePhotograph` (#1164) 4 bytes at +e5, `SpecialEntityCalcCollisionSteps` (#1162) 8 at
-  +fd, `CHud::DrawCrossHairs` (#2197) 27 at +764, and `CHeli::ProcessControl` (#2518) still needs pad 5 or 6. #2933's
+  as far off as before: `CWeapon::TakePhotograph` (sa_modern#1164) 4 bytes at +e5, `SpecialEntityCalcCollisionSteps` (sa_modern#1162) 8 at
+  +fd, `CHud::DrawCrossHairs` (sa_modern#2197) 27 at +764, and `CHeli::ProcessControl` (sa_modern#2518) still needs pad 5 or 6. sa_modern#2933's
   DWARF scopes give `FindNearestObjectOfTypeSectorList` 65 bytes, DoSunGlare 242 and `RenderAllSearchLights` 15. crY had
   already shown that no symbol count changes most of these
   ([11-22-1155](2026-11-22-1155-no-header-count-gives-a-backed-form-pcs-bytes-most-tagged-functions-have-one-release-order.md)).
@@ -29,11 +29,11 @@ The tags fall into three groups:
 So what keeps the last group open is cl's: a temporary's C2 number, a bracket node, the x87 order of an inline. The next
 step is compiler work on those sites, not another evidence sweep. A sweep can still sharpen a tag:
 
-- #1640's orien: the rows back Android's aggregate initialiser
+- sa_modern#1640's orien: the rows back Android's aggregate initialiser
   ([11-23-0230](2026-11-23-0230-one-row-at-a-declared-names-column-for-several-element-stores-is-an-aggregate-initialiser.md)).
-- #2504's Radar sites: rows 3117:31 (SetupRadarRect) and 3294:31 (GetTextureCorners) put about 23 characters where ours
+- sa_modern#2504's Radar sites: rows 3117:31 (SetupRadarRect) and 3294:31 (GetTextureCorners) put about 23 characters where ours
   has `11`.
-- #3791's `ABORT_PRIORITY_*`: crX prices the DWARF enum in Task.h at +4. That breaks PedGroup 5f8180, Camera 51a740 and
+- sa_modern#3791's `ABORT_PRIORITY_*`: crX prices the DWARF enum in Task.h at +4. That breaks PedGroup 5f8180, Camera 51a740 and
   EventHandler 4c2610, so it needs a backed -4 (or +60) in those units, found by dod2's group search
   ([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md)).
 

@@ -2,10 +2,10 @@
 
 ## Done
 
-- `CTrain::FindMaximumSpeedToStopAtStations` (6f5ba0, #284) matches. Its draft kept `MinDistToStation` in
+- `CTrain::FindMaximumSpeedToStopAtStations` (6f5ba0, sa_modern#284) matches. Its draft kept `MinDistToStation` in
   `pMaxSpeed`'s home; set ahead of the store through `pMaxSpeed` it gets the slot of its own the original gives it.
-- `CQuadBike::ProcessControlInputs` (6ce020, #280) matches with the mouse read through `CPad::GetAmountMouseMoved()`,
-  which #1207 found for `CBike`'s; the draft predated that and read `NewMouseControllerState` directly.
+- `CQuadBike::ProcessControlInputs` (6ce020, sa_modern#280) matches with the mouse read through `CPad::GetAmountMouseMoved()`,
+  which sa_modern#1207 found for `CBike`'s; the draft predated that and read `NewMouseControllerState` directly.
 
 ## Learned
 

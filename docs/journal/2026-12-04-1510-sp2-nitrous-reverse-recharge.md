@@ -1,4 +1,4 @@
-# 2026-12-04: nitrous recharges no faster in reverse (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: nitrous recharges no faster in reverse (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "nitrous will no longer regenerate faster when reversing the car" (SilentPatch for GTA SA,
 MIT, by Silent, used with his permission; that fix by Wesser), rewritten as plain source under `GTA_FIXES` in
@@ -24,4 +24,4 @@ half charged and calls `NitrousControl(0)` once at each gas pedal.
 
 (The two runs had different time steps; the ratios are what count.)
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

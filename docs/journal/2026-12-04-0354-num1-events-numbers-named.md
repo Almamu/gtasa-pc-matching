@@ -1,11 +1,11 @@
-# 2026-12-04: (num1) the events' numbers named (#4452)
+# 2026-12-04: (num1) the events' numbers named (gtasa-windows-matching#32)
 
-The fifth area of the leftover pass on #4452 (inventory on the issue).
+The fifth area of the leftover pass on gtasa-windows-matching#32 (inventory on the issue).
 
 ## Done
 
 - `Ragdoll/IKChain.h`: `LOOK_AT_DEFAULT_TIME` (2000 ms), the look time most IKChainManager_c::LookAt callers pass,
-  beside #4611's `LOOK_AT_DEFAULT_SPEED`, `_BLEND_TIME` and `_PRIORITY`. Invented, marked `real name unknown`.
+  beside sa_modern#4611's `LOOK_AT_DEFAULT_SPEED`, `_BLEND_TIME` and `_PRIORITY`. Invented, marked `real name unknown`.
 - Events.cpp's and EventHandler.cpp's 23 LookAt calls with that time use it.
 
 ## Decided
@@ -18,4 +18,4 @@ The fifth area of the leftover pass on #4452 (inventory on the issue).
 
 ## Next
 
-- The other areas in #4452's inventory.
+- The other areas in gtasa-windows-matching#32's inventory.

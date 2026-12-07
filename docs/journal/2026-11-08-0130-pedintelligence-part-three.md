@@ -1,7 +1,7 @@
 # 2026-11-08: PedIntelligence.cpp part three
 
-**Done:** 41 of #55's functions match, from Android's `Code/Peds/PedIntelligence.cpp`, on top of parts one and two (#963,
-#1040):
+**Done:** 41 of #55's functions match, from Android's `Code/Peds/PedIntelligence.cpp`, on top of parts one and two (sa_modern#963,
+sa_modern#1040):
 
 - `CPedIntelligence`'s constructor, destructor, `ProcessFirst`, `Process`, `ProcessStaticCounter`,
   `SortAndStaggerAllPedsEventScannerTimers`, `IsInSeeingRange(CEntity *)`, `CanSeeEntityWithLights`, its pool

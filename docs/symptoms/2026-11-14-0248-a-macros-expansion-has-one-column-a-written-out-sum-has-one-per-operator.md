@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
 Family: tools
 
 **Symptom:** a tag replaces an SDK macro Android uses with the expression written out, because the macro's brackets give
-cl another operand order: `InteriorGroup_c::SetupPaths` (595590, #2159) sums `vec.x * vec.x + vec.y * vec.y + vec.z *
+cl another operand order: `InteriorGroup_c::SetupPaths` (595590, sa_modern#2159) sums `vec.x * vec.x + vec.y * vec.y + vec.z *
 vec.z` where Android has `RwV3dDotProduct(&vec, &vec)`, whose `(x*x + y*y) + z*z` makes cl sum y, x, z.
 
 **Try:** read the row's columns in libGTASA.so (`tools/lines.py ... --cols` in ../gtasa-android). r15c clang gives every

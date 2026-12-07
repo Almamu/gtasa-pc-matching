@@ -1,6 +1,6 @@
 # 2026-12-06: CARGENERATORS' load bounds the generators' count (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CTheCarGenerators::Load` reads `NumOfCarGenerators` (an `Int32`) and loops that many times with a 16-bit counter, testing each record's slot but not the count. A count past 65,535 never ends the loop; before that, each read past the file's end is the reader's recursion. Each generator's `LatestCarID` (its last car's vehicle handle) is later given to `GetAt` in `CCarGenerator::Process`, which tests no slot.
 

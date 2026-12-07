@@ -1,6 +1,6 @@
 # 2026-12-06: SIMPLE_VARIABLES' load bounds the clock, the weathers, the extra colour and the ped camera's zoom (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CSimpleVariablesSaveStructure::Extract` copies the clock, the weathers, the time cycle's extra colour and the cameras' zooms into the game with no test, and each is later an index: the hour into the population cycle's tables (`CPopCycle::Update`), the weathers and extra colour into the time cycle's `[8][23]` colour tables (`CColourSet`), the ped zoom into the camera's collision settings (`SetColVarsPed`, `gCamColVars`). A broken or edited save read past them and crashed in `CalcColoursForPoint` and `CameraColDetAndReact`.
 

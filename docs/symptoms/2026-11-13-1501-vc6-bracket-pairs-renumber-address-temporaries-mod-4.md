@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-14.
 Family: floats
 
 **Symptom:** a RenderWare (VC6) draft loads the other operand of a product of two member reads first, or adds a sum's
-terms in another order. VC6's commute log (#2254) shows both operands as `[tv<n>+0]` reads, VC6's own address
+terms in another order. VC6's commute log (sa_modern#2254) shows both operands as `[tv<n>+0]` reads, VC6's own address
 temporaries, ranked `(n mod 4) * 4000h + 7`. A tie keeps the order VC6 made them in.
 
 **Try:** list each operand's temporary number from the last commute line, then work out how far the later-made group
@@ -21,4 +21,4 @@ or a macro argument (1, 2, 3 pairs; 4 is the same as 0), then look for a natural
   bytes; the rest is scheduling).
 - `MatrixMultiply` (7f12f0): matA->pos's temporaries (made in the pos rows) needed +3 against matB->up's. Three pairs
   in the at rows or the up rows, but not one pair round every row (69 bytes), matched it, along with one product bracket
-  for a sum order (FAKEMATCH #2273).
+  for a sum order (FAKEMATCH sa_modern#2273).

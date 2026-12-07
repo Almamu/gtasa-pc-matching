@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** after #3750's reorders, most of the functions still out of place are held back "for a header inline"
+**Symptom:** after sa_modern#3750's reorders, most of the functions still out of place are held back "for a header inline"
 (docs/symptoms/2026-11-21-2244-*), and no definition order puts them back: credits.cpp comes out Stop, Start (the
 original has Start at 7170e0, Stop at 717100), restart.cpp's CRestart::Initialise waits for `CVector(float, float,
 float)`, script3.cpp's ProcessCommands600To699 for CPlaceable::SetOrientation. The inline is the cause only when it
@@ -35,12 +35,12 @@ audiozones.cpp, Timer.cpp, Quaternion.cpp, the four AnimBlend*.cpp, RpAnimBlendC
 script5.cpp, tag.cpp, user.cpp, loadingscreen.cpp, font.cpp, handy.cpp, TaskPartner.cpp, BoneNode.cpp, TxdLoad.cpp,
 GenericGameStorage.cpp, the CustomBuilding pipelines, CarFXRenderer.cpp, PC_PlantsMgr_overlay.cpp, ProcObjects.cpp,
 WeaponEffects.cpp, AETwinLoopSoundManager.cpp, AEWaterCannonAudioEntity.cpp and roadblocks.cpp. 54 come out worse (139
-more), but their definitions were put in the order that's best under the real header (#3765 to #3778), so that count
+more), but their definitions were put in the order that's best under the real header (sa_modern#3765 to sa_modern#3778), so that count
 isn't a fair one: QuadTree.cpp goes from 2 to 5, Camera.cpp from 71 to 77, fx.cpp from 0 to 11. The inline copies
 the better units wait for under the real header are mostly Maths.h's, matrix.h's, Vector.h's and Quaternion.h's (reached
 through AnimManager.h, CutsceneMgr.h, Renderer.h and the rest), then Streaming.h's, Vector2D.h's and Timer.h's.
 
-**Two lists, measured the same way** on #3840's tree (827 out of place with the real header), with each unit's
+**Two lists, measured the same way** on sa_modern#3840's tree (827 out of place with the real header), with each unit's
 definitions left as they are:
 - **The real header less Timer.h:** 818. 9 units come out better (11 functions): credits.cpp, audiozones.cpp, Lines.cpp
   and worldscan.cpp go to 0, and WeaponEffects.cpp 3 to 1, taskallocator.cpp 7 to 5, Ped.cpp, PedIntelligence.cpp and
@@ -58,7 +58,7 @@ setting that moves the count-fragile functions (2026-11-20-0421). To find which 
 `reorder.py --dry-run` under `GTASA_PCH_FILE` with the candidate list on the units that came out worse, and compare the
 best each list allows, rather than the counts above.
 
-**Since (pchm, #3750, on dd502c04c):** after the reorders, an empty precompiled header still puts 17 units in the
+**Since (pchm, sa_modern#3750, on dd502c04c):** after the reorders, an empty precompiled header still puts 17 units in the
 original's order or within 2 of it (Matrix.cpp 12 to 2, the AnimBlend*.cpp files, credits.cpp, font.cpp, TxdLoad.cpp,
 handy.cpp, Quaternion.cpp and more), with the same bytes and their `.bss` kept, and `link7.py --compare` goes from
 206 to 168. 59 units get worse, so it would be a per-unit setting, not a global one: the unit list, the compile lines

@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (pls, pls2) CPools::Save/Load inline in Pools.h, paid with DWARF class homes, Android's includes and fluff.h's CScrollBar
+# 2026-11-22: sa_modern#3751 (pls, pls2) CPools::Save/Load inline in Pools.h, paid with DWARF class homes, Android's includes and fluff.h's CScrollBar
 
 **Done:** CPools::Save and Load (5d0880, 5d0890) are in-class bodies in Pools.h, as inl3 wrote them. Their rows moved
 from savegame_overlay.csv to GenericGameStorage_overlap.csv, whose run they head in the original. That file is their one
@@ -6,7 +6,7 @@ caller. They keep PC's bytes.
 
 On main b178dcb54, the move costs 4 ahead of PedGroup.cpp's key (CTaskComplexSequence's constructor, 47685 to 47689).
 It flips three functions: 5f8180, Init_overlay.cpp's 5bd830 and Camera.cpp's 51a740. Camera is new since pcb's map:
-#3806 left Camera at its window's edge. `count-windows.py --shifts -32:31` with the move in gave 5f8180 -9..-4, 5bd830
+sa_modern#3806 left Camera at its window's edge. `count-windows.py --shifts -32:31` with the move in gave 5f8180 -9..-4, 5bd830
 -32..-4, -2 and +13..+31, and 51a740 -20..-18, -13..-1 and +21..+28.
 
 It's paid by five real changes, none of them a pad:
@@ -27,16 +27,16 @@ inside its window (checked with try-func, not the map).
 - On b178dcb54, Ped.h + Debug.h fit the map but flipped Stats' 55a780. CGangWarsSaveStructure in gangwars.h (the
   DWARF's gangwars.h:79, +27) fixed Stats but flipped carctrl's 430050, and Events.h's IKChain.h (Android's :25) fixed
   that. All gates passed on that tree, with 127 COMDATs from another object down to 19.
-- #3812 (pay13) changed Frontend.h, and then ControllerConfig.cpp's 52fe10 failed at +25. The `SETTINGS_VERSION_NUM`
+- sa_modern#3812 (pay13) changed Frontend.h, and then ControllerConfig.cpp's 52fe10 failed at +25. The `SETTINGS_VERSION_NUM`
   constant (+1) put it back.
-- #3822 (blk2) changed cheat.h, Vector2D.h, Stats.cpp and Init_overlay.cpp, and then 55a780 and 5bd830 failed. A
+- sa_modern#3822 (blk2) changed cheat.h, Vector2D.h, Stats.cpp and Init_overlay.cpp, and then 55a780 and 5bd830 failed. A
   try-func table of Stats over the 32 subsets of the five save-structure and clothes.h changes showed it matches with
   gangwars.h's move taken out. So did Init_overlay and carctrl, and with it gone, IKChain.h wasn't needed either.
-- #3825 (nol8) added a constant DWARF local to ControllerConfig.cpp's AffectControllerStateOn_ButtonDown, ahead of
+- sa_modern#3825 (nol8) added a constant DWARF local to ControllerConfig.cpp's AffectControllerStateOn_ButtonDown, ahead of
   52fe10, and 52fe10 differed by 3 bytes (pls2). That local is +1 in the same unit, so it does what the constant did,
   and the constant is taken out again: SETTINGS_VERSION_NUM is left for a later payment (Android's
   controllerconfig.h:13, +1 for Camera, ControllerConfig and Init_overlay).
-- #3832 (cam3) took declarations out of Frontend.h, autopilot.h and Vector2D.h and added some to Camera.h, Placeable.h
+- sa_modern#3832 (cam3) took declarations out of Frontend.h, autopilot.h and Vector2D.h and added some to Camera.h, Placeable.h
   and handy.h, and then Stats' 55a780 differed by 3 bytes (pls2). Its map on that tree matched at +1..+3, +5..+8, -2,
   -3 and -8. CGangWarsSaveStructure in gangwars.h, CVehicleSaveStructure in Vehicle.h and CPlayerInfoSaveStructure in
   player.h each fixed Stats under try-func. The last two broke Camera's 51b120 and 51b850, 5bd830 and 5f8180.
@@ -49,13 +49,13 @@ inside its window (checked with try-func, not the map).
   under try-func but broke 49b6a0, 51a740, 52fe10 and 5f8180 in the build, because tag.h is in the precompiled
   header).
 
-**Windows** (`count-windows.py --shifts -32:31` on the branch merged with main 88df2d0fe, before #3832 and the
+**Windows** (`count-windows.py --shifts -32:31` on the branch merged with main 88df2d0fe, before sa_modern#3832 and the
 gangwars.h/IKChain.h/CScrollBar items, pls2): every fragile function matched at 0. 5f8180 -4..+1, 5bd830 -29..+19, 51a740 -11..+1, 55a780 -0..+2, 430050 -32..+5, 49b6a0
 -32..+1, 4e6f60 -0..+12, 52fe10 at 0 only; the rest have 11 or more either side. On the final tree all match at 0 (build.py,
 try-func --all); the windows weren't re-mapped.
 
 **How it was found:**
-1. pcb's best combination plus Sprite.h was a dead end. After #3792, Sprite.h's only `add` rows are CSprite's
+1. pcb's best combination plus Sprite.h was a dead end. After sa_modern#3792, Sprite.h's only `add` rows are CSprite's
    constructor and destructor (+2) and a 15-argument RenderOneXLUSprite. That overload is mobile's: ours notes that
    CClouds::Render pushes two arguments fewer.
 2. header-pool's rows were re-checked against today's windows, and still had no backed removal ahead of PedGroup's

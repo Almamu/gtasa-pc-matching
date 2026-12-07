@@ -1,6 +1,6 @@
-# 2026-12-05: holding Group-Forward disbands the group at every frame rate (GTA_FIXES, fpsT, #4956)
+# 2026-12-05: holding Group-Forward disbands the group at every frame rate (GTA_FIXES, fpsT, sa_modern#4956)
 
-Part of #4427 and #4956, item O17 of fpsO's second static audit of src/Game (a time summed from the frames' milliseconds
+Part of sa_modern#4427 and sa_modern#4956, item O17 of fpsO's second static audit of src/Game (a time summed from the frames' milliseconds
 and compared with `==`). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
@@ -10,7 +10,7 @@ let go for 0.5-0.6 s, and a trial counts as disbanded if the follower has left t
 follower is put back for the next trial. Every frame is exactly 1000/R ms of game time (a scratch line in
 `CTimer::Update`), with "jitter" each frame's start moved by up to +-0.3 ms (not adding up, as the frame limiter's
 pacing does) and "uneven" by up to +-3 or +-5 ms; uncapped is the port's own rate on the real clock (about 3,500 fps).
-"PC" is main's code, which is PC's here, with `GTA_FIXES`' clock (#4943: each frame's whole milliseconds, the fraction
+"PC" is main's code, which is PC's here, with `GTA_FIXES`' clock (sa_modern#4943: each frame's whole milliseconds, the fraction
 carried).
 
 | frames | PC: disbanded | fix: disbanded |

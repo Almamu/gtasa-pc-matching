@@ -15,12 +15,12 @@ changes, no matches. Full table: nearmiss/rw-classify.txt.
 - From earlier passes, not worked here: ROTATION 763310, 816a80; RANGE-NUMBER 749f70, 7ffff0; HOISTING 759790.
 - No draft's first difference is a sim6 scheduler priority.
 
-#2618's stepped-pointer store order was tried on the blends: their stores are already in the SDK's order, and a
+sa_modern#2618's stepped-pointer store order was tried on the blends: their stores are already in the SDK's order, and a
 stepped RwReal pointer in the blend macros only renumbers temporaries (Blend1Matrix 42 -> 36, the other three worse).
 Not kept.
 
-**Next:** frame layout is the largest class without a model: VC6 C2's frame-slot assignment, read in IDA as #2594
-and #2606 did for rotation and range numbers, would give exact requirements for five drafts.
+**Next:** frame layout is the largest class without a model: VC6 C2's frame-slot assignment, read in IDA as sa_modern#2594
+and sa_modern#2606 did for rotation and range numbers, would give exact requirements for five drafts.
 
 Tools: build/rs/ in .wt/rwsweep (vc.sh, tv.py variant runner, slots.py maps our slot offsets to the SDK's from an
 `oc.py -a` diff, frame.py lists our frame's named locals from a /FAs listing).

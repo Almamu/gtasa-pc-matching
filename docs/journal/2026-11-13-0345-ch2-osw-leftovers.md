@@ -1,4 +1,4 @@
-# 2026-11-13: ch2, what was left of osw.cpp (#335)
+# 2026-11-13: ch2, what was left of osw.cpp (sa_modern#335)
 
 **Done:** went through the chunk's four drafts and the functions with no row.
 

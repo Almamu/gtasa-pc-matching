@@ -1,6 +1,6 @@
-# 2026-12-04: CJ swims at the same speed at every frame rate (GTA_FIXES, fps1, #4956)
+# 2026-12-04: CJ swims at the same speed at every frame rate (GTA_FIXES, fps1, sa_modern#4956)
 
-Part of #4427, from #4956's list of reported high-frame-rate problems: players report swimming "2-4x slower" at
+Part of sa_modern#4427, from sa_modern#4956's list of reported high-frame-rate problems: players report swimming "2-4x slower" at
 60-110 fps and barely possible above 200 fps, and not being able to dive from about 45 fps. PC's own limiter gives
 30 fps.
 

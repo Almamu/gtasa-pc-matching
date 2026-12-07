@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** `link7.py --compare` says 1,379 of 16,174 .text COMDATs would come, under LINK 7.0, from an object whose
-run of code isn't where the original has them (#3751). Listed one by one (its `source_order` with each name, our first
+run of code isn't where the original has them (sa_modern#3751). Listed one by one (its `source_order` with each name, our first
 owner, and the object whose run the address falls in), 624 have the same object on both sides, and 765 fall in
 TaskBasic.cpp's run, nearly all of them TaskBasic.cpp's own copies. The count takes an object's run as the span of its
 own functions (not COMDAT selection 2). One function filed in a file whose run is elsewhere stretches that span across

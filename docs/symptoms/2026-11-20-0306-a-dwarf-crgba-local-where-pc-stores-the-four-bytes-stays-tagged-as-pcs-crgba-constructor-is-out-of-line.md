@@ -4,7 +4,7 @@ Family: classes
 
 **Symptom:** libGTASA's DWARF declares a colour local as a `CRGBA` (Android's text has `CRGBA x(r, g, b, a)`), and PC's
 code stores its four bytes in place, which our `RwRGBA x = {r, g, b, a};` matches. With the DWARF's `CRGBA x(...)`
-cl 13 calls PC's out-of-line `CRGBA::CRGBA` (7170c0, color.cpp) and the function differs. p3c (#3534) measured four:
+cl 13 calls PC's out-of-line `CRGBA::CRGBA` (7170c0, color.cpp) and the function differs. p3c (sa_modern#3534) measured four:
 
 | function | DWARF line | `CRGBA x(...)` differs (the tag's count) |
 |---|---|---|
@@ -13,17 +13,17 @@ cl 13 calls PC's out-of-line `CRGBA::CRGBA` (7170c0, color.cpp) and the function
 | CFallingGlassPane::Update (71aa10), `colGlass` | 232 | 157 bytes |
 | CSkidmarks::Render (720640), `skidColor` | 451 | 475 bytes |
 
-**Try:** keep the `RwRGBA` brace-init and tag the site under #3489 with the DWARF's line and the cost, as #3534 did
+**Try:** keep the `RwRGBA` brace-init and tag the site under sa_modern#3489 with the DWARF's line and the cost, as sa_modern#3534 did
 (HeatHazeFX's and glass's untagged notes became tags):
 
 ```cpp
-// FAKEMATCH (#3489): libGTASA's DWARF declares skidColor as a CRGBA (451, as Android's
+// FAKEMATCH (sa_modern#3489): libGTASA's DWARF declares skidColor as a CRGBA (451, as Android's
 // CRGBA skidColor(0, 0, 0, 255)); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (475 bytes)
 RwRGBA skidColor = {0, 0, 0, 255};
 ```
 
 p3c's lead, a constructor inline in PC's color.h with 7170c0 only a COMDAT copy, is ruled out (rgb,
-[#3489's comment](https://github.com/Almamu/gtasa-pc-matching/issues/3489#issuecomment-7028611298)): 7170c0 is a real
+[sa_modern#3489's comment](https://github.com/Almamu/gtasa-pc-matching/issues/3489#issuecomment-7028611298)): 7170c0 is a real
 out-of-line color.cpp function, called directly 257 times from 32 units and never address-taken, and an inline body
 would have made those calls in-place stores. libGTASA has it out of line too (color.cpp:8, no inlined copy), and its
 own four functions call it. On PC none of the four units calls it: PC stores the colour in place, so PC's own text

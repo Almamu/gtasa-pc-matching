@@ -1,10 +1,10 @@
 # 2026-11-15: cl 13's scratch-register picker, and the drafts it explains (scratch13)
 
-**Done:** found the routine #2600 couldn't, in an annotated copy of cl 13's C2.DLL. It is the direct descendant of
-VC6's local assigner (#2594): a walk after colouring (C2 `1075a204`, run from the pass `1075a093` that bytereg took for
+**Done:** found the routine sa_modern#2600 couldn't, in an annotated copy of cl 13's C2.DLL. It is the direct descendant of
+VC6's local assigner (sa_modern#2594): a walk after colouring (C2 `1075a204`, run from the pass `1075a093` that bytereg took for
 the frame layout) gives each temporary still without a register one at its definition, through the picker `1075b5ed`.
 A hook on the picker's common tail (`1075b6f8`) printed every pick with the round-robin pointer (`108955f8`), and a
-replay script checked them against the rule (docs/symptoms/2026-11-15-0912). Then I applied it to the drafts #2588
+replay script checked them against the rule (docs/symptoms/2026-11-15-0912). Then I applied it to the drafts sa_modern#2588
 names: `CPlayerPed::FindWeaponLockOnTarget` (60dc50) went from 126 to 93 bytes, and 745920, 6ee5a0 and 4c8e60 got
 diagnoses.
 
@@ -25,5 +25,5 @@ diagnoses.
   (0x1110 against 0x10b0 bytes).
 
 **Next:** for 745920, a form whose flag is a dword register value rather than a byte test. Run the hook (kit in
-~/.cache/gtasa-pc/ida/scratch13/kit, `rothook.py <wt> install|restore`, `chk.py <log>`) on the other drafts #2588
+~/.cache/gtasa-pc/ida/scratch13/kit, `rothook.py <wt> install|restore`, `chk.py <log>`) on the other drafts sa_modern#2588
 lists that weren't held here: 4dfe30 and 436540.

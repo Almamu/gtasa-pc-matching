@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CMenuManager::CentreMousePointer` (57c520, #182) matches. The last two halves go through a second `POINT`
+- `CMenuManager::CentreMousePointer` (57c520, sa_modern#182) matches. The last two halves go through a second `POINT`
   (`HalfScreen.x = RsGlobal.screenWidth / 2;` and so on, then `lastMousePos.x = HalfScreen.x;`). The original's 0x10
   frame is Point and that POINT, and its `fild`s convert the halves from the POINT's slots.
 

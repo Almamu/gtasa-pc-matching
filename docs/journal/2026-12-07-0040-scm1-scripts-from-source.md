@@ -1,4 +1,4 @@
-# 2026-12-07: the game's scripts compiled from source, and shipped with their fixes (scm1, #5055)
+# 2026-12-07: the game's scripts compiled from source, and shipped with their fixes (scm1, sa_modern#5055)
 
 **Done.** main.scm and script.img are now built from source:
 - the sources are Almamu/sa_scm_sources, the PC 1.0 `.sc` files with one commit per fix;
@@ -64,7 +64,7 @@ or a fast-forward), because this repository pins them.
 - `actionlint` reports nothing new in `release.yml` and `verify.yml`. `check-build-tools.py` reports 0 problems,
   `gen-ide.py --check` passes, and `build.py` matches.
 
-**Next.** #5055's other fixes, one commit each (the checklist is in its comment).
+**Next.** sa_modern#5055's other fixes, one commit each (the checklist is in its comment).
 - **Saves.** Saves store the running scripts' offsets into `main.scm`, so a fix that changes the size of the main part
   shifts them. Prefer fixes inside missions or streamed scripts, or of the same size, and check a save's load.
 - **The compiler on Windows.** `build-scm.py` is Linux and macOS only, because the compiler's CLI is POSIX.

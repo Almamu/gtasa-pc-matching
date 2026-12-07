@@ -1,6 +1,6 @@
 # 2026-11-13: CTaskSimplePlayerOnFoot::PlayerControlFighter matches (ch13)
 
-**Done** (#264, Game/Task/TaskPlayer.cpp): `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) matches. It was 6
+**Done** (sa_modern#264, Game/Task/TaskPlayer.cpp): `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) matches. It was 6
 bytes off: the break-fight distance's `MagnitudeSqr` summed x, z, y for the original's z, y, x.
 
 **Learned:** opx's note had the mechanism (the squares' ranks come from C2's symbol numbers, which wrap at 16 bits, so

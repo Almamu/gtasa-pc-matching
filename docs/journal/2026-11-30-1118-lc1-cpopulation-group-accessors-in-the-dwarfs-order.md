@@ -1,4 +1,4 @@
-# 2026-11-30: CPopulation's group accessors in the DWARF's declaration order (#4475)
+# 2026-11-30: CPopulation's group accessors in the DWARF's declaration order (sa_modern#4475)
 
 **Done:** two of streaming.obj's copies out of order, CPopulation::GetPedGroupPedIsEmpty (406eb0) and
 GetCarGroupCarIsEmpty (406f00), are in place. population.h's in-class accessors (the eleven of GetPedGroupPedIsEmpty

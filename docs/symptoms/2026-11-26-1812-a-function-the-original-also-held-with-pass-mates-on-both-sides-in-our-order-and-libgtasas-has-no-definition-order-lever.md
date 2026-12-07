@@ -6,7 +6,7 @@ Family: tools
 one of the original's later passes. Nothing in our unit holds it (no forward call, no implicit member, no header
 inline), so it comes out early in ours. Moving it, or its neighbours, doesn't help.
 
-**Try:** read its pass-mates before trying orders (cen2, #4203; kit in zsrv's scratch `fm/cen2/kit`):
+**Try:** read its pass-mates before trying orders (cen2, sa_modern#4203; kit in zsrv's scratch `fm/cen2/kit`):
 - `orun.py REPO UNIT` lists the unit's run in the original's address order, with each own function's and copy's
   emission index in our object, so the original's passes and their members can be read off.
 - `mates.py FS.txt` prints each out-of-place function's neighbours in the original, with our definition line and
@@ -27,17 +27,17 @@ Update and loadingscreen's StartFading are bracketed in our order only (libGTASA
 streaming's RemoveLeastUsedTxds has no libGTASA counterpart (aud87's nits on cen2's census).
 
 Where the pass-mate is the one out of place, it's a lever, not the floor:
-- TaskGoTo (#4203): AvoidEntity's CreateFirstSubTask needed libGTASA's :4171 *and* its pass-mate, AvoidOtherPed's
+- TaskGoTo (sa_modern#4203): AvoidEntity's CreateFirstSubTask needed libGTASA's :4171 *and* its pass-mate, AvoidOtherPed's
   ControlSubTask, at libGTASA's :3913. Either move alone left 1.
-- Radar (#4205): cen2 counted AddBlipToLegendList among the held ones, but its own hold matches the original's, and it
+- Radar (sa_modern#4205): cen2 counted AddBlipToLegendList among the held ones, but its own hold matches the original's, and it
   was out only because its pass-mate InitFrontEndMap was defined elsewhere (aud87). InitFrontEndMap moved between
   Shutdown and AddBlipToLegendList (libGTASA's :471, between :248 and :1410; the original's 585960), with
   CalculateCachedSinCos freed
   ([the offset gap](2026-11-26-1812-a-header-inline-waits-on-a-precompiled-one-by-the-units-il-offset-gap-not-because-its-header-is-the-first-with-bodies-so-measure-the-gap-before-moving-an-include.md)),
   took Radar from 2 to 0 (main's Radar.cpp:214-217).
 
-**The floor after #4207.** #3750 is at 37 of 11736 out of place, in 26 objects. Taking cen2's census (39) and the two
-Radar functions #4205 placed:
+**The floor after sa_modern#4207.** sa_modern#3750 is at 37 of 11736 out of place, in 26 objects. Taking cen2's census (39) and the two
+Radar functions sa_modern#4205 placed:
 - 21 held in the original with nothing in ours holding them. Six of them are code-less (Range2D's and Range3D's
   DebugShowRange, pathfind's EmptyPathFindFunction and CheckGrid, PlayerPed's nullsub_409, AEPedSpeech's
   GetSexForSpecialPed, all 16 bytes). Only a body that compiles to nothing but refers to something held would explain

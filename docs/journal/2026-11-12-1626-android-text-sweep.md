@@ -1,6 +1,6 @@
 # Android's own text over every game draft (andr)
 
-`helpers/gp3e/andr.py` (#2028) run over all 267 cl 13 game drafts on main 20ac63399: for each, Android's body with the
+`helpers/gp3e/andr.py` (sa_modern#2028) run over all 267 cl 13 game drafts on main 20ac63399: for each, Android's body with the
 draft's signature, as is and with `== true` dropped, batch-compiled and scored by normalised instructions (nd, and ex
 with stack offsets). The full table is in `~/.cache/gtasa-pc/nearmiss/android-text-scores.txt`.
 
@@ -26,7 +26,7 @@ The three taken:
   CruiseSpeed as an int; with the asm's float `+ 10.0f` and the weapon test it is the draft exactly.
   The generators' only big gains (241 to 100-189) swap a `DirToTarget = a - b;` with the magnitude line after it,
   which changes the meaning; the original calls CVector's operator- out of line there, so this looks like an inline
-  budget running out part-way through the function (#1919, #1941).
+  budget running out part-way through the function (sa_modern#1919, sa_modern#1941).
 
 So the sweep says the old drafts are mostly past Android's text already; where Android's is closer it is through an
 accessor (GetMatrix) or operand order the draft had moved away from, or by dropping a statement the asm needs.

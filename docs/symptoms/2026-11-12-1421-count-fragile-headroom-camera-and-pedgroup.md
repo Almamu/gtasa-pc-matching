@@ -7,12 +7,12 @@ Family: locals
 **Symptom:** measured with 0-64 `void zzPad<k>();` lines at line 1 of the unit (cntfrag's nsweep.py, symptoms
 2026-11-12-1240 and 1349). The three functions have three different kinds of window:
 - `CCam::Process_DW_CamManCam` (51b120) follows `extern CHandShaker gHandShaker[6];`. Its window is 43 contiguous buckets
-  of 64. After #1980 it was at the top edge, with 1 symbol up and 41 down.
+  of 64. After sa_modern#1980 it was at the top edge, with 1 symbol up and 41 down.
 - `CCam::ProcessArrestCamOne` (518500) follows its own string literal `"BUSTED"` (`TheText.Get("BUSTED")`, found with
   nbody.py). Unused locals placed before that statement break it, and locals placed after it don't. Its window is 8
   contiguous buckets (-4..+3) plus two lone ones (+5, +9). It already sits in the middle of them, with 3 up and 4 down,
   and a literal can't be moved.
-- `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, #1602) follows `CTaskComplexSequence();` in
+- `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, sa_modern#1602) follows `CTaskComplexSequence();` in
   TaskBasic.h. Its window is a single bucket. Sweeping at line 1, or just ahead of the constructor in TaskBasic.h, gives one
   matching count of 64 either way. Inserting 0-16 declarations after PedGroup.cpp's includes or just before the function
   changes nothing. So no placement gives it any room. Android's include order without the pad misses by 22 (it would

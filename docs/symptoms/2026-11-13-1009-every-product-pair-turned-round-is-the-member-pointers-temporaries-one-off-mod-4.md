@@ -17,5 +17,5 @@ tv2141, tv2156 and tv2161 against tv1901, tv2138... before the static: seven low
 elements' numbers, which had put the pool edge inside vertex 2, were now right: one more global ahead of them moved
 the edge between vertices 1 and 2, where the original's pattern changes). One more temporary anywhere ahead puts all
 six back: `(Size * 1.0f)` as a probe, or a named `float Angle = Vertex * (PI / 4.0f);` for the sine and cosine's
-argument, which is what the match has (FAKEMATCH #2206, as Android repeats the expression). So a correct fix that makes
+argument, which is what the match has (FAKEMATCH sa_modern#2206, as Android repeats the expression). So a correct fix that makes
 everything else worse can be one temporary from the match: count mod 4 before backing it out.

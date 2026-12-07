@@ -9,7 +9,7 @@ such code-less functions among the 21 "held in the original"
 
 **Try:** first check that it really has no code, then read libGTASA for compiled-out code.
 
-- **Not code-less after all.** AEPedSpeech's GetSexForSpecialPed (4e4260) is `mov al, 1; ret 4`. h0 (#4211) defined it
+- **Not code-less after all.** AEPedSpeech's GetSexForSpecialPed (4e4260) is `mov al, 1; ret 4`. h0 (sa_modern#4211) defined it
   after GetSexFromModel, as libGTASA does (libGTASA's AEPedSpeechAudioEntity.cpp :1917 after :1879), and wrote its
   `return true` out in the special-ped arm (main's AEPedSpeechAudioEntity.cpp:824-829). A call or an inline of the later
   function makes GetSexFromModel wait
@@ -32,13 +32,13 @@ such code-less functions among the 21 "held in the original"
 
   hla confirmed the hold with diag in 4 of 4 cases (TxdLoad, Shadows, glass, pathfind's Shutdown).
 
-What landed: GetSexForSpecialPed untagged; seven `if (0)` holds whose content is guessed, now tagged FAKEMATCH (#4216)
+What landed: GetSexForSpecialPed untagged; seven `if (0)` holds whose content is guessed, now tagged FAKEMATCH (gtasa-windows-matching#18)
 because emission order isn't K's proof
 ([11-27-0130's K limits](2026-11-27-0130-class-k-needs-proof-in-the-functions-own-bytes-or-a-use-only-emitted-artifact-and-emission-order-alone-isnt-that-proof-as-k-is-written.md)).
 Main's pathfind.cpp:637-644 has the CheckGrid one:
 
 ```cpp
-// FAKEMATCH (#4216): the dead block only holds the function in cl's second pass. ...
+// FAKEMATCH (gtasa-windows-matching#18): the dead block only holds the function in cl's second pass. ...
 if (0)
 {
     IsolatedNodes++;

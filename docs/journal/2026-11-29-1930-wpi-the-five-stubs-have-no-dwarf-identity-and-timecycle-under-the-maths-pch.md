@@ -1,7 +1,7 @@
-# 2026-11-29: #3751 (wpi) the five WP-I stubs have no DWARF identity, and TimeCycle comes out in place under the maths .pch
+# 2026-11-29: sa_modern#3751 (wpi) the five WP-I stubs have no DWARF identity, and TimeCycle comes out in place under the maths .pch
 
-**Asked (maintainer, cpo7's WP-I, #3751 [7260354499](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7260354499)):**
-find each of these stubs' identities in libGTASA's DWARF, as gen2 did for 502ee0 (#4381), and land what fits:
+**Asked (maintainer, cpo7's WP-I, sa_modern#3751 [7260354499](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7260354499)):**
+find each of these stubs' identities in libGTASA's DWARF, as gen2 did for 502ee0 (sa_modern#4381), and land what fits:
 - script nullsub_236 (4634f0) and nullsub_238 (4650e0);
 - phones nullsub_234 (453df0);
 - AnimManager 4d38d0 (`AnimManagerReturnZero`);
@@ -31,7 +31,7 @@ the stub's own window. Then I checked their places in the original's run, with p
 | stub | bytes | candidates | verdict |
 |-|-|-|-|
 | script 4634f0 | `ret` | PedIntelligence.h :1052-:1370 (the window between SetDefault and FindTaskPrimaryByType): `~CDecisionMakerTypes` :1150, `Init` :1157, `Flush` :1162 (no code on Android, none on PC), and CDecisionMakerTypesFileLoader's constructor and destructor (:1272/:1273, never instantiated) | **no match**. The three CDecisionMakerTypes members have one- or two-statement bodies by their line gaps, so they aren't empty. A destructor of a class with CDecisionMaker members wouldn't be a bare `ret`. |
-| script 4650e0 | `ret` | in the late run, between CDecisionMaker() (4650a0) and CDecisionMakerTypes() (4650f0), so most likely an inline that only CDecisionMakerTypes() uses | **no match**. A lead: libGTASA's out-of-line `CDecisionMakerTypes()` (`_ZN19CDecisionMakerTypesC2Ev`) has a line inside its loop, PedIntelligence.h:1235, with no code and no local (lines.py). That's a comment or a call to an empty inline. The only empty CDecisionMaker member, ClearDecisions, is PedIntelligence.obj's 5fec80 (FAKEMATCH #4255), and script.obj links first, so it can't be both. |
+| script 4650e0 | `ret` | in the late run, between CDecisionMaker() (4650a0) and CDecisionMakerTypes() (4650f0), so most likely an inline that only CDecisionMakerTypes() uses | **no match**. A lead: libGTASA's out-of-line `CDecisionMakerTypes()` (`_ZN19CDecisionMakerTypesC2Ev`) has a line inside its loop, PedIntelligence.h:1235, with no code and no local (lines.py). That's a comment or a call to an empty inline. The only empty CDecisionMaker member, ClearDecisions, is PedIntelligence.obj's 5fec80 (FAKEMATCH gtasa-windows-matching#19), and script.obj links first, so it can't be both. |
 | phones 453df0 | `ret` | after Pad.h's EnableControlsPhones (:819). Pad.h :820-:823 are flag setters. Later headers have ServiceTalking, SetJump, SetPedPositionInTrain, DebugMarkVisiblePeds, ResetHavocCaused, CheckBuildingOrientations and others with no code | **no match**. phones.cpp calls none of them in Android's text or ours, and Android's only call ours lacks is SetMoveState (`ret 4`). |
 | AnimManager 4d38d0 | `xor eax, eax; ret` | after AnimManager.h's CAnimBlock::SetName (:49), ahead of `??_E` CAnimBlendAssocGroup. Every no-code int, bool or pointer getter in the anim headers, AnimManager.h and the headers the unit reads after them returns a member | **no match** |
 | TimeCycle 55f450 | `fld [esp+4]; ret` | the one no-code `float (float)` in reach is **`CMaths::NormalizeMultErr(float)`** (Maths.h:79, next to MultNorm :78, which TimeCycle's Interp helpers use on Android). Our Maths.h leaves it out as LinkList.h's count payment. | **signature fits, no use**. No text calls it. Given an identity body and a call, its copy lands after Clock.h's copies under the main `.pch` (measured), not ahead of them as the original has it. It does land ahead of them under the maths `.pch`, but that needs a Maths.h body (it moves every unit's counts) and an invented call. Not landed: ReturnFloat keeps its name. |
@@ -62,7 +62,7 @@ Ours had Clock.h's two copies ahead of ReturnFloat.
 unit's IL catches up, ahead of any own definition. Under the maths `.pch`, TimeCycle.cpp parses Clock.h itself, after
 ReturnFloat. The maths headers stay precompiled, which keeps CTimeCycleBox() in place.
 
-This agrees with zsrv's `pcg` (#3751, 18:43Z): TimeCycle is among the units its `m1` (maths headers first) helps.
+This agrees with zsrv's `pcg` (sa_modern#3751, 18:43Z): TimeCycle is among the units its `m1` (maths headers first) helps.
 
 **The change:**
 - tools/build.py: TimeCycle.cpp joins `MATHS_PCH_UNITS`, with its numbers.

@@ -1,7 +1,7 @@
 # 2026-11-14: zcmp, the zero-compare rule on seven RW and two game drafts
 
 **Done**
-- Applied #2535's zero-compare rule (a compare with 0 uses the zero register only when it tests a variable) to the
+- Applied sa_modern#2535's zero-compare rule (a compare with 0 uses the zero register only when it tests a variable) to the
   seven RenderWare drafts its scan listed (80e270, 7c9680, 761170, 81f360, 7f5b10, 754e20, 759790), diffing each against
   its SDK object with the VC6 kit (`ida/vc6r/kit`: tv.py, scan.sh).
 - `_rxD3D9VertexShaderDefaultLightingCallBack` (761170): the spot loop's counter is tested and then incremented after

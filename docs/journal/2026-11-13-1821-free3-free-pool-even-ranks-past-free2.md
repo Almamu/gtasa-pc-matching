@@ -1,23 +1,23 @@
 # 2026-11-13: free3, the free pool's even ranks past free2: one match, four drafts closer, six read
 
-Task: the even-ranked drafts of `nearmiss/free-pool.txt` that free2 (#2305) didn't reach, ranks 26-46, all unclaimed in
+Task: the even-ranked drafts of `nearmiss/free-pool.txt` that free2 (sa_modern#2305) didn't reach, ranks 26-46, all unclaimed in
 the previous six hours when taken. Each was read against the original with a sequence diff (helpers/s24/sd.py, and a
 copy that masks stack offsets and registers, build/f3/sdm.py in the worktree).
 
 **Matched**
 - `CCollision::ProcessSphereTriangle` (416ba0, #17): every edge and corner case sets fFinalDistance before it copies
   vecFinalPoint (the original's calls come ahead of the copies), case 3 included, and Android's `CVector vec = vec3 -
-  vec1;`. The last two instructions were a scheduling place one `#615` node short, which was Vector.h's bracket round
-  operator/='s reciprocal, kept by #1830 for TestSphereTriangle's draft; that draft is 782 bytes either way and no
+  vec1;`. The last two instructions were a scheduling place one `sa_modern#615` node short, which was Vector.h's bracket round
+  operator/='s reciprocal, kept by sa_modern#1830 for TestSphereTriangle's draft; that draft is 782 bytes either way and no
   matched function needed it, so it's gone. Symptom 1821-a-call-ahead-of-a-copy-*.
 
 **Closer, still drafts**
-- `CTaskComplexProstituteSolicit::ControlSubTask` (6669d0, #259), 142 -> 123: member selects (`fld` in each arm),
+- `CTaskComplexProstituteSolicit::ControlSubTask` (6669d0, sa_modern#259), 142 -> 123: member selects (`fld` in each arm),
   fRand * fForceVal at the push, `(iRand & 0xffff) < 255`.
-- `_rpD3D9SkinVertexShaderMatrixUpdate` (7c78a0, #341, VC6), 218 -> 78: matrixArray read in the else ahead of the
+- `_rpD3D9SkinVertexShaderMatrixUpdate` (7c78a0, sa_modern#341, VC6), 218 -> 78: matrixArray read in the else ahead of the
   local-space test, nodeInfo read ahead of the inverse-world call, `temmatrix.flags = 0;`, `&shaderConstantPtr[i * 3]`.
   Symptom 1821-vc6-a-biased-*.
-- `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, #238), 2487 -> 2265 bytes: the FLT_MAX
+- `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, sa_modern#238), 2487 -> 2265 bytes: the FLT_MAX
   bounds are a chained assignment (immediates stored z, y, x). The rest is the twelve Min/Max updates, which the
   original stores on both paths; an if/return Min gives the original's code (411 bytes left) but breaks matched
   functions as Maths.h's body, so the original used something else here.
@@ -33,7 +33,7 @@ loop and switch forms), `_RwImageResample` (80c600: the hoisted nArea copied twi
 
 **Learned**
 - A header bracket kept "for a draft" is worth re-testing: the draft may no longer need it while another does better
-  without it (here a single `#615` node decided a match).
+  without it (here a single `sa_modern#615` node decided a match).
 - `try-func --diff` shows the original's column only as far as ours goes, so a sequence diff of a SHORTER draft
   under-counts the original; compare lengths (`bytes against`) before trusting the count.
 

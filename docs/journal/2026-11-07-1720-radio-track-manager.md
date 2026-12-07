@@ -1,6 +1,6 @@
 # 2026-11-07: CAERadioTrackManager
 
-**Done:** 24 of `CAERadioTrackManager`'s functions match (#128), from Android's `AERadioTrackManager.cpp`, in a new
+**Done:** 24 of `CAERadioTrackManager`'s functions match (sa_modern#128), from Android's `AERadioTrackManager.cpp`, in a new
 `src/Game/Audio/AERadioTrackManager.cpp`. `ChooseIdentIndex` (`4e94c0`) is a draft. `tVehicleAudioSettings` and its
 `RadioType` enum are declared in `AEVehicleAudioEntity.h`. Its layout is Android's, and it fits the `BassSetting` (0x86)
 and `RadioType` (0x9b) fields already declared in `CAEVehicleAudioEntity`. CClock's `daysInMonth` asm label is now
@@ -22,5 +22,5 @@ and `RadioType` (0x9b) fields already declared in `CAEVehicleAudioEntity`. CCloc
 `ChooseIdentIndex` doesn't match. The original reads the tables through `Station * 8` every time round the loop. cl
 hoists both addresses out of the loop.
 
-**Next:** the rest of #128. The DJ banter choosers need the radio track tables and Android's track enum declared.
+**Next:** the rest of sa_modern#128. The DJ banter choosers need the radio track tables and Android's track enum declared.
 `Service`, `QueueUpTracksForStation` and `CheckForTrackConcatenation` are the big ones.

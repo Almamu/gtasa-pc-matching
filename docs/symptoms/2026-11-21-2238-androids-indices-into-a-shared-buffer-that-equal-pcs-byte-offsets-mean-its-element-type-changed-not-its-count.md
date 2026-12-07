@@ -4,11 +4,11 @@ Family: data
 
 **Symptom:** a buffer several units share has one type in libGTASA's DWARF, and PC's size doesn't fit it.
 `PC_Scratch` is `int PC_Scratch[16384]` in the DWARF (osw.cpp:142), which is 64 KB. PC's is 16384 bytes, c8e0c8 to
-c920c8, and MemoryMgr's scratch heap over it is that long. nmx (#3754) kept the DWARF's element type and cut the count:
+c920c8, and MemoryMgr's scratch heap over it is that long. nmx (sa_modern#3754) kept the DWARF's element type and cut the count:
 `int32 PC_Scratch[4096]` (osw.cpp:87). That made every user's index a quarter of Android's. entryexits has
 `&PC_Scratch[64]` where Android has `[256]`, and ClothesBuilder has `[256]` for Android's `[1024]`.
 
-**Try:** before you trust the DWARF's element type, check every user's index against PC's addresses. aud19 (#3761)
+**Try:** before you trust the DWARF's element type, check every user's index against PC's addresses. aud19 (sa_modern#3761)
 found that at four sites Android's index is PC's byte offset:
 
 - Renderer's `(EntityInfo *)&PC_Scratch[24]` and `[8192]` (Android Renderer.cpp:1563, 1568) are ours

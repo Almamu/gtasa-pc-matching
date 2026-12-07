@@ -1,6 +1,6 @@
 # 2026-11-13: CProjectileInfo::Update's draft: two collision copies and bSuperMissiles as an if (ch10)
 
-**Done:** a structural read of `CProjectileInfo::Update` (738b20, 3392 bytes, #329). Still a draft.
+**Done:** a structural read of `CProjectileInfo::Update` (738b20, 3392 bytes, sa_modern#329). Still a draft.
 
 - The rockets' collision test is in both rocket branches again, as Android has it. The original's single copy is in two
   pieces kept from different branches, so it was two copies in the source. Ours don't merge yet, which makes the draft

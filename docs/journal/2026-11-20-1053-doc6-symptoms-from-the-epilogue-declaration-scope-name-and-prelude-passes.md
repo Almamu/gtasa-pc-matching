@@ -1,8 +1,8 @@
 # 2026-11-20: symptoms from the epilogue, declaration, scope, name and prelude passes (doc6)
 
-**Done:** went through the rules written down by the passes after doc5 (#3565): epi2 #3563, lps3 #3566, pay5 #3567,
-dcl2 #3569, lnm #3570, epi3 #3571, lps4 #3572, p3d #3574, aud5 #3575, epi4 #3576,
-and sta2 #3562 for whatever doc5 hadn't covered. I checked each against docs/decompiling.md and docs/symptoms, and wrote
+**Done:** went through the rules written down by the passes after doc5 (sa_modern#3565): epi2 sa_modern#3563, lps3 sa_modern#3566, pay5 sa_modern#3567,
+dcl2 sa_modern#3569, lnm sa_modern#3570, epi3 sa_modern#3571, lps4 sa_modern#3572, p3d sa_modern#3574, aud5 sa_modern#3575, epi4 sa_modern#3576,
+and sta2 sa_modern#3562 for whatever doc5 hadn't covered. I checked each against docs/decompiling.md and docs/symptoms, and wrote
 up the ones not covered from the passes' result tables, the diffs and libGTASA's rows:
 
 - [a DWARF local with a location means not every arm returns](../symptoms/2026-11-20-1048-a-dwarf-local-with-a-location-means-not-every-arm-returns-even-under-a-brace-epilogue.md) (epi2);
@@ -23,7 +23,7 @@ up the ones not covered from the passes' result tables, the diffs and libGTASA's
 - [re-measure a blocked payment's cost on current main](../symptoms/2026-11-20-1052-re-measure-a-blocked-payments-cost-on-current-main-before-paying-it.md) (pay5).
 
 I corrected one doc5 file: the statics-order file's ApplyFriction bullet now says that its address order is no
-evidence for the names. aud5's #3575 had already corrected doc5's three other wrong claims (fBassVolume's zero-length
+evidence for the names. aud5's sa_modern#3575 had already corrected doc5's three other wrong claims (fBassVolume's zero-length
 location entry, FireFixedMachineGuns' 39s, RpAnimBlendClump's attribution to rsw), so those files are left as they are.
 
 **Learned:** most of these rules say when a reading of the rows or the DWARF fails, and what decides instead. A brace
@@ -40,7 +40,7 @@ a float test's sense, a select's orientation.
 - the epilogue rule itself and the switch-at-keyword-column select:
   [11-19-1233](../symptoms/2026-11-19-1233-a-ret-row-at-the-closing-brace-is-a-return-per-path-a-return-var-has-a-row-of-its-own.md),
   [11-14-0403](../symptoms/2026-11-14-0403-a-select-whose-row-is-at-a-keyword-column-is-a-switch.md) (cited from the new files);
-- three candidates that crI's #3578, merged while this was being written, covers with cl's reasons: the dead
+- three candidates that crI's sa_modern#3578, merged while this was being written, covers with cl's reasons: the dead
   `p = NULL;` that FollowPatrolRoute needs and r15c drops (epi3), in
   [11-20-1028's result-local ranges](../symptoms/2026-11-20-1028-a-result-locals-initialiser-holds-its-register-on-every-path-that-reaches-the-return-without-reassigning-it.md);
   ReadDirFile's assignment that can't move past `char tag[5] = ""` (dcl2), in

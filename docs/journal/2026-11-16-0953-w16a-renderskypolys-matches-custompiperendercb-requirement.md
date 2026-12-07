@@ -1,12 +1,12 @@
 # 2026-11-16: RenderSkyPolys matches; CustomPipeRenderCB down to one register pick (w16a)
 
-**Done** (#226, #225):
+**Done** (sa_modern#226, sa_modern#225):
 
 - `CClouds::RenderSkyPolys` (714650) matches, from 170 lines off. clouds.cpp is unchanged: the fix is
-  `CMaths::MultNorm`'s body written `{ return (a * b); }`, tagged FAKEMATCH #2818. The function's six grey-colour
+  `CMaths::MultNorm`'s body written `{ return (a * b); }`, tagged FAKEMATCH sa_modern#2818. The function's six grey-colour
   `MultNorm` calls each gain one scheduler node, ahead of the first region cut. That takes the cut, and every later one,
-  to the original's place, so no per-cut sweep (#2778) was needed. A full build matches with the header change. The
-  draft comment above the function in clouds.cpp is now stale. It was left alone: clouds.cpp was held for #2815.
+  to the original's place, so no per-cut sweep (sa_modern#2778) was needed. A full build matches with the header change. The
+  draft comment above the function in clouds.cpp is now stale. It was left alone: clouds.cpp was held for sa_modern#2815.
 - `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900) is still a draft, now 93 lines off (was 128):
   - the material colour is copied member by member (the original's four byte moves);
   - the shininess's `254.0f` is a literal where the const global was. Its pool entry is 86be90, and the order becomes
@@ -15,7 +15,7 @@
 **Learned:**
 - The new symptom file: a bracket in a header inline's return adds a node at each inlined call.
 - Brackets round class-typed (CVector) subexpressions add no scheduler node, and `* 1.0f` on a scalar line is folded
-  away. So asm18's line-by-line bracket search (#2801) has nothing to work on in 714650's vector arguments. Its float
+  away. So asm18's line-by-line bracket search (sa_modern#2801) has nothing to work on in 714650's vector arguments. Its float
   lines are the six `MultNorm` products in the grey colour.
 - 5d9900's helpers: per functions.csv, 5da640, 5da6a0, 5da790 and 5daac0 belong to CustomCarEnvMapPipeline.cpp. But
   they sit after the file's last function (5da610), and before PC_GrassRenderer.cpp (5daae0). The building pipelines
@@ -35,4 +35,4 @@ functions.csv row move.
 **Next:**
 - 5d9900: make the bEnvMap2 block's zero outrank bSpecMap for ebx. Four Alloc forms and the Alloc call's position were
   tried, with no change. Then the tail's PreLit/NotLit arm layout.
-- Untag #2818 if a backed source of the six nodes turns up.
+- Untag sa_modern#2818 if a backed source of the six nodes turns up.

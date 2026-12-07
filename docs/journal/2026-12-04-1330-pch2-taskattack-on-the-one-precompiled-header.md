@@ -1,8 +1,8 @@
-# 2026-12-04: TaskAttack on the one precompiled header (#4885, pch2)
+# 2026-12-04: TaskAttack on the one precompiled header (gtasa-windows-matching#34, pch2)
 
 **Done:** TaskAttack.cpp compiles with precompiled.h, and precompiled_taskattack.h (precompiled.h's headers, then
 ColModel.h, Placeable.h and `<vector>`), its creator and its project entries go. Two include lines at the head of the
-unit stand in for it, tagged FAKEMATCH #4957 under the user's 2026-12-04 ruling ("anything tagged"):
+unit stand in for it, tagged FAKEMATCH sa_modern#4957 under the user's 2026-12-04 ruling ("anything tagged"):
 
 - WeaponInfo.h ahead of PedGroup.h. The original's run starts with the precompiled `CVector::Magnitude2DSqr` (61c0f0),
   then WeaponInfo.h's copies (61c110-61c180), then ColModel.h's `CBoundingBox::SetBoundOffset` (61c1a0), then

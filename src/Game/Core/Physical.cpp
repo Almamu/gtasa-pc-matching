@@ -77,7 +77,7 @@ static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Physical.cpp has 87 of their 90 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CPhysical::CPhysical()
 {
@@ -519,7 +519,7 @@ void CPhysical::ApplyFrictionForce(CVector vecForce, CVector vecOffset)
 
 // SetWasPostponed(false) here and in ProcessControl, where Android clears the bit itself: the original has
 // CEntity::SetWasPostponed's copy (542020) among this file's, between GetIsInSafePosition's and SetHasHitWall's, and
-// these two are the only places this file writes the bit (#3751)
+// these two are the only places this file writes the bit (sa_modern#3751)
 void CPhysical::SkipPhysics()
 {
     if (!GetIsTypePed() && m_info.nType != ENTITY_TYPE_VEHICLE)
@@ -603,7 +603,7 @@ bool CPhysical::GetHasCollidedWithAnyObject()
 bool CPhysical::ApplyCollision(CEntity *pEntity, CColPoint &colPoint, float &fImpulseMagnitude)
 {
     // The three named constants come first, as the original numbers three more locals ahead of the ped branch (fmb,
-    // 2026-11-24; was FAKEMATCH #1153's three unused locals): with fewer, its dot product loads m_vecMoveSpeed.x and
+    // 2026-11-24; was FAKEMATCH sa_modern#1153's three unused locals): with fewer, its dot product loads m_vecMoveSpeed.x and
     // multiplies by the normal's x, where the original loads the normal first. A vehicle hit on a steep slope (a normal
     // below fSteepNormalZ) keeps only part of the force's z
     const float fSteepNormalZ = 0.7f;
@@ -740,7 +740,7 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
         return true;
 
     float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2504).
     // the original's product is Android's,
     // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * (fCompression * m_fMass * fSpringStrength * 0.016f) * fSuspensionBias;
@@ -765,7 +765,7 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
         vecColNormal *= -1.0f;
 
     float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2504).
     // the original's product is Android's,
     // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
     fImpulseMagnitude = timeStep * m_fMass * fCompression * fSpringStrength * fSuspensionBias * 0.016f;
@@ -2393,7 +2393,7 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
     CVector vecCOMb = Multiply3x3(pPhysical->GetMatrix(), pPhysical->m_vecCOM);
     // bPhysicalStatic and fSmashImpulse below name values the text uses: without them the x term of three
     // DotProduct(m_vecMoveSpeed, normal) and one MagnitudeSqr's sum come out in another order (cl orders them on its
-    // count of the function's valued locals and temporaries, as in #1153). They replace FAKEMATCH #2116's dead CVector
+    // count of the function's valued locals and temporaries, as in sa_modern#1153). They replace FAKEMATCH sa_modern#2116's dead CVector
     // temporary (pad2, 2026-11-24)
 
     if (m_nPhysicalFlags.bHangingPhysics)

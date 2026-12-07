@@ -1,10 +1,10 @@
-# 2026-11-19: fm9, the four D3D9 render helpers are CustomPipelinesCommon.cpp's (#3021)
+# 2026-11-19: fm9, the four D3D9 render helpers are CustomPipelinesCommon.cpp's (sa_modern#3021)
 
 **Done:** part of a pass over the 27 FAKEMATCH cleanup issues whose tags all sit in src/Game/Weapons, Pipes, RwStuff,
 win or Collision. `D3D9RenderNotLit` (5da640), `D3D9RenderPreLit` (5da6a0), `SetSurfacePropertiesWithSpecular`
 (5da790) and `RestoreSurfaceProperties` (5daac0) move from CustomCarEnvMapPipeline.cpp to a new
 src/Game/Pipes/MBR/CustomPipelinesCommon.cpp, with their rows in config/matched, config/labels and functions.csv.
-#3021's two probes go: the `#pragma auto_inline(off)`/`(on)` round the helpers and the dead `EscapeColour(&color)`
+sa_modern#3021's two probes go: the `#pragma auto_inline(off)`/`(on)` round the helpers and the dead `EscapeColour(&color)`
 call in `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900). Both units match, and so does the whole build. The
 exes' bytes don't change.
 
@@ -27,9 +27,9 @@ didn't know.
 `_rwD3D9*` draw calls, `RwD3D9SetMaterial`, `AmbientSaturated`, the three data externs) move with them. Removing them
 from CustomCarEnvMapPipeline.cpp changes nothing there.
 
-**Not settled:** `IsGeometryFlagSet`, the one-line inline the bEnvMap2 test goes through, had been tagged under #3021 by
-#3248, but it isn't about the helpers. Written in place, the test is still 951 bytes off from +f3 with the helpers
-gone (`!= 0`, bare and `!!` tried). Its tag moves to its own issue, #3470.
+**Not settled:** `IsGeometryFlagSet`, the one-line inline the bEnvMap2 test goes through, had been tagged under sa_modern#3021 by
+sa_modern#3248, but it isn't about the helpers. Written in place, the test is still 951 bytes off from +f3 with the helpers
+gone (`!= 0`, bare and `!!` tried). Its tag moves to its own issue, sa_modern#3470.
 
 **Data:** the helpers' data stays in asm/data/008d12d8_material.asm, declared `extern` in the new file. Defining it
-there (a `.data` row for the unit) is left for #2746's data work.
+there (a `.data` row for the unit) is left for sa_modern#2746's data work.

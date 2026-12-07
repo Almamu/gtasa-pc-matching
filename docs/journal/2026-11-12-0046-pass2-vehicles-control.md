@@ -4,10 +4,10 @@
 
 - `CVehicle::ProcessWheel` (6d6c00, #22): bracketing EVERY call of each inline in turn (a small sweep, one callee name
   at a time) found that `(DotProduct(vecSpeed, vecForward))` turns the second DotProduct's products into the
-  original's order (FAKEMATCH #1848). A parentheses search from there kept `fAdhesiveLimit *= (1.0f - ...)`; then the
+  original's order (FAKEMATCH sa_modern#1848). A parentheses search from there kept `fAdhesiveLimit *= (1.0f - ...)`; then the
   old draft's `(fSpeedAlongNormal * fMass)` had to come OUT again and fMassRot's second quotient go in
   (`1.0f / (1.0f / m_fMass + (CrossProduct(...).MagnitudeSqr() / m_fTurnMass))`, as ProcessBikeWheel). The greedy
-  couldn't take those last two steps alone: each on its own was no better. After merging main with #1988 (DotProduct
+  couldn't take those last two steps alone: each on its own was no better. After merging main with sa_modern#1988 (DotProduct
   returns its sum in parentheses), the lone-call bracket is no longer needed and is gone: it still matches.
 - `CCarCtrl::DragCarToPoint` (42ec90, #27): RearPoint's x and y with their product terms bracketed,
   `GetPosition().y - (CarLength * VecAlongLength.y * 0.5f)` (found by pg3's product-term candidates as a doubled
@@ -17,8 +17,8 @@
   and CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks (they follow the count of symbols declared); dropping
   `_pad8a`, an alignment pad the compiler adds anyway (Int16 NumPathNodes at 0x88, a pointer at 0x8c), keeps the count
   as it was and both match again with no pad re-tuned.
-- `CQuadBike::ProcessControl` (6cdcc0, #280): the second turn force's offset as `m_pMat->GetForward() +
-  Multiply3x3(GetMatrix(), m_vecCOM)` (#1817's GetMatrix-subset sweep over the last four statements' six sites: only
+- `CQuadBike::ProcessControl` (6cdcc0, sa_modern#280): the second turn force's offset as `m_pMat->GetForward() +
+  Multiply3x3(GetMatrix(), m_vecCOM)` (sa_modern#1817's GetMatrix-subset sweep over the last four statements' six sites: only
   that one site matters). The valued-locals count had turned one of the two sums but never both; with the accessor
   fixed, the stoppie's resistance can be written as Android has it.
 

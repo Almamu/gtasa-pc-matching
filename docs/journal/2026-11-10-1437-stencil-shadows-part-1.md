@@ -3,7 +3,7 @@
 ## Done
 
 - Started `src/Game/Renderer/StencilShadows.cpp` for the PC's stencil shadows at 70f890 to 711eb0, which
-  `config/functions.csv` files under Sprite.cpp (#300). Android doesn't have them, so they're written from the asm. 19
+  `config/functions.csv` files under Sprite.cpp (sa_modern#300). Android doesn't have them, so they're written from the asm. 19
   match:
   - the shared buffer helpers (`sub_70F8F0`, `sub_70F900`, `sub_70F930`) and the two flushes (`sub_710C20`, `sub_710cc0`);
   - `sub_70f9b0`, which says whether stencil shadows are on (FX quality medium and a 32-bit frame buffer), and

@@ -4,7 +4,7 @@ Family: order
 
 **Symptom:** an expression's operands come out in the wrong order, and the function matches only with an invented dead
 block (`bool bDebug = false; if (bDebug) { ... }`) whose IL moves C2's late temporaries. No code-neutral form found by
-modelling the temporary pools reaches the same numbers. `CCarCtrl::UpdateCarOnRails` (436540, FAKEMATCH #2730) needed
+modelling the temporary pools reaches the same numbers. `CCarCtrl::UpdateCarOnRails` (436540, FAKEMATCH sa_modern#2730) needed
 about 95 dead IL statements. Without them, DirVec2's wobble sums take the link first where the original takes
 `RandomSeed` first (91 bytes at +23f).
 

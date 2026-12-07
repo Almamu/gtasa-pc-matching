@@ -15,6 +15,6 @@ an edge to each later load, which serialises the copy. Defining the callee below
 compiled first), nor does taking its address elsewhere.
 
 **Try:** if the callee may be in another file in the original, that's the natural fix. Otherwise a dead
-`if (0) { extern void Escape(const T *); Escape(&local); }` next to the call (#2712's escape) gives the original's
-order with no code; tag it. `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900) matched this way (FAKEMATCH #3021),
+`if (0) { extern void Escape(const T *); Escape(&local); }` next to the call (sa_modern#2712's escape) gives the original's
+order with no code; tag it. `CCustomCarEnvMapPipeline::CustomPipeRenderCB` (5d9900) matched this way (FAKEMATCH sa_modern#3021),
 where `sub_5da790` takes `&color`.

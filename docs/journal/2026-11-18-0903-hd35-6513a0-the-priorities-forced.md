@@ -1,6 +1,6 @@
 # 2026-11-18: hd35, 6513a0: the priorities forced (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I tested
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I tested
 hd25's theory by forcing it. A scratch copy of the logging cl 13 C2 got a hook on the allocator's sorted insert
 (107270f9) that sets a range's priority or order from environment variables. A second hook logs the priority pass
 block by block (10725dc4 and the three places that change a priority). Both ran on Android's plain getters at both

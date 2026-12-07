@@ -1,8 +1,8 @@
 # 2026-11-17: Resolutions (745920) matches with a constant-first flag test
 
 **Done:** `Resolutions` (745920, osw.cpp) matches and is accepted, written `if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && ...)`,
-tagged FAKEMATCH (#2978). Its long draft comment is cut down to what the form needs (the old notes are in git history and in
-#2978). Before it, 4 probes on `CVehicleModelInfo::PreprocessHierarchy` (4c8e60) left it at 155 bytes: a `void *pNull` local
+tagged FAKEMATCH (sa_modern#2978). Its long draft comment is cut down to what the form needs (the old notes are in git history and in
+sa_modern#2978). Before it, 4 probes on `CVehicleModelInfo::PreprocessHierarchy` (4c8e60) left it at 155 bytes: a `void *pNull` local
 for the second loop's NULL test, `pFrame` for that test with `!= NULL` on pParentCloneAtomic, pAtomics at function scope (178)
 and `!= NULL` / `== 0` on the wheel block's tests. Nothing written there.
 

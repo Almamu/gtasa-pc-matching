@@ -1,8 +1,8 @@
 # 2026-11-24: symptoms from the pad2 and aud44 passes, and doc43's locals file corrected (doc44)
 
-**Done:** I wrote up our pad2 #4067 and aud44 #4070, and corrected doc43's locals file (#4068) with aud44's limit.
+**Done:** I wrote up our pad2 sa_modern#4067 and aud44 sa_modern#4070, and corrected doc43's locals file (sa_modern#4068) with aud44's limit.
 Almamu's own passes aren't documented here. Both PRs merged during the pass. The branch started from main 82632867a,
-and origin/main 89b215f55 (#4067 and #4070 in) is merged in.
+and origin/main 89b215f55 (sa_modern#4067 and sa_modern#4070 in) is merged in.
 
 Every line of ours I cite was read on the merged tree. doc41's `repoint2.py` (in `~/.cache/gtasa-pc/fm/doc44/kit/`)
 moved the cites of the 2026-11-23 and 2026-11-24 symptom files that pad2 and aud44 shifted, from 82632867a to
@@ -29,9 +29,9 @@ Extended:
 
 - pad2's `{ }` gotcha was already a known kind (11-16-2352). What's new is that braces round an arm that was already an
   `if`'s add a scope too.
-- doc43's file said #2345's pad stays. fmb's #4056 had paid it with named `const` locals and the issue closed at 06:10Z.
+- doc43's file said sa_modern#2345's pad stays. fmb's sa_modern#4056 had paid it with named `const` locals and the issue closed at 06:10Z.
 - pad2's Heli runs tried 21 single candidates, and only the compare-shaped bool matched. The same bool without `!= 0`
   wasn't measured, so the file doesn't claim the compare is what does it.
-- No new mac PR exists: `fm/mac-result.txt` is mac's 2026-11-20 pass (#3599), and aud44 found no pushed mac branch.
+- No new mac PR exists: `fm/mac-result.txt` is mac's 2026-11-20 pass (sa_modern#3599), and aud44 found no pushed mac branch.
 
-**Next:** whatever our passes land after #4070.
+**Next:** whatever our passes land after sa_modern#4070.

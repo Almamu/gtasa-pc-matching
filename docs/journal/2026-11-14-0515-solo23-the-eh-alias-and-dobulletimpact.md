@@ -14,21 +14,21 @@
   `CVector VecTarget(0.0f, 0.0f, 0.0f);` makes that block the last group, and VecTarget never escapes, so the alias
   keeps only Temp. The frame is the original's 0x6c and the diff went from 2410 bytes to 10. The rest was brackets
   round both angle-of-incidence products, which put the `fmul` ahead of the argument's `push ecx` as in
-  docs/symptoms/2026-11-11-1636 (FAKEMATCH #1766), and the shotgun cases ahead of the Desert Eagle's in the
+  docs/symptoms/2026-11-11-1636 (FAKEMATCH sa_modern#1766), and the shotgun cases ahead of the Desert Eagle's in the
   `fShootForce` switch, which the original's case bodies' order says. It's in config/rewritten.csv, but
   `tools/dual.py` says not dual, and the compact exe's bytes match cl 13's, so it's a plain accept.
 - I scanned the 15 free game drafts with EH funclets (no RenderWare, none of Automobile, Camera, carai, the audio
   entities or the script handlers) with the debug log: each one's EH alias, and its frame against the original's.
   Only the two StencilShadows drafts (sub_70fae0, someShittyCrash_afterCarBlownUp, 12 bytes bigger) have a frame
-  bigger than the original's with locals in the alias that cost it. They're Sprite.cpp's chunk (#300, zyqvolt's), so I
+  bigger than the original's with locals in the alias that cost it. They're Sprite.cpp's chunk (sa_modern#300, zyqvolt's), so I
   left them. AddToPopulation and ScanForCollisionEvents are smaller than the original, and the rest have the original's size.
 
 **Decided**
-- VecTarget's arguments are a guess: FAKEMATCH #2403. The bytes say it was built by an inline constructor that writes
+- VecTarget's arguments are a guess: FAKEMATCH sa_modern#2403. The bytes say it was built by an inline constructor that writes
   its members (or bound to a reference), and Android's DWARF says it's the only local there, but nothing says with what.
 - The debug hook stays out of tools/patch-c2.py for now (solo22 is working on it): it's a few hundred bytes in the frame
   section, hooking 10777a39, and could become a "frame alias" log line later.
 
 **Next**
-- StencilShadows' two drafts, for whoever has #300: their vecOrigin, vecTip and invMatrix are at function scope and
+- StencilShadows' two drafts, for whoever has sa_modern#300: their vecOrigin, vecTip and invMatrix are at function scope and
   escape, so they're in the alias whatever block comes last. Their blocks are the place to look.

@@ -1,6 +1,6 @@
-# 2026-12-03: the vs2025 projects are what's compiled and how; build.py reads them (#4817)
+# 2026-12-03: the vs2025 projects are what's compiled and how; build.py reads them (sa_modern#4817)
 
-**Done** (lk16, step (a) of the user's decision of 2026-12-03, "projects as the source"; the design is on #4817).
+**Done** (lk16, step (a) of the user's decision of 2026-12-03, "projects as the source"; the design is on sa_modern#4817).
 `ide/vs2025/gtasa.vcxproj` and `renderware.vcxproj` are now kept by hand and are the source of truth for the game's
 and RenderWare's units. Their Matching configuration has, in Visual Studio's own metadata and conditions:
 

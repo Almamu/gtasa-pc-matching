@@ -23,5 +23,5 @@
 
 ## Next
 
-- `RpLightStreamWrite` (balight, #345) matching would let `ClumpLightStreamWrite` be accepted as it is.
+- `RpLightStreamWrite` (balight, sa_modern#345) matching would let `ClumpLightStreamWrite` be accepted as it is.
 - `RpClumpStreamRead` and `ClumpAtomicStreamRead` are Android's code, barely compared.

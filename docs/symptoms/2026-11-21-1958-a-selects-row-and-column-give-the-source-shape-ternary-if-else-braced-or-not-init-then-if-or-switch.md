@@ -6,8 +6,8 @@ Family: flow
 say which the original had. In libGTASA, clang (r15c) has folded the choice into a select (an IT-block `mov`/`vmov`
 or a conditional store), and you want to know which text that select came from.
 
-**Try:** read the select's row (`lines.py --cols`) and match it against what r15c gives each shape. lds9 (#3723)
-found the return case, and sel (#3732) tested the rest on small cases (`fm/sel/toy/`) and in every splice it made:
+**Try:** read the select's row (`lines.py --cols`) and match it against what r15c gives each shape. lds9 (sa_modern#3723)
+found the return case, and sel (sa_modern#3732) tested the rest on small cases (`fm/sel/toy/`) and in every splice it made:
 
 | source shape | where r15c puts the select |
 |---|---|
@@ -53,7 +53,7 @@ with or without a `default:`), so darkel.cpp keeps the ternary with a plain RV n
 real indentation: splice tab-indented candidates
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
 
-**The rows added since (sel2 #3747, sel3 #3755).** Each was a splice that reproduced libGTASA's rows and a whole-file
+**The rows added since (sel2 sa_modern#3747, sel3 sa_modern#3755).** Each was a splice that reproduced libGTASA's rows and a whole-file
 try-func with the same bytes; the ternary gave another column, or other clang code, every time:
 
 - `CAutomobile::UpdateWheelMatrix` (6aa290): `nOppositeWheel`'s computed arms, select at 7079:6, the `if`'s condition

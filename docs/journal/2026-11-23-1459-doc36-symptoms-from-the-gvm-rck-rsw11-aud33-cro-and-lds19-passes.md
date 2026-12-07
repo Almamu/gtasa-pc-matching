@@ -1,6 +1,6 @@
 # 2026-11-23: symptoms from the gvm, rck, rsw11, aud33, cro and lds19 passes (doc36)
 
-**Done:** I wrote up the rules from gvm #3933, rck #3935, rsw11 #3940, aud33 #3941, cro #3944 and lds19 #3946 that no
+**Done:** I wrote up the rules from gvm sa_modern#3933, rck sa_modern#3935, rsw11 sa_modern#3940, aud33 sa_modern#3941, cro sa_modern#3944 and lds19 sa_modern#3946 that no
 symptoms file had yet. All six are merged, and main is b4cff6fe7. I re-read every libGTASA row I cite with
 `tools/lines.py --cols` in ../gtasa-android: boat 577/595/694, script10 3696/3701/3702, DropEntity 1217/1243-1245,
 darkel 528/539, CopInCar 2609, ShinyTexts 2274-2276 and FreeUpParticle 953. I re-read every location list and DIE line
@@ -8,8 +8,8 @@ with rck's `vloc.py`: FreeUpParticle `done`, DoTailLightEffect `colR`/`colG`/`co
 LoadVehicleObject's wheel locals, CTimeCycle::Initialise's `fDirLightMult`, ChooseModel's `Gang`, PlayFootSteps'
 `fVolume`, ProcessCurrentString's `FirstWord`, and the two script commands' locals. I also checked `m_pPedIntelligence`
 and `m_pEntLockOnTarget` with `llvm-dwarfdump`. I ran vloc on rck's own splice objects (`fm/rck/cc/`) to check the
-chained-assignment DIE order. Our lines are cited as they are on main a0b46105a, which I merged in after writing. #3947-#3956 landed meanwhile, and
-swi (#3956) moved boat.cpp's and darkel.cpp's lines and lbl (#3954) TaskPlayer.cpp's, so I re-pointed those cites,
+chained-assignment DIE order. Our lines are cited as they are on main a0b46105a, which I merged in after writing. sa_modern#3947-#3956 landed meanwhile, and
+swi (sa_modern#3956) moved boat.cpp's and darkel.cpp's lines and lbl (sa_modern#3954) TaskPlayer.cpp's, so I re-pointed those cites,
 doc35's two boat.cpp cites in the getter file among them. I also added
 swi's `CBoat::PreRender` (row 415, a one-case switch on `GetModelIndex()`) to the switch file as the getter side of
 aud33's rule.
@@ -22,7 +22,7 @@ New files, all in locals:
 - [11-23-1432, a const_value 0 on a flag assigned a call's result is a dropped range](../symptoms/2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
   is rck's FreeUpParticle. It qualifies 11-15-1519's "a single const_value means never set".
 - [11-23-1432, the DWARF can put a script command's address-passed local where cl 13's frame can't have it](../symptoms/2026-11-23-1432-libgtasas-dwarf-can-put-a-script-commands-address-passed-local-in-an-inner-block-where-cl-13s-frame-needs-it-at-the-cases-top.md)
-  is lds19's two #3818 tags. They show that 11-13-1426's frame forms match but aren't the original's text.
+  is lds19's two sa_modern#3818 tags. They show that 11-13-1426's frame forms match but aren't the original's text.
 
 Extended rather than duplicated:
 

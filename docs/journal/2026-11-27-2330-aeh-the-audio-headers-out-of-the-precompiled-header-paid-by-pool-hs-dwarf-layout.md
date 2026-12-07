@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (aeh) the audio headers out of the precompiled header, paid by Pool.h's DWARF layout
+# 2026-11-27: sa_modern#3751 (aeh) the audio headers out of the precompiled header, paid by Pool.h's DWARF layout
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools only. Try the
 layout uil named and didn't build: the AE headers out of the `.pch`, with Vehicle.h including AEVehicleAudioEntity.h
@@ -16,7 +16,7 @@ worse.
     GetPosition callers are held again (5 → 0 out of place), and nothing else changes.
   - Moving Vehicle.h's and Ped.h's AE includes after Physical.h doesn't help carai, and Ped.h's move costs 118 own
     functions (World, PedIntelligence, TaskGoTo, TaskGangs...): trial A below.
-- **The count payment is Pool.h's whole DWARF layout**, tpl's "not landed" trial B (#4254's journal), plus two
+- **The count payment is Pool.h's whole DWARF layout**, tpl's "not landed" trial B (sa_modern#4254's journal), plus two
   smaller changes:
   - Losing AEWeatherAudioEntity.h costs the audio headers' readers 32 symbols. il-dump shows -32 at PedGroup's,
     Camera's four and EventHandler's keys.

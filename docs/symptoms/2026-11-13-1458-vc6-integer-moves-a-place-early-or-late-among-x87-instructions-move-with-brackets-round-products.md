@@ -15,7 +15,7 @@ give the same bytes.
 
 **Try:** brackets, which make `paren` trees and change nothing else. In `_rwMatrixIdentityError` brackets round two
 products of the first sum (`error_x * error_x + (mx->y * mx->y) + (mx->z * mx->z)`) moved both pairs one place later
-and matched it: the only one of the 4096 ways of bracketing its twelve products that does (FAKEMATCH, #2274). In
+and matched it: the only one of the 4096 ways of bracketing its twelve products that does (FAKEMATCH, sa_modern#2274). In
 `RwMatrixRotateOneMinusCosineSine` brackets round the first row's three right-hand sides
 (`mRotate.right.x = (((RwReal)1) - vLeading.x);` and the next two) moved the run up one place, 55 bytes off to 27, with
 all three needed (any two give 51) and brackets on the other six rows changing nothing; the last place wasn't found.

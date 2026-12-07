@@ -1,4 +1,4 @@
-# 2026-12-05: the moon shows its phases (GTA_FIXES, from SilentPatch, spK, #5007)
+# 2026-12-05: the moon shows its phases (GTA_FIXES, from SilentPatch, spK, sa_modern#5007)
 
 **Done.** SilentPatch's "moonphases now show up correctly, like on the PS2 version (only when playing in 32-bit color
 mode)" (SilentPatch for GTA SA, MIT, by Silent, used with his permission; its `MoonphasesFix`, by aap, which wraps the
@@ -21,7 +21,7 @@ It needs a back buffer with alpha: RenderWare's D3D9 driver takes A8R8G8B8 for a
 (d3d9device.c); the 16-bit modes have none, as SilentPatch says.
 
 **The ports.** clouds.cpp is shared, so the port's RWMBR gets the colour write mask as the stencil states came in
-(#4451): `render_null.cpp`'s `RwD3D9SetRenderState` takes `D3DRS_COLORWRITEENABLE` to barstate.cpp's new
+(sa_modern#4451): `render_null.cpp`'s `RwD3D9SetRenderState` takes `D3DRS_COLORWRITEENABLE` to barstate.cpp's new
 `RwOpenGLSetColorWriteMask`, which queues a new `rqColorWriteMask`. GL ES 2 sets `glColorMask`; Vulkan and Metal put the
 mask in the pipeline (and its cache key), as the blend is. The port's stand-in d3d9.h gets the state's name and bits.
 In the clang-built Windows exe, `RwD3D9SetRenderState` is now a name both render sets define, so modernrender.py's

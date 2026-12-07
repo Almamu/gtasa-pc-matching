@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** a cl 13 function matches only with a store that the next statements overwrite, so DSE leaves no code
 of it, and without it the difference is a register choice: the original updates a value in its own register where ours
 makes a scratch copy. It looks like a numbering probe (class D-P, tagged), and it could be a held definition, which
-is a "held register ... the plain text doesn't leave" (class K). UpdateVirtualChannels (4e0450, #2740's site 2), main's
+is a "held register ... the plain text doesn't leave" (class K). UpdateVirtualChannels (4e0450, gtasa-windows-matching#7's site 2), main's
 AEPCBankLoader.cpp:501-511:
 
 ```cpp
@@ -28,10 +28,10 @@ ecx round in both tails, and the branch displacements the lea's extra byte moves
 
 So it isn't a count effect. The doubled value is LoopStartOffset's live definition held in edi, and DSE drops its
 reader after that decision. That fits fmd's proof list ("a held register") and contradicts the D-P exclusion ("only a
-different count of temporaries") for this site. dbg's #4214 re-classed it K, comment only. #2269 is the precedent (a
+different count of temporaries") for this site. dbg's sa_modern#4214 re-classed it K, comment only. sa_modern#2269 is the precedent (a
 reader gone after allocation, the flag held in bl). This one is weaker, as no extra instruction exists. The earlier
-"probe" reading (fmd's D-P list, which the 03:53Z ruling on #3296 took up) was issue-wide, and it still holds for site 1, the 49-statement
-block at the top, so #2740 stays open.
+"probe" reading (fmd's D-P list, which the 03:53Z ruling on gtasa-windows-matching#16 took up) was issue-wide, and it still holds for site 1, the 49-statement
+block at the top, so gtasa-windows-matching#7 stays open.
 
 The sweep is the test to run on any dead store or dead block whose difference is one register or one instruction:
 if every numbering gives the same wrong code without it and the right code with it, it holds a definition. If the

@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CTrailer::ProcessAI` (6cf590, #281) matches. It was a draft, and only the steering call was off.
+- `CTrailer::ProcessAI` (6cf590, sa_modern#281) matches. It was a draft, and only the steering call was off.
 - `__real@40490fdb` has an alias row (`_Pi`).
 
 ## Learned

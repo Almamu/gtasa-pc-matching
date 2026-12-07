@@ -1,11 +1,11 @@
-# 2026-11-15: ehbool, no other game draft has #2600's EH bool byte
+# 2026-11-15: ehbool, no other game draft has sa_modern#2600's EH bool byte
 
-**Done:** looked for more cases of #2600's rule
+**Done:** looked for more cases of sa_modern#2600's rule
 ([symptom](../symptoms/2026-11-15-0704-an-inlines-bool-argument-in-an-eh-function-is-a-byte-range-that-takes-al.md)). In a
 function with EH, an inline's `bool` parameter given an argument that reads memory keeps a `$T`, which takes al where the
 original takes the next register round.
 - **Screen:** of the 75 game drafts on 80594bae5, 17 have an `fs:` access in the original's code, and 4d47f0 has matched
-  since #2600. Each of the 17 ran through `try-func --flags /DNONMATCHING --diff`, one at a time. A difflib alignment of
+  since sa_modern#2600. Each of the 17 ran through `try-func --flags /DNONMATCHING --diff`, one at a time. A difflib alignment of
   the two listings, with addresses and relocated displacements masked, was then searched for two things: hunks where only
   registers differ, and pairs of the same instruction with different byte registers.
 - **Byte registers:** only two drafts have a byte register differing:
@@ -26,12 +26,12 @@ original takes the next register round.
   constants make no `$T`.
 - **FAKEMATCH tags:** the tags inside EH functions (52 tag lines, mapped to their functions by name) contain no odd bool
   cast, no setter if/else and no bool local that works round this effect:
-  - #1691's bool local is an inline-weight workaround;
-  - #2103's if/else replaces a re-tested `GetRandomTrueFalse()` and appears without EH too (ChoosePoliceCarModel);
-  - #2269's FireSniper flag is a reader removed after allocation (fmE's reading);
-  - #2244 isn't an EH function.
+  - sa_modern#1691's bool local is an inline-weight workaround;
+  - sa_modern#2103's if/else replaces a re-tested `GetRandomTrueFalse()` and appears without EH too (ChoosePoliceCarModel);
+  - sa_modern#2269's FireSniper flag is a reader removed after allocation (fmE's reading);
+  - sa_modern#2244 isn't an EH function.
 
-**Learned:** #2600's lever was used up by 4d47f0. No other draft has a `$T` byte at a bool setter.
+**Learned:** sa_modern#2600's lever was used up by 4d47f0. No other draft has a `$T` byte at a bool setter.
 
 **Next:** nothing on this lever. The tools are in `~/.cache/gtasa-pc/helpers/ehbool/`. `fs.py <rows>` screens rows for
 `fs:`, needs devenv.env's python and reads `build/gta_sa_original.exe`. `run.sh` runs the serial diffs. `al.py <diff>

@@ -1,8 +1,8 @@
 # A search over parentheses in the gc3 area's drafts (gc5)
 
 **Done:** five drafts matching with parentheses round a sum, difference or product: `ScanBigBuildingList` (554b10,
-#167), `FxInfoNoise_c::GetValue` (4a5300) and `FxInfoJitter_c::GetValue` (4a5bb0, #78), `Fx_c::AddSparks` (49f040,
-#75) and `CFont::RenderFontBuffer` (719840, #304).
+sa_modern#167), `FxInfoNoise_c::GetValue` (4a5300) and `FxInfoJitter_c::GetValue` (4a5bb0, #78), `Fx_c::AddSparks` (49f040,
+#75) and `CFont::RenderFontBuffer` (719840, sa_modern#304).
 
 **Tried, left:** the same search (each right-hand side, each simple product or quotient, each member operand of one)
 on `CAutoPilot::ModifySpeed` (41b980, 13 bytes), `FindSplinePathPositionFloat` (5b2330, 12), `FindClosestPtOnLine`

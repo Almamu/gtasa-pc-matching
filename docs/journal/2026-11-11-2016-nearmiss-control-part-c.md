@@ -1,7 +1,7 @@
 # 2026-11-11: Control near-miss drafts (part c)
 
-**Done:** re-checked every Control draft on top of #1783: `SteerAICarWithPhysicsFollowPath` (434900) and
-`GetRoadBlockNodeInfo` (460ee0) match as written (#1783's bracketed GetCoorsX/Y). Matched `FlyAIHeliInCertainDirection`
+**Done:** re-checked every Control draft on top of sa_modern#1783: `SteerAICarWithPhysicsFollowPath` (434900) and
+`GetRoadBlockNodeInfo` (460ee0) match as written (sa_modern#1783's bracketed GetCoorsX/Y). Matched `FlyAIHeliInCertainDirection`
 (429a70, Android's GetMatrix()) and `CShopping::LoadStats` (49b6a0, GetKey with one return). Closer: PossiblyFireHSMissile
 122 to 5, PickZoneToAttack 111 to 81, UpdateCarOnRails 716 to 648, TestCollisionBetween2MovingRects 612 to 440 (plain
 stores for `MinVal = MaxVal = 1.0f` in three arms), ProcessCommands1100To1199 1231 to 1226 (DEGTORAD).

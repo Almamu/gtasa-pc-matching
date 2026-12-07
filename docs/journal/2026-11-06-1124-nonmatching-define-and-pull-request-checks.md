@@ -1,6 +1,6 @@
 # 2026-11-06: The NONMATCHING define, and checking pull requests
 
-**Done:** `verify.yml` checks pull requests, and was tried on throwaway pull request #385: it passed on a clean commit, and
+**Done:** `verify.yml` checks pull requests, and was tried on throwaway pull request sa_modern#385: it passed on a clean commit, and
 failed with a `failure` status on one that removed a function's asm. `--nonmatching` builds and `try-func.py --draft` now
 compile with `/DNONMATCHING`, into `build/src-nonmatching`. Tried with a file holding an accepted function and a draft: the
 exact executable, with the draft linked only into the non-matching build.

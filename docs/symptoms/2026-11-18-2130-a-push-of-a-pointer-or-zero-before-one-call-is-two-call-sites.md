@@ -12,5 +12,5 @@ either: it keeps two calls.
 on, so only the pushed argument stays apart, and on the NULL path it pushes the 0 it knows. Fallthrough after
 `if (p) { ...; return x; }`, an `else`, `while (p) { ...; return x; }`, NULL or `p` as the argument, re-reading `*pp`
 instead of a local, and one `return` after an `if`/`else` that each make the call and the write all compile the same. So
-the bytes don't say which of these the source used (5d8cd0, `pluginEnvMatStreamWriteCB`, #2390). Testing `!p` first
+the bytes don't say which of these the source used (5d8cd0, `pluginEnvMatStreamWriteCB`, sa_modern#2390). Testing `!p` first
 changes the layout: `jne` and `push eax` on both paths, one byte short.

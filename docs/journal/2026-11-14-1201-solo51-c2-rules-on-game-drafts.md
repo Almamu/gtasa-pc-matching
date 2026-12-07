@@ -1,7 +1,7 @@
 # 2026-11-14: zsrv's C2.DLL rules applied to five game drafts (solo51)
 
 **Done:** took the drafts whose comments end in a register choice or an inline verdict, of those zsrv's agents don't
-hold (612f90, 6513a0, 695090 and 527fa0 are theirs), and worked each out with the rules of #2446, #2451 and #2452.
+hold (612f90, 6513a0, 695090 and 527fa0 are theirs), and worked each out with the rules of sa_modern#2446, sa_modern#2451 and sa_modern#2452.
 No draft matched; each comment says what the rule gives.
 - 629920 `CTaskSimpleFight::ProcessPed`: with currentCombo declared ahead of the chainsaw test (the original's code),
   pPed is at prio 44 against the SWING calls' `&m_PedAudioEntity` temporary at 41. One more range in the second SWING

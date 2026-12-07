@@ -10,7 +10,7 @@ placing each by its run's emitter, the members it touches and Android's headers.
   `<= MATTACK_3` (cmp 2/jg).
 - Main.cpp: the empty PrintMetrics (53d830, between DoFade and DoRWStuffEndOfFrame as in Android's file) and
   CCamera::UpdateViewMatrix (53d490).
-- SurfaceTable.cpp: SurfaceInfos_c's empty constructor and destructor (55d0c0, 55d0d0; main's #2072 added the definitions
+- SurfaceTable.cpp: SurfaceInfos_c's empty constructor and destructor (55d0c0, 55d0d0; main's sa_modern#2072 added the definitions
   for the initialisers at the same time, without the two slots).
 - Frontend_PC.cpp: CPad::DPadLeftDown/DPadRightDown (57c380, 57c390), bodies `? true : false`.
 - Frontend.cpp: CMousePointerStateHelper::SetUpAndDownInverted (572da0); Pad.cpp: its GetLeftAndRightInverted and
@@ -25,7 +25,7 @@ emitting .cpp kept them (symptom 2026-11-12-2152). PedGroup's pad went from 50 t
 - 572eb0 is `return ms_Slots[i]` by value, Android's CGenericGameStorage::GetSlot; but PC's GetSlot returns a reference
   and is accepted at 619020 (PCSave.cpp's `lea` copy), so one of the two names is wrong.
 - 4abcd0 (`[ecx+1Ch]`) sits where CEventDamage::GetWeaponUsed belongs in Events.cpp's run, but the name is accepted at
-  685720 (TaskPlayer.cpp) (#1964).
+  685720 (TaskPlayer.cpp) (sa_modern#1964).
 - 4082f0 and 424200 are CModelInfo::GetColModel(int) and GetBoundingBox(int) (same bytes), streaming.cpp's and
   carctrl.cpp's copies, in an order nothing settles.
 - 54e8c0 (`[ecx+50h]`) is CMatrixLink::GetNext or CMatrixLinkList::GetFirstInList1, 54e8d0 (`lea [ecx+54h]`) a

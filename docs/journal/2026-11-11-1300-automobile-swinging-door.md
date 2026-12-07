@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CAutomobile::ProcessSwingingDoor` (6a9d70, #273) matches, with FAKEMATCH #1640: `orien` is set by three
+- `CAutomobile::ProcessSwingingDoor` (6a9d70, sa_modern#273) matches, with FAKEMATCH sa_modern#1640: `orien` is set by three
   assignments, not Android's `{0.0f, 0.0f, 0.0f}`.
 
 ## Learned

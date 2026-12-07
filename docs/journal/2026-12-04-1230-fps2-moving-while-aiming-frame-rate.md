@@ -1,6 +1,6 @@
-# 2026-12-04: CJ can move while aiming at every frame rate (GTA_FIXES, fps2, #4956)
+# 2026-12-04: CJ can move while aiming at every frame rate (GTA_FIXES, fps2, sa_modern#4956)
 
-Part of #4427, item 16 of #4956's list: players report that they can't move while aiming above about 70 fps. The
+Part of sa_modern#4427, item 16 of sa_modern#4956's list: players report that they can't move while aiming above about 70 fps. The
 reference for these fixes is 25 fps (the user's choice).
 
 **Measured.** A scratch hook added to `scene-hook.patch` (not committed) gives CJ an M4 at Grove Street, lets the

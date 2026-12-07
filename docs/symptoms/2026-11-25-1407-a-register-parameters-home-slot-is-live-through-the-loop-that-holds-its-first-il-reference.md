@@ -4,12 +4,12 @@ Family: locals
 
 **Symptom:** a loop head rewritten to give one top test (a real flag, a different first test) grows the frame by a
 slot, `sub esp, 50h` against the original's `4ch`, and the slot that stopped being shared is a register parameter's
-home. In CReplay::PlayBackThisFrameInterpolation (45f380, #2781) pAddress is kept in ebx, and its home `[esp+6ch]` is
+home. In CReplay::PlayBackThisFrameInterpolation (45f380, gtasa-windows-matching#9) pAddress is kept in ebx, and its home `[esp+6ch]` is
 shared by VehicleRef, a temporary, pVehicle and the placement-new `$T`s. The frame log's `frame var _pAddress$ ...
 live:` line lists only the other parameters in the original's form, and every variable in the grown one.
 
 **Try:** look for the parameter's first IL reference moving into the loop, and give it one before the loop. cfb
-(2026-11-25, #4129; `~/.cache/gtasa-pc/fm/cfb/kit/m2.cpp` to `m6.cpp`, a placement-new loop under `/GX` that
+(2026-11-25, sa_modern#4129; `~/.cache/gtasa-pc/fm/cfb/kit/m2.cpp` to `m6.cpp`, a placement-new loop under `/GX` that
 reproduces 45f380's sharing and its dead `mov ebp, [pVehicle]`) found:
 
 - The slot is shared with `p == p && ...`, `p->off >= 0 && ...` (an unsigned offset), `p->buf == p->buf && ...`, the

@@ -1,9 +1,9 @@
-# 2026-11-19: fm2, CRope::UpdateWeightInRope's DistBetweenLinks at the DWARF's scope in all three loops (#2514)
+# 2026-11-19: fm2, CRope::UpdateWeightInRope's DistBetweenLinks at the DWARF's scope in all three loops (sa_modern#2514)
 
 **Done.** `CRope::UpdateWeightInRope` (5561b0, Ropes.cpp) declares `float DistBetweenLinks;` next to `OldCoors` in each
 of its three loops, where libGTASA's DWARF has the three locals (Ropes.cpp:329, 347, 361, in the loop's block beside
 `OldCoors`), and assigns it inside the `if` just before the divisor. The function matches and the whole file still does
-(#454's and #2739's `CRope::Update` included). FAKEMATCH #2514's last site is gone, so the issue closes.
+(sa_modern#454's and sa_modern#2739's `CRope::Update` included). FAKEMATCH sa_modern#2514's last site is gone, so the issue closes.
 
 **Learned.**
 - The original works the link length out twice in every loop: one `fsqrt` for the test, another for the divisor

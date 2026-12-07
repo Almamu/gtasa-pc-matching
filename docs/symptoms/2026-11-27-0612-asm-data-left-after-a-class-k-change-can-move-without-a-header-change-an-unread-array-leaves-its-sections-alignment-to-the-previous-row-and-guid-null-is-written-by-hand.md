@@ -3,7 +3,7 @@
 Family: data
 
 **Symptom:** data files left in asm/ that an earlier pass could only place with a precompiled-header change, or that
-have no label to name them. Three went in #4224 (dat, 2026-11-27; aud98 passed it), with the same bytes: asm/'s data
+have no label to name them. Three went in sa_modern#4224 (dat, 2026-11-27; aud98 passed it), with the same bytes: asm/'s data
 went from 0x7c6 to 0x72a bytes, and asm/bss is gone.
 
 **Try:**
@@ -13,7 +13,7 @@ went from 0x7c6 to 0x72a bytes, and asm/bss is gone.
   PedIntelligence.cpp:1810-1813), and LINK 7 lays them out as the original's: `m_types` c0afe0, `ScriptReferenceIndex`
   c0aff4, `m_bIsActive` c0b01c, then `m_pPedDecisionTypes` c0b030 and the two scanner statics at c0b034 and c0b038.
   crS (2026-11-21) needed PedIntelligence.h in the precompiled header because `ms_fThresholdDotProduct` and
-  `m_sDeadPedWalkingTimer` were plain then and came ahead of the arrays. Since #4120 they have zero initialisers (class
+  `m_sDeadPedWalkingTimer` were plain then and came ahead of the arrays. Since sa_modern#4120 they have zero initialisers (class
   K; main's PedIntelligence.cpp:62-63), which puts them after the plain chain. The chain is the reverse of first touch
   under `/Yu`, and it's the same order whether the definitions or PedIntelligence.h's inlines touch them first. The row
   grew with `data-rows.py --grow` (c0afe0, 464 bytes). libGTASA's DWARF lists the three in the same order, 20, 40 and
@@ -33,7 +33,7 @@ went from 0x7c6 to 0x72a bytes, and asm/bss is gone.
   Uuid.lib's copy would be among the libraries' data, so a game file defined it. main's conversations.cpp:46-49 has
   `DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);` after dsound.h, and LINK puts `_GUID_NULL` at 859150,
   ahead of `_GUID_DSCFX_SYSTEM_NS` at 859160. Whether a hand-written definition is fine untagged is the maintainer's
-  call (#2746 7210839183).
+  call (sa_modern#2746 7210839183).
 - **A unit's `.data` is in definition order under `/Yu`** (measured for the movie tool's tables): a table defined at
   the end of Camera.cpp came out last, at +0x8c0 of 0x964, and an `extern` declaration at the top didn't move it. So
   Camera.cpp's copy has to be defined ahead of `gPlayerPedVisible` (main's Camera.cpp:224), about 27 symbols ahead of

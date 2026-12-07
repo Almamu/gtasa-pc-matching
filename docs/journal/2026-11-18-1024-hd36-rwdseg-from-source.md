@@ -1,4 +1,4 @@
-# 2026-11-18: hd36, `_rwdseg` from source (#2746)
+# 2026-11-18: hd36, `_rwdseg` from source (sa_modern#2746)
 
 **Done:** the first data section linked from an object instead of `asm/`. `config/data/<unit>.csv` has a row per data
 section to place: its address, source, a symbol at its start, size and fill. `build.py` names that section of the

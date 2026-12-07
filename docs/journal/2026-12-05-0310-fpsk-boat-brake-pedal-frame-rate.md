@@ -1,6 +1,6 @@
-# 2026-12-05: a boat's brake pedal goes down as fast at every frame rate (GTA_FIXES, fpsK, #4956)
+# 2026-12-05: a boat's brake pedal goes down as fast at every frame rate (GTA_FIXES, fpsK, sa_modern#4956)
 
-Part of #4427 and #4956: item J6 of fpsJ's static audit (the list is on #4956). The reference for these fixes is
+Part of sa_modern#4427 and sa_modern#4956: item J6 of fpsJ's static audit (the list is on sa_modern#4956). The reference for these fixes is
 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): a Speeder in the sea off Santa Maria Beach
@@ -27,7 +27,7 @@ handling, not followed here.
 time step (the steering just below follows the pad by so much a time step). PC also lets go of a pedal under 0.05.
 
 **The change.** Under `#if defined(GTA_FIXES)`: the pedal keeps `BOAT_BRAKE_PEDAL_KEEP_PER_TIME_STEP` (0.9486833, the
-square root of 0.9) of its way a time step, raised to the time step, as #4965's turn damping and #5152's smoother do.
+square root of 0.9) of its way a time step, raised to the time step, as sa_modern#4965's turn damping and sa_modern#5152's smoother do.
 The let-go under 0.05 would now catch the pedal on its way up at high frame rates (its first steps are under 0.05),
 and the boat would never brake; at 25 fps the first step from rest, 0.1 of the pad, is past 0.05 whenever the pad is
 pressed more than half way. So the pedal is let go under 0.05 only when the pad is pressed less than that, as at

@@ -8,10 +8,10 @@ the pattern in matched code, the log for that spot, today's symptoms.
   array's declared first. Nothing bent, no tag. There's no Android text for it.
 - `CHud::DrawSubtitles` (58c250, 43 bytes) matches: the message's width and centre as Android writes them
   (`CTheScripts::MessageWidth * (RsGlobal.screenWidth / 640.0f)`), the widescreen SetScale's two arguments the same
-  way (FAKEMATCH #2268, no Android text there), and the vital-stats x as the other branch's x in brackets plus
-  HUD_X(40.0f) (FAKEMATCH #1766).
+  way (FAKEMATCH sa_modern#2268, no Android text there), and the vital-stats x as the other branch's x in brackets plus
+  HUD_X(40.0f) (FAKEMATCH sa_modern#1766).
 - `CWeapon::FireSniper` (73aac0, 730 bytes, with its funclet 848e20) matches: `vecShotVelocity *= 16.0f` in both arms
-  of an `if (bFiredByPlayer)` (FAKEMATCH #2269).
+  of an `if (bFiredByPlayer)` (FAKEMATCH sa_modern#2269).
 - `FxEmitterBP_c::Render` (4a2c40, 1653 bytes) matches: each smoke limit as an if/else storing to the member in both
   arms, and `pRaster = pNewRaster;` ahead of `RenderBegin(pNewRaster, ...)` where Android has it after.
 - `CGroupEventHandler::ComputeResponseLeaderEnteredCar` (5f8900, 221 bytes): unchanged, a note in its comment.

@@ -1,8 +1,8 @@
-# 2026-12-01: Linux port: PC's fog against D3D9 and wined3d, the FOGGY_SF difference (lx33, #4580)
+# 2026-12-01: Linux port: PC's fog against D3D9 and wined3d, the FOGGY_SF difference (lx33, sa_modern#4580)
 
 **Done:**
 
-- Settled the one renderer difference lx31's side-by-side found (#4464, PR #4710): in FOGGY_SF the port was 10-25
+- Settled the one renderer difference lx31's side-by-side found (sa_modern#4464, PR sa_modern#4710): in FOGGY_SF the port was 10-25
   levels lighter at middle distance than the Windows build under wine. **It isn't the fog state.** With
   `CClouds::MovingFogRender` switched off in both builds (a scratch-only toggle), the fog scene agrees like the
   clear ones: 8x8-block difference 2.4, region means within 0.5 levels (11.5 in lx31's run). The difference was
@@ -19,7 +19,7 @@
   table fog, per pixel (Microsoft's "Pixel Fog (Direct3D 9)": w-based with WFOG unless the projection's fourth column
   is (0, 0, 0, 1)). The game's pipelines are fixed-function. RW's generated vertex shaders (skin, matfx) write
   `oFog` from the same planes, which table fog ignores.
-- The port (lx22's #4656) already used w (`gl_Position.w`, eye depth from `glFrustum`) and the same planes, but
+- The port (lx22's sa_modern#4656) already used w (`gl_Position.w`, eye depth from `glFrustum`) and the same planes, but
   clamped the factor in the vertex shader. Table fog is per pixel, so `RQES2ShaderBuilder.cpp` now hands on the
   unclamped ratio, which is linear in eye z and so exact when interpolated, and clamps it in the pixel shader
   (`PC:` marked, port-only file). Before, a triangle reaching nearer than the fog plane got fog across its whole
@@ -46,8 +46,8 @@ placed alike):
   fog plane. Other weathers differ only in their planes: fog planes of -111 to 111 against far clips of 150-1500.
 - The scene hook needs the moving fog fixed before any FOGGY_SF frame can be compared region by region. The scratch
   toggles used here (`GTASA_NO_MOVINGFOG`, and `GTASA_MOVINGFOG_SEED` placing all 350 sprites from an LCG of its
-  own once the camera is the scene's) belong in #4710's `scene-hook.patch` if it's wanted. They aren't in this PR, so
-  it doesn't stack on #4710.
+  own once the camera is the scene's) belong in sa_modern#4710's `scene-hook.patch` if it's wanted. They aren't in this PR, so
+  it doesn't stack on sa_modern#4710.
 
 **Next:** none for the fog. A real D3D9 driver would still be the final word, but D3D9's definition and wined3d agree
 here.

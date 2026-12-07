@@ -1,6 +1,6 @@
 # 2026-11-18: check-relocation.py runs the SecuROM pass on the moved exe (hd30)
 
-Since #3164 the 204 dual and equivalent functions SecuROM rewrote have no asm, so `check-relocation.py` linked them from
+Since sa_modern#3164 the 204 dual and equivalent functions SecuROM rewrote have no asm, so `check-relocation.py` linked them from
 `src/` as cl's plain code, and their slots couldn't be the original's.
 
 **Done:**
@@ -17,12 +17,12 @@ Since #3164 the 204 dual and equivalent functions SecuROM rewrote have no asm, s
   matching) swapped its two stack arguments, 3 bytes.
 
 **check-relocation.py's result** (no other job running; build.py had run first):
-- 7ee937a47 (before #3164): 5843 bytes unexplained, 1m22s. 1522 of them in SecuROM's functions (44d520, 409a90,
+- 7ee937a47 (before sa_modern#3164): 5843 bytes unexplained, 1m22s. 1522 of them in SecuROM's functions (44d520, 409a90,
   44d480, 44d790, 4152c0, 4442d0) and the rest as below.
 - main f08ecd7f5, before this: 18178 bytes unexplained, 1m29s.
 - with this: 204 of 204 rewritten where they moved to, 4305 bytes unexplained, 1m18s. All 4305 were in 7ee937a47's
   5843, none is in a SecuROM function: 4210 in `.data` from 8a4000 (pointer tables), 80 at 88df60 in `.rdata` (`00`
-  became `cc`, a padding), 15 in five operands in 585fac-588421. So it still exits 1, as it did before #3164; these
+  became `cc`, a padding), 15 in five operands in 585fac-588421. So it still exits 1, as it did before sa_modern#3164; these
   were not looked into.
 
 Gates: build.py `matches`, sha256 of build/gta_sa_original.exe 23343eaae1b8ec10..., `try-func.py --all` 0 failed,

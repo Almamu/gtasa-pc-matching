@@ -12,4 +12,4 @@ the live set and every other variable are the same (`CSpecialFX::AddWeaponStreak
 
 **Try:** count the original's `lea`s of the slot: three means a named object, and its destructor right after the
 operator means a block of its own (`{ CMatrix matrix(m, false); MatLTM = matrix; }`). That's the original's shape, not a
-workaround (#908, #942).
+workaround (sa_modern#908, sa_modern#942).

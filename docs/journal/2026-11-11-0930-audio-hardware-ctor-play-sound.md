@@ -4,7 +4,7 @@
 
 - `CAEAudioHardware::CAEAudioHardware` (4d83e0) and `CAEAudioHardware::PlaySound` (4d86b0) match, from Android's
   source. `sub_4d8490` is a draft, from the asm, as it's PC-only. config/functions.csv lists all three under
-  AEAudioEnvironment.cpp (#112), but the aliases already named them as this class's.
+  AEAudioEnvironment.cpp (sa_modern#112), but the aliases already named them as this class's.
 - Where the PC differs from Android:
   - The constructor runs 64 channels and doesn't set the frequency scaling factors. It clears `m_nDA8` too.
   - `PlaySound` takes channels up to 64. When `m_nDA8` is set, it calls `UpdateEnvironmentWithSoundType`, with false

@@ -11,7 +11,7 @@ or the link stops on an alias.
 Under cl 13 a function-local static is a COMDAT of its own, not part of the file's `.data` section
 ([decompiling.md](../decompiling.md#moving-data-to-source), "A file's own `.data` is one section"), so a blob row
 that used to cover it no longer places it: the linker put the moved statics after the file's rows and left 14 bytes of
-zeros at 8d3384, 8d3388, 8d3490, 8d3494 and 8d3968 (lds4, #3612). Floater.cpp's row went from 208 to 200 bytes and its
+zeros at 8d3384, 8d3388, 8d3490, 8d3494 and 8d3968 (lds4, sa_modern#3612). Floater.cpp's row went from 208 to 200 bytes and its
 two statics got rows of their own:
 
 ```csv
@@ -29,7 +29,7 @@ lds4's new block in `CCamera::StartTransition` moved six later statics from `?DG
 data and alias rows with them. A file-scope type or table moved in the same way is
 [11-19-1233](2026-11-19-1233-a-files-enum-or-static-table-moved-into-the-function-the-dwarf-puts-it-in-keeps-cl-13s-bytes.md).
 
-**Where the static's section lands (nol5, #3714).** The link puts a function-local static's own section next to the
+**Where the static's section lands (nol5, sa_modern#3714).** The link puts a function-local static's own section next to the
 file's: after the file's `.data` section, and before its `.bss` section in PedIK's case. So moving a file static into
 its function keeps the layout when the original had it there. PedIK.cpp's `bTestMoveNeck` and `TEST_ABS_FOR_HIPS`
 had been file statics covered by the file's rows. As function statics:

@@ -1,17 +1,17 @@
 # 2026-11-20: symptoms from the prelude, DWARF-sweep, dead-store and payment passes (doc4)
 
-**Done:** went through the rules the passes after #3516 wrote down (pay #3507, p3b with no PR, dwt2 #3522, p3a #3524,
-pay2 #3528, dwt3 #3530, p3c #3534, dst #3535), checked each against docs/decompiling.md, docs/symptoms and the research
-agents' own files (crB #3525, crA #3526, crC #3527, crD #3531, crE #3532), and wrote up the ones not covered from the
+**Done:** went through the rules the passes after sa_modern#3516 wrote down (pay sa_modern#3507, p3b with no PR, dwt2 sa_modern#3522, p3a sa_modern#3524,
+pay2 sa_modern#3528, dwt3 sa_modern#3530, p3c sa_modern#3534, dst sa_modern#3535), checked each against docs/decompiling.md, docs/symptoms and the research
+agents' own files (crB sa_modern#3525, crA sa_modern#3526, crC sa_modern#3527, crD sa_modern#3531, crE sa_modern#3532), and wrote up the ones not covered from the
 merged diffs and the passes' result tables:
 
 - [prelude shims scoped to our body, our file or one function, and a rewritten definition header](../symptoms/2026-11-20-0306-a-prelude-shim-can-reach-only-our-body-our-file-or-one-function-and-our-definition-header-can-be-rewritten.md) (p3a, p3b, p3c);
 - [8-bit text and RwRGBA brace-init shims, and the sed'ed symlink tree](../symptoms/2026-11-20-0306-pcs-8-bit-text-and-rwrgba-brace-inits-compile-in-androids-files-through-templates-a-body-only-struct-and-a-sed-ed-symlink-tree.md) (p3b, p3c, dwt3);
-- [a DWARF `CRGBA` local stays tagged while PC's constructor is out of line](../symptoms/2026-11-20-0306-a-dwarf-crgba-local-where-pc-stores-the-four-bytes-stays-tagged-as-pcs-crgba-constructor-is-out-of-line.md) (#3534);
-- [an unused bool with const 1 had no initialiser](../symptoms/2026-11-20-0306-an-unused-bool-the-dwarf-gives-const-1-was-declared-without-an-initialiser.md) (#3530);
-- [a loop-top row at each pass is a `while`, not a do-while](../symptoms/2026-11-20-0306-a-loop-top-row-repeated-at-each-pass-is-a-while-on-a-flag-set-first-not-a-do-while.md) (#3530);
-- [a constant range after the declarations with a line-0 row is a statement](../symptoms/2026-11-20-0306-a-constant-range-that-starts-after-the-declarations-with-a-line-0-row-is-a-statement-not-initialisers.md) (#3535);
-- [paying by going round to +64, and Camera's sums after Camera.h](../symptoms/2026-11-20-0306-a-count-fragile-unit-with-no-room-is-paid-by-going-round-to-64-and-camera-follows-the-sum-after-camera-h.md) (#3528);
+- [a DWARF `CRGBA` local stays tagged while PC's constructor is out of line](../symptoms/2026-11-20-0306-a-dwarf-crgba-local-where-pc-stores-the-four-bytes-stays-tagged-as-pcs-crgba-constructor-is-out-of-line.md) (sa_modern#3534);
+- [an unused bool with const 1 had no initialiser](../symptoms/2026-11-20-0306-an-unused-bool-the-dwarf-gives-const-1-was-declared-without-an-initialiser.md) (sa_modern#3530);
+- [a loop-top row at each pass is a `while`, not a do-while](../symptoms/2026-11-20-0306-a-loop-top-row-repeated-at-each-pass-is-a-while-on-a-flag-set-first-not-a-do-while.md) (sa_modern#3530);
+- [a constant range after the declarations with a line-0 row is a statement](../symptoms/2026-11-20-0306-a-constant-range-that-starts-after-the-declarations-with-a-line-0-row-is-a-statement-not-initialisers.md) (sa_modern#3535);
+- [paying by going round to +64, and Camera's sums after Camera.h](../symptoms/2026-11-20-0306-a-count-fragile-unit-with-no-room-is-paid-by-going-round-to-64-and-camera-follows-the-sum-after-camera-h.md) (sa_modern#3528);
 - and two extensions of files that already had the rule: dwt2's `GetAnimSequences` copy (4d1350) in
   [the out-of-line copy file](../symptoms/2026-11-19-1233-a-change-that-removes-an-inlines-last-use-in-a-file-drops-its-out-of-line-copy-even-where-it-was-inlined.md),
   and dwt2's unused `orien` moving PreRender, a later function, in

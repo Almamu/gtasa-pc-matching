@@ -1,6 +1,6 @@
 # 2026-11-16: r759, TriStripStripTris (759790): the SDK's select and why bestOffset has no register (draft, notes)
 
-**Done.** Notes only; the draft's code is #2941's (176 raw / 38 masked against rpworld.lib's bameshop.obj, which has
+**Done.** Notes only; the draft's code is sa_modern#2941's (176 raw / 38 masked against rpworld.lib's bameshop.obj, which has
 the exe's bytes). Compiled with the logging VC6 and ida/vc6spill's sphook.
 
 - The SDK's text for the select, `if (preprocess) currentAttempt = 0; else currentAttempt = 3;`, at the top of the

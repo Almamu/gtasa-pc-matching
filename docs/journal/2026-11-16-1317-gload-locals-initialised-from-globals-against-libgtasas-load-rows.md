@@ -2,7 +2,7 @@
 
 **Done:** a sweep of matched game functions for locals initialised from a global: a static member, an extern global,
 a path through one (`TheCamera.Cams[...]`), or a static getter that only returns one (`CTimer::GetTimeStep()`). There
-were 1482 such sites in 597 functions. The files open fleet work is in were left out: #2824's nine, Camera.cpp,
+were 1482 such sites in 597 functions. The files open fleet work is in were left out: sa_modern#2824's nine, Camera.cpp,
 Automobile.cpp, WaterLevel.cpp, the audio files, TaskPlayer.cpp and TaskCollisionResponse.cpp. I ran `tools/line-diff.py`
 on the other 493 functions and looked for each declaration line in a `split`, `merge` or `moved` hunk. 301 of our texts
 compile in Android's file. For 128 that don't, I diffed Android's own text instead. Each local was also looked up in

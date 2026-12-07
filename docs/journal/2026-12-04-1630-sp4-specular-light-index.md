@@ -1,4 +1,4 @@
-# 2026-12-04: the car pipeline's specular light no longer takes one of RenderWare's lights (GTA_FIXES, from SilentPatch, sp4, #5007)
+# 2026-12-04: the car pipeline's specular light no longer takes one of RenderWare's lights (GTA_FIXES, from SilentPatch, sp4, sa_modern#5007)
 
 **Done.** SilentPatch's "lights now get cast on vehicles and peds properly - previously, they would disappear under
 some conditions" (SilentPatch for GTA SA, MIT, by Silent, used with his permission; its "all lights get casted at
@@ -25,4 +25,4 @@ d3d9device.c and the pipeline's calls. Not drawn (it needs a light from the extr
 specular material, then a mesh after it in the same atomic). The port's change wasn't built here: it is one call
 put under `#if !defined(GTA_FIXES)`.
 
-**Next.** #5007's visual items.
+**Next.** sa_modern#5007's visual items.

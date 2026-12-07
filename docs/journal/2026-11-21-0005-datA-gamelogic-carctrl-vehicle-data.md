@@ -1,4 +1,4 @@
-# 2026-11-21: datA, gamelogic.cpp's and carctrl.cpp's `.bss` and Vehicle.cpp's `.rdata`, with their count windows paid (#2746)
+# 2026-11-21: datA, gamelogic.cpp's and carctrl.cpp's `.bss` and Vehicle.cpp's `.rdata`, with their count windows paid (sa_modern#2746)
 
 **Done:** three sections that dat9 left as "not attempted" (count-fragile) are the original's and placed:
 
@@ -18,14 +18,14 @@ lays them out:
   `f2PlayerStartHeading` that nothing on PC reads are Android's `MissionDropOffReadyToBeUsed` (96a844) and
   `ShortCutDropOffOrientationForMission` (96a848), and `AfterDeathStartPointOrientations` is 8-aligned at 96a850;
 - `bPlayersCannotTargetEachother`, `bPlayersCanBeInSeparateCars`, `nPrintFocusHelpTimer` and `nPrintFocusHelpCounter`
-  (96a8b2-96a8bb) in definition order after them: zero initialisers (class K, #3296);
+  (96a8b2-96a8bb) in definition order after them: zero initialisers (class K, gtasa-windows-matching#16);
 - the six header constants, then the constructed ones in definition order: `SkipDestination`,
   `AfterDeathStartPoints[16]`, Android's `ShortCutDropOffForMission` (96a9a0, the last 12 of what IDA called
   `AfterDeathStartPoints`), `vec2PlayerStartLocation`, `SavedWeaponSlots`.
 
 The three members (libGTASA's gamelogic.h:63-65) cost gamelogic.h's six count-fragile readers 3 symbols: Camera.cpp's
 518500 and 51a740 and carctrl.cpp's 430050, 4341c0 and 435830 broke (dat3 saw 51b850). Camera's window is now -8..0
-(after #3617), so it can't take +3. gamelogic.h's #3499 payment `FindNearestLegalDirection(CPlayerPed *, float)`
+(after sa_modern#3617), so it can't take +3. gamelogic.h's sa_modern#3499 payment `FindNearestLegalDirection(CPlayerPed *, float)`
 (DWARF-only, no caller) costs exactly 3; it goes, as dat7's PostEffects.h payments did, and every reader is where it
 was.
 
@@ -40,7 +40,7 @@ in definition order (96908c-9690cf), which needs a zero initialiser on each (cla
 The header's +2 and the file's +2 put carctrl.cpp at +4, where its three fragile functions differ (they differ at +3,
 +4, +14, +15 and +19 from main, and match from -13 to +2 and +5 to +13). Init_overlay.cpp's 5bd830 and train.cpp's
 6f8170 match from -10 to +14. libGTASA's DWARF-only `CountCarsOfType(Int32)` (carctrl.h:172, no libGTASA unit defines
-it) adds 2 more, a #3499 payment like the header's other two: carctrl.cpp is at +6, the other two at +4.
+it) adds 2 more, a sa_modern#3499 payment like the header's other two: carctrl.cpp is at +6, the other two at +4.
 
 **Vehicle.cpp.** The original's `.rdata` has the same 42 floats as ours in another order: after the header constants,
 `VEHICLE_BILLS_EXTENSION_LIMIT` (871d94), `PLANE_STALL_ANGLE`, the eight `ROTOR_*`, the seaplane's tweaks with
@@ -53,7 +53,7 @@ moved to the top gives exactly that order). That order is Android's order of the
 function order, where GetPlaneGunsAutoAimAngle comes before all the others, so the constants are one block at the top.
 Every function still matches. Vehicle.h doesn't change, so no other unit moves.
 
-**Also in carctrl.cpp: #2518's pad in SteerAIHeliTowardsTargetCoors (42a630) is gone.** crK's lead (#2518): libGTASA's
+**Also in carctrl.cpp: sa_modern#2518's pad in SteerAIHeliTowardsTargetCoors (42a630) is gone.** crK's lead (sa_modern#2518): libGTASA's
 member-load columns put every access through `pHeli->` (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68),
 one column further on than Android's `pVeh->`. Read through the cast local, the distance's x term comes out as the
 original's, so the unused `nUnused` goes. It adds no symbol, and 430050's group still matches.

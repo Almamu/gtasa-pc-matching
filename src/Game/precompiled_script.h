@@ -1,4 +1,4 @@
-// A precompiled header of script.cpp's own (#4475): precompiled_short.h's headers with Pad.h and then Timer.h right after
+// A precompiled header of script.cpp's own (sa_modern#4475): precompiled_short.h's headers with Pad.h and then Timer.h right after
 // color.h; script.cpp otherwise reads Pad.h itself (late). build.py makes it with /Yc of PCH_UNIT, as it does the empty
 // one, and compiles build.SCRIPT_PCH_UNITS with /FI and /Yu of it. A precompiled inline's copy comes out where the unit's
 // own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*): the original's script.obj has

@@ -1,9 +1,9 @@
 # 2026-11-17: CPickup::Update matches (hd10)
 
-**Done:** CPickup::Update (457410) matches and is accepted. It had been a draft at 2/0 (hd8, #3089). It goes through
+**Done:** CPickup::Update (457410) matches and is accepted. It had been a draft at 2/0 (hd8, sa_modern#3089). It goes through
 two FAKEMATCHes:
-- #3090 (new), hd4's nested ifs for the plain arm's distance test. Android has one `&&`.
-- #3091 (new), brackets round the regeneration branch's first `FindPlayerCoors(-1).x`.
+- sa_modern#3090 (new), hd4's nested ifs for the plain arm's distance test. Android has one `&&`.
+- sa_modern#3091 (new), brackets round the regeneration branch's first `FindPlayerCoors(-1).x`.
 
 Two forms Android and libGTASA back are now used, as they give the same code: `CurrentValue / 5.0f` (libGTASA's vdiv at
 1075; cl folds it to the same `fmul` by 0.2f) and `CTimer::GetTimeStep() * 0.01f` (1195's columns). The draft's long
@@ -36,5 +36,5 @@ libGTASA's columns fit Android's single bracket. The call is at 1780:19, and Dis
 
 Brackets on the y factors as well are 3/1. Dummy locals move numbers everywhere (19-27 off).
 
-**Next:** #3090 and #3091 stay open as cleanup. A natural form for either would have to come from numbering or edge
+**Next:** sa_modern#3090 and sa_modern#3091 stay open as cleanup. A natural form for either would have to come from numbering or edge
 order elsewhere in the function.

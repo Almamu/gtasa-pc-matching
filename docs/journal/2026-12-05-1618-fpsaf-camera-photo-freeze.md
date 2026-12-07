@@ -1,6 +1,6 @@
-# 2026-12-05: the camera's photo freezes the game as long at every frame rate (GTA_FIXES, fpsAF, #4956)
+# 2026-12-05: the camera's photo freezes the game as long at every frame rate (GTA_FIXES, fpsAF, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D11 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D11 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed): headless
 i386 with the null renderer and null audio, address randomisation off (`setarch -R`), every frame exactly 1000/R ms of
@@ -26,5 +26,5 @@ and flash got shorter with the frame rate: at 300 fps the flash is gone in 30 ms
 **Fix.** The game's clocks stand still during the freeze, so the fix counts on the real clock: `SnapShotFrames` is set
 each frame to the number of PC's 25 fps frames (`SNAPSHOT_FRAME_MS`, 40, specialfx.h) since the freeze's first frame by
 `RsTimer`, rounded to the nearest so a 25 fps frame's jitter doesn't skip one, plus 1. The flash and the end tests are
-PC's, on that count. At 25 fps nothing changes. (`CTimer::Update`'s #4956 least-step wait already leaves the snapshot
+PC's, on that count. At 25 fps nothing changes. (`CTimer::Update`'s sa_modern#4956 least-step wait already leaves the snapshot
 alone.)

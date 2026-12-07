@@ -31,7 +31,7 @@
   the original's column 43, so the pairing that suggested it was wrong; kept.
 - Planes' yaw smoothing (406, every operation at column 20: a macro of unknown name), Ped's gun spin (PC multiplies by
   one RADTODEG constant, libGTASA by 180 and then divides by PI), `CBike::SetupSuspensionLines` (575: the `-` left of
-  the product, no form found), CPlane::PreRender's quaternion angles (FAKEMATCH #2371 already), and statement splits
+  the product, no form found), CPlane::PreRender's quaternion angles (FAKEMATCH sa_modern#2371 already), and statement splits
   that would add a local (RemoveStreamedAnims, SetPlayerPadJolt's iLength).
 - Literal spellings were changed only where the column gap fits one spelling alone (`255 *`, `100 *`, `1 -`); symptom
   2026-11-15-0617.

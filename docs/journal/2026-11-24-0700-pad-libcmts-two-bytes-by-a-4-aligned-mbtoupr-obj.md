@@ -1,4 +1,4 @@
-# 2026-11-24: pad, LIBCMT's 2 bytes at 8370ce by a copy of LIBCMT with mbtoupr.obj's `.text` 4-aligned (#3736)
+# 2026-11-24: pad, LIBCMT's 2 bytes at 8370ce by a copy of LIBCMT with mbtoupr.obj's `.text` 4-aligned (sa_modern#3736)
 
 **Job (maintainer):** the original has `cc cc` at 8370ce, between strupr.obj's code and mbtoupr.obj's. Every LIBCMT
 on hand (deps' VS.NET 2002 RTM, and SP1's, which the maintainer checked) has mbtoupr.obj's `.text` 1-aligned (133
@@ -35,11 +35,11 @@ first choice, and the image can't tell them apart.
 
 The drift-point list compares names both maps have. ld's map names LIBCMT's members by their placed names, so
 `__mbctoupper` was never in it: the .text drift showed only in section_drift. Every byte still differing in the whole
-file is a pointer into `.bss` at c09xxx (7) or at c8cxxx-c9bxxx, the event.cpp `.bss` shift that #4053 removes. None
+file is a pointer into `.bss` at c09xxx (7) or at c8cxxx-c9bxxx, the event.cpp `.bss` shift that sa_modern#4053 removes. None
 of them points into `.text`.
 
 `link7.py --matching` and `build.py --link-only --link7` still end in `doesn't match`, for the function order
-(#3750). In both exes, 8370c0-837170 is the original's byte for byte: strupr.obj's tail, `cc cc`, mbtoupr.obj and
+(sa_modern#3750). In both exes, 8370c0-837170 is the original's byte for byte: strupr.obj's tail, `cc cc`, mbtoupr.obj and
 the two thunks.
 
 **Learned:** a section's alignment is one field of its section header. Raising it in an archive member changes no

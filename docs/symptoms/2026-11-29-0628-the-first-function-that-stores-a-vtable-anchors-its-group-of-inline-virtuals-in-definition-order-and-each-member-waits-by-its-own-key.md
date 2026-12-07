@@ -6,7 +6,7 @@ Family: classes
 order nor the unit's definition order explains. Some come late, in a later pass's run, or after `??_G`. Events.obj,
 the Task units, Vehicle and Bmx are full of these.
 
-**Try:** place them with vtx's group rule (#3750
+**Try:** place them with vtx's group rule (sa_modern#3750
 [7250794051](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7250794051); zsrv's scratch
 `fm/vtx/t`, 24 real cl 13 black boxes, `/O2 /Gy /GX /MT /J` with a real `/Yc` + `/Yu` `.pch`). It builds on
 [the vtable at its first store](2026-11-26-1438-cl-13-writes-a-vtable-next-to-the-first-function-that-stores-it-so-an-in-class-constructor-can-misplace-a-whole-rdata-run.md),
@@ -56,7 +56,7 @@ original's order, the functions out go **602 → 113**, and against ours **1,005
 inline set, which missed copies LINK drops from the object. Most of what's left is in-class virtual destructors: cl
 writes `??1` after `??_G` in some classes and in definition order in others, and "destructors last" gave 224, so it's
 left out. Combined with imp2's generated-member rules over all 368 units (pred3's scratch `fm/pred3/kit/sim3.py`, IL
-on cbb43827c; #3750 [7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590)), the
+on cbb43827c; sa_modern#3750 [7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590)), the
 prediction against the original goes 808 → **281** functions and the units it gets exactly as ours 287 → **318**.
 Three units get worse: ModelInfo 0 → 10, because vt.py finds no vtable store in `??1CBaseModelInfo` and misses the
 base's anchor, VehicleModelInfo and script.
@@ -69,7 +69,7 @@ base's anchor, VehicleModelInfo and script.
 - **Vehicle GetHeightAboveRoad** (src/Game/Vehicles/Vehicle.h:385): the original has it at the end of the CVehicle
   group, after VehicleDamage, which is where an out-of-class body parsed before the anchor goes (f1). libGTASA (theirs)
   has it in the class (decl_line and rows at their Vehicle.h:565), so that form isn't backed. lst found no `.cpp`
-  lever either (#4365).
+  lever either (sa_modern#4365).
 - **Bmx** FindWheelWidth and BlowUpCar (src/Game/Vehicles/Bmx.h:34, :37; 6c0550/6c0560): the original writes them a
   round late, in key order, ahead of the waiting `??_G` (6c0570), the e5/e6 pattern. But `return 0.07f;` and `{}`
   refer to nothing, so no rule holds them. libGTASA (theirs) has all four in the class at their Bmx.h:42-45, so no

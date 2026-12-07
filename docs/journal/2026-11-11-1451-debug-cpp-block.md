@@ -1,6 +1,6 @@
 # Debug.cpp's header-constant block (gc3)
 
-**Done** (#383): `84d9f0`-`84da90`, one of the blocks docs/symptoms' 2026-11-11-0614 file left between Debug.cpp and
+**Done** (sa_modern#383): `84d9f0`-`84da90`, one of the blocks docs/symptoms' 2026-11-11-0614 file left between Debug.cpp and
 Directory.cpp. Its stores start at b717d4, straight after gString2, gString and the 4 bytes after it (Debug.cpp's
 globals, as Android's Debug.cpp defines gString and gString2) and before Dummy.cpp's block at b717ec, so by the `.bss`
 rule (2026-11-11-0730 and 1405 files) it's Debug.cpp's. Its `.rdata` constants at 863874 being followed by Directory's

@@ -1,4 +1,4 @@
-# 2026-12-04: (num3) the automobile's damage choices named (#4452)
+# 2026-12-04: (num3) the automobile's damage choices named (gtasa-windows-matching#32)
 
 Automobile.cpp has the most non-float literals of the vehicle files. Most of its bits and numbers are random chances
 and counts that already had comments; the ones with a meaning get names here.

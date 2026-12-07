@@ -1,6 +1,6 @@
-# 2026-12-05: CJ no longer dies grabbing a wall at high frame rates (GTA_FIXES, fpsI, #4956)
+# 2026-12-05: CJ no longer dies grabbing a wall at high frame rates (GTA_FIXES, fpsI, sa_modern#4956)
 
-Part of #4427 and #4956 (rows 4 and 5: CJ dies at random climbing a wall or fence, the "fence glitch"). The
+Part of sa_modern#4427 and sa_modern#4956 (rows 4 and 5: CJ dies at random climbing a wall or fence, the "fence glitch"). The
 reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on fpsF's scene-hook kit (not committed), on the headless null-renderer Linux port:

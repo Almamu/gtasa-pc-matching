@@ -8,7 +8,7 @@ predicated `vmovne` of 0.0 (an IT block, no inlined record).
 
 **Try:** read the `vmovne` as a conditional store of zero, written in the unit: `if (flag) v.z = 0.0f;`, then one
 helper call for both cases. `CWorld::FindObjectsKindaCollidingSectorList` (565000) has the `vmovne` at 2909:8 and
-Magnitude at 2915, and `FindNearestObjectOfTypeSectorList` (565450) at 3329:9 and 3335 (mth, #3730). Check with cl
+Magnitude at 2915, and `FindNearestObjectOfTypeSectorList` (565450) at 3329:9 and 3335 (mth, sa_modern#3730). Check with cl
 before landing: in these two, `if (Dist2D) Diff.z = 0.0f;` plus Magnitude gives other bytes (the first also moves
 seven more of World.cpp's functions), so ours keeps Magnitude2D with RV notes (World.cpp:1271, 1451). It's a lead
 wherever a function's DWARF has fewer distinct helpers than ours and a predicated constant store sits between them.

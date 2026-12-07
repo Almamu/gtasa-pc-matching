@@ -26,7 +26,7 @@ rows for candidate texts in a stub file, 2 tabs of indent):
 - 6b9250 never matches: 0 nodes leave 6 bytes at +350e (line 1744's squares), 1 or 2 nodes the
   `m_vecAveGroundNormal +=` z term at +1561 (31 or 18 bytes), 3 or 4 +2ca7. With L L it differs at +1561, +32f5 and
   +350e. The +1561 order is `[tv5723]` (this->z's address, an early temporary, 3 mod 4) against `[tv9217]` (the
-  wheel loop's pointer, 1 mod 4); with no nodes they're 5721 and 9215 and it's the original's. FAKEMATCH #2345's
+  wheel loop's pointer, 1 mod 4); with no nodes they're 5721 and 9215 and it's the original's. FAKEMATCH sa_modern#2345's
   unused locals at 0-16 don't match under L L (7: 27 bytes, 8: 18, 12: 25, the rest worse). Probes of 1-3 brackets at
   line 914's MagnitudeSqr() or 1610's fix +1561 and leave +2ca7. The DWARF's `bSkipPhysics` at the top (line 1678) is
   1159+ bytes off, and its `float fSpeedMag` in the wheelie arm (3326, also Android's) 830+.

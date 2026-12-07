@@ -1,4 +1,4 @@
-# 2026-12-04: the light under fires and pickups shows (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: the light under fires and pickups shows (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "static shadows not rendering under fire and pickups" and "light shadows from fire now show up
 properly" (its static and stored shadow alpha test fixes; SilentPatch for GTA SA, MIT, by Silent, used with his
@@ -15,4 +15,4 @@ on the ground under fires and pickups never showed on PC.
 `rwALPHATESTFUNCTIONALWAYS` around the two calls and puts the previous one back after them, as SilentPatch's wrappers
 do. The dark shadows blend by their alpha, which a pixel of alpha 0 leaves unchanged, so they look the same.
 
-**Next.** The other shadow items of #5007's Visuals list.
+**Next.** The other shadow items of sa_modern#5007's Visuals list.

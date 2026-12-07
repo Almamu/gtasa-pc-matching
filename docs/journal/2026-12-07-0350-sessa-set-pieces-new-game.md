@@ -1,6 +1,6 @@
-# 2026-12-07: a set piece is ready at once after a New Game (GTA_FIXES, sessA, #4427)
+# 2026-12-07: a set piece is ready at once after a New Game (GTA_FIXES, sessA, sa_modern#4427)
 
-A fix of PC's own bug, found by sessA's two-session differential of the Linux port (#4427), on uninC's lead. The
+A fix of PC's own bug, found by sessA's two-session differential of the Linux port (sa_modern#4427), on uninC's lead. The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** A set piece is one of the 209 police ambushes main.scm adds at a game's start: cop cars that block or ram

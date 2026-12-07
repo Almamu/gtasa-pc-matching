@@ -5,10 +5,10 @@ Family: tools
 **Symptom:** a unit's functions are held to the end pass, and no definition order, include order or pad frees them.
 Matrix.cpp has 12 of its 42 out of place: SetUnity, the SetRotate* and Rotate* functions wait for Maths.h's `Sin` and
 `Cos`, which come in through the precompiled header (matrix.h, src/Game/precompiled.h:16). The original emits them in
-its first pass. ordr (#4113, #3750) took this as a sign that the original's Matrix.cpp was compiled without the game's
+its first pass. ordr (sa_modern#4113, sa_modern#3750) took this as a sign that the original's Matrix.cpp was compiled without the game's
 precompiled header.
 
-**Measured** (pchm, #3750 comment 7148791932, on main dd502c04c, research only): each game unit was compiled by hand
+**Measured** (pchm, sa_modern#3750 comment 7148791932, on main dd502c04c, research only): each game unit was compiled by hand
 outside build.py, once with no `/Yu` and once with `/Yu` of an empty header. The objects were swapped into build/src
 one set at a time, `link7.py --compare` was run, and main's objects were put back. 17 units then come out in the
 original's order or close to it, with the same bytes:
@@ -22,7 +22,7 @@ original's order or close to it, with the same bytes:
 - **Totals:** main has 206 of 11810 out of place in 83 objects (`.rdata` 298 of 331 groups, `.data` 215 of 216,
   `.bss` 239 of 240, COMDATs from the wrong object 0 of 16173). Set A gives 175 in 73, data unchanged. A and B give
   168 in 67, `.rdata` 299 of 331 (PC_PlantsMgr_overlay.cpp's strings now in the original's layout), the rest
-  unchanged. None of the 17 units was touched by #4113 or #4115, so on today's main (198) the same swap should give
+  unchanged. None of the 17 units was touched by sa_modern#4113 or sa_modern#4115, so on today's main (198) the same swap should give
   160, but that hasn't been measured.
 - **Bytes:** in every A and B object, each of the unit's own functions has the same bytes and relocations as main's
   object, apart from `$L` label numbers. `GTASA_PCH=0 try-func.py <unit>` on set A and `GTASA_PCH_FILE=<empty header>
@@ -63,7 +63,7 @@ main:      the same with /FIW\build\pch\precompiled.h /YuW\build\pch\precompiled
 pch_flags)
 ```
 
-**What it means for the maintainer's build decision** (#3750, #3736): this is evidence, not a change. pch4 found the
+**What it means for the maintainer's build decision** (sa_modern#3750, sa_modern#3736): this is evidence, not a change. pch4 found the
 game was built `/Yu` game-wide, with one setting (the journal entry above), and event.cpp is its "Create" file
 (docs/decompiling.md, yc). These 17 units fit that too: they're `/Yu`, but of a precompiled header that holds none of
 the game's headers, as if their files used another precompiled header than the game's (a per-file setting in the
@@ -82,14 +82,14 @@ list above. pchm's kit is in `~/.cache/gtasa-pc/fm/pchm/kit/`: `sweep.py` compil
 compares each with build/src, `swapcmp.sh` swaps objects in, runs `link7.py --compare` and puts them back, and the
 sweeps over all 362 units are `sweep-nopch.txt` and `sweep-empty.txt` beside it.
 
-**Sixteen now (pch2, 2026-11-25, #3258 comment 7167364850; main 7640d1c20).** pch2 measured the list again with
-pchm's kit. credits.cpp is out: it has been 0 out of place on main since #4131 moved CCredits::Render's body into
+**Sixteen now (pch2, 2026-11-25, sa_modern#3258 comment 7167364850; main 7640d1c20).** pch2 measured the list again with
+pchm's kit. credits.cpp is out: it has been 0 out of place on main since sa_modern#4131 moved CCredits::Render's body into
 credits.h. Set A is the same 11 units. Set B is five: Quaternion.cpp and VehicleAnimGroupData.cpp change only their
 literals' `.rdata` order, PC_PlantsMgr_overlay.cpp's `.rdata` becomes the original's, and font.cpp and TxdLoad.cpp keep
 their `.bss` only under an empty `/Yu`. With all 16 under an empty `/Yu`, `link7.py --compare` goes from 146 out of
 place in 72 objects to 109 in 57. `.rdata` goes from 303 to 304 of 333 groups, and `.data` (215 of 216), `.bss` (241 of
 241) and COMDATs (0 of 16173 from the wrong object) stay. Set A alone with no `/Yu` gives 115 in 62. None of the 16
-files has a FAKEMATCH tag, so the list frees no tag. pch6's #4137 has since taken Matrix.cpp from 12 to 9 on main, so
+files has a FAKEMATCH tag, so the list frees no tag. pch6's sa_modern#4137 has since taken Matrix.cpp from 12 to 9 on main, so
 the gain is now about 34 (sum3's estimate, not measured).
 
 Three candidates stay off the list:
@@ -97,16 +97,16 @@ Three candidates stay off the list:
 - streaming.cpp: its `.bss` needs Streaming.h precompiled. Under no `/Yu`, an empty one or the game's header without
   Streaming.h, six CStreaming statics move after `CurrentGangMemberToLoad`, with or without an edit
   ([11-25-1543 (recursive caller)](2026-11-25-1543-a-precompiled-inline-is-expanded-into-a-recursive-caller-where-the-same-body-read-as-text-is-not.md)).
-- script9.cpp: an empty `/Yu` gives #4010's `.rdata` bytes at 85a320-85a334, but IsEntityWithinSearchLight,
+- script9.cpp: an empty `/Yu` gives gtasa-windows-matching#17's `.rdata` bytes at 85a320-85a334, but IsEntityWithinSearchLight,
   IsEntityWithinAnySearchLight and RenderAllSearchLights go out of place (146 to 149). The setting does that, not the
   edit, so it would trade one tag for three held functions.
-- TaskPolice.cpp: CreateSubTask needs no setting. Since #4125 libGTASA's `CModelInfo::GetColModel(idx)` form gives the
-  same object (tpr's #4145).
+- TaskPolice.cpp: CreateSubTask needs no setting. Since sa_modern#4125 libGTASA's `CModelInfo::GetColModel(idx)` form gives the
+  same object (tpr's sa_modern#4145).
 
 The maintainer's pchm2 found the 17 weren't a separate project, and called an empty `/Yu` "a per-file setting under
 another name" ([journal 2026-11-25-1340](../journal/2026-11-25-1340-pchm2-the-empty-precompiled-header-units-arent-a-separate-project.md)).
 So the list is evidence for how the original's precompiled header was used, not a build change, and the build
-decision stays his (#3750).
+decision stays his (sa_modern#3750).
 
 Kit gotchas (pch2): pchm's `swapcmp.sh` kept the first backup of each object it swapped, so a stale backup could
 survive a rebuild. It put a failed build's streaming.obj back into a matching tree. pch2's copy
@@ -114,7 +114,7 @@ survive a rebuild. It put a failed build's streaming.obj back into a matching tr
 match, and `--emulate-order` or `--emulate-copies` fails with LNK1243 on hand-compiled objects whose COMDAT layout
 differs.
 
-**No other precompiled-header setting either (pchx, 2026-11-25, #3750 comment 7170774523).** pchx tried every way of
+**No other precompiled-header setting either (pchx, 2026-11-25, sa_modern#3750 comment 7170774523).** pchx tried every way of
 making or using the game's precompiled header it could build on all 371 cl 13 units: the 17's missing holds and the
 original's holds elsewhere lie on one axis, so nothing game-wide frees the one without the other
 ([11-25-1846 (one axis)](2026-11-25-1846-no-way-of-making-or-using-the-precompiled-header-frees-the-seventeen-units-without-freeing-the-originals-holds-elsewhere-as-both-lie-on-one-axis.md)),

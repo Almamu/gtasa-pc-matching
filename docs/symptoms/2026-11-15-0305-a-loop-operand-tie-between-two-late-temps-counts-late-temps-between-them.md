@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** inside a loop, one product's operands are both read through C2 late temporaries, the loop's walking
 pointer (`[tv431+0]`) and a loop-invariant address CSE'd from an earlier statement (`[tv267+0]`, `pos + 4`). Both
 rank `(n mod 4) * 4000h + 8`, so they tie and keep source order. In 5f3880 LiesInsideBoundingBox and 5f3970
-IsEntityBlockingTarget (#454) both gaps are 164 (0 mod 4), and the original loads `pos.y` first. The kind-15 late temps
+IsEntityBlockingTarget (sa_modern#454) both gaps are 164 (0 mod 4), and the original loads `pos.y` first. The kind-15 late temps
 come out in one contiguous run of pools (256, 288, ... in 5f3880), so the gap is just how many late temps are made
 between the two. Measured shifts of the loop pointer: one float bracket between them +1; one bracket in the loop body
 +5; brackets round the loop's inlined `DotProduct(...)` call +3; one extra float-returning inline level

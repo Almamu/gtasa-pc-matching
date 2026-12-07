@@ -1,6 +1,6 @@
 # 2026-11-13: rw3, effectPipesD3D9.c: three of the five render drafts match, from the original's block order
 
-Task: RenderWare's largest drafts, effectPipesD3D9.c first (five, 12.3 KB). Claimed on #341.
+Task: RenderWare's largest drafts, effectPipesD3D9.c first (five, 12.3 KB). Claimed on sa_modern#341.
 
 **Done**
 - `_rpMatFXD3D9VertexShaderAtomicEnvRender` (816310, 1904 bytes), `_rpMatFXD3D9AtomicMatFXEnvRender` (813a10, 2144) and

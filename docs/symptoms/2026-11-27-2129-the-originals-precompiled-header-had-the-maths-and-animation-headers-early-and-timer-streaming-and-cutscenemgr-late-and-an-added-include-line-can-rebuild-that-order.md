@@ -12,7 +12,7 @@ conflict across units, as our units' own IL differs from the original's
 [11-27-1923](2026-11-27-1923-a-header-whose-precompiled-copies-lead-every-object-gives-only-lower-bounds-so-a-units-fitted-shift-is-a-minimum-not-its-il-difference.md)).
 
 **Try:** count a second kind of evidence, the direction of each precompiled copy against the unit's own functions, and
-read it with the fit. pco (#3750 7223524340) took cen5's pch-merge and pch-hold rows on 87a1aff91: a header whose copies
+read it with the fit. pco (sa_modern#3750 7223524340) took cen5's pch-merge and pch-hold rows on 87a1aff91: a header whose copies
 we have early, relative to the unit's own records, had a later `.pch` offset in the original than in ours, and the
 other way round.
 
@@ -28,20 +28,20 @@ Both kinds agree: the original's `.pch` had the maths headers (Maths, Vector, Ve
 chain (Quaternion, CompressedFloat, AnimBlend*) early, and Timer.h, Streaming.h, CutsceneMgr.h and the gameplay
 headers late. Read the direction rows as bounds on a header's offset, not as a list.
 
-- **What landed** (#4271, pco): precompiled.h names `#include "Game/Maths/Quaternion.h"` right after color.h (main's
+- **What landed** (sa_modern#4271, pco): precompiled.h names `#include "Game/Maths/Quaternion.h"` right after color.h (main's
   precompiled.h:33), with the copies cited at :18-25. Quaternion.h was already precompiled through AnimManager.h, whose
   include of it becomes a repeat, so no header joins or leaves the `.pch`, and it sits after Vector.h and before
   AESoundManager.h, so it crosses neither of the `.pch`'s keys. seq3 534 → 527, 4 pairs fixed and 0 reversed:
   script10's `~CQuaternion`/Set at 46a290/46a2a0 ahead of CEntity::GetType 46a2c0, VehicleModelInfo's CQuaternion()
   4c7390 ahead of GetClump 4c73a0 (both at the original's addresses), and ColStore's and streaming's pairs in order but
   0x10 and 0x20 early.
-- **Check the preprocessed stream** (aud112, #3750 7224353397, aud83's clang `-E` setup with deps/vc7's include headers
+- **Check the preprocessed stream** (aud112, sa_modern#3750 7224353397, aud83's clang `-E` setup with deps/vc7's include headers
   and `-fms-compatibility-version=13.00 -D_MT -D_CPPUNWIND`): the same 57 files and the same 1640 macros (`-dM`), and only
   a 147-line block moves, Quaternion.h with the rtquat.h and rtquat.rpe it pulls in. With that block taken out the two
   streams are identical line for line. Every `#pragma pack` push/pop is balanced inside its own header, and the block
   lands after rwcore.h's pop, at the default pack, with no statics. Every symbol outside `.text` kept its address, and
   `.bss` is 240 of 240.
-- **What it is.** An added line that rebuilds the order, the same kind as #4017 (matrix.h) and #4193 (color.h), both
+- **What it is.** An added line that rebuilds the order, the same kind as sa_modern#4017 (matrix.h) and sa_modern#4193 (color.h), both
   merged. It isn't a `.cpp` include change, and nothing a unit includes changes. There's no direct evidence for it and
   can't be: Android has no precompiled header, libGTASA was built per unit without one, and Quaternion.h has no
   statics for the `.bss` to show. The original's copies put Quaternion.h's IL ahead of TxdStore.h's and Streaming.h's,

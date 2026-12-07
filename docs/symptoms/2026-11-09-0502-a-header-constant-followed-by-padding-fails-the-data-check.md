@@ -18,4 +18,4 @@ the block, and look for an item that comes before or after them in the original 
 Frontend_PC.cpp's `unk_865588` (it was `extern "C"`) before `#include "../Core/Camera.h"` put it at offset 0 and the
 constants at 4, 8 and `0xc`. Then all six initialisers accepted and every matched function in the file still matched. Its
 alias row became `__local_src_Game_FrontEnd_Frontend_PC__unk_865588`. AEVehicleAudioEntity.cpp's `84cd70` (left out of
-#1179 for the same message) is probably the same case.
+sa_modern#1179 for the same message) is probably the same case.

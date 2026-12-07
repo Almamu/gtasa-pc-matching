@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, bameshop.c: RpTriStripMeshTunnel's draft a little closer, and what its inlining needs
 
-Task: the files rw3 didn't reach. Claimed on #346 (the tunnel draft only; zsrv has 75a960).
+Task: the files rw3 didn't reach. Claimed on sa_modern#346 (the tunnel draft only; zsrv has 75a960).
 
 **Done**
 - `RpTriStripMeshTunnel` (75b780) stays a draft: 151 instructions of 314 off to 145, from two comparisons the original

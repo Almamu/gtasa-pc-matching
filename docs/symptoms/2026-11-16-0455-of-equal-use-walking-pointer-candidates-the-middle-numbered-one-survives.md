@@ -14,5 +14,5 @@ are first worked out, so reordering the row's statements only moves the pointer 
 of the same element (`a[k] = a[k] * s`, a dead store) add no uses. Reference locals defined ahead of the statements
 renumber the addresses without moving a load or store: `float &First = row[0]; float &Third = row[2]; First *= s;
 row[1] *= s; Third *= s;` made the third element the middle one and gave the original's pointer (45f380, FAKEMATCH
-#2781). The two references also moved every late temporary down by 32 (one pool of early temporaries less), which two
+gtasa-windows-matching#9). The two references also moved every late temporary down by 32 (one pool of early temporaries less), which two
 more terms in the function's dead-block probe put back.

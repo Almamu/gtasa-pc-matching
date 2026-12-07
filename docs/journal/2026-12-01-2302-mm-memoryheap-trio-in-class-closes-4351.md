@@ -1,7 +1,7 @@
-# 2026-12-01: CMemoryHeap's GetMemorySize/GetBlockSize/GetBlockId back in the class (#4475, closes #4351)
+# 2026-12-01: CMemoryHeap's GetMemorySize/GetBlockSize/GetBlockId back in the class (sa_modern#4475, closes sa_modern#4351)
 
 **Done:** MemoryMgr.obj's last three copies out of order (CStack<int, 16>'s constructor, push and pop, 72f5d0-72f600)
-are in place, and FAKEMATCH #4351 goes. The three CMemoryHeap statics are back in the class, as libGTASA's DWARF has
+are in place, and FAKEMATCH sa_modern#4351 goes. The three CMemoryHeap statics are back in the class, as libGTASA's DWARF has
 them (MemoryHeap.h:126-129). Their bodies read the block through `GetHeapBlockFromMemPtr(pMem)`, the in-class helper
 the DWARF defines right after them (:131). The out-of-class definitions at the end of MemoryMgr.cpp are gone.
 
@@ -15,7 +15,7 @@ the DWARF defines right after them (:131). The out-of-class definitions at the e
   anywhere in libGTASA. Yet PC's MemoryHeap.obj writes copies of all four helpers (72e730-72e760, in the DWARF's
   :131-:134 order), so its functions call them. libGTASA's GetDebugInfo (MemoryHeap.cpp:728) reads
   `pDesc->m_debugInfo` (columns 9 to 16), and the line that sets `pDesc` from the helper has no row. So "the DWARF
-  shows no call", which is why #4351 and `rw3` set this lead aside, was never evidence against it.
+  shows no call", which is why sa_modern#4351 and `rw3` set this lead aside, was never evidence against it.
 - GetMemorySize has no use in libGTASA. It's written the same way, since its copy's place needs the same wait.
 
 **Why it places them (real cl 13 black boxes, a MemoryMgr-shaped unit):**
@@ -25,7 +25,7 @@ the DWARF defines right after them (:131). The out-of-class definitions at the e
   them. That is the original's run.
 - The same three with the casts written out don't wait (they come at the head). Neither do they with the helper
   defined before them, with a static data member, or out of class right after the class. Out of class at the unit's
-  end (#4351's form), they come in pass 1 at late keys, ahead of the instances: #4351's residue.
+  end (sa_modern#4351's form), they come in pass 1 at late keys, ahead of the instances: sa_modern#4351's residue.
 - Referring to a template member also holds them, but writes that member's copy.
 - Template instances are always the pass-1 tail (tpl's TI1). That's the same with the members in or out of the class,
   the template defined early or late, or the template in the precompiled header. An explicit instantiation writes
@@ -56,6 +56,6 @@ Also:
 - cwprobe --full: joint rooms identical to main's.
 - count-windows --check passes; config/count-windows.csv unchanged.
 
-**Next:** #4475's census is 18 copies in 7 objects. CStack<int, 16>'s copies needed no change of their own: template
+**Next:** sa_modern#4475's census is 18 copies in 7 objects. CStack<int, 16>'s copies needed no change of their own: template
 instances always come at the end of cl 13's first pass, so the fix was making the three statics wait, as the
 original's did.

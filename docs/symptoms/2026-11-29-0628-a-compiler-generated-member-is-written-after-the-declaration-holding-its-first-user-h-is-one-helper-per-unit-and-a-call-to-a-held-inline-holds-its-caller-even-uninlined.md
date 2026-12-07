@@ -8,7 +8,7 @@ not in another, and the generated copies (`??_H`, implicit `operator=`, copy con
 ([11-27-2129](2026-11-27-2129-cl-13-writes-an-implicit-destructors-copy-at-the-first-global-of-its-type-and-a-constructor-needing-a-generated-helper-waits-to-the-end-of-pass-1.md))
 said a constructor needing a generated helper always waits.
 
-**Try:** imp2's rules G1-G7 (#3750
+**Try:** imp2's rules G1-G7 (sa_modern#3750
 [7251381778](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251381778); zsrv's scratch
 `fm/imp2/t`, 30 real cl 13 black boxes, 9 with a real `/Yc` + `/Yu` `.pch`, their IL read from a cl copy that keeps
 its intermediate files). They refine
@@ -36,7 +36,7 @@ its intermediate files). They refine
 
   gives `R= f0 PD= f2 f4 PI= L U`: `PD=` in pass 1 at U's slot, `PI=` in round 2, U in round 3. A later user is in
   place only while the member is in pass 1 (b2: `R= f0 PD= f2 L f4 U`). Once the member waits, later users come out
-  right after it, in its round (b1's L, b7's `PI= L L2 U`). This refines #4359's "each later user comes out in place":
+  right after it, in its round (b1's L, b7's `PI= L L2 U`). This refines sa_modern#4359's "each later user comes out in place":
   that's replay's RestorePlayerInfoVariables after `CPlayerInfo::operator=` (45def0), in the copy's round.
 - **G4.** `??_H` is one helper for every element type in the unit, so only the unit's first `??_H` user waits. a8:
 
@@ -91,7 +91,7 @@ differs. A scratch move of `#include "TaskAllocator/formation.h"` (src/Game/Task
 it (Camera.h's `CCam()` becomes the first `??_H` user), but every such move changes cover.obj's `.bss` from 0xb20 to
 0xb1c. Android's cover.cpp and cover.h include what ours do, so nothing backs a move.
 
-**Correction: cover's move is same-bytes, and it landed** (gen2, #4371, merged 16:42Z; #3750
+**Correction: cover's move is same-bytes, and it landed** (gen2, sa_modern#4371, merged 16:42Z; sa_modern#3750
 [7259119294](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259119294); zsrv's scratch
 `fm/gen2/s/cover`, `sweep.txt`). The `.bss` change was a measurement slip, not a rule: imp2's scratch `base.obj`
 (`fm/imp2/s/cover/base.obj`) had been overwritten by its PCHMODE=none run, which has `.bss` 0xb20 in bucket order, and
@@ -103,7 +103,7 @@ m_ListOfProcessedBuildings at 0xb18, the original's c197c8 and c1a2b8.
 - **Where the flip is:** places after ColModel.h to matrix.h still leave 1 out; every place from after ModelInfo.h on
   gives 0 with the same bytes. There Camera.h's in-class `CCam()` (CVector arrays), reached through ModelInfo.h →
   BaseModelInfo.h, is parsed first and becomes the unit's first `??_H` user (G4). It isn't called, so it has no copy,
-  and `CPointList()` stops waiting. #4371 takes the nearest working place (src/Game/Task/cover.cpp:12-16, a layout
+  and `CPointList()` stops waiting. sa_modern#4371 takes the nearest working place (src/Game/Task/cover.cpp:12-16, a layout
   comment and no tag, 12:43Z). libGTASA's line table also lists formation.h after ModelInfo.h/World.h, which is weak:
   clang's file table follows first use, not parse order.
 - **Gates** (main 40e36f73d → head): `matches` twice, try-func `--all` 0 failed, `--nonmatching`, check-relocation
@@ -118,13 +118,13 @@ m_ListOfProcessedBuildings at 0xb18, the original's c197c8 and c1a2b8.
   include move on 40e36f73d: cover has no candidate under G1R=0 and its landed move comes out best under G1R=1;
   units with candidates 14 → 15, candidates 208 → 235 (all 27 new ones cover's), best gains 24 → 25, no other unit's
   best candidate changed.
-- **The same search finds watercannon's move** (a P gap, not a generated member), which wcn landed as #4376
+- **The same search finds watercannon's move** (a P gap, not a generated member), which wcn landed as sa_modern#4376
   ([the copies-only file](2026-11-28-1901-an-include-line-is-copies-only-when-the-originals-run-has-that-headers-own-copies-there-and-il-only-when-it-is-there-for-byte-room.md)).
   gen2 also traced AEWMADecoder's `??_G`/`??_E` (669 bytes) to a misattributed row: nullsub_284 (502ee0, `ret 8`) is
   CAEWaterCannonAudioEntity::AddAudioEvent (theirs, libGTASA's AEWaterCannonAudioEntity.cpp:69, a 2-byte empty body;
   declared at src/Game/Audio/AEWaterCannonAudioEntity.h:41 and defined nowhere), the first function of
   AEWaterCannonAudioEntity.obj, where main had it as AEWMADecoder.cpp's `Func502ee0`. Moving that row (functions.csv, labels, matched) lets Initialise sit after FillBuffer
-  and gives 1 → 0 in a scratch compile. It's a config change, which the maintainer's cpo7 landed as #4381 (merged
+  and gives 1 → 0 in a scratch compile. It's a config change, which the maintainer's cpo7 landed as sa_modern#4381 (merged
   18:27Z): AddAudioEvent defined at its DWARF place in AEWaterCannonAudioEntity.cpp, the row moved, Initialise after
   FillBuffer; copies 179 → 178, image 31,597 → 30,928, same bytes
   ([cpo7's entry](../journal/2026-11-29-1759-cpo7-census-the-bytes-outside-text-are-shifted-runs-pads-the-compact-gap-is-five-refusals-and-502ee0-is-addaudioevent.md)).

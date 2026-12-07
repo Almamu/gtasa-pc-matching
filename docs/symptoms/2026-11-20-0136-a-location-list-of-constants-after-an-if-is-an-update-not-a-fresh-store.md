@@ -11,4 +11,4 @@ the 3 stored first (`mov [esp], 3; je; cmp; jle; mov [esp], 5`), and the ternary
 debug value of `MaxUsage + 2` folds to a constant, which gives `=3 =5 =7` exactly, and cl gives the same bytes as the
 store-then-override form. The row's columns then fixed the test's text too. Row 2453 has 6, 39 and 42: the `&&` at 39
 is 18 characters past `CGame::currArea`, which `!= AREA_MAIN_MAP` fills, and `NumberOfPedsInUseInterior` starts at 42.
-Landed in #3489's part for that function.
+Landed in sa_modern#3489's part for that function.

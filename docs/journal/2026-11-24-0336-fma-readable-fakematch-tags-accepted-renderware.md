@@ -7,15 +7,15 @@ group. This one is `src/RenderWare`. An accepted tag's comment keeps what still 
 helper is there for the bytes) under an "Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #N)" line, or
 becomes a short plain comment.
 
-Accepted (12 sites): the placeholder-named inline helpers of #2547 (d3d9convrt.c, d3d9dxttex.c, skind3d9.c) and #2167
-(d3d9rendst.c's `inlined_7fcac0`), #2462's `rwD3D9SetRenderStateInline`, the brackets of #2265
-(d3d9vertexdeclaration.c, three sites), #2975 (-cosAngle), #2715's one-matrix blend and #2291's CameraSync macros
-(bacamera.c, two blocks). The brackets of #2715's one-weight blend, #2762's macros and #2799's two-weight blend are
+Accepted (12 sites): the placeholder-named inline helpers of sa_modern#2547 (d3d9convrt.c, d3d9dxttex.c, skind3d9.c) and sa_modern#2167
+(d3d9rendst.c's `inlined_7fcac0`), gtasa-windows-matching#3's `rwD3D9SetRenderStateInline`, the brackets of sa_modern#2265
+(d3d9vertexdeclaration.c, three sites), sa_modern#2975 (-cosAngle), sa_modern#2715's one-matrix blend and sa_modern#2291's CameraSync macros
+(bacamera.c, two blocks). The brackets of sa_modern#2715's one-weight blend, sa_modern#2762's macros and sa_modern#2799's two-weight blend are
 accepted too; those tags now cover only their volatile reads.
 
-Kept (unreadable): #3039's copied tests reached through labels, its `goto join888` and `w`'s dead store
-(d3d9dxttex.c); #2668's and #3024's volatile reads (d3d9vertexdeclaration.c); the volatile reads of #2715, #2762 and
-#2799 (skind3d9generic.c); #2864's empty then-arm (babinwor.c).
+Kept (unreadable): sa_modern#3039's copied tests reached through labels, its `goto join888` and `w`'s dead store
+(d3d9dxttex.c); sa_modern#2668's and gtasa-windows-matching#15's volatile reads (d3d9vertexdeclaration.c); the volatile reads of sa_modern#2715, sa_modern#2762 and
+sa_modern#2799 (skind3d9generic.c); gtasa-windows-matching#11's empty then-arm (babinwor.c).
 
 **Decided.** The line between the two: a plain form a person would write is readable even when Android or libGTASA
 says the text differed (an extra local, a cast, statement or declaration order, brackets, an early return, a do-while,

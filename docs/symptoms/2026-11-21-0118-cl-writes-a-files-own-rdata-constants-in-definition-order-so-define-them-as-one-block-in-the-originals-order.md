@@ -8,7 +8,7 @@ next to the function that reads it gives no useful order. Vehicle.cpp's 871d88-8
 first, then the seaplane's, then the headlight, the stall angle, the rotor and tow constants.
 
 **Try:** sort them by the addresses the original reads them from and define them as one block at the top of the file,
-after the includes, in that order; cl 13 writes them in definition order after the header constants. datA (#3640) did
+after the includes, in that order; cl 13 writes them in definition order after the header constants. datA (sa_modern#3640) did
 this for Vehicle.cpp's 39 constants and placed the run (the asm file went, same bytes everywhere):
 
 ```cpp
@@ -28,7 +28,7 @@ UpdateTractorLink, GetPlaneGunsAutoAimAngle, DoVehicleLights), with the PC-only 
 (871d94) first, so where Android's functions are known the order can be read off them and checked against the
 addresses.
 
-**No `extern` needed (wcf, in #3645):** watercannon.cpp declared its 14 constants `extern "C" const float` with the
+**No `extern` needed (wcf, in sa_modern#3645):** watercannon.cpp declared its 14 constants `extern "C" const float` with the
 asm holding the values, and Stats.cpp declares its TweakFloats `extern const float` at the top and defines them as
 external `const float`s, so that cl reads them from the file's data instead of folding them. Neither is needed for that.
 Defined as libGTASA's DWARF has them, file-level statics (parent the compile unit, no `DW_AT_external`) right before
@@ -50,7 +50,7 @@ static TweakFloat PLAYER_FIRETRUCK_ELEVATION_MAX = DEGTORAD(20.0f);
 in that order. Stats.cpp's four blocks are a lead for the same change, but 55a780 is count-fragile, so it needs
 `try-func.py --all`.
 
-**Landed for four more files (stw, #3665):** Stats.cpp's four blocks (18 `extern` declarations at the top and
+**Landed for four more files (stw, sa_modern#3665):** Stats.cpp's four blocks (18 `extern` declarations at the top and
 definitions after their users) became `static TweakFloat`s right before each user, at the DWARF's decl_lines
 (2575-2579, 2668-2671, 2705-2708, 2773-2777), same bytes, and their 18 `?X@@3MB` alias rows went (55a780's count is in
 [11-21-0531](2026-11-21-0531-a-count-fragile-function-sees-only-the-symbols-ahead-of-it-so-pads-after-it-do-nothing-and-moving-a-declaration-past-it-is-a-lever.md)):
@@ -70,7 +70,7 @@ one per line in three groups (DWARF 31-33, 35-37, 39-41, plain float, no `DW_AT_
 definition order in `.data` (8cc278) as it does for `extern "C"` definitions; the aliases became
 `__local_src_..._NAME`.
 
-**Spell it as the DWARF types it, and include the typedef's header (aud14, #3678):** `HEAD_RANGE_MULT`'s
+**Spell it as the DWARF types it, and include the typedef's header (aud14, sa_modern#3678):** `HEAD_RANGE_MULT`'s
 `static const float` was the same bytes but not the original's spelling. libGTASA's DWARF types it with the `TweakFloat`
 typedef, whose decl_file in WeaponInfo.cpp's unit is Core/Entity.h:23. WeaponInfo.cpp didn't include Entity.h, so the
 typedef spelling needed the header too. Android's WeaponInfo.cpp includes it after WeaponInfo.h, and the DWARF's
@@ -86,7 +86,7 @@ static TweakFloat HEAD_RANGE_MULT = 0.04f;
 Same bytes (whole-file try-func), and crO's cwpredict said ALL KEEP for the include. Before respelling a type to a
 typedef, check that the unit already sees the typedef. If not, the DWARF's decl_file names the header to include.
 
-**Class static const members, and the ints first (datJ, #3702):** PedIntelligence.cpp's `.rdata` 86c8a8-86c948 is
+**Class static const members, and the ints first (datJ, sa_modern#3702):** PedIntelligence.cpp's `.rdata` 86c8a8-86c948 is
 the scanners' `static const` members in libGTASA's `.rodata` order, which is also their DIE order and Android's
 definition order (Android PedIntelligence.cpp:57-76, 1014-1019). That holds although our file's functions aren't in
 the original's order (the sexy ped and fire scanners come first here). datJ defined 13 missing members from Android,
@@ -95,7 +95,7 @@ exe has it (86c8e8). It put all of them in one block at PedIntelligence.cpp:74-1
 went. Same bytes. The block has to come ahead of every use of an `int` member: cl folds an int whose value it has
 already seen, and it reads a float from its storage either way.
 
-**A block the exe puts ahead of one that's read earlier (datM, #3764).** Camera.cpp's `.rdata` 862f04-862f98 has
+**A block the exe puts ahead of one that's read earlier (datM, sa_modern#3764).** Camera.cpp's `.rdata` 862f04-862f98 has
 seven constants (`M16_1STPERSON_*` x4, `fCameraNearClipMult`, `CAM_2PLAYER_COLSWING_*` x2) ahead of the `TWOPLAYER_*`
 block. libGTASA's DWARF defines them in that order too (Camera.cpp:5890-5896 and 7705-7706, with `TWOPLAYER_` from
 8053), and so does Android's text (4665-4673, 6130-6132, 6413). On datM's tree the `TWOPLAYER_` block's readers came
@@ -105,7 +105,7 @@ ahead of the `TWOPLAYER_` ones, and the range is placed (data-coverage: 0x94 few
 definitions that cross one of the unit's count keys move counts. The four M16 constants and the near clip were
 already above Camera's keys and cost 0. The two `CAM_2PLAYER_` floats crossed them and cost +2 on every Camera key,
 and Camera's room went from -8..+2 to -10..+0. So check with cwprobe which keys a move crosses before taking it. The
-placement made 37 `__local_src_Game_Core_Camera__*` alias rows unused, and they were removed. (#3774 has since put
+placement made 37 `__local_src_Game_Core_Camera__*` alias rows unused, and they were removed. (sa_modern#3774 has since put
 Camera.cpp's definitions in the original's emission order, and the block now comes ahead of every reader.)
 
 **Update (2026-11-27, rdl and mvt):** this is the order inside the file's one plain `.rdata` section. The sections of

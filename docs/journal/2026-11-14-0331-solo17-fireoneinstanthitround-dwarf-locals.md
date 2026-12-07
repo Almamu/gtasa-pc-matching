@@ -1,6 +1,6 @@
 # 2026-11-14: FireOneInstantHitRound in the original's locals (solo17)
 
-**Done:** #2378. `FireOneInstantHitRound` (73af00) used Android's unused `CVector Temp` both for the hit ped's position
+**Done:** sa_modern#2378. `FireOneInstantHitRound` (73af00) used Android's unused `CVector Temp` both for the hit ped's position
 and for the bullet's path, to get one escaping variable. It now has the DWARF's locals: `Temp` declared at function
 level and unused, `CVector vecTarget = pHitPed->GetPosition()` and `CVector2D vec2DPedDist(x, y)` in the ped block,
 `koBaseAnim` (const 15, unused), and `CVector vBulletPath = *pEndCoors - *pStartCoors` with `fDotP` in the hit block

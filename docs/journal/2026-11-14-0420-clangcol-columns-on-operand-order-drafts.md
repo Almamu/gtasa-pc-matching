@@ -11,7 +11,7 @@ drafts whose notes say no count fixes their operand order. None matched; each co
   z, y, x. One or two front-end symbols ahead of fDist (or two C2 temporaries) fix fDist and swap fDot's x and z
   (4 bytes); 96 combinations give only 15 or 4.
 - 557530 `CRope::Update` (58): Diff is built in one line by operator- as ours; DotPr is `DotProduct(Diff, WeightSpeed)`
-  (74 here), so #454's tag form isn't the original's.
+  (74 here), so sa_modern#454's tag form isn't the original's.
 - 5f5a30 `CPedGeometryAnalyser::GetIsLineOfSightClear` (16): the columns confirm our DotProduct forms, normals[i] as v2,
   and t recomputing the dot product (`-f1 / fDot` would put the divide at another column).
 - 41da30 `CCarAI::UpdateCarAI` (139): the Sqrt distances are written out like ours, operator by operator.

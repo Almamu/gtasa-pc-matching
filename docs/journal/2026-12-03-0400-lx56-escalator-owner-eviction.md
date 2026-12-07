@@ -1,6 +1,6 @@
-# 2026-12-03: evicting an escalator's owner no longer deletes its steps in the middle of the world scan (GTA_FIXES, lx56, #4860)
+# 2026-12-03: evicting an escalator's owner no longer deletes its steps in the middle of the world scan (GTA_FIXES, lx56, sa_modern#4860)
 
-Part of #4427. The user's Linux port (i386, Vulkan, GTA_FIXES on) crashed twice under gdb in Commerce, both times in the
+Part of sa_modern#4427. The user's Linux port (i386, Vulkan, GTA_FIXES on) crashed twice under gdb in Commerce, both times in the
 same place: SIGSEGV in `CEntity::CreateRwObject` (Entity.cpp:402, `RwObjectGetType(m_pRwObject)`) with `m_pRwObject`
 NULL, called from `CRenderer::SetupMapEntityVisibility` <- `ScanSectorList(94, 27)`. Both entities were CObjects of
 model 1656 (`Esc_step`, multiobj.ide) with area 13 (`AREA_EVERYWHERE`, which `CObject::Init` gives every object), at

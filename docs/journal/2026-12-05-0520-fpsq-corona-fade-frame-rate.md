@@ -1,6 +1,6 @@
-# 2026-12-05: coronas fade in and out in the same time at every frame rate (GTA_FIXES, fpsQ, #4956)
+# 2026-12-05: coronas fade in and out in the same time at every frame rate (GTA_FIXES, fpsQ, sa_modern#4956)
 
-Part of #4427 and #4956. Found while measuring the blinking lights (#5207): above about 750 fps the coronas never
+Part of sa_modern#4427 and sa_modern#4956. Found while measuring the blinking lights (sa_modern#5207): above about 750 fps the coronas never
 appeared. The reference for these fixes is 25 fps.
 
 **Cause.** `CRegisteredCorona::Update` (Coronas.cpp) moves `FadedIntensity`, a byte, towards the registered

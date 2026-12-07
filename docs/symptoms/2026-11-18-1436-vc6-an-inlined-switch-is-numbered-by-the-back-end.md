@@ -16,6 +16,6 @@ section). Own text and an inlined copy are told apart by where the numbers sit (
 which are the back end's) and by the step; the order of two inlined callees' definitions moves one copy's numbers
 against the other's. With DXT1's three-colour loop moved into a `static __inline` helper defined ahead of
 DecodeColorBlock, every `$L` of d3d9dxttex.c is the SDK object's, offset by one constant, and the copy of the texel
-pointer (FAKEMATCH #2547) went: the helper walks its own parameter. Defined after DecodeColorBlock, its cases 2 and 3
+pointer (FAKEMATCH sa_modern#2547) went: the helper walks its own parameter. Defined after DecodeColorBlock, its cases 2 and 3
 came one later. In rxD3D9SubmitNode the same comparison shows the primitive count switch has the strip and the fan as
 separate cases (the shared target two after the triangle list's, not one).

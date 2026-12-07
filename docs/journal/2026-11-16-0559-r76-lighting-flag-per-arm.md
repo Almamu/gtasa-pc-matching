@@ -5,7 +5,7 @@ vc6spill's `sphook` (restored afterwards; the logging C2's sha256 is unchanged) 
 against rpworld's d3d9vertexshader.obj. It doesn't match. The draft gets an `(r76)` note; the code is unchanged.
 
 **Learned:**
-- #2791's three constant pieces can't be the neighbour: the -5 one is in the output section, which doesn't overlap
+- sa_modern#2791's three constant pieces can't be the neighbour: the -5 one is in the output section, which doesn't overlap
   curLight. Only lighting holds ebx across the SDK object's atomic sector loop, so lighting itself must outrank
   curLight.
 - One flag per arm, copied into lighting at each arm's end, gives the SDK object's `mov eax, ebx` join. With probes

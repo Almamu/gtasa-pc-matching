@@ -45,7 +45,7 @@ lacks: an include Android's file has, a function still in asm or in an `_overlay
 isn't a fix (invented, and it moves every count-fragile function); it only shows the effect. The header's list stays as
 the `.bss` says. Each function decompiled into a unit adds IL, so a unit's held-back functions can move as it's completed.
 
-**Not for every unit (pchm, #3750).** For 17 units no IL of their own was found to release the waits, and `/Yu` of
+**Not for every unit (pchm, sa_modern#3750).** For 17 units no IL of their own was found to release the waits, and `/Yu` of
 an empty precompiled header does, with the same bytes and `.bss`. Matrix.cpp's 12 out of place go to 2. So those
 units look built with a precompiled header that held none of the game's headers, a per-unit setting the build doesn't
 have

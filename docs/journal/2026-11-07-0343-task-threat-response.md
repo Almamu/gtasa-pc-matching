@@ -1,6 +1,6 @@
 # TaskThreatResponse.cpp and CTaskCategories from source
 
-Issue #268. 41 of its 45 functions match, from Android's source: `CTaskComplexInvestigateDeadPed`,
+Issue sa_modern#268. 41 of its 45 functions match, from Android's source: `CTaskComplexInvestigateDeadPed`,
 `CTaskComplexReactToGunAimedAt`, `CTaskComplexWaitForBackup` (the `CTask_870DA4` labels) and `CTaskComplexExtinguishFires`, and at the
 end of the chunk `CTaskCategories`, which goes in `src/Game/Task/TaskTypes.cpp` as Android has it.
 `CTaskTimer::IsOutOfTime` at 420e30 was taken with them, as `CreateNextSubTask` calls it out of line.

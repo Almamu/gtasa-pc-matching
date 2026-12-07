@@ -6,8 +6,8 @@ Family: tools
 some backed order of its `.cpp` functions (libGTASA's definition lines, or Android's `.cpp`) would put them in place,
 before building anything. One scratch compile per guess doesn't scale to 368 units.
 
-**Try:** pred3's merged predictor (#3750
-[7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590), the fleet note on #3751
+**Try:** pred3's merged predictor (sa_modern#3750
+[7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590), the fleet note on sa_modern#3751
 [7251980812](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251980812); zsrv's scratch
 `fm/pred3/kit`). It's imp2's sim2 (G1-G7, per-unit `.pch`, generated copies scored;
 [the generated-member file](2026-11-29-0628-a-compiler-generated-member-is-written-after-the-declaration-holding-its-first-user-h-is-one-helper-per-unit-and-a-call-to-a-held-inline-holds-its-caller-even-uninlined.md))

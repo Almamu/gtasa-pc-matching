@@ -31,4 +31,4 @@ their later calls than the original does, and no size of the callee fits both. S
 
 **Try:** take the budgets the original's counts need (16 x 76 + 71 here) from the log's, divide the difference by
 three, and look for statements of that size that both callers share. The name of such a function is a placeholder, and
-its extent and `__inline` are inferred, so tag it (FAKEMATCH #2167 here).
+its extent and `__inline` are inferred, so tag it (FAKEMATCH sa_modern#2167 here).

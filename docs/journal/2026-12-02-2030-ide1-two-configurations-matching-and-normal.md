@@ -1,4 +1,4 @@
-# 2026-12-02: the IDE projects' two configurations, Matching and Normal (ide1, #4839)
+# 2026-12-02: the IDE projects' two configurations, Matching and Normal (ide1, sa_modern#4839)
 
 The user's redesign of the IDE projects (2026-12-02): every solution has **Matching** (Win32: the original's tools
 from `deps/`, through Python for now, LINK 7.0's link) and **Normal** (Win32 and x64: the IDE's own compiler, a plain
@@ -21,7 +21,7 @@ from `ide/`; `tools/modern.py` (clang) stays a command-line build.
   and the folder has only the members the game links, so the release's `jmorecfg.h` options ask for twelve that
   aren't there (`jpeg_idct_islow`, `jinit_phuff_decoder`, the quantizers...: LNK2019, seen). A `jmorecfg.h` of its own
   can't be put ahead of it either: `jpeglib.h` includes the one in its own folder first, whatever the `/I` order. That
-  is also worth knowing for #4817's option A (committed patched files beside an unpatched `jpeglib.h`).
+  is also worth knowing for sa_modern#4817's option A (committed patched files beside an unpatched `jpeglib.h`).
 - `src/Game/Renderer/StencilShadows.cpp`: `AreStencilShadowsEnabled` is an inline other units call (cl 13 writes its
   out-of-line copy, 70f9b0); MSVC 14.52 writes none, so the Normal link missed it. Under `GTA_PORT && _MSC_VER` (not
   clang, which has the existing `__attribute__((used))` form) a pointer with external linkage takes its address. No
@@ -32,7 +32,7 @@ from `ide/`; `tools/modern.py` (clang) stays a command-line build.
 **Normal's inventory** (what the non-matching builds get from Python or asm/, and what Normal does instead):
 - asm/: HASP4 (`asm/text`, `asm/text_ha`: nothing in `src/` calls it), the four `asm/data`/`asm/rdata` leaves
   (padding, no names), `asm/securom`: none linked. RenderWare's three `.asm` files: `GTA_PORT`'s C maths instead.
-- config/aliases: the names they join have to agree in `src/`. #4834 (lk3, #4819, open) fixes the five Normal's link
+- config/aliases: the names they join have to agree in `src/`. sa_modern#4834 (lk3, sa_modern#4819, open) fixes the five Normal's link
   still missed (`CMessages::AddMessage`, `CAEMP3BankLoader`'s constructor and destructor, `CAudioFileWindowsMedia`'s
   constructor, `CPed::GetWantedLevel`, `anisotropySupported`): **Normal links once it lands**; with it merged in a
   scratch tree it linked with 0 errors.
@@ -47,7 +47,7 @@ from `ide/`; `tools/modern.py` (clang) stays a command-line build.
   project can't do.
 
 **On the user's laptop** (Visual Studio 2026 18.12.1, MSVC 14.52, Windows SDK 10.0.26100; `C:\gtasa-test\ide1`, with
-#4834 merged into the copied `src/`): vs2025 Normal|Win32 built, 0 errors and about 550 warnings (C4838 narrowing in
+sa_modern#4834 merged into the copied `src/`): vs2025 Normal|Win32 built, 0 errors and about 550 warnings (C4838 narrowing in
 braces, C5287 enum comparisons across types, C4805); its exe with `port/linux/tools/scene-hook.patch` applied (in
 another copy) reached Grove Street at noon in 35 s, 106.6 fps, on the HD 630 (`game\gta_sa_ide1.exe`, removed after).
 vs2025 Normal|x64 compiled every file; its link stops at the 32-bit-only libraries (46 names: `D3DXAssembleShader` and
@@ -57,11 +57,11 @@ Visual Studio 2026 with `/p:PlatformToolset=v145` up to the link, which wanted `
 vs2010's list: VC10's C runtime has the old printf family).
 With VC10 itself (deps/vc10's cl 16.00.40219 under wine, VS.NET 2002's Platform SDK standing in for VS2010's
 Windows SDK 7.0A, the projects' flags and include order): all 531 files of the five projects compile. Its LINK misses
-only #4834's five names and `EncodePointer`/`DecodePointer`, which VC10's LIBCMT imports from a newer `kernel32.lib`
-than the 2002 stand-in's (SDK 7.0A has them), so vs2010's Normal|Win32 should build in VS2010 once #4834 lands
+only sa_modern#4834's five names and `EncodePointer`/`DecodePointer`, which VC10's LIBCMT imports from a newer `kernel32.lib`
+than the 2002 stand-in's (SDK 7.0A has them), so vs2010's Normal|Win32 should build in VS2010 once sa_modern#4834 lands
 (untried in the IDE). VS2005 (VC8) isn't available to try.
 
-**x64 (#4835) still needs:** an x64 D3DX9 (the June 2010 DirectX SDK or Microsoft's `Microsoft.DXSDK.D3DX` package,
+**x64 (sa_modern#4835) still needs:** an x64 D3DX9 (the June 2010 DirectX SDK or Microsoft's `Microsoft.DXSDK.D3DX` package,
 with `d3dx9_43.dll`; or the maths in C and the shader assembler from elsewhere), an x64 Ogg Vorbis (libogg and
 libvorbis from their releases, as projects of the solution), EAX off (`DirectSoundCreate8` under `GTA_PORT &&
 _WIN64`), QuickTime off (`AudioFileQT.cpp` left out on x64), and the 13 truncations looked at. The first two are
@@ -72,13 +72,13 @@ downloads, for the user to approve.
 --link-only` built; check-relocation 0 bytes differ with no pointer to explain them; `link7.py --nonmatching --check`
 exit 0; `gen-ide.py --check` 0; check-build-tools 0 problems.
 
-## Main merged in after #4838 (mg1)
+## Main merged in after sa_modern#4838 (mg1)
 
-#4838 (win4) landed first with GNU-ld-less fixes for the old five configurations. Kept: vc7.split_flags, the
+sa_modern#4838 (win4) landed first with GNU-ld-less fixes for the old five configurations. Kept: vc7.split_flags, the
 count-windows fixes, check-relocation's GNU ld message, link7.py --nonmatching from a map that didn't match, and
 Clean's extra files (the symbols files and LINK's PDB, whose name is link7.pdb_flags' 80-character one, not
-`gta_sa.pdb`). Dropped: GTASA_LINK7, as Matching is always build.py --link7. Since #4826, a link of an IDE's objects
+`gta_sa.pdb`). Dropped: GTASA_LINK7, as Matching is always build.py --link7. Since sa_modern#4826, a link of an IDE's objects
 (--compiled) takes link/gta_sa.rsp, not the map, so ide.py checks for build/obj instead. ide/README.md is this PR's
-rewrite with #4838's Windows 11 results folded in where they still apply (the Matching row, the MSVC build tools a
+rewrite with sa_modern#4838's Windows 11 results folded in where they still apply (the Matching row, the MSVC build tools a
 Makefile project needs, the error list, F5). Gates on the merge all pass; `ide.py build Matching` ends in
-`doesn't match` (8 GTASA0002 errors, #3750) and `ide.py clean Matching` removed the long-named PDB.
+`doesn't match` (8 GTASA0002 errors, sa_modern#3750) and `ide.py clean Matching` removed the long-named PDB.

@@ -1,6 +1,6 @@
-# 2026-12-05: the radar's runway light runs down the runway as fast at every frame rate (GTA_FIXES, fpsZ, #4956)
+# 2026-12-05: the radar's runway light runs down the runway as fast at every frame rate (GTA_FIXES, fpsZ, sa_modern#4956)
 
-Part of #4427 and #4956, item X36 of fpsX's audit of the HUD code (the list is on #4956). The reference for these fixes
+Part of sa_modern#4427 and sa_modern#4956, item X36 of fpsX's audit of the HUD code (the list is on sa_modern#4956). The reference for these fixes
 is 25 fps.
 
 **The light.** In an aircraft near an airstrip the radar shows the runway with a light running along it.

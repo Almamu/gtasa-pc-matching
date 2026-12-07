@@ -1,4 +1,4 @@
-# 2026-12-04: LA1FIN2's Ballas van tumbles the same at every frame rate (GTA_FIXES, la1, #4956)
+# 2026-12-04: LA1FIN2's Ballas van tumbles the same at every frame rate (GTA_FIXES, la1, sa_modern#4956)
 
 **Done.** `ADD_TO_CAR_ROTATION_VELOCITY` (script11.cpp) adds its spin per time step under `GTA_FIXES`
 (`SCRIPT_CAR_SPIN_PER_TIME_STEP` 0.5, script.h), the user's choice after la1's recordings.

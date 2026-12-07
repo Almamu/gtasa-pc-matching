@@ -4,12 +4,12 @@ Folded into docs/decompiling.md#compiler on 2026-11-15.
 
 Family: flow
 
-**Symptom:** a RenderWare draft (built with VC6 since #1832) differs only in its returns: the original reloads an
+**Symptom:** a RenderWare draft (built with VC6 since sa_modern#1832) differs only in its returns: the original reloads an
 argument in one shared epilogue where VC6 gives a path its own (or the other way round), turns `i != 3 ? e : NULL` into
 `neg`/`sbb`/`and`, or puts the copy out of line where the original puts the failure out of line. The old notes blamed the
 9044 compiler for these, but VC6 is that compiler: the source returns somewhere else.
 
-**Try:** move the returns, keeping Android's text otherwise. Each of these matched under VC6 (#1832, nrw4):
+**Try:** move the returns, keeping Android's text otherwise. Each of these matched under VC6 (sa_modern#1832, nrw4):
 - a callback loop returning its object from inside the loop where Android breaks (`RpWorldForAllClumps`,
   `RpAtomicForAllWorldSectors`, `RpLightForAllWorldSectors`);
 - dropping an early `return object;` that sits just before the function's own (`_rpD3D9LightDestructor`);

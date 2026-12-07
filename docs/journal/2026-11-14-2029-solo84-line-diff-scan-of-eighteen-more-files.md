@@ -5,7 +5,7 @@
   Shadows, Coronas, clouds, font, text, messages, Frontend, weather, WaterLevel, zones, darkel, Explosion, Fire, Wanted,
   gamelogic and the thirteen script files: 630 results, 85 that didn't compile (most of font and messages), 50 mobile
   rewrites (similarity under 0.85), 89 with hunks of ours alone once spacing, folded lines and tagged sites are dropped.
-  Read all 89 but the script command handlers (zyqvolt's) and the two files whose chunks are held (WaterLevel #287,
+  Read all 89 but the script command handlers (zyqvolt's) and the two files whose chunks are held (WaterLevel sa_modern#287,
   gamelogic #41: their candidates are left for the holders, below).
 - Switched to the original's form (each matches alone, and the full build does):
   - `CStreaming::GetDefaultCopCarModel` (407c50): `desiredCop` before `desiredCopCar`, Android's order.
@@ -30,7 +30,7 @@
 - `CGameLogic::Update` (442ad0): its three `NewHeading = f2PlayerStartHeading * RADTODEG;` would be
   `* 180.0f / PI` (both operations, at one column), which matches; #41 is zsrv's, so untouched.
 - `CWaterLevel::TestTriangleToGetWaterLevel` (6e5e90): `OneMinusAlongX` isn't in the DWARF (only AlongX and AlongY in
-  that block) and Android's in-place `(1.0f - AlongX)` is 76 bytes off: a #2503 site for #287's holder.
+  that block) and Android's in-place `(1.0f - AlongX)` is 76 bytes off: a sa_modern#2503 site for sa_modern#287's holder.
 - `CTheScripts::ProcessAllSearchLights` reads `m_pMat` where Android has `GetMatrix()`; PC's binary doesn't allocate, and
   Placeable.h is off limits here.
 - `CText::CText`'s store order (Android's is 2 bytes off, the rows don't place every store), `CWeather::RenderRainStreaks`'

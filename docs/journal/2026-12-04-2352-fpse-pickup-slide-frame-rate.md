@@ -1,7 +1,7 @@
-# 2026-12-04: CJ picks crates up without being thrown about at high frame rates (GTA_FIXES, fpsE, #4956)
+# 2026-12-04: CJ picks crates up without being thrown about at high frame rates (GTA_FIXES, fpsE, sa_modern#4956)
 
-Part of #4427 and #4956 (row 24, "Home Invasion": CJ launched picking up crates; its noise meter is GUNS1's own and
-is on #5055). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956 (row 24, "Home Invasion": CJ launched picking up crates; its noise meter is GUNS1's own and
+is on sa_modern#5055). The reference for these fixes is 25 fps.
 
 **Game code or script.** GUNS1 (main.scm) makes its crates with `CREATE_OBJECT` (DB_AMMO), then `SET_OBJECT_AS_STEALABLE`,
 `SET_OBJECT_COLLISION` and `SET_OBJECT_DYNAMIC`, and only waits for `IS_CHAR_HOLDING_OBJECT`. The pick-up is the game's:

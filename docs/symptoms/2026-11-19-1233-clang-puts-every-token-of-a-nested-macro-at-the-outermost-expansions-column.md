@@ -8,7 +8,7 @@ the `*`'s. Likewise a written-out `CTimer::m_UserPause || CTimer::m_CodePause` g
 libGTASA has both loads and both branches (11 to 13 instructions) at one.
 
 **Try:** a macro holding the whole expression, dereference included. r15c maps every token of a nested expansion,
-the arguments too, to the column of the outermost macro, so the inner macro's own column disappears (mac2, #3432):
+the arguments too, to the column of the outermost macro, so the inner macro's own column disappears (mac2, sa_modern#3432):
 
 ```cpp
 #define RPANIMBLENDCLUMPDATAPTR(clump) (*RPANIMBLENDCLUMPDATA(clump))
@@ -25,10 +25,10 @@ column. A negated test needs its own macro: the rows put its code at the conditi
 `!A && !B` for `!(A || B)` and the x87 Fx divides included. The names are invented and marked "real name unknown". One
 macro's expansion having one column is [11-14-0248](2026-11-14-0248-a-macros-expansion-has-one-column-a-written-out-sum-has-one-per-operator.md).
 
-**A store through such a macro (lds20, #3976).** `CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB`
+**A store through such a macro (lds20, sa_modern#3976).** `CCustomBuildingDNPipeline::pluginExtraVertColourDestructorCB`
 (5d6d30) reads the geometry's night and day colour tables. libGTASA has each read's whole load, the plugin offset's
 global and the slot, at one column: 422:19, after `\tRwRGBA *pTable = `, and 428:11, after `\tpTable = `. Through the
-existing `DNGEOMNIGHTCOLTABLE` and a new file-local `DNGEOMDAYCOLTABLE` (named under #3299 and marked "real name
+existing `DNGEOMNIGHTCOLTABLE` and a new file-local `DNGEOMDAYCOLTABLE` (named under sa_modern#3299 and marked "real name
 unknown"), r15c gives :19 and :11, where the written-out `DNGEOMEXTENSION(pGeom)->m_p...` gave :43 and :35. The NULL
 stores through the same macros put the slot's address at the macro's column and the `str` at the `=`. libGTASA has the
 `=` at 425:31 and 431:29, one column right of ours (:30 and :28): a macro or argument name one character longer

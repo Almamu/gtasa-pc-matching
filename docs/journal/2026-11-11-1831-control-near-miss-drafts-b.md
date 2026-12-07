@@ -15,7 +15,7 @@
 - Without Android's dead `bDoLightEffect`/`bShine` locals: `DoPickUpEffects` 455720.
 - `return;` in place of the outer switch's last `break;`, plus parentheses in two DistanceSqr sums: `CGarage::Update`
   44aa50 (3536 bytes to 0; added to symptom 2026-11-11-1509).
-- `TellGangMembersTo` 444530 recorded as dual after #1773.
+- `TellGangMembersTo` 444530 recorded as dual after sa_modern#1773.
 
 **Left:** `CreatePickupCoorsCloseToCoors` 458a80 (41 bytes, Temp2's copy order), `CStuckCarCheck::Process` 465680
 (48 bytes, the returned CVector's copy scheduled before the bSuccess read) and `CCarAI::UpdateCarAI` 41da30 (139

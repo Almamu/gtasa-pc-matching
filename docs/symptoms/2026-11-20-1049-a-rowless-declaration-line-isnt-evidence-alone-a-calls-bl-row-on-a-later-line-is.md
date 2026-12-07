@@ -10,10 +10,10 @@ inlined.
 **Try:** don't split it on the empty line alone. An initialiser can leave no row on its declaration line even when it
 was written there:
 
-- **A load CSE'd with an earlier one.** `CBaseModelInfo::Get2dEffect`'s `pAtomic` (dcl2 #3569): `(RpAtomic
+- **A load CSE'd with an earlier one.** `CBaseModelInfo::Get2dEffect`'s `pAtomic` (dcl2 sa_modern#3569): `(RpAtomic
   *)GetRwObject()` reuses the condition's load. In the splice test, pGeom's row is the line after the declaration,
   so the original initialised `pAtomic` where it was declared, as ours does.
-- **A load shared with another arm.** `FxEmitterBP_c::Update`'s `nextPrtPtr` (aud5 #3575): line 443 has no row because
+- **A load shared with another arm.** `FxEmitterBP_c::Update`'s `nextPrtPtr` (aud5 sa_modern#3575): line 443 has no row because
   the `GetNext` load is shared with the else arm. The DWARF puts the variable in the `UpdateParticle` arm's lexical
   block, so aud5 put back `nextPrtPtr` declared and initialised in that arm.
 - **Line-0 rows.** `RemoveQuaternionFlips`' `q` (dcl2): q's loads are on line 0 in every form, so the rows can't

@@ -1,7 +1,7 @@
-# 2026-11-08: TaskAttack.cpp part 6 (#254): AimGun and the two ProcessPeds
+# 2026-11-08: TaskAttack.cpp part 6 (sa_modern#254): AimGun and the two ProcessPeds
 
 **Done**
-- Merged parts 4 and 5 (#1047, #1068) in first. Parts 1-3 reached main as squashed commits, so the stacked branch
+- Merged parts 4 and 5 (sa_modern#1047, sa_modern#1068) in first. Parts 1-3 reached main as squashed commits, so the stacked branch
   conflicted with them throughout (add/add on TaskAttack.cpp): resolved with part 3's tip (17bf32a67) as the merge base
   per file, then removed the declarations both sides had added (Ped.h, PedIntelligence.h, TaskBasic.h, TaskGangs.h,
   TaskTypes.h, Vehicle.h) and fixed TaskGoTo.csv's and TaskPlayer.csv's alias rows for labels part 4/5 renamed or

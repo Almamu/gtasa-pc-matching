@@ -1,4 +1,4 @@
-# 2026-12-04: the HUD's player-info layout in the shared helpers (#4892, hlp1)
+# 2026-12-04: the HUD's player-info layout in the shared helpers (sa_modern#4892, hlp1)
 
 The last shared-helper part moves hud.h's player-info layout floats (HUD_CLOCK_Y, HUD_ARMOUR_Y and the rest, all with
 real names unknown) to Core/dma.h's shared helpers as HUD_PLAYERINFO_*, the report's prefix, the same as Android's

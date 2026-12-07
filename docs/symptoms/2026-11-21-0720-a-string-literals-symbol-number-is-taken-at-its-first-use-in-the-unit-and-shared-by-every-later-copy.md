@@ -17,7 +17,7 @@ constant-temporary rows:
   initialiser, and `f` reads it as the literal. A file-scope or local `static const char s[] = "BUSTED";` makes the key
   `s`'s number. A macro (`#define KEY "BUSTED"`) changes nothing.
 - Used twice in one function, the literal's temporary shows `refs=2` instead of 0. It then isn't one of the refs=0
-  constants whose release order the windows follow (crB, #3525).
+  constants whose release order the windows follow (crB, sa_modern#3525).
 - At ProcessArrestCamOne's statement, Android's `= NULL` initialisers on the two pointers, `FindPlayerPed(-1)` for the
   default argument and `IsPlayer() == true` each cost 0. PC's extra `else pHandyPedPointer = NULL;` costs 1.
 

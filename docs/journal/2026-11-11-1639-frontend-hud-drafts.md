@@ -1,4 +1,4 @@
-# Frontend and hud drafts (#181, #185)
+# Frontend and hud drafts (sa_modern#181, sa_modern#185)
 
 ## Done
 

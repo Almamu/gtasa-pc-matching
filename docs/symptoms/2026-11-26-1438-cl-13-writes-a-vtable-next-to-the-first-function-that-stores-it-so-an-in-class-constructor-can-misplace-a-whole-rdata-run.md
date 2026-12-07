@@ -13,14 +13,14 @@ out among PedIntelligence's head copies of header inlines (`.text` section 44), 
 (`.rdata` section 45), ahead of every CEvent vtable. libGTASA defines the constructor out of line, at libGTASA's
 PedIntelligence.cpp:238, ahead of the destructor (its :249) and Clear (its :255), and declares it at libGTASA's
 PedIntelligence.h:101. Android's PedIntelligence.cpp:273 has it out of line too, from Android's own pass b509646
-(2026-10-28), before the PC-forms waves. #4194 puts it out of line ahead of `~CEntityScanner` (main's
+(2026-10-28), before the PC-forms waves. sa_modern#4194 puts it out of line ahead of `~CEntityScanner` (main's
 PedIntelligence.cpp:317). The constructor now comes out at section 735 and the vtable at 736, between
 CEventEscalator's vtable (684) and "PedEvent.txt" (794). The original has the constructor's copy at 5ff990, ahead of
 Clear (5ff9d0), and the vtable at 86cd40. The vtable's entries are unchanged (5ffa20).
 
 LINK 7 then laid out the rest of `.rdata` as the original's:
 
-| measure (`link7.py --compare`) | before #4194 | after |
+| measure (`link7.py --compare`) | before sa_modern#4194 | after |
 |---|---|---|
 | `.rdata` bytes in place | 0x1112f (23.73%) | 0x3f37e (87.86%) |
 | `.rdata` objects laid out as the original's | 307 of 333 | 308 of 333 |
@@ -34,7 +34,7 @@ This doesn't contradict R8 of [11-26-1001's holds](2026-11-26-1001-cl-13s-holds-
 ("vtable stores hold nothing"): the storing function comes out where it would anyway, and the vtable follows it.
 
 The move had a count cost. An out-of-line constructor is 6 symbols fewer in every unit that reads PedIntelligence.h
-(il-dump: Camera's Process_DW_HeliChaseCam statics 121346 to 121340), which broke 51a740, 5bd830 and 5f8180. #4194 paid
+(il-dump: Camera's Process_DW_HeliChaseCam statics 121346 to 121340), which broke 51a740, 5bd830 and 5f8180. sa_modern#4194 paid
 it with three scanner `GetTimer()` bodies back in their classes, +2 each (main's PedIntelligence.h:48, 99 and 151).
 The original's copies are the evidence for that payment, not Android: see
 [the count-blocked bodies](2026-11-26-1438-a-header-inline-body-goes-where-the-originals-copies-put-it-and-one-the-count-keeps-out-of-its-header-is-tagged-but-check-androids-provenance-first.md).

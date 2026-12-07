@@ -1,6 +1,6 @@
-# 2026-12-04: (num5) sprite2d.cpp's, StencilShadows.cpp's, occlusion.cpp's and CustomCarPlateMgr.cpp's numbers explained (#4452)
+# 2026-12-04: (num5) sprite2d.cpp's, StencilShadows.cpp's, occlusion.cpp's and CustomCarPlateMgr.cpp's numbers explained (gtasa-windows-matching#32)
 
-These four had no #4452 note yet. Their numbers are geometry and data, with no names to borrow: Android writes the
+These four had no gtasa-windows-matching#32 note yet. Their numbers are geometry and data, with no names to borrow: Android writes the
 same literals.
 
 ## Done

@@ -9,11 +9,11 @@
   as dc4 (2026-11-12-0850) found and backed out then because Process_DW_CamManCam had no pad.
 - `CVehicle::SetCarDoorLocks` (438400, cheat.cpp's run): Android's inline. The vehicle cheat calls it as Android does.
   script3.cpp still stores the member, and is zyqvolt's to change.
-- `config/functions.csv`: the units of these rows and of #2358's (5b5360, 5b32e0) and #2360's (420d90) are corrected.
+- `config/functions.csv`: the units of these rows and of sa_modern#2358's (5b5360, 5b32e0) and sa_modern#2360's (420d90) are corrected.
 
 **Pads:** a full build differs from the original only in four padded functions: `CCam::ProcessArrestCamOne` (518500,
-#2205's ArrestPads, 9 bytes), `CCam::Process_DW_HeliChaseCam` (51a740, #2103's CameraPads, 4 bytes), Stats.cpp's
-#1259 pad (55a780, 3 bytes) and PedGroup.cpp's #1602 pad (5f8180, 9 bytes). Process_DW_CamManCam and #1157's
+sa_modern#2205's ArrestPads, 9 bytes), `CCam::Process_DW_HeliChaseCam` (51a740, sa_modern#2103's CameraPads, 4 bytes), Stats.cpp's
+sa_modern#1259 pad (55a780, 3 bytes) and PedGroup.cpp's sa_modern#1602 pad (5f8180, 9 bytes). Process_DW_CamManCam and sa_modern#1157's
 function don't flip with all four changes in. Left for the maintainer to retune. The copies were accepted against a
 matching build made before the header changes.
 

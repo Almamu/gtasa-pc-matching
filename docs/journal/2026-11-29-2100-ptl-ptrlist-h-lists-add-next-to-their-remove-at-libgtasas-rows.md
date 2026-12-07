@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (ptl) PtrList.h's lists' Add next to their Remove, at libGTASA's rows
+# 2026-11-29: sa_modern#3751 (ptl) PtrList.h's lists' Add next to their Remove, at libGTASA's rows
 
-**Asked (maintainer):** wgv (#4388) found Entity.obj's four list copies come out in PtrList.h's body order, Add S,
+**Asked (maintainer):** wgv (sa_modern#4388) found Entity.obj's four list copies come out in PtrList.h's body order, Add S,
 Add D, Remove S, Remove D, where the original has each list's Add next to its Remove: Add S 5335e0, Remove S 533610,
 Add D 533670, Remove D 5336b0. Put PtrList.h's bodies in libGTASA's order and measure every reader.
 
@@ -49,5 +49,5 @@ PedGroup, Stats and Entity: every symbol after PtrList.h is 4 higher, nothing ah
 
 PedGroup gains room downward and loses one upward; Stats now has no room upward.
 
-After merging main 885bdceef (#4387, #4388, #4389): 172 copies, own 0, LINK 7 image 23,108 (patched 21,685), bssdump 0
+After merging main 885bdceef (sa_modern#4387, sa_modern#4388, sa_modern#4389): 172 copies, own 0, LINK 7 image 23,108 (patched 21,685), bssdump 0
 of 473, the same windows as above, and every gate passes.

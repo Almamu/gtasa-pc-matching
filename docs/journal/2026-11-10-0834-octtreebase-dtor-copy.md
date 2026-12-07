@@ -1,6 +1,6 @@
 # 2026-11-10: COctTreeBase's destructor, ClothesBuilder.cpp's copy
 
-**Done:** 1 inline copies on #208's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#208's list match, compiled from files that already emit them, with no source change:
 
 - 5a4140: `??1COctTreeBase@@QAE@XZ`, from ClothesBuilder.cpp
 

@@ -1,8 +1,8 @@
-# 2026-12-02: --fixes reaches fully matching files (#4851)
+# 2026-12-02: --fixes reaches fully matching files (sa_modern#4851)
 
 **Done.** `build.py --nonmatching --fixes` (ld and `--link7`) and `link7.py --nonmatching --fixes` define `GTA_FIXES` in
 every compile of `src/` (`build.compile_defines`), not only in the NONMATCHING compiles of files with a draft, so the
-fixes in fully matching files (weather.cpp's #4799, World.cpp's #4843, the AE*.cpp ones...) are in those exes. Checked:
+fixes in fully matching files (weather.cpp's sa_modern#4799, World.cpp's sa_modern#4843, the AE*.cpp ones...) are in those exes. Checked:
 the `--link7 --fixes` exe's World.obj brings `__real@c7c35000` (the -100000.0f of the line of sight guard) and its
 weather.obj has `rainFramesDue`; the ld `--fixes` exe links with AddRain 0x62b bytes (the original's 0x5d0). Without
 `--fixes`, the ld non-matching exe is byte for byte main's and LINK's differs only in its link time stamps; `build.py`

@@ -1,7 +1,7 @@
 # 2026-11-08: Population.cpp part 2, and pedplacement.cpp
 
-**Done:** the rest of #245 after Almamu's #852: 26 more of Population.cpp's functions match, with
-`PedCreationDistMultiplier` (#852's draft) among them, and the four `CPedPlacement` functions filed under it match in a new
+**Done:** the rest of sa_modern#245 after Almamu's sa_modern#852: 26 more of Population.cpp's functions match, with
+`PedCreationDistMultiplier` (sa_modern#852's draft) among them, and the four `CPedPlacement` functions filed under it match in a new
 `src/Game/Peds/pedplacement.cpp`. Four drafts: `TestSafeForRealObject` (7 bytes), `AddPedAtAttractor` (9 bytes), both a
 commutative x87 load order; `ChooseCivilianOccupation` (its `-1`/`7` return goes branchless); `AddDeadPedInFrontOfCar`
 (it inlines `CCamera::IsSphereVisible(const CVector &, float)`, which PC's Camera.h only declares). `AddToPopulation`
@@ -25,6 +25,6 @@ commutative x87 load order; `ChooseCivilianOccupation` (its `-1`/`7` return goes
 
 **Decided:** `CCamera::IsSphereVisible(const CVector &, float)` stays declared only: Camera.h is contested and many matched
 callers call the out-of-line copy, so `AddDeadPedInFrontOfCar` waits as a draft. `AddToPopulation` needs
-`CTaskComplexWanderCriminal` (in #1035's TaskGoTo.h), `MI_TELLY` and `WASTELAND_CHEAT` (#1072), so it waits for those.
+`CTaskComplexWanderCriminal` (in sa_modern#1035's TaskGoTo.h), `MI_TELLY` and `WASTELAND_CHEAT` (sa_modern#1072), so it waits for those.
 
-**Next:** `AddToPopulation` once #1035/#1072 land; the drafts' load orders if the commutative-order family gets a fix.
+**Next:** `AddToPopulation` once sa_modern#1035/#1072 land; the drafts' load orders if the commutative-order family gets a fix.

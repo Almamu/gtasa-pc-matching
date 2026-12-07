@@ -33,4 +33,4 @@ logged step (`retarget known`, `merge tail`).
 
 **Next.** For AddTrace, what makes the pool the 38th: the count of the function's locals and temporaries when the
 unrolled loops' `&aTraces + n` addresses fill the first pool. For 5d8cd0, which `?:` forms cl 13 leaves as a branch
-in an argument (a scratch file of forms, as rgn2 did for `#615`).
+in an argument (a scratch file of forms, as rgn2 did for `sa_modern#615`).

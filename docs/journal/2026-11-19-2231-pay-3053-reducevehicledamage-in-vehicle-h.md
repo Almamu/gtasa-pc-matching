@@ -1,4 +1,4 @@
-# 2026-11-19: pay, CVehicle::ReduceVehicleDamage's one body in Vehicle.h, paid by header declarations Android doesn't have (#3053)
+# 2026-11-19: pay, CVehicle::ReduceVehicleDamage's one body in Vehicle.h, paid by header declarations Android doesn't have (sa_modern#3053)
 
 **Done:**
 - `CVehicle::ReduceVehicleDamage` has one body now, an inline after the class in Vehicle.h, after an
@@ -26,12 +26,12 @@
   - Ped.h's -8 reaches all eleven fragile units, and Object.h's -2 reaches carctrl, Camera, Init_overlay,
     EventHandler, PedGroup and train. That puts PedGroup at +1, inside 5f8180's -4..+1, and Camera at 0/+1.
   - With those, Stats' 55a780 fails. Font.h is the knob that reaches only ControllerConfig, Stats and Init_overlay.
-    - Before #3502, taking out `GxtCharOvrStr` (-4) paid it.
-    - After #3502, which takes out all three of font.h's Android-absent declarations, the Stats map (count-windows,
+    - Before sa_modern#3502, taking out `GxtCharOvrStr` (-4) paid it.
+    - After sa_modern#3502, which takes out all three of font.h's Android-absent declarations, the Stats map (count-windows,
       -12..+12) is -12..-9, -5..-3, -1, +1..+4, +7, +10 and +11, and ControllerConfig's is -11..-3, 0 and the even
       numbers.
     - +2 fits both. Of libGTASA's body-less font.h declarations, `GetTokenColour(GxtChar *)` is 2.
   - An extra handy.h change (Android's `GetSecondObject` +2, or `RwIm2DRenderTriangle_BUGFIX` -6) breaks Camera's
     51b850 or 51a740. With no handy.h change, Camera keeps all four.
 
-**Next:** #3051 (operator* in Vector.h): see its issue for the windows.
+**Next:** sa_modern#3051 (operator* in Vector.h): see its issue for the windows.

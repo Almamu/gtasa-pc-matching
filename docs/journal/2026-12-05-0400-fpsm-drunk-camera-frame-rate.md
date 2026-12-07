@@ -1,6 +1,6 @@
-# 2026-12-05: the drunk camera's sway and the camera shake on the game clock (GTA_FIXES, fpsM, #4956)
+# 2026-12-05: the drunk camera's sway and the camera shake on the game clock (GTA_FIXES, fpsM, sa_modern#4956)
 
-Part of #4427 and #4956. The maintainer's repro (#4956, 2026-12-05): uncapped, in "Cleaning the Hood" (SWEET1B), the
+Part of sa_modern#4427 and sa_modern#4956. The maintainer's repro (sa_modern#4956, 2026-12-05): uncapped, in "Cleaning the Hood" (SWEET1B), the
 scripted scene with the dope pusher has a camera shake that is far too fast. The reference for these fixes is 25 fps.
 
 **Which shake.** SWEET1B's script (main.scm's mission 14, disassembled) has no `SHAKE_CAM` and no

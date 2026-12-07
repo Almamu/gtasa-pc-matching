@@ -34,7 +34,7 @@ Measured in a scratch file with cl 13.00.9466 at `/O2 /Gy /GX /MT`, with `V(... 
 | `return s->p[type == 5 ? 0 : 4];` | seat first |
 | the box's getter returning a `V` by value | box first, but from a stack copy |
 
-The change flipped one function elsewhere: `CStats::ConstructStatLine` (55a780), the Stats.cpp pad (#1259), which
+The change flipped one function elsewhere: `CStats::ConstructStatLine` (55a780), the Stats.cpp pad (sa_modern#1259), which
 depends on symbol numbers mod 64. With `/DNONMATCHING` it still matches, so it's the pad's count and not the code.
 
 **Try:** where the operands of a float sum come out the other way round whatever their order in the source, and one

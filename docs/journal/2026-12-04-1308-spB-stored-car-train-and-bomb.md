@@ -1,4 +1,4 @@
-# 2026-12-04: a stored train comes back as a train, and a stored car's or bike's bomb still works (GTA_FIXES, from SilentPatch, spB, #5007)
+# 2026-12-04: a stored train comes back as a train, and a stored car's or bike's bomb still works (GTA_FIXES, from SilentPatch, spB, sa_modern#5007)
 
 **Done.** Two SilentPatch fixes (SilentPatch for GTA SA, MIT, by Silent, used with his permission) in one function,
 `CStoredCar::RestoreCar` (garages.cpp), rewritten as plain source under `GTA_FIXES`: "trains can now be saved in
@@ -29,4 +29,4 @@ call at 4480d0, `RestoreCar`'s `default:`) and "bombs in cars stored in garages 
 
 The original's test stays in the `#else`. The matching builds don't define `GTA_FIXES`: same bytes.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

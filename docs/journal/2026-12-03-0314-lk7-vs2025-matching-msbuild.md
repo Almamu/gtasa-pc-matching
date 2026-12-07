@@ -1,6 +1,6 @@
-# 2026-12-03: vs2025's Matching as MSBuild targets running the original tools (#4821)
+# 2026-12-03: vs2025's Matching as MSBuild targets running the original tools (sa_modern#4821)
 
-**Done** (lk7). #4821 asked for the matching build's compile step out of build.py's in-memory lists. The plan was a
+**Done** (lk7). sa_modern#4821 asked for the matching build's compile step out of build.py's in-memory lists. The plan was a
 checked-in NMake makefile; the user then asked for vs2025's project to do it itself. So `tools/gen-ide.py` now writes
 `ide/vs2025/matching.targets`, which `gtasa.vcxproj` imports in Matching only, after the C++ targets, so its `Build`,
 `Rebuild` and `Clean` replace the Makefile project's (`ide.cmd` is no longer run by vs2025). It's made from

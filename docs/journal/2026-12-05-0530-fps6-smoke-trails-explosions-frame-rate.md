@@ -1,6 +1,6 @@
-# 2026-12-05: smoke trails and explosions' fuel jets at the same rate at every frame rate (GTA_FIXES, fps6, #4956)
+# 2026-12-05: smoke trails and explosions' fuel jets at the same rate at every frame rate (GTA_FIXES, fps6, sa_modern#4956)
 
-Part of #4427 and #4956, after the user's question about a bike's exhaust at 120 fps: the other emitters fed once a
+Part of sa_modern#4427 and sa_modern#4956, after the user's question about a bike's exhaust at 120 fps: the other emitters fed once a
 frame.
 
 **The causes.**
@@ -67,7 +67,7 @@ the run's window (2-6 s).
 
 A first try drew a random number against `0.5 * time step` each frame; uncapped (1% chances) an idling bike got 112
 puffs for 150 due, and it drew random numbers PC doesn't, so the clock steps replaced it. It's the "once every 40 ms" form of
-Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (#5168) and fps5's bike stop (#5176) have it.
+Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (sa_modern#5168) and fps5's bike stop (sa_modern#5176) have it.
 
 Left alone: `dmgDrawCarCollidingParticles` (once a collision; a car scraping a wall collides each frame, but a single
 crash must keep its smoke), the respray's smoke (once, when the colour changes), `CFireManager`'s steam (fpsH's fires),

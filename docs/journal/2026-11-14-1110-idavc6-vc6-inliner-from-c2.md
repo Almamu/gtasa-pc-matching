@@ -33,4 +33,4 @@
 **Next**
 - 7fe420: find natural forms of the fog statics and of TextureAddress/U/V, SrcBlend and DestBlend that are 129-200
   nodes bigger between them (the replay and win.py in the helpers check a size vector against the SDK object in a second).
-- #2316: whether 5 to 17 nodes of explicit comparisons is enough evidence for the maintainer to drop the tag.
+- sa_modern#2316: whether 5 to 17 nodes of explicit comparisons is enough evidence for the maintainer to drop the tag.

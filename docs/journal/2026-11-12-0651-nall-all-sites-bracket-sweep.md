@@ -1,8 +1,8 @@
 # All-sites bracket sweep over the near-miss drafts (nall)
 
 Bracketing every call of one inline in a function at once had matched drafts that bracketing one site at a time never
-did (RenderString, five Camera drafts in #1900). This ran it mechanically over the 202 near-miss drafts scoring 0.70 or
-more: 22 had matched meanwhile, 19 were skipped as #1890 touches them and one has no source (an implicit operator=), which
+did (RenderString, five Camera drafts in sa_modern#1900). This ran it mechanically over the 202 near-miss drafts scoring 0.70 or
+more: 22 had matched meanwhile, 19 were skipped as sa_modern#1890 touches them and one has no source (an implicit operator=), which
 left 160.
 
 For each draft, every name it calls was tried in turn with all of its call sites bracketed (`(DotProduct(a, b))`,

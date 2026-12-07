@@ -1,6 +1,6 @@
 # 2026-11-07: CPlane's small functions
 
-**Done:** #279: 17 of 25, the stubs, destructors, ProcessControl, Render, Fix, gear and door functions, the two zone tests, and the
+**Done:** sa_modern#279: 17 of 25, the stubs, destructors, ProcessControl, Render, Fix, gear and door functions, the two zone tests, and the
 ambient plane functions that aren't generation. `CPlane` has its layout and virtuals.
 
 **Learned:** the zone tests' coordinates are this file's own `const`s, read in `.rdata` from `871a78`, so Android's `TestCoors -

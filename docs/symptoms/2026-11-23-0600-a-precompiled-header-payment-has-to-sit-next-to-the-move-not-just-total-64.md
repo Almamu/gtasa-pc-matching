@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** a change inside the precompiled header (#2103: two inline bodies in CompressedFloat.h, which the
+**Symptom:** a change inside the precompiled header (sa_modern#2103: two inline bodies in CompressedFloat.h, which the
 precompiled header reaches through AnimManager.h, +6) was paid with backed declarations in other precompiled headers
 for a total of exactly 64: CLightFx in specialfx.h (+53), CTagManager's RenderCB/CreateTagPipeline in tag.h (+3) and
 CLoadingScreen's IsPaused/Paused in loadingscreen.h (+2). Every unit's key moved by 64 (PedGroup.cpp's 47811 to

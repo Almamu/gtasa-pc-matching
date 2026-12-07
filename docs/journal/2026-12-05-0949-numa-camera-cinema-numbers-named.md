@@ -1,6 +1,6 @@
-# 2026-12-05: (numA) the cinema cameras' numbers named (#4452)
+# 2026-12-05: (numA) the cinema cameras' numbers named (gtasa-windows-matching#32)
 
-The cinema cameras' shot limits, after #5242 took the look controls. IsItTimeForNewcam ends a shot and
+The cinema cameras' shot limits, after sa_modern#5242 took the look controls. IsItTimeForNewcam ends a shot and
 TryToStartNewCamMode sets one up. Both test the same distances for each fixed shot, and Android names them only for the
 heli shots.
 
@@ -35,4 +35,4 @@ heli shots.
   don't change.
 - `#define`s only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 958 counted literals (main after #5242).
+`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 958 counted literals (main after sa_modern#5242).

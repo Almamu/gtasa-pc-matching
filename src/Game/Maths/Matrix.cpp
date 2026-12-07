@@ -1,13 +1,13 @@
-// FAKEMATCH (#4918): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
+// FAKEMATCH (gtasa-windows-matching#35): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
 // own ahead of its functions than ours, so the one precompiled header's inlines its functions use were ready for
-// them (their copies and the functions come out in the original's order); which header gave it isn't known (#4885)
+// them (their copies and the functions come out in the original's order); which header gave it isn't known (gtasa-windows-matching#34)
 #include "../../Game/Audio/AEUserRadioTrackManager.h"
 #include <string.h>
 #include "matrix.h"
 #include "Maths.h"
 #include "Quaternion.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the subscripts of the rotations' temporaries
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the subscripts of the rotations' temporaries
 // (tmp and mat, each explained where it's declared), and 0 and 1 for the unit matrix
 
 CMatrix::CMatrix(const CMatrix &m) : m_pRwMat(NULL), m_owner(false)
@@ -481,7 +481,7 @@ void CMatrix::ForceUpVector(CVector NewUp)
     zz = NewUp.z;
 }
 
-// PC-only function with no name or use in any source (was FAKEMATCH #3016; closed as unimprovable, maintainer 2026-11-19)
+// PC-only function with no name or use in any source (was FAKEMATCH sa_modern#3016; closed as unimprovable, maintainer 2026-11-19)
 // MatrixReturnThis is the copy of a thiscall function of an unknown class that returns its object
 // (`mov eax, ecx`), which nothing in the exe calls. Without the class it's a free function with an invented name,
 // and `__fastcall` passes its object in ecx as `this` would be.
@@ -617,7 +617,7 @@ void CCompressedMatrixNotAligned::CompressFromFullMatrix(CMatrix &Matrix)
 // Update, UpdateRW, operator= and SetRotate(const CQuaternion &) are defined here, after the functions they call, as
 // the original's addresses have them (59bb60 to 59bbf0, after CompressFromFullMatrix and ahead of the constructors).
 // Android and libGTASA define them higher up (Matrix.cpp 118, 146, 175 and 344), where cl holds the first three to the
-// unit's end on the callees below them; without the precompiled header (#3750) nothing holds SetRotate there, and it
+// unit's end on the callees below them; without the precompiled header (sa_modern#3750) nothing holds SetRotate there, and it
 // came out ahead of its place
 void CMatrix::Update()
 {

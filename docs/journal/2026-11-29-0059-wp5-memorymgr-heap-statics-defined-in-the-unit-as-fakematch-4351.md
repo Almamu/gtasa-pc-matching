@@ -1,10 +1,10 @@
-# 2026-11-29: #3751 (wp5) MemoryMgr: CMemoryHeap's three statics defined in the unit, as FAKEMATCH #4351
+# 2026-11-29: sa_modern#3751 (wp5) MemoryMgr: CMemoryHeap's three statics defined in the unit, as FAKEMATCH sa_modern#4351
 
 **Asked (user, through the maintainer, 2026-11-29):** "Accept as FAKEMATCH". That's wp5's measured MemoryMgr form
-(#3751 [7248278432](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7248278432)). Open it as its
+(sa_modern#3751 [7248278432](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7248278432)). Open it as its
 own PR under a new cleanup issue, with the definitions and the header change tagged.
 
-**Done:** landed as FAKEMATCH under the cleanup issue #4351.
+**Done:** landed as FAKEMATCH under the cleanup issue sa_modern#4351.
 - **src/Game/Animation/MemoryHeap.h:** GetMemorySize, GetBlockSize and GetBlockId are only declared there now. libGTASA's
   DWARF has their bodies in the class (MemoryHeap.h:126-129).
 - **src/Game/RwStuff/MemoryMgr.cpp:**
@@ -21,7 +21,7 @@ own PR under a new cleanup issue, with the definitions and the header change tag
 
 ## Numbers
 
-Rebuilt from main 23dbce8ac (#4350):
+Rebuilt from main 23dbce8ac (sa_modern#4350):
 
 | | before (main) | after |
 |-|-|-|
@@ -36,5 +36,5 @@ Rebuilt from main 23dbce8ac (#4350):
 
 ## Next
 
-#4351 closes with a form that libGTASA or Android backs and that holds those three functions, or with the original's
+sa_modern#4351 closes with a form that libGTASA or Android backs and that holds those three functions, or with the original's
 precompiled header if it explains them.

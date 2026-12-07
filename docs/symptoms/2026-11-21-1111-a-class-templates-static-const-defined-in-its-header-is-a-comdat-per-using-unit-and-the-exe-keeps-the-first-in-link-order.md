@@ -10,7 +10,7 @@ the template's constants for itself (TaskGoTo.cpp had).
 row on the unit that comes first in link order among that instance's users. libGTASA's DWARF has a definition DIE for
 each instance in every unit that uses it (script8/9/10, EventHandler, PedGroup, TaskAttack, TaskGangs, TaskGoTo,
 TaskPartner, TaskPolice, TaskSeekEntity, train), so they're the header's. cl 13 emits one COMDAT per member per unit
-that reads it, and the linker keeps the first. datI (#3694) placed nine this way, the values PC's and AnyMeans' 8.0f
+that reads it, and the linker keeps the first. datI (sa_modern#3694) placed nine this way, the values PC's and AnyMeans' 8.0f
 Android's (TaskSeekEntity.h:204-214, :338-341):
 
 ```cpp

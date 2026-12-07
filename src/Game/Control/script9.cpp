@@ -67,7 +67,7 @@
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script9.cpp has 20 of their 20 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 // Equivalent: the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
 // one of the copy protection's rewrites, so every later byte is one off. The rest is the same
@@ -510,7 +510,7 @@ void CTheScripts::ProcessAllSearchLights()
     }
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2933).
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2933).
 // vecSearchLightSource is declared with the function's other locals, where libGTASA's DWARF has it in
 // the pLightSource arm's block (script9.cpp:734, with the row's initialiser). Declared in that block, either with the
 // initialiser or declared and then assigned, cl stores its z before reading pLightSource's matrix pointer and x and y
@@ -586,14 +586,14 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     case CHECKPOINT_TUBE:
     case CHECKPOINT_ENDTUBE:
     case CHECKPOINT_EMPTYTUBE:
-        // FAKEMATCH (#4010): the tube's red, green and blue read from COLMISSIONTORUS (the same 255, 0, 0), where
+        // FAKEMATCH (gtasa-windows-matching#17): the tube's red, green and blue read from COLMISSIONTORUS (the same 255, 0, 0), where
         // Android reads COLMISSIONTUBE's (its script9.cpp:652-665). cl 13 emits a precompiled header's static const
         // copies after the unit's own, in the reverse of their first IL reads, so this puts the tube's first in this
         // file's .rdata, as the original's 85a32c has them; Android's text gives the same code with the torus copy
         // first (85a32f/85a333, 1 byte each). That text is the original's: libGTASA's rows 870-872 sit at columns 25,
         // 27 and 26, the member names after `COLMISSIONTUBE.` (r4g: 24 of 24 rows). The original's script9.cpp parsed
         // the four COLMISSION definitions itself, outside its precompiled text, while specialfx.h stayed precompiled
-        // (s9p, #4010 comment 7194916483). Nothing backs that split, so these reads stand in for it
+        // (s9p, gtasa-windows-matching#17 comment 7194916483). Nothing backs that split, so these reads stand in for it
         red = COLMISSIONTORUS.red;
         green = COLMISSIONTORUS.green;
         blue = COLMISSIONTORUS.blue;
@@ -738,7 +738,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         pPed = CPools::GetPedPool().GetAt(iPedID);
 
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
         // libGTASA's location list starts iProgress at a constant -1 right after its declaration
         // (1634, +0x16b6), which Android's `int iProgress = -1;` with a single `iStage !=` test reproduces under r15c;
         // this if/else gives no constant range there. That form (without mobile's null test) is 4848 bytes off from

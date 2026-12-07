@@ -1,7 +1,7 @@
-# 2026-12-05: (numI) the small control files' numbers named (#4452)
+# 2026-12-05: (numI) the small control files' numbers named (gtasa-windows-matching#32)
 
-Six Control files with no #4452 note yet: pedpath.cpp, gangwars.cpp, phones.cpp, darkel.cpp, pickups.h and replay.h.
-shopping.h, also on the list, has no counted literal left since numG's #5270, so it needs nothing.
+Six Control files with no gtasa-windows-matching#32 note yet: pedpath.cpp, gangwars.cpp, phones.cpp, darkel.cpp, pickups.h and replay.h.
+shopping.h, also on the list, has no counted literal left since numG's sa_modern#5270, so it needs nothing.
 
 ## Done
 

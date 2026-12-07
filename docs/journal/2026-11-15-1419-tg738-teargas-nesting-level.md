@@ -4,7 +4,7 @@
 3395 -> 3369 against 3379. Still a draft. The teargas arm's body is in `if (1) { ... }`, and
 `CGeneral::GetRandomNumberInRange(0, 100)` is now called, as in the original.
 
-**The lead (#2645):** libGTASA's rows put the teargas arm's time test, random test and SetPedsChoking (847, 849, 850)
+**The lead (sa_modern#2645):** libGTASA's rows put the teargas arm's time test, random test and SetPedsChoking (847, 849, 850)
 one character deeper than Android's text, and lines 840-846 have no rows.
 
 **What the rows say.** I compiled four texts with r15c the way line-diff does (`line-diff-fixup.py` prelude, then
@@ -20,7 +20,7 @@ the extra character has to be whitespace. It may be whitespace in the teargas ar
 **What cl 13 says (logging compiler):** GetRandomNumberInRange(0, 100) has early 43 and weighted 56, and inlT is 74.
 - With a bare block it stays at 56 and the call stays inline.
 - With any `if` level it goes to 76 and the call goes out of line. That holds for `if (1)` or `if (true)`, round the
-  whole body or only the time test. The block frequency halves from 0.3125 to 0.156, as #2452's model says.
+  whole body or only the time test. The block frequency halves from 0.3125 to 0.156, as sa_modern#2452's model says.
 
 All the `if` forms give the same 18 masked. The `if` comes from the asm's call, not from the rows, so if 738b20 ever
 matches with it, it's a FAKEMATCH.

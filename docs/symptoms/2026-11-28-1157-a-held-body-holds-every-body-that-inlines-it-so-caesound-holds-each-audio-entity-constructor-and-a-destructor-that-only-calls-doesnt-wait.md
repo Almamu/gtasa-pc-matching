@@ -56,7 +56,7 @@ it waits only when the callee is an out-of-line function of the unit that waits 
 
 **Try:** where the original holds a run of constructors that ours doesn't, look for one body they all inline, and for
 the precompiled body it reaches. Then find which include line brings that body's header in first, and check Android's
-file for it. #4320 (hld4, d1f5cfb50) did this with include lines alone:
+file for it. sa_modern#4320 (hld4, d1f5cfb50) did this with include lines alone:
 
 - AEVehicleAudioEntity.cpp's `#include "AESoundManager.h"` moves to the top, as Android's first include
   (AEVehicleAudioEntity.h) brings it first;
@@ -65,14 +65,14 @@ file for it. #4320 (hld4, d1f5cfb50) did this with include lines alone:
 - AEScriptAudioEntity.h and AECollisionAudioEntity.h come in as new lines, and AEGlobalWeaponAudioEntity.h moves, all
   ahead of AudioEngine.h, in the order of the original's destructor run at 506b20-506cd0.
 
-The hold line alone takes AudioEngine.obj 7 → 3 and the three lines alone 7 → 5 (hld4's correction, #3750
+The hold line alone takes AudioEngine.obj 7 → 3 and the three lines alone 7 → 5 (hld4's correction, sa_modern#3750
 [7238209777](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7238209777)). Together they give 0.
 On its own base (7c3740ae2) seq3 went 314 → 305, own functions 16 → 15 (CAEVehicleAudioEntity() at 4f63e0) and
-strict byte-exact 16,182 → 16,424, with 0 lost. The 64-shift cwprobe maps were identical. aud128 (#3750
+strict byte-exact 16,182 → 16,424, with 0 lost. The 64-shift cwprobe maps were identical. aud128 (sa_modern#3750
 [7238737678](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7238737678)) graded the lines:
 
 - the two first-include moves are backed, by the original's holds and Android's first chain;
-- AEScriptAudioEntity.h and AECollisionAudioEntity.h are copies-only lines, the #4315 kind. PC's AudioEngine.h already
+- AEScriptAudioEntity.h and AECollisionAudioEntity.h are copies-only lines, the sa_modern#4315 kind. PC's AudioEngine.h already
   brings both, but the unit uses both classes, and two of the original's runs back the order: the destructors at
   506b20-506cd0 and the held constructors at 507450-5075b0;
 - AEGlobalWeaponAudioEntity.h is Android's own line, placed by the same runs. Android's list is alphabetical, so its

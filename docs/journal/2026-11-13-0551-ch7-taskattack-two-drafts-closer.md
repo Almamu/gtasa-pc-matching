@@ -1,6 +1,6 @@
 # 2026-11-13: TaskAttack.cpp, two drafts a few instructions off (ch7)
 
-**Done** (#254): two drafts are closer, neither matches yet.
+**Done** (sa_modern#254): two drafts are closer, neither matches yet.
 
 - `CTaskSimpleGangDriveBy::LookForTarget` (627600, 1,312 bytes): 131 lines of diff to 2. The three side styles of its
   switch fall through into each other, each with its own `m_nRequiredAnim == ANIM_STD_NUM` test and a `break`, and share

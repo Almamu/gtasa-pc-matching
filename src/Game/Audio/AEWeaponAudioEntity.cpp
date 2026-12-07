@@ -58,7 +58,7 @@ enum eChainsawState
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AEWeaponAudioEntity.cpp has 71 of their 71 values as literals too, and
-// no name is known for them, so they stay numbers (#4452).
+// no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 #define AE_WEAPON_SOUND_STEP(step) (step)
 
@@ -618,7 +618,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         fNormalisedDistance = fDistance / (1.25f * fRolloffFactor);
 
         // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+        // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3489).
         // fInverseRolloff, fNearDistance, fNearVolume and fFarDistance aren't in libGTASA's DWARF;
         // Android divides by fRolloffFactor in place (979 bytes differ with cl)
         float fInverseRolloff = 1.0f / fRolloffFactor;
@@ -717,7 +717,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
         }
 
         CAEAudioEnvironment::GetPositionRelativeToCamera(&vRelativePosition, pParentPhysical);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3489).
         // fTailRolloffFactor isn't in libGTASA's DWARF; Android writes 3.5f * fRolloffFactor at each
         // use
         float fTailRolloffFactor = fRolloffFactor * 3.5f;

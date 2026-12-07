@@ -3,7 +3,7 @@
 Family: calls
 
 **Symptom:** a header member's inline body is defined in a .cpp (`inline T C::Get() { ... }` after the declaration-only
-member), usually from #3259 (hdr2) or #3388 (hd70), which placed bodies there to pay a count or as "its only user". Is
+member), usually from sa_modern#3259 (hdr2) or sa_modern#3388 (hd70), which placed bodies there to pay a count or as "its only user". Is
 the body in its header in the original, and if so, can it go back?
 
 **Try:** look for the original's out-of-line copy, then measure the count.
@@ -14,11 +14,11 @@ the body in its header in the original, and if so, can it go back?
   PedIntelligence's head copies in class order, at 5fea30 (ahead of 5fea40 GetClosestEntity), 5fea70, 5feae0, 5feb10,
   5feb60, 5feb90 and 5febd0. libGTASA's DWARF has only the declarations (libGTASA's PedIntelligence.h:106, 222, 296,
   346, 610, 646 and 741) and no definition or inline in any CU, so it says nothing about the bodies (aud84). That makes
-  the copy order the evidence, the same class #4190 and #4193 use, and a body moved back is a definition placement,
-  like #3388's own payments.
-- **Check Android's provenance before citing it.** vtb (#4194) cited Android's in-class bodies as well. They're circular:
+  the copy order the evidence, the same class sa_modern#4190 and sa_modern#4193 use, and a body moved back is a definition placement,
+  like sa_modern#3388's own payments.
+- **Check Android's provenance before citing it.** vtb (sa_modern#4194) cited Android's in-class bodies as well. They're circular:
   in ../gtasa-android, `git log -S"GetTimer() { return &m_timer; }" -- src/Code/Peds/PedIntelligence.h` finds only
-  93f6e70, "PC forms: #2601-#2606 ... (wave 24) (#2607)", which copied PC's forms in. Android's own e43308d declared all
+  93f6e70, "PC forms: sa_modern#2601-#2606 ... (wave 24) (sa_modern#2607)", which copied PC's forms in. Android's own e43308d declared all
   eight without a body (aud84, re-checked for this file). Android's waves of PC forms can carry our own guesses back,
   so date an Android form with `git log -S` or `-L` before treating it as independent
   ([11-25-1543](2026-11-25-1543-a-declaration-androids-own-first-draft-makes-in-the-same-file-is-at-home-there-so-date-both-sides-with-git-log-l-before-tagging-it.md)).
@@ -28,9 +28,9 @@ the body in its header in the original, and if so, can it go back?
   header (biu's and vtb's measurements). The tight windows don't take it: PedGroup's
   5f8180 (-4..+1), ControllerConfig's 52fe10 and Stats' 55a780. biu found no move that pays for another.
 - **A body the count keeps out of its header is tagged.** It is an inline outside its own header, which stays tagged
-  under the 2026-11-24 ruling, so it's debt: `FAKEMATCH (#4195)`, a count-blocked placement. Four scanner `GetTimer()`s
-  are there (main's PedIntelligence.cpp:3923-3944, #4196). In-class, all four would be +8 and PedGroup's 5f8180 is 9
-  bytes off. #4198 tagged three more the same way:
+  under the 2026-11-24 ruling, so it's debt: `FAKEMATCH (sa_modern#4195)`, a count-blocked placement. Four scanner `GetTimer()`s
+  are there (main's PedIntelligence.cpp:3923-3944, sa_modern#4196). In-class, all four would be +8 and PedGroup's 5f8180 is 9
+  bytes off. sa_modern#4198 tagged three more the same way:
   - main's Pad.cpp:46-60, `CMousePointerStateHelper::GetLeftAndRightInverted` and `GetUpAndDownInverted` and `CPad::~CPad`.
     The copies at 53ed40, 53ed50 and 53ed60 start Pad.cpp's run, ahead of Pad.h's in-class SetMapPadOneToPadTwo
     (53ed70) and SetDebugCamPC (53ed80). In-class (+6), 52fe10 and 55a780 each differ by 3 bytes.
@@ -38,10 +38,10 @@ the body in its header in the original, and if so, can it go back?
     and FlushCollisionRecords (5420f0). In-class (+2), 5f8180 differs by 9 bytes.
   - main's PedIntelligence.cpp:3209, `CPedIntelligence::GetPedDecisionMakerTypeInGroup`. The copy at 5feca0 sits between
     `CDecisionMakerTypes::GetEventIndex` (5fec90) and GetMentalState (5fecb0). In-class (+2), 5f8180 differs.
-- **A body in its own header and class needs no tag, in-class or after the class.** #4197's swaps keep every body in
+- **A body in its own header and class needs no tag, in-class or after the class.** sa_modern#4197's swaps keep every body in
   its own class, and aud85 ruled them readable even though libGTASA defines two of them after the class. PC's copies fix
   only their order, and the in-class and after-class forms give the same totals (link7 42, own plus copies 1147). This is
-  unlike Placeable.h, where the after-class form took #3750 from 42 to 68, so PC's order argued against libGTASA's
+  unlike Placeable.h, where the after-class form took sa_modern#3750 from 42 to 68, so PC's order argued against libGTASA's
   form.
 - **Not every misplaced body is the count kind.** `CStreaming::RequestTxd` (main's streaming.cpp:155) has its copy at
   407100, ahead of RequestAnimations' 407120 in class order. In Streaming.h, though, RequestModel (4087e0) is 119 bytes

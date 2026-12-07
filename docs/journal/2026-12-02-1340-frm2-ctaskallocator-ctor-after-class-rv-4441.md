@@ -1,6 +1,6 @@
-# 2026-12-02: CTaskAllocator() after its class is PC's form, not a FAKEMATCH (#4441, the 11-27 (RV) ruling)
+# 2026-12-02: CTaskAllocator() after its class is PC's form, not a FAKEMATCH (sa_modern#4441, the 11-27 (RV) ruling)
 
-**Done:** FAKEMATCH #4441's tag becomes an (RV) note; the code doesn't change. `inline CTaskAllocator::CTaskAllocator()
+**Done:** FAKEMATCH sa_modern#4441's tag becomes an (RV) note; the code doesn't change. `inline CTaskAllocator::CTaskAllocator()
 {}` stays after CTaskAllocator's class in taskallocator.h, where taskallocator.obj writes its copy as the original
 does (69bb60, after ~CTaskAllocator's 69bb40 and ProcessGroup's 69bb50).
 
@@ -20,11 +20,11 @@ as the original's text.
   as ours is.
 
 **What PC's bytes say:** in the class, cl 13 writes the constructor's copy first, ahead of ~CTaskAllocator and the
-vtable group (rt2a, #3750 7289785935); after the class, after the group, as the original has it. No in-class text can
+vtable group (rt2a, sa_modern#3750 7289785935); after the class, after the group, as the original has it. No in-class text can
 make it wait to there: a body that waits goes to the second pass, which starts after CPool's members (~69d980), far
 past 69bb60. So PC's bytes accept only the after-the-class form.
 
-Under the maintainer's 11-27 ruling (#3296 7212981592: "where mobile can't tell two forms apart and PC's bytes accept
+Under the maintainer's 11-27 ruling (gtasa-windows-matching#16 7212981592: "where mobile can't tell two forms apart and PC's bytes accept
 only one, PC's form IS the original's", with an (RV)-style note), that form is the original's. Both forms build the
 same libGTASA, so Android's side needs no change.
 

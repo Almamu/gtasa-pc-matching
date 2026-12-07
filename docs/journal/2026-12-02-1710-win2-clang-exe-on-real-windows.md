@@ -1,6 +1,6 @@
-# 2026-12-02: the clang exe built and played on real Windows with LLVM's installer (win2, #4713)
+# 2026-12-02: the clang exe built and played on real Windows with LLVM's installer (win2, sa_modern#4713)
 
-Follows #4796 (rv17) and #4815 (rv18), which wrote and checked on Linux what `ide/README.md`'s "On Windows, with
+Follows sa_modern#4796 (rv17) and sa_modern#4815 (rv18), which wrote and checked on Linux what `ide/README.md`'s "On Windows, with
 LLVM's installer" says. This tried it on the user's Windows 11 laptop (Spanish locale, GTX 1050 + HD 630, no Visual
 Studio, no Windows SDK, no MSYS2), over ssh, with the downloads the user approved. Only build tools and documentation
 change: nothing the matching builds or the Linux port compile (the gates are unchanged, the Linux `modern.py --link`

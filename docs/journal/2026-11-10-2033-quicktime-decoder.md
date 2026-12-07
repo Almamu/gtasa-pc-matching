@@ -2,7 +2,7 @@
 
 ## Done
 
-- `src/Game/Audio/AudioFileQT.cpp` is the PC's QuickTime decoder (#127), `CAudioFileQT` (4e7770-4e7cb0), written from
+- `src/Game/Audio/AudioFileQT.cpp` is the PC's QuickTime decoder (sa_modern#127), `CAudioFileQT` (4e7770-4e7cb0), written from
   the asm, as Android doesn't have it. It opens a user track as a movie through QuickTime for Windows. It reads the
   first sound track's description and decompression atom, and decodes to 44.1 kHz 16-bit stereo through a sound
   converter. The converter's callback reads the track's samples with `GetMediaSample`, like the SoundConverter

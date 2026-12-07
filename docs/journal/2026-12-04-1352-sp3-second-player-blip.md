@@ -1,9 +1,9 @@
-# 2026-12-04: the second player's radar arrow at their own position (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: the second player's radar arrow at their own position (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** SilentPatch's "second player's blip now displays in the correct position on the map" (SilentPatch for GTA
 SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in `CRadar::DrawBlips`
-(Radar.cpp) and `FindPlayerCentreOfWorld` (player.cpp). The other half of #5007's line, gang wars clearing the
-player's gang's blips, was sp2's #5067.
+(Radar.cpp) and `FindPlayerCentreOfWorld` (player.cpp). The other half of sa_modern#5007's line, gang wars clearing the
+player's gang's blips, was sp2's sa_modern#5067.
 
 **Cause, in our source.** Two mistakes, both in the original's bytes:
 - `CRadar::DrawBlips` draws an arrow for each of the two players, but takes the position from
@@ -22,4 +22,4 @@ off): a second player made with `CPlayerPed::SetupPlayerPed(1)`, on foot at 2470
 2495 -1680: `FindPlayerCentreOfWorld(1)` is 2495 -1680 (the first player's car) without the fix, 2470 -1650 with it.
 The radar's arrows themselves weren't drawn.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

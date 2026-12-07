@@ -1,6 +1,6 @@
 # 2026-11-15: asm5, the goto lever tried on two more drafts (notes only)
 
-**Done.** After #2693 (two drafts matched by gotos: a case's jump ahead of a label's list, and returns that leave a
+**Done.** After sa_modern#2693 (two drafts matched by gotos: a case's jump ahead of a label's list, and returns that leave a
 local's blocks unreferenced), the same lever on two register drafts, notes added to each comment, code unchanged:
 
 - 6513a0 `CTaskUtilityLineUpPedWithCar::ProcessPed`: sharing the two `vecOffset.z = ...` copies with a goto gives

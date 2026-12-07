@@ -1,9 +1,9 @@
-# 2026-11-29: #3750 (rmw) the Remove wrappers' waits: no backed cause; RemovePathRegion's own IL must have differed, and RemoveAnimations' wait is TaskAnims-side
+# 2026-11-29: sa_modern#3750 (rmw) the Remove wrappers' waits: no backed cause; RemovePathRegion's own IL must have differed, and RemoveAnimations' wait is TaskAnims-side
 
 **Asked (maintainer, 2026-11-29):** find what text made the original's CStreaming::RemovePathRegion (pathfind.obj,
 44e4c0) and RemoveAnimations (TaskAnims.obj, through `~CTaskComplexPlayHandSignalAnim` at 61bdf0) wait a pass, while
-RemoveIpl (404510) and RemoveCollisionModels (410360) don't (own4's journal 2026-11-29-0500, pth3 #3750
-7249561002, stw #3751 7251592795). Land it if backed.
+RemoveIpl (404510) and RemoveCollisionModels (410360) don't (own4's journal 2026-11-29-0500, pth3 sa_modern#3750
+7249561002, stw sa_modern#3751 7251592795). Land it if backed.
 
 **Answer:** no backed cause. Nothing lands in src/. Under every rule cl 13 shows, the only text that can make a
 precompiled wrapper wait is the wrapper's own IL, and in the original the two cases have different causes: pathfind's
@@ -48,13 +48,13 @@ backed up in ~/.cache/gtasa-maintainer/rmw/.
   doesn't show: a reference in a dead or folded statement. It leaves no inlined record in libGTASA's DWARF, and no
   copy in the exe if its target has a copy anyway. pathfind is RemovePathRegion's only user (stw), so such a reference
   in Streaming.h contradicts no other unit. pathfind.cpp has the same kind of trace elsewhere: CheckGrid's original
-  hold came from debug code that compiled to nothing (#4216).
-- Nothing in Android, the DWARF or the exe says what that statement was, so any form is invented (#4349's class).
+  hold came from debug code that compiled to nothing (gtasa-windows-matching#18).
+- Nothing in Android, the DWARF or the exe says what that statement was, so any form is invented (gtasa-windows-matching#23's class).
 
 ## The invented form, measured for a ruling
 
 A dead reference to a later in-class wrapper whose copy streaming.obj keeps anyway (RemoveScript, 40c1c0), at the top
-of RemovePathRegion's body (Streaming.h:222), with #4216's Shutdown block removed (pathfind.cpp:2300). Both
+of RemovePathRegion's body (Streaming.h:222), with gtasa-windows-matching#18's Shutdown block removed (pathfind.cpp:2300). Both
 `if (0) RemoveScript(index);` and `(void)&RemoveScript;` give the same objects:
 
 | | main 243b43836 | form |

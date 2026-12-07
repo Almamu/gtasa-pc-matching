@@ -37,4 +37,4 @@ if (targetRaster->parent != targetRaster)
 
 Seen in rwD3D9RasterCopyQuad (4caae0, d3d9raster.c, cl 13): a `do` or `for` loop in the arm and a guard on
 `targetRaster->parent != G` all match too, and the colour log is the helper's, node for node. Nothing backs the guard
-or the repeated store, so they're tagged (#2892).
+or the repeated store, so they're tagged (gtasa-windows-matching#13).

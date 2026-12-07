@@ -1,6 +1,6 @@
 # 2026-11-08: Frontend.cpp part two
 
-**Done:** three more of `Game/FrontEnd/Frontend.cpp`'s PC-only bodies match, written from the asm (#181):
+**Done:** three more of `Game/FrontEnd/Frontend.cpp`'s PC-only bodies match, written from the asm (sa_modern#181):
 `SwitchMenuOnAndOff`, `PrintBrief` and `PrintStats`. `DrawBackground` is a draft at the same size as the original.
 `m_field8` is now Android's `BriefDisplay` (PrintBrief and AdditionalOptionInput use it as Android's
 `AdditionalOptionInput` does), `m_field35` is declared, and `CPad::ClearMouseHistory` is a member, as every caller passes

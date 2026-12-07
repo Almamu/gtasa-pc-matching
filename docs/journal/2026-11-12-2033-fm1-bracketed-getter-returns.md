@@ -1,11 +1,11 @@
 # 2026-11-12: two bracket FAKEMATCHes moved into getters' own returns (fm1)
 
 **Done**
-- `CRopes::FindPickUpHeight` (556760, #1878): Android's `CModelInfo::GetColModel(index)` text, with its return in
+- `CRopes::FindPickUpHeight` (556760, sa_modern#1878): Android's `CModelInfo::GetColModel(index)` text, with its return in
   brackets. The brackets are the inline's own return, which both its callers (`CRope::PickUpObject`, 5569c0, and the
   `CRope::Update` draft) get when it's substituted, as Timer.h's getters' do (docs/symptoms 2026-11-11-1435): that rule
   makes them the natural form, not a FAKEMATCH. 556760 and 5569c0 match.
-- `CAESound::GetRelativePlaybackFrequencyWithDoppler` (4ef400, #1873's last spot): Android's getters
+- `CAESound::GetRelativePlaybackFrequencyWithDoppler` (4ef400, sa_modern#1873's last spot): Android's getters
   (`GetDistanceFromCameraLastFrame`, `GetDoppler`, and `GetDistanceFromCamera` for the member Android reads directly)
   with their returns bracketed in AESoundManager.h, in place of brackets round the three members at the call. Nothing
   else uses the three getters. Android's member for the second argument is 28 bytes off, and Android's product order
@@ -17,4 +17,4 @@
   Search for an Android getter of the bracketed member or expression before keeping the call-site brackets.
 
 **Next:** none of the other bracket tags in game code has an Android getter or macro for its bracketed operand
-(#2055's mass, #1622's width product, #1188's burst product).
+(sa_modern#2055's mass, sa_modern#1622's width product, sa_modern#1188's burst product).

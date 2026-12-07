@@ -3,8 +3,8 @@
 Family: locals
 
 **Symptom:** a cl 13 game function's count probe or pad (a dead statement, unused locals) is tagged, and round 4's VC6
-levers look like readable ways to pay it: block-scoped declarations renumbering temporaries (v6m, #4172), a named copy
-of a value changed in place moving colour priorities (v6d, #4183), first-use order (b2s, #4178)
+levers look like readable ways to pay it: block-scoped declarations renumbering temporaries (v6m, sa_modern#4172), a named copy
+of a value changed in place moving colour priorities (v6d, sa_modern#4183), first-use order (b2s, sa_modern#4178)
 ([VC6 numbering](2026-11-26-1001-vc6-numbers-locals-by-first-use-ranks-an-early-offset-read-by-its-symbols-index-and-renumbers-unevenly-across-block-scoped-declarations.md),
 [VC6 colouring](2026-11-26-1001-vc6-a-named-copy-of-a-value-changed-in-place-moves-colour-priorities-the-x87-home-is-a-stack-slot-decision-and-locals-have-scheduler-node-costs.md)).
 Do they work in cl 13's C2?
@@ -30,13 +30,13 @@ locals class, "late" the late temporaries (k15), all as deltas against the same 
   +1 c1 with the same code. For a float (`float h = w; h *= g2;`) it is +1 c1, +2 c0 and +1 late, the same code. In game
   code cl propagates the copy away completely: UpdateVirtualChannels' doubled loop offset as a named
   `LoopStartOffsetBytes`, in all four placements, is the same 72 bytes as no copy. VC6's colour-priority range split
-  (#4183) has no cl 13 counterpart.
+  (sa_modern#4183) has no cl 13 counterpart.
 - **A named local for a repeated expression removes early temporaries.** Naming one `(p->x - q->x)` took c0 from 34 to 25
   and the first late number from 160 to 128 (one c0 pool fewer). The code can change, as the repeat hadn't been merged.
   The reverse, a repeat in place of a local, adds import-time c0 only where cl merges the repeat, and cl never merges two
   inline expansions: `MagnitudeSqr()` written twice in FlyingControl is +0x15 bytes per site.
 
-**Timing decides which split members move** (FlyingControl, 6d85f0, #2881). IL written in the function body (dead code,
+**Timing decides which split members move** (FlyingControl, 6d85f0, gtasa-windows-matching#12). IL written in the function body (dead code,
 written-out sums, merged repeats) makes its c0 at the import. A named local's extra c0, and an inline's, are made later,
 after the members' early split has been numbered. Six named sub-results opened FlyingControl's 87th c0 pool (first late
 number 3680 to 3712) but moved no split member by 32. Writing both `MagnitudeSqr()`s out in the limit tests and
@@ -45,8 +45,8 @@ but the frame and constants changed (7222 bytes from +2). A c1 symbol anywhere i
 by 1: splitting fLimitSpeedVals in two at the end of FlyingControl took vecAirSpeed.x from 2134 to 2135 and the rudder
 arm x from 2352 to 2353. That is why a dead statement can pay a pool and a named local can't.
 
-None of the cluster's tags is within reach (c2b2's per-issue results are on each issue). #2101's four readable merges
+None of the cluster's tags is within reach (c2b2's per-issue results are on each issue). sa_modern#2101's four readable merges
 (the station and train-loop `float Dist`, bAllFarAway's second `CTrain *pTrain` and second `Int32 *pCarriages`) reach
--4 of the -8 needed, with the same asm. #2104 has no local shared between blocks to split. #2739 and #2748 need first
-references moved, which a block can't do in cl 13. #2740's dead store is the 72 bytes above. #2721, #2781 and #2970 need
+-4 of the -8 needed, with the same asm. gtasa-windows-matching#1 has no local shared between blocks to split. sa_modern#2739 and gtasa-windows-matching#8 need first
+references moved, which a block can't do in cl 13. gtasa-windows-matching#7's dead store is the 72 bytes above. gtasa-windows-matching#6, gtasa-windows-matching#9 and gtasa-windows-matching#14 need
 far larger or more precise changes than any of these levers gives.

@@ -1,6 +1,6 @@
-# CTheScripts and CPlayerPed Save and Load (#219)
+# CTheScripts and CPlayerPed Save and Load (sa_modern#219)
 
-a1_1 note: four more functions in `savegame_overlay.cpp`, from Android's source. This branch builds on #1325.
+a1_1 note: four more functions in `savegame_overlay.cpp`, from Android's source. This branch builds on sa_modern#1325.
 
 ## Done
 
@@ -22,4 +22,4 @@ a1_1 note: four more functions in `savegame_overlay.cpp`, from Android's source.
 
 ## Next
 
-- What's left of #219 is the task copies from 5f65a0 on and the small `sub_` functions, none of them mine.
+- What's left of sa_modern#219 is the task copies from 5f65a0 on and the small `sub_` functions, none of them mine.

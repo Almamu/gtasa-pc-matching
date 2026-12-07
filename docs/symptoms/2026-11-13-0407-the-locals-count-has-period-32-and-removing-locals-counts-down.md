@@ -20,4 +20,4 @@ temporary acts as 18 (alone it matches, and with the two `TurnMass` locals value
 placed between `vecCOMb`'s declaration and the first dot product it affects: before `vecCOMa`, or after that dot
 product, it gives orders no count of ints does. Inline getters returning
 a reference count nothing (`colPoint.m_vecPosition` for 16 `GetPosition()` calls: the same at every N). Nothing says
-which locals the original had, so the pad that matches is a FAKEMATCH (#2116).
+which locals the original had, so the pad that matches is a FAKEMATCH (sa_modern#2116).

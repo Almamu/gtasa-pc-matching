@@ -25,7 +25,7 @@
 #include <math.h>
 #include <stdio.h>
 #include "../Core/General.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 #include "zonecull.h"
 #include "../Animation/CutsceneMgr.h"
@@ -202,7 +202,7 @@ static float gfFogRadius = 0.0f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's PostEffects.cpp has 64 of their 64 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints are Android's literals too: the members' starting strengths, alphas, hours and offsets (named where they're
 // defined), colour channels with full alpha and the colour lifts clamped to 255 (night and infrared vision's 64 grey,
 // the water's 184, the night vision's 8 a pass), the heat haze types' settings, the grain's reseed every 100 pixels,
@@ -1100,7 +1100,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
     if (bAlphaMaskMode)
     {
         // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+        // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3489).
         // libGTASA's DWARF declares colDummy as a CRGBA (4252); an RwRGBA: its bytes are set in
         // place, where CRGBA's constructor is a call on PC (with `CRGBA colDummy(...)` cl differs, 460 bytes)
         RwRGBA colDummy = {0, 0, 0, 0};

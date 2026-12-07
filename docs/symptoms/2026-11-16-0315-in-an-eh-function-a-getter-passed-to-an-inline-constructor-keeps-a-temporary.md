@@ -15,5 +15,5 @@ parameter is a front-end `$T` in an EH function (as 11-15-0704's bool parameter 
 DWARF backs it here: no `CPhysical::GetDamageImpulseMagnitude` or `GetDamageEntity` is inlined in any of the event
 blocks (3454-3635), where it lists both elsewhere in the function and lists one-load inlines like `GetPedType` inside
 those blocks. In `CCollisionEventScanner::ScanForCollisionEvents` (604500) this took 224 masked instructions to 1 (with
-the dead flag block of FAKEMATCH #2755 for another gap); the one left was a store order. Check `private:` first: an
+the dead flag block of FAKEMATCH sa_modern#2755 for another gap); the one left was a store order. Check `private:` first: an
 accessor of a private member can't be replaced this way (6513a0's `GetAnimId`).

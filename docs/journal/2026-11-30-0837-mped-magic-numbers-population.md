@@ -1,4 +1,4 @@
-# 2026-11-30: (mped) magic numbers: the population (#4512, part of #4452)
+# 2026-11-30: (mped) magic numbers: the population (sa_modern#4512, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -37,4 +37,4 @@ About 170 literals.
 
 ## Next
 
-- PedIntelligence, PedGroup, PedAttractor; then Ped, PlayerPed, CopPed, PedFight, PedIK (#4512).
+- PedIntelligence, PedGroup, PedAttractor; then Ped, PlayerPed, CopPed, PedFight, PedIK (sa_modern#4512).

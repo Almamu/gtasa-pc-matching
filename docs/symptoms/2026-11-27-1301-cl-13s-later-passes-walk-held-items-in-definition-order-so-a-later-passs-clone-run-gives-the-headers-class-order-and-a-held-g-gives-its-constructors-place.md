@@ -5,13 +5,13 @@ Family: calls
 **Symptom:** in a unit with held functions (Task units above all), the original's later-pass run interleaves inline
 `Clone` copies, `??_G`/`??_E` copies and held own functions in an order ours doesn't have, though each item is right on
 its own. TaskFlee.obj's original has seven Clones, two `??_E`, then CTaskComplexFleePoint's CreateFirstSubTask
-(65d100) and CreateNextSubTask (65d150), then five more `??_E`; before #4252 ours had the two own functions ahead of the
+(65d100) and CreateNextSubTask (65d150), then five more `??_E`; before sa_modern#4252 ours had the two own functions ahead of the
 Clones. [11-27-0958](2026-11-27-0958-cl-13-writes-an-implicit-members-copy-at-its-first-users-slot-and-holds-the-user-and-a-classs-virtual-inlines-after-the-first-vtable-store-in-body-order.md)
 left this as "a model of the pass-2 queue order, not yet made".
 
-**Try:** read the later passes as lp1's model (2026-11-27, #4252; black-box units on the real cl 13 from deps/vc7,
+**Try:** read the later passes as lp1's model (2026-11-27, sa_modern#4252; black-box units on the real cl 13 from deps/vc7,
 `/O2 /Gy /GX /MT /J`, no `.pch`; zsrv's scratch `fm/lp1/t`, outputs in `fm/lp1/tests.txt`), re-derived and refined by
-aud108 (`fm/aud108/t`, #3750 7218648128):
+aud108 (`fm/aud108/t`, sa_modern#3750 7218648128):
 
 - **Held functions come out pass by pass, and each pass walks the held list in definition (IL) order.** One released
   earlier in the same pass counts as compiled for the ones after it.
@@ -21,7 +21,7 @@ aud108 (`fm/aud108/t`, #3750 7218648128):
 - **Copies aren't grouped** ahead of or behind own functions: they interleave by place.
 - **The anchor is the first function in definition order that stores the vtable.** That's usually the constructor,
   but an out-of-line destructor defined ahead of its constructor is the anchor, and then `??_G` comes out in pass 1
-  right after the destructor (aud108's c1, c3; cp4's v2 for pass 1). Every pair #4252 moved is constructor then
+  right after the destructor (aud108's c1, c3; cp4's v2 for pass 1). Every pair sa_modern#4252 moved is constructor then
   destructor, so the refinement changes none of its conclusions.
 
 ```cpp
@@ -56,12 +56,12 @@ int g() { return x[7]; }
   constructors with the same bytes. 11 of the 104 were this: our constructors sat above the previous class's held
   functions, and the DWARF puts them after (TaskAttack 8, TaskPolice 2, TaskThreatResponse 1).
 
-**#4252** (lp1, merged as add19b81e; audited by aud108, sound) moved whole definitions only: in the `.cpp`s to their
+**sa_modern#4252** (lp1, merged as add19b81e; audited by aud108, sound) moved whole definitions only: in the `.cpp`s to their
 libGTASA DWARF places (TaskFlee's FleePoint pair, now TaskFlee.cpp:72 and :80, ahead of CreateSubTask :111, as
 libGTASA's TaskFlee.cpp:163/:176 ahead of :222; TaskAttack's eight ctor/dtor pairs; TaskThreatResponse, TaskPolice,
 TaskCar, TaskGangs and TaskPlayer), and four headers' classes to the DWARF's class order (TaskAttack.h,
 TaskCarAccessories.h, TaskSecondary.h, TaskJumpFall.h; the first two are Android's order too, the last two aren't,
-and there the DWARF's class starts and the copy order agree, which is stronger than #4239's copy-order-only case).
+and there the DWARF's class starts and the copy order agree, which is stronger than sa_modern#4239's copy-order-only case).
 On 8641f8c4c → add19b81e (aud108): seq3 866 → 826, own 18 = 18, `.text` in place 0x3c4e78 (90.43%) → 0x3ca53e
 (90.94%), `.rdata` 0x40ba8 → 0x40e78 (89.97% → 90.21%), objects at the original's address 726 → 730, pairreg 27
 fixed and 0 regressed, every count-fragile function at shift 0. TaskAttack's room moved -31..+2 → -14..+32, from
@@ -69,7 +69,7 @@ TaskAttack.h's class order alone (bisected), and the joint room stays -9..+14.
 
 Unexplained so far: TaskCollisionResponse's four (TaskAnims.h's HitFromBehind/HitWall `??_E` and `??1` come after
 TaskCollisionResponse.h's Clones in the original) and TaskAnims' `~CTaskComplexPlayHandSignalAnim`, held in the
-original only. A nit for readers of #4252's header comments: their `:NNN` are each class's first member declaration
+original only. A nit for readers of sa_modern#4252's header comments: their `:NNN` are each class's first member declaration
 (usually Clone), not the class's `DW_AT_decl_line` (CTaskSimpleFight's comment says :162, its Clone; the class is at
 libGTASA's TaskAttack.h:150). The order is the same either way. Kit: zsrv's scratch `fm/lp1/kit` (dwinv.py and
 dwfix.py for a `.cpp`'s definitions against the DWARF, hdrcls.py for a header's class order) and `fm/aud108/kit`.

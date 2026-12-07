@@ -1,6 +1,6 @@
 # 2026-11-15: GenerateOneRandomCar's declarations without a pad (fix2544)
 
-**Done:** #2544's three declarations (cheat.h's MADDRIVERS_CHEAT, gamelogic.h's gbLARiots_NoPoliceCars,
+**Done:** sa_modern#2544's three declarations (cheat.h's MADDRIVERS_CHEAT, gamelogic.h's gbLARiots_NoPoliceCars,
 VehicleModelInfo.h's IncreaseNumTimesUsed, all where Android has them) moved Camera.cpp by +4 (gamelogic.h +1,
 VehicleModelInfo.h +3) and Init_overlay.cpp by +2 (cheat.h +1, gamelogic.h +1), flipping 518500, 51a740 and 5bd830.
 Android's carctrl.cpp declares none of them locally, so they stay in the headers. Sweeps with N declarations at each

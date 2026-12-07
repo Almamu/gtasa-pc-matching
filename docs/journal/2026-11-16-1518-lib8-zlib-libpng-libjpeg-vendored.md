@@ -1,4 +1,4 @@
-# 2026-11-16: lib8, zlib, libpng and libjpeg vendored in thirdparty/ (#2745)
+# 2026-11-16: lib8, zlib, libpng and libjpeg vendored in thirdparty/ (sa_modern#2745)
 
 **Done:** the three open-source libraries the build compiles are committed under `thirdparty/`, as gtasa-android has
 them, instead of being read out of tarballs in `deps/` (the user's request). Nothing of them is downloaded any more.

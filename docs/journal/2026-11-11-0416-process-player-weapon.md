@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CTaskSimplePlayerOnFoot::ProcessPlayerWeapon` (6859a0, #264) is a draft in `TaskPlayer.cpp`, from Android's source
+- `CTaskSimplePlayerOnFoot::ProcessPlayerWeapon` (6859a0, sa_modern#264) is a draft in `TaskPlayer.cpp`, from Android's source
   and the asm. It's 4 bytes longer than the original (0x1924 against 0x1920). Its comment says what's left.
 - Where the PC differs from Android:
   - There's no crosshair test, no target vehicle and no magnetize target. The melee code takes its target from the
@@ -28,7 +28,7 @@
   store, and a `goto` to the last line removes it.
 - `Compute3rdPersonMouseTarget`'s argument is a `bool` local set to `true`, then to `false` for a melee weapon. A
   `!=` passed straight to it gives a `setne`.
-- A new declaration in a widely included header breaks the matching build, through Stats.cpp's #1259 pad and
+- A new declaration in a widely included header breaks the matching build, through Stats.cpp's sa_modern#1259 pad and
   `CStreaming::ReadIniFile`. This held for an enumerator in `AnimManager.h`, a member in `Camera.h` and a static in
   `Weapon.h`, each on its own. So the draft uses a file-local `#define`, `_pad1f[1]` and an `extern "C"` label.
 

@@ -5,7 +5,7 @@ the function it hands `atexit` by `_$Ed[<decorated global>]`, in place of `cl`'s
 in the file and so changes when a header gains one (`docs/symptoms/2026-11-08-2343-static-initialisers-feasibility.md`).
 `coff.Object` works the keys out from each object, `functions()` has them next to the numbered names, so `build.py` and
 `try-func.py` (`--all`, `--nonmatching`) resolve them with no other change, and `local_name` gives an `atexit` function's
-`__local_` alias by its key. `try-func --accept` writes the key. #1172's five rows (TimeCycle.cpp's three, Events.cpp's
+`__local_` alias by its key. `try-func --accept` writes the key. sa_modern#1172's five rows (TimeCycle.cpp's three, Events.cpp's
 two) and the nine `__local_..._$E<n>` aliases already on `main` (Collision, Automobile, specialfx, TimeCycle, Events)
 were converted.
 
@@ -21,5 +21,5 @@ function, and drafts add numbers: Collision.cpp has `_$E4` in both objects and `
 rows were migrated so nothing on `main` depends on a number. A key with no function or several stops the build with
 the key, the unit and the `_$E<n>` names it matched.
 
-**Next:** the rest of #383/#384 can be accepted file by file with keys; the six header `const float`s can go in a
+**Next:** the rest of sa_modern#383/#384 can be accepted file by file with keys; the six header `const float`s can go in a
 header now without breaking accepted rows.

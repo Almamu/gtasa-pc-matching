@@ -1,4 +1,4 @@
-# 2026-12-03: the SecuROM pass in C, with capstone 5.0.9's C library built by cl 13 (sec1, #4822)
+# 2026-12-03: the SecuROM pass in C, with capstone 5.0.9's C library built by cl 13 (sec1, sa_modern#4822)
 
 **Asked** (the user's option 2 of 2026-12-03): port the Compact build's last Python step, `securom.py --apply`, to C,
 linking capstone's C library built from its original source release with cl 13, x86 only, C89 fixes as patches beside
@@ -48,7 +48,7 @@ out wrong. capstone 5.0.9 built by cl 13 gives **0 differences** over the same s
 **Verified:**
 - `securom.py --check-tool`: the C pass is securom.py's byte for byte, 204 of 204 functions, the 32,819 lines of the
   ML batch identical.
-- Linux, cl 13 under wine, `rm -rf build` then `tools/build.py`: `matches` (about 1 min 40 s, before and after rebasing onto #4890's tools/securom/ paths); `build/gta_sa.exe` and
+- Linux, cl 13 under wine, `rm -rf build` then `tools/build.py`: `matches` (about 1 min 40 s, before and after rebasing onto sa_modern#4890's tools/securom/ paths); `build/gta_sa.exe` and
   `build/gta_sa_original.exe` 23343eaae1b8ec10...
 - The laptop (Windows 11, Visual Studio 2026's MSBuild 18.12), vs2025's `gtasa.sln` Matching|Win32 with `/m`, from
   an empty `build\` and with `PATH` cut to `C:\Windows\System32;C:\Windows` (no Python anywhere on it): exit 0 in

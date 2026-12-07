@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
 
 Family: locals
 
-**Symptom:** you try #2648's lever (symptom 2026-11-15-1404) the other way round, dropping a local copy to change a
+**Symptom:** you try sa_modern#2648's lever (symptom 2026-11-15-1404) the other way round, dropping a local copy to change a
 value's colouring priority, and the object comes out byte for byte the same.
 
 **Why:** VC6 propagates a copy of a parameter, or of an address worked out from a parameter with no call or store in

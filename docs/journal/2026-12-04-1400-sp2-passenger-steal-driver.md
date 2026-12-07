@@ -1,4 +1,4 @@
-# 2026-12-04: stealing a car from the passenger side no longer kills the driver (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: stealing a car from the passenger side no longer kills the driver (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a bug where stealing the car from the passenger side while holding the throttle and/or
 brake button would kill the driver, or briefly resurrect them if they were already dead" (SilentPatch for GTA SA, MIT,
@@ -19,4 +19,4 @@ into `jne`.
 **Checked** by reading only: the two branches and the original's bytes at 63f572-63f576. It wasn't played: the steal
 needs a car with a driver, the player at its passenger door and a held pedal, which the headless scene doesn't give.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

@@ -8,8 +8,8 @@ and whether that line is copies-only (untagged, 12:43Z) or there for IL room (FA
 [pred3's predictor](2026-11-29-1046-the-merged-order-predictor-gets-318-units-exact-and-its-search-of-every-backed-definition-order-finds-one-gain-which-a-count-window-blocks.md)
 can't try one: il-dump's records say nothing about which file a body came from.
 
-**Try:** pred4's include-move predictor (#3750
-[7252509386](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7252509386), the fleet note on #3751
+**Try:** pred4's include-move predictor (sa_modern#3750
+[7252509386](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7252509386), the fleet note on sa_modern#3751
 [7252509592](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7252509592); zsrv's scratch
 `fm/pred4/kit`, README.txt there). It sits on pred3's `lib3.py`:
 
@@ -31,8 +31,8 @@ can't try one: il-dump's records say nothing about which file a body came from.
   addresses.
 
 **Accuracy on the landed include PRs** (val.py): the sign is right in every unit, and the gain is exact in 14 of the
-17 units where the PR gives a per-unit number. #4325 3/3; #4354 6/7 (carai over by 2); #4315 2/4 (PedIntelligence
-and script over by 1); #4365's script11 exact; #4333 and #4347 consistent; #4366 the right direction. Of the
+17 units where the PR gives a per-unit number. sa_modern#4325 3/3; sa_modern#4354 6/7 (carai over by 2); sa_modern#4315 2/4 (PedIntelligence
+and script over by 1); sa_modern#4365's script11 exact; sa_modern#4333 and sa_modern#4347 consistent; sa_modern#4366 the right direction. Of the
 search's own picks, a real scratch compile (`kit/uc.py`, the unit's flags and `.pch`) confirmed 4 of 5.
 
 **What the search found.** On 226381cff, all 371 units with `-j 8` in about 8 minutes: 78 units have copies predicted
@@ -45,9 +45,9 @@ pass**, which are five fixes:
 
 | unit | line | predicted | scratch compile | now |
 |-|-|-|-|-|
-| Physical | matrix.h first, ahead of ColModel.h (or Placeable.h inserted there) | 1 → 0 | 1 → 0 | landed, #4368 |
-| carai | TaskPolice.h ahead of VehicleModelInfo.h | 4 → 3 | 4 → 3 | landed, #4369 |
-| carctrl | ColModel.h ahead of Pools.h (or carctrl.h) | 7 → 6 | 6 → 5 | landed, #4369 |
+| Physical | matrix.h first, ahead of ColModel.h (or Placeable.h inserted there) | 1 → 0 | 1 → 0 | landed, sa_modern#4368 |
+| carai | TaskPolice.h ahead of VehicleModelInfo.h | 4 → 3 | 4 → 3 | landed, sa_modern#4369 |
+| carctrl | ColModel.h ahead of Pools.h (or carctrl.h) | 7 → 6 | 6 → 5 | landed, sa_modern#4369 |
 | taskallocator | PedGroup.h first (ahead of TaskBasic.h or stdio.h) | 4 → 3 | 2 → 1 | dropped: image +13 |
 | carctrl | Debug.h ahead of player.h | 7 → 6 | 6 → 6 | not confirmed, a predictor miss |
 
@@ -62,7 +62,7 @@ count-fragile function (PedGroup, Camera, ControllerConfig, Stats, Init_overlay,
 carctrl, carai, AEPedSpeech, AEPoliceScanner, StencilShadows, streaming) run try-func on top: the predictor doesn't
 model symbol numbers.
 
-**"Used up" holds only for single lines.** carctrl's last 5 copies needed eight lines moved together (mrg, #4372), as a
+**"Used up" holds only for single lines.** carctrl's last 5 copies needed eight lines moved together (mrg, sa_modern#4372), as a
 header first reached through a parent takes the parent's place; cover's needed G1r (a generated member's record
 follows its first parsed user), which pred4's `incl.py` didn't model. Both are in
 [the multi-line file](2026-11-29-1813-a-header-first-reached-through-a-parent-takes-the-parents-place-so-some-copy-runs-need-several-include-lines-moved-together-and-a-single-line-search-cant-see-them.md)

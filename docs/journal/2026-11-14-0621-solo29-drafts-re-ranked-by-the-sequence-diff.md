@@ -12,7 +12,7 @@ Why the old ranking overstated some drafts: the listing ends at the original's s
 original side can lack its final `ret`. Trimming at the last `ret` then cuts the original back to an early return's
 `ret` and counts everything after it as one hunk: 6d05e0's original side was cut at its first `ret 0x20` (line 125 of
 293), 220 instead of 12. Underranked by it: 6d05e0 (old 220, now 12), 629920 (559, 14), 5f1fa0 (850, 71), 72cae0
-(195, 27, done by solo25 in #2408), 68dc60 (80, 21), 6669d0 (81, 47), 436540 (49, 25), 6ed9a0 (23, 5), 4e7990 (16,
+(195, 27, done by solo25 in sa_modern#2408), 68dc60 (80, 21), 6669d0 (81, 47), 436540 (49, 25), 6ed9a0 (23, 5), 4e7990 (16,
 2), 5d8980 (8, 2). The other way, it understated drafts whose rest after a mid-function `ret` differs: 627600 (2, now
 26), 588050 (9, 64), 48a320 (18, 114), 41da30 (36, 172), 5ef710 (4, 22), 557530 (2, 16), 6a8c00 (0, 7).
 
@@ -72,7 +72,7 @@ against `[edi + 0c17155h]`, 68dc60's vtable store), so the real difference is sm
 - **6669d0** (47): solo22 read its DWARF an hour earlier, unchanged; not retried. **5f1fa0** (71, R): Android's DWARF
   says CMaths::Min/Max are what's inlined; the original's store-in-both-arms form needs a Min body that breaks other
   functions (free3), so it's the PC's Maths.h that differs, not this function; not retried.
-- Not mine: 436540 (carctrl, zsrv's #27), 6ed9a0 (WaterLevel, zyqvolt's #287), 4e7990 (audio, zyqvolt), 5d8980
+- Not mine: 436540 (carctrl, zsrv's #27), 6ed9a0 (WaterLevel, zyqvolt's sa_modern#287), 4e7990 (audio, zyqvolt), 5d8980
   (heavily tried; its remaining difference is a block layout cl never produces).
 
 ## Next

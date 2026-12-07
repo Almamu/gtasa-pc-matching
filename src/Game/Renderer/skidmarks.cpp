@@ -8,7 +8,7 @@
 #include "../Core/Timer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../RwStuff/TxdStore.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (855190-855230, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (855190-855230, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 #include "../Control/replay.h"
 
@@ -22,7 +22,7 @@ RwRGBA SKID_COLOR_SAND = {69, 69, 61, 255};
 RwRGBA SKID_COLOR_MUD = {45, 31, 4, 255};
 RwRGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
 
-// The numbers left bare in this file (#4452) are Android's literals too: the two vertices a point (Point * 2, the
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the two vertices a point (Point * 2, the
 // index list's C * 2 + k), the colours' 255 and 128, the day and night lighting's 0.6 and 0.4, and the 1000 ms
 // back that makes a new skidmark store its next point at once
 
@@ -123,7 +123,7 @@ void CSkidmarks::Update()
 // leaves a float loop rolled when it reads as many members through pointers as it stores, before strength reduction
 // (12 and 12 here: the five position reads per vertex, Status and NumPoints, against the twelve setter stores). With
 // the condition reading the numPoints local it reads 11 and copies the loop four times; that's what the dead block
-// and then the by-index U store of FAKEMATCH #2732 (asm9, c2t #4092, aud49 #4096) worked round. The switch reads Type
+// and then the by-index U store of FAKEMATCH sa_modern#2732 (asm9, c2t sa_modern#4092, aud49 sa_modern#4096) worked round. The switch reads Type
 // through pSkidmark, as libGTASA's did: its 452:23 is `Type`'s column in `switch(pSkidmark->Type)` (clang gives a
 // member read its member's column, so `aSkidmarks[C].Type` would be at 26 or 27; aud62). With that form the loop's
 // NumPoints read ties the outer pointer's two best candidates, RemoveTime and NumPoints, and the pointer sits at +340
@@ -145,7 +145,7 @@ void CSkidmarks::Render()
         if (pSkidmark->Status != CActiveSkidmark::EMPTY && pSkidmark->NumPoints >= 1)
         {
             // Accepted as the original's: RV, PC's own code excludes mobile's form
-            // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+            // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3489).
             // libGTASA's DWARF declares skidColor as a CRGBA (451, as Android's
             // CRGBA skidColor(0, 0, 0, 255)); with that form cl calls PC's out-of-line CRGBA::CRGBA and differs (475 bytes)
             RwRGBA skidColor = {0, 0, 0, 255};

@@ -1,6 +1,6 @@
 # 2026-11-07: bamatrix.c's error functions
 
-**Done:** `_rwMatrixNormalError` (`7f1500`, #361) matches, from Android's `bamatrix.cpp`. `MatrixMultiply` (`7f12f0`),
+**Done:** `_rwMatrixNormalError` (`7f1500`, sa_modern#361) matches, from Android's `bamatrix.cpp`. `MatrixMultiply` (`7f12f0`),
 `_rwMatrixDeterminant` (`7f1450`), `_rwMatrixOrthogonalError` (`7f14a0`) and `_rwMatrixIdentityError` (`7f1590`) are
 drafts. `MatrixMultiply` stays non-static, though the SDK has it `static`: the matching `_rwMatrixSetMultFn` and
 `_rwMatrixOpen` refer to it, and as a `static` their references became `__local_` names that nothing defines.

@@ -132,7 +132,7 @@ CVector aStdBonePosisions[303] = {
 // original's is Android's order of these definitions (Ped.cpp:1185-1189 before CalculateNewVelocity, 1354 before
 // UpdatePosition, 1935-1939 before ProcessEntityCollision, 3393 before GetBikeRidingSkill). They're one block here,
 // from when this file kept the exe's function order (docs/symptoms/2026-11-21-0118); it's in libGTASA's DWARF order
-// since #4266. Android's TweakFloats: PC keeps them in this file's .rdata and reads them there.
+// since sa_modern#4266. Android's TweakFloats: PC keeps them in this file's .rdata and reads them there.
 // the DWARF's tweak values, declared before CalculateNewVelocity. Which 0.9f and 0.1f spells which is unconfirmed
 static const float PED_SLOPE_PITCH_RATE = 0.75f;
 // K: nothing on PC reads it (both returning rates read PED_SLOPE_RETURN_RATE, 86c280), and cl drops an unread static
@@ -159,7 +159,7 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Ped.cpp has 208 of their 209 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances and spreads, the
 // m_FrameCounter tests stagger work over frames, and the money, accuracy, shoot rate, alphas, shadow colours and
 // lifetimes, footstep volumes and delayed weapons' times are one-off values Android writes as literals too.
@@ -611,7 +611,7 @@ bool CPed::CanSeeEntity(CEntity *pEntity, float viewAngle)
 // `GetCoors() - vecCarPosition`, which the inliner scores early=14, weighted=29 here against the 74 that keeps it out:
 // the block has to look about 3.3 times colder (ch13, from the weight formula). One more level round it (`if
 // (bUseNodes)`, `!bNearestCoors ||`, ...) only gives 47, and the `for` above leaks its loop onto it; two nested tests
-// that fold away do it (free1, 2026-11-13; FAKEMATCH #2303).
+// that fold away do it (free1, 2026-11-13; FAKEMATCH gtasa-windows-matching#2).
 bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNodes)
 {
     CVehicle *pTestVehicle;
@@ -791,11 +791,11 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
         if (!ResultCarNode.IsEmpty())
         {
             bNearestCoors = true;
-            // FAKEMATCH (#2303): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away. Each
+            // FAKEMATCH (gtasa-windows-matching#2): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away. Each
             // halves the inliner's raw-IL frequency of the comparison (cfa, cfl: code-less tests change no layout,
             // numbering or registers), so operator- (early 14) gets f 0.0283, under the 0.0323 that keeps it out of
             // line as the original has it; without them it's inlined, 305 bytes off. No loop or test ahead of the arm
-            // works: Get/SetHeading share its frequency and need the opposite (c13, #2303 7206764862). libGTASA's
+            // works: Get/SetHeading share its frequency and need the opposite (c13, gtasa-windows-matching#2 7206764862). libGTASA's
             // rows put two folded operands here (1247; bNearestCoors first, at 1246) but can't show what they were
             if (bUseNodes && !ResultCarNode.IsEmpty() &&
                 (ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
@@ -2142,7 +2142,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 
             // libGTASA's 3865 has its `>` 14 columns right of Android's text (at 71, the `&&` and the flag at 86 and
             // 90), the width of this assignment with the `&&` unbracketed inside the `||`, and its 3877 subtracts the
-            // value the `>` compared; the original's slot holds both values, which only one variable gives (#2603)
+            // value the `>` compared; the original's slot holds both values, which only one variable gives (sa_modern#2603)
             if (!GetWasStanding() &&
                 ((fHitGround = vecLandSpeed.Magnitude2D()) > fHurtSpdHorz && !m_nPedFlags.bPushedAlongByCar ||
                  vecLandSpeed.z < fHurtSpdVert) &&
@@ -3566,7 +3566,7 @@ void CPed::PreRenderAfterTest()
 
         if (m_nPedFlags.bInVehicle)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
             // DWARF locals pTaskLeaveCar (line 7173) and pTaskDragPedFromCar (7180, in an else
             // block), Android's `CTaskComplexLeaveCar *pTaskLeaveCar = ...; if (pTaskLeaveCar) leavingCar = true; else
             // { CTaskComplexDragPedFromCar *pTaskDragPedFromCar = ...; if (pTaskDragPedFromCar) leavingCar = true; }`
@@ -3759,7 +3759,7 @@ void CPed::PreRenderAfterTest()
     RwV3d axis = {0.0f, 0.0f, 1.0f};
     float angleWobble;
     // libGTASA's wobbleDepth (Ped.cpp:7433, after angleWobble): a static of this function, as its DIE comes ahead of
-    // `this` (#3549); clang folded it, as nothing writes it, to Android's -5.0f. PC reads it (8d21f0, among the
+    // `this` (sa_modern#3549); clang folded it, as nothing writes it, to Android's -5.0f. PC reads it (8d21f0, among the
     // function statics after DoFootLanded's)
     static float wobbleDepth = 5.0f;
 
@@ -4138,7 +4138,7 @@ uint8 CPed::SpecialEntityCalcCollisionSteps(bool &bDoPreCheckAtFullSpeed, bool &
         // parentheses round `1.5f * fStepDist`: with them cl 13 multiplies by 1.5f and divides, without them it folds
         // the chain into one multiply by 5.0f, as the original does. VC10 gives the Steam re-release's bytes (5ffbd0)
         // for this text, and also with the parentheses; the earlier `fStepDist * (2.0f / 0.3f)` form is 71 masked
-        // instructions off Steam's (#2504)
+        // instructions off Steam's (sa_modern#2504)
         if (GetPlayerData())
         {
             if (m_pGroundPhysical)
@@ -4725,7 +4725,7 @@ bool CPed::IsAlive() const
     return m_nPedState != PED_DIE && m_nPedState != PED_DEAD;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2920; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2920; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_367 keeps its placeholder name: nothing in the exe refers to it. It sits between IsAlive
 // and UpdateStatEnteringVehicle, where Android's Ped.cpp has nothing, so it's taken for a CPed member clang dropped
 // from the DWARF as unused; its name and parameter are unknown

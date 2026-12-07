@@ -1,4 +1,4 @@
-# 2026-12-03: VS.NET 2002 compiles the game and libjpeg with deps' cl as custom build steps (ide8, #4839)
+# 2026-12-03: VS.NET 2002 compiles the game and libjpeg with deps' cl as custom build steps (ide8, sa_modern#4839)
 
 **Done.** The user built `ide/vs2002/gtasa.sln` (Matching) in VS.NET 2002 on Windows XP. Everything compiled and
 LINK linked, but the patcher failed: "the IAT's +2c is 0x4a41c8, not the dump's VirtualProtect ... the link's IAT

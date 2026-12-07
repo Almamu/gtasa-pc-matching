@@ -1,9 +1,9 @@
-# 2026-11-09: FileLoader_overlay.cpp, part two (#152)
+# 2026-11-09: FileLoader_overlay.cpp, part two (sa_modern#152)
 
 **Done:** `LoadLevel`, `Load2dEffect`, `LoadVehicleObject`, `LoadPedPathNode`, `LoadCarPathNode`, `LoadObjectTypes` (the
 old draft), `CStreaming::Init2`, `CVehicleModelInfo::SetupCommonData`, `LoadVehicleUpgrades`, `LoadVehicleColours` and the
 `CPool<CVehicleStructure>` constructor match. `CStreaming::LoadCdDirectory(const char *, int32)` is a draft: one block
-(the unknown extension's `*pDot = '.'`) is laid out elsewhere. `MatchAllModelStrings` landed from #1226 while this was
+(the unknown extension's `*pDot = '.'`) is laid out elsewhere. `MatchAllModelStrings` landed from sa_modern#1226 while this was
 open; the merge keeps that version.
 
 **Learned:** PC's `LoadLevel` calls `CObjectData::Initialise` with Android's second, unused `bool` (now in its

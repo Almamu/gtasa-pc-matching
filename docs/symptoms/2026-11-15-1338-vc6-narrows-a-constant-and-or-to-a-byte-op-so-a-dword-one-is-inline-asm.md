@@ -9,4 +9,4 @@ Family: tools
 
 **Try:** it's inline asm in the original. VC6 (C2 13.00.9044, /O2 /G5) narrows every such C operation, on a local between
 two `__asm` statements (`&= ~0x8000`, `& 0xFFFF7FFF`, through a copy), on a parameter and on a global alike, so only
-the assembler writes the dword form (#993; test file in the PR's journal).
+the assembler writes the dword form (sa_modern#993; test file in the PR's journal).

@@ -1,4 +1,4 @@
-# 2026-12-04: a gang war's end leaves the player's gang its blips (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: a gang war's end leaves the player's gang its blips (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "gang wars no longer remove map blips of the player's gang" (SilentPatch for GTA
 SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -14,4 +14,4 @@ homies lost their blips. The original's test is the `test ah, 0x20` at 445db1, w
 
 **Checked** by reading only: the loop and the original's bytes at 445da3-445df6. A gang war's end wasn't played.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

@@ -64,7 +64,7 @@ PedGroup.cpp, can't run several at once:
 - if that happens between the key and the compile, the cache keeps one text's object under another's key.
 
 evh5's first 64-shift PedGroup sweep (`g/t2/pg2`) ran 8 try-func at once on PedGroup.cpp. No wrong result was seen,
-and its keys belong to an intermediate PedGroup.cpp text no branch has. Every later sweep ran serially, and #4314's
+and its keys belong to an intermediate PedGroup.cpp text no branch has. Every later sweep ran serially, and sa_modern#4314's
 numbers come from clean builds, which aud124 reproduced exactly. The fleet's rule since then is to run try-func, and
 any two builds, one at a time.
 

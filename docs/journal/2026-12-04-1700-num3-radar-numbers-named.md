@@ -1,4 +1,4 @@
-# 2026-12-04: (num3) the radar's numbers named (#4452)
+# 2026-12-04: (num3) the radar's numbers named (gtasa-windows-matching#32)
 
 Radar.cpp was one of the files num1 listed as not simple tuning: its blip shapes, sizes and the map legend's switches.
 

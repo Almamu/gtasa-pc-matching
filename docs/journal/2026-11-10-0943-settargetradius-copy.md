@@ -1,6 +1,6 @@
 # 2026-11-10: CTaskComplexSeekEntity<XYOffset>::SetTargetRadius (sub_6955d0), TaskSeekEntity.cpp's copy
 
-**Done:** 1 inline copies on #267's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#267's list match, compiled from files that already emit them, with no source change:
 
 - 6955d0: `?SetTargetRadius@?$CTaskComplexSeekEntity@VCEntitySeekPosCalculatorXYOffset@@@@QAEXM@Z`, from TaskSeekEntity.cpp
 

@@ -1,4 +1,4 @@
-# 2026-12-04: the effects pool isn't shrunk after loading (GTA_FIXES, from SilentPatch, spB, #5007)
+# 2026-12-04: the effects pool isn't shrunk after loading (GTA_FIXES, from SilentPatch, spB, sa_modern#5007)
 
 **Done.** SilentPatch's "heap corruption fix" (SilentPatch for GTA SA, MIT, by Silent, used with his permission; its
 changelog: "a heap corruption in one place is now fixed (did not affect gameplay but could potentially make the game
@@ -13,7 +13,7 @@ blueprints' bounding spheres (`FxSphere_c::operator new(.., 0)`). At the end of 
 down to the bytes used (`CMemoryMgr::Realloc`, the C library's `realloc`). Nothing keeps a shrinking `realloc` in
 place; if the block moves, every one of those pointers is into freed memory, which the game reads and writes for the
 rest of the run. PC's heap happens to shrink in place, so nothing showed there; the Linux port saw the move under
-qemu-user and already skips the shrink under `GTA_PORT` (#4660).
+qemu-user and already skips the shrink under `GTA_PORT` (sa_modern#4660).
 
 Nothing else in src/ explained 5c25d3: no `GetMem` runs after the load (`UnloadFxProject`, which would reuse the pool,
 has no caller), and the pool's spheres are never deleted (the deletes are `FxSystem_c`'s malloc'd ones).
@@ -22,4 +22,4 @@ has no caller), and the pool's spheres are never deleted (the deletes are `FxSys
 credit: the fixed build keeps the whole pool as the ports and Android do, at the cost of the unused part of 1 MB. The
 original shrink stays in the `#else`. The matching builds define neither: same bytes.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

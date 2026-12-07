@@ -1,4 +1,4 @@
-# 2026-12-02: Linux port: WASTED at Big Bear's place, every frame captured; GL client arrays after a queue flush (lx47, #4741)
+# 2026-12-02: Linux port: WASTED at Big Bear's place, every frame captured; GL client arrays after a queue flush (lx47, sa_modern#4741)
 
 The player saw the world go gray on some frames of the WASTED sequence "behind Grove Street, close to Big Bear's
 apartment" (GL, `Renderer=gles2`, RX 5700 XT, 2560x1440, their `gta_sa.set`: effects very high, frame limiter off).
@@ -35,7 +35,7 @@ Los Santos's list never has (its one 16 sits between 0s), so it isn't the player
 forced. Side by side with the Windows build under wine at the apartment (from above at noon and at 07:00, the street,
 GROVE1's blip) the port matches (|A-B| of 8x8 means 0.1-0.6).
 
-**Not reproduced**, so #4741 stays open.
+**Not reproduced**, so sa_modern#4741 stays open.
 
 **A real race found and fixed (GL ES 2 backend).** A draw from client-side vertices queues the vertices, then the
 description (`rqSetVertexDescription`, which calls `glVertexAttribPointer` with pointers into the queue), then the

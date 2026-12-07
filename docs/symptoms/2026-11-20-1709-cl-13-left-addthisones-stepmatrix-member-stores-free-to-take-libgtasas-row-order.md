@@ -7,7 +7,7 @@ than in libGTASA's rows, and cl keeps the order of other stores
 ([11-20-1526](2026-11-20-1526-cl-keeps-the-source-order-of-same-value-tests-chained-assignments-constant-stores-and-an-x87-copys-store.md):
 constant stores to locals, chained assignments), so changing it looks risky.
 
-**Try:** measure it; here it was free. In `CEscalator::AddThisOne` (717970, fluff.cpp) lhd2 (#3607) put the twelve
+**Try:** measure it; here it was free. In `CEscalator::AddThisOne` (717970, fluff.cpp) lhd2 (sa_modern#3607) put the twelve
 `StepMatrix` stores in the order of libGTASA's rows 3083-3095, with `bGoingDown` after them at 3097, which took 12
 hunks of ours alone to none in an r15c splice, and cl gave the same bytes with ours' old order and with this one
 (fluff.cpp 0 failed):

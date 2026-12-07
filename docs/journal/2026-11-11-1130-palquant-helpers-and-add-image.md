@@ -2,8 +2,8 @@
 
 ## Done
 
-- `AllocateToLeaf` (80aed0), `CountLeafs` (80be60) and `ExtractNodes` (80beb0) match (#380). All three are static in the
-  SDK's palquant.obj. Here they're external, which is FAKEMATCH #1649. `ExtractNodes` was a draft only because cl had
+- `AllocateToLeaf` (80aed0), `CountLeafs` (80be60) and `ExtractNodes` (80beb0) match (sa_modern#380). All three are static in the
+  SDK's palquant.obj. Here they're external, which is FAKEMATCH sa_modern#1649. `ExtractNodes` was a draft only because cl had
   `RepresentativeColor`'s body in the same file. With that draft left out of the matching build, cl can't see which
   registers the callee uses and saves ebx as the original does (the row at line 774 of docs/decompiling.md).
 - Two drafts, worked out from the asm, as Android's palquant is an older algorithm:
@@ -19,6 +19,6 @@
 
 ## Left
 
-- In #380: `RwPalQuantResolvePalette`, `RepresentativeColor` (draft), `assignindex`, `addvolume`, `StatsAdd`,
+- In sa_modern#380: `RwPalQuantResolvePalette`, `RepresentativeColor` (draft), `assignindex`, `addvolume`, `StatsAdd`,
   `FindBestCut`, `CalcNodeWeights`, `RwPalQuantMatchImage` and `GetIndex` (draft, the original's tail call through
   its argument slots).

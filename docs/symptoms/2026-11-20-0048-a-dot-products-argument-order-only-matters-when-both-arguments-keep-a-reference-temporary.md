@@ -4,7 +4,7 @@ Family: floats
 
 **Symptom:** `DotProduct(a, b)` and `DotProduct(b, a)` (or `a + b` and `b + a` with the inline `operator+`) compile the
 same in one function and turn every product round in another, and libGTASA's inlined-parameter DWARF wants the order
-cl doesn't give (#3487). In test files (crC, `run-tool try-func.py <file> --keep` plus the logging compiler's `commute`
+cl doesn't give (sa_modern#3487). In test files (crC, `run-tool try-func.py <file> --keep` plus the logging compiler's `commute`
 lines): an argument that's a variable, `*p`, a global or a reference parameter is put in place of the inline's
 parameter, so the order follows its kind and number and the argument order changes nothing (`*p` against
 `e->GetMatrix().GetUp()`, a local, a global, `m_v` against `*p`). An argument that's a member reached through an
@@ -21,4 +21,4 @@ arguments are numbered right to left), so one more named local referred to anywh
 temporaries come after all of them) undoes the swap. Look for one the DWARF shows: ReportCollision (4dba10) got the
 DWARF's `DotProduct(*pvNormal, ...GetUp())` from the original's dead `bBottomedOut` stores (next file). With two kept
 `$T`s, the locals count doesn't reach every order: 1-7 probe locals never matched ProcessBoatControl or
-FireHeliRocketsAtTarget in the DWARF's order (both stay FAKEMATCH #3487).
+FireHeliRocketsAtTarget in the DWARF's order (both stay FAKEMATCH sa_modern#3487).

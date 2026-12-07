@@ -1,4 +1,4 @@
-# 2026-12-03: the symbols files get the sources' data names; config/aliases/ and config/labels/ go (#4873)
+# 2026-12-03: the symbols files get the sources' data names; config/aliases/ and config/labels/ go (sa_modern#4873)
 
 **Done:** `tools/linksymbols.py` no longer leaves out the names build.py's linker script used to set
 (`script_names`: config/aliases/'s uncontested names, config/labels/'s labels, the libraries' labels). The compact and

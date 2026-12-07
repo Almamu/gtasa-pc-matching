@@ -21,7 +21,7 @@ inner select stays (`setne; add eax, -2`) behind the kept branch. `c ? 7 : 7` an
 is read, so they're no diamond and the outer test still converts. A diamond before the test that nothing reads is
 deleted before the pass. A test of the same flag again is threaded away before the pass and converts. In 612f90 any
 side-effect-free single compare there gives the original's bytes, so the condition can't be recovered (FAKEMATCH
-#2679). libGTASA backs the shape: r15c puts the select's row on `return 7;` (the original's 2522:3, two indents)
+sa_modern#2679). libGTASA backs the shape: r15c puts the select's row on `return 7;` (the original's 2522:3, two indents)
 only when code follows that return, and puts it at the condition's column for the plain `if`. The original's brace is
 11 rowless lines later.
 

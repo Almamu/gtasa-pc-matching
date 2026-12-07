@@ -22,7 +22,7 @@ project's list of decimals that are a bit off).
 
 **Pins.** `il-dump.py --grep 'gHCM|gHandShaker|TheText|BUSTED'` after the accept: TheText 31, gHandShaker 47, gHCM 13,
 the BUSTED string 26, as before. `inline` on a definition adds no declaration, and the function is at the end of the
-file. Checked against #2279 (Process_FollowCar_SA): its form still matches with ClipBeta inline.
+file. Checked against sa_modern#2279 (Process_FollowCar_SA): its form still matches with ClipBeta inline.
 
 **Next.** Process_M16_1stPerson (it calls ClipBeta too and is unchanged at 147 bytes), Process_DW_BirdyCam,
 Process_AttachedCam, CamControl. Other small callees Android marks `inline` are worth a look in every draft whose

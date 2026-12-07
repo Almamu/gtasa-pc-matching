@@ -1,4 +1,4 @@
-# 2026-11-21: lib12, LIBCPMT's `_Iosb` constants placed, and what's left of the libraries (#2745)
+# 2026-11-21: lib12, LIBCPMT's `_Iosb` constants placed, and what's left of the libraries (sa_modern#2745)
 
 **Done:** 85839c-858438 is `string.obj`'s 39 4-byte COMDATs (sections 3-41: `_Iosb<int>`'s `end` ... `skipws` and
 `_Locbase<int>`'s `none` ... `collate`), in its section order. They're `LIBCPMT-data.csv` rows now, and
@@ -18,7 +18,7 @@ library in asm/, and why.
   position. `IID_IAMFilterGraphCallback` (874738) is strmif.h's `EXTERN_GUID`, in no library: osw.cpp's by position.
   Nothing reads either. The EAX GUIDs (85eedc-85f03c) need the EAX SDK, which deps/ doesn't have.
 
-**Next:** the data pass (#2746) can include the SDK headers in those files, as #3504 did.
+**Next:** the data pass (sa_modern#2746) can include the SDK headers in those files, as sa_modern#3504 did.
 
 **Gates:** see the pull request. data-coverage.py on eeb8045ec and after: `.rdata` 0xe7e bytes in 39 files to 0xde2 in 39;
-`.data` and `.bss` unchanged. The counts in docs/third-party.md are with #3682 (the commons) too.
+`.data` and `.bss` unchanged. The counts in docs/third-party.md are with sa_modern#3682 (the commons) too.

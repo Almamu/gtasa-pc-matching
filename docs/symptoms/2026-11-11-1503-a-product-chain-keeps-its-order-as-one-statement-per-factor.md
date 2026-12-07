@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** a chain of seven factors, two on the x87 stack and five in memory, where the original multiplies them in
 the source's order (`fld fCheat; fmul [m_fEngineAcceleration]; fmulp st(2); fxch; fmul st(1); fmul [0.4]; fmul
 [throttle]; fmul [timestep]`), and ours, from one expression, starts from a member and leaves the stack values for last.
-Seen in `cTransmission::CalculateDriveAcceleration` (6d05e0, #282):
+Seen in `cTransmission::CalculateDriveAcceleration` (6d05e0, sa_modern#282):
 
 ```cpp
 fAcceleration = fCheat * m_fEngineAcceleration * fScale * fMult * 0.4f * fThrottleSetting * CTimer::GetTimeStep();

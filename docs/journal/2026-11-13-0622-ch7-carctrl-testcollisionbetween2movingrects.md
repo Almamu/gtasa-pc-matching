@@ -1,7 +1,7 @@
 # 2026-11-13: carctrl.cpp's TestCollisionBetween2MovingRects (ch7)
 
 **Done** (#27): `CCarCtrl::TestCollisionBetween2MovingRects` (425b30, 1,088 bytes) matches and is accepted
-(FAKEMATCH #2149 for where `ReturnVal` is set, which the draft already had).
+(FAKEMATCH sa_modern#2149 for where `ReturnVal` is set, which the draft already had).
 
 - The draft had Android's two stores (`MinValN = 1.0f; MaxValN = 1.0f;`) in all eight "too late" and "moving away"
   arms, in forms tuned arm by arm. The original has no store of the maximum in the four "too late" arms. With only
@@ -18,4 +18,4 @@ in every arm and the original in some is a statement to remove, not a form to fi
 **Decided:** the missing stores aren't tagged: the binary has no instruction for them. `ReturnVal`'s placement is.
 
 **Next:** `PickNextNodeToChaseCar` and `PickNextNodeRandomly` still differ in registers and stack slots that follow the
-function's count of locals (#2104, #2112).
+function's count of locals (gtasa-windows-matching#1, sa_modern#2112).

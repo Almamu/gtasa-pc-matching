@@ -1,6 +1,6 @@
-# 2026-12-04: vehicles keep spinning in the air as at 30 fps (GTA_FIXES, fps1, #4956)
+# 2026-12-04: vehicles keep spinning in the air as at 30 fps (GTA_FIXES, fps1, sa_modern#4956)
 
-Part of #4427, from #4956's list of reported high-frame-rate problems: players report cars rotating far too slowly
+Part of sa_modern#4427, from sa_modern#4956's list of reported high-frame-rate problems: players report cars rotating far too slowly
 in the air ("moon physics"), so that the driving school's "Alley Oop" 360 can't be done, and handbrake turns being
 slow. PC's own limiter gives 30 fps.
 

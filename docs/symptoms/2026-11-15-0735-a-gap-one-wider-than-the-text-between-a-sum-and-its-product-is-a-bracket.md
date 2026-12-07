@@ -16,7 +16,7 @@ ProcessEngineDamage's four sums have the exact gap (9 = `+ fRatio *`) and no bra
 **Try:** write the bracket where the gap has it. Every one above matches with it, and for two of them the bracket is
 what cl 13 needs: ProcessDummyGolfCart's `AE_GOLFCART_MIN_FREQ + fRatio * AE_GOLFCART_FREQ_RANGE` is 8 bytes off and
 ProcessDummyTrainEngine's `fMinEngineFrequency + fRatio * fEngineFrequencyRange` 9 bytes off, while both match with
-`(fRatio * ...)` (the #1706 family: a redundant bracket changes cl 13's x87 order). Where the bracket is free, the
+`(fRatio * ...)` (the sa_modern#1706 family: a redundant bracket changes cl 13's x87 order). Where the bracket is free, the
 gap alone decides it.
 
 Two more forms the columns chose that compile identically: `a = a * b[i] * k` and `a *= b[i] * k`

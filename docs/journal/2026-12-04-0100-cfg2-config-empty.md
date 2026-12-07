@@ -1,6 +1,6 @@
-# 2026-12-04: config/ is empty (cfg2, #4886)
+# 2026-12-04: config/ is empty (cfg2, sa_modern#4886)
 
-**Done.** The user's goal for #4886 ("ideally we should end up with a config/ folder empty"): what was left in config/
+**Done.** The user's goal for sa_modern#4886 ("ideally we should end up with a config/ folder empty"): what was left in config/
 goes beside the tools that read it, unchanged.
 
 - `config/functions.csv` → `tools/report/functions.csv`: report.py's list of the original's functions (sizes and

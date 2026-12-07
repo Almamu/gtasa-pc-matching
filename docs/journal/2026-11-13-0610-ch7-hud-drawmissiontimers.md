@@ -1,6 +1,6 @@
 # 2026-11-13: hud.cpp's DrawMissionTimers (ch7)
 
-**Done** (#185): `CHud::DrawMissionTimers` (58b180, 1,376 bytes) matches and is accepted. It's PC-only code, written
+**Done** (sa_modern#185): `CHud::DrawMissionTimers` (58b180, 1,376 bytes) matches and is accepted. It's PC-only code, written
 from the asm (Android draws its timers with a widget), so there was no text to compare with.
 
 - The counters' loop index is `UInt16`, as the first loop's already was: the original has two walking pointers and a
@@ -11,7 +11,7 @@ from the asm (Android draws its timers with a widget), so there was no text to c
 - `CHud::DrawHelpText` (58b6e0) is not closer, but its comment now has the allocator's reason for the zero register:
   the zero's range needs a byte register and holds ebx against everything coloured before it. `alpha` is a `uint32`
   there now, as the original zero-extends it once into ebx.
-- `DrawRadar` (58a330), `DrawSubtitles` (58c250) and `DrawCrossHairs` (58e020) are as #2139 left them. `DrawRadar`'s
+- `DrawRadar` (58a330), `DrawSubtitles` (58c250) and `DrawCrossHairs` (58e020) are as sa_modern#2139 left them. `DrawRadar`'s
   diff moves with declarations later in the file (97 lines on main, 115 with this pull request's two locals and one
   reference in `DrawMissionTimers`), so part of what it has left is count-fragile.
 

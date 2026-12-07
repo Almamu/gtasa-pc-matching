@@ -1,4 +1,4 @@
-# 2026-12-04: cops don't hold a one-handed gun like gangsters (GTA_FIXES, from SilentPatch, spF, #5007)
+# 2026-12-04: cops don't hold a one-handed gun like gangsters (GTA_FIXES, from SilentPatch, spF, sa_modern#5007)
 
 **Done.** SilentPatch's "cops will no longer hold one handed weapons like gangsters; this behavior is now given to
 dealers and criminals instead" (SilentPatch for GTA SA, MIT, by Silent, contributed there by iFarbod; used with Silent's
@@ -15,4 +15,4 @@ bytes (`61E52E`/`61E533` and `625434`/`625439`, the 1.0 US exe's): the range's t
 **The change.** Under `#if defined(GTA_FIXES)` both tests take `PEDTYPE_GANG1` to `PEDTYPE_DEALER` and
 `PEDTYPE_CRIMINAL` (with `ProcessPed`'s other conditions unchanged); the originals are in the `#else`.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

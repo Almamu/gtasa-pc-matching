@@ -1,6 +1,6 @@
-# #255 part 3: get-out, jump-out, force-out, set-out and drag-out tasks
+# sa_modern#255 part 3: get-out, jump-out, force-out, set-out and drag-out tasks
 
-Building on #979 and #991 (parts 1 and 2), this matches the next seven classes of `TaskCarAccessories.cpp`, all 66
+Building on sa_modern#979 and sa_modern#991 (parts 1 and 2), this matches the next seven classes of `TaskCarAccessories.cpp`, all 66
 functions: `CTaskSimpleCarGetOut`, `CTaskSimpleCarJumpOut`, `CTaskSimpleCarForcePedOut` (`CTask_86EE94`),
 `CTaskSimpleCarSetPedOut`, `CTaskSimpleCarSlowDragPedOut`, `CTaskSimpleCarSlowBeDraggedOut` (`CTask_86EF0C`) and
 `CTaskSimpleCarSetPedSlowDraggedOut`.
@@ -25,5 +25,5 @@ Labels renamed to their Itanium names across `asm/`: the `__clone` and `__getId`
 (`_ZNK10CPlaceable10GetHeadingEv`) and `CEntity__SetHeading` (`_ZN10CPlaceable10SetHeadingEf`), whose old names failed
 the name check; script2's draft aliases were updated with them.
 
-Next: the rest of #255, `CTaskComplexGoToCarDoorAndStandStill` and everything from `CTaskComplexCarSlowBeDraggedOut`
+Next: the rest of sa_modern#255, `CTaskComplexGoToCarDoorAndStandStill` and everything from `CTaskComplexCarSlowBeDraggedOut`
 (`648490`) on.

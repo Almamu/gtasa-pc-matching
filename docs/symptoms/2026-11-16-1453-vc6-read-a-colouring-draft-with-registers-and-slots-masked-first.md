@@ -23,7 +23,7 @@ one of them was a statement:
   array is cleared with a memset, whose inline expansion has its own zero.
 
 The last 24 lines were a scratch rotation in one loop's setup, found with a sweep of statement orders (FAKEMATCH
-#2854). In 7c9680 the same reading shows the CPU-skinned branch's `stride += 12` and `geometryFlags |= 4` aren't
+sa_modern#2854). In 7c9680 the same reading shows the CPU-skinned branch's `stride += 12` and `geometryFlags |= 4` aren't
 folded into the positions' stores in the SDK object (`add [ebp+8], eax`, `or word ptr [ebp+0ch], cx`) where VC6 here
 stores 24 and 6, which is why its 4 and 12 have no registers and numStreams keeps one (open).
 

@@ -1,8 +1,8 @@
-# 2026-12-06: the Doppler clock keeps its precision on the Windows build (GTA_FIXES, winA, #4427)
+# 2026-12-06: the Doppler clock keeps its precision on the Windows build (GTA_FIXES, winA, sa_modern#4427)
 
-After clkA's #5419 found #5210's corona fade step written in `double` and lumpy on the Windows fixes build, every
+After clkA's sa_modern#5419 found sa_modern#5210's corona fade step written in `double` and lumpy on the Windows fixes build, every
 `GTA_FIXES` block (911 branches in 203 files) and the `GTA_PORT` blocks a Win32 x87 build compiles (177) were swept for
-maths that needs more than a float's 24 bits. One more site breaks: #4923's Doppler clock in `CAESound::SetPosition`.
+maths that needs more than a float's 24 bits. One more site breaks: sa_modern#4923's Doppler clock in `CAESound::SetPosition`.
 
 **Done.**
 - **Why doubles are floats there.** The Windows `--nonmatching --fixes` exe is cl 13's x87 code. RenderWare sets the x87
@@ -14,7 +14,7 @@ maths that needs more than a float's 24 bits. One more site breaks: #4923's Dopp
   0x007F (precision 24 bits), and `16777216.0 + 1.0` in double gives 16777216.0. A scratch probe set the session's
   Doppler clock and logged a sound's `TimeNow` every frame, uncapped and at the 30 fps limiter:
 
-| session clock | frame rate | PC's form (#4923): frames with TimeNow still | the fix |
+| session clock | frame rate | PC's form (sa_modern#4923): frames with TimeNow still | the fix |
 | --- | --- | --- | --- |
 | 0 | 60-800 fps | 6 of 4261 (the load's) | 5 of 3781 |
 | 9.3 h (2^25 ms) | 600-800 fps | 98%: 80 ms in 1.66 s of frames | 0%: 1193 ms in 1.22 s |
@@ -29,18 +29,18 @@ maths that needs more than a float's 24 bits. One more site breaks: #4923's Dopp
   of a sound closing at 30 m/s grows from 0.04 semitones (the ports, at any length) to 0.34-0.47 at 4.7 hours (300-1000
   fps) and 0.8 at 75 hours (60 fps). Once still it's 1.6 semitones, the whole shift.
 
-**Cause.** #4923 adds the frames' time steps up in a `static double` from the start of the session and rounds it to
+**Cause.** sa_modern#4923 adds the frames' time steps up in a `static double` from the start of the session and rounds it to
 whole milliseconds. On the ports that's exact for years; on the x87 at 24 bits it's a float.
 
 **Fix (GTA_FIXES).** The sum is an integer: a `UInt64` of 2^-32 ms, each frame adding `(Int64)(timeStep * 2^32) * 20`.
 A float time step times 2^32 is a whole number for any step from 2^-9 up (the least is 0.01), so the conversion is
 exact, and the same on every build. `TimeNow` is the sum rounded to whole milliseconds, as before; in a check of 10
-hours at 25-144 fps and 4 at 300 and 1000 (`winA/kit/doppler_int_check.py`) it equals #4923's double on the ports on
+hours at 25-144 fps and 4 at 300 and 1000 (`winA/kit/doppler_int_check.py`) it equals sa_modern#4923's double on the ports on
 every frame. It wraps at 2^32 ms with `TimeNow` itself.
 
-**Left, measured harmless** (the site table is on #4427): Timer.cpp's fraction carries (#4937, #4943) and
+**Left, measured harmless** (the site table is on sa_modern#4427): Timer.cpp's fraction carries (sa_modern#4937, sa_modern#4943) and
 script.cpp's TIMERA/TIMERB carry are doubles too, but each sum is under one frame's milliseconds plus a fraction: after
-an hour at 25-1000 fps the x87's clocks equal the ports' (one 1 ms case at a steady 144 fps, not carried on). #5419's
+an hour at 25-1000 fps the x87's clocks equal the ports' (one 1 ms case at a steady 144 fps, not carried on). sa_modern#5419's
 corona fade step on the clock's low 24 bits is still rounded on the x87, by at most one step of the product (fade-ins
 within 2% of exact). The aircraft sound's `0.015 * ts` doubles round once more, as PC's own double constants did.
 cl 13's `powf` is the CRT's double `pow` at 24 bits: a few float ulps.

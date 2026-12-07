@@ -1,15 +1,15 @@
-# 2026-11-30: #3751 (fpc) a seventh and an eighth precompiled header for package B's precompiled rows, plus Stats and taskallocator
+# 2026-11-30: sa_modern#3751 (fpc) a seventh and an eighth precompiled header for package B's precompiled rows, plus Stats and taskallocator
 
-**Asked (maintainer, #3751):** take fpa's lead (a unit parsing a header itself instead of through precompiled.h, #4420)
+**Asked (maintainer, sa_modern#3751):** take fpa's lead (a unit parsing a header itself instead of through precompiled.h, sa_modern#4420)
 to package B's precompiled rows (Camera, Heli, PostEffects, ColStore, Entity, Frontend, AEUserRadioTrackManager,
 specialfx, replay), then package B's unattempted objects and Stats' NumMenusInUse, backed forms first, else the
-smallest tagged one, for LINK 7 linking from sources alone (#4308).
+smallest tagged one, for LINK 7 linking from sources alone (sa_modern#4308).
 
 **Done:** 16 copies in place in 11 objects, same bytes and `.bss`:
 
 | object | form | copies out |
 |-|-|-|
-| Camera | **seventh header** `precompiled_mfirst.h` (short's without Renderer.h, math.h/Draw.h/Maths.h/Vector.h/ColStore.h first); Renderer.h after PedIntelligence.h, CutsceneMgr.h after PostEffects.h; World.h and Entity.h ahead of Camera.h (FAKEMATCH #4424) | 8 → 1 |
+| Camera | **seventh header** `precompiled_mfirst.h` (short's without Renderer.h, math.h/Draw.h/Maths.h/Vector.h/ColStore.h first); Renderer.h after PedIntelligence.h, CutsceneMgr.h after PostEffects.h; World.h and Entity.h ahead of Camera.h (FAKEMATCH sa_modern#4424) | 8 → 1 |
 | ColStore | seventh header, no change to the unit | 1 → 0 |
 | Entity | **eighth header** `precompiled_vtimer.h` (short's without FileMgr.h, Renderer.h, specialfx.h, ColStore.h; Timer.h right after Vector.h), no change to the unit | 2 → 1 |
 | Frontend | eighth header; Renderer.h after EmptyFrontendFunction2 | 2 → 1 |
@@ -17,14 +17,14 @@ smallest tagged one, for LINK 7 linking from sources alone (#4308).
 | AEUserRadioTrackManager | eighth header; FileMgr.h after SetScanState (its own `#undef GetCurrentDirectory` then does, so the file's is gone) | 1 → 0 |
 | Heli | sixth header (SHORT_PCH_UNITS), no change to the unit | 1 → 0 |
 | replay | sixth header; entryexits.h after AnimBlendAssociation.h | 4 → 3 |
-| Stats | Physical.h and menusystem.h ahead of PlayerPed.h (fpb's find), paid by a 42nd eStatsCountPayment enumerator (FAKEMATCH #4425, approval (3)) | 1 → 0 |
-| taskallocator | PedGroup.h ahead of taskallocator.h (FAKEMATCH #4426) | 2 → 1 |
+| Stats | Physical.h and menusystem.h ahead of PlayerPed.h (fpb's find), paid by a 42nd eStatsCountPayment enumerator (FAKEMATCH sa_modern#4425, approval (3)) | 1 → 0 |
+| taskallocator | PedGroup.h ahead of taskallocator.h (FAKEMATCH sa_modern#4426) | 2 → 1 |
 
-The include lines for headers a unit now parses itself are untagged, fitted to the copy runs as fpa's are (#4420).
+The include lines for headers a unit now parses itself are untagged, fitted to the copy runs as fpa's are (sa_modern#4420).
 
 ## Measured
 
-On main 484baca04 + #4422 (47850555b) against this branch on it, cpo9's kit (seq2, `build.py --link-only --link7`,
+On main 484baca04 + sa_modern#4422 (47850555b) against this branch on it, cpo9's kit (seq2, `build.py --link-only --link7`,
 bssdump), each unit first scored alone (fpb's u2.py) with an experiment hook for a unit's header, then the whole game:
 
 | | main | this branch |

@@ -6,7 +6,7 @@
   (`sub_50d430`) and `ProcessFOVLerp(float)`.
 - `Find3rdPersonQuickAimPitch`, `TakeControlNoEntity` and `ConsiderPedAsDucking`.
 
-One FAKEMATCH (#1022).
+One FAKEMATCH (sa_modern#1022).
 
 **Learned:**
 
@@ -16,6 +16,6 @@ One FAKEMATCH (#1022).
 - `m_f3rdPersonCHairMultY` is a static here (`unk_b6ec10`), where Android's is a member.
 - `x * PI / 180.0f` folds into one multiply by PI / 180, which is what the overloads' `(270.0f - t * 180.0f) * PI / 180.0f`
   needs, but `FOV * 0.5f * PI / 180.0f` folds the 0.5 in too, where the original multiplies twice. Parenthesising the half
-  FOV gave the original's bytes (FAKEMATCH #1022).
+  FOV gave the original's bytes (FAKEMATCH sa_modern#1022).
 
 **Next:** what's left of #26 is listed on the issue.

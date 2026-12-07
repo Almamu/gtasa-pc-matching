@@ -8,7 +8,7 @@ Family: floats
 way round), both operands memory, and no order of the terms in the source changes it. Drafts left for this include
 `CCheckpoints::Update` (7229c0), `CMenuManager::AdditionalOptionInput` (5773d0), `CHud::DrawPlayerInfo` (58eaf0),
 `CWeapon::FireInstantHitFromCar` (73ec40) and `CAutomobile::ProcessSwingingDoor` (6a9d70). ProcessSwingingDoor
-matched once `orien`'s initialiser was written as three assignments, ahead of the dot product (FAKEMATCH #1640).
+matched once `orien`'s initialiser was written as three assignments, ahead of the dot product (FAKEMATCH sa_modern#1640).
 
 **Seen**, in test files compiled with cl 13 at `/O2`, with `struct S { float a, b, c, d; }` and `o[0] = p->a + p->b;` at
 the end of a function:
@@ -28,7 +28,7 @@ the end of a function:
 **Seen in game code:** `CBoat::AddWakePoint` (6f2550) pairs its distance's two `GetPosition().x` copies the other way
 round with Android's `uint8 boatSpeed = m_vecMoveSpeed.Magnitude() * 100.0f;` and the original's way with
 `float fSpeed = m_vecMoveSpeed.Magnitude() * 100.0f; uint8 boatSpeed = fSpeed;`, the same instructions otherwise: a named
-temporary ahead of the first `GetPosition()`. That's a FAKEMATCH (#1590). In `CCheckpoints::Update` all 27 mixes of
+temporary ahead of the first `GetPosition()`. That's a FAKEMATCH (sa_modern#1590). In `CCheckpoints::Update` all 27 mixes of
 `+=`, `x = x + m` and `x = m + x` for the three components gave the same code, as expected from the above: the
 statements that count are the ones before `m_multiSize` and `m_pointDir.z` are first used.
 

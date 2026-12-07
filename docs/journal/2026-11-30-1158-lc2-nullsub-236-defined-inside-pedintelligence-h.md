@@ -1,11 +1,11 @@
-# 2026-11-30: script.cpp's nullsub_236 defined inside PedIntelligence.h (#4475, FAKEMATCH #4561)
+# 2026-11-30: script.cpp's nullsub_236 defined inside PedIntelligence.h (sa_modern#4475, FAKEMATCH sa_modern#4561)
 
-**Done:** script.obj's CPedIntelligence::FindTaskPrimaryByType (463500), one of #4475's copies out of order, is in
+**Done:** script.obj's CPedIntelligence::FindTaskPrimaryByType (463500), one of sa_modern#4475's copies out of order, is in
 place. The original's run is CDecisionMaker::SetDefault (4634d0), the stub nullsub_236 (4634f0), then
 FindTaskPrimaryByType: the stub's body was parsed inside PedIntelligence.h. It is now defined there, right after
 SetDefault, under `#ifdef SCRIPT_DEFINES_NULLSUB_236`, which script.cpp alone defines ahead of its include. That's an
 invented form (a non-inline definition in a shared header turned on by one unit), so it's tagged FAKEMATCH under its
-own cleanup issue, #4561 (standing approval (1)). Measured on main 364482f9f:
+own cleanup issue, sa_modern#4561 (standing approval (1)). Measured on main 364482f9f:
 
 | | main | this |
 |-|-|-|

@@ -13,8 +13,8 @@ each still-asm Game function (the rest of its slot `90` or `cc`). An address was
   only other files emit are ruled out the same way, from the object that emits them;
 - the file after the run emits that name, no object whose file starts lower in `.text` does, and no other address has
   it as a name still possible;
-- not std::, and not in an issue another contributor holds (the Audio units, #14, #15, #62, #67, #70, #94, #165,
-  #224, #257).
+- not std::, and not in an issue another contributor holds (the Audio units, #14, #15, #62, #67, #70, #94, sa_modern#165,
+  sa_modern#224, sa_modern#257).
 
 `try-func.py --accept` from that file then took each one.
 

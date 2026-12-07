@@ -33,7 +33,7 @@
   as the original builds both tables on the stack) and `CAutomobile::ProcessBuoyancy` (6a8c00: Android's `uint8` for
   Red, Green and Blue compiles to the same 75 bytes as the draft's mix of float and uint8, so the mix isn't needed).
   `DoVehicleLights` and `DoHeadLightEffect` declare what Android does.
-- **`CPed::MakeTyresMuddySectorList`** (6ae0d0, Automobile.cpp, #273), from ch17's count of constant reads, not from
+- **`CPed::MakeTyresMuddySectorList`** (6ae0d0, Automobile.cpp, sa_modern#273), from ch17's count of constant reads, not from
   its declarations (they are Android's): 1016 bytes off to 8, still a draft. The wheel ratio tests compare with a
   literal 1.0f (746), the two MINs take the constant first (14), and the bike arm clears pCar first (8). What's left
   is in its comment: the DistSqr x products' operand order, which one symbol fewer gives (4 bytes), and two reloads at
@@ -50,7 +50,7 @@
 - docs/symptoms/2026-11-13-1224-a-static-const-where-the-original-reads-the-shared-literal-...: a header's
   `static const float` compared where the original reads the pooled literal is a difference in the function's
   symbols, not only in one operand, and two such differences can each look worse alone.
-- The sweep's result is the same as zsrv's (#2112): putting Android's declarations back mechanically matches nothing by
+- The sweep's result is the same as zsrv's (sa_modern#2112): putting Android's declarations back mechanically matches nothing by
   itself. Today's matches that came from declarations each needed the PC statement that uses the local. What the
   remaining Android-only locals are: mobile-only code (the radar and enter-car widgets, MobileSettings, touch
   flags), a different algorithm (`TestSphereTriangle`), or locals whose value the PC code takes another way.

@@ -5,9 +5,9 @@
 - `CPlaceable::SetOrientation` (439a80, #4) is inline in `Placeable.h`, with Android's body, and matches as the copy
   cheat.cpp emits. Its row is in cheat.cpp's run, as the copy sits between `ClearVehiclePopulationCheats` and
   `DoCheats`.
-- `CRoadBlocks::GenerateRoadBlockPedsForCar` calls it again in place of its written-out body (FAKEMATCH #1279): cl
+- `CRoadBlocks::GenerateRoadBlockPedsForCar` calls it again in place of its written-out body (FAKEMATCH sa_modern#1279): cl
   inlines it there, as the original does, and the other matched callers still match.
-- PedGroup.cpp's pad count (#1602) is 6 now, as the header change flipped `AllocateDefaultTasks`'s reload order.
+- PedGroup.cpp's pad count (sa_modern#1602) is 6 now, as the header change flipped `AllocateDefaultTasks`'s reload order.
 
 ## Learned
 

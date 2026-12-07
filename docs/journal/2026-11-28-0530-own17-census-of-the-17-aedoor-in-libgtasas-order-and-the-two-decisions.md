@@ -1,4 +1,4 @@
-# 2026-11-28: #3750 (own17) census of the 17, AEDoor in libGTASA's order, and the two decisions
+# 2026-11-28: sa_modern#3750 (own17) census of the 17, AEDoor in libGTASA's order, and the two decisions
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only. Re-census the
 own functions `link7.py --compare` puts out of place on main (which, why, lever), land what backed changes reach, and
@@ -8,9 +8,9 @@ costs) without landing it. uil2 holds AnimManager.cpp, IplStore, pathfind, strea
 **Answer:**
 - **17 → 16.** CAEDoorAudioEntity's PlayDoorSound goes last, libGTASA's place, and the unit comes out as the
   original's. Same bytes, `.bss` the same, copies out of order the same.
-- Since f21's census (18), #4288 and #4304 placed four (AECollision ReportWaterSplash, AEWeather UpdateParameters and
+- Since f21's census (18), sa_modern#4288 and sa_modern#4304 placed four (AECollision ReportWaterSplash, AEWeather UpdateParameters and
   AddAudioEvent, `~FxSystem_c`, AEFrontend AddAudioEvent) and put three out (AEDoor AddAudioEvent, CAEVehicleAudioEntity's
-  constructor, AEFrontend's, which #4304 placed again).
+  constructor, AEFrontend's, which sa_modern#4304 placed again).
 - Of the 16 left, the two decisions take 16 → 14 together, built and measured below.
 
 **Baseline:** origin/main 05fc11ddc, `matches`: 17 of 11744 own functions out of place in 11 objects (link7 --compare),
@@ -24,11 +24,11 @@ addresses. `ex` and `.pch` offsets are pch5's waits.py on this tree.
 | unit | function | kind | lever |
 |-|-|-|-|
 | AEDoorAudioEntity.cpp | AddAudioEvent(int, CPhysical *) 4dc9f0 | definition order: in libGTASA's order (its :37, 44, 112, 149, 192) both AddAudioEvents call PlayDoorSound ahead of its definition and wait a pass with UpdateParameters, which is the original's run | **landed here** |
-| AEVehicleAudioEntity.cpp | `CAEVehicleAudioEntity()` 4f63e0 | `.pch`: the original has it at the head of the second pass, right behind CAETwinLoopSoundEntity()'s copy (4f63b0), after ProcessPlayerGolfCart. libGTASA defines it first (:427), as we do. Its hold was the TwinLoop constructor as a precompiled inline, which went with the AE headers in #4288 | the precompiled header only (AETwinLoopSoundManager.h's bodies in the `.pch`). pcho's decision keeps the list as it is |
+| AEVehicleAudioEntity.cpp | `CAEVehicleAudioEntity()` 4f63e0 | `.pch`: the original has it at the head of the second pass, right behind CAETwinLoopSoundEntity()'s copy (4f63b0), after ProcessPlayerGolfCart. libGTASA defines it first (:427), as we do. Its hold was the TwinLoop constructor as a precompiled inline, which went with the AE headers in sa_modern#4288 | the precompiled header only (AETwinLoopSoundManager.h's bodies in the `.pch`). pcho's decision keeps the list as it is |
 | AnimManager.cpp | GetAnimation 4d39f0 | `.pch` | uil2's |
 | Timer.cpp | UpdateVariables 5618d0 | `.pch` (CMaths::Min at 0x31a4, the function at `ex` 0x153d: 7,271 bytes short) | none: pchx, Timer.cpp's `.bss` needs `/Yu` |
 | font.cpp | PrintChar 718a10 | `.pch` (`??0CRect` at 0xb6cb, `ex` 0x7cd5: 14,838 short; was 19,864) | none: `/Yu` by `.bss` |
-| loadingscreen.cpp | RenderSplash 58ff60, StartFading 590530 | `.pch` (`??0CRect` at 0xb6cb, `ex` 0xa637: **4,244 short**, was 15,863 before #4288); StartFading only behind it | no backed include: Android's extra ones are Widget.h (mobile) and three RW SDK headers with no inline bodies |
+| loadingscreen.cpp | RenderSplash 58ff60, StartFading 590530 | `.pch` (`??0CRect` at 0xb6cb, `ex` 0xa637: **4,244 short**, was 15,863 before sa_modern#4288); StartFading only behind it | no backed include: Android's extra ones are Widget.h (mobile) and three RW SDK headers with no inline bodies |
 | replay.cpp | RestorePlayerInfoVariables, RestoreStuffFromMem, FinishPlayback, TriggerPlayback, PlayReplayFromHD | the original's hold (hlb, w7): `??4CPlayerInfo` sits at the original's 45def0 in ours too, but RestorePlayerInfoVariables, its first user, waits for it | none: libGTASA has no replay.cpp |
 | TaskAnims.cpp | `~CTaskComplexPlayHandSignalAnim` 61bdf0 | the original's hold, one pass late (hlb) | none found: libGTASA's :728 is our place |
 | StencilShadows.cpp | GetStencilShadowDistSq 711160, ...DistSq2 7111f0 | TransformIntoWorldSpace's hold, three more the original had (uk3) | none: PC only, no libGTASA text |
@@ -44,7 +44,7 @@ lower in the `.pch`, frees both functions.
 The original's run is Reset, PlayDoorSound, AddAudioEvent(CVector &), AddAudioEvent(CPhysical *), UpdateParameters
 (4dc6b0-4dca60). With main's order (Reset, AddAudioEvent(CVector &), PlayDoorSound, AddAudioEvent(CPhysical *),
 UpdateParameters), AddAudioEvent(CVector &) waits on PlayDoorSound but AddAudioEvent(CPhysical *) doesn't, so it
-came out ahead of it. On main before #4288, CAESound's and CAEAudioEntity's precompiled bodies held it (aeh).
+came out ahead of it. On main before sa_modern#4288, CAESound's and CAEAudioEntity's precompiled bodies held it (aeh).
 libGTASA defines PlayDoorSound last (:192, after UpdateParameters :149). There both AddAudioEvents call it ahead of
 its definition, UpdateParameters calls the held AddAudioEvent, and cl's passes give the original's run exactly.
 
@@ -57,7 +57,7 @@ count-fragile function and reads no header differently.
 
 ## Decision 1: Wanted's WorkOutPolicePresence (5625f0)
 
-**What's wrong.** Main's order is the original's emission order with no forward calls (ord2, #4017). WorkOutPolicePresence
+**What's wrong.** Main's order is the original's emission order with no forward calls (ord2, sa_modern#4017). WorkOutPolicePresence
 waits for the unit-end CPool templates and Magnitude, so it comes out after every function of main's first pass, at
 RemoveExcessPursuitCops' end (562c40). The original has it in its second pass, between ClearWantedLevelAndGoOnParole
 (5625a0) and UpdateCrimesQ (562760): its pass-mates there were held too, and main's order holds none of them.
@@ -101,13 +101,13 @@ Compute3rdPersonMouseTarget (60b650).
   it's defined (tried at its place and right ahead of Compute3rdPersonMouseTarget). The own count goes 1 → 0 only
   because it's then a copy (copies 143 → 144): it's still in the wrong place, so this changes nothing for LINK. A
   PlayerPed.h inline wasn't tried: no header or DWARF declaration fits it (f21), and it would cost every PlayerPed.h
-  reader symbols (#2889/#2890 broke 5f8180 that way).
+  reader symbols (sa_modern#2889/#2890 broke 5f8180 that way).
 - **A dead call that holds it** (h0's form): the body `if (0) LOSBlockedBetweenPeds(NULL, NULL);`. It comes out at
   60b640, PlayerPed goes 1 → 0, the bytes are the same (68 of 68), copies the same, no count-fragile function
-  involved. It's #4216's class: dead code whose only proof is the emission order, so it's a FAKEMATCH (#4216) unless the
+  involved. It's gtasa-windows-matching#18's class: dead code whose only proof is the emission order, so it's a FAKEMATCH (gtasa-windows-matching#18) unless the
   user extends class K. Which call is unprovable: any later or held own function works.
 
-**For the maintainer:** the tagged dead call under #4216, or nullsub_409 stays out. Under "flip LINK 7 only at 0
+**For the maintainer:** the tagged dead call under gtasa-windows-matching#18, or nullsub_409 stays out. Under "flip LINK 7 only at 0
 functions out of order" (sources-only LINK), leaving it means the switch waits on it for ever, since no text exists.
 
 ## Both decisions, built

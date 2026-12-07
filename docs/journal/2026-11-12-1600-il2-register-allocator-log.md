@@ -1,6 +1,6 @@
 # 2026-11-12: il2, logging cl 13's register allocator
 
-Task: continue il1 (#2023): find the graph-colouring allocator in `C2.DLL` and log its decisions, try it on a "registers
+Task: continue il1 (sa_modern#2023): find the graph-colouring allocator in `C2.DLL` and log its decisions, try it on a "registers
 swapped" draft, and VC6's `C2.DLL` if time allowed.
 
 **Done**
@@ -31,7 +31,7 @@ copied (`mov ebx, eax`), as the draft's comment says. `if (gNumTexturePools != 0
 total at 25; pPool computed from the global there drops `i` to 21 and gives total edi and `i` ebx, but puts the count in
 esi with pPool. No natural form tried gives one range for the count below total, so it stays a draft.
 
-**Coordinator's question: `CCover::Update` (6997e0, #269)**, 25 against 26 `int zzN = 0;` probes: the integer allocation is
+**Coordinator's question: `CCover::Update` (6997e0, sa_modern#269)**, 25 against 26 `int zzN = 0;` probes: the integer allocation is
 the same (every `node` and `pick` line but for the listing's numbers), and so are the constant temporaries' lines. The
 only code that differs is the vehicle loop's Magnitude, the x87 sum's term order. What changes at 26 is that every C2
 temporary's number goes up by 32 (`tv1079` at 0 to 25 probes, `tv1111` at 26 to 57, `tv1143` at 58): C2 seems to start

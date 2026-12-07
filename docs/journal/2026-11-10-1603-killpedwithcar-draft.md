@@ -1,6 +1,6 @@
 # CPed::KillPedWithCar is a draft, and the near-miss drafts stay as they were
 
-PedFight.cpp's last named function in asm (#237, 5f0360, 4032 bytes), translated from Android's. This build's
+PedFight.cpp's last named function in asm (sa_modern#237, 5f0360, 4032 bytes), translated from Android's. This build's
 differs from Android's in the knocked-up arm: three cases on the vehicle's forward z (below -0.2, above 0.1, else), the
 heights summed as `pos + top * up` plus `rear * forward` or `front * forward`, the direction turned with `+= 2` and
 `-= 4`; the side test uses `ABS` and the forward test `CMaths::Abs` (Android has them the other way round), the play

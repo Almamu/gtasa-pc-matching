@@ -1,6 +1,6 @@
 # 2026-11-07: RealTimeShadow from source
 
-**Done:** 39 functions of #298 match. `CShadowCamera::SetCenter`, `MakeGradientRaster` and `DrawOutlineBorder` are drafts, and the 10 small
+**Done:** 39 functions of sa_modern#298 match. `CShadowCamera::SetCenter`, `MakeGradientRaster` and `DrawOutlineBorder` are drafts, and the 10 small
 functions from `sub_706C10` on stay in asm, as nothing shows what they belong to.
 
 **Learned:** this binary's shadows are simpler than Android's, and most of `CRealTimeShadow` and the manager were written from the asm. There are 16

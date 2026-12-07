@@ -1,4 +1,4 @@
-# 2026-11-19: hd67, tools/check-defaults.py, a lint for default arguments (#3358)
+# 2026-11-19: hd67, tools/check-defaults.py, a lint for default arguments (sa_modern#3358)
 
 **Done:** `tools/check-defaults.py` checks src/'s declarations against Android's defaults, defaults on definitions or
 differing between declarations, and calls passing a default explicitly (docs/decompiling.md, default arguments). Its
@@ -13,7 +13,7 @@ first report, on main at 1fba66ce2:
 - calls to check by hand 25: `CMatrix m(pRwMatrix, false)`, where the copy constructor also takes one argument (the
   types tell them apart, so they can be shortened too).
 
-**Learned:** a grep finds 552 `FindPlayerPed(-1)` (#3358's count): the one the tool doesn't count is in a comment
+**Learned:** a grep finds 552 `FindPlayerPed(-1)` (sa_modern#3358's count): the one the tool doesn't count is in a comment
 (Physical.cpp). Two calls on one line are two rows. Every out-of-line definition src/'s .cpp files have at the start
 of a line is parsed (8439 of 8439).
 

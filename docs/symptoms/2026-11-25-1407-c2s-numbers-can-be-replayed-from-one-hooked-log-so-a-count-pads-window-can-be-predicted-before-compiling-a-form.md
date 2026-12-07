@@ -4,8 +4,8 @@ Family: tools
 
 **Symptom:** a count pad (unused or incremented locals that only shift C2's symbol numbers) is tagged, and paying it
 means finding readable code that shifts the numbers the same way. Each candidate costs a compile, and the issue's
-history is a list of forms that missed by a few. Seen in #2101 (CTrain::DoTrainGenerationAndRemoval, train.cpp:807),
-#2104 (CCarCtrl::PickNextNodeToFollowPath, carctrl.cpp:4435) and #2671 (CCustomRoadsignMgr::CreateRoadsignAtomicA,
+history is a list of forms that missed by a few. Seen in sa_modern#2101 (CTrain::DoTrainGenerationAndRemoval, train.cpp:807),
+gtasa-windows-matching#1 (CCarCtrl::PickNextNodeToFollowPath, carctrl.cpp:4435) and sa_modern#2671 (CCustomRoadsignMgr::CreateRoadsignAtomicA,
 CustomRoadsignMgr.cpp:301).
 
 **Try:** replay the function's pool events instead (c2a, 2026-11-25, no PR; `~/.cache/gtasa-pc/fm/c2a/kit/c2sim.py`
@@ -32,15 +32,15 @@ Magnitude2D sites' numbers exactly (crK's measured table) and the window 20 to 2
 predicted the window 39 to 46; carctrl's unused locals plus one increment, 11 to 17 (40 logged compiles agree). With it,
 c2a proved the three blocked (numbers posted on each issue):
 
-- **#2101**: the SF search loop's square sum needs its x member at 682 or less. It needs a net +20 to +24 or -8 to -18
+- **sa_modern#2101**: the SF search loop's square sum needs its x member at 682 or less. It needs a net +20 to +24 or -8 to -18
   locals before the main arm's inline expansion; early temporaries don't matter. Each Magnitude2D site costs 9 to 11
   locals in the inliner, the only natural step that size. Every readable name measured is +1 or 0, and no readable form
   removes a local, as every one is a DWARF local or a by-value temporary the expression needs. The best honest total is
   +3 to +5. A payment is 20 one-symbol names, which aud44 ruled a pad.
-- **#2104**: two levers, +1 early temporary (an increment or a `UInt32` sum, which changes the code's length by two
+- **gtasa-windows-matching#1**: two levers, +1 early temporary (an increment or a `UInt32` sum, which changes the code's length by two
   instructions at every count) and +11 to +17 locals, which move the long-link test's FindLinkPointer members. Android's
   lane offsets and `OldDirY * OldLaneOffset` order are code-neutral but add nothing; the rest change code.
-- **#2671**: the four RwV3dAdd commutes put the temporary first only if `2 * tv mod 2048 > m` against trans's members.
+- **sa_modern#2671**: the four RwV3dAdd commutes put the temporary first only if `2 * tv mod 2048 > m` against trans's members.
   Bare, `tv1094`/`1098` against 239/241. It needs the temporaries three pools later (72 to 76 early temporaries at the
   top, or 39 to 46 pairs at the pad), three pools earlier, or trans among the first 32 locals. Readable changes leave
   the temporaries at 1094/1095 and move trans by up to 4. `vtab` as an RwV3d would cut 30 locals, but libGTASA's DWARF

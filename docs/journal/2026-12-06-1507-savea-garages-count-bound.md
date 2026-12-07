@@ -1,6 +1,6 @@
 # 2026-12-06: GARAGES' load bounds the garages' count (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CGarages::Load` reads `NumGarages` from the save into the global and copies that many garages into `aGarages` (`MAX_NUM_GARAGES`, 50) with no test. A broken or edited save wrote past it.
 

@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** a float stored to a stack variable is read again by the next statement. The original writes `fst [m];
 fmul [m]` (the value stays on the x87 stack and is used as one operand) where ours writes `fstp [m]; fld [m]; fmul [m]`,
 or the other way round. The x87 log's verdicts are the same in both builds (the variable is `x87 memory`, so this isn't
-the keep-or-spill rule of #2481), and the scheduler log already shows `fst` or `fstp; fld` as nodes, so the choice is
+the keep-or-spill rule of sa_modern#2481), and the scheduler log already shows `fst` or `fstp; fld` as nodes, so the choice is
 made before scheduling.
 
 **Try:** move a neighbouring statement. cl turns a store followed by a load of the same location into `fst` only when

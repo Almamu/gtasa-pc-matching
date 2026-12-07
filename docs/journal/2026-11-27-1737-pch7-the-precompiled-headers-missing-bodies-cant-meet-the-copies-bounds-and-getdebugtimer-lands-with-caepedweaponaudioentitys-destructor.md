@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (pch7) the precompiled headers' missing bodies can't meet the copies' bounds, and GetDebugTimer lands with ~CAEPedWeaponAudioEntity's destructor
+# 2026-11-27: sa_modern#3751 (pch7) the precompiled headers' missing bodies can't meet the copies' bounds, and GetDebugTimer lands with ~CAEPedWeaponAudioEntity's destructor
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools only, and the largest
 block left is the precompiled copies (141), the precompiled stubs and streaming.obj's 68 (cpo2's census). pchc fitted

@@ -1,4 +1,4 @@
-# 2026-11-20: dat7, seven files' `.bss` by initialisers, function statics and the reverse order (#2746)
+# 2026-11-20: dat7, seven files' `.bss` by initialisers, function statics and the reverse order (sa_modern#2746)
 
 **Done:** seven files' `.bss` sections are the original's and `data-rows.py` placed them. Three `.rdata` header
 constants and five `.CRT$XCU` entries came with them, and so did shopping.cpp's and Planes.cpp's, which were already
@@ -18,7 +18,7 @@ found but not yet placed.
 under `/Yu`, a global with an initialiser of zero is still in `.bss`, but it comes after the plain globals, in
 definition order, ahead of the header constants. pathfind.cpp's and CutsceneMgr_overlay.cpp's originals have such a
 run, in Android's order, where the plain ones are reversed. The `= 0`s stand for what the PC binary shows. Android's
-text has none (class K, #3296: text neither binary can spell out).
+text has none (class K, gtasa-windows-matching#16: text neither binary can spell out).
 
 Globals that come after a file's dynamically initialised ones are function statics where one function reads each,
 as osw.cpp's were. Each such global needs its config/aliases row renamed to the `__local_` static's name, or the link

@@ -1,7 +1,7 @@
-# 2026-12-04: the Antialiasing menu shows 8x, 16x and FXAA (aa1, #4941)
+# 2026-12-04: the Antialiasing menu shows 8x, 16x and FXAA (aa1, sa_modern#4941)
 
 **Done**
-- The user ruled on the port's labels after #4946: "we can set these values directly as they do not differ from
+- The user ruled on the port's labels after sa_modern#4946: "we can set these values directly as they do not differ from
   language to language". The port's extra levels in Display Setup > Advanced > Antialiasing now show as "8x" and
   "16x", not "4" and "5". FXAA is an entry after them, "FXAA": the port's FXAA with no multisampling. PC's own entries
   (OFF, "1" to "3") are unchanged. All of it is under `GTA_PORT`, with no GXT keys.

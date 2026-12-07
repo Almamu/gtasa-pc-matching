@@ -21,7 +21,7 @@ Android's Camera.cpp has; carctrl.cpp's boat steering is two tests (Android's `M
 An invented inline helper (a FAKEMATCH) is ruled out as a function by this, which its cleanup issue should be told.
 The 20 found on 73a51dc49 are in lnk5's journal entry.
 
-**Limits** (unc, #3901): a plain `static` function, not declared `inline`, that cl inlines at every call is written out
+**Limits** (unc, sa_modern#3901): a plain `static` function, not declared `inline`, that cl inlines at every call is written out
 too (a scratch unit's `static float H(float)`), so only a macro or the body at the call leaves nothing. The proof is by
 name: an inline the unit called under a name the original has a copy of (another object's, which LINK kept) leaves only
 a duplicate COMDAT, so it says nothing against calling that one. Bodies that differ only in brackets compile to the same

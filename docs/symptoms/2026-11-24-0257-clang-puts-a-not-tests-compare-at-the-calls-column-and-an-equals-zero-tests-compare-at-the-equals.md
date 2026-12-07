@@ -10,14 +10,14 @@ of the `!`. An `== 0` test puts the call at the condition's start and the compar
 `==`. `cHandlingDataMgr::FindExactWord` (6f4f30) has, 12 lines in, the `strncmp` call at 291:7 and `cmp r0, #0x0` with
 the `it eq; moveq r1, #0x1` select at 291:39 (re-read). That is the `==` of `\t\tif (strncmp(szLine, szKeyword, len)
 == 0)` exactly: the call at :7 and the 31-character call ending at :37. A `!` form puts the call at :8 and the compare
-with it. Written `if(!`, the call is at :7, but the compare goes to :6. aud39 (#4002) changed the line
+with it. Written `if(!`, the call is at :7, but the compare goes to :6. aud39 (sa_modern#4002) changed the line
 (handlingMgr.cpp:59). The exact splice gives 148/148 bytes and the same lists, and every row on that line now matches.
 
 Pair the rows by code offset, as for operand order
 ([11-24-0257](2026-11-24-0257-pair-a-lines-rows-by-code-offset-an-inversion-is-operand-order-and-an-operator-nearer-the-start-than-the-left-operands-shortest-spelling-puts-the-operands-the-other-way-round.md)):
 the compare's column is the evidence, and the call's column alone can't tell `!f(` from a spacing difference.
 
-**The same holds for a plain operand, and a row only libGTASA has rules a spelling out (neg, #4022).** neg spliced
+**The same holds for a plain operand, and a row only libGTASA has rules a spelling out (neg, sa_modern#4022).** neg spliced
 every accepted cl 13 function mapped to libGTASA word for word into Android's file and respelled each zero, null or
 false test one at a time. With clang, `if (x == NULL)` puts the operand's load and the `cbz` both at the condition's
 start, and `if (!x)` puts the branch at the `!` and the load one column right. `CIdleCam::ProcessTargetSelection`
@@ -37,12 +37,12 @@ Pair the rows in both directions. A row libGTASA has that a spelling doesn't giv
 `return nextBufferVertex == 0;`, stays (sprite2d.cpp:111). Only respellings that drop a literal were landed: the rows
 can't tell `0`, `NULL` and `false` apart, so `!x` to `x == 0` is never settled this way. Where both `== 0` and
 `== false` fit (`CRenderer::ProcessLodRenderLists`, `CEntity::IsVisible`'s second test, `GetNearestCarDoor`'s `!iDoor`
-against `(iDoor == 0)`, a line with one row), the line was left alone. lds23 (#4048) went through those leads again
-and settled none. aud42 (#4047) re-read all 66 by code offset. In Population.cpp's `IsCorrectTimeOfDayForEffect` the
+against `(iDoor == 0)`, a line with one row), the line was left alone. lds23 (sa_modern#4048) went through those leads again
+and settled none. aud42 (sa_modern#4047) re-read all 66 by code offset. In Population.cpp's `IsCorrectTimeOfDayForEffect` the
 gap rules out only `== 0`, as libGTASA's function is 17 lines against our 9. neg's scanner is
 `~/.cache/gtasa-pc/fm/neg/kit/negscan.py`, and its leads are in `fm/neg/leads.txt`.
 
-**The load-to-branch distance tells the three spellings apart, whatever the indentation (lds24, #4051).** On one line,
+**The load-to-branch distance tells the three spellings apart, whatever the indentation (lds24, sa_modern#4051).** On one line,
 `x == 0` puts the operand's load and the branch at the same column, `!x` puts the load one column right of the branch,
 and `0 == x` five right. `CTaskComplexFollowPatrolRoute::CreateFirstSubTask` (670e20) has `ldr r0, [r4, #0x1c]` and
 the `cmp`/`beq` both at TaskGoTo.cpp:6393:8, so it's `if (m_pRoute->GetSize() == 0)` (TaskGoTo.cpp:3716), changed

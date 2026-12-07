@@ -1,6 +1,6 @@
 # CClouds::RenderBottomFromHeight is a draft, 366 bytes off
 
-clouds.cpp's last named function in asm (#226, 7154b0, 2704 bytes), translated from Android's. This build's differs:
+clouds.cpp's last named function in asm (sa_modern#226, 7154b0, 2704 bytes), translated from Android's. This build's differs:
 the clouds' colour is the time cycle's fluffy bottom colour unscaled (Android's is 3/4 of it, which is what zsrv's
 comment on the issue saw), the alpha is the cloud alpha unscaled (no 2/3), the first loop draws 28 clouds and not 16,
 and every read of the random array is modulo 80, as `RandomArray[(i + 6) % 80]`. The random array (8d5658) and the

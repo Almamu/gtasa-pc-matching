@@ -69,7 +69,7 @@ public:
     virtual ~CPedModelInfo() { delete m_pHitColModel; }  // vtable 0
     virtual uint8 GetModelType() { return MI_TYPE_PED; }  // vtable 4
     virtual void SetClump(RpClump *pClump);  // vtable 16
-    // libGTASA's DWARF declares this (PedModelInfo.h:75); no libGTASA unit defines it: a payment (#3499)
+    // libGTASA's DWARF declares this (PedModelInfo.h:75); no libGTASA unit defines it: a payment (sa_modern#3499)
     void SetLowDetailClump(RpClump *);
     virtual void DeleteRwObject();  // vtable 8
     void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
@@ -86,7 +86,7 @@ public:
     void SetFlags(uint32 flags) { m_flags = flags; }
     // Android compares with 0, which gives neg/sbb in place of the setne of script12.cpp's copy (474600)
     bool GetFlag(uint32 type) { return m_flags & (1 << type); }
-    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (#3499)
+    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (sa_modern#3499)
     static RwTexture *GetLastFaceTexture();
     void SetFaceTexture(RwTexture *pTexture);
     CColModel *GetHitColModel() { return m_pHitColModel; }

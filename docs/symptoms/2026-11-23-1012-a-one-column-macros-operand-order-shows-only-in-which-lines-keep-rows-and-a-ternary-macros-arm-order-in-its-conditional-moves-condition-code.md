@@ -10,7 +10,7 @@ column test passes for every body you try. So it looks as if the body could be w
 **Try:** splice each candidate body into Android's file at every user with r15c. Then compare the set of lines that
 carry rows with libGTASA's, as well as the columns.
 
-- **Tail merging pins a commutative order (rsw10, #3917).** When two branches end in the same lerp shape, clang merges
+- **Tail merging pins a commutative order (rsw10, sa_modern#3917).** When two branches end in the same lerp shape, clang merges
   their tails, and the merged lines keep no rows. It does that only when the two products have their operands in the
   same order. Camera.cpp's track/move functions have an eased branch (`UNK_MACRO_51B850`) and a linear one
   (`UNK_MACRO_51A740`). libGTASA has rows on the x and y lines of both branches and none on either z: 16929/16930:27
@@ -18,8 +18,8 @@ carry rows with libGTASA's, as well as the columns.
   in `ProcessVectorMoveLinear(float)` (50d430). lds16's body for 51A740, `(a) + ((b) - (a)) * (t)`, kept rows on
   both z lines and lost the eased branch's y line. `(a) + (t) * ((b) - (a))` gives libGTASA's rows exactly, with no
   line-diff hunk. rsw10 changed it with the same bytes (Camera.cpp:146). Android's `#define` there came from PC-forms
-  wave 26 (#2705), so it was no evidence of its own.
-- **Elsewhere a commutative order ties (mbo, #3922).** mbo spliced every body variant of 33 function-like macros at
+  wave 26 (sa_modern#2705), so it was no evidence of its own.
+- **Elsewhere a commutative order ties (mbo, sa_modern#3922).** mbo spliced every body variant of 33 function-like macros at
   every user: 2,730 jobs, 2,598 of them compiled (`~/.cache/gtasa-pc/fm/mbo/kit/mkvar.py`, `vcmp.py`). Only Camera's
   two lerps are pinned this way. In 51B850, `((b) - (a)) * E` loses the rows on 16930, 16935 and 16936.
   `E * ((b) - (a)) + (a)` gathers the linear rows onto the eased x line, and it keeps a row on `ProcessFOVLerp`'s
@@ -29,8 +29,8 @@ carry rows with libGTASA's, as well as the columns.
 - **A two-operand ternary macro shows in rows (mbo).** If MIN's or MAX's compare is written the other way round (same
   select), 41 and 36 users get worse, and each loses rows at 4. With the arms swapped, 102 and 100 users get worse,
   losing rows at 5 and 7. No user got better. So our Maths.h:19-21 bodies, which are Android's
-  Maths.h's (#129, which isn't circular), are row-confirmed. ABS's `0 > (a)` ties.
-- **Where rows tie, the conditional move's condition code pins the order (mmx, #3928).** In
+  Maths.h's (sa_modern#129, which isn't circular), are row-confirmed. ABS's `0 > (a)` ties.
+- **Where rows tie, the conditional move's condition code pins the order (mmx, sa_modern#3928).** In
   `CAEVehicleAudioEntity::ProcessPlayerHeli` (4fe420), mbo's arms-swapped MIN fitted the ratio better. libGTASA's
   row 7230:16 is `vcmpe.f64 d16, d17` / `it gt` / `vmovgt.f64 d16, d17` (3b645c-3b6466), with d16 = the current
   frequency + 0.03 and d17 = `Frequency`. Row 7238:16 has `it lt` / `vmovlt` for the MAX. mmx's r15c splice of our
@@ -42,5 +42,5 @@ carry rows with libGTASA's, as well as the columns.
 A Camera.cpp splice compiles with the prelude's `#ifndef` copies of the file's macros
 (`~/.cache/gtasa-pc/fm/rsw10/kit/prelude-cam-rsw10.h`), not the file's own. So a body change needs the prelude
 changed too, or the splice tests the old body. mbo's `mkvar.py` avoids that by adding `#undef M` and the variant's
-`#define` at the prelude's end. DEGTORAD and RADTODEG have lived in Maths.h since #3908, and Android's files don't
+`#define` at the prelude's end. DEGTORAD and RADTODEG have lived in Maths.h since sa_modern#3908, and Android's files don't
 include it, so a splice of a file whose Android twin doesn't define them needs the prelude's pair.

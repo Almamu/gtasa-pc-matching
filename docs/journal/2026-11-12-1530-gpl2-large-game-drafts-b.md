@@ -1,7 +1,7 @@
 # Large game drafts, second list (gpl2)
 
-Game drafts (cl 13) over 1500 bytes scoring 0.95-0.97 on `draft-scores.py`, plus the 0.97+ ones #2002 didn't reach,
-skipping units with open PRs (carctrl, Vehicle, train, Automobile; and Camera, Physical and the rest of #2019's once it
+Game drafts (cl 13) over 1500 bytes scoring 0.95-0.97 on `draft-scores.py`, plus the 0.97+ ones sa_modern#2002 didn't reach,
+skipping units with open PRs (carctrl, Vehicle, train, Automobile; and Camera, Physical and the rest of sa_modern#2019's once it
 opened) and anything claimed in the last six hours.
 
 Matched:
@@ -21,7 +21,7 @@ instructions off from 21 but splits the keyboard arm's join), `RenderStoredShado
 bytes for instructions), `CWeaponEffects::Render` (742cf0). Looked at without new ideas: ProcessOneOccluder (71e5d0),
 CTaskComplexKillCriminal::CreateFirstSubTask (68dc60), PositionPedOutOfCollision (5e0820), UpdateCarAI (41da30).
 
-#2019's Magnitude() brackets don't move Process_AimWeapon, Process_FollowCar_SA or Process_FollowPed_SA.
+sa_modern#2019's Magnitude() brackets don't move Process_AimWeapon, Process_FollowCar_SA or Process_FollowPed_SA.
 
 Tooling: `ps` inside the sandbox doesn't see unsandboxed processes, so a pg2.py run moved to the background looked dead
 while it was still editing Camera.cpp; check with the sandbox off before starting another run on the same file. pg2.py

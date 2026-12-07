@@ -1,7 +1,7 @@
 # 2026-11-15: ComputeResponseLeaderEnteredCar matches with a dead flag block; two drafts measured (wl12b)
 
 **Done:** 5f8900 `CGroupEventHandler::ComputeResponseLeaderEnteredCar` matches with a one-statement dead debug-flag
-block before the followers' SetDefaultTask, tagged FAKEMATCH (#2707). Its only difference was the order of the inlined
+block before the followers' SetDefaultTask, tagged FAKEMATCH (sa_modern#2707). Its only difference was the order of the inlined
 SetTask's two GetTaskType calls; the block renumbers the inlined copy's temporaries (symptom
 2026-11-15-2259). Its funclet 83e0a0 goes with it.
 

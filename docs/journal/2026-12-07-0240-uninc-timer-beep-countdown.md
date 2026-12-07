@@ -1,7 +1,7 @@
-# 2026-12-07: a new mission timer beeps over its last 12 seconds, not the last script's count (GTA_FIXES, uninC, #4427)
+# 2026-12-07: a new mission timer beeps over its last 12 seconds, not the last script's count (GTA_FIXES, uninC, sa_modern#4427)
 
 An uninitialised read in PC's own code, found by uninC's fill differential of the Linux port over the game's reused
-static arrays (#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+static arrays (sa_modern#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** `COnscreenTimer::TimerEntry` is the one onscreen mission timer, handed out by `AddClock` and freed by
 `ClearClock`. uninC filled what `ClearClock` leaves (`SecsToStartBeeping`) when a timer was cleared. In AMBULAN

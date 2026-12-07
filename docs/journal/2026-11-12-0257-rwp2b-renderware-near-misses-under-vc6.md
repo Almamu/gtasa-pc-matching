@@ -5,12 +5,12 @@
   `_NodeClone` (805a20), `RwPalQuantAddImage` (80aa80), `_ForAllNodesWriteClusterAllocations` (80fc30),
   `_rxD3D9DefaultRenderCallback` (756df0), `LockPipelineExpandData` (8065e0), `RpWorldStreamRead` (762960).
 - `AllocateToLeaf`, `LeafAddPixel` (palquant.c) and `LockPipelineExpandData` (p2define.c) are `static` again, as in the
-  SDK's objects, now that a matched function calls them (part of FAKEMATCH #1649 and #475). `ReallocAndFixupSuperBlock`
+  SDK's objects, now that a matched function calls them (part of FAKEMATCH sa_modern#1649 and sa_modern#475). `ReallocAndFixupSuperBlock`
   can't be yet: as a static VC6 inlines it into `RxPipelineLock`, its only caller in the matching build.
 - babinwor.c's `WorldSectorStreamRead` and `PlaneSectorStreamRead` are compiled in the matching build (still drafts)
   for `RpWorldStreamRead`, which calls them.
 - Closer: `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) 1448 -> 6 bytes, `_rpMatFXD3D9AtomicMatFXBumpMapRender`
-  (814460) 59 -> 30 instructions, `RpGeometryCreate` (74ca90) 26 -> 19 (and without #563's format copy).
+  (814460) 59 -> 30 instructions, `RpGeometryCreate` (74ca90) 26 -> 19 (and without sa_modern#563's format copy).
 
 **Learned**
 - See docs/symptoms/2026-11-12-0253-* and -0254-*, and the extension of 2026-11-11-1446-*.

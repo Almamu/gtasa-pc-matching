@@ -1,6 +1,6 @@
-# 2026-11-23: def, strcasecmp and the screen scales in one place (#3906)
+# 2026-11-23: def, strcasecmp and the screen scales in one place (sa_modern#3906)
 
-The second part of #3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
+The second part of sa_modern#3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
 
 **Done:**
 - `strcasecmp` -> General.h, as `stricmp`, the CRT's old name, next to CGeneral::faststricmp, which calls the same
@@ -9,7 +9,7 @@ The second part of #3906. The inventory is in 2026-11-23-0631-def-one-home-for-t
   from <strings.h>.
 - Frontend.cpp, PedIntelligence.cpp and Population.cpp defined it as `_stricmp`. That's the same function, but not the
   same link: the old name comes through OLDNAMES, and which name a file calls decides where LINK pulls stricmp.obj
-  (#3752; only the original's files before AnimManager.cpp, the first direct reference, call the old name). So these
+  (sa_modern#3752; only the original's files before AnimManager.cpp, the first direct reference, call the old name). So these
   three now call `_stricmp` by name, as AnimManager.cpp already does. Each file still calls the same symbol, and the
   config/aliases rows don't change.
 - `HUD_X`/`HUD_Y` (hud.cpp, darkel.cpp, Main.cpp and Radar.cpp, all identical) and `SCREEN_SCALE_X`/`SCREEN_SCALE_Y`

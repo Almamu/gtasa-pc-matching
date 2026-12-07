@@ -1,7 +1,7 @@
 # 2026-11-15: why CamControl reloads PretendPlayerInAGarage at each garage test (camctl)
 
 **Asked.** 527fa0 `CCamera::CamControl` (655 masked) is Camera.cpp's biggest draft and holds the stubs 509860, 509880,
-509890 and 5098e0. #2635 traced its frame gap to PretendPlayerInAGarage, which the original reloads from [esp+11h] at
+509890 and 5098e0. sa_modern#2635 traced its frame gap to PretendPlayerInAGarage, which the original reloads from [esp+11h] at
 each garage test where ours keeps it in bl. Find why.
 
 **Found.** It's a plain local that cl 13 spilled whole:

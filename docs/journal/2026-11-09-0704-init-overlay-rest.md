@@ -1,6 +1,6 @@
-# 2026-11-09: Init_overlay.cpp's free functions (#215)
+# 2026-11-09: Init_overlay.cpp's free functions (sa_modern#215)
 
-**Done:** 27 of the 33 functions left in #215 match, plus `LoadDefaultDecisionMaker` (5bf400, filed under
+**Done:** 27 of the 33 functions left in sa_modern#215 match, plus `LoadDefaultDecisionMaker` (5bf400, filed under
 PedIntelligence.cpp but Android's Init_overlay.cpp function) so that its inlined `Set*DecisionMaker` copies are emitted
 here. `CCamera::Init` needed 30 members declared in `Camera.h` and `CCamera` padded to its 0xd78 bytes (the size its
 memset clears). `CTempColModels::Initialise` matched as Android writes it. Four placeholders at 5bfb40-5c0230 are

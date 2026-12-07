@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#the-register-allocator on 2026-11-15.
 Family: locals
 
 **Symptom:** two ranges in the colour log have the same `prio` and the one with the larger `order` is taken off first,
-where docs/decompiling.md said the smaller one goes first (#2348 saw it on 5d9780). It is the larger one, always: C2.DLL's
+where docs/decompiling.md said the smaller one goes first (sa_modern#2348 saw it on 5d9780). It is the larger one, always: C2.DLL's
 insertion into the sorted list (`107270f9`, colour_sorted_insert in the IDA copy under ida/reg) compares `prio` as a
 signed number, highest first, then `order` as an unsigned number, highest first, and a range equal on both goes in front
 of those already there, so of two exact ties the one put in later is coloured first. The list is built (`1072550c`) by

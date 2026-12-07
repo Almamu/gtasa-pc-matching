@@ -1,6 +1,6 @@
 # 2026-11-12: inl2, call/inline mismatches in game drafts by cost
 
-Task: after #2053's inline-cost measurements, scan every game draft for sites the original calls and we inline (or the
+Task: after sa_modern#2053's inline-cost measurements, scan every game draft for sites the original calls and we inline (or the
 reverse) and find the natural argument or expression form that gives the original's cost.
 
 **Done**

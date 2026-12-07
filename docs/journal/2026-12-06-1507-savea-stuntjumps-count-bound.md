@@ -1,6 +1,6 @@
 # 2026-12-06: STUNTJUMPS' load bounds the jumps' count (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CStuntJumpManager::Load` reads `m_iNumJumps` and loads that many jumps into what `mp_poolStuntJumps->New()` gives, with no test; past the pool's 256 `New` returns NULL and the read writes through it.
 

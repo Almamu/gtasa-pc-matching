@@ -7,7 +7,7 @@ has it, often assigned from a call (`CPed *medic = ...;`), and cl 13 gives the s
 
 **Try:** write the local at its DIE's lexical depth and line, then splice the exact text into Android's file with
 r15c and compare the local's location list, or its lack of one, and the DIE's depth and order. Don't take Android's
-form on trust. lcl (#4008) wrote 44 locals in 41 functions from rsw12's list of 169, all with the same cl 13 bytes and
+form on trust. lcl (sa_modern#4008) wrote 44 locals in 41 functions from rsw12's list of 169, all with the same cl 13 bytes and
 the fragile functions' rooms unchanged. Each list below was re-read:
 
 - **Unused declarations, where Android's assignment adds a range.** `CStreaming::StreamAmbulanceAndMedic` (40a2a0) has
@@ -28,10 +28,10 @@ the fragile functions' rooms unchanged. Each list below was re-read:
 
 An unused scalar, or a local whose class has an inline constructor, changed no cl 13 byte in any of these functions,
 PedGroup.cpp's and shopping.cpp's fragile ones included. Two kinds don't land. A no-location DIE that comes before the
-formal parameters is a function-local static clang removed (#3549): `GetCdErrorString`'s `cdErrors` and
-`SetEnvironmentMapCB`'s `coeff`. aud40 (#4025) has since found one of lcl's own, `LoadCutsceneData`'s `cutsceneImageId`,
+formal parameters is a function-local static clang removed (sa_modern#3549): `GetCdErrorString`'s `cdErrors` and
+`SetEnvironmentMapCB`'s `coeff`. aud40 (sa_modern#4025) has since found one of lcl's own, `LoadCutsceneData`'s `cutsceneImageId`,
 to be such a static, and declared it `static`. And where Android's form reproduces libGTASA under r15c but changes cl
-13's bytes, ours stays and is tagged: `LoadStreamedScript`'s `pScript` form, FAKEMATCH (#3818). Check first that the
+13's bytes, ours stays and is tagged: `LoadStreamedScript`'s `pScript` form, FAKEMATCH (sa_modern#3818). Check first that the
 local is the function's own and not an inlined callee's: lcl walked libGTASA's DIEs including the inlined_subroutine
 scopes, and all 44 are in the function's own scope
 ([11-19-2311](2026-11-19-2311-the-splice-test-compiles-one-candidate-at-a-time-in-androids-file-and-reads-code-rows-and-dwarf.md)).
@@ -42,7 +42,7 @@ Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md]
 form that libGTASA contradicts needs no FAKEMATCH tag, so a backed local that changes cl 13's bytes is now just left
 out, untagged. `pScript`'s tag above is history.
 
-**lcl's leads, landed (lds22, #4034), and a real name with the wrong value (lds23, #4048).** Each DIE and row below was
+**lcl's leads, landed (lds22, sa_modern#4034), and a real name with the wrong value (lds23, sa_modern#4048).** Each DIE and row below was
 re-read:
 
 - **A local that only holds a `new` result costs cl 13 nothing, and the `new` column gives its type's length.**
@@ -59,7 +59,7 @@ re-read:
   (780) with no location in the depth-3 block [+0xd8,+0xf0), after the formals, so it's not a static, and 784:35 fits
   `pClump = (RpClump*)pModelInfo->CreateInstance();`, not Android's `RwObject *pObj = ...` (:33). So it's an unused
   `RwObject *pObj;` at the start of that block (AnimManager.cpp:475).
-- **A DWARF name doesn't make our statement right: read its list.** aud40 (#4025) guessed that
+- **A DWARF name doesn't make our statement right: read its list.** aud40 (sa_modern#4025) guessed that
   TaskThreatResponse.cpp's two more `const float f2` locals were invented like WaitForBackup's. But `f2` is libGTASA's
   name in both functions. In `CTaskComplexInvestigateDeadPed::ControlSubTask` (697a00) its DIE is on 139, in a block,
   in D1 over [+0x118,+0x148), and `MagnitudeSqr` is inlined on 139 too. Ours and Android's `f2 = 1.0f; ...
@@ -69,7 +69,7 @@ re-read:
   already right (TaskThreatResponse.cpp:514).
 
 **A class's `operator new` is called through the PLT, so read the `new` column from the row at that call (cln,
-#4052).** clang 5's DWARF has no call column, and the pool `operator new` of `CTask`, `CEvent` and the rest is called
+sa_modern#4052).** clang 5's DWARF has no call column, and the pool `operator new` of `CTask`, `CEvent` and the rest is called
 through the PLT like `::operator new`. The row at that `blx` gives the `new`'s column, and the constructor's call sits
 4 columns right, at the class name. cln checked all 473 `return new X(...)` and `T *v = new X(...); return v;` endings
 against libGTASA's local DIEs and these columns. `CTaskComplexWalkRoundFire::CreateFirstSubTask` (6584e0) has a
@@ -81,7 +81,7 @@ copy, and the 77 .cpp `return new` endings have none holding the result, with th
 `T *v` locals are all libGTASA's. Match the DIEs without filtering by line: this function's inlined same-file callee,
 `ComputeDetourTarget`, has rows further down (2778, 2780), which hid it from cln's first pass.
 
-**A constant local gives a constant range from where it's declared (lds24, #4051).** `CPostEffects::SpeedFX` (7030a0)
+**A constant local gives a constant range from where it's declared (lds24, sa_modern#4051).** `CPostEffects::SpeedFX` (7030a0)
 has `fShiftTweak` on line 6392, the line before `fShiftU`, as the constant 400.0f (`DW_OP_constu 0x43c80000`) over
 [+0x15c,+0x400). Our `... / 400.0f` gave no such local, and Android's `fShiftTweak = shift` form gave a register range.
 `float fShiftTweak = 400.0f;` with both divides through it gives libGTASA's list, with the same bytes

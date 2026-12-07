@@ -92,7 +92,7 @@ static float fgMovingFogAlphaFader = 1.0f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's clouds.cpp has 150 of their 150 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints are Android's literals too: the moon's brightness, 220 at 03:40 and less by one a minute either side, the
 // stars' 60 minutes of fading and random twinkle (& 31, & 127), the shooting star's 8192 ms period and 64 paths, full
 // colour channels and alphas, the sky polys' 6 indices and 4 vertices a quad, the clouds' 512 and 256 unit wrap, the
@@ -250,7 +250,7 @@ void CClouds::Render()
             }
 
             // y is -0.0f in the original: the DWARF gives the inlined constructor's y (line 517) the constant 0x80000000,
-            // where the loop's (line 485) has 0x0, so -0.0f + the camera's y folds away (#454). Whether it was written
+            // where the loop's (line 485) has 0x0, so -0.0f + the camera's y folds away (sa_modern#454). Whether it was written
             // -0.0f or as an expression that folds to it can't be told from the binary
             CVector Coors(100.0f, -0.0f, 10.0f);
             Coors += TheCamera.GetPosition();
@@ -391,7 +391,7 @@ void CClouds::SetUpOneSkyPoly(CVector Coors1, CVector Coors2, CVector Coors3, CV
     TempBufferVerticesStored += 4;
 }
 
-// Matches with CMaths::MultNorm's product bracketed in Maths.h (was FAKEMATCH #2818, w16a 2026-11-16). From the grey
+// Matches with CMaths::MultNorm's product bracketed in Maths.h (was FAKEMATCH sa_modern#2818, w16a 2026-11-16). From the grey
 // colour on, the function is one block, scheduled in regions of 82 nodes, and each bracket leaves one more node at
 // each of the six inlined MultNorm calls. Those six nodes, all ahead of the first cut, put every region edge where the
 // original's is; without them the first poly's cut fell 6 nodes early.
@@ -897,7 +897,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.pos[i].y = pos.y + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
             ms_vc.pos[i].z = pos.z + CGeneral::GetRandomNumberInRange(-randomPositionShift, randomPositionShift);
 
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #798).
+            // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#798).
             // Android copies the whole vector, which here keeps
             // &ms_vc.pos[i] in a register and spills n
             pos.x = ms_vc.pos[i].x;
@@ -1155,7 +1155,7 @@ void CClouds::VolumetricCloudsRender()
             }
 
             // Accepted as the original's: RV, PC's own code excludes mobile's form
-            // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3489).
+            // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3489).
             // libGTASA's DWARF declares color as a CRGBA[3] (2096, as Android's
             // CRGBA color[3] = {CRGBA(r, g, b, alpha[0]), ...}); with that form cl calls PC's out-of-line CRGBA::CRGBA and
             // differs (1013 bytes, and MovingFogRender with it), where the asm stores the bytes

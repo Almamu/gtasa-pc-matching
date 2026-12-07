@@ -1,6 +1,6 @@
-# 2026-12-05: the mouse turns a car or quad in the air as far at every frame rate (GTA_FIXES, fpsAG, #4956)
+# 2026-12-05: the mouse turns a car or quad in the air as far at every frame rate (GTA_FIXES, fpsAG, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D19 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D19 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game

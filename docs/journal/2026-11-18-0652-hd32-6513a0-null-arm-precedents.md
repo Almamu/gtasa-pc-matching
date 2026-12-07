@@ -1,6 +1,6 @@
 # 2026-11-18: hd32, 6513a0: precedents for the null arm's zero (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I scanned the
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I scanned the
 matched game functions in the compact exe for zero stores on the path where a just-tested register is 0. I looked for a
 precedent of the draft's merged GetPosition/GetRight null arm. I applied the file's own local-variable habits to the
 water block, and ran a cl 13 permuter on the body for 20 minutes (2256 variants).

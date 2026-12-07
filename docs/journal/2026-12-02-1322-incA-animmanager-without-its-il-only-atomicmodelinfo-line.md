@@ -1,6 +1,6 @@
-# 2026-12-02: precompiled_anim.h without Draw.h and matrix.h; AnimManager.cpp's IL-only AtomicModelInfo.h line goes (#4435)
+# 2026-12-02: precompiled_anim.h without Draw.h and matrix.h; AnimManager.cpp's IL-only AtomicModelInfo.h line goes (sa_modern#4435)
 
-**Done:** FAKEMATCH #4435 is retired by a `.pch` list. AnimManager.cpp no longer reads AtomicModelInfo.h first for its IL. Its includes are now Android's (AnimManager.cpp:1-15), plus the BaseModelInfo.h line it already had. `precompiled_anim.h` (the ninth header, used by AnimManager.cpp alone) loses Draw.h and matrix.h.
+**Done:** FAKEMATCH sa_modern#4435 is retired by a `.pch` list. AnimManager.cpp no longer reads AtomicModelInfo.h first for its IL. Its includes are now Android's (AnimManager.cpp:1-15), plus the BaseModelInfo.h line it already had. `precompiled_anim.h` (the ninth header, used by AnimManager.cpp alone) loses Draw.h and matrix.h.
 
 **Evidence: the copy run's order.** The original's AnimManager.obj starts with ten `.pch` copies (4d3780-4d38b0):
 - CAnimBlendAssocGroup's three;
@@ -22,7 +22,7 @@ In one-unit compiles, matrix.h alone gives 2 out, and with Draw.h too, 0. A firs
 
 The list is a measured fit (one-unit compiles of real cl 13), not a known original list.
 
-**Gates** (`.wt/incA`, serial; main = 86f655aaa's gate run, this = the branch on 1b54afb45 (#4802 merged, same bytes)):
+**Gates** (`.wt/incA`, serial; main = 86f655aaa's gate run, this = the branch on 1b54afb45 (sa_modern#4802 merged, same bytes)):
 
 | | main | this |
 |-|-|-|
@@ -35,4 +35,4 @@ The list is a measured fit (one-unit compiles of real cl 13), not a known origin
 | strict | 20,215 exact, 0 SUSPECT | 20,215 exact, 0 SUSPECT |
 | count-fragile rooms (cwprobe --full) | all -9..+14 | all -9..+14 |
 
-Also: try-func --all 0 failed; `--nonmatching` builds; check-relocation and data-coverage (0x0 of 0xc3) as main's; no non-`.text` symbol moved (12,875); `.bss` 0 of 1,036 objects differ (bssdump). AnimManager.obj: all 105 functions are byte-identical with cl's label numbers normalised, every other section is identical, and only the COMDAT order and label numbers differ. objcmp (against #4809's objects) shows no other change but Stats.obj, which is #4809's own, and the three RenderWare objects whose timestamps differ in every build. cwprobe --full: all -9..+14 at 0, every room as main's. `count-windows.py --shifts -2:2 --check` passes, so `config/count-windows.csv` is unchanged. `gen-ide.py --check` passes.
+Also: try-func --all 0 failed; `--nonmatching` builds; check-relocation and data-coverage (0x0 of 0xc3) as main's; no non-`.text` symbol moved (12,875); `.bss` 0 of 1,036 objects differ (bssdump). AnimManager.obj: all 105 functions are byte-identical with cl's label numbers normalised, every other section is identical, and only the COMDAT order and label numbers differ. objcmp (against sa_modern#4809's objects) shows no other change but Stats.obj, which is sa_modern#4809's own, and the three RenderWare objects whose timestamps differ in every build. cwprobe --full: all -9..+14 at 0, every room as main's. `count-windows.py --shifts -2:2 --check` passes, so `config/count-windows.csv` is unchanged. `gen-ide.py --check` passes.

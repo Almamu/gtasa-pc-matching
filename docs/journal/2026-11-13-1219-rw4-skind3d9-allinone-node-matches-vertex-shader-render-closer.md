@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, skind3d9.c: the all-in-one node matches; the vertex shader render from 350 instructions off to 59
 
-Task: the drafts rw3's triage puts down to order. Claimed on #341.
+Task: the drafts rw3's triage puts down to order. Claimed on sa_modern#341.
 
 **Done**
 - `_rwSkinD3D9AtomicAllInOneNode` (7c7b90, 1232 bytes) matches and is accepted. No FAKEMATCH. Four things, each in the

@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: PC's building, day/night building and car pipelines on RWMBR's (lx13, #4451)
+# 2026-11-30: Linux port: PC's building, day/night building and car pipelines on RWMBR's (lx13, sa_modern#4451)
 
 **Done:**
 
@@ -32,12 +32,12 @@ CPU (balance 0.49-0.5 logged in a debug run, reinstanced each time without damag
 Every car in these frames takes the second env map (`xvehicleenv128`, the moving one) and the specular light; no
 material with PC's first env map (camera-space normal) or a building env map was in view, so those two forms are
 unchecked in frames. Side by side with the same build's effects switched off (a debug switch, not committed), the
-police car's panels and roof show the sheen and the specular highlight. Rebased on #4618 (skin2 and matfx), a last run draws the peds whole with the cars and buildings as above. #4601's crash still ends runs past ~2,400
+police car's panels and roof show the sheen and the specular highlight. Rebased on sa_modern#4618 (skin2 and matfx), a last run draws the peds whole with the cars and buildings as above. sa_modern#4601's crash still ends runs past ~2,400
 frames. The `-DGTASA_PORT_RENDERER=null` build still builds and links. Nothing in `src/` changed; matching gates: see
 the PR.
 
-**Left** (sub-issues of #4427): the first env map and the buildings' env maps checked in frames against the Windows exe
-(a scene with them, #4624); `RwD3D9SetLight(1, ...)` replaced RenderWare's light in slot 1 on PC, where the shader adds the
+**Left** (sub-issues of sa_modern#4427): the first env map and the buildings' env maps checked in frames against the Windows exe
+(a scene with them, sa_modern#4624); `RwD3D9SetLight(1, ...)` replaced RenderWare's light in slot 1 on PC, where the shader adds the
 specular light next to the three directionals; PC's `SetSurfacePropertiesWithSpecular` material (emissive from the
-prelit colour under `rxGEOMETRY_MODULATE`) against RWMBR's `_rwOpenGLLightsSetMaterialProperties` (#4602's lit
-materials, #4625); the rest of #4451 (d3d9raster, d3d9texdic, TexturePool, RwCam, StencilShadows, Main.cpp).
+prelit colour under `rxGEOMETRY_MODULATE`) against RWMBR's `_rwOpenGLLightsSetMaterialProperties` (sa_modern#4602's lit
+materials, sa_modern#4625); the rest of sa_modern#4451 (d3d9raster, d3d9texdic, TexturePool, RwCam, StencilShadows, Main.cpp).

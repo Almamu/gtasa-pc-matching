@@ -2,7 +2,7 @@
 
 ## Done
 
-- Four more of the stencil shadows (#300) match in `src/Game/Renderer/StencilShadows.cpp`, written from the asm:
+- Four more of the stencil shadows (sa_modern#300) match in `src/Game/Renderer/StencilShadows.cpp`, written from the asm:
   - `CStencilShadows__ListEntities` (711760). It drops the shadows that are no longer wanted and gives the vehicles,
     buildings and objects within 50 of the camera theirs: vehicles get type 2 and the rest type 1, up to the 64 there
     are.
@@ -12,7 +12,7 @@
     shadow strength.
 - `sub_710d50`, which draws every volume for `sub_7113b0`, is a draft. It has the same instructions as the original, with
   the colour stores scheduled after the positions.
-- `ListEntities` is a FAKEMATCH (#1525): `sub_710ba0` is a wrapper in `#pragma auto_inline(off)` around an inline the
+- `ListEntities` is a FAKEMATCH (sa_modern#1525): `sub_710ba0` is a wrapper in `#pragma auto_inline(off)` around an inline the
   other callers use, and the sector pass is a `__forceinline` helper.
 
 ## Learned

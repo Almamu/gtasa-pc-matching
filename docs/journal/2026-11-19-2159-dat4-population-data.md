@@ -1,4 +1,4 @@
-# 2026-11-19: dat4, four game files' `.data` from Android's definitions (#2746)
+# 2026-11-19: dat4, four game files' `.data` from Android's definitions (sa_modern#2746)
 
 The headers declared these globals, but nothing defined them, so the asm had their values. Each now has Android's
 definition, with its value, at Android's place. try-func.py on each file: 0 failed.

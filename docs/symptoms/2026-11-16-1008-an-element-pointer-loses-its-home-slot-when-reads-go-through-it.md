@@ -12,6 +12,6 @@ moves (CProjectileInfo::Update, 738b20: 18 masked lines off, then 196).
 **Try:** look for the loop's other reads by index (`gaArray[i].RemoveFXSystem(false)`) and send them through the pointer
 too. In 738b20 that alone took it from 196 to 7 lines: pInfo got its slot store before the `je` and its reloads in the
 heat seeker's part. Each read by index is another use of the i * 36 address, and these extra uses change how pInfo's
-range is coloured. Unless the rows back the pointer spelling, it's an invented form (FAKEMATCH #2820). The last 7 lines
+range is coloured. Unless the rows back the pointer spelling, it's an invented form (FAKEMATCH gtasa-windows-matching#10). The last 7 lines
 (moveVec's Magnitude summing z, y, x where the original sums x, z, y, and two alignment pads) were a count of valued
 locals: declaring vecTestPos and fx, fy, fz without their DWARF values gave the exact bytes.

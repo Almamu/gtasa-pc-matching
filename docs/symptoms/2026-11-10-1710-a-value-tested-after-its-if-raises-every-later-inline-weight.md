@@ -7,7 +7,7 @@ Family: calls
 **Symptom:** a big function inlines small helpers all through it that the original calls (`CVector::MagnitudeSqr`,
 `CMaths::Min`, `DotProduct`, `CVector * float`), while the few it inlines stay inlined, and `/d2inlT26` reproduces the
 original: the logging compiler's `weighted` scores are all about 2 to 3 times too low, from the first block on. Seen in
-`CPed::KillPedWithCar` (`5f0360`, #237), where Android's source tests the task type inside the `if` that fetches it:
+`CPed::KillPedWithCar` (`5f0360`, sa_modern#237), where Android's source tests the task type inside the `if` that fetches it:
 
 ```cpp
 int nActiveTaskType;

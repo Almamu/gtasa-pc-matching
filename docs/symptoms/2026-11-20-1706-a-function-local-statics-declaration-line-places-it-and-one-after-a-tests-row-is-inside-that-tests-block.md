@@ -8,7 +8,7 @@ and ours declares it at the top of the function, before an `if`, or at file scop
 
 **Try:** put it at its DIE's `DW_AT_decl_line`, read against the rows round that line. LLVM 5 lists every static at
 function level, so the DIE's parent says nothing about the block, but the line does: a static whose line comes after a
-test's row and before that block's end is the block's. aud7 (#3606) moved
+test's row and before that block's end is the block's. aud7 (sa_modern#3606) moved
 `CCam::Process_1rstPersonPedOnPC`'s (50eb70) static: its DIE is at 5031, the `GetIsTypePed()` test's row is 5029:8
 (`cmp r1,#3` / `bne` to 5234, the ped block's end) and the block's first local `posn` is at 5035, so the original had
 5029 `if`, 5030 `{`, 5031 the static. Android has it before the `if`. Same bytes, Camera.cpp 0 failed:
@@ -19,7 +19,7 @@ test's row and before that block's end is the block's. aud7 (#3606) moved
             static bool FailedTestTwelveFramesAgo = false;
 ```
 
-lds4 (#3612) placed eight more by their lines, each same bytes: `IKChain_c::MoveBonesToTarget`'s `testClampStuff`
+lds4 (sa_modern#3612) placed eight more by their lines, each same bytes: `IKChain_c::MoveBonesToTarget`'s `testClampStuff`
 (311, between `RtQuatRotate` at 308 and the `Limit` call at 313:16 inside its test), `cBuoyancy::ProcessBuoyancyBoat`'s
 `MellowNormal` (665, in the inner loop before the 666 line that uses it), `AddSplashParticles`' `velCap` (882,
 between `velMag` at 880 and the 883 test), `cTransmission`'s `FIRST_GEAR_EXTRA_VEL` (60) and `MAX_SPEED_LIMIT_RANGE`
@@ -36,7 +36,7 @@ between `velMag` at 880 and the 883 test), `cTransmission`'s `FIRST_GEAR_EXTRA_V
                 pCurrNode->Limit(m_blend);
 ```
 
-lds (#3591) had measured the first seven as plain locals and kept them at file scope as "named constants", reading
+lds (sa_modern#3591) had measured the first seven as plain locals and kept them at file scope as "named constants", reading
 a static as ruled out; their DIEs are all before `this`, so check where the DIE is, not only that it has no location. Moving a
 file-scope global in changes its config rows
 ([the data row](2026-11-20-1706-a-file-scope-global-moved-into-its-function-as-a-static-keeps-cl-13s-bytes-but-needs-its-own-data-row.md)).

@@ -1,6 +1,6 @@
 # 2026-11-08: CRadar::DrawLegend
 
-**Done:** `CRadar::DrawLegend` (5828a0, #184) matches. It's in `src/Game/FrontEnd/Radar.cpp`, after `DrawCoordBlip`. The file now includes `font.h` and `text.h`.
+**Done:** `CRadar::DrawLegend` (5828a0, sa_modern#184) matches. It's in `src/Game/FrontEnd/Radar.cpp`, after `DrawCoordBlip`. The file now includes `font.h` and `text.h`.
 
 **Learned:**
 - PC's prints each entry's name (`LG_01` to `LG_67`, through `TheText.Get`) 20 pixels to the right of the icon and 3 down. A 64-case switch on `legend_list_num` picks it. The icon code is Android's.

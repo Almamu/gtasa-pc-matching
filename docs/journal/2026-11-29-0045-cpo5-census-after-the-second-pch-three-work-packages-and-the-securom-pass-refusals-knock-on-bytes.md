@@ -1,9 +1,9 @@
-# 2026-11-29: #3751 (cpo5) census after the second `.pch`, three work packages, and the SecuROM pass's refusals as knock-on bytes
+# 2026-11-29: sa_modern#3751 (cpo5) census after the second `.pch`, three work packages, and the SecuROM pass's refusals as knock-on bytes
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only (LINK 7.0, no
-order emulation; #4308 waits on it). Take a fresh census on current main (after #4345, #4346 and #4347) of every copy
+order emulation; sa_modern#4308 waits on it). Take a fresh census on current main (after sa_modern#4345, sa_modern#4346 and sa_modern#4347) of every copy
 out of order and own function out of place, by cause and owner, with the LINK 7 image bytes each block accounts for.
-Give the 9 own functions with their causes, say what #4346's second precompiled header freed or moved, and flag what
+Give the 9 own functions with their causes, say what sa_modern#4346's second precompiled header freed or moved, and flag what
 nothing explains. Then write three independent work packages (disjoint files, each with a backed lever and an
 estimate) as ready-to-use briefs for the maintainer's agents wp4/wp5/wp6.
 
@@ -11,11 +11,11 @@ estimate) as ready-to-use briefs for the maintainer's agents wp4/wp5/wp6.
 - **230 copies** out of order (seq2) in 71 objects, and **9 own functions** out of place in 4 objects;
 - **88,842 bytes** of LINK 7 image difference (**85,938** patched);
 - `.text` 0x4184ea of 0x42afd9 in place (98.25%), and 812 of 883 objects at the original's address;
-- `.rdata` 0x47b1f in place (99.68%), 340 of 341 objects. The first one off is now Radar.obj's 8665c0, since #4347
+- `.rdata` 0x47b1f in place (99.68%), 340 of 341 objects. The first one off is now Radar.obj's 8665c0, since sa_modern#4347
   fixed AEWeaponAudioEntity's and carctrl's;
 - `.data` and every other section are 100%, and the build `matches` before and after the LINK 7 link.
 
-Nothing in src/ changed. This entry is docs only. On #3751: the census [7247661938](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247661938), and the briefs WP4 [7247667882](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247667882), WP5 [7247668144](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668144) and WP6 [7247668382](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668382).
+Nothing in src/ changed. This entry is docs only. On sa_modern#3751: the census [7247661938](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247661938), and the briefs WP4 [7247667882](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247667882), WP5 [7247668144](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668144) and WP6 [7247668382](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668382).
 
 ## Method
 
@@ -84,7 +84,7 @@ script10 563 and AnimManager 537 (14/0). The other 40 objects have under 450 byt
 | TaskAnims | ~CTaskComplexPlayHandSignalAnim | 3,386 (with its `??_G`) | the original holds it, ours doesn't (hlb) | implicit/virtual, no backed form |
 | Timer | UpdateVariables | 574 | the whole object; pchy's t4 `.pch` | the `.pch` (WP6's "Timer.h later" thread) |
 
-### What #4346's second `.pch` freed and moved
+### What sa_modern#4346's second `.pch` freed and moved
 
 - **Freed** (wp1 and cen10's figures, confirmed here): Physical 10,768 → 605, font 3,584 → 0 (own PrintChar in
   place), fluff 1,846 → 0, TaskBasic 1,746 → 0, WeaponInfo 415 → 0, IplStore 2,066 → 412, Collision 663 → 349, and
@@ -105,11 +105,11 @@ script10 563 and AnimManager 537 (14/0). The other 40 objects have under 450 byt
    - Physical's CMatrix::Rotate, Collision's operator/ and carctrl's CMatrix::GetUp are the same kind;
    - so these units' original `.pch` held the maths headers but not the ones after them. That's pchx's "maths-free"
      shape the other way round. It's evidence for WP6, not WP4.
-2. **Radar.obj's `.rdata` at 8665c0** is now the only `.rdata` object off its address (340 of 341). rdt's #4347 left
+2. **Radar.obj's `.rdata` at 8665c0** is now the only `.rdata` object off its address (340 of 341). rdt's sa_modern#4347 left
    it for a verdict.
 3. **The compact image's extra 2,904 bytes over the patched one.** The refusals explain 5,803 bytes in both, but
    not why the compact image is worse by exactly that amount. Not measured further.
-4. **Already proven blocked under today's model** (zsrv, 2026-11-28, #3750):
+4. **Already proven blocked under today's model** (zsrv, 2026-11-28, sa_modern#3750):
    - streaming's RequestAnimations: rqa. The only working form is an invented hold, FAKEMATCH, worth 19,449 bytes
      (89,953 → 70,504), for the maintainer;
    - pathfind's RemovePathRegion: pcb B. The original waits outside the P/F/S model;
@@ -139,10 +139,10 @@ Those are the maintainer's decisions (below).
   - Collision's ColLine.h and Placeable.h, AnimBlendUpdate's 2, carai's General.h and TaskPolice.h, phones' and
     script's Pad.h, Ped's PedIntelligence.h ×2, and one each in the rest.
 - **Lever:** the original's copy run places the line: an include line fitted to it goes in untagged with a comment
-  (the 12:43Z ruling, as in #4337, #4344, #4345 and #4347). In an empty-`.pch` unit every header is the unit's own text,
+  (the 12:43Z ruling, as in sa_modern#4337, sa_modern#4344, sa_modern#4345 and sa_modern#4347). In an empty-`.pch` unit every header is the unit's own text,
   so the copy run is the parse order itself. A row is copies-only if the header's first own copy sits at that place in
   the original's run (aud136's grading).
-- **Brief:** "Start on fresh main. Claim the files on #3751 first and re-read the thread; aud138 is auditing #4347
+- **Brief:** "Start on fresh main. Claim the files on sa_modern#3751 first and re-read the thread; aud138 is auditing sa_modern#4347
   (carctrl.cpp's record.h), so coordinate with it before touching carctrl.cpp. For each unit, highest bytes first,
   read the original's copy run against ours (cpo5's byobj.txt and seq2's s2_base.json) and build every single move of
   the row's include line (inc5's uc.py or uil2's trypar.py). Keep only moves that put the row in place with no own
@@ -170,9 +170,9 @@ Those are the maintainer's decisions (below).
   - TaskAnims 3,386 (the destructor) and StencilShadows 1,488 (two own functions), time-boxed.
 - **Lever:** libGTASA's definition order (dfp's defdie.py) where libGTASA has the unit, predicted with hld5's sim.py on
   an il-dump before any build. A hold the original has and ours lacks can come only from a backed order. A steering
-  call, a dead reference or `if (0)` is an invented hold construct: FAKEMATCH under #4323, so report it with its byte
+  call, a dead reference or `if (0)` is an invented hold construct: FAKEMATCH under gtasa-windows-matching#21, so report it with its byte
   value rather than land it.
-- **Brief:** "Start on fresh main. Claim on #3751 first, re-read, and check #3750 for zsrv's earlier outcomes on these
+- **Brief:** "Start on fresh main. Claim on sa_modern#3751 first, re-read, and check sa_modern#3750 for zsrv's earlier outcomes on these
   units (hld3, hld5, imp, cpx, hlb). For each object, highest bytes first, read the original's order against ours,
   il-dump the unit and run sim.py on libGTASA's definition order. Build only the orders sim.py predicts put the object
   in place, and land a definition-order move only with libGTASA's DIE lines (or Android's text) in its comment. Start
@@ -197,17 +197,17 @@ Those are the maintainer's decisions (below).
      npch rows, and maybe CustomBuildingDNPipeline's 2 CompressTranslationFloat8 rows. Both headers are precompiled, so
      price it as gng priced Streaming.h: every unit's order, every count window and `.bss`.
   2. **handy.h's and 2DEffect.h's bodies precompiled** (anc's E and G1: handy's GETANIMHIERARCHYFROMATOMIC 955 bytes,
-     2dEffect's held run 680 bytes, and #4344's ModelInfo DESTROYATOMIC copy all point that way). Measure handy.h, then
+     2dEffect's held run 680 bytes, and sa_modern#4344's ModelInfo DESTROYATOMIC copy all point that way). Measure handy.h, then
      2DEffect.h, at each position in precompiled.h, as wp1 did for sprite2d.h. handy.cpp is in NO_PCH_UNITS, so the
      ruling would have to change too.
   3. **The maths headers' place, by unit**: the 10 `epch` rows (IplStore's Min/CVector()/CVector2D, Physical's
      Rotate, carctrl's GetUp, Collision's operator/, script11's 2) and AnimBlendNode's InitSlerp (pcb D) say these units'
      original `.pch` had Maths.h/Vector.h/matrix.h precompiled but not what follows. Measure a second header holding
-     only the maths headers, for those units, with pcho's ev2.py. That needs the user's approval, as #4346 did.
+     only the maths headers, for those units, with pcho's ev2.py. That needs the user's approval, as sa_modern#4346 did.
   4. **Timer.h later** (anc F1: AEStaticChannel_PC's two waits need GetTimeInMilliseconds past about 9.1 KB of own IL;
      Timer's UpdateVariables, pchy's t4) costs 2 to 39 own functions at every place wp1 tried. Re-measure only with
      lever 3's result in hand.
-- **Brief:** "Start on fresh main. Claim on #3751 first and re-read. Land nothing in tools/ or precompiled.h without
+- **Brief:** "Start on fresh main. Claim on sa_modern#3751 first and re-read. Land nothing in tools/ or precompiled.h without
   the maintainer's ruling. Measure lever 1 first: it's a DWARF-backed home, so if every count window holds and `.bss`
   is the same, it can land as its own PR with every gate. Then price levers 2 and 3 per unit (pcho's evall2.py/ev2.py
   under `GTASA_PCH_FILE`), then as a full build (cpo5's measure.sh with imgattr). Report each one's copies, own
@@ -219,7 +219,7 @@ Those are the maintainer's decisions (below).
 
 ## For the maintainer (not packages)
 
-- **streaming's RequestAnimations:** rqa's `if (0) RequestIpl(index, flags);` is FAKEMATCH (#4323's class) and worth
+- **streaming's RequestAnimations:** rqa's `if (0) RequestIpl(index, flags);` is FAKEMATCH (gtasa-windows-matching#21's class) and worth
   -19,449 bytes, 22% of what's left. The census can't reach 0 copies without it or a new model.
 - **The 30 stub copies:** the names list is wp2's ([7245242261](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7245242261)). Only tag's CTagManager::CreateTagPipeline has a DWARF
   candidate. aud137's metric question about nullsub_212's place is also open.

@@ -7,7 +7,7 @@ Family: order
 
 **Try:** read that row as the operator at the start of a continuation line. Its column gives the indentation of the
 line break, and the compare's column on the same line places the rest of that line. `CGroupEventHandler::
-ComputeFleePedResponse` (5fa130, epi4 #3576): the `cmpne r1, #0x0; beq` is at 2957:2, and the `> 64.0f` compare's
+ComputeFleePedResponse` (5fa130, epi4 sa_modern#3576): the `cmpne r1, #0x0; beq` is at 2957:2, and the `> 64.0f` compare's
 constant load is at 2957:88. So the original had the test on two lines, the second starting with the `||` at column 2
 after one tab. With that line, the `>` falls exactly on column 88:
 

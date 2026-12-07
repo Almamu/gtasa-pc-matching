@@ -3,8 +3,8 @@
 Family: floats
 
 **Symptom:** a long branch-free block has the original's instructions, but from some point on the integer ones sit a
-place or two off among the x87 ones, and a pile of nested brackets (`(((((((xy + 1.0f))))))) * 0.5f`, FAKEMATCH #2302)
-was what matched. That's the 82-node region cut ([the scheduler](../decompiling.md#the-scheduler)): cl 13 makes one `#615`
+place or two off among the x87 ones, and a pile of nested brackets (`(((((((xy + 1.0f))))))) * 0.5f`, FAKEMATCH sa_modern#2302)
+was what matched. That's the 82-node region cut ([the scheduler](../decompiling.md#the-scheduler)): cl 13 makes one `sa_modern#615`
 per bracket pair round float arithmetic, nested pairs included, so the pile is just a count of nodes ahead of the cut.
 
 **Try:** spread the same count over single pairs a person would write, anywhere in the block ahead of the cut. In

@@ -13,7 +13,7 @@ from 184 to 169, and with the registers masked too from 93 to 86. It's still a d
   `if (pToGarageWeAreIn)` and is copied into CenterOfGarage inside the zone arm. All its stores are then in the zone
   arm, as the original's are. That placement is invented and is marked in the draft. Android's own placement (the
   copy ahead of the test) scores 649/186/95.
-- libGTASA gives VehicleApperance a one-instruction r0 range at GetArrPosForVehicleType's argument (#2788's shape).
+- libGTASA gives VehicleApperance a one-instruction r0 range at GetArrPosForVehicleType's argument (sa_modern#2788's shape).
   Declaring it changes nothing here.
 - Several other Android forms changed nothing or made it worse. The scores are in the draft comment.
 - The car garage's CenterOfDoorOne.z is an x87 range in ours (weight 1). The original keeps it in memory.

@@ -13,8 +13,8 @@ and bike constants as `static`s, and `ApplyFriction()` calling `CVector::Magnitu
 findings went to symptoms: calls in a sum follow the declaration order, a `static const float` keeps `powf`'s argument a
 float, and `CEntryInfoNode::Add` clears `m_pPrevious`.
 
-**Decided:** `TimeCycle.h` declares `GetAmbientGreen_BeforeBrightness` first (#973) and `RemoveAndAdd` walks a copy of
-its iterator (#972), both FAKEMATCHes. `CTaskSimpleClimb` got a padded layout up to `m_nHeightForPos`, beside #947's
+**Decided:** `TimeCycle.h` declares `GetAmbientGreen_BeforeBrightness` first (sa_modern#973) and `RemoveAndAdd` walks a copy of
+its iterator (sa_modern#972), both FAKEMATCHes. `CTaskSimpleClimb` got a padded layout up to `m_nHeightForPos`, beside sa_modern#947's
 declaration of the same class.
 
 **Next:** the rest of #6 (the inline copies at its edges, `ApplySpeed`, `ApplyFriction` with a colpoint, the collision

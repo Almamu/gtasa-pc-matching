@@ -2,10 +2,10 @@
 
 **Done:** four drafts in my area matched once their whole diffs were read again, rather than their comments:
 
-- `CPlantMgr::_ProcessEntryCollisionDataSections` (5dcd80, #228): the original loads the entry's triangle count, not
+- `CPlantMgr::_ProcessEntryCollisionDataSections` (5dcd80, sa_modern#228): the original loads the entry's triangle count, not
   the collision data's, into the register it decrements for the calls, and tests the two conditions apart, Android's
   way; `TestSphereBox(...)` is tested as it is, not `== true`.
-- `CTxdStore::Shutdown` (732000, #323): `delete ms_pTxdPool;` with no `if` round it (new symptom file).
+- `CTxdStore::Shutdown` (732000, sa_modern#323): `delete ms_pTxdPool;` with no `if` round it (new symptom file).
 - `CPhoneInfo::FindNearestFreePhone` (4542d0) and `GrabPhone` (454010, #46): the offset set member by member, as
   Android's FindNearestFreePhone has it, and GrabPhone's increment before a return of the sum less 1 (new symptom file).
 

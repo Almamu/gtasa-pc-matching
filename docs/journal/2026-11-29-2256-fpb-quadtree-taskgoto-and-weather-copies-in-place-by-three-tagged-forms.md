@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (fpb) QuadTree, TaskGoTo and weather's copies in place by three tagged forms
+# 2026-11-29: sa_modern#3751 (fpb) QuadTree, TaskGoTo and weather's copies in place by three tagged forms
 
-**Asked (maintainer, cpo9's package B, #3751 [7263331437](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7263331437)):**
+**Asked (maintainer, cpo9's package B, sa_modern#3751 [7263331437](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7263331437)):**
 fit package B's objects (Core, Animation, Audio, Task, Collision, Renderer) with the smallest form that places their
 copies, backed first, else tagged FAKEMATCH under the user's standing approval (1), each under its own cleanup issue.
 
@@ -8,13 +8,13 @@ copies, backed first, else tagged FAKEMATCH under the user's standing approval (
 
 | object | form | issue | seq2 copies out |
 |-|-|-|-|
-| QuadTree | InSector back at Android's place (after the FindSector pair, its QuadTree.cpp:164; backed, untagged), plus `#include "../Control/Route.h"` after QuadTree.h for the IL it gives (tagged) | #4415 | 5 → 0 |
-| TaskGoTo | AEPedSpeechAudioEntity.h, AEPedWeaponAudioEntity.h, Physical.h and pathfind.h ahead of TaskBasic.h, so pathfind.h's bodies are read on Ped.h's side | #4416 | 1 → 0 |
-| weather | an invented inline `WeatherAudioEntityDestructorUser` after AEWeatherAudioEntity.h: an early user of the implicit `~CAEWeatherAudioEntity`, which cl then writes ahead of weather.h's precompiled IsCloudy | #4417 | 1 → 0 |
+| QuadTree | InSector back at Android's place (after the FindSector pair, its QuadTree.cpp:164; backed, untagged), plus `#include "../Control/Route.h"` after QuadTree.h for the IL it gives (tagged) | gtasa-windows-matching#31 | 5 → 0 |
+| TaskGoTo | AEPedSpeechAudioEntity.h, AEPedWeaponAudioEntity.h, Physical.h and pathfind.h ahead of TaskBasic.h, so pathfind.h's bodies are read on Ped.h's side | sa_modern#4416 | 1 → 0 |
+| weather | an invented inline `WeatherAudioEntityDestructorUser` after AEWeatherAudioEntity.h: an early user of the implicit `~CAEWeatherAudioEntity`, which cl then writes ahead of weather.h's precompiled IsCloudy | sa_modern#4417 | 1 → 0 |
 
 ## Measured
 
-On main 7aededed0 (#4409, #4410 and #4412 in) and on this branch, with cpo9's kit (seq2, `link7.py --compare`,
+On main 7aededed0 (sa_modern#4409, sa_modern#4410 and sa_modern#4412 in) and on this branch, with cpo9's kit (seq2, `link7.py --compare`,
 `build.py --link-only --link7`, imgattr2 with `REF` the matching patched exe, bssdump):
 
 | | main | this branch |
@@ -36,7 +36,7 @@ TaskGoTo's 11 bytes of pad are left. Each unit's object has the same data sectio
   destructor, the FindSector pair and InSector, then the pool's four copies and the held rest. That's Android's
   definition order (InSector after FindSector) once DoesIntersect's `.pch` record comes ahead of the unit's functions,
   so InSector isn't held on it; GetAllMatching and ForAllMatching call InSector ahead of its body and wait, as in the
-  original. #3777 had moved InSector up to fit the held order; with the extra IL, Android's place is the one that fits.
+  original. sa_modern#3777 had moved InSector up to fit the held order; with the extra IL, Android's place is the one that fits.
   Of 385 headers tried after QuadTree.h, 38 give the order, and 4 add no data to the object (Route.h, TaskGoTo.h,
   TaskInterior.h, TaskPolice.h). Physical.h and the rest bring Camera.h's constants into QuadTree.obj, which build.py
   catches (`ms_pQuadTreeNodePool's section ... is 8 bytes`).

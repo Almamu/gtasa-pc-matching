@@ -1,8 +1,8 @@
-# 2026-11-30: (mrw) magic numbers: RenderWare's heaps, images, strings, tristrips and all-in-one nodes (#4550, part of #4452)
+# 2026-11-30: (mrw) magic numbers: RenderWare's heaps, images, strings, tristrips and all-in-one nodes (sa_modern#4550, part of gtasa-windows-matching#32)
 
 ## Done
 
-- The files x6c's #4552 held during the first RenderWare PRs, plus the two all-in-one nodes the driver PR left:
+- The files x6c's sa_modern#4552 held during the first RenderWare PRs, plus the two all-in-one nodes the driver PR left:
   - baimage.h/.c: the format extension length (`rwIMAGEFORMATEXTENSIONLENGTH`, also the room RwImageFindFileType's
     path search leaves), the gamma table size, the path's and scratch memory's first sizes, RwImageRead's path room, and
     ImageCopy's depth-pair switch as `IMAGECOPYDEPTHS(src, dst)`.

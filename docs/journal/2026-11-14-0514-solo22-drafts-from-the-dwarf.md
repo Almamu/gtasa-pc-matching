@@ -1,6 +1,6 @@
 # 2026-11-14: solo22, game drafts read against the original's DWARF
 
-**Done:** after the logging compiler's fix (#2402), went through the free game drafts between about 40 and 150
+**Done:** after the logging compiler's fix (sa_modern#2402), went through the free game drafts between about 40 and 150
 masked differences with `../gtasa-android/tools/locals.py` and `lines.py --cols`. Two moved:
 - `CAnimManager::LoadAnimFile` (4d47f0): two `pAnimBlock`s and the ANP2/ANP3 path returning with its own copy of the
   tail, as the DWARF and Android have them (symptom 2026-11-14-0514): 1003 bytes to 615, 71 instructions by shape to
@@ -12,7 +12,7 @@ Read only, unchanged, released: 606ba0 (the DWARF has the draft's structure; the
 (Android's is OpenGL), 5dad00 (locals and lines are the draft's), 6669d0 (the line table's call layout doesn't decide
 the y store).
 
-**Skipped:** WaterLevel.cpp (#287, zyqvolt's), Events.cpp, the audio units, Vehicle.cpp and carai.cpp (held by
+**Skipped:** WaterLevel.cpp (sa_modern#287, zyqvolt's), Events.cpp, the audio units, Vehicle.cpp and carai.cpp (held by
 others), RenderWare, and the rewritten (R) rows of solo19's ranking.
 
 **Next:** 4d47f0's scratch turn after the ANP3 reads and new's result in esi; 58a330's ATan2 arguments stored ahead

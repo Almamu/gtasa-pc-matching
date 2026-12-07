@@ -9,4 +9,4 @@ so it's `ClumpOffset` now, as Android has it.
 
 **Decided:** the bits with no name on Android are `m_bUnknown<mask>`, placeholders in the same union.
 
-**Next:** `AnimBlendNode.cpp` (#101) and `RpAnimBlendClump.cpp` (#108), which are ready and only wait for these headers.
+**Next:** `AnimBlendNode.cpp` (sa_modern#101) and `RpAnimBlendClump.cpp` (sa_modern#108), which are ready and only wait for these headers.

@@ -1,6 +1,6 @@
-# 2026-11-30: CPedIntelligence::ClearTaskEventResponse after GetTaskSecondarySay (#4475)
+# 2026-11-30: CPedIntelligence::ClearTaskEventResponse after GetTaskSecondarySay (sa_modern#4475)
 
-**Done:** EventHandler.obj's last copy out of order, CPedIntelligence::ClearTaskEventResponse (4b8610, one of #4475's
+**Done:** EventHandler.obj's last copy out of order, CPedIntelligence::ClearTaskEventResponse (4b8610, one of sa_modern#4475's
 90), is in place. PedIntelligence.h defines it in the class after GetTaskSecondarySay instead of after AddTaskDefault.
 Measured on main 3287c86b5:
 
@@ -26,4 +26,4 @@ one wider than the file's).
 has it and which copies place it, as the header's other fitted members (IsPedStuckInAir, IncrementAngerAtPlayer) are
 (original layout as evidence, 2026-11-28).
 
-**Next:** the other 89 copies are in #4475's census (cen11).
+**Next:** the other 89 copies are in sa_modern#4475's census (cen11).

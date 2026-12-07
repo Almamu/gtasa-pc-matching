@@ -1,4 +1,4 @@
-# 2026-11-07: FileLoader_overlay.cpp (#152)
+# 2026-11-07: FileLoader_overlay.cpp (sa_modern#152)
 
 **Done:** 47 of the chunk's 64 functions match and one is a draft. The 5b3660-5b9390 range is its own unit, as Android
 has `FileLoader_overlay.cpp` beside `FileLoader.cpp`: it's `src/Game/Core/FileLoader_overlay.cpp`. The four functions in
@@ -9,7 +9,7 @@ renamed to their Itanium names.
 
 **Learned:** PC's overlay differs from Android's in places: the path node loaders call PC-only `CPathFind` nullsubs
 with other arguments, `CVehicleModelInfo::SetupCommonData` keeps the vehicle TXD in a global and has no remap loop, and
-`LoadObjectInstance` has no fixups for single instances. Character tests in the parsers compare unsigned (#900).
+`LoadObjectInstance` has no fixups for single instances. Character tests in the parsers compare unsigned (sa_modern#900).
 `LoadCollisionFile(const char *, uint8)` keeps Android's bug of a new `CColModel` in an inner variable, so the outer one
 keeps its last value.
 

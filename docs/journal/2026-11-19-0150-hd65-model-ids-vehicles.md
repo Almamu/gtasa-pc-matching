@@ -1,4 +1,4 @@
-# 2026-11-19: hd65, Vehicles' literal model IDs to ModelIds.h's names (#3350)
+# 2026-11-19: hd65, Vehicles' literal model IDs to ModelIds.h's names (sa_modern#3350)
 
 **Done:** the 12 files of src/Game/Vehicles that compare, assign, request or switch on a literal model ID use
 `MODEL_*` from Core/ModelIds.h, which each of them includes (and only they): Automobile.cpp (204), Vehicle.cpp (176),

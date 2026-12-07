@@ -13,10 +13,10 @@ row below was re-read:
 
 - **An inlined base at decl+0 is implicit, and on a list line it was written.** `CEventSexyVehicle::CEventSexyVehicle`
   (4af010) is declared at 4319, inlines `CEvent::CEvent` at call line 4320, stores `m_pSexyVehicle` at 4321:3 and has
-  its `{` row at 4322:1. Our implicit base put the call on the decl line. aud42 (#4047) wrote `: CEvent(),` there and
+  its `{` row at 4322:1. Our implicit base put the call on the decl line. aud42 (sa_modern#4047) wrote `: CEvent(),` there and
   in nine more Events.cpp constructors, which moved every splice's call line to decl+1 with the same ARM and cl 13
   bytes (Events.cpp:2655-2658). The control is `CEventCopCarBeingStolen` (4b1740): declared at 6671 with `CEvent` at
-  6671, so it keeps its implicit base. aud41's out-of-line rule (#4032, in
+  6671, so it keeps its implicit base. aud41's out-of-line rule (sa_modern#4032, in
   [the mem-initializer file](2026-11-24-0257-a-constructors-mem-initializer-stores-keep-the-lines-theyre-written-on-so-libgtasas-store-lines-give-the-lists-order-and-stores-above-the-brace-row-are-a-list.md))
   only read `bl` rows, so it couldn't see these.
 - **Count from the decl line or the `{`.** `CTaskComplexSitDownThenIdleThenStandUp` (631460) is declared at 1670,
@@ -34,7 +34,7 @@ row below was re-read:
 - **A same-class helper at decl+2 whose stores are on its own lines is a body of one call.**
   `CPlaceName::CPlaceName` (571f10) is declared at 30, inlines `CPlaceName::Init` at call line 32, has its store rows
   on Init's lines (user.cpp:39:11 and 40:8) and its `}` at 33:1. `CCurrentVehicle::CCurrentVehicle` (572030) is
-  declared at 214, inlines `CCurrentVehicle::Init` at 216, stores at 221:18 and has its `}` at 217:1. mil2 (#4042) wrote
+  declared at 214, inlines `CCurrentVehicle::Init` at 216, stores at 221:18 and has its `}` at 217:1. mil2 (sa_modern#4042) wrote
   both as `{ Init(); }` (user.cpp:102-105, 145-148), and the splice reproduces the `}` row four lines before the store.
   Android's direct stores aren't the original's text here. The other constructors whose libGTASA copy inlines a
   same-class helper (CFire, CDecision, CPedClothesDesc, `CMatrix(RwMatrix *)`, CWeapon and others) already call it on
@@ -50,7 +50,7 @@ line. Leads: `CTaskComplexWander`'s two `CNodeAddress` entries are explicit at d
 below), and `CTaskComplexKillPedOnFootArmed`'s two `CVector` entries are adjacent (decl+15/+16) where ours are at decl
 +18 and +20.
 
-**The column says it too, and the leads are settled (bse #4057, mil3 #4055).** bse spliced all 555 cl 13 constructors
+**The column says it too, and the leads are settled (bse sa_modern#4057, mil3 sa_modern#4055).** bse spliced all 555 cl 13 constructors
 that map to libGTASA, each whole definition word for word. For every base or member constructor call at depth 0 it
 took the line relative to `DW_AT_decl_line`: an inlined call's `DW_AT_call_line`, or the row at an out-of-line `bl`.
 clang puts an implicit initializer on the signature line at the column of the constructor's unqualified name. An

@@ -2,7 +2,7 @@
 
 ## Done
 
-- `src/Game/Audio/UserTracks.cpp` is the PC's user track player (#136), `CUserTracksStuff` (b6b970), written from the
+- `src/Game/Audio/UserTracks.cpp` is the PC's user track player (sa_modern#136), `CUserTracksStuff` (b6b970), written from the
   asm, as Android doesn't have it. It scans My Documents' "User Tracks" (and the shortcuts in it) on a thread, writes
   the paths to `sa-ufiles.dat` and a `tUserTrackInfo` for each (offset, length, type) to `sa-utrax.dat`, and makes a
   decoder for a track by its extension's type: Ogg Vorbis, WAV, Windows Media, or QuickTime.

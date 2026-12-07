@@ -1,12 +1,12 @@
 # 2026-11-17: 816a80 matches through uvAnim's own register (b81c)
 
-**Done:** `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) MATCHES (FAKEMATCH #2992). Its SDK object
+**Done:** `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) MATCHES (FAKEMATCH sa_modern#2992). Its SDK object
 (rpmatfx.lib's effectPipesD3D9.obj) is byte-identical to the exe, and the draft was 6 lines off it, registers only.
 
 **What was found:**
-- The `?:` route's `prefer:` lines (#2984's tie lever) give nothing to tip: at the matrix's pick its only uncoloured
+- The `?:` route's `prefer:` lines (sa_modern#2984's tie lever) give nothing to tip: at the matrix's pick its only uncoloured
   neighbours are dispatch (no preference) and the constant 6, so nothing can raise eax above ecx without code.
-- Scanning #2900's 74 variant logs for uvAnim's references in the arm and call blocks found one outlier, s5's
+- Scanning sa_modern#2900's 74 variant logs for uvAnim's references in the arm and call blocks found one outlier, s5's
   `uvAnim = matFXData ? P : P`: uvAnim was used in both blocks (a real range, not forwarded), its piece preferred eax
   but had eax taken by matFXData's range (still live for dualData's address), so it took ecx and the matrix took edx
   (3 masked, an extra `mov ecx, eax`).

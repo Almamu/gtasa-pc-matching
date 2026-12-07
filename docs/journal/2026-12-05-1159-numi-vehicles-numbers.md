@@ -1,7 +1,7 @@
-# 2026-12-05: (numI) the small vehicle files' numbers named (#4452)
+# 2026-12-05: (numI) the small vehicle files' numbers named (gtasa-windows-matching#32)
 
-Five vehicle files with no #4452 note yet: Trailer.cpp, train.h, Transmission.cpp, MonsterTruck.cpp and
-ModelInfo/VehicleModelInfo.h. num1's #4975 note covers the tuning floats in the big vehicle files and numB's #5244 named
+Five vehicle files with no gtasa-windows-matching#32 note yet: Trailer.cpp, train.h, Transmission.cpp, MonsterTruck.cpp and
+ModelInfo/VehicleModelInfo.h. num1's sa_modern#4975 note covers the tuning floats in the big vehicle files and numB's sa_modern#5244 named
 Automobile.cpp's per-wheel subscripts; this extends both to these files.
 
 ## Done

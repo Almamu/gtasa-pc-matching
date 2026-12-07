@@ -18,16 +18,16 @@ tag, when:
 
 Precedents:
 
-- **#4172's `dst`** (d3d9vertexdeclaration.c:122 onwards). Each of InstWeights' 15 cases declares
+- **sa_modern#4172's `dst`** (d3d9vertexdeclaration.c:122 onwards). Each of InstWeights' 15 cases declares
   `RwUInt8 *dst = mem;` at its block's top and walks it. That is one walking pointer per case, uniform over every
   case, with no counted subset. libGTASA's RW DWARF has the same style: `_rwRasterSetFromImage8888` declares
   `palette` in its case block, beside function-level x and y. aud73 accepted it. The sibling Inst functions keep a
   function-level dst, a style difference the ruling allows.
-- **#4178's `inNormal`** (skind3d9generic.c:263). `const RwV3d *inNormal = originalNormals;` names this vertex's
+- **sa_modern#4178's `inNormal`** (skind3d9generic.c:263). `const RwV3d *inNormal = originalNormals;` names this vertex's
   input normal and carries all 27 normal reads in the nine normal sums. aud76 measured why it can't go further:
   an `inVertex` as well is 32 lines off, testing `if (inNormal)` is 4, and declaring it first in the loop is 4.
   Without it, the function is 8 lines off.
-- **#4183's `h`** (d3d9dxttex.c:1287). `h = levelHeight;` is the height half of the `w`/`h` pair, and every
+- **sa_modern#4183's `h`** (d3d9dxttex.c:1287). `h = levelHeight;` is the height half of the `w`/`h` pair, and every
   compressed-height use goes through it (`>>= 2`, the zero clamp, the `h * w` product). levelHeight no longer
   changes meaning halfway through the block. Without `h`, 81f360 differs (aud79).
 - **Support only: libGTASA's RW DWARF has the same kind of pointer and size copies.** These are inCur (five times),

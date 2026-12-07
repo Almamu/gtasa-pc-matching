@@ -1,7 +1,7 @@
 # 2026-11-22: symptoms from the rsw7, aud25, fin, icl, lds14 and ool passes (doc28)
 
-**Done:** wrote up the rules from rsw7 #3836, aud25 #3837 (the part doc27 didn't take), fin #3838, icl #3839, lds14
-#3845 and ool #3846 that no symptoms file had yet. I worked on origin/main e157a57f5 with #3846's branch merged in,
+**Done:** wrote up the rules from rsw7 sa_modern#3836, aud25 sa_modern#3837 (the part doc27 didn't take), fin sa_modern#3838, icl sa_modern#3839, lds14
+sa_modern#3845 and ool sa_modern#3846 that no symptoms file had yet. I worked on origin/main e157a57f5 with sa_modern#3846's branch merged in,
 since its notes are cited. I checked the claims against that tree (the forms and RV notes cited), config/matched's
 rows, PC's exe and libGTASA's DWARF dump. In PC's exe, 6b5a10 calls 4afcf0 twice and 6be310 never, 53d7a0, 6a8c00 and
 736a50 make no call to 7170c0, and 53f2d0 makes none to 53f220. nol5's dump has 82,661 inlined records, all with

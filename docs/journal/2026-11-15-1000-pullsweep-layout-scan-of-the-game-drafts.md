@@ -8,7 +8,7 @@ padding, if-conversion, register choice or content. Those that are layout:
 - 455000 `CPickups::RenderPickUpText`: MATCHED. The string choice's `else continue;` is a NULL test on StringToPrint
   after the chain. Its arm then sits between the insert arm and the join, so the join is pulled
   (docs/symptoms/2026-11-15-1000-*). It needs the dead WeaponType store to be kept (`volatile`) and the loop's
-  increments swapped (FAKEMATCH #2610).
+  increments swapped (FAKEMATCH sa_modern#2610).
 - 604500 `CCollisionEventScanner::ScanForCollisionEvents`: fMinVel as an if/else. The original branches with a `jmp`
   over the default, where Android's default-first form stores, then overrides. 2713 -> 2118 bytes. Still a draft.
 - 68dc60 `CTaskComplexKillCriminal::CreateFirstSubTask`: the original's dead-store block and the shared `return NULL`

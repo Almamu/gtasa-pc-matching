@@ -5,7 +5,7 @@ Family: flow
 **Symptom:** a VC6 statement macro in the SDK's MACRO_START/MACRO_STOP is what makes the cross-jumper keep the exe's
 copy of a shared tail
 ([11-26-0159](2026-11-26-0159-vc6-cross-jumps-into-a-do-while-0-statement-macros-copy-so-the-sdks-macro-start-stop-picks-which-arms-check-survives.md):
-#4167's D3D9CUBEFORMATSET in RwD3D9RasterStreamReadDDS, 81f360). It looks as if every use's wrapper counts, or as if
+sa_modern#4167's D3D9CUBEFORMATSET in RwD3D9RasterStreamReadDDS, 81f360). It looks as if every use's wrapper counts, or as if
 the macro could be cut down to the one arm that needs it.
 
 **Try:** find the arm that decides. aud71 (no PR) swapped each variant into d3d9dxttex.c on its own and ran whole-file
@@ -28,7 +28,7 @@ try-func. The arms are R8G8B8, X8R8G8B8 and R5G6B5 (RGB), then X8R8G8B8, A1R5G5B
 So VC6 keeps the later arm's copy of a shared tail once that copy sits inside a do/while(0), whether or not the earlier
 copy is wrapped too. Wrapping only the earlier copy keeps the earlier arm's copy, as wrapping neither does. Only the RGB
 X8R8G8B8 arm's wrapper matters (main's d3d9dxttex.c:848), and the other five uses are byte-inert. A bare `do { } while
-(0);` in that one arm matches as well, and that would be the steering kind #2672 tags (do/while(0) loops written into a
+(0);` in that one arm matches as well, and that would be the steering kind gtasa-windows-matching#4 tags (do/while(0) loops written into a
 function body to move the compiler). So don't "simplify" the macro down to one wrapped arm. Used in all six arms, the
 wrapper is just how a multi-statement macro is written: the SDK wraps about 130 statement macros in
 MACRO_START/MACRO_STOP (46 lines of rwplcore.h, 17 of rwcore.h).
@@ -45,7 +45,7 @@ MACRO_START/MACRO_STOP (46 lines of rwplcore.h, 17 of rwcore.h).
 
 A MACRO_START macro in an inlined callee adds 7 to the callee's size, and each RWRETURNVOID() closing adds 1. In
 d3d9rendst.c, closings in every void function push RwD3D9SetRenderState to 77 nodes and break three functions, so the
-original doesn't close every void function that way (#2167, d3d's journal).
+original doesn't close every void function that way (sa_modern#2167, d3d's journal).
 
 **An open question for the maintainer.** D3D9CUBEFORMATSET is invented (named and marked under the naming rule) and
 holds a `return NULL;`. The SDK does write statement macros with a return in them: RWRETURN and RWRETURNVOID under
@@ -56,4 +56,4 @@ ruling it is still a plain form, and aud71 left it untagged. CONTRIBUTING keeps 
 an invented `#define` is one is the maintainer's call. aud71 reads the inline clause as being about inline functions
 (their placement, and the symbols they cost in the normal build, which a `#define` doesn't). Invented, marked macros
 are untagged elsewhere: FX_RAD2DEG (fxManager.cpp:67) and CALCULATEBUMPEDVERTEX (effectPipesD3D9.c:116). If the ruling
-goes the other way, the fix is a `FAKEMATCH (#3039)` note on the `#define`, and the goto removal stays.
+goes the other way, the fix is a `FAKEMATCH (sa_modern#3039)` note on the `#define`, and the goto removal stays.

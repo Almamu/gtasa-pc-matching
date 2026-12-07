@@ -1,6 +1,6 @@
-# 2026-11-19: dec2, #1157 closed with a note at 4c2610
+# 2026-11-19: dec2, sa_modern#1157 closed with a note at 4c2610
 
-**Done:** comments and docs only; no bytes change (the maintainer's ruling on #3296, item 4).
+**Done:** comments and docs only; no bytes change (the maintainer's ruling on gtasa-windows-matching#16, item 4).
 - CEventHandler::ComputePotentialPedCollideResponse (4c2610, EventHandler.cpp) gets a note for the next agent there.
   Its two loads flip when the unit's count of new symbols changes, and the note points to
   docs/symptoms/2026-11-19-1136-count-fragile-functions-follow-a-units-total-new-symbols-mod-64.md.

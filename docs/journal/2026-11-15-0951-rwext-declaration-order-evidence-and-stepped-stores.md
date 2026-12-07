@@ -1,7 +1,7 @@
 # 2026-11-15: evidence for RenderWare declaration order, and 7c78a0's stores (rwext)
 
 **Done:** looked for evidence of the original declaration order behind 749f70 `RpClumpClone` and 7ffff0
-`_rwD3D9ImageFindFormat` (#2606's range-number rule), and classified 7c78a0's last gap. 7c78a0 matches. The other two are
+`_rwD3D9ImageFindFormat` (sa_modern#2606's range-number rule), and classified 7c78a0's last gap. 7c78a0 matches. The other two are
 notes only.
 
 - 749f70: all the evidence puts atomicTKList BEFORE clumpTKList, so the swap that gives 0 isn't the original's.
@@ -23,7 +23,7 @@ notes only.
 - 7c78a0 was SCHEDULING (registers already the original's). A row's two stores had no dependence between them, so the
   higher one went first. Writing the helper's twelve constants through a `RwReal *` stepped per store chains every
   store and gives the original's order in all three loops: it matches (symptom 2026-11-15-0951). The helper is still
-  FAKEMATCH #2547.
+  FAKEMATCH sa_modern#2547.
 - 7ff450 (d3d9convrt.c:357) already matches. The line is the comment on how it was matched, so there was nothing to do.
 - Kit used: ida/vc6sched/kit's ldhook.py and rnghook.py, installed and then restored in reverse order. Variant scripts
   are in the worktree's build/vs (cf.py compiles a whole variant file against an SDK object, sweep.py pads, reorder.py

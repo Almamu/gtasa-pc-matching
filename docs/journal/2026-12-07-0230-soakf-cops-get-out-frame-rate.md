@@ -1,6 +1,6 @@
-# 2026-12-07: police crews never get out by a stopped player at high frame rates (GTA_FIXES, soakF, #4956)
+# 2026-12-07: police crews never get out by a stopped player at high frame rates (GTA_FIXES, soakF, sa_modern#4956)
 
-Part of #4956. soakF's soak looked for timers that stop because a frame's step rounds to 0 or 1. A search of the game's
+Part of sa_modern#4956. soakF's soak looked for timers that stop because a frame's step rounds to 0 or 1. A search of the game's
 per-frame `+=` of the time step into integer fields found `GetOutOfCarTimer`, a 16-bit count in `CVehicle`.
 
 **Cause.** A police car ramming or blocking the player (`CCarAI::UpdateCarAI`'s `MISSION_RAMPLAYER_CLOSE` and

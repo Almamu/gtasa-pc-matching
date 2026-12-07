@@ -4,7 +4,7 @@ Family: data
 
 **Symptom:** a definition order for a unit has fewer functions out of place, and none of the functions it moves has a
 static. But the unit's function-local statics come out in another order than main's.
-Camera.cpp (ordf, #4108, #3750): reorder.py's model search found an order with 25 out of place against main's 29, and
+Camera.cpp (ordf, sa_modern#4108, sa_modern#3750): reorder.py's model search found an order with 25 out of place against main's 29, and
 Android's order gives 24. Both change the order of Camera.cpp's function-local statics (and both fail count-fragile
 functions in try-func: 518500 for the first, 51a740 and 51b850 for the second).
 
@@ -21,7 +21,7 @@ statics. Where the addresses go within one function is a separate rule
 ([0016 (score statics)](2026-11-25-0016-score-a-units-function-local-statics-against-config-datas-original-addresses-as-mains-own-can-be-out-of-order-and-link7s-data-bytes-in-place-can-fall-while-the-order-improves.md)).
 ordf held the predicted emission order of every function with statics fixed, to keep main's order
 (`~/.cache/gtasa-pc/fm/ordf/kit/ordf.py`), and with that found nothing better than 29 in Camera.cpp. That constraint was
-the wrong one: main's own Camera statics were 69 out of the original's address order. ordc (#4112) scored candidates
+the wrong one: main's own Camera statics were 69 out of the original's address order. ordc (sa_modern#4112) scored candidates
 against config/data's addresses instead and landed 20 out of place, with 53 statics out of order. specialfx.cpp and
 hud.cpp
 ([11-24-1400](2026-11-24-1400-the-original-defined-its-files-in-androids-order-and-its-held-functions-come-out-in-passes-over-that-order.md),

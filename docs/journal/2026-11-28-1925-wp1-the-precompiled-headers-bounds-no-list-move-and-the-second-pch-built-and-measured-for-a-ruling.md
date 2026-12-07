@@ -1,6 +1,6 @@
-# 2026-11-28: #3751 (wp1) the precompiled header's bounds: no list move, and the second `.pch` built and measured for a ruling
+# 2026-11-28: sa_modern#3751 (wp1) the precompiled header's bounds: no list move, and the second `.pch` built and measured for a ruling
 
-**Asked (maintainer, 2026-11-28):** cpo4's WP1 (#3751 comment 7243494047): price sprite2d.h earlier in precompiled.h
+**Asked (maintainer, 2026-11-28):** cpo4's WP1 (sa_modern#3751 comment 7243494047): price sprite2d.h earlier in precompiled.h
 (Sprite's AddTrilistIndices, 5,270 bytes from one copy), then Rect.h earlier, then measure, without landing, pchx's
 second precompiled header without the maths headers for 17 units. Bring back exact numbers for the ruling: copies, own
 functions, image bytes, the count rooms (carctrl's and AEPedSpeech's too) and `.bss`.
@@ -8,7 +8,7 @@ functions, image bytes, the count rooms (carctrl's and AEPedSpeech's too) and `.
 **Answer:**
 - **No list move helps on today's main**, so precompiled.h is unchanged:
   - sprite2d.h has no place in the list that puts AddTrilistIndices at the original's place;
-  - Rect.h earlier is neutral at best (+0 to +2 copies), since #4338 freed loadingscreen.cpp by itself;
+  - Rect.h earlier is neutral at best (+0 to +2 copies), since sa_modern#4338 freed loadingscreen.cpp by itself;
   - Timer.h later (zsrv's wp3 lead) costs 2 to 39 own functions at every place.
 - **The second `.pch`** (an empty header, `/Yu` of it, for pchx's 17 units) was built as a real build.py mechanism in a
   private copy of the tree. Against main 5e7022f14 it gives:
@@ -35,7 +35,7 @@ sprite2d.h was tried right after each of the list's 23 headers (on 5770cbfca; s0
 - AddTrilistIndices stays out of order at every place, even first in the list.
 - From the top down to after matrix.h it costs 100 to 137 own functions, because it brings Rect.h, Vector2D.h and
   color.h with it.
-- After AnimManager.h and later it freed only loadingscreen's two, which #4338 freed since.
+- After AnimManager.h and later it freed only loadingscreen's two, which sa_modern#4338 freed since.
 
 Under an empty `.pch` (sprite2d.h parsed in the unit at Sprite.cpp:3), AddTrilistIndices comes out at the original's
 place. But CCamera::GetViewMatrix and CalcHorizonCoors then go out of order. So the original's Sprite.cpp parsed
@@ -57,7 +57,7 @@ Rect.h was tried right after each header ahead of entryexits.h, where it comes i
 The full build of Rect.h after PC_PlantsMgr.h on 5770cbfca gave copies 324 → 325, own 13 → 11 and an image 581 bytes
 better. Moving CustomCarEnvMapPipeline.h ahead of Rect.h with it (c09-c14) kept loadingscreen's gain at 0 copies' cost.
 
-On 5e7022f14 (after #4338, which put loadingscreen's two in place through NewChunkLoaded's order) they come to nothing:
+On 5e7022f14 (after sa_modern#4338, which put loadingscreen's two in place through NewChunkLoaded's order) they come to nothing:
 
 | on 5e7022f14, per unit | own (main 8) | copies (main 322) |
 |-|-|-|
@@ -98,7 +98,7 @@ ColModel, script4, script5, script11, FileLoader, FileLoader_overlay, Frontend, 
 |-|-|-|-|-|-|-|-|
 | main 5e7022f14 | 322 | 10 | 0x41109f (97.57%) | 800 | 123,044 (121,036) | 240/240 | matches |
 | A: empty second `.pch` | **298** | **9** | 0x4163ff (98.06%) | 809 | **98,852 (95,949)** | 240/240, 0 of 473 objects differ | matches |
-| A on 5770cbfca (before #4337/#4338) | 324 → 300 | 13 → 12 | 97.22% → 97.70% | 798 → 807 | 137,827 → 113,665 (135,819 → 110,762) | 0 differ | matches |
+| A on 5770cbfca (before sa_modern#4337/#4338) | 324 → 300 | 13 → 12 | 97.22% → 97.70% | 798 → 807 | 137,827 → 113,665 (135,819 → 110,762) | 0 differ | matches |
 | B: `<stdio.h>`, `<stdlib.h>`, `<string.h>` second `.pch` (5770cbfca) | 300 | 12 | 97.70% | 807 | 113,665 (110,762) | 0 differ | matches |
 
 A and B are the same in every number (pchy found that B keeps main's `__real@` `.rdata` order in four objects, where A

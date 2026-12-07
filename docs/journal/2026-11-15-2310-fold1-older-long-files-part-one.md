@@ -17,6 +17,6 @@ into decompiling.md as short points linking their files, which keep a `Folded in
 **Decided:** where an old file is an outside measurement of something a later reading explains (the commutative load
 order "following accesses before the first use", the valued-locals count), the point says so and links the rule
 rather than restating the measurement as a rule of its own. The inline-copy and exception-handling files of these days
-wait for #2722, which edits the same paragraphs.
+wait for sa_modern#2722, which edits the same paragraphs.
 
 **Next:** the rest of 2026-11-07 to 2026-11-12's long files, then the link pass.

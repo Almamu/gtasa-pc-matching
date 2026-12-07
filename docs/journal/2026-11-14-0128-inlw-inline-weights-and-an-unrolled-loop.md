@@ -1,8 +1,8 @@
 # 2026-11-14: CalcPedRoute's inline weights, CRope::Render's unrolled loop and an operator- one point over (inlw)
 
-**Done.** #788 closed: `CRope::Render` (556800) matches with Android's `for (C = 0; C < 32; C++)`. The colours are the
+**Done.** sa_modern#788 closed: `CRope::Render` (556800) matches with Android's `for (C = 0; C < 32; C++)`. The colours are the
 literal 128, and Android's unused `UInt32 Alpha = 120;` is declared after `DefinedState()`, where its DWARF has it
-(symptom 2026-11-14-0128). #2181 (`CPedPath::CalcPedRoute`, 453690) isn't closed. The mechanism is on the issue.
+(symptom 2026-11-14-0128). sa_modern#2181 (`CPedPath::CalcPedRoute`, 453690) isn't closed. The mechanism is on the issue.
 48a320 `ProcessCommands1100To1199`'s operator- is unchanged too, and the forms tried are on #67.
 
 **Learned.**
@@ -20,6 +20,6 @@ literal 128, and Android's unused `UInt32 Alpha = 120;` is declared after `Defin
 - 48a320: operator- with a call as its argument scores 3 more than with a named local (14 against 11), and nothing
   about the index, brackets, the right operand or GetCoors's visibility moves it.
 
-**Next.** #2181 needs either the two wrapping levels' meaning or a different frequency model in the original's compiler.
+**Next.** sa_modern#2181 needs either the two wrapping levels' meaning or a different frequency model in the original's compiler.
 Helpers: /home/owner/.cache/gtasa-pc/helpers/inlw/ (runv.sh logs a variant's weights, t.sh is a scratch frequency
 probe).

@@ -1,6 +1,6 @@
 # 2026-11-18: hd41, 6513a0: the inlined code is libGTASA's (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I listed what
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I listed what
 libGTASA's DWARF inlines into ProcessPed and compared it with what our draft inlines. I was looking for a game inline
 (a CQuaternion method, CMatrix::SetRotate, a game macro) where ours expands an RW SDK macro. Then I compiled Android's
 spellings of the SDK macros on the plain getters, with hd35's hooks and hd38's per-block log.

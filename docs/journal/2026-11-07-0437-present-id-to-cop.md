@@ -8,6 +8,6 @@
 **Decided**: the rest of the chunk stays free. `CTaskSimpleGiveCPR`, `CTaskComplexTreatAccident`, `CTaskComplexMedicTreatInjuredPed`,
 `CTaskComplexDriveFireTruck`, `CTaskComplexUseSwatRope`, `CTaskComplexUseWaterCannon` and `CTaskComplexExtinguishFireOnFoot` need
 `CInterestingEvents`, `CEventRevived`, `CAccidentManager`, `CTaskComplexDriveToPoint`, `CTaskSimpleCarDrive` and more declared first,
-so they're better done once #734 and #773 are on `main`. `TaskTimer.h` and `TaskAnims.h` start from #734's.
+so they're better done once sa_modern#734 and sa_modern#773 are on `main`. `TaskTimer.h` and `TaskAnims.h` start from sa_modern#734's.
 
 **Next**: the labels `CTask_86F4C8__*` and so on need the same renaming as `CTask_86F544__*` before each of those classes will pass.

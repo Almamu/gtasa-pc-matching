@@ -1,6 +1,6 @@
-# 2026-12-04: cars come to rest at the same height at every frame rate (GTA_FIXES, fpsG, #4956)
+# 2026-12-04: cars come to rest at the same height at every frame rate (GTA_FIXES, fpsG, sa_modern#4956)
 
-Part of #4427 and #4956, found in fpsG's audit of the hydraulics (a system with no player report): the jump and the
+Part of sa_modern#4427 and sa_modern#4956, found in fpsG's audit of the hydraulics (a system with no player report): the jump and the
 tilt grew with the frame rate because the car they start from sits at another height. The reference for these fixes
 is 25 fps.
 
@@ -33,7 +33,7 @@ front's tilt when the right stick is pulled back for 0.5 s:
 | uncapped | 13.149 | 13.345 | +1.54 | +0.89 | -18.7 | -11.1 |
 
 What's left of the jump (0.75-0.89 m) settles from 140 fps instead of growing with the rate: it's the integration step
-of a stiff spring, as fpsA found for the handbrake turn (#4956's item 10).
+of a stiff spring, as fpsA found for the handbrake turn (sa_modern#4956's item 10).
 
 **Cause.** In `CAutomobile::ProcessControl`, a car with no throttle has its move speed zeroed (and its yaw speed) on any
 frame its speed is under 0.005 (0.25 m/s) on all three axes, with a wheel on the ground. What the springs and gravity

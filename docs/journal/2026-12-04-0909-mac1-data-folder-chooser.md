@@ -1,4 +1,4 @@
-# 2026-12-04: the Mac's data folder chosen at first start (#4673)
+# 2026-12-04: the Mac's data folder chosen at first start (sa_modern#4673)
 
 **Done.** A `.app` started from the Finder starts in `/` with no arguments. When neither the remembered folder nor the
 `.app`'s own folder is the game's, `platform/data_folder_macos.mm` shows AppKit's folder chooser (before SDL starts,
@@ -8,4 +8,4 @@ then remembers it as before. Only a start in `/` asks: Terminal starts elsewhere
 covers both from `/`.
 
 On the user's Mac: the test pick sets `data-folder` and the next start from `/` finds the game with no question; an
-`open` start waits on the panel (the screen was locked, so it couldn't be seen or clicked: #4666).
+`open` start waits on the panel (the screen was locked, so it couldn't be seen or clicked: sa_modern#4666).

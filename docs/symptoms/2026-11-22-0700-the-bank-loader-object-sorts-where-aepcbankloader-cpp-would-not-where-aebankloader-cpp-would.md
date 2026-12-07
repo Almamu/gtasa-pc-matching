@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** the original interleaves AEBankLoader.cpp's and AEMP3BankLoader.cpp's functions (#3751): CAEBankLoader's
+**Symptom:** the original interleaves AEBankLoader.cpp's and AEMP3BankLoader.cpp's functions (sa_modern#3751): CAEBankLoader's
 from 4dfb10 to 4e01e0, six CAEMP3BankLoader ones (4e0220-4e0400), UpdateVirtualChannels and LoadBankSlotFile (4e0450,
 4e0590), LoadSoundBank and LoadSound (4e0670, 4e07a0), Initialise (4e08f0), then CAETrackLoader from 4e0930. LINK puts
 each object's code in one run, so the question is which file, or files, it came from. No source was changed for this.

@@ -1,4 +1,4 @@
-# 2026-11-19: dat4, d3d9device.c's `.data` and d3d9vertexshaderutils.c's `.rdata` placed (#2746)
+# 2026-11-19: dat4, d3d9device.c's `.data` and d3d9vertexshaderutils.c's `.rdata` placed (sa_modern#2746)
 
 **Done:**
 - **d3d9device.c:** `RwD3D9SetTransformWorld`'s `d3dMatrix` is `__declspec(align(8))`, not 16. rwcore.lib's

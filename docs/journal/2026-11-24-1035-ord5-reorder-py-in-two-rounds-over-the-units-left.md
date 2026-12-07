@@ -1,14 +1,14 @@
-# 2026-11-24: #3750 (ord5) reorder.py in two rounds over the units left
+# 2026-11-24: sa_modern#3750 (ord5) reorder.py in two rounds over the units left
 
-**Asked:** after #4075 (include order), any other allowed lever on the units still out of place: definition order
+**Asked:** after sa_modern#4075 (include order), any other allowed lever on the units still out of place: definition order
 within the .cpp.
 
-**Baseline:** 208c7f645 (#4075 and #4076 in), `matches`, `link7.py --compare` 416 of 11810 functions out of place in 121 objects.
+**Baseline:** 208c7f645 (sa_modern#4075 and sa_modern#4076 in), `matches`, `link7.py --compare` 416 of 11810 functions out of place in 121 objects.
 
 ## Notes as I go
 
 - `reorder.py --rounds 2` (a second search, refitted on the first one's object) over every game unit out of place,
-  except #4075's six files. The 2-9 units and the six largest (TaskAttack.cpp, Events.cpp, Matrix.cpp, Ped.cpp,
+  except sa_modern#4075's six files. The 2-9 units and the six largest (TaskAttack.cpp, Events.cpp, Matrix.cpp, Ped.cpp,
   Vehicle.cpp, PedIntelligence.cpp) ran with `--time 60` or 120, and the 1s with `--time 60`. Thirteen small ones also
   ran with `--hoist` as a dry run first.
 - Two units come out better, and no other unit does: PedIK.cpp's PointGunAtPosition defined after RotateTorso (1 to
@@ -32,5 +32,5 @@ within the .cpp.
 
 ## Left
 
-- What's left doesn't move with definition order or include order (#4075's journal). Its cause is the open question
-  on #3750.
+- What's left doesn't move with definition order or include order (sa_modern#4075's journal). Its cause is the open question
+  on sa_modern#3750.

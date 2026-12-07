@@ -1,4 +1,4 @@
-# 2026-11-22: #3752 (lib3) LIBCMT's last member, DINPUT8's measurement, rwcore given twice
+# 2026-11-22: sa_modern#3752 (lib3) LIBCMT's last member, DINPUT8's measurement, rwcore given twice
 
 **Done:**
 - **LIBCMT's `stricmp.obj`.** The original has it between `_ctype.obj` (VehicleModelInfo's `isdigit`) and
@@ -20,7 +20,7 @@
 
 `link7.py --compare`, before (e157a57f5's tree with the old `--compare`) / after (9654acd10 and this branch):
 - all library members' code: 402 in the original, 401 pulled, 396 in its order / 402 pulled, 399 in order (the three left are
-  rwcore's, which lib3's baclump.c pull request, #3857, puts in order: not measured together);
+  rwcore's, which lib3's baclump.c pull request, sa_modern#3857, puts in order: not measured together);
 - LIBCMT: 215 of 215, 214 in order / 215;
 - DINPUT8: 2 in the original, 1 pulled (the import member), 0 in order / 2 of 2, 2 in order.
 
@@ -31,5 +31,5 @@
   outside faststricmp, as Android's text has it
   ([symptom](../symptoms/2026-11-22-2106-libcmts-pull-order-says-which-crt-names-the-game-spelled-the-old-way-and-that-libcpmt-came-first.md)).
 
-**Next:** with #3857, every library member LINK pulls should come in the original's order. What's left of #3752 is that
+**Next:** with sa_modern#3857, every library member LINK pulls should come in the original's order. What's left of sa_modern#3752 is that
 rwcore's second search can't say which library it was.

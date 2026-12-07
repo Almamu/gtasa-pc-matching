@@ -1,6 +1,6 @@
-# 2026-11-30: Linux port: the stencil test as the render queue's own commands (lx17, #4633)
+# 2026-11-30: Linux port: the stencil test as the render queue's own commands (lx17, sa_modern#4633)
 
-Started on #4639's branch (lx15's stencil shadows) while it was open; main merged in once it landed.
+Started on sa_modern#4639's branch (lx15's stencil shadows) while it was open; main merged in once it landed.
 
 **Done:**
 
@@ -19,7 +19,7 @@ Started on #4639's branch (lx15's stencil shadows) while it was open; main merge
 
 **Verified** on Xvfb (Mesa llvmpipe), windowed 800x600, `GTASA_PORT_PLAY=1`, in a `bwrap` sandbox with its own `/dev`
 and no `/run/udev`, effects quality very high by an uncommitted debug switch, frames 2900-3100 behind Grove Street:
-the parked BMX's stencil shadow lies beside it on the ground as with main's glue (a run of main with #4636's branch,
+the parked BMX's stencil shadow lies beside it on the ground as with main's glue (a run of main with sa_modern#4636's branch,
 the same frames), and nothing else darkens, so the stencil test restricts the darkening rectangle as before. The two
 runs aren't pixel for pixel alike (the BMX's colour and CJ's idle pose differ between runs), so this is by eye, not
 measured. No crash in the run. The `-DGTASA_PORT_RENDERER=null` build doesn't compile RWMBR. Nothing in `src/`;

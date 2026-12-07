@@ -1,6 +1,6 @@
 # 2026-12-02: the hang watchdog leaves the user's modal windows out
 
-**Done.** The hang watchdog (#4843, #4845) reported a hang while the start-up selection window was open (game state 0,
+**Done.** The hang watchdog (sa_modern#4843, sa_modern#4845) reported a hang while the start-up selection window was open (game state 0,
 frame 0: "the main thread has made no progress for 10.0 s", then "went on after 48.5 s"), as the window holds the main
 thread until the user picks. `PortHangWaitForUser(true/false)` (platform.h, nesting) brackets the waits for the user:
 osw_linux.cpp's `PortWindowSelectionDialog` call in `PortSelectDevice` and window_sdl2.cpp's message box

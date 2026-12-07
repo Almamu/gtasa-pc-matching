@@ -12,7 +12,7 @@ out. `CTaskComplexHitPedWithCar::CreateNextSubTask` (657af0): both epilogue copi
 
 **Try:** check whether the later lines belong to a function of the same file that was inlined into it. In 657af0 they
 are `CTaskComplexHitPedWithCar::CreateSubTask`'s (its inlined record's lines), so 602 is the function's own last
-statement and its one return. uar (#3666) re-ran epi's scan with a second pass for these, and lds6 (#3671) landed
+statement and its one return. uar (sa_modern#3666) re-ran epi's scan with a second pass for these, and lds6 (sa_modern#3671) landed
 657af0 with the single return (what cl needed on top of it is in
 [11-21-0528](2026-11-21-0528-with-one-return-after-an-all-break-switch-cl-keeps-the-originals-layout-only-when-identical-case-tails-are-written-once-per-label.md)):
 

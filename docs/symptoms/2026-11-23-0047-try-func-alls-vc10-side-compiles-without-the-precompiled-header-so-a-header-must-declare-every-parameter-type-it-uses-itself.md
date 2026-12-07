@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a declaration added to a header builds and matches with cl 13, and `try-func.py --all` fails anyway in a
 unit with dual functions, with a compile error from VC10: an undeclared type in the new declaration's parameters.
-dod (#3850) hit it adding libGTASA's DWARF-only `FindDoorsEntitiesSectorList(CPtrList &, bool)` to garages.h: the VC10
+dod (sa_modern#3850) hit it adding libGTASA's DWARF-only `FindDoorsEntitiesSectorList(CPtrList &, bool)` to garages.h: the VC10
 compiles of garages.cpp and tag.cpp failed.
 
 **Try:** declare each new parameter type in the header itself (a forward declaration is enough), and don't rely on what

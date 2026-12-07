@@ -15,7 +15,7 @@
   (`* 1.0f`, `(float)(double)`, `+ 0.0f` leave the node count and the code unchanged). `try`/`catch (...)` round
   either copy doesn't end the block. A `goto` sharing one at/up/right copy between the cases is 161 bytes.
 
-**Learned:** the `(u8)(x & 1)` fusion isn't the demanded-bits pass. A copy-only float statement takes no `#615` even
+**Learned:** the `(u8)(x & 1)` fusion isn't the demanded-bits pass. A copy-only float statement takes no `sa_modern#615` even
 with a `* 1.0f` or a double round trip.
 
 **Next:** 745920 needs the `and` as a scratch temporary that a byte test reads, with no home. 45d060 needs a block

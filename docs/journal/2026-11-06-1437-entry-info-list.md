@@ -1,4 +1,4 @@
-# 2026-11-06: CEntryInfoList::Flush and CompressTranslationVector (#151)
+# 2026-11-06: CEntryInfoList::Flush and CompressTranslationVector (sa_modern#151)
 
 **Done:** `CEntryInfoList::Flush` (536e10) from Android's source, with `CEntryInfoNode::Remove` and `CPool::Delete` inlined
 as they are here, and `dummy_536E90` as `CompressTranslationVector`, as its only caller is `CAutomobile::UpdateMovingCollision`

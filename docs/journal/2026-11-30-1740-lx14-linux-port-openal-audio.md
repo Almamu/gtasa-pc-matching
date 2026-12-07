@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: sound through OpenAL, PC's audio device units on a DirectSound subset (lx14, #4454)
+# 2026-11-30: Linux port: sound through OpenAL, PC's audio device units on a DirectSound subset (lx14, sa_modern#4454)
 
 **Done:**
 
@@ -14,7 +14,7 @@
   `GetCaps` reports no free hardware 3D buffers, so `Initialise` takes PC's software path: 48 channels, 30/28 ms fades.
 - `GTASA_PORT_AUDIO` (`auto`/`openal`/`null`): with OpenAL (pkg-config `openal>=1.21`) the five units leave the
   platform units (`GTASA_AUDIO_DEVICE_UNITS` in `platform-units.cmake`); without it `stubs/audio_null.cpp` stays.
-  `CUserTracksStuff`'s stub moved to `stubs/usertracks_null.cpp`, used by both (#4460).
+  `CUserTracksStuff`'s stub moved to `stubs/usertracks_null.cpp`, used by both (sa_modern#4460).
 - What running PC's audio units on Linux brought out, all port-side:
   - `CAESmoothFadeThread::SmoothFadeProc` is cdecl, cast to `LPTHREAD_START_ROUTINE`; `win32.cpp` called it as stdcall,
     so its return went astray when the thread ended (signal 11 at quit). `ThreadMain` now keeps the stack pointer
@@ -53,6 +53,6 @@ scratchpad; no sound on the desktop), `GTASA_PORT_PLAY=1`:
 
 Matching gates (nothing in `src/` changed): see the PR.
 
-**Left:** EAX as EFX (#4455); the radio's bass boost (`SetFX`'s ParamEq) on EFX and the loudness against the Windows build
-(item 41) with a check of the 3D panning (#4631); with no OpenAL device the game stops loading as PC does without
+**Left:** EAX as EFX (sa_modern#4455); the radio's bass boost (`SetFX`'s ParamEq) on EFX and the loudness against the Windows build
+(item 41) with a check of the 3D panning (sa_modern#4631); with no OpenAL device the game stops loading as PC does without
 DirectSound.

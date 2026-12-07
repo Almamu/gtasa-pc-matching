@@ -7,7 +7,7 @@ Worked up rw11's list (2026-11-11-1938) from the smallest difference, reading ea
 - `AnimOpen` (`7cccd0`, rtanim.c), `RwEngineGetSubSystemInfo` (`7f2c30`) and `RwEngineGetVideoModeInfo` (`7f2cf0`,
   badevice.c): a pointer argument returned, or NULL when a test fails. cl 13 made Android's
   `if (!ok) return NULL; return arg;` branchless; `if (!ok) arg = NULL; return arg;`, the form the SDK's `HAnimOpen` and
-  `UVAnimOpen` already have, gives the original's test and jump. FAKEMATCH #1811, as Android's own source for these
+  `UVAnimOpen` already have, gives the original's test and jump. FAKEMATCH sa_modern#1811, as Android's own source for these
   three returns NULL. Written up in
   [2026-11-11-2007](../decompiling.md#conditions-switches-and-branch-layout-flow).
 
@@ -22,7 +22,7 @@ Worked up rw11's list (2026-11-11-1938) from the smallest difference, reading ea
 Each got about five forms, using the newest levers where they fit:
 
 - `RtPNGImageWrite` (1 byte, `[edi + eax - 1]`): `i = 0` before the two allocations (so trans is defined after it,
-  #775's rule) changes 662 bytes; a byte-pointer sum, an unsigned index and a block-scoped counter keep the byte.
+  sa_modern#775's rule) changes 662 bytes; a byte-pointer sum, an unsigned index and a block-scoped counter keep the byte.
 - `RwResourcesSetArenaSize` (1): `res` set at its declaration, the store before `res`, `== 0`, and the sum written
   both ways round by hand keep the swapped `lea`.
 - `DecodeAlpha3BitLinear` (2, ebx for edx): the OR's operands swapped, a pixel local, `*p++ =`, `&=`/`|=`, the skip

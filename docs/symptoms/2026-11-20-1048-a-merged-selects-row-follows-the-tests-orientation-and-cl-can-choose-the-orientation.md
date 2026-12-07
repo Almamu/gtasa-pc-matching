@@ -8,7 +8,7 @@ single `bx lr` or `pop`, and you want to know which way round the `if` was writt
 **Try:** look at which return's row the select sits on. Under r15c it takes the row of the `return -1;`, whichever way
 round the test is written (both functions below; aud6 checked 5d8dd0 with a splice of each order, +12:3 and +10:3,
 both the `return -1;`). So the row shows where that return is, its line and depth, and through that the test's
-orientation. `CLoadedCarGroup::PickLeastUsedModel` (611e90; measured by epi3 #3571, landed by epi4 #3576):
+orientation. `CLoadedCarGroup::PickLeastUsedModel` (611e90; measured by epi3 sa_modern#3571, landed by epi4 sa_modern#3576):
 
 - `if (BestUsage > MaxUsage) return -1; return MI;` puts the select on the first return's row (the `return -1;`
   inside the `if`);
@@ -22,7 +22,7 @@ return -1;
 ```
 
 Where the rows allow both orientations, cl's bytes choose. `CCustomCarEnvMapPipeline::pluginSpecMatStreamGetSizeCB`
-(5d8dd0) has its select on 1469:3, a depth-2 return, which fits either orientation with an `else` (epi2 #3563). There,
+(5d8dd0) has its select on 1469:3, a depth-2 return, which fits either orientation with an `else` (epi2 sa_modern#3563). There,
 Android's `== -1` order gives cl's `sete` form, 6 bytes off, and `if (ms_specularMapPluginOffset != -1) return
 sizeof(...); else return -1;` gives PC's bytes. Which constant ends up added last follows the order the two values are
 written in: crI's

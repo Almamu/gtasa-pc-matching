@@ -1,6 +1,6 @@
-# 2026-12-02: the Khronos GL ES, EGL and Vulkan headers committed in thirdparty/ (rv18, #4713)
+# 2026-12-02: the Khronos GL ES, EGL and Vulkan headers committed in thirdparty/ (rv18, sa_modern#4713)
 
-Follows #4796 (rv17), whose journal left this to the maintainer: the user approved it on 2026-12-02. A Windows
+Follows sa_modern#4796 (rv17), whose journal left this to the maintainer: the user approved it on 2026-12-02. A Windows
 developer building the clang exe (`tools/modern.py --link`) with only LLVM's installer had to fetch the Khronos GL ES
 and EGL headers by hand into `GTASA_RENDER_INCLUDE` for OpenGL, and install the Vulkan SDK for Vulkan's headers. Only
 build tools and documentation change: nothing the matching builds or the Linux port compile.

@@ -52,7 +52,7 @@
 // the plain ones the other way round from the original's .bss (c1c960-c1c974): the precompiled header lays out the
 // last defined first. bHeliControlsCheat (c1c970) follows NumberOfSearchLights (c1c96c), which Heli.h's inline
 // GetNumberOfHeliSearchLights touches first, with its zero initialiser. Android defines it with none: class K, a zero
-// initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
+// initialiser the original's .bss layout requires (maintainer, 2026-11-20 on gtasa-windows-matching#16)
 bool CHeli::bHeliControlsCheat = false;
 UInt32 CHeli::NumberOfSearchLights;
 CHeli *CHeli::pHelis[NUM_RANDOM_HELIS];
@@ -65,7 +65,7 @@ bool CHeli::bPoliceHelisAllowed = true;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Heli.cpp has 69 of their 69 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints are Android's literals too: the police chatter's 4.5 s plus a random 4 s, the speech cases, the firing
 // rate and target distances, random jitters (& 255 - 128), the 3 s at a smaller removal range and the rotor blur's 82
 // vertex alphas
@@ -154,7 +154,7 @@ CHeli::~CHeli()
 // The original's case 0 to 2 and no default are from its jump table. TWEAK_HELI_FIRE_PAUSE is Android's static: the
 // original compares with a writable 0.15f in .data (8d33a4).
 // bWanted holds the wanted-level test ahead of the police-helicopter speech: with the test written in place, the
-// search light's m_SearchLightY sums its two products the other way round. It replaces FAKEMATCH #2518's five
+// search light's m_SearchLightY sums its two products the other way round. It replaces FAKEMATCH sa_modern#2518's five
 // incremented unused locals (pad2, 2026-11-24). The search light's two sums are written as libGTASA's columns have
 // them (277/278: `=` 19, `*` 42, `+` 51, `*` 74, `-` 82, which is `m_OldSearchLightX[1] * Interp +
 // m_OldSearchLightX[2] * (1.0f - Interp)`); cl gives the same bytes for either operand order. The DWARF's locals are
@@ -756,7 +756,7 @@ void CHeli::Render()
 
     pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
 
-    // RV (#3296): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
+    // RV (gtasa-windows-matching#16): libGTASA's ROTOR_MOVING_MAX_ALPHA is a function-local static (DIE order, 985), but PC uses the 255
     // immediate, and a static gives other bytes: cl 13 loads it (sta, rvn, 2026-11-21)
     int ROTOR_MOVING_MAX_ALPHA = 255;
 
@@ -951,7 +951,7 @@ void CHeli::AddHeliSearchLight(const CVector &vecSource, const CVector &vecDest,
     NumberOfSearchLights++;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2924; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2924; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_428 is written as a free function with its placeholder name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_428()

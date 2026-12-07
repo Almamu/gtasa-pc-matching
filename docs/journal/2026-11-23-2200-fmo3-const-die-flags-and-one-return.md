@@ -1,12 +1,12 @@
 # 2026-11-23: fmo3, const-DIE flags, single returns from the epilogue row, and FindPlayerVehicle's nested test
 
-**Job:** fmo2's leads: the const-DIE sites loc's sweep left out (#3489's body: differences Android's text shares),
-with CheckForThreshold-style two-step forms and the epilogue-row rule; #2515's player.cpp:406; then open tags whose
+**Job:** fmo2's leads: the const-DIE sites loc's sweep left out (sa_modern#3489's body: differences Android's text shares),
+with CheckForThreshold-style two-step forms and the epilogue-row rule; sa_modern#2515's player.cpp:406; then open tags whose
 reasoning rests on a flag being "never assigned" or on return structure.
 
 ## Notes as I go
 
-### FindPlayerVehicle (56e0d0), #2515: LANDED
+### FindPlayerVehicle (56e0d0), sa_modern#2515: LANDED
 
 The tag read libGTASA's rows as Android's `if (!...bInVehicle) return NULL;` inside `if (pPed)`, which cl gives
 for the function but not for its copies inlined later in player.cpp. The columns say it isn't a `!` test: 1518 has
@@ -16,10 +16,10 @@ the condition's column and the load one on), `== false` gives two (the condition
 differ only by `if(` against `if (`, a layout-only `kw`), the form is `if (pPed) { if (bInVehicle) { ... } } return
 NULL;`. cl gives PC's bytes for the whole of player.cpp (try-func 0 failed), inlined copies included. Tag gone.
 
-### CTaskSimpleFight::ChooseAttackPlayer (624710), #3818: found, left to i3818
+### CTaskSimpleFight::ChooseAttackPlayer (624710), sa_modern#3818: found, left to i3818
 
-`i3818` had claimed all of #3818's tags (20:09) before I got here, so this one isn't in my PR: I reverted it and put
-the form and measurements on #3818 for them. What I measured:
+`i3818` had claimed all of sa_modern#3818's tags (20:09) before I got here, so this one isn't in my PR: I reverted it and put
+the form and measurements on sa_modern#3818 for them. What I measured:
 
 The tag kept a return in the m_fDesiredHeading store's branch and one after it, because Android's `if (fBestHeading >
 -10.0f) pPed->m_fDesiredHeading = fBestHeading;` is 23 bytes off. fmo2's rule decides it: libGTASA's epilogue is on
@@ -31,7 +31,7 @@ stays libGTASA's `const 1` under r15c (the store's dbg.value goes with the folde
 instructions, the epilogue hunk goes, and with Android's plain store at the end cl 13 matches the whole of
 TaskAttack.cpp (0 failed).
 
-### The const-DIE sweep (#3489's left-out sites)
+### The const-DIE sweep (sa_modern#3489's left-out sites)
 
 There was no list of the sites loc's sweep skipped, so I made one. From a full `llvm-dwarfdump --debug-info` of
 libGTASA.so, every local with `DW_AT_const_value` in a function's concrete DIE (inlined copies are another matter:
@@ -51,7 +51,7 @@ ones that don't, and what came of them:
   between those two: uninitialised is how PC's FireOnboardWeapon declares its own). cl: Vehicle.cpp 0 failed.
   bSimultaneousFire next to it has no location in libGTASA, which only an uninitialised declaration gives; that one
   is 1 failed under cl (the DotProduct's z product turns round at 6d5196), so its `= false` stays, now tagged
-  FAKEMATCH (#3489) with that measurement: a part already there, now said.
+  FAKEMATCH (sa_modern#3489) with that measurement: a part already there, now said.
 - **CVehicle::FillVehicleWithPeds (6e2900), bAddOne: LANDED.** libGTASA const 0, Android's `= true` then `= false`
   const 1 (fmo's first-value rule). The rows fix the form: the slot test alone on 11113 (`i==-1`), the driver test
   on 11115 with its pDriver at column 10 and the `&&` at 18, which is `!(pDriver && pDriver == pPlayer)` (the
@@ -86,7 +86,7 @@ ones that don't, and what came of them:
 
 line-diff over every FAKEMATCH-tagged function (287 compared) for an epilogue row that isn't on the `}` while ours
 is: only CStats::GetFatAndMuscleModifier (fmo2 read it: the clamps' tails are merged, no new form) and
-CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB (#2390: libGTASA's one return is mobile's single copy of the
+CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB (sa_modern#2390: libGTASA's one return is mobile's single copy of the
 write; PC's bytes need two, the tag says so already). ChooseAttackPlayer would have been the third, had it not
 already been rewritten in my tree when the sweep ran (above). The other tags that cite const or unused locals
 (pickups' bDoLightEffect, AmbienceTrack's bFadeOut, the World/PedGroup/conversations else-after-return tags) were
@@ -107,4 +107,4 @@ read; none has a form the DWARF or rows pick that cl wasn't already shown to rej
 - An unused local's initialiser can change cl 13's code elsewhere in the function: bSimultaneousFire uninitialised
   (as libGTASA's no-location DIE wants) turns a DotProduct's product round. Tagged rather than dropped.
 - Check every issue's latest comments for a whole-issue claim before editing a tagged site: i3818 had taken all of
-  #3818 an hour before I touched ChooseAttackPlayer.
+  sa_modern#3818 an hour before I touched ChooseAttackPlayer.

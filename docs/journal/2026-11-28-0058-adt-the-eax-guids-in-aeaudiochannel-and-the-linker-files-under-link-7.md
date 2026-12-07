@@ -3,11 +3,11 @@
 **Done**
 - asm/rdata/0085eedc went, with the same bytes: the EAX 4.0 SDK's 22 GUIDs (85eedc-85f03c) are written out with
   `DEFINE_GUID` in AEAudioChannel.cpp, after its includes and `<initguid.h>`, in the header's order (CLSID_EAXDirectSound
-  first, cl writes them last defined first). It's the route GUID_NULL took in conversations.cpp (#4224, merged): there's no
+  first, cl writes them last defined first). It's the route GUID_NULL took in conversations.cpp (sa_modern#4224, merged): there's no
   EAX SDK under deps/ and Android has no EAX. The names are the SDK's (each "real name unknown", with the old labels:
   `EAX_GUIDS` is EAXPROPERTYID_EAX40_Context). AEAudioHardwarePC.cpp reads two of them as `extern "C"`, as eax.h
   declares them, and the alias rows follow the C names. data-rows.py placed the 22 sections (config/data, config/labels).
-- tools/library-data.py's asm_data skips a data folder that's gone (asm/bss went in #4224), which data-rows.py needs.
+- tools/library-data.py's asm_data skips a data folder that's gone (asm/bss went in sa_modern#4224), which data-rows.py needs.
 - Every other data file left was checked under `build.py --link-only --link7`, against the compact exe at the same
   addresses: docs/data-left.md's adt table.
 

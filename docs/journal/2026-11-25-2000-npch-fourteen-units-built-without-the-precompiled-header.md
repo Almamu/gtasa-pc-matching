@@ -1,6 +1,6 @@
-# 2026-11-25: #3750 (npch) fourteen units built without the precompiled header
+# 2026-11-25: sa_modern#3750 (npch) fourteen units built without the precompiled header
 
-**Asked:** the maintainer approved (2026-11-25) one exception for #3750: the units whose function order only matches
+**Asked:** the maintainer approved (2026-11-25) one exception for sa_modern#3750: the units whose function order only matches
 the original's without the precompiled header are built without it. For each of pch6's 14 candidates, build it with no
 `/FI` and no `/Yu` and measure its function order, its bytes, its `.bss` and the count-fragile functions; keep it only
 if all of that holds. Make it a short named list in build.py, mirrored by gen-ide.py, followed by link7.py and

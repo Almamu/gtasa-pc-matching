@@ -1,6 +1,6 @@
 # 2026-11-07: TaskAttack.cpp, CTaskComplexKillPedOnFoot to CTaskComplexDestroyCarArmed
 
-**Done:** part 3 of #254, building on #982 and #1000: `CTaskComplexKillPedOnFoot` (with `AbortIK` at `620f50`),
+**Done:** part 3 of sa_modern#254, building on sa_modern#982 and sa_modern#1000: `CTaskComplexKillPedOnFoot` (with `AbortIK` at `620f50`),
 `CTaskComplexKillPedOnFootStealth`, `CTaskComplexKillPedOnFootMelee`, `CTaskComplexDestroyCar`,
 `CTaskComplexDestroyCarMelee` and `CTaskComplexDestroyCarArmed`: 59 of their 62 functions match. Three are drafts, each
 with one difference left: `CTaskComplexKillPedOnFoot::CreateNextSubTask` and `CTaskComplexDestroyCarArmed::CreateNextSubTask`
@@ -32,6 +32,6 @@ the original calls its out-of-line copy).
 - `CCarEnterExit::IsVehicleHealthy`/`IsPedHealthy` are #31's lines, copied exactly.
 - `CWeapon::m_nAmmoTotal` is read directly instead of adding Android's `GetWeaponAmmoTotal` to the contested `Weapon.h`.
 
-**Next:** still free in #254: CEventVehicleDamageWeapon and the functions before `CTaskSimpleFight`, `CTaskSimpleFight`,
+**Next:** still free in sa_modern#254: CEventVehicleDamageWeapon and the functions before `CTaskSimpleFight`, `CTaskSimpleFight`,
 `CTaskSimpleFightingControl`, `CTaskSimpleUseGun`, `CTaskSimpleGunControl` (with `sub_61F5E0`),
 `CTaskComplexKillPedOnFootArmed`, `CTaskSimpleGangDriveBy`, and the inline copies at 62eb70–62ec50.

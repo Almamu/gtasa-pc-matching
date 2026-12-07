@@ -7,7 +7,7 @@ chain, and nothing in the other arms, so the call looks hoisted out of the arms 
 
 **Try:** check the result's location list before hoisting. `atanf` is readnone under `-fno-math-errno`, and GVN merges
 the same call in each arm into one call that keeps the first arm's line, so a lone record inside the first arm means a
-call per arm. `CGeneral::GetRadianAngleBetweenPoints` (53cbe0, epi #3559): the inlined ATan is at 51, inside the first
+call per arm. `CGeneral::GetRadianAngleBetweenPoints` (53cbe0, epi sa_modern#3559): the inlined ATan is at 51, inside the first
 arm, and the DWARF's `fReturnAngle` (33) has 3 location-list entries, which is what an ATan per arm assigned to it
 gives; Android's hoisted ATan gives 5, and cl's bytes differ with it. With one return (epilogue at 73):
 

@@ -1,6 +1,6 @@
 # 2026-11-06: AttachInputDevices
 
-**Done:** #333, `Game/win/event.cpp`: `AttachInputDevices` (`744a20`) matches as written, attaching `rsKEYBOARD` with
+**Done:** sa_modern#333, `Game/win/event.cpp`: `AttachInputDevices` (`744a20`) matches as written, attaching `rsKEYBOARD` with
 `KeyboardHandler` and `rsPAD` with `PadHandler`. Android's version only attaches the pad, so the keyboard call comes from
 the asm. Added `src/Game/skeleton/skeleton.h` with Android's `RsInputDeviceType`, `RsEventStatus`, `RsEvent` and
 `RsInputDeviceAttach`, and `RwInt32`/`RwBool` typedefs until RenderWare's headers are in `src/`.

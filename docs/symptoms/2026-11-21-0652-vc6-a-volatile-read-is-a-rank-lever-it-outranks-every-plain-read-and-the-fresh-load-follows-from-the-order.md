@@ -3,8 +3,8 @@
 Family: order
 
 **Symptom:** a RenderWare (VC6) FAKEMATCH reads a value through `*(volatile T *)&x` to get the SDK object's operand
-order: the skin blends' D3D9SKINVOLATILE (#2715, #2762, #2799) and _rpD3D9VertexDeclarationInstWeights' D3DCOLOR
-remainder (#2668). crH's note (2026-11-20-0330) described the volatile as "a fresh load into a scratch register". In
+order: the skin blends' D3D9SKINVOLATILE (sa_modern#2715, sa_modern#2762, sa_modern#2799) and _rpD3D9VertexDeclarationInstWeights' D3DCOLOR
+remainder (sa_modern#2668). crH's note (2026-11-20-0330) described the volatile as "a fresh load into a scratch register". In
 these sites that load isn't what the volatile is needed for. What it changes is the operand's rank in VC6's
 `commute` log (`tools/logging-cl.py --vc6`, one-file harness, crQ 2026-11-21):
 
@@ -35,7 +35,7 @@ these sites that load isn't what the volatile is needed for. What it changes is 
   Eleven more spellings don't give the object's order: the `-=` split (6 lines off, or 6 with UBYTE4N split too), a
   `const RwUInt8 *` or `RwInt8 *` cast, a pointer copy, a u8 or u32 accumulator, a 16-bit read of both bytes (9),
   `~(sum)`, `0xff - (sum)` and `(0xff - dst[3]) - (dst[1] + dst[0])` (13 or 14, the plain order).
-- **InstTangent's cp.y (#3024) is the other kind.** There the object gives cp.y a frame slot (`fstp [esp+40h]` after
+- **InstTangent's cp.y (gtasa-windows-matching#15) is the other kind.** There the object gives cp.y a frame slot (`fstp [esp+40h]` after
   the cross product, then `fmul [esp+40h]`) and keeps cp.x on the x87 stack. Plain reads keep both on the stack. The
   volatile read is folded into fmul's memory operand there, so a float volatile isn't always loaded into a register
   first. Eight new plain shapes give the plain code: `((const RwReal *)&cp)[1]`, `*(RwReal *)&cp.y`, a pointer to cp, a
@@ -46,7 +46,7 @@ these sites that load isn't what the volatile is needed for. What it changes is 
 operand's rank, the original's text changed a rank, so look for something that renumbers the temporaries (a paren node,
 an earlier statement's temporaries) or changes a pointer's symbol number. A bare `[p+0]` read can't outrank a level-102
 `(add p #k)` read in the first pass, so a pointer-type cast, an index or brackets round it can't move it. Where the
-object really keeps a value in a frame slot (#3024), it's an x87-stack or memory-residence question, not an order one.
+object really keeps a value in a frame slot (gtasa-windows-matching#15), it's an x87-stack or memory-residence question, not an order one.
 The kit is `~/.cache/gtasa-pc/research/crQ/h/` (vc.sh, score.py, `prun.py` parallel variants, `lscore.py`
 instruction-line diffs masked with a reference object's relocations), and the variant files are in `t/`, `vd/` and
 `m/`.
@@ -58,4 +58,4 @@ folded before the late sort
 A re-read forced by aliasing (a store, a call, an `__asm` block, a struct copy) keeps the first read's address
 temporary and so its rank
 ([11-25-1407](2026-11-25-1407-a-vc6-re-read-forced-by-aliasing-keeps-its-address-temporary-so-only-volatile-gives-a-read-a-rank-of-its-own.md)).
-That leaves paren nodes or earlier statements' temporaries. vcv proved #2668, #2715, #2762 and #2799 blocked on that.
+That leaves paren nodes or earlier statements' temporaries. vcv proved sa_modern#2668, sa_modern#2715, sa_modern#2762 and sa_modern#2799 blocked on that.

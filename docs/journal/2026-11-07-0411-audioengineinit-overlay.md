@@ -1,6 +1,6 @@
 # 2026-11-07: AudioEngineInit_overlay
 
-**Done:** #214, from Android's `Code/Audio/AudioEngineInit_overlay.cpp`, in `src/Game/Audio/AudioEngineInit_overlay.cpp`.
+**Done:** sa_modern#214, from Android's `Code/Audio/AudioEngineInit_overlay.cpp`, in `src/Game/Audio/AudioEngineInit_overlay.cpp`.
 Twenty functions match:
 
 - the radio, cutscene (`sub_5B9630`) and ambience (`sub_5B9660`) track managers' `Initialise`;
@@ -9,14 +9,14 @@ Twenty functions match:
   (`nullsub_352`) and police scanner entities;
 - the frontend, script and collision entities' `Initialise`.
 
-Two functions filed under `FileLoader_overlay.cpp` (#152) match here too: `CAEAudioHardware::AllocateChannels`
+Two functions filed under `FileLoader_overlay.cpp` (sa_modern#152) match here too: `CAEAudioHardware::AllocateChannels`
 (`sub_5b9340`), which Android defines in this file, and the `CAEPhysicallyPlayingSound` constructor (`dummy_5B9330`),
 which `CAESoundManager::Initialise`'s `new[]` emits. `CAudioEngine::Initialise` is a draft.
 
 **Learned:**
 
 - PC's audio hardware has 64 channels, where Android has 30 (`m_ClientChannelAllocationList` at `0x90`).
-  `AllocateChannels` only matches with the slot read into a local (FAKEMATCH #744).
+  `AllocateChannels` only matches with the slot read into a local (FAKEMATCH sa_modern#744).
 - PC's `CAEAudioUtility::StaticInitialise` also starts the performance-counter timer. `CAESoundManager::Initialise`
   prints "Initialised SoundManager". `CAERadioTrackManager::Initialise` ends by setting `m_lastRadioMode` from a
   function at `4f3330`, which returns a byte of `FrontEndMenuManager`. That function's label was the IDA name
@@ -37,4 +37,4 @@ which `CAESoundManager::Initialise`'s `new[]` emits. `CAudioEngine::Initialise` 
 are anim groups, decision makers and other neighbours' inlines, so they're left alone.
 
 **Next:** `CAudioEngine::Initialise`, whose inlined `AllocateChannels` puts its found-a-slot block in another place.
-#744 may be the same thing.
+sa_modern#744 may be the same thing.

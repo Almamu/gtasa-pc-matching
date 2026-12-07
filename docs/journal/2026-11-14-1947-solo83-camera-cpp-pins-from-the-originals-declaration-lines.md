@@ -1,6 +1,6 @@
 # 2026-11-14: Camera.cpp's three pins centred with the original's declaration lines (solo83)
 
-For #2103 and #26: after #2502 there were no pads left in Camera.cpp, but `gHCM` (for `Process_DW_HeliChaseCam`,
+For sa_modern#2103 and #26: after sa_modern#2502 there were no pads left in Camera.cpp, but `gHCM` (for `Process_DW_HeliChaseCam`,
 51a740) was at 15 of 7-19 and `gHandShaker` (`Process_DW_CamManCam`, 51b120) at 58 of 21-63.
 
 **Read:** libGTASA's DWARF for the Camera.cpp unit (`decl_line` of each file-scope declaration). The original declares

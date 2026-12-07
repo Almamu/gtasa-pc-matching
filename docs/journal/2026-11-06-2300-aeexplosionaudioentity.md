@@ -9,6 +9,6 @@ chunk, is `CAEFireAudioEntity::Initialise`, and went with #84.
 initialiser and `atexit` thunk of an object defined elsewhere, and the destructor is really `~CAEAudioEntity`, with the
 base's vtable. `sub_4DCF10` has no references and nothing to say whose it is.
 
-`AEAudioEnvironment.h` has Android's whole class in this and in #504, as both add the file.
+`AEAudioEnvironment.h` has Android's whole class in this and in sa_modern#504, as both add the file.
 
-**Next:** the rest of `AEAudioEnvironment.cpp` (#112) once #504 is in.
+**Next:** the rest of `AEAudioEnvironment.cpp` (sa_modern#112) once sa_modern#504 is in.

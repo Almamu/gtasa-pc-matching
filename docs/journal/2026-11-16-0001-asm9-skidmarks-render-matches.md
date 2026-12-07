@@ -1,7 +1,7 @@
 # asm9: CSkidmarks::Render matches; notes on five other drafts
 
-**Done:** `CSkidmarks::Render` (720640, #310) matches. It has a second vertex pointer and a dead flag block with two
-counter-indexed constant stores, both tagged FAKEMATCH #2732. The dead stores keep cl's unroller from copying the loop,
+**Done:** `CSkidmarks::Render` (720640, sa_modern#310) matches. It has a second vertex pointer and a dead flag block with two
+counter-indexed constant stores, both tagged FAKEMATCH sa_modern#2732. The dead stores keep cl's unroller from copying the loop,
 which every early-address form of the second vertex had triggered. They also turn the first position sum's tied
 pointer temporaries round (symptom 2026-11-16-0001).
 

@@ -3,7 +3,7 @@
 **The report** (the user, 2026-12-05): the Linux port tears in game (Vulkan on RADV, RX 5700 XT, `GTA_FIXES` on, the
 default); `MESA_VK_WSI_PRESENT_MODE=fifo` stopped it.
 
-**Cause:** #4932 paces frames with `WaitForFrameLimit` and passes `rwRASTERFLIPWAITVSYNC` only on loading screens
+**Cause:** sa_modern#4932 paces frames with `WaitForFrameLimit` and passes `rwRASTERFLIPWAITVSYNC` only on loading screens
 (`osw_linux.cpp`'s and osw.cpp's `psCameraShowRaster`). PC's limiter had its vsync from that flag (D3D9's
 `D3DPRESENT_INTERVAL_ONE`). Without it, Vulkan's `MakeSwapchain` chose IMMEDIATE over MAILBOX and GL swapped with
 interval 0. The port's movie player presented with no flag too, so the intro movies tore as well.
@@ -46,7 +46,7 @@ has no adaptive interval). Before, it went to 0 at the end of the loading screen
 **Learned (the timer against FIFO).** Mesa's software WSI on Xvfb never blocks for FIFO: RADV uncapped with `GTASA_PORT_VSYNC=1` ran
 at 262 fps. So the scratch build emulated a FIFO display in the Vulkan backend: a present gets the next vblank of a
 display of `$GTASA_FAKE_VBLANK_HZ`, and the acquire blocks while images-1 presents wait for theirs, as a real FIFO
-swapchain does. RADV, the time step per frame (what the camera's trail follows, #4933):
+swapchain does. RADV, the time step per frame (what the camera's trail follows, sa_modern#4933):
 
 | display, limit | time step mean / sd | within 0.5 ms of the period | short/long pairs |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ swapchain does. RADV, the time step per frame (what the camera's trail follows, 
 
 At a limit equal to the refresh, the timer and FIFO don't fight: the time steps are as even as with no vsync. Pacing by
 the vsync alone (no timer) is the worse choice: the main loop runs ahead into the swapchain and blocks in bursts, with
-presents 0.6 ms and 33 ms apart. So #4932's timer stays at every limit. With the display a little slower than the
+presents 0.6 ms and 33 ms apart. So sa_modern#4932's timer stays at every limit. With the display a little slower than the
 limit (59.94 Hz at 60), FIFO sets the pace (59.9 fps) and the timer no longer waits. With it a little faster
 (60.05 Hz), the timer sets the pace and a refresh now and then shows a frame twice. The sd's extra above the
 "within 0.5 ms" share comes from a few frames: the machine ran other agents' builds (load 15-20), which delay the
@@ -70,7 +70,7 @@ timer's own wake-ups. A 144 Hz, 30 fps run whose time steps spread out was trace
 frame starts spread, and the main thread's wait on the render queue didn't change. Its rerun had time steps from
 33.31 to 33.35 ms (p1 to p99).
 
-**Decided:** #4932's timer paces at every limit, the limit equal to the refresh included: the timer and FIFO together
+**Decided:** sa_modern#4932's timer paces at every limit, the limit equal to the refresh included: the timer and FIFO together
 are as even as the timer alone, and the vsync alone isn't.
 
 **Not changed:** the D3D9 device's own `D3DPRESENT_INTERVAL_ONE` reset (RenderWare's, matching code). A limit that

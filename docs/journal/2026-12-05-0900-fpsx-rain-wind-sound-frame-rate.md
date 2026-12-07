@@ -1,6 +1,6 @@
-# 2026-12-05: the rain's sound fades and the wind gusts at the same speed at every frame rate (GTA_FIXES, fpsX, #4956)
+# 2026-12-05: the rain's sound fades and the wind gusts at the same speed at every frame rate (GTA_FIXES, fpsX, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsX's audit of the audio and HUD code (the list is on #4956). The reference for these
+Part of sa_modern#4427 and sa_modern#4956, from fpsX's audit of the audio and HUD code (the list is on sa_modern#4956). The reference for these
 fixes is 25 fps.
 
 **The sounds.** `CAEWeatherAudioEntity::Service` (once a frame from `CWeather::Update`) moves the rain sound's volume
@@ -29,7 +29,7 @@ the same from run to run (two PC runs at 25 fps differ), so the 25 fps gust rate
 the same line for line.
 
 **The change.** Under `#if defined(GTA_FIXES)`: the rain's step is `AE_RAIN_VOLUME_STEP_PER_TIME_STEP` (0.25) times the
-time step; the gust is drawn only in a frame that starts a new `AE_WIND_FRAME_MS` (40) of the game clock (as #5206's
+time step; the gust is drawn only in a frame that starts a new `AE_WIND_FRAME_MS` (40) of the game clock (as sa_modern#5206's
 SWAT chance), and the wind's volume and pitch steps are times half the time step. At 25 fps nothing changes.
 
 **Left.** The same file's other steps a frame (the wind and city noise fading as CJ leaves the main map, the city noise's

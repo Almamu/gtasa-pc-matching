@@ -12,7 +12,7 @@
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the quad's corner subscripts (explained above
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the quad's corner subscripts (explained above
 // RenderBufferedOneXLUSprite), u and v's 0 and 1 at the texture's edges, the 0.5f by which a corner clipped to the
 // screen moves u (the part cut off over the sprite's whole width, SizeX being half of it), the near fade's 255 (a
 // colour's full scale, its >> 8 the divide back), and RenderOneXLUSprite_Triangle's 3 vertices
@@ -1085,7 +1085,7 @@ void CSprite::RenderOneXLUSprite2D_Rotate_Dimension(float ScreenX, float ScreenY
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 }
 
-// Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2826). pv is set again for
+// Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2826). pv is set again for
 // each vertex where Android steps it with `pv++;`, and libGTASA can't tell them apart: clang folds the step into the
 // store offsets, so the step lines have no rows, and an r15c splice of this text into Android's Sprite.cpp gives
 // libGTASA's code, location lists and scopes, as Android's does (fmrn). Under cl, `pv++` (and ++pv, pv += 1,
@@ -1136,7 +1136,7 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, const CRect &Rectangle, c
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
 }
 
-// Accepted as the original's: class U, as above (was FAKEMATCH #2826): pv is set again for each vertex where Android
+// Accepted as the original's: class U, as above (was FAKEMATCH sa_modern#2826): pv is set again for each vertex where Android
 // has pv++, and the same splice test can't tell them apart.
 void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float x2, float y2, float x3, float y3,
                              float x4, float y4, const CRGBA &TopLeftrgba, const CRGBA &TopRightrgba,

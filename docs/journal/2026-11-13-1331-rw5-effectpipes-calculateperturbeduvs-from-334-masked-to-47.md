@@ -1,6 +1,6 @@
 # 2026-11-13: rw5, effectPipesD3D9.c: CalculatePerturbedUVs from 334 instructions off (registers masked) to 47
 
-Task: carry on rw3's and rw4's pass over RenderWare's drafts, starting with what rw4 didn't reach. Claimed on #341.
+Task: carry on rw3's and rw4's pass over RenderWare's drafts, starting with what rw4 didn't reach. Claimed on sa_modern#341.
 
 **Done**
 - `CalculatePerturbedUVs` (8149e0, 4672 bytes, about 1300 instructions) stays a draft: 334 instructions off with

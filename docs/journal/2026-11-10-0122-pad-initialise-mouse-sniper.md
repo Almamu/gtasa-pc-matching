@@ -7,7 +7,7 @@ through from 3-8 to 2 to 1, and both wheel flags when `dwAxes` is 3) match. Draf
 and `SniperModeLookLeftRight` / `UpDown` (`540bd0`, `540cc0`), each saying what differs.
 
 **Header:** Pad.h gains `m_bDebugCamPCOn`, which `Initialise` needs. As the 2026-11-09 entry found, that alone moves
-Stats.cpp's `ConstructStatLine` (#1259's pad): `build.py` here says 3 bytes differ, at file offsets `0x15a40f`, `0x15a415`
+Stats.cpp's `ConstructStatLine` (sa_modern#1259's pad): `build.py` here says 3 bytes differ, at file offsets `0x15a40f`, `0x15a415`
 and `0x15a433` (`55b00f`, in `ConstructStatLine`). With the drafts' three declarations (`ResetAverageWeapon`,
 `bSniperAllowMovement`, `bSniperAimWithRightStick`) outside `#ifdef NONMATCHING` the build matches again, and that copy
 passed all four checks; they're inside it, as the rule says, so the pad needs re-tuning.

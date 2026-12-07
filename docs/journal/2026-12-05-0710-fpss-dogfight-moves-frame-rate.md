@@ -1,6 +1,6 @@
-# 2026-12-05: AI planes jink and break off as often at every frame rate (GTA_FIXES, fpsS, #4956)
+# 2026-12-05: AI planes jink and break off as often at every frame rate (GTA_FIXES, fpsS, sa_modern#4956)
 
-Part of #4427 and #4956, item O15 of fpsO's second static audit of src/Game (#5167's shape: a random chance drawn every
+Part of sa_modern#4427 and sa_modern#4956, item O15 of fpsO's second static audit of src/Game (sa_modern#5167's shape: a random chance drawn every
 frame, here an AI decision). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
@@ -34,7 +34,7 @@ frame rate: a move 2.6 s after the last on average at 25 fps, 0.46 s at 140; a b
 140, 3.4 s at 300.
 
 **The change.** `DOGFIGHT_ROLL_FRAME_MS` (40, PC's frame at its 25 fps): both chances are drawn only on a frame where
-the game clock crosses a 40 ms boundary (#5151's and #5167's form), once every 40 ms at any rate. At 25 fps every frame
+the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form), once every 40 ms at any rate. At 25 fps every frame
 crosses one, so nothing changes (the same numbers are drawn in the same order).
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

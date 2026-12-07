@@ -1,4 +1,4 @@
-# 2026-11-30: (mfx) magic numbers: fire (#4514, part of #4452)
+# 2026-11-30: (mfx) magic numbers: fire (sa_modern#4514, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -15,10 +15,10 @@ About 75 literals, all names invented and marked `// real name unknown`: Android
 
 ## Left
 
-- The engine status `225` / `215` (StartFire, StartScriptFire): mveh's `DT_ENGINE_ON_FIRE` in DamageMgr.h (#4510)
+- The engine status `225` / `215` (StartFire, StartScriptFire): mveh's `DT_ENGINE_ON_FIRE` in DamageMgr.h (sa_modern#4510)
   names 225; switch once that merges.
 - The steam's particles in ExtinguishPointWithWater, the coronas' and the glow shadow's arguments in Update, and the
   random chances (`& 31`, `& 127`, ...).
 - Other owners' calls with Fire.h's values: Weapons' `StartFire(…, 0.8f, 1, 7000, 100)` (BulletInfo, ShotInfo; after
-  #4506), World.cpp's, the vehicles' and roadblocks' `0.8f` / `7000`, Explosion.cpp's `TryToStartFireAtCoors(…, 10.0f)`,
+  sa_modern#4506), World.cpp's, the vehicles' and roadblocks' `0.8f` / `7000`, Explosion.cpp's `TryToStartFireAtCoors(…, 10.0f)`,
   and the scripts' `ActualIndex < 60` checks (script3, script9, script12).

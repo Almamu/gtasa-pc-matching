@@ -1,7 +1,7 @@
 # 2026-11-13: jd1, the game's drafts re-measured under `/J`, and `_rwD3D9NativeTextureRead` drafted
 
 **Done:** ran `try-func.py SRC ADDR --symbol S --flags /DNONMATCHING` on every game draft (`nonmatching` rows under
-config/matched/Game, Camera.cpp's left out as it's held), 219 functions, on main after #2091 and #2092, and compared the
+config/matched/Game, Camera.cpp's left out as it's held), 219 functions, on main after sa_modern#2091 and sa_modern#2092, and compared the
 bytes that differ in each function's body with md1's run of the same command before `/J` (its gaps.tsv, 2026-11-12).
 
 | Outcome under `/J` | Count | Functions |
@@ -13,7 +13,7 @@ bytes that differ in each function's body with md1's run of the same command bef
 | Failed to compile | 0 | |
 
 Neither change can be put down to `/J`: 6e6ef0 matched alone without it, and Events.cpp changed on main between the two
-runs (#2075 and #2082 added inline copies to it), and it's zyqvolt's (#36), so it wasn't looked at further. So `/J`
+runs (sa_modern#2075 and sa_modern#2082 added inline copies to it), and it's zyqvolt's (#36), so it wasn't looked at further. So `/J`
 moved no draft, closer or further, as far as byte counts show. That fits what it does: it only changes code where a plain `char` is widened
 (`movsx` against `movzx`) or compared, and only XUTILITY's 10 symbols (docs/symptoms/2026-11-12-2326) are added, in files
 that read a C++ library header.
@@ -23,7 +23,7 @@ are float-to-byte conversions (colours, alphas, speeds), `Int8` and `int8` are A
 (src/Game/Core/dma.h, as Android's), and replay.cpp's `(int8)pPacket[2]` reads a signed byte heading. uj1 already
 dropped the workarounds from the 28 matched functions that had them.
 
-Nothing was matched in part 1: the one function that matches alone (6e6ef0) is WaterLevel.cpp's, #287 (zyqvolt's).
+Nothing was matched in part 1: the one function that matches alone (6e6ef0) is WaterLevel.cpp's, sa_modern#287 (zyqvolt's).
 
 **Part 2, 4cd820:** claimed on #93 and written in src/Game/RwStuff/d3d9texdic.c from its asm, with rwcore.lib's
 d3d9texdic.obj (VC6) as a byte reference (extracted from deps/rw36's rwcore.lib by its member name, as `ar` doesn't

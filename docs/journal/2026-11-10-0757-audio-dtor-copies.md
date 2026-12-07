@@ -1,6 +1,6 @@
 # 2026-11-10: two audio entities' destructors other compiled files emit
 
-**Done:** 2 inline copies on #129's list match, compiled from files that already emit them, with no source change:
+**Done:** 2 inline copies on sa_modern#129's list match, compiled from files that already emit them, with no source change:
 
 - 506c40: `??1CAEWeaponAudioEntity@@QAE@XZ`, from AEGlobalWeaponAudioEntity.cpp
 - 506c30: `??1CAECollisionAudioEntity@@QAE@XZ`, from AudioEngine.cpp

@@ -21,13 +21,13 @@
     against Steam 344 -> 290. The LOCKED case's move is 3 worse in cl 13, so it stays.
   - 5e2530 CPed::ProcessEntityCollision (matching): the slope branch's `/= mag2d` (Android's) matches. The head-stuck
     branch's reciprocal local isn't in the original (its columns are Android's two divisions), but the divisions swap
-    vecNormal's x and y loads in the slope branch's Sqrt. Tagged FAKEMATCH #2437.
+    vecNormal's x and y loads in the slope branch's Sqrt. Tagged FAKEMATCH sa_modern#2437.
   - 4a2c40 FxEmitterBP_c::Render and 4a1940 RenderHeatHaze (matching): the size statements are in libGTASA's form,
     `size.x = size.x + (...) * sizeBias.x` and `size.x = size.x * (m_multSize / 255.0f)`. Still matching. The test stays
     `< 255`: Android's `!= 255` is a `je` where the binary has `jae`.
   - 46b460 ProcessCommands1900To1999's 1969: Android's two tests with the TimeTillNextBeat stores in both arms (the
     first test's columns are the original's). Same bytes; the second test keeps the TimeSinceLastBeat arm first.
-- Read and left: 4e50e0's moved row is #891's return; 5f3dd0 and 6faec0 are mostly mobile code (0.911 and 0.773);
+- Read and left: 4e50e0's moved row is sa_modern#891's return; 5f3dd0 and 6faec0 are mostly mobile code (0.911 and 0.773);
   the splits in carctrl, Population, pedpath, TaskCar and cover are clang's scheduling of statements written as ours are;
   script6's 1172 has mobile-only code in between; Trailer's suspension draft is cl-shaped throughout and needs more than
   a line-table hint.

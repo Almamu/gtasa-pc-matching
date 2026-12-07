@@ -1,6 +1,6 @@
 # 2026-11-07: CAEPedSpeechAudioEntity's leftovers
 
-**Done:** `GetSpeechContextVolumeOffset` (`4e4ae0`, #125) matches. `GetCurrentCJMood` (`4e53b0`), both
+**Done:** `GetSpeechContextVolumeOffset` (`4e4ae0`, sa_modern#125) matches. `GetCurrentCJMood` (`4e53b0`), both
 `PlayLoadedSound`s (`4e5cd0`, `4e6380`) are now drafts, much closer than SalihOPP's starting points. The pedless one is
 7 bytes off.
 
@@ -25,5 +25,5 @@ Other differences:
 - The pedless `PlayLoadedSound`'s last 7 bytes: putting the roll-off in a local, making it `const`, or using either
   setter order didn't change it.
 
-**Next:** the rest of #125: both `AddSayEvent`s, `GetSoundAndBankIDs`, `SetUpConversation` (`sub_4e3a00`) and
+**Next:** the rest of sa_modern#125: both `AddSayEvent`s, `GetSoundAndBankIDs`, `SetUpConversation` (`sub_4e3a00`) and
 `RequestPedConversation` (`sub_4e50e0`).

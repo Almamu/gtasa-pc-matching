@@ -4,7 +4,7 @@ Family: locals
 
 **Symptom:** a backed change (here a body moved to its .cpp) breaks a count-fragile function in a unit the change
 doesn't touch, and a sweep of include positions finds one that keeps the window. The new lines are real includes in
-a plain order, so they look like any other include move. But no copy of the original's put them there. #4314 (evh5)
+a plain order, so they look like any other include move. But no copy of the original's put them there. sa_modern#4314 (evh5)
 is the case
 ([the chain file](2026-11-28-0933-a-header-that-includes-another-only-for-an-in-class-body-puts-that-headers-copies-ahead-in-every-reader-so-moving-the-body-to-its-cpp-breaks-the-chain-and-places-the-copies.md)).
 CPedAttractor's in-class operator bodies used to instantiate `CPool<CPedAttractor>`'s ~29 member symbols in
@@ -18,7 +18,7 @@ evh5's serial sweeps (scratch `fm/evh5/kit/pgsweep.py`, `pgsweep2.py`, `pgvar.py
 - taskallocator.h there too, but PedGroup.obj's model goes 2 → 4;
 - TaskBasic.h right after Events.h or PedIntelligence.h, but the model goes 2 → 6.
 
-Pools.h alone after TaskBasic.h, which is Android's place, fails in every combination tried. #4314 landed World.h,
+Pools.h alone after TaskBasic.h, which is Android's place, fails in every combination tried. sa_modern#4314 landed World.h,
 since Android's file also has it ahead of TaskBasic.h (PedGroup.cpp:19-30 on main):
 
 ```cpp
@@ -32,7 +32,7 @@ since Android's file also has it ahead of TaskBasic.h (PedGroup.cpp:19-30 on mai
 #include "../Task/TaskBasic.h"
 ```
 
-**What it is** (aud124's strict audit, #3750
+**What it is** (aud124's strict audit, sa_modern#3750
 [7235962022](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7235962022)): count steering, done
 honestly.
 
@@ -48,22 +48,22 @@ honestly.
   ([11-19-2311](2026-11-19-2311-a-count-payment-is-a-declaration-libgtasas-dwarf-has-and-no-libgtasa-unit-defines.md))
   either. It pays with declaration order.
 - **It has precedent.** PedGroup.cpp's earlier include moves for 5f8180 are the same kind: VisibilityPlugins.h after
-  TaskBasic.h in #4063 (inl), TaskBasic.h in #4076 (c51) and fxSystem.h in #4131 (hdr), each found by a sweep. aud43
+  TaskBasic.h in sa_modern#4063 (inl), TaskBasic.h in sa_modern#4076 (c51) and fxSystem.h in sa_modern#4131 (hdr), each found by a sweep. aud43
   judged the first readable, as "an include order is a declaration order"
   ([11-24-0731](2026-11-24-0731-an-inline-defined-after-its-class-costs-3-where-an-in-class-body-costs-2-and-an-include-move-pays-a-header-change-only-where-the-fragile-units-key-is-a-header-symbol.md)),
   and they were merged untagged. By that precedent this block needs no tag either.
 
 **Try:** until the maintainer rules, keep the two kinds of include line apart.
 
-- **Backed:** a line placed by the unit's own copies, with the addresses in its comment. For example, #4315's
+- **Backed:** a line placed by the unit's own copies, with the addresses in its comment. For example, sa_modern#4315's
   PedIntelligence.cpp lines
   ([the precompiled-copy file](2026-11-28-0933-a-precompiled-copy-written-at-its-first-users-place-backs-the-include-that-brings-that-user-and-cwprobe-maps-identical-at-all-64-shifts-show-no-hidden-payment.md)).
-- **Count-chosen:** say so in the comment, as #4314's does, and give the inversions against Android's list in the PR.
+- **Count-chosen:** say so in the comment, as sa_modern#4314's does, and give the inversions against Android's list in the PR.
   Report it as a payment, not as evidence.
 
-The question is open on #3296 (sum10's addendum,
+The question is open on gtasa-windows-matching#16 (sum10's addendum,
 [7236231094](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7236231094), B1): are count-chosen
-include positions readable include order, or steering? If they're steering, #4314's block and the moves of #4063,
-#4076 and #4131 fall together. 5f8180 then has no backed payment, and the operator move
+include positions readable include order, or steering? If they're steering, sa_modern#4314's block and the moves of sa_modern#4063,
+sa_modern#4076 and sa_modern#4131 fall together. 5f8180 then has no backed payment, and the operator move
 would have to wait or be tagged. A hold-steering form choice is the same kind of question
 ([the hold file](2026-11-28-0933-a-same-bytes-form-that-only-moves-a-hold-is-a-steering-choice-not-the-case-where-pcs-bytes-accept-only-one-form.md)).

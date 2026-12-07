@@ -1,4 +1,4 @@
-# CBoat::ProcessControlInputs (#283)
+# CBoat::ProcessControlInputs (sa_modern#283)
 
 **Done:** `CBoat::ProcessControlInputs` (`6f0a10`) matches. The pedals are Android's; the steering is PC's, with the
 mouse branch `CAutomobile::ProcessControlInputs` already has, in place of Android's `GetNewSteeringAmt`. Its three

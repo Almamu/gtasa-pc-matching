@@ -1,7 +1,7 @@
-# 2026-11-15: #454's two PedGeometryAnalyser ties measured, no shared inline found (n454)
+# 2026-11-15: sa_modern#454's two PedGeometryAnalyser ties measured, no shared inline found (n454)
 
 **Goal:** find the shared header inline whose original shape adds the missing node to 5f3880 LiesInsideBoundingBox
-and 5f3970 IsEntityBlockingTarget, which are 4 bytes off each in Android's text after #2562.
+and 5f3970 IsEntityBlockingTarget, which are 4 bytes off each in Android's text after sa_modern#2562.
 
 **What decides it:** the loop DotProduct's y product is `mul [tvL+0] [tvP+0]`: tvL is the walking pointer into
 normals, and tvP is `pos + 4`, CSE'd from the first statement (FromSubtract / operator-). In 5f3880 these are tv431
@@ -24,7 +24,7 @@ contiguous run of pools in both functions, so there's no pool-boundary effect.
   gives 0. ComputeEntityBoundingBoxCornersUncached's draft body made visible (/DNONMATCHING) gives 0.
 - DotProduct: its rows fit the bracketed friend (argument order confirmed by the v1/v2 load columns in both).
   Unbracketed, the temps come out right (-3/-1), but other sums move (10 bytes each).
-- MagnitudeSqr (5f3880 only): unbracketed it gives -1 and 5f3880 matches, but #2473's rows (178:11/14/17/20) need the
+- MagnitudeSqr (5f3880 only): unbracketed it gives -1 and 5f3880 matches, but sa_modern#2473's rows (178:11/14/17/20) need the
   bracket.
 - CMaths::Sqrt/Abs (5f3970 only): `sqrt(f)`/`fabs(f)` give -1 and 5f3970 matches, but CMaths::Sqrt/Abs have no
   inlined libc++ overload in the DWARF, while other units' copies do, so the original calls sqrtf/fabsf as ours does.
@@ -37,7 +37,7 @@ contiguous run of pools in both functions, so there's no pool-boundary effect.
 - 5f3880 declares `i` before the loop (the DWARF has i in the if-block next to normals/ds, and f in a nested block):
   `int i;` at 2157, `for(i = 0; ...)` at 2158.
 - 5f3970's empty lines fit braced `{ return false; }` arms (2178-2180, 2185-2187, 2201-2203; end at 2206).
-None of these move the temps. The FAKEMATCH (#454) forms stay.
+None of these move the temps. The FAKEMATCH (sa_modern#454) forms stay.
 
 **Next:** the missing late temps sit between each function's first statement and its loop. Either something in that
 stretch differs in both by 2 or 3 mod 4, or 5f3880 and 5f3970 each differ separately (5f3880 by 1-3, 5f3970 by 2-3).

@@ -8,7 +8,7 @@ an inline the `if` guards (`SetStatus`, `SetSpeed`, `SetBlendDelta`, `Update`) h
 the `if`'s test, where ours has it on the next line, as Allman's
 `if (pVehicle->GetStatus() != STATUS_GHOST)` / `pVehicle->SetStatus(STATUS_PHYSICS);`.
 
-**Try:** write the `if` and its statement on one line. icl2 (#3852) spliced each (`~/.cache/gtasa-pc/fm/icl2/kit/`,
+**Try:** write the `if` and its statement on one line. icl2 (sa_modern#3852) spliced each (`~/.cache/gtasa-pc/fm/icl2/kit/`,
 `icmp.py` compares a spliced object's call lines with libGTASA's) and landed 28 with the same bytes: carai.cpp's
 GetCarToGoToCoors, its StraightLine, Accurate and Racing forms, MakeWayForCarWithSiren and UpdateCarAI (`if
 (pVehicle->GetStatus() != STATUS_GHOST) pVehicle->SetStatus(STATUS_PHYSICS);`, carai.cpp:237, 265, 290 among them, rows

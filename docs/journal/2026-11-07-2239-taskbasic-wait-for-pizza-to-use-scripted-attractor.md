@@ -1,6 +1,6 @@
 # 2026-11-07: TaskBasic.cpp, CTaskSimpleWaitForPizza to CTaskComplexUseScriptedAttractor
 
-**Done:** the sixth part of #239 (`Game/Task/TaskBasic.cpp`), built on #969, #988, #999, #1012 and #1031:
+**Done:** the sixth part of sa_modern#239 (`Game/Task/TaskBasic.cpp`), built on sa_modern#969, sa_modern#988, sa_modern#999, sa_modern#1012 and sa_modern#1031:
 `CTaskSimpleWaitForPizza` (`CTask_86E1DC`), `CTaskComplexSequence`, `CTaskSequences`, `CTaskComplexBeInGroup`
 (`CTask_86E22C`), `CTaskComplexUsePairedAttractor` (`CTask_86E258`), `CTaskComplexAttractorPartnerWait` (`CTask_86E284`),
 `CTaskComplexUseAttractorPartner` (`CTask_86E2B0`) and `CTaskComplexUseScriptedAttractor` (`632b30`..`633390`, clones
@@ -31,8 +31,8 @@ only kept `&iProgress` in `eax` with returns from each branch (`++iProgress`, th
   `CCTaskComplexUseScriptedAttractor__getId`/`CTaskComplexUseScriptedAttractor__clone`.
 - `taskallocator.cpp`'s own one-member `CTaskComplexBeInGroup` is gone, as `TaskBasic.h` declares the class now (with
   Android's `GetGroupID`). `PlayerPed.cpp`'s copy stays, as that file doesn't include `TaskBasic.h`.
-- Header lines copied from open PRs: `PedIntelligence.h`'s `AddTaskSecondary` as #995's, `PedAttractor.h`'s
-  `GetPedUsingEffect` as #992's (and #976's).
+- Header lines copied from open PRs: `PedIntelligence.h`'s `AddTaskSecondary` as sa_modern#995's, `PedAttractor.h`'s
+  `GetPedUsingEffect` as sa_modern#992's (and sa_modern#976's).
 
 **Next:** the rest of the chunk is free: `CTaskComplexOnFire` (`633390`) to `CTaskSimpleClearLookAt` (up to `6346f0`),
 `635110`, `6356a0` on, the clones `636e30`..`636f70` and from `6371f0`, the virtuals `639190`..`639510` and from `6397c0`

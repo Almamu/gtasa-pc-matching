@@ -1,6 +1,6 @@
-# 2026-11-23: #3741 (mod) the source compiled by a modern clang
+# 2026-11-23: sa_modern#3741 (mod) the source compiled by a modern clang
 
-**Job:** #3741's first step: a compile-only mode with a modern compiler, for debugging and modding; fix what modern
+**Job:** sa_modern#3741's first step: a compile-only mode with a modern compiler, for debugging and modding; fix what modern
 compilers refuse in `src/` without changing a byte of the matching build; document it. clang 21.1.8 was the only modern
 compiler here (no MSVC, no lld-link).
 
@@ -46,5 +46,5 @@ compiler here (no MSVC, no lld-link).
   iterators, 70 deleting destructors and 399 inline copies (`_fabsf` in 74 objects). That's what a modern link has to
   account for where asm/ refers to them.
 
-**Next** (#3741): a linker path, once lld-link or MSVC's link can be tried: link7.py --nonmatching's object list with
+**Next** (sa_modern#3741): a linker path, once lld-link or MSVC's link can be tried: link7.py --nonmatching's object list with
 `build/modern/obj/` in place of cl's objects; then the names clang gives differently from cl 13.

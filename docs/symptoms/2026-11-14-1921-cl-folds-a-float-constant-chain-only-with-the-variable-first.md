@@ -17,4 +17,4 @@ a constant first, `(k1 * x) / k2`:
 - `CPed::SpecialEntityCalcCollisionSteps` (5e3e90): `fStepDist * 1.5f / 0.3f`, `fStepDist * 2.0f / 0.3f` and
   `fStepDist / 0.3f` match like `fStepDist * (1.5f / 0.3f)` (one `fmul` by 5.0f), but Android's
   `(1.5f * fStepDist) / 0.3f`, whose columns are the original's (Ped.cpp:8139, 42 and 53), multiplies by 1.5f and then
-  divides (54 bytes). So there the original's order doesn't fold, and the match is still a workaround (#2504).
+  divides (54 bytes). So there the original's order doesn't fold, and the match is still a workaround (sa_modern#2504).

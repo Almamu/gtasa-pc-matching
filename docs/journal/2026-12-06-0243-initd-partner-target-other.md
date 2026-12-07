@@ -1,6 +1,6 @@
-# 2026-12-06: a partner task's follower doesn't send the leader a meeting point it never had (GTA_FIXES, initD, #4427)
+# 2026-12-06: a partner task's follower doesn't send the leader a meeting point it never had (GTA_FIXES, initD, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (#4427, initD).
+An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (sa_modern#4427, initD).
 The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** initC's heap differential parted its COPCAR run at a ped's task (`TASK_COMPLEX_PARTNER_DEAL` against a

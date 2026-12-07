@@ -1,4 +1,4 @@
-# 2026-11-23: dat, the header constants worked out at 84c430 are AECutsceneTrackManager.cpp's, not AEStreamTransformer.cpp's (#3736)
+# 2026-11-23: dat, the header constants worked out at 84c430 are AECutsceneTrackManager.cpp's, not AEStreamTransformer.cpp's (sa_modern#3736)
 
 **Done:** AECutsceneTrackManager.cpp includes Camera.h and handlingMgr.h, and AEStreamTransformer.cpp no longer does.
 The six initialisers of their constants (84c430-84c4d0), their `.rdata` (MAX_HORIZ_MOUSE_ACCEL, 3.6 and 50.0 at

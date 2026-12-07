@@ -1,6 +1,6 @@
-# 2026-12-04: (num1) the smaller files' tuning literals explained (#4452)
+# 2026-12-04: (num1) the smaller files' tuning literals explained (gtasa-windows-matching#32)
 
-The last of the leftover pass's tuning PRs on #4452: one comment per file, before its first function, saying its bare
+The last of the leftover pass's tuning PRs on gtasa-windows-matching#32: one comment per file, before its first function, saying its bare
 float literals are tuning and arithmetic with no name known, and how many of their values Android's file of the same
 name also has as literals.
 
@@ -15,5 +15,5 @@ handlingMgr. Files with 15 to 39 float literals each, 92-100% of their values in
 ## Decided
 
 - Left out, for a pass of their own: Collision.cpp (62% of its values in Android's), Fire.cpp (81%), fxLoad.cpp (no
-  match: its values are the effects file's own), osw.cpp (its leftovers are explained in #4452's osw PR), Radar.cpp,
+  match: its values are the effects file's own), osw.cpp (its leftovers are explained in gtasa-windows-matching#32's osw PR), Radar.cpp,
   font.cpp and streaming.cpp.

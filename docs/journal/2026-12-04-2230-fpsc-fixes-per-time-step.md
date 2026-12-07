@@ -1,6 +1,6 @@
-# 2026-12-04: the frame-rate fixes multiply per-time-step values directly (GTA_FIXES, fpsc, #4956)
+# 2026-12-04: the frame-rate fixes multiply per-time-step values directly (GTA_FIXES, fpsc, sa_modern#4956)
 
-The user's decision: the GTA_FIXES frame-rate fixes stop using #5022's reference-rate macros
+The user's decision: the GTA_FIXES frame-rate fixes stop using sa_modern#5022's reference-rate macros
 (`SIMULATION_PER_FRAME` and the rest, in `Timer.h`) and multiply a value already per time step by
 `CTimer::GetTimeStep()`, as SilentPatch writes its time-step code. The reference stays PC's 25 fps, a frame of 2.0 of
 time step, so at 25 fps every site gives what PC gives, and at every other rate what it gave with the macros.
@@ -30,7 +30,7 @@ game clock. Each constant is named at its site with PC's value a frame in its co
 | door.cpp, angle | `SIMULATION_PER_FRAME(m_fAngVel)` | `m_fAngVel * DOOR_ANG_VEL_PER_TIME_STEP * ts` (0.5f) |
 | Weapon.cpp, Fire and FireAreaEffect | `SIMULATION_NEW_REFERENCE_FRAME()` | `time / AREA_WEAPON_SHOT_INTERVAL_MS != previous / AREA_WEAPON_SHOT_INTERVAL_MS` (40) |
 
-**door.cpp's m_fAngVel keeps its units** (radians per 25 fps frame, since #4850). Making it per time step would mean
+**door.cpp's m_fAngVel keeps its units** (radians per 25 fps frame, since sa_modern#4850). Making it per time step would mean
 halving, under GTA_FIXES, its caps (`DOOR_SPEED_MAX_CAPPED*`), the slam speed, the chassis spring's apply rate and the
 two pops `CAutomobile` writes into it (0.2 and -2.0), for no change in behaviour; so it stays, and its use sites convert.
 

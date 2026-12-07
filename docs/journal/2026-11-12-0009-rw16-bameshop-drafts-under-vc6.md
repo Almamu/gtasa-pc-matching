@@ -2,9 +2,9 @@
 
 **Done**
 - `RpTriStripDefaultCost` (75b500) matches as it was, with `_rpTriStripPolygonSharedVertex4` compiled in the matching
-  build, as #1839 found it needed. `_rpTriStripMeshCreate` (75c660) matches with `_rpTriStripPolygonSharedVertices`
+  build, as sa_modern#1839 found it needed. `_rpTriStripMeshCreate` (75c660) matches with `_rpTriStripPolygonSharedVertices`
   compiled there too, the vertex count's maximum tested as `vertIndex[j] > numVertices` and `nextEdge` set straight after
-  the edges' `RwMalloc` (both FAKEMATCH #1854, as Android has the other order). Both helpers are statics with no address
+  the edges' `RwMalloc` (both FAKEMATCH sa_modern#1854, as Android has the other order). Both helpers are statics with no address
   of their own, which the original inlines; each now sits in a gap of its own between the file's draft blocks, unchanged.
 
 **Learned**

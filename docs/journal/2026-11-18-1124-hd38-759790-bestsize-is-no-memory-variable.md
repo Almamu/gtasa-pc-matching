@@ -1,6 +1,6 @@
 # 2026-11-18: hd38, 759790: bestSize is no memory variable (notes only)
 
-**Done:** `_TriStripStripTris` (759790, #346) is still a draft at 88 / 36. I checked hd37's lead on the exe: that the
+**Done:** `_TriStripStripTris` (759790, sa_modern#346) is still a draft at 88 / 36. I checked hd37's lead on the exe: that the
 pass top's zero weighs because bestSize is a memory variable in the original's IL, from an address taken or a field.
 I tracked bestSize's slot through the whole function, then tried the forms that would take its address without code.
 

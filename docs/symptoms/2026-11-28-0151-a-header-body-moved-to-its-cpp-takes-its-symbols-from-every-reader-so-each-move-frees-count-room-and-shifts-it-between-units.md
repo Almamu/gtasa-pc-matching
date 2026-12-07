@@ -6,13 +6,13 @@ Family: tools
 that should come back
 ([11-27-1648](2026-11-27-1648-upward-count-room-is-the-scarce-direction-so-price-a-precompiled-header-change-against-the-0-1-3-shifts-and-the-payment-menu.md)),
 and there's none. Camera.cpp's 51a740 was at -12..+0 on c72915f1a, and Stats.cpp's 55a780 at -8..+0. Nearly every
-backed #3750 change adds symbols.
+backed sa_modern#3750 change adds symbols.
 
 **Try:** move a header body that libGTASA's DWARF defines in the `.cpp` to that `.cpp`, the lever of
 [11-27-2129](2026-11-27-2129-a-header-body-that-libgtasas-dwarf-and-android-define-in-the-cpp-goes-there-and-takes-its-symbols-out-of-every-other-reader.md),
 and price it as a payment. The declaration stays in the class. Every unit that reads the header but not the `.cpp`
 loses the body's symbols, so the shift goes down and frees room upward. hdm priced every candidate on main c72915f1a
-(#3750 [7228818924](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7228818924)). Its method:
+(sa_modern#3750 [7228818924](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7228818924)). Its method:
 
 - `fm/hdm/kit/scan.py` lists what libGTASA's DWARF (inline instances included) defines in a `.cpp` and PC defines in
   a header;
@@ -24,9 +24,9 @@ loses the body's symbols, so the shift goes down and frees room upward. hdm pric
 
 | body (PC header) | libGTASA's `.cpp` (DWARF) | d in its fragile readers | verdict |
 |-|-|-|-|
-| CTaskSimpleCarDrive::StopBopping (TaskCar.h) | TaskCar.cpp:6908 | **-2**: Camera -12..+0 → -10..+2, EventHandler, train; 0 in carctrl, gangwars, PedGroup, TaskAttack, TaskPolice | landed (#4290), TaskCar.cpp:3366 |
-| CPedStuckChecker() (PedIntelligence.h) | PedIntelligence.cpp:71 | **-2**: Camera, Init_overlay, EventHandler, PedGroup (-4..+1 → -2..+3), TaskPolice, train, gangwars, carctrl | priced in #4289; **kept in the header** after #4288 (PedGroup, [the pair file](2026-11-28-0151-two-prs-that-each-pass-can-break-a-count-window-together-so-predict-the-pair-from-one-prs-shift-and-the-others-map.md)) |
-| CJoySticks::ClearJoyInfo (win.h) | osw.cpp:315 | **-2**: ControllerConfig -6..+6 → -4..+8, its only fragile reader | landed (#4290), osw.cpp:180 |
+| CTaskSimpleCarDrive::StopBopping (TaskCar.h) | TaskCar.cpp:6908 | **-2**: Camera -12..+0 → -10..+2, EventHandler, train; 0 in carctrl, gangwars, PedGroup, TaskAttack, TaskPolice | landed (sa_modern#4290), TaskCar.cpp:3366 |
+| CPedStuckChecker() (PedIntelligence.h) | PedIntelligence.cpp:71 | **-2**: Camera, Init_overlay, EventHandler, PedGroup (-4..+1 → -2..+3), TaskPolice, train, gangwars, carctrl | priced in sa_modern#4289; **kept in the header** after sa_modern#4288 (PedGroup, [the pair file](2026-11-28-0151-two-prs-that-each-pass-can-break-a-count-window-together-so-predict-the-pair-from-one-prs-shift-and-the-others-map.md)) |
+| CJoySticks::ClearJoyInfo (win.h) | osw.cpp:315 | **-2**: ControllerConfig -6..+6 → -4..+8, its only fragile reader | landed (sa_modern#4290), osw.cpp:180 |
 | CFont::GetHeight (font.h) | font.cpp:1929 | -1, but **Stats 55a780 differs**: its map changes shape, not just shifts | blocked; and nothing calls it, so a plain definition would add code the original lacks |
 | CVehicle::ReduceVehicleDamage (Vehicle.h) | Vehicle.cpp:2034 | **-6**: Camera → -6..+6, Stats → -2..+6, but **PedGroup 5f8180 differs** (it had -4) | blocked; uncalled too |
 | CPedAttractor's operator new/delete (PedAttractor.h) | PedAttractor.cpp:523/530 | PedGroup 5f8180 differs (hld2) | known blocked |
@@ -49,11 +49,11 @@ to spare can end up at an edge. hdm's three moves together, on main 9f638205e, a
 | Stats | -8..+0 | -8..+0 |
 
 train's "-31..+0" overstates its loss. Its map has one gap, at -3 before and at +1 after, and every other shift up to
-+31 passes, so after the trade only a net +1 there fails (aud119, #3750 7229829803). aud119 called the trade good on
++31 passes, so after the trade only a net +1 there fails (aud119, sa_modern#3750 7229829803). aud119 called the trade good on
 its own: Camera goes from one passing bucket to five, and train gives up exactly one.
 
-**What it doesn't pay for.** Restoring #4232's 11 declarations needs about +22 in Camera, and #4274's 19 CPad
-declarations about +19. The +4 (+6 on #4290) covers neither, and Stats gains nothing, so sum9's q6 still decides those
-payments (#3296 [7228850502](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7228850502)). Today
+**What it doesn't pay for.** Restoring sa_modern#4232's 11 declarations needs about +22 in Camera, and sa_modern#4274's 19 CPad
+declarations about +19. The +4 (+6 on sa_modern#4290) covers neither, and Stats gains nothing, so sum9's q6 still decides those
+payments (gtasa-windows-matching#16 [7228850502](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7228850502)). Today
 the rooms are Camera -6..+6, Stats -4..+4, PedGroup -1..+4, ControllerConfig -0..+12, EventHandler
--5..+32, train -1..+32, Init_overlay -18..+32 and TaskPolice -31..+5 (aud120 on adc777a40, with #4293 and #4294; inl2 measured #4295 leaving cwprobe's JSON as it was).
+-5..+32, train -1..+32, Init_overlay -18..+32 and TaskPolice -31..+5 (aud120 on adc777a40, with sa_modern#4293 and sa_modern#4294; inl2 measured sa_modern#4295 leaving cwprobe's JSON as it was).

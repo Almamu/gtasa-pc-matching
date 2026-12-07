@@ -1,7 +1,7 @@
 # solo33: what numbers C2's temporaries, and natural levers for the operand-order drafts
 
 Taken: the operand-order drafts `CCam::Process_AttachedCam` (512b10), `CCam::Process_M16_1stPerson` (5105c0),
-`CCarAI::UpdateCarAI` (41da30) and `CCover::Update` (6997e0), and the cleanups #2340 and #2345.
+`CCarAI::UpdateCarAI` (41da30) and `CCover::Update` (6997e0), and the cleanups sa_modern#2340 and sa_modern#2345.
 
 ## What was done
 
@@ -16,16 +16,16 @@ Taken: the operand-order drafts `CCam::Process_AttachedCam` (512b10), `CCam::Pro
   those) the whole operation's order for every tv or every `$` number shifted by -8..8; `rs.py` sweeps source variants
   of a real unit and prints the target lines' commute operands; `inlseq.py` lines the DWARF's inlined calls up with the
   draft's calls.
-- #2340 (Service, 4f0000): Android's and the DWARF's `m_ListenerVolume` at the three SetChannelVolume calls gives the
+- sa_modern#2340 (Service, 4f0000): Android's and the DWARF's `m_ListenerVolume` at the three SetChannelVolume calls gives the
   original's order with the brackets gone, but the direct read copies the argument with `mov` where the original has
   `fld`/`fstp` (the getter's bracketed return), so it isn't the original's form. Noted by the function; tag kept.
 - 512b10: 1 to 7 ints at the top fix the first sum only at 1 (a freed number reverses the pair), the second at none;
   the DWARF's debug CVectors are 6 symbols and leave both off. Noted by the draft.
 - 6997e0: the DWARF has no GetMoveSpeed or GetUp inline, but both return references and the direct members leave the
   three squares' tv numbers as they are. Noted by the draft.
-- 41da30, 5105c0 and #2345, read against the DWARF only, nothing compiled: 41da30's inlined calls have the draft's
+- 41da30, 5105c0 and sa_modern#2345, read against the DWARF only, nothing compiled: 41da30's inlined calls have the draft's
   four GetPosition() per distance; 5105c0's extra no-location floats (the M16_1STPERSON rates, alphaLimHeliCam) are
-  statics clang folded, which the draft has; #2345's stretch already calls the float getters the DWARF lists. No change.
+  statics clang folded, which the draft has; sa_modern#2345's stretch already calls the float getters the DWARF lists. No change.
 
 ## What was learned
 

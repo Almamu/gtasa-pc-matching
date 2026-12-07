@@ -1,6 +1,6 @@
 # 2026-11-09: the rest of InteriorManager_c
 
-**Done:** the six functions #194 had left, from Android's source: the constructor and destructor (`5984c0`, `598580`, the
+**Done:** the six functions sa_modern#194 had left, from Android's source: the constructor and destructor (`5984c0`, `598580`, the
 compiler's own, from the class's members, with their unwind funclets), `IsInteriorEffectVisible` (`sub_598690`),
 `PruneVisibleEffects` (`sub_598a60`), `GetVisibleEffects` (`sub_598d80`) and `Update` (`598f50`). No FAKEMATCHes, no header
 changes.

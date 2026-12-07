@@ -1,7 +1,7 @@
 # 2026-11-07: pathfind.cpp's searches, streaming, switches and interiors
 
 **Done:** took 46 functions of #25 (`44e610` to `452f40`, and the three inline copies at `44e470`-`44e4c0`), on top of
-#958. 28 match: `CountFloodFillGroups`, `CheckGrid`, `FindNodeClosestInRegion`, `FindNodeClosestToCoors`,
+sa_modern#958. 28 match: `CountFloodFillGroups`, `CheckGrid`, `FindNodeClosestInRegion`, `FindNodeClosestToCoors`,
 `FindNthNodeClosestToCoors`, `RecordNodesClosestToCoors`, `RecordNodesInCircle`, `FindNodeClosestToCoorsFavourDirection`,
 `FindNodeOrientationForCarPlacement`, `TakeWidthIntoAccountForWandering`, `UpdateStreaming`,
 `MakeRequestForNodesToBeLoaded`, `HaveRequestedNodesBeenLoaded`, `IsWaterNodeNearby`, `AddNodeToNewInterior`,
@@ -11,7 +11,7 @@
 `CMaths::RecipSqrt`, `CVector2D::Normalise` and `CStreaming::RemovePathRegion`. 17 are drafts. `DoPathSearch` stays in asm.
 
 **Learned:** nine of the drafts are moved functions (a `jmp` at their start in the cracked exe), and differ only in their
-forms; `FindNextNodeWandering` has one patched 5-byte compare. #958's three base/index-only drafts (`AddInteriorLink`,
+forms; `FindNextNodeWandering` has one patched 5-byte compare. sa_modern#958's three base/index-only drafts (`AddInteriorLink`,
 `LoadSceneForPathNodes`, `UnMarkAllRoadNodesAsDontWander`) are moved functions too. PC differs from Android here and there:
 `FindNodeClosestToCoors` passes `bIgnoreInteriors` down where Android passes `false`, `FindNthNodeClosestToCoors` and
 `RecordNodesClosestToCoors` pass `bIgnoreBetweenLevels` on, `FavourDirection` works out the distance before the direction,

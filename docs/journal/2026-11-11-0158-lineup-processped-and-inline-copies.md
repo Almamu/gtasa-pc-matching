@@ -2,7 +2,7 @@
 
 **Done.**
 
-- TaskCarUtils.cpp (#256): `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, 5456 bytes) from Android's, as a draft.
+- TaskCarUtils.cpp (sa_modern#256): `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, 5456 bytes) from Android's, as a draft.
   Every block lines up with the original's: Android's case bodies reordered to the original's layout (align, open, crawl
   out, get in, pull out, locked, close inside, get out), the zeroing of `fXBlend` and `fZBlend` moved to just before
   `if (pAnim)`, the `fMod < 10` tests written as `<` with the zero first, and `fCurrentHeading` declared at the top.

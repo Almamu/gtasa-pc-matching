@@ -1,8 +1,8 @@
-# 2026-12-04: config/matched/ and config/data/ retired, and gate 6 with them (cfg2, #4886)
+# 2026-12-04: config/matched/ and config/data/ retired, and gate 6 with them (cfg2, sa_modern#4886)
 
-**Done.** Steps (d), (f) and the rest of (e) of #4886's design, as ruled ("yes, as designed", 2026-12-03).
+**Done.** Steps (d), (f) and the rest of (e) of sa_modern#4886's design, as ruled ("yes, as designed", 2026-12-03).
 
-- **build.py** compiles every unit of the canonical projects' Matching (`unit_sources()`, #4888) with nothing defined
+- **build.py** compiles every unit of the canonical projects' Matching (`unit_sources()`, sa_modern#4888) with nothing defined
   for drafts: `read_rows`, `read_placed`, `read_data`, `data_sources`, `draft_compile`, `moved_rows` and the SecuROM
   table's staleness check against config/matched/ went. On a mismatch, compare still names the function of
   config/functions.csv at each differing offset.

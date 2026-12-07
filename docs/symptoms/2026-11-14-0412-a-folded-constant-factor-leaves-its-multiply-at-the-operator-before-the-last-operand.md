@@ -19,4 +19,4 @@ column tells which factor came last in the text.
 libGTASA.so's line 1150 has the load at 82 and the multiply (and, in the loop's second copy, the folded `-2.0`) at 81, so
 the original wrote the two constants first, with no space before the member (`fRotationDirn*2.0f*m_fPropellerAngle`,
 which puts the member at 82 from the argument's start at 63). In cl that spelling gives the same bytes as Android's, so
-it didn't replace #2371's bracket.
+it didn't replace sa_modern#2371's bracket.

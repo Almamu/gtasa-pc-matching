@@ -245,7 +245,7 @@ public:
 
 private:
     CVehicleStructure *m_pStructure;  // 0x5c
-    // The numbers left bare in this header (#4452) are Android's literals too: the colour slots' material lists (49,
+    // The numbers left bare in this header (gtasa-windows-matching#32) are Android's literals too: the colour slots' material lists (49,
     // 33, 17 and 17 entries), the dirt materials' 32 (below) and ms_lightsOn's four lights (the enum ahead of it)
     RpMaterial *m_firstColour[49];  // 0x60
     RpMaterial *m_secondColour[33];  // 0x124
@@ -361,7 +361,7 @@ public:
     uint8 GetNumPossibleColours() { return m_numPossibleColours; }
     void ChooseVehicleColour(uint8 &col1, uint8 &col2, uint8 &col3, uint8 &col4, int32 inc);
     // libGTASA's DWARF declares these two (VehicleModelInfo.h:389, 394), as Android's VehicleModelInfo.h does, and no
-    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
+    // unit of libGTASA defines them; they pay for the count-fragile units' header moves (sa_modern#3499)
     void AvoidSameVehicleColour(UInt8 *, UInt8 *, UInt8 *, UInt8 *);
     static void UpdateVehicleColour(RpClump *, CVehicleModelInfo *);
     void DisableEnvMap();

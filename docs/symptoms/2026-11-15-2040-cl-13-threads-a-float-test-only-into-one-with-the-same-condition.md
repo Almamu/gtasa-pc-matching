@@ -26,6 +26,6 @@ version of that 3/6 is threaded; retest `!(1.0f < x) == 0 ? 1.0f : x` 3/3, only 
 (the original's shape). A retest written `x > 1.0f` is accepted (swapped operands), but cl then emits `fld x; fcomp 1.0`.
 
 **Try:** in `CAEPedAudioEntity::Service` (4e2ee0), the retest spelled `!(1.0f < x) == 0 ? 1.0f : x` matches (tagged,
-#2678). This also corrects symptom 2026-11-15-1636: `/ 1.0f` doesn't change the later clamps. They were never
+sa_modern#2678). This also corrects symptom 2026-11-15-1636: `/ 1.0f` doesn't change the later clamps. They were never
 threaded. `fRatio = fForwardSpeed;`, `(fForwardSpeed - 0.0f)` and the bike clamp removed all leave the same three jnp at
 the retest. The masked count ignores jump displacements, so the earlier 5-masked drafts hid those 3 bytes.

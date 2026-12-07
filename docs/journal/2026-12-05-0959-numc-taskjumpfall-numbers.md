@@ -1,6 +1,6 @@
-# 2026-12-05: (numC) TaskJumpFall.cpp's numbers named (#4452)
+# 2026-12-05: (numC) TaskJumpFall.cpp's numbers named (gtasa-windows-matching#32)
 
-num4's #5013 explained the climb probe's sphere layout and the fall directions in comments; num1's note covers the
+num4's sa_modern#5013 explained the climb probe's sphere layout and the fall directions in comments; num1's note covers the
 file's tuning floats. This names what has a meaning of its own.
 
 ## Done
@@ -21,6 +21,6 @@ file's tuning floats. This names what has a meaning of its own.
 - Left bare: the climb probe's 51 spheres and the piece numbers ScanToGrabSectorList tests (num4: the subscript is
   the piece), the climb, stand-up, vault and edge models' bounds, the fall directions, the 4.0f and 8.0f blends
   (tuning, as everywhere), the shadows' colours and z distance.
-- `#define`s and existing names only, no new includes. The #4956 GTA_FIXES blocks are untouched. Same bytes.
+- `#define`s and existing names only, no new includes. The sa_modern#4956 GTA_FIXES blocks are untouched. Same bytes.
 
 `tools/bare-literals.py --per-file`: TaskJumpFall.cpp 339 → 301, Ped.cpp 318 → 308.

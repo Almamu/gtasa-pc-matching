@@ -17,6 +17,6 @@ tells the original's.
 
 **Try:** set the pointer inside the loop instead, from an index (`for (i = 0; i < numRLE; i++) { const RwUInt8 *rle =
 &meshRLE[(startRLE + i) * 2]; ... }`): VC6 turns the counter into the same down-counter and stepped pointer, and the
-preheader holds the hoisted code alone. `_rpD3D9SkinVertexShaderAtomicRender` (7c8060) matched with it (#341). Keep
+preheader holds the hoisted code alone. `_rpD3D9SkinVertexShaderAtomicRender` (7c8060) matched with it (sa_modern#341). Keep
 the guard the original has (`if (numRLE > 0)` round the `for`): without it the code is the same but a base and index
 come out the other way round in the inner loop.

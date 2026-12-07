@@ -1,4 +1,4 @@
-# 2026-12-04: a fixed vehicle's parts go back as they were (GTA_FIXES, from SilentPatch, spE, #5007)
+# 2026-12-04: a fixed vehicle's parts go back as they were (GTA_FIXES, from SilentPatch, spE, sa_modern#5007)
 
 **Done.** SilentPatch's `CAutomobile::Fix`, `CPlane::Fix` and `FuckCarCompletely` fixes (SilentPatch for GTA SA, MIT,
 by Silent, used with his permission): the tow hitch, the plane props, Rumpo's bumper and Bandito's moving part,
@@ -31,4 +31,4 @@ doors), so there's nothing of it to port.
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

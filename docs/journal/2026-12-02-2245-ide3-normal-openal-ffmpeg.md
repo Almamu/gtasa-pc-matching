@@ -1,6 +1,6 @@
-# 2026-12-02: the IDE projects' Normal on OpenAL Soft and FFmpeg in place of EAX and QuickTime (ide3, #4835)
+# 2026-12-02: the IDE projects' Normal on OpenAL Soft and FFmpeg in place of EAX and QuickTime (ide3, sa_modern#4835)
 
-Built on #4844 (ide2's Normal x64, itself on ide1's #4840; both open). The user's decision of 2026-12-02: the Linux
+Built on sa_modern#4844 (ide2's Normal x64, itself on ide1's sa_modern#4840; both open). The user's decision of 2026-12-02: the Linux
 port's DirectSound on OpenAL with EFX's reverb for EAX (Win32 and x64), its FFmpeg decoder for QuickTime's user
 tracks, both on prebuilt libraries (downloads approved), linked dynamically with their licences.
 
@@ -40,7 +40,7 @@ QuickTime 6 (it has it), as the user said.
   deps table, `config/deps-zip.sha256` and the zip's size in README.md.
 
 **On the laptop** (VS 2026 18.12.1, MSVC 14.52, vs2025 `msbuild /p:Configuration=Normal`, with main merged into the
-copy for #4834, the scene hook and scratch switches, none committed: one that writes stderr to a file, one that scans
+copy for sa_modern#4834, the scene hook and scratch switches, none committed: one that writes stderr to a file, one that scans
 the user tracks as the menu's auto scan does, and one that puts the player in the scene's car and retunes it to the
 MP3 player; each run in its own user folder, 90 s caps; the exes run from their build folders, where the DLLs are,
 with the game folder as the working folder, so nothing in `game-clang` was replaced):
@@ -54,7 +54,7 @@ with the game folder as the working folder, so nothing in `game-clang` was repla
   types both QuickTime's; FFmpeg opens them (`aac, 44100 Hz` and `aac, 48000 Hz ... out 44100 Hz`); OpenAL Soft's wave
   writer (`ALSOFT_DRIVERS=wave`) recorded, per second, the playing track's tone 3 dB under the whole: on the GTX 1050
   440, 660, 440, 660 for 12 s each; on the HD 630 the 440 track, then silence with the second opened, PC's own stall
-  (#4696/#4697, fixed only under `GTA_FIXES`, which Normal doesn't define).
+  (sa_modern#4696/#4697, fixed only under `GTA_FIXES`, which Normal doesn't define).
 - Win32 user tracks: the same scan, but QuickTime for Windows isn't installed on the laptop, so the MP3 player had
   nothing it could decode and no tone was recorded, as on PC without QuickTime.
 

@@ -1,6 +1,6 @@
-# 2026-12-05: a pool lookup of the scripts' -1 handle gives no entity (GTA_FIXES, ubB, #4427)
+# 2026-12-05: a pool lookup of the scripts' -1 handle gives no entity (GTA_FIXES, ubB, sa_modern#4427)
 
-A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (#4427, comment 7442154497,
+A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (sa_modern#4427, comment 7442154497,
 (b) 3). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Done.** `CPool::GetAt` (Templates/Pool.h) turns a handle into an entity: the slot is the handle's upper bits, and the

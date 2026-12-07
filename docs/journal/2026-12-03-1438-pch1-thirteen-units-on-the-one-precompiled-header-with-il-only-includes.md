@@ -1,7 +1,7 @@
-# 2026-12-03: Thirteen units on the one precompiled header with IL-only includes (#4885, pch1)
+# 2026-12-03: Thirteen units on the one precompiled header with IL-only includes (gtasa-windows-matching#34, pch1)
 
 **Done:** 13 units now compile with precompiled.h. Each reads one large header first, only for its IL, tagged
-`FAKEMATCH (#4918)`, under the end game's standing approval (1).
+`FAKEMATCH (gtasa-windows-matching#35)`, under the end game's standing approval (1).
 - **9 come off the no-PCH list** (14 → 5): AnimBlendHierarchy, AnimBlendSequence and RpAnimBlendClump;
   AEFrontendAudioEntity and AETwinLoopSoundManager; Matrix, Quaternion, CustomBuildingPipeline and
   VehicleAnimGroupData.

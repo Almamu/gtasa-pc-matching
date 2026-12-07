@@ -7,7 +7,7 @@
   pos.z). It's still 5 bytes, and the block log's `order regs` line has no label there: the blocks join again once the
   flag folds, before register allocation. So whatever ends the block has to survive to the jump optimiser.
 - `CGrassRenderer::DrawTriPlants` (5dad00, 79 masked): the limit the loop re-reads every trip is an address-taken
-  parameter (#2682's rule). `if (0) { EscapeTriPlantLocals(&numTriPlants); }`, #2712's escape to a declared function,
+  parameter (sa_modern#2682's rule). `if (0) { EscapeTriPlantLocals(&numTriPlants); }`, sa_modern#2712's escape to a declared function,
   keeps TriIdx counting up in its slot and compared with numTriPlants re-read from [esp+54h], as in the original. The
   walking pointer is still one where the original has three (81 masked; 73 with v2 and v3 escaped as well).
 

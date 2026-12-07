@@ -8,7 +8,7 @@ and the bytes alone can't say which the original had.
 **Try:** read the ret's row in libGTASA (`tools/lines.py ... --cols`). r15c clang gives a return per path the row
 of the function's closing `}`, and one shared `return var;` a row on its own line at the statement's column. Seen:
 
-- the CreateSubTask switches (#3417): the final return has its own row (TaskAttack.cpp:8939:5, TaskCar.cpp:4968:5),
+- the CreateSubTask switches (sa_modern#3417): the final return has its own row (TaskAttack.cpp:8939:5, TaskCar.cpp:4968:5),
   so one `return pSubTask;`, not `return new X;` per case;
 - `CTaskComplexEvasiveStep::CreateNextSubTask` (6534f0): the shared return's row is 282 [5], and the DWARF names the
   local `pNextSubTask`;
@@ -22,7 +22,7 @@ of the function's closing `}`, and one shared `return var;` a row on its own lin
       return task;
   }
   ```
-- `CPed::DoesLOSBulletHitPed` (5f01a0, #3425): the ret row is at `}` (:310) with no row for Android's `return result;`; returns per
+- `CPed::DoesLOSBulletHitPed` (5f01a0, sa_modern#3425): the ret row is at `}` (:310) with no row for Android's `return result;`; returns per
   path matched with 0 hunks and cl's bytes:
 
   ```cpp
@@ -38,7 +38,7 @@ of the function's closing `}`, and one shared `return var;` a row on its own lin
   return 1;
   ```
 
-- `CTaskComplexDriveFireTruck::ControlSubTask` (65b1e0, spl, #3461): the guard assigns where Android returns early.
+- `CTaskComplexDriveFireTruck::ControlSubTask` (65b1e0, spl, sa_modern#3461): the guard assigns where Android returns early.
   Spliced into Android's file, every form (our assignment, `return CreateFirstSubTask(pPed);` with the else-if chain,
   Android's early return with an `if`) gives the same 224 bytes and DWARF, so only the epilogue's row (`mov r0, r4;
   pop`) decides. r15c puts it on the final `return pReturnTask;` only when the function has that one return; any early

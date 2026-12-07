@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a new `config/data/<unit>.csv` row for a small section, sized to the section, and the build stops
-matching far beyond it. datK (#3707) first gave script5.cpp's 2-byte `.data` (`UInt16 DbgLineColour`, 8a61d4) the
+matching far beyond it. datK (sa_modern#3707) first gave script5.cpp's 2-byte `.data` (`UInt16 DbgLineColour`, 8a61d4) the
 size 2. What came after it slid (shopping.cpp's row is next, at 8a61d8), and 93078 bytes of the exe
 differed. [decompiling.md](../decompiling.md#globals) says "A row's size has to be the section's", which is wrong for
 this case.

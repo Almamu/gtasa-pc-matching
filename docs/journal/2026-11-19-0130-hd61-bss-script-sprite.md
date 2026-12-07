@@ -1,4 +1,4 @@
-# 2026-11-19: hd61, script.cpp's and Sprite.cpp's `.bss` defined and placed (#2746)
+# 2026-11-19: hd61, script.cpp's and Sprite.cpp's `.bss` defined and placed (sa_modern#2746)
 
 **Done:**
 - **script.cpp** (a43c78-a95148): `CTheScripts`' 80 statics that only script.h declared, and `ScriptParams`, are

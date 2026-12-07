@@ -1,15 +1,15 @@
 # 2026-11-17: CCam's stubs as members, nullsub_367 and IsThrowWeapon land together (dec9)
 
 **Done.**
-- CPed's `nullsub_367` (5e0190) is a CPed member (dec8's patch), still FAKEMATCH #2920 for its name.
-- `CWeaponInfo::IsThrowWeapon` (492c80, matched in #2996 with its body in script9.cpp, FAKEMATCH #2994) is the in-class
+- CPed's `nullsub_367` (5e0190) is a CPed member (dec8's patch), still FAKEMATCH sa_modern#2920 for its name.
+- `CWeaponInfo::IsThrowWeapon` (492c80, matched in sa_modern#2996 with its body in script9.cpp, FAKEMATCH sa_modern#2994) is the in-class
   inline libGTASA's declaration (WeaponInfo.h:351, defined nowhere) implies, and script9.cpp's out-of-line body is
-  gone: #2994 closes. On #2996's tree that's +2 more in every unit that includes WeaponInfo.h.
+  gone: sa_modern#2994 closes. On sa_modern#2996's tree that's +2 more in every unit that includes WeaponInfo.h.
 - Camera.cpp's sixteen stubs (50e290-50e3d0): fourteen are CCam members with their placeholder names, declared after
   `Process_DW_FishCam`; 50e3c0, the only `ret 0Ch` stub, is `CCam::ProcessBetaForCar`, the DWARF's only undefined
-  three-argument CCam member; 50e330 (`ret 8`, three candidates) stays a free function. All under #2909.
+  three-argument CCam member; 50e330 (`ret 8`, three candidates) stays a free function. All under sa_modern#2909.
 - `CHeliCamSettings` and `gHCM` are where the DWARF has them (after the DW cinema cameras' globals, ahead of
-  `WaveFunc`), no longer pinned ahead of every function: #2103's gHCM pin is gone.
+  `WaveFunc`), no longer pinned ahead of every function: sa_modern#2103's gHCM pin is gone.
 - `PLAYERFIGHT_TREND_SMOOTHING_CONST`, `TiltTopSpeed`, `TiltSpeedStep` and `TiltOverShoot` are in Camera.cpp's top block
   at Android's place: PC's data has them, unused, between `PLAYERFIGHT_LEVEL_SMOOTHING_CONST` and `ZOOM_ONE_DISTANCE`.
 
@@ -27,9 +27,9 @@
   constants in the top block) broke 52fe10, 55a780 and 5f8180, and +57 to +61 broke 518500 until the two Camera.cpp
   moves.
 
-**Asked by the maintainer** (the ordering FAKEMATCHes): of those touching the four units, #2103's gHCM pin went;
-its HELI_CAM_* constants in the top block put gHCM at 30, past 51a740's 7-19, so they stay. #973 swaps two
-declarations (no count change), #2194 is in Pad.cpp only, and #2707's block went in #2990 (this is rebased on it). The others aren't in these units, and #2913's Pad stubs as members weren't measured.
+**Asked by the maintainer** (the ordering FAKEMATCHes): of those touching the four units, sa_modern#2103's gHCM pin went;
+its HELI_CAM_* constants in the top block put gHCM at 30, past 51a740's 7-19, so they stay. sa_modern#973 swaps two
+declarations (no count change), sa_modern#2194 is in Pad.cpp only, and sa_modern#2707's block went in sa_modern#2990 (this is rebased on it). The others aren't in these units, and sa_modern#2913's Pad stubs as members weren't measured.
 
 **Next.** 50e330 and the 4-argument stubs' names are still unknown; any accept above gHCM in Camera.cpp now moves it
 (window 7-19, at 16), so recheck 51a740 after one.

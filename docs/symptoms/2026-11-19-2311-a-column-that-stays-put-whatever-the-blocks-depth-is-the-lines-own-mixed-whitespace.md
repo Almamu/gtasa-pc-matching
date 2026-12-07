@@ -4,8 +4,8 @@ Family: tools
 
 **Symptom:** libGTASA's rows put one kind of statement at the same column in function after function, whatever the
 block it sits in, and that column doesn't fit a tab per level. It reads like an extra token ahead of the statement or a
-nesting level the text lacks. reg's REGISTER_REFERENCE sites (#3452) left 47 calls 3 columns past our statement column,
-and reg2 (#3454) found the call at column 6 in nearly all of them, with tests at 5 (`if(` at depth 1: Events.cpp,
+nesting level the text lacks. reg's REGISTER_REFERENCE sites (sa_modern#3452) left 47 calls 3 columns past our statement column,
+and reg2 (sa_modern#3454) found the call at column 6 in nearly all of them, with tests at 5 (`if(` at depth 1: Events.cpp,
 TaskCar), 6 (`if (`: TaskBasic's IK and Sunbathe) or 8 (MedicTreat, FollowLeaderInFormation, PedToFlee):
 
 - `CTaskComplexMedicTreatInjuredPed`'s destructor has its depth-2 statement at column 8 and its depth-3 store at 12,
@@ -33,11 +33,11 @@ A space-indented region shows the same way: Camera.cpp's `UpdateTargetEntity` ha
 13 (the member at 15058:29 is 13 + 16), so 13 is the statement column there (7184, 7186). Where a function's statement
 columns don't step by one per level (CTaskSimpleJump::ProcessPed's 1903 `!` at 12 and Launch at 13 beside a
 tab-indented 1894; HasQueueTailArrivedAtSlot's 1147:9 from 4 spaces against 1079:5 from a tab), vdep and spl2
-(#3457, #3465) counted only evidence that doesn't use columns: code, DWARF scopes, location lists and line order.
+(sa_modern#3457, sa_modern#3465) counted only evidence that doesn't use columns: code, DWARF scopes, location lists and line order.
 Mixed tabs and spaces between lines are [11-14-0429](2026-11-14-0429-the-originals-files-mix-tabs-and-spaces-so-check-a-columns-depth-on-a-neighbour.md);
 this is the same thing inside one line's indent.
 
-**Relative columns still work in such a function (aud37, #3981).** Where the indent can't be read, the gap between two
+**Relative columns still work in such a function (aud37, sa_modern#3981).** Where the indent can't be read, the gap between two
 columns on one row still can, as it doesn't depend on the line's whitespace. `x == NULL` puts its compare at the `==`,
 the operand's length plus one to the right of the operand. `!x` puts it at the `!`, left of the operand. In
 `CShadowCamera::Create` (705b60), whose original lines mix tab and space indents, the raster test's `cbz r0` is at 77:7

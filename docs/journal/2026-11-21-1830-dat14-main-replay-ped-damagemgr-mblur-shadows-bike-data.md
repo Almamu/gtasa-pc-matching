@@ -1,4 +1,4 @@
-# 2026-11-21: dat14, Main.cpp's .bss, replay's frame counter, Ped/DamageMgr/Bike/handlingMgr .rdata, mblur's .data (#2746)
+# 2026-11-21: dat14, Main.cpp's .bss, replay's frame counter, Ped/DamageMgr/Bike/handlingMgr .rdata, mblur's .data (sa_modern#2746)
 
 **Done:**
 - **Main.cpp `.bss` (b72c28-b72c88):** Android's globals (Main.cpp:112-125) are defined in Android's order:
@@ -6,7 +6,7 @@
   Under the precompiled header the last defined comes first, so they come out as the original has them: `version_name`
   (b72c28), `version_number`, `gHorZ`, `g_bUsingAnimViewer` (b72c70), `SkipAllMPEGs` (b72c74). The CRGBAs stay after
   the header constants, as before. The 16 bytes at b72c78 have no reader and no name in Android or libGTASA. They're
-  defined ahead of `SkipAllMPEGs` as `MainUnusedBss[16]`, named from their place (#3299). event.cpp's `.bss` has the same
+  defined ahead of `SkipAllMPEGs` as `MainUnusedBss[16]`, named from their place (sa_modern#3299). event.cpp's `.bss` has the same
   16 unread bytes ahead of its header block (datK). The row grew at its front (`data-rows.py --grow`).
 - **replay.cpp (a43240):** `nReplayDisplayFrameCounter` is CReplay::Display's function static. It's its own 4-byte
   section after the file's `.bss`, with restart.cpp's 8-aligned one after it. As a global, it lands inside the file's
@@ -26,8 +26,8 @@
   DamageMgr's (K).
 - **mblur.cpp (.data 8d5d50-8d5d68):** the 0, 1, 2, 0, 2, 3 ahead of BlurOn and the 1 after drunkColor are the file's
   own `.data`. The section is in definition order, and there's nothing between glass.cpp's and occlusion.cpp's. Nothing
-  reads them, so they're named from their use and place (`BlurIndices`, `mblurUnreadData`, #3299).
-- **Bike.cpp (871274) and handlingMgr.cpp (872340):** found with the original's bytes once hdr's #3720 put
+  reads them, so they're named from their use and place (`BlurIndices`, `mblurUnreadData`, sa_modern#3299).
+- **Bike.cpp (871274) and handlingMgr.cpp (872340):** found with the original's bytes once hdr's sa_modern#3720 put
   `GAME_AIR_RESISTANCE_MASS` in handlingMgr.h. Placed with `data-rows.py`.
 
 **Tried and left:**

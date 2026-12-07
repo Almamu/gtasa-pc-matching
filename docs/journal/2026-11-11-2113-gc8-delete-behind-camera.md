@@ -9,13 +9,13 @@
 
 ## Tried, no change (noted in each draft's comment)
 
-- `copyAtomicGeometry` (5dd100, #228): either triangle array as a local pointer, post-incremented in its call, or read
+- `copyAtomicGeometry` (5dd100, sa_modern#228): either triangle array as a local pointer, post-incremented in its call, or read
   from its geometry in the loop. Still 29 bytes.
-- `CHud::DrawCrossHairs` (58e020, #185): the offsets set to 0 where they're declared, as Android does, plus other
+- `CHud::DrawCrossHairs` (58e020, sa_modern#185): the offsets set to 0 where they're declared, as Android does, plus other
   declaration orders. Still 93 bytes.
 - `CStreaming::RequestPlayerSection` (409ff0, #10): declaration orders, no `rt`, the flag first, 1 to 8 valued locals.
   Still 25 bytes.
-- `GetTexturePoolsMemoryUsed` (730660, #321): valued locals and two loop forms. Still 11 bytes or worse.
+- `GetTexturePoolsMemoryUsed` (730660, sa_modern#321): valued locals and two loop forms. Still 11 bytes or worse.
 
 ## Next
 

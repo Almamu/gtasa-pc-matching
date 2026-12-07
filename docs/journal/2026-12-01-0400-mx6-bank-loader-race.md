@@ -1,8 +1,8 @@
-# 2026-12-01: the save-load hang in the headless x86-64 build is a race in the bank loader (mx6, #4677)
+# 2026-12-01: the save-load hang in the headless x86-64 build is a race in the bank loader (mx6, sa_modern#4677)
 
 **Done:**
 
-- **Reproduced.** I loaded mx3's post-play save (the "Ryder" save after #4668's tour) from the menu with mx3's
+- **Reproduced.** I loaded mx3's post-play save (the "Ryder" save after sa_modern#4668's tour) from the menu with mx3's
   uncommitted load hook. The headless x86-64 build hung in 4 of 14 loads. An uncommitted check after 2 million
   `InitialisePostLoading` turns printed which of the 12 banks were missing. Each time it was the weapons bank
   (`SND_BANK_GENRL_WEAPONS`) in `SND_BANK_SLOT_WEAPON_GEN` (5). The first 6 runs I did, and mx3's own binary run again,
@@ -31,6 +31,6 @@ state 9 and exited 0, in three batches of 8 at once. Before it, 4 of 14 hung. Th
 
 - Polling one shared resource's status separately for each request is a race when the requests touch the same state.
   Read the status once per pass instead.
-- #4676 (the windowed arm64 build's splash crash under qemu) isn't arm64-specific either. `m_currDisplayedSplash`
+- sa_modern#4676 (the windowed arm64 build's splash crash under qemu) isn't arm64-specific either. `m_currDisplayedSplash`
   reaches 7, past the 7 splashes, when a load takes longer than about 35 s. The notes and an untested fix are on the
   issue; it was dropped for now so the Linux port comes first.

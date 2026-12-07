@@ -20,7 +20,7 @@ helper (`build/rw6b/inpl.py`, `swp.py`, `prod.py` in the rw6b worktree, copied t
 - `RwD3D9DestroyVertexBuffer` (7f56a0, 4 instructions): the joins under `if (freelist != NULL)` with the new free part
   in the `else`, instead of `if (freelist == NULL) { ...; return; }` then the joins: the new part and the end of the
   joins share one epilogue and the not-found return keeps its own.
-- `RtAnimInterpolatorAddAnimTime` (7cd8d0, also SubAnimTime in #1960): `RwBool triggered = FALSE;` then
+- `RtAnimInterpolatorAddAnimTime` (7cd8d0, also SubAnimTime in sa_modern#1960): `RwBool triggered = FALSE;` then
   `triggered |= (A) && (B);` (looped cleared first) makes VC6 work the test out in eax and copy it to the variable's
   register, where a direct assignment targets the register (or brings in a zero register).
 

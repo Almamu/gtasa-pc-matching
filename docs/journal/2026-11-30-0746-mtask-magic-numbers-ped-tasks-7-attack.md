@@ -1,4 +1,4 @@
-# 2026-11-30: (mtask) magic numbers: the ped tasks, part 7: TaskAttack (#4501, part of #4452)
+# 2026-11-30: (mtask) magic numbers: the ped tasks, part 7: TaskAttack (sa_modern#4501, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -17,6 +17,6 @@
 - `USE_GUN_RIGHT_ARM`/`LEFT_ARM` (0, 1) are g_ikChainMan's arm ids.
 - Left: blend deltas and the IK calls' blend arguments; values already in globals, statics and local consts; PI
   fractions; `* 1000.0f` and `/ 50.0f` conversions; sentinels; the hit and drive-by sides 0..3 (no enum, and the
-  drive-by ones are in FAKEMATCH #2686's block); `SetCurrentWeapon(0)` (overloaded).
+  drive-by ones are in FAKEMATCH gtasa-windows-matching#5's block); `SetCurrentWeapon(0)` (overloaded).
 - For other headers: the `13` weapon slots (Ped.h) and `IsWeaponFlagSet(0x40000)` (a `WEAPONINFO_` flag,
   WeaponInfo.h).

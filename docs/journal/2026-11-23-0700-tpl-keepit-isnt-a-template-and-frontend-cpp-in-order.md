@@ -1,11 +1,11 @@
-# 2026-11-23: #3750 (tpl) the templates that hold callers back: KeepIt isn't one, Frontend.cpp in order
+# 2026-11-23: sa_modern#3750 (tpl) the templates that hold callers back: KeepIt isn't one, Frontend.cpp in order
 
-**Asked:** after nam's LoadDataFromWorkBuffer (#3884), find the other templates that hold PC functions back, and why
+**Asked:** after nam's LoadDataFromWorkBuffer (sa_modern#3884), find the other templates that hold PC functions back, and why
 savegame_overlay.cpp's CRadar::Load and CEntryExitManager::Load still come out in the first pass.
 
 **Census** (main at aa265fd5d: `link7.py --compare` 842 of 11810 functions out of place, in 147 of 470 objects):
-- Function templates in src/: GenericGameStorage.h's `LoadDataFromWorkBuffer` (nam, #3884) and Frontend.cpp's
-  `KeepIt`, the identity inline of FAKEMATCH #2970's probe. No member templates, and none in RenderWare's C.
+- Function templates in src/: GenericGameStorage.h's `LoadDataFromWorkBuffer` (nam, sa_modern#3884) and Frontend.cpp's
+  `KeepIt`, the identity inline of FAKEMATCH gtasa-windows-matching#14's probe. No member templates, and none in RenderWare's C.
 - Class templates: CPool (Pool.h, and carctrl.cpp's explicit instance of `CPool<CVehicle, CHeli>::GetIndex`),
   CLink/CLinkList (LinkList.h), CStack (gtastack.h), CStore (Store.h), CTaskComplexSeekEntity<T> and
   CTaskComplexSeekEntityAnyMeans<T> (TaskSeekEntity.h; members defined in script9.cpp, script10.cpp, TaskGoTo.cpp,
@@ -16,7 +16,7 @@ savegame_overlay.cpp's CRadar::Load and CEntryExitManager::Load still come out i
 **KeepIt:** PrintMap (575130) was one of Frontend.cpp's 7 out of place, held to the end of the unit for the
 template's instance, where the original has it in place. As `inline Int32 KeepIt(Int32 x)` (PrintMap's `i` is an
 Int32) every function's bytes are the same (try-func 0 failed) and PrintMap comes out in place: 7 to 6. The tag stays
-#2970's: the probe is as invented as before, only no longer a template. reorder.py then finds an order with 1 of 44
+gtasa-windows-matching#14's: the probe is as invented as before, only no longer a template. reorder.py then finds an order with 1 of 44
 (DrawWindowedText left), written.
 `link7.py --compare` on 17790ff6f: 817 of 11810 functions out of place in 147 of 470 objects, to 811 in 147;
 COMDATs from another object 7 of 16173 both times; `.text` objects laid out as the original's 659 of 880, by input

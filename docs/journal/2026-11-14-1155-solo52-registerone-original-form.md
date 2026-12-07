@@ -6,7 +6,7 @@
   level and again in the else block, `Test`/`BestTest`/`BestTime`, `Center`, `Radius` on its own line, `pSkidmark`
   in both blocks), `Length` reused for the second Sqrt, `float Dot`, `SideX *= (1.0f + Dot)`, `SideX *= Width` and
   `0.5f * SideX` (665:53, the `*` after the constant; Android's `SideX * 0.5f` puts it at 54), and Android's
-  `SideY = -a.x + b.x` (633's columns). It matches with no FAKEMATCH: #1803's whiles are the original's, as both
+  `SideY = -a.x + b.x` (633's columns). It matches with no FAKEMATCH: sa_modern#1803's whiles are the original's, as both
   searches have the test in the condition (symptom 2026-11-14-1155). line-diff.py: from 31 real hunks to none; what's
   left is spacing, aligned `=`s, the bound's 16-character name, the PC-only replay check and Vector.h's header rows.
 - The length tests are `<=` with the 1.0f arm first: the PC code's `test ah, 41h; jp` is `<=` (`!(Length > 0.0f)`
@@ -22,5 +22,5 @@
 
 ## Next
 
-#1803's other spots (osw.cpp, replay.cpp, diPadInit) have no Android source; the columns rule above may still say for
+sa_modern#1803's other spots (osw.cpp, replay.cpp, diPadInit) have no Android source; the columns rule above may still say for
 QuadTree-like functions elsewhere whether a loop's test is in its condition.

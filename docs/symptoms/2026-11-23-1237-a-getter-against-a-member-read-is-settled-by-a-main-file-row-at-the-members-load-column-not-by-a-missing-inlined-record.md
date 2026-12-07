@@ -13,7 +13,7 @@ fmp's case).
 
 **Try:** read the row of the member's load in libGTASA (`tools/lines.py --cols`). A member read leaves the load in the
 main file, at the member name's column. A getter moves the load into the header, onto the getter's own line, so a load
-on a main-file row can't come from an inlined getter. wro (#3931, and its update after review) settled three sites this
+on a main-file row can't come from an inlined getter. wro (sa_modern#3931, and its update after review) settled three sites this
 way, all with the same bytes:
 
 - `PhonePickUpCB` (453e40, phones.cpp:68 and 72): libGTASA's `ldr r0, [r0, #0x18]` loads are main-file rows 59:56 and
@@ -26,7 +26,7 @@ way, all with the same bytes:
   compare is 694:2, at the keyword, which is the layout of the switch at 595 (595:2/595:9). The skimmer `if` at 577 has
   its compare at :5 instead. A switch's compare sits at the keyword and its load at the member, while `if (x == k)` puts
   both at the condition. wro first read 694 as undetermined and kept `if (GetModelIndex() == MODEL_COASTG)`. aud33
-  (#3941) made it the one-case `switch (m_nModelIndex) { case MODEL_COASTG: ... }` that the row shows. A one-case switch
+  (sa_modern#3941) made it the one-case `switch (m_nModelIndex) { case MODEL_COASTG: ... }` that the row shows. A one-case switch
   is still a switch.
 
 A missing record is still evidence for a store, which can't disappear under CSE. `CPed::ProcessEntityCollision`
@@ -35,7 +35,7 @@ A missing record is still evidence for a store, which can't disappear under CSE.
 `aColPoints[nNoOfCollisions].m_vecPosition = ...`. The `GetNormal()` reads around it have only one record between
 them, at 4050. The rest are CSE drops, so those reads stay undetermined.
 
-`CTaskSimpleHoldEntity::DropEntity` (6930f0) was the lead left here, and lds19 (#3946) settled it by the columns. It
+`CTaskSimpleHoldEntity::DropEntity` (6930f0) was the lead left here, and lds19 (sa_modern#3946) settled it by the columns. It
 has no `SetMoveSpeed` records, though Android's text calls it twice, so the original wrote the stores out. libGTASA's
 `strd`/`str` stores are main-file rows 1217:27 (depth 5) and 1243:26 (depth 4, pinned by 1244:11 and 1245:11), at
 the `=`. In an r15c splice into Android's DropEntity, `pObj->m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);` gives both
@@ -47,7 +47,7 @@ Other column tests of the same kind: an array index's row that the original's li
 `CVector` constructor record is settled by the columns too
 ([11-21-0112](2026-11-21-0112-a-missing-inlined-cvector-constructor-record-doesnt-rule-out-the-constructor-the-columns-do.md)).
 
-**gvm (#3933) ran the test over every accepted table** (`~/.cache/gtasa-pc/fm/gvm/scan2.py`). For each paired line,
+**gvm (sa_modern#3933) ran the test over every accepted table** (`~/.cache/gtasa-pc/fm/gvm/scan2.py`). For each paired line,
 it predicted the other spelling's columns and checked the load column against libGTASA's. gvm changed seven sites in
 six functions, all with the same bytes, and checked each with an r15c one-line splice (`spl1.py`):
 
@@ -68,12 +68,12 @@ boat.cpp's GetStatus). Not every swap was byte-neutral. In `CTaskSimplePlayerOnF
 libGTASA calls `GetPedIntelligence` at 1022 and 1219 and `GetWeaponLockOnTarget` at 1072, 1093, 1118 and 1203. With the
 getter at either of the first two sites (1022, 1072), cl 13 is 1131 or 1151 bytes off from +20. With any of the other
 four (1093, 1118, 1203, 1219) it is 6 bytes off at +56c, where a MagnitudeSqr's terms come out in another order. A
-getter is one more inline symbol in C2's tables, and that can reorder the temporaries, which is the class of #3473's
-`GetState` in `CGarage::Update`. So those six sites are tagged #3818 (TaskPlayer.cpp:865-1028). The two
+getter is one more inline symbol in C2's tables, and that can reorder the temporaries, which is the class of sa_modern#3473's
+`GetState` in `CGarage::Update`. So those six sites are tagged sa_modern#3818 (TaskPlayer.cpp:865-1028). The two
 `m_pPedIntelligence` reads are ruled out besides: libGTASA's DWARF declares the member protected
 ([11-21-0401](2026-11-21-0401-dw-at-accessibility-gives-the-access-section-of-a-declaration-nothing-defines.md)).
 
-**After settling a site, re-run icl's miss and extra lists (rsw11, #3940).** A spelling that settles one site can leave
+**After settling a site, re-run icl's miss and extra lists (rsw11, sa_modern#3940).** A spelling that settles one site can leave
 libGTASA's inlined-call record unpaired, because icl had matched the record to that site when it belongs to a
 neighbouring line. After gvm's `if (pObj->m_pRwObject)`, libGTASA's only `CEntity::GetRwObject` record in that
 command became an icl miss. Before, icl had paired it with the getter at 3696. The record belongs to 3702, the body of
@@ -85,10 +85,10 @@ at 2855, 2857 and 2859, and the getter at 2858. The sweeps' `sum.py` doesn't cou
 separately ([11-23-1237's icl file](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md)).
 
 Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a getter or
-a member read is readable either way and needs no FAKEMATCH tag where libGTASA differs. The #3818 tags above are
+a member read is readable either way and needs no FAKEMATCH tag where libGTASA differs. The sa_modern#3818 tags above are
 history. The rows still say which one the original wrote.
 
-**The other side: no load row, and line-0 rows on the repeated loads, mean the accessor (lds23, #4048).** A load
+**The other side: no load row, and line-0 rows on the repeated loads, mean the accessor (lds23, sa_modern#4048).** A load
 inside an inlined accessor gets no main-file row of its own, and its CSE'd copies get line-0 rows, while a direct
 member read leaves a row at the member's column. `CBike::SetUpWheelColModel` (6b67e0) has the `vmul` at 4901:38, the
 `Set` call at :30 and the sphere array's load at :12, but the front wheel scale's `vldr s0, [r0, #88]` sits under a

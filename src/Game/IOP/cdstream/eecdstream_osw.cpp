@@ -36,8 +36,8 @@ typedef struct
 // Android's definitions in Android's order, with PC's own (named after the asm's labels) among them. The original's
 // .bss is the plain ones reversed, from streamCreateFlags (8e3fe0) to gCdImageNames (8e4098), then lastPosnRead
 // (8e4898). lastPosnRead's `= 0` stands for that: under /Yu, a zero-initialised global comes after the plain ones
-// (docs/symptoms/2026-11-20-1342-*). Android's has no initialiser (K, #3296).
-// The numbers left bare in this file (#4452): an image name's 64 bytes, the semaphore's most count 5 and the streaming
+// (docs/symptoms/2026-11-20-1342-*). Android's has no initialiser (K, gtasa-windows-matching#16).
+// The numbers left bare in this file (gtasa-windows-matching#32): an image name's 64 bytes, the semaphore's most count 5 and the streaming
 // thread's 64 KB stack (0x10000)
 char gCdImageNames[MAX_CDIMAGES][64];
 int openStreamCount;
@@ -204,7 +204,7 @@ DWORD WINAPI CdStreamThread(LPVOID data)
         i = GetFirstInQueue(&gChannelRequestQ);
         pReadInfo = &gpReadInfo[i];
         // Android writes pReadInfo->loading. The original indexes gpReadInfo[i] a second time before the first call
-        // (#675): the commute log shows the address as a common subexpression (tv198) that pReadInfo is copied from,
+        // (sa_modern#675): the commute log shows the address as a common subexpression (tv198) that pReadInfo is copied from,
         // which is what computes the offset in a scratch register before loading gpReadInfo. The second indexing here
         // or in the error test below gives the same code (CdStreamRead also indexes gpReadInfo[cid] directly)
         gpReadInfo[i].loading = true;

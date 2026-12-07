@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** a RenderWare D3D9 FAKEMATCH (#2668 #2715 #2762 #2799 #3024) needs a hint at the original's text, and the
+**Symptom:** a RenderWare D3D9 FAKEMATCH (sa_modern#2668 sa_modern#2715 sa_modern#2762 sa_modern#2799 gtasa-windows-matching#15) needs a hint at the original's text, and the
 SDK in `deps/rw36` ships the objects.
 
 **Measured** (crQ, 2026-11-21): `rpskin.lib`'s `plugin/skin2/obj/d3d9r/skind3d9generic.obj` and `rpworld.lib`'s
@@ -22,7 +22,7 @@ the two PrepareMatrix functions, and every `_rpD3D9VertexDeclaration*`, `_rpD3D9
   an unreferenced static const. It also folds `*(const RwInt32 *)&One` to the immediate, so `WEIGHTBITS(w) >=
   WEIGHTBITS(One)` and `>= 0x3f800000` compile to the same `cmp [ecx], 3f800000h`. The file had a `One`, but whether the
   weight tests used it can't be read off the object. The 4 bytes' place in the exe is the data-placement work's
-  (#2746), not this one's.
+  (sa_modern#2746), not this one's.
 
 **Try:** for these files, read the object only for what the code already shows (registers, frame, order). Get the
 source shape from VC6's own logs (`commute`, `sched`, the colour log) instead. A `static const` the object defines and

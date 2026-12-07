@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: CJ's real-time shadow, camera textures D3D9's way up (lx17, #4636)
+# 2026-11-30: Linux port: CJ's real-time shadow, camera textures D3D9's way up (lx17, sa_modern#4636)
 
 **Root cause:** not a missing render target. RWMBR's camera textures (`rwRASTERTYPECAMERATEXTURE`: an
 `RQRenderTarget`, a framebuffer with a texture) worked: the shadow camera's ped, its invert, blur and fade all ran,
@@ -28,7 +28,7 @@ down"):
   D3D9's order: nothing flipped. The colour filter over these frames lines up with the scene (no ghosted sky at the
   bottom).
 - Textures from TXDs and images are uploaded top row first: nothing flipped (the HUD, the radar's tiles, the sky).
-- The stencil shadows' darkening rectangle (#4639) samples no texture; the screenshots and the swap's blit to the
+- The stencil shadows' darkening rectangle (sa_modern#4639) samples no texture; the screenshots and the swap's blit to the
   window keep GL's order: nothing flipped.
 
 **Verified** on Xvfb (Mesa llvmpipe), windowed 800x600, `GTASA_PORT_PLAY=1`, frames 2900-3100 (the alley behind
@@ -43,9 +43,9 @@ high for every ped):
   starting at CJ's feet, legs first. The ground under it is about 10% darker (58.6 vs 65.2 mean level in a 60x30
   patch by the feet), which is PC's own strength: the timecycle's shadow strength (about 110 at 07:30) over 255, times
   the faded silhouette (0.5 at the feet, the gradient's 128).
-- the branch with main merged in (#4639's stencil shadows, #4642's input) ran again in a `bwrap` sandbox with its own
+- the branch with main merged in (sa_modern#4639's stencil shadows, sa_modern#4642's input) ran again in a `bwrap` sandbox with its own
   `/dev` and no `/run/udev` (lx18's recipe, so no real input device is opened): frames 2900-3100 draw as before,
-  CJ's shadow at his feet and the parked BMX's stencil shadow beside it. The earlier runs were on main before #4642
+  CJ's shadow at his feet and the parked BMX's stencil shadow beside it. The earlier runs were on main before sa_modern#4642
   (no joystick code).
 - Not checked side by side against the Windows exe (wine).
 - The `-DGTASA_PORT_RENDERER=null` build doesn't compile RWMBR, so the change doesn't reach it; matching gates: see the PR.

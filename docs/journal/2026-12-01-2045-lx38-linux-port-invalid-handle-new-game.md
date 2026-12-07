@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: the crash on "new game" from the pause menu, a read from a failed open (lx38, #4758)
+# 2026-12-01: Linux port: the crash on "new game" from the pause menu, a read from a failed open (lx38, sa_modern#4758)
 
 Reported from playing the port (main at cba022b09, i386, GL ES 2): a save loaded, a few seconds played, Esc, "Start
 new game", and SIGSEGV in game state 9 as the confirmation screen came up:

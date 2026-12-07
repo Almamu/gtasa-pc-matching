@@ -1,6 +1,6 @@
 # 2026-11-10: nine inline copies other compiled files emit
 
-**Done:** 9 inline copies on #136's list match, compiled from files that already emit them, with no source change:
+**Done:** 9 inline copies on sa_modern#136's list match, compiled from files that already emit them, with no source change:
 
 - 4f42a0: `??0length_error@std@@QAE@ABV01@@Z`, from PedAttractor.cpp
 - 4f4230: `??0logic_error@std@@QAE@ABV01@@Z`, from PedAttractor.cpp

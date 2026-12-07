@@ -8,7 +8,7 @@ copy from one object, so the same copy in every other object is thrown away, and
 an object throws away never reaches the image or the map. Two audits this round compared every raw cl object of the
 two trees:
 
-- **#4303** (Events.h's Vehicle.h and Wanted.h; aud122, #3750
+- **sa_modern#4303** (Events.h's Vehicle.h and Wanted.h; aud122, sa_modern#3750
   [7233199440](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7233199440)). Of 476 objects,
   414 are identical and 62 differ:
   - 43 only in the symbol table and debug bytes;
@@ -18,7 +18,7 @@ two trees:
   carai's kept copies change order. In the other 18, among them carctrl, Events, PlayerPed, PedGroup, TaskAttack,
   TaskCar, Weapon and the script units, only copies LINK discards move. Each object's order of kept copies alone is
   the same.
-- **#4306** (Events.h's tail; aud123, #3750
+- **sa_modern#4306** (Events.h's tail; aud123, sa_modern#3750
   [7234376011](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7234376011)). 418 objects are
   identical and 58 differ, and 35 of those are the same once cl's `$L`/`$S`/`$T` numbers are normalised.
   - `.bss`, `.CRT$XCU` and `.data` are the same in every object.
@@ -27,7 +27,7 @@ two trees:
     carai (evh3).
   - 23 objects differ only in `.text` order, and kept-copy order changes only in Events, EventHandler and script8.
     Discarded copies move in PedGroup.obj (7), Automobile.obj (CPools::GetPedPool and GetObjectPool) and script5.obj
-    (CPedGroup::GetGroupMembership), the readers whose include lines #4306 added.
+    (CPedGroup::GetGroupMembership), the readers whose include lines sa_modern#4306 added.
 
 **Try:** count it as latent, and say so in the PR. Nothing in today's image depends on it. It would show if one of
 those objects became the object a copy is kept from: a header body moved to its `.cpp`

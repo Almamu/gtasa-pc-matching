@@ -1,7 +1,7 @@
-# 2026-11-23: #3750 (tpl) the precompiled header made through `#pragma hdrstop`
+# 2026-11-23: sa_modern#3750 (tpl) the precompiled header made through `#pragma hdrstop`
 
 **Asked:** why savegame_overlay.cpp's CRadar::Load and CEntryExitManager::Load come out in the first pass after
-nam's #3884, where the original holds them to the second (5d53c0, 5d55c0), and a fix with evidence.
+nam's sa_modern#3884, where the original holds them to the second (5d53c0, 5d55c0), and a fix with evidence.
 
 **Found** ([symptom](../symptoms/2026-11-23-0700-a-pool-member-a-precompiled-inline-uses-is-instantiated-in-the-pch-and-its-callers-stop-waiting-where-the-originals-wait.md)):
 - Both call CPool<CEntryExit>::GetSlot, which entryexits.h's `GetEntryExit`, an inline of the precompiled header,

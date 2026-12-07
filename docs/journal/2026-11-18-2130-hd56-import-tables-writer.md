@@ -1,4 +1,4 @@
-# 2026-11-18: hd56, the import tables from a writer (#2746)
+# 2026-11-18: hd56, the import tables from a writer (sa_modern#2746)
 
 **Done:**
 - `tools/imports.py` writes the import tables as Microsoft's linker does, from the import libraries of `deps/` (the

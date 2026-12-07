@@ -1,4 +1,4 @@
-# 2026-11-19: hd64, carctrl.cpp's and gamelogic.cpp's `.data` from source (#2746)
+# 2026-11-19: hd64, carctrl.cpp's and gamelogic.cpp's `.data` from source (sa_modern#2746)
 
 **Done:**
 - **carctrl.cpp** defines Android's `CCarCtrl::MaxNumberOfCarsInUse = 12`, between `CarDensityMultiplier` and

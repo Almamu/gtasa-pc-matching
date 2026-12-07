@@ -29,7 +29,7 @@ arithmetic, a `*(m_pMat ? &a : &b)` inline (+29, which fixes the magnitude but n
 
 - Unused `int zzN = 0;` at the top: 1 to 12, 16, 20, 24 and 28 fail; with try-func, 30, 31, 33, 34, 36 and 40 differ
   (4 to 315 masked instructions) and exactly 32 matches the whole function. So it really is one block of 32 numbers.
-- #2323's three reference locals (u45's colModel, vecMax, vecMin) in any subset: they count as unused locals do.
+- sa_modern#2323's three reference locals (u45's colModel, vecMax, vecMin) in any subset: they count as unused locals do.
 - The DWARF's forms: SetTurnSpeed(-1.0f * m_vecTurnSpeed) in the derailed block (both, or one), SetMoveSpeed or
   SetTurnSpeed(0, 0, 0) for the static-frame zeroing. Getters for direct reads: GetMoveSpeed at the crossings,
   averages and front position, GetTurnSpeed, GetModelIndex (570 test, front position), GetMass in the buoyancy.

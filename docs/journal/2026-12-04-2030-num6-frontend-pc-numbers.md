@@ -1,6 +1,6 @@
-# 2026-12-04: (num6) Frontend_PC.cpp's numbers (#4452)
+# 2026-12-04: (num6) Frontend_PC.cpp's numbers (gtasa-windows-matching#32)
 
-Frontend_PC.cpp had no #4452 note: it was left for the port's antialiasing menu work, which has merged.
+Frontend_PC.cpp had no gtasa-windows-matching#32 note: it was left for the port's antialiasing menu work, which has merged.
 
 ## Done
 

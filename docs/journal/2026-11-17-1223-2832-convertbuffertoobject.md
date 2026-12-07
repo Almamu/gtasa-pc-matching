@@ -1,4 +1,4 @@
-# #2832: CStreaming::ConvertBufferToObject (40c6b0), the TXD arm's early return
+# sa_modern#2832: CStreaming::ConvertBufferToObject (40c6b0), the TXD arm's early return
 
 ## Done
 
@@ -20,4 +20,4 @@
 ## Next
 
 - The remaining `pHasLoaded` sites: the pointer spills as soon as a failure site uses it. The DWARF-scope work
-  (#2969) or a look at cl's priorities for `pHasLoaded` against `index * 20` might say why.
+  (sa_modern#2969) or a look at cl's priorities for `pHasLoaded` against `index * 20` might say why.

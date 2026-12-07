@@ -6,7 +6,7 @@
   them by a stack offset only. Three source changes: the branch where only pPhysical is a ped zeroes `vecForceB.z` before the 0.01 test
   (that alone put the whole frame right), the two one-ped branches each have their own `return false` (the order of
   `mov ecx, offset AudioEngine` and the last push in their second ReportCollision), and one dead
-  `CVector(0.0f, 0.0f, 0.0f);` after `vecCOMb` for the last 12 instructions of x87 operand order (FAKEMATCH #2116).
+  `CVector(0.0f, 0.0f, 0.0f);` after `vecCOMb` for the last 12 instructions of x87 operand order (FAKEMATCH sa_modern#2116).
 - `CPhysical::ApplySoftCollision(CPhysical *, ...)` (54a2c0, 6,048 bytes; `patched` in config/rewritten.csv, but cl's
   bytes are the compact exe's, so it's accepted, not equivalent; `dual.py` says not dual, its Steam pair being only
   `likely`). 646 instructions differed. The same `return false` in its two one-ped branches (which also gives the
@@ -30,7 +30,7 @@
   y, z, x (6 instructions; the count is then 2, and that sum is wrong for 0 to 5 mod 32). Tried on top of them: the
   door arms with or without the local, `TurnMass` as the whole denominator with one division after the if (1,064
   instructions), one `pObject`, a shared `fSpeedAlongNormal`, `bForceSecondPedResponse` at the top. So the original
-  very likely has the two locals and 16 (or 24, or minus 8) of something else; #2116 has the table.
+  very likely has the two locals and 16 (or 24, or minus 8) of something else; sa_modern#2116 has the table.
 - `colPoint.m_vecPosition` read directly (Android's ColPoint.h makes CPhysical a friend, from its DWARF) compiles the
   same as `GetPosition()` in 548680 and wasn't kept: a `friend class CPhysical;` in ColPoint.h is a declaration every
   file would gain.
@@ -39,6 +39,6 @@
   reference in the exe (scanned for `call`/`jmp` and for their addresses as data), and earlier entries
   (2026-11-12-2145, -2152) found no Android inline that settles their names.
 
-**Next:** #2116's pad; the same pad question in `ApplyCollision(CEntity *)` (#1153), where a use for a declared local
+**Next:** sa_modern#2116's pad; the same pad question in `ApplyCollision(CEntity *)` (sa_modern#1153), where a use for a declared local
 wasn't looked for. Helpers in the session scratchpad (`ch3/`): `an.py` (try-func `--diff` with stack offsets and
 relocations ignored), `sweep.py` (N probes at a marker), `var.py` (named text variants of one function).

@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** in `half + k * (screen / 448.0f)`, with `half` an `int` (`RsGlobal.screenHeight / 2`), the original does
 `fmul k; mov [esp + t], eax; fiadd [esp + t]` before pushing the call's arguments (or with one `lea` between), and cl
 pushes the first argument first: `fmul k; mov [esp + t], eax; lea edx, ...; push edx; fiadd [esp + t + 4]`. Two to
-three instructions move per sum. `Render2dStuff` (53e230, #161) was 27 bytes off that way, in its three
+three instructions move per sum. `Render2dStuff` (53e230, sa_modern#161) was 27 bytes off that way, in its three
 `screen / 2 + 170.0f * scale` sums. The integer side (`cdq; sub; sar; mov`) is the same in both.
 
 **Cause:** brackets round the product, `half + (k * (screen / 448.0f))`, as a scale macro's body gives them:
@@ -28,4 +28,4 @@ constants).
 **Try:** where a screen-scaled size is added to or subtracted from something and the original's x87 op on it sits a
 few instructions earlier than yours, write the size through the file's scale macro, or add one as hud.cpp has it. In a
 macro's own body the brackets are the natural form, as every caller gets them; written out by hand they'd be a
-FAKEMATCH (#1766).
+FAKEMATCH (sa_modern#1766).

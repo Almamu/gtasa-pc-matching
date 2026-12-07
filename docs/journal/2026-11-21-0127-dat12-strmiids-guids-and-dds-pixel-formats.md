@@ -1,8 +1,8 @@
-# 2026-11-21: dat12, strmiids.lib's same-value GUIDs and d3d9dxttex.c's DDS pixel formats (#2746, #2745)
+# 2026-11-21: dat12, strmiids.lib's same-value GUIDs and d3d9dxttex.c's DDS pixel formats (sa_modern#2746, sa_modern#2745)
 
 **Done:**
 - **strmiids.lib's GUIDs.** 23 GUIDs between the placed strmiids.obj rows stayed in asm/rdata because each shares its
-  value with another (data-rows.py and library-data.py can't tell same-value GUIDs apart, #3504's lesson): e.g.
+  value with another (data-rows.py and library-data.py can't tell same-value GUIDs apart, sa_modern#3504's lesson): e.g.
   `_FORMAT_VIDEOINFO2` and `_FORMAT_VideoInfo2`, the `CLSID_C*ClassManager`/`*Category` pairs, `_CLSID_FilterGraph`
   and `_CLSID_FilgraphManager`, `_TIME_FORMAT_NONE` (GUID_NULL's zeros). Each fills a gap of the member's section
   numbering between two placed rows 16 bytes per section apart, with the same bytes as the exe, so its row is the

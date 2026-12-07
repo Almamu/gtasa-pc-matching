@@ -1,6 +1,6 @@
 # 2026-11-17: 4c8e60 PreprocessHierarchy matches through its region kills (c8f)
 
-**Done:** found which kills cut 4c8e60's zero, and matched the function (FAKEMATCH #3036).
+**Done:** found which kills cut 4c8e60's zero, and matched the function (FAKEMATCH sa_modern#3036).
 
 **Learned:**
 - The kills that cut the zero between the assoc test and the 0x2 test come from cl 13's per-range region kills,

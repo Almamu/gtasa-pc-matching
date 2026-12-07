@@ -7,7 +7,7 @@ places in our text (and Android's). In libGTASA the tail call to that function s
 epilogue at a statement's column.
 
 **Try:** read the line-0 tail call as two calls to the same function that clang merged. One epilogue on the return's
-row means the original assigned the result of each call to the returned local. Spliced under r15c (epi3, #3571):
+row means the original assigned the result of each call to the returned local. Spliced under r15c (epi3, sa_modern#3571):
 
 - `x = Call(); ... return x;` keeps the epilogue on the `return x;` row, even when the call ends up as a tail call;
 - `return Call();` puts the epilogue on the closing brace, just as any other early return does;

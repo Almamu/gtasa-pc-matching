@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (stb2) Frontend's Init stub, CopPed in DWARF order, and the stubs that are left
+# 2026-11-27: sa_modern#3751 (stb2) Frontend's Init stub, CopPed in DWARF order, and the stubs that are left
 
 **Asked (maintainer, 2026-11-27):**
 - Name and land the remaining 16-byte stubs that are header inlines, but only where the header isn't in precompiled.h.
@@ -6,7 +6,7 @@
 - Land whole units, with backed count payments only.
 
 **Answer:**
-- One stub is landed: Frontend's 572d90 is `CMousePointerStateHelper::Init` (Pad.h). Its call is FAKEMATCH #4262.
+- One stub is landed: Frontend's 572d90 is `CMousePointerStateHelper::Init` (Pad.h). Its call is FAKEMATCH gtasa-windows-matching#20.
 - CopPed's `??_G` is placed by putting CopPed.cpp's definitions in libGTASA's DWARF order.
 - The other stubs aren't named. Each one's reason is below, and so is the list of those bounded by precompiled headers.
 - AEVorbisDecoder's `??_G` isn't placed. The only explanation that fits has no evidence.
@@ -30,13 +30,13 @@ By object: Frontend 13 → 4, CopPed 1 → 0.
   - In the original, the copy sits between text.h's copies (572d70-572d80) and SetUpAndDownInverted (Pad.h:77,
     572da0). `ret` fits a void member with no parameters.
   - No text calls Init, and no DWARF DIE refers to it. The call is `MousePointerStateHelper.Init();` in
-    SetDefaultPreferences' SCR_CONTROLLER_CONFIG_PC case, tagged FAKEMATCH #4262.
+    SetDefaultPreferences' SCR_CONTROLLER_CONFIG_PC case, tagged FAKEMATCH gtasa-windows-matching#20.
   - The row is renamed, and the free stub EmptyFrontendFunction1 is gone.
 - **Frontend.cpp includes text.h ahead of Pad.h,** as the original's copy order has it.
 - **The count:**
   - Init's body moves Camera.cpp's numbers by +2 (Process_DW_HeliChaseCam's statics, il-dump), which broke 51a740
     and 55a780.
-  - The payment gives back two of #3499's three payment declarations: `CPad::LaneCorrection` and `GetWheelie`. The
+  - The payment gives back two of sa_modern#3499's three payment declarations: `CPad::LaneCorrection` and `GetWheelie`. The
     DWARF declares both (Pad.h:739-740), no libGTASA unit defines them, PC has no function for them, and nothing calls
     them. The build matches.
 - **CopPed.cpp's definitions are in DWARF order**, which is Android's too: ctor :87, dtor :275, ProcessControl :302,
@@ -90,7 +90,7 @@ Not precompiled, but not named:
 
 ## Next
 
-- The precompiled-header stubs wait on #3750's PCH order.
+- The precompiled-header stubs wait on sa_modern#3750's PCH order.
 - Kit: scratchpad/stb2/, backed up to ~/.cache/gtasa-maintainer/stb2/:
   - `measure.sh`, `gates.sh`;
   - `cmpobj.py`, which prints an object's order against the original's and diffs moved counts per object;

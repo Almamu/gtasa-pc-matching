@@ -1,15 +1,15 @@
 # 2026-11-12: RenderWare drafts under VC6, second batch (rw16)
 
 **Done**
-- D3D9pipe.c (#341): `_rwD3D9MeshGetNumVerticesMinIndex` (756710) and `_rxD3D9Instance` (756960) match, with the index
+- D3D9pipe.c (sa_modern#341): `_rwD3D9MeshGetNumVerticesMinIndex` (756710) and `_rxD3D9Instance` (756960) match, with the index
   loaded into an `RxVertexIndex` local, and in `_rxD3D9Instance` the instance's `vertexShader` stored before its
   `vertexAlpha` and the subtracting copy's pointers stepped on their own.
-- badevice.c (#363): `RwEngineOpen` (7f2f70) matches with `EngineOpen` a plain static (closing #501, whose last tag that
+- badevice.c (sa_modern#363): `RwEngineOpen` (7f2f70) matches with `EngineOpen` a plain static (closing sa_modern#501, whose last tag that
   was), but only with the static globals copied to `RwEngineInstance` rather than to the `instance` local Android uses
-  (FAKEMATCH #1852).
-- palquant.c (#380): `GetIndex` (80c430) matches in Android's form, with a result local: VC6 makes the recursion the
-  original's tail call. It stays external for `RwPalQuantMatchImage`'s draft (FAKEMATCH #1649).
-- native.c (#348): `_rpWorldSectorNativeWrite` skips a vertex buffer that won't lock instead of failing, as the original
+  (FAKEMATCH sa_modern#1852).
+- palquant.c (sa_modern#380): `GetIndex` (80c430) matches in Android's form, with a result local: VC6 makes the recursion the
+  original's tail call. It stays external for `RwPalQuantMatchImage`'s draft (FAKEMATCH sa_modern#1649).
+- native.c (sa_modern#348): `_rpWorldSectorNativeWrite` skips a vertex buffer that won't lock instead of failing, as the original
   does, and `_rpGeometryNativeWrite` writes its indices only if the lock gave a pointer, with one test of the write after.
   Both are now 8 bytes off.
 

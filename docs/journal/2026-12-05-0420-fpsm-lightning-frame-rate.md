@@ -1,6 +1,6 @@
-# 2026-12-05: lightning and the riots' dimming keep their times at every frame rate (GTA_FIXES, fpsM, #4956)
+# 2026-12-05: lightning and the riots' dimming keep their times at every frame rate (GTA_FIXES, fpsM, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsJ's audit's "cosmetic" list (claimed by fpsM). The reference is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, from fpsJ's audit's "cosmetic" list (claimed by fpsM). The reference is 25 fps.
 
 **Measured.** The headless i386 null-renderer port with the scene hook and a scratch test block (not committed), at
 origin/main. Frames of exactly 1000/R ms of game time for 25/30/60/140/300 fps; uncapped on the real clock (about

@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#cl-13s-inliner-weights on 2026-11-15.
 Family: calls
 
 **Symptom:** cl inlines a small function where the original calls it, and the logging compiler shows `early` above
-`inlS + 5` but `weighted` under `inlT`. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284): its
+`inlS + 5` but `weighted` under `inlT`. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284): its
 `SetTrainSpeed(pEngine, MIN((float)NewSpeed, MaxSpeed))` scored `early=38 weighted=49` (inlT=74), and the inlined body
 also made the frame 4 bytes bigger.
 

@@ -1,4 +1,4 @@
-# 2026-11-18: hd43, `.bss` placed where it can be, and what decides its order (#2746)
+# 2026-11-18: hd43, `.bss` placed where it can be, and what decides its order (sa_modern#2746)
 
 **Done:**
 - `data-rows.py bss` placed 322 sections in 105 runs, 0x1ff8c bytes of `asm/bss` (its text 399,702 bytes to

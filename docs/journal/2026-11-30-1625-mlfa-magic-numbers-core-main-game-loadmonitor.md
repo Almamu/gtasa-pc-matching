@@ -1,8 +1,8 @@
-# 2026-11-30: (mlfa) magic numbers, Core: Main, Game, LoadMonitor and the start-up values (#4543, part of #4452)
+# 2026-11-30: (mlfa) magic numbers, Core: Main, Game, LoadMonitor and the start-up values (sa_modern#4543, part of gtasa-windows-matching#32)
 
 ## Done
 
-Part of the "left in Core" list of #4543 (mcore's #4573, #4591, #4598 did the rest):
+Part of the "left in Core" list of sa_modern#4543 (mcore's sa_modern#4573, sa_modern#4591, sa_modern#4598 did the rest):
 
 - Main.cpp, 7 `#define`s at the top of the unit (Main.cpp doesn't read Main.h): the sniper's and rocket launcher's
   scope borders (`SCOPE_CLEAR_HALF_WIDTH`, `SNIPER_SCOPE_CLEAR_HALF_HEIGHT`, `ROCKET_SCOPE_CLEAR_TOP/BOTTOM`), DoFade's

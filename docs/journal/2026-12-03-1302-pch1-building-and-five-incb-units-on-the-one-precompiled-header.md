@@ -1,4 +1,4 @@
-# 2026-12-03: Building, QuadTree, Frontend_PC, Gangs and ClothesBuilder on the one precompiled header (#4885, pch1)
+# 2026-12-03: Building, QuadTree, Frontend_PC, Gangs and ClothesBuilder on the one precompiled header (gtasa-windows-matching#34, pch1)
 
 **Done:**
 - **Building.cpp** reads Pools.h after its `<ios>` block, not on its second line. precompiled_building.h (precompiled.h
@@ -7,8 +7,8 @@
   (403de0). Read after the C++ header, Pools.h's records come after ___dummy's in the unit's own IL. This is the first
   extra header whose effect turned out to be just a unit's include order.
 - **QuadTree.cpp, Frontend_PC.cpp, Gangs.cpp and ClothesBuilder.cpp** leave the maths, empty and short headers. Each
-  gets back the include it read for its IL before incB (2026-12-02): Route.h (FAKEMATCH #4415), Pad.h ahead of
-  Frontend.h (FAKEMATCH #4361, Frontend.h's comment as before), and Ped.h (FAKEMATCH #4331). Those headers still have
+  gets back the include it read for its IL before incB (2026-12-02): Route.h (FAKEMATCH gtasa-windows-matching#31), Pad.h ahead of
+  Frontend.h (FAKEMATCH sa_modern#4361, Frontend.h's comment as before), and Ped.h (FAKEMATCH gtasa-windows-matching#22). Those headers still have
   other units, so they stay for now. The three issues are reopened.
 
 **Measured, and what doesn't fold yet** (one full build each, on origin/main 69d10b12d):

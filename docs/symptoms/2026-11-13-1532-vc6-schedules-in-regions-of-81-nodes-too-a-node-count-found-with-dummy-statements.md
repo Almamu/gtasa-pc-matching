@@ -33,7 +33,7 @@ instruction stream printed as runs of x87 instructions with the integer ones bet
 - Then look for the form. With the SDK header's vector macros every operand and product is bracketed already, so
   brackets can't add that many, and Android's DWARF has no more locals: what's left is the macros' own text.
   `RwMatrixRotateOneMinusCosineSine` matches with pointer temporaries in RwV3dScale and all nine rows bracketed, and
-  with 133 other mixes (FAKEMATCH #2287: the count is shown, the form isn't); `CameraSync` comes within two bytes
+  with 133 other mixes (FAKEMATCH sa_modern#2287: the count is shown, the form isn't); `CameraSync` comes within two bytes
   (one product's operands) with named temporaries for the three products in RwV3dScale and RwV3dIncrementScaled.
   The public header's `( (s))` spacing says its macros were expanded from others, so the SDK's own text for them
   may have had more in it than the header shows. Unconfirmed.
@@ -47,5 +47,5 @@ where the original has them after the last store. Dummy statements anywhere ahea
 exactly 12 or 13 nodes more (9-11 and 14 on aren't it), so the original's body has a region edge just before them;
 the natural source of those nodes wasn't found. And a count of one or two needn't be scattered brackets:
 `_rwMatrixIdentityError` (7f1590) matched with the first statement's whole right-hand side bracketed,
-`error_x = (mx->x - ((RwReal)1));`, where the search had found two products of the next statement (#2274). Its y and
+`error_x = (mx->x - ((RwReal)1));`, where the search had found two products of the next statement (sa_modern#2274). Its y and
 z twins compile the same bracketed or not, so writing the three differences alike gives one uniform form.

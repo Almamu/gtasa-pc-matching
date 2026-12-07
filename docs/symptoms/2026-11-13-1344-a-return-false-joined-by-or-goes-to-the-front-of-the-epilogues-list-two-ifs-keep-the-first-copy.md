@@ -24,5 +24,5 @@ false; if (a < MIN) return false;`, in MOVIECAM16, 18 and 19, only the DW camera
 is first, the fixed cameras then merge into its tail one by one, and the original's layout comes out (the fixed
 cameras' own tail in MOVIECAM1's copy). The code of each case is the same either way. `(a && b) || c` tests
 (MOVIECAM1, 15, 17) aren't sunk and needed nothing. All three cases had to change: one alone is worse (5089 bytes).
-FAKEMATCH #2246, as only the merge says which form it was. Why the fixed cameras end up in MOVIECAM1's copy and not
+FAKEMATCH sa_modern#2246, as only the merge says which form it was. Why the fixed cameras end up in MOVIECAM1's copy and not
 another's wasn't read off the log line by line: it's what the build gives.

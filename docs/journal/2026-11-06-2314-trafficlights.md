@@ -3,7 +3,7 @@
 **Done:** 12 functions match (#74, and the end of #73, whose last functions are `CTrafficLights`' rather than `CTagManager`'s):
 `DoesLineSegmentIntersect`, `LightForCars1`, `LightForCars2`, their `_Visual` forms, `LightForPeds`, `ShouldCarStopForBridge`,
 `FindTrafficLightTypeFromOrientation`, `FindOrientationForTrafficLightType`, `FindTrafficLightType`, `IsMITrafficLight` and
-`ShouldCarStopForLight`. One FAKEMATCH, #534.
+`ShouldCarStopForLight`. One FAKEMATCH, sa_modern#534.
 
 **Learned:** the asm's labels were wrong here: 49d520 was called `FindTrafficLightType`, and it's
 `FindOrientationForTrafficLightType`, while 49d2d0 to 49d3a0 were `TrafficLightCheat` and `TimeToSwitchTrafficLightTo*`, and

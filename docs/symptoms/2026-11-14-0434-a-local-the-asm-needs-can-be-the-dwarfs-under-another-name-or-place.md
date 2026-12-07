@@ -24,4 +24,4 @@ in its form. Each of these matched in the DWARF's form:
 
 Where the DWARF has nothing of the type, the asm's shape isn't evidence on its own: docs/symptoms/2026-11-13-0008's
 float locals in `CPopCycle::UpdatePercentages` and `COccluder::ProcessLineSegment`, taken as the original's from the asm,
-aren't in the DWARF, and are tagged #2396 with five more like them (and #2397 for locals that order an argument).
+aren't in the DWARF, and are tagged sa_modern#2396 with five more like them (and sa_modern#2397 for locals that order an argument).

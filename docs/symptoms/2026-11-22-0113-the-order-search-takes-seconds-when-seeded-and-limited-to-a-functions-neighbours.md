@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** for #3750, ord's definition-order search (move one function anywhere, keep the move if the hold-back model
+**Symptom:** for sa_modern#3750, ord's definition-order search (move one function anywhere, keep the move if the hold-back model
 of [2026-11-21-2244](2026-11-21-2244-cl-13-emits-a-function-after-the-files-others-when-it-waits-for-a-callee-or-an-inline.md)
 predicts fewer functions out of place) didn't finish on Vehicle.cpp's 172 functions, and osw.cpp's reorder didn't
 compile (`'FreeVideoModeList' : undeclared identifier`). Camera.cpp's reorder flipped Process_DW_HeliChaseCam (51a740)

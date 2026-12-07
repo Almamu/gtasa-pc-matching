@@ -1,4 +1,4 @@
-# 2026-11-20: dat8, roadblocks.cpp's and PedGroup.cpp's `.bss` heads, and osw.cpp's `.data` (#2746)
+# 2026-11-20: dat8, roadblocks.cpp's and PedGroup.cpp's `.bss` heads, and osw.cpp's `.data` (sa_modern#2746)
 
 **Done:** two files' `.bss` sections grew at their front to the original's start, with the statics their headers
 declared and nothing defined. `data-rows.py --grow` moved their rows:
@@ -11,7 +11,7 @@ declared and nothing defined. `data-rows.py --grow` moved their rows:
 Both are Android's definitions in Android's order. The plain ones come out reversed and the zero-initialised ones in
 definition order, ahead of the header constants
 ([2026-11-20-1342](../symptoms/2026-11-20-1342-under-the-precompiled-header-zero-initialised-globals-follow-the-plain-ones-in-definition-order.md)).
-The initialisers are class K (#3296). With `= {0}` on InOrOut as well, it came out after NumRoadBlocks, which is
+The initialisers are class K (gtasa-windows-matching#16). With `= {0}` on InOrOut as well, it came out after NumRoadBlocks, which is
 Android's order but not the original's, so it's left plain. PedGroup.cpp is count-fragile (5f8180). Defining
 statics the header already declares adds no symbol, and `try-func.py --all` agrees.
 
@@ -25,7 +25,7 @@ They're defined now, in the original's order, with the values the asm has:
 - the CPU vendor buffer ("UnknownVendr"), which GetCPUVendor's cpuid fills;
 - `nVideoModeListSubSystem` (-1).
 
-The buffer was IDA's `aUnknownvendr_0`. It's `cpuVendor` now under #3299, and its alias row follows the new name.
+The buffer was IDA's `aUnknownvendr_0`. It's `cpuVendor` now under sa_modern#3299, and its alias row follows the new name.
 GcurSelVM's 4-byte row went back to asm for a moment, so that data-rows.py could place the whole section as one.
 Android's osw.cpp has `GcurSelVM` as well, but none of the others. data-coverage.py found `AppClassName`'s string by
 its bytes, at aGrandTheftAuto (872ed8), but the link needs a name for it: osw.cpp's config/aliases/ has a row for the

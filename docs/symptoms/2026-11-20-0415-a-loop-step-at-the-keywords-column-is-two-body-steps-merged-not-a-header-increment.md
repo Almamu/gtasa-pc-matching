@@ -13,11 +13,11 @@ loop keyword's column on the header line. A step-less `for (i = 0; i < n;)` give
 that LSR makes for the loop steps at the test's `<`, and the compare is at the `&&` when the index test is its left
 operand (the keyword's column for a lone test, a `break`, or a test on the right of the `&&`). Two tags came off this
 way (wfor):
-- `CGrassRenderer::DrawTriPlants` (5dad00, #3138): the step is at 242:3, the keyword's column. Android's header step
+- `CGrassRenderer::DrawTriPlants` (5dad00, sa_modern#3138): the step is at 242:3, the keyword's column. Android's header step
   would be at its `++` (column 51 in the splice), and Android's single body step at its own line. So TriIdx is stepped
   in the far test's arm and at the end of the body, as our `while` does.
-- `CRunningScript::ProcessCommands1100To1199` (48a320, #2448): the index step is at 4746:16, the `++` of a
+- `CRunningScript::ProcessCommands1100To1199` (48a320, sa_modern#2448): the index step is at 4746:16, the `++` of a
   `PickupIndex++;` at the body's depth, 12 lines below the test (4734). The test's `<` is at :25, too early for a
   `for` header's init, and its compare at :80, so something follows the index test. The row that 11-14-1115 read as the
   `for`'s `++` (4734:80) is the compare's.
-`CPedPath::CalcPedRoute` (453690, #2181) has real header steps: 98:45 and 100:46 are the `++`s of the two sector loops.
+`CPedPath::CalcPedRoute` (453690, sa_modern#2181) has real header steps: 98:45 and 100:46 are the `++`s of the two sector loops.

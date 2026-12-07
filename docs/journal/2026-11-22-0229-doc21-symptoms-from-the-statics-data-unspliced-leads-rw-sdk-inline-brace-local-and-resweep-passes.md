@@ -1,13 +1,13 @@
 # 2026-11-22: symptoms from the statics, data, unspliced, leads, RW SDK, inline, brace, local and re-sweep passes (doc21)
 
-**Done:** went through the rules found since doc20 that no symptoms file had yet: stc #3762, datM #3764, spl3 #3768,
-lds10 #3769 (and its #3773 rename), rws #3771, inl #3772, brc #3775, loc #3776 and rsw5 (no PR). #3775 and #3776 had
+**Done:** went through the rules found since doc20 that no symptoms file had yet: stc sa_modern#3762, datM sa_modern#3764, spl3 sa_modern#3768,
+lds10 sa_modern#3769 (and its sa_modern#3773 rename), rws sa_modern#3771, inl sa_modern#3772, brc sa_modern#3775, loc sa_modern#3776 and rsw5 (no PR). sa_modern#3775 and sa_modern#3776 had
 both merged by the time this started, so the branch is origin/main at 85dc4753c and nothing needed merging. Each claim
 was checked against that tree: the source lines and comments (Stats.cpp:1912-2064, Camera.cpp:851-876, text.cpp,
 ControllerConfig.cpp:2541-2550 and controllerconfig.h:171/224, where the array has 17 entries, not spl3's 16,
 VisibilityPlugins.cpp:232-236/285, gangwars.cpp:785-795, TimeCycle.cpp:388/519, Planes.cpp:262, streaming.cpp:3676,
 Wanted.cpp:92, door.cpp:119, bamatrix.c:168, D3D9pipe.c:241, d3d9convrt.c:151), the renamed data rows (Stats.csv:142-168,
-Planes.csv:28-35, Frontend_PC.csv:132-133, TaskAttack.csv:153, against #3775's diff) and the matched row behind rsw5's
+Planes.csv:28-35, Frontend_PC.csv:132-133, TaskAttack.csv:153, against sa_modern#3775's diff) and the matched row behind rsw5's
 GetTaskManager lead (carctrl.csv:58). lds10's call-column rule was checked with a probe compiled under Android's r15c:
 `return g(1) + CClock::GetH() + p->m();` puts the three calls at :9, :16 (the qualifier) and :36 (the member name).
 
@@ -31,7 +31,7 @@ New files:
 Extended rather than duplicated:
 
 - 11-21-0240 (case indent): stc's braced cases and brc's rule that only a switch mixing +1 and plain cases backs braces;
-- 11-21-0530 (statics in a brace-less case): landed with braces in #3762, rows renamed;
+- 11-21-0530 (statics in a brace-less case): landed with braces in sa_modern#3762, rows renamed;
 - 11-16-2352 (renumbered statics): how the scope number is spelt (a digit, then hex letters with `@`), and brc's
   else-if renames;
 - 11-21-0118 (`.rdata` definition order): datM's Camera block, where only definitions crossing a key cost;
@@ -40,7 +40,7 @@ Extended rather than duplicated:
   GetStatus without HasModelLoaded, lds10's cbrGetDayNightBalanceParam;
 - 11-21-0714 (const): loc's local sweep, with pointee const and the two DWARF consts PC writes;
 - 11-21-1436 (never-compared functions): spl3's dwl.py, rsw5's six silently broken splices, remap2.py and line-diff's
-  operator+= lookup after #3750's moves.
+  operator+= lookup after sa_modern#3750's moves.
 
 **Learned:** loc's own rule (typedef, top-level and pointee `const` are free on locals) was already the const file's
 for parameters, so only its sweep and the mobile-const cases were new. The brace and else-if rules turned out to be
@@ -48,7 +48,7 @@ two uses of one fact: a block's braces and an `else if`'s nesting show only in t
 function statics after them.
 
 **Decided:** the brief's "bool[16]" for UpdateJoyButtonState is written as the header has it, 17 entries. datM's
-Camera comment says the TWOPLAYER_ block was read first. #3774 has since reordered Camera.cpp so that the block comes
+Camera comment says the TWOPLAYER_ block was read first. sa_modern#3774 has since reordered Camera.cpp so that the block comes
 ahead of every reader, so 0118's paragraph describes datM's tree and says the order has changed.
 `link7.py --nonmatching --check` running with the devenv python stays out of the symptoms, because docs/workflow.md
 already lists the command.

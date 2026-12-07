@@ -1,6 +1,6 @@
-# 2026-12-07: raindrops on cars no longer take every sound slot at high frame rates (GTA_FIXES, snd1, #4956)
+# 2026-12-07: raindrops on cars no longer take every sound slot at high frame rates (GTA_FIXES, snd1, sa_modern#4956)
 
-Part of #4427 and #4956. The user's report (2026-12-05, Linux port, uncapped): once CJ's footsteps couldn't be heard
+Part of sa_modern#4427 and sa_modern#4956. The user's report (2026-12-05, Linux port, uncapped): once CJ's footsteps couldn't be heard
 while running on pavement, probably in the rain. The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch logger (not committed): headless
@@ -15,7 +15,7 @@ A runtime switch put the fix on and off in one binary.
 **Not the cause.** The foot-down test (`time >= foot && time - step < foot`, the anim's own step) caught all 26 crossings
 of the run's anim at every rate, dry or wet (walking: 16). CJ is "not standing" on 2-3% of frames at high rates, but
 only in mid-stride (anim phase 0.25-0.45 and 0.6-0.77), never at a foot-down (0.07 and 0.57). There is no wet-footstep
-branch in PC's audio (rain only adds splash particles in `DoFootLanded`), no minimum interval on footsteps, and #5197
+branch in PC's audio (rain only adds splash particles in `DoFootLanded`), no minimum interval on footsteps, and sa_modern#5197
 only touched the frontend's sounds. The rain loop is -12 dB; a running step comes in at about -23 dB at the listener,
 dry or wet, at every rate.
 

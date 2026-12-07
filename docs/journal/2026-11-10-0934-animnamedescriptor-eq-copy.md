@@ -1,6 +1,6 @@
 # 2026-11-10: CAnimNameDescriptor's operator==, TaskGoTo.cpp's copy
 
-**Done:** 1 inline copies on #259's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#259's list match, compiled from files that already emit them, with no source change:
 
 - 6673b0: `??8CAnimNameDescriptor@@QBE_NABV0@@Z`, from TaskGoTo.cpp
 

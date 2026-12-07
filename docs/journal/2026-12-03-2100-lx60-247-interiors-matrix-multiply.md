@@ -1,4 +1,4 @@
-# 2026-12-03: the ports' 24/7s were empty: an in-place matrix multiply (lx60, #4927)
+# 2026-12-03: the ports' 24/7s were empty: an in-place matrix multiply (lx60, sa_modern#4927)
 
 **Report** (user): the 24/7 shops look empty in the Linux build. Shelves, products and the shopkeeper are all
 missing.

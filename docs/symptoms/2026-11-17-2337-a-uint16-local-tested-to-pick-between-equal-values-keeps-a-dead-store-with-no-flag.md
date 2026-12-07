@@ -4,7 +4,7 @@ Family: locals
 
 **Symptom:** the original stores a zero-extended 16-bit member it never reads (`xor edx, edx; mov dx, [eax + 22h];
 mov [esp + 58h], edx`, in a dead argument's slot, right before a `return`), as in
-`CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60, FAKEMATCH #2787), where a false flag's block (the 604500 lever)
+`CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60, FAKEMATCH sa_modern#2787), where a false flag's block (the 604500 lever)
 was the only known source, and a `goto` was needed besides to lay the store-and-return block out after the partner loop.
 
 **Try:** a live variable given the same value on both sides of a test of the local keeps the store too:

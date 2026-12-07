@@ -7,7 +7,7 @@ PC's code has no test (the pointer was read through earlier, or the function ret
 has no `if`.
 
 **Try:** write libGTASA's test. Clang keeps it, cl 13 folds it away, so the bytes don't change and the rows' depth
-comes back (nst #3602):
+comes back (nst sa_modern#3602):
 
 - `CProjectileInfo::RemoveProjectile` (7388f0): the molotov arm has `cmp r4, #0; beq` on pProj at 681:6 and the call
   at 682:16, a level deeper; pProj is dereferenced in the line before:

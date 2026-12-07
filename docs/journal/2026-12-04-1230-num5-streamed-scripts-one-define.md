@@ -1,6 +1,6 @@
-# 2026-12-04: (num5) NUM_STREAMED_SCRIPTS defined once (#4452)
+# 2026-12-04: (num5) NUM_STREAMED_SCRIPTS defined once (gtasa-windows-matching#32)
 
-#4991 gave Streaming.h Android's `NUM_STREAMED_SCRIPTS (RESOURCE_ID_LISTS - RESOURCE_ID_SCM)`, while script.h:46 kept
+sa_modern#4991 gave Streaming.h Android's `NUM_STREAMED_SCRIPTS (RESOURCE_ID_LISTS - RESOURCE_ID_SCM)`, while script.h:46 kept
 its own invented `NUM_STREAMED_SCRIPTS 82`. Both are 82, but every unit that reads both headers warned C4005.
 
 ## Done

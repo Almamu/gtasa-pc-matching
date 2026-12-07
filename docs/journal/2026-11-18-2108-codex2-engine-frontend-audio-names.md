@@ -2,7 +2,7 @@
 
 ## Done
 
-Continued #3108 on fresh branch `codex2-3108-engine-frontend-names` from upstream main `081f51572`. Both files were claimed before the evidence audit and scratch preparation.
+Continued sa_modern#3108 on fresh branch `codex2-3108-engine-frontend-names` from upstream main `081f51572`. Both files were claimed before the evidence audit and scratch preparation.
 
 In `AudioEngine.cpp`, named the public frontend events reported during service, radio reset/retune and loading-tune changes, plus the entry/exit door event. Replaced all twelve bank/slot pairs in `InitialisePostLoading` with existing PC enum names, preserving their conjunction and evaluation order. In `AEFrontendAudioEntity.cpp`, named the scanner reset/loading-tune checks and six public event cases in `UpdateParameters`.
 

@@ -1,4 +1,4 @@
-# 2026-12-01: renderer matrix, WIP (rv9, #4689, #4728)
+# 2026-12-01: renderer matrix, WIP (rv9, sa_modern#4689, sa_modern#4728)
 
 Paused at the user's change of priority (the Linux port first). `side-by-side.py matrix`, the hook's area, menu and
 frame rate, two new scenes, and the first results (finished by rv14: docs/linux-port.md, "Every build and renderer against D3D9").

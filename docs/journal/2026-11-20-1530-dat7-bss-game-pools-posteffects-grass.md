@@ -1,4 +1,4 @@
-# 2026-11-20: dat7, the `.bss` of Game.cpp, Pools.cpp, PostEffects.cpp and PC_GrassRenderer.cpp (#2746, #3382)
+# 2026-11-20: dat7, the `.bss` of Game.cpp, Pools.cpp, PostEffects.cpp and PC_GrassRenderer.cpp (sa_modern#2746, sa_modern#3382)
 
 **Done:** four files' `.bss` sections are the original's and `data-rows.py` placed them. Three of them were the leads
 left by pchplace and datall: Game.cpp's `currArea`, Pools.cpp's header inlines, and PostEffects.cpp from c40100.
@@ -12,7 +12,7 @@ left by pchplace and datall: Game.cpp's `currArea`, Pools.cpp's header inlines, 
 
 **How:** this is the rule of [2026-11-20-1342](../symptoms/2026-11-20-1342-under-the-precompiled-header-zero-initialised-globals-follow-the-plain-ones-in-definition-order.md).
 Under `/Yu`, a global with a zero initialiser comes after the plain globals, in definition order. A header inline that
-reads it then doesn't put it last. So the #3382 blocker goes away without putting Entity.h or Pools.h in the
+reads it then doesn't put it last. So the sa_modern#3382 blocker goes away without putting Entity.h or Pools.h in the
 precompiled header:
 - **Game.cpp:** the original is `gNumMemMoved` to `bMissionPackGame` reversed, then `currArea`, `gpCar`, `gpBoat`,
   `m_pWorkingMatrix1` and `m_pWorkingMatrix2` in Android's order. With `= 0` on those five, it all comes out in
@@ -31,13 +31,13 @@ precompiled header:
   `m_SeamRemoverShiftTopLeft`.
   - `ms_imf`, `m_defScreenXPosn` and `m_defScreenYPosn` are plain globals. They're the 8 unread bytes at c40148,
     between `pe_vertex` and `ms_imf`, in Android's order reversed.
-  - `gfFogAngle`, a placeholder for the unread dword at c402e0 (`postEffectsUnreferencedWord`, #3299) and `gfFogRadius`
+  - `gfFogAngle`, a placeholder for the unread dword at c402e0 (`postEffectsUnreferencedWord`, sa_modern#3299) and `gfFogRadius`
     end the run. The original has the angle first. Which one is which follows from Fog's reads.
   - PostEffects.h gets `m_defScreenYPosn` and `m_pDmaPkt`, Android's, which cost Camera.cpp's 51a740 its window. Two
-    static data members cost Camera.cpp four symbols. Four of the header's #3499 payments make room for them:
+    static data members cost Camera.cpp four symbols. Four of the header's sa_modern#3499 payments make room for them:
     RainDropFilter, InitDMAPkt and SetUpVideoModeForEngine (DWARF-only) and Android's GetZBufferRasterInfo. These had
     no callers. With them gone, Camera.cpp's four fragile functions and Init_overlay.cpp's 5bd830 match again.
     count-windows.py showed 51a740 at -6..-4 with only the two additions, and at -4..-2 after the first two removals.
 
 **Gates:** see the pull request. data-coverage.py on 7e6d864f5 before and after: `.bss` 0x236b4 bytes in 56 files to
-0x21f78 in 54. docs/data-map.md isn't generated again here, so as not to clash with #3589's.
+0x21f78 in 54. docs/data-map.md isn't generated again here, so as not to clash with sa_modern#3589's.

@@ -2,12 +2,12 @@
 
 Task: the remaining RenderWare drafts, closest first (helpers/draft-scores.py), each logged with VC6's logging compiler
 and its first difference put down to a stage: inline budget, allocator priority, constant temporaries or other. Claimed
-on #337, #341, #346, #350, #359, #362, #364, #366, #373, #380; skipped what rw2/rw3 had claimed in the last six hours.
+on sa_modern#337, sa_modern#341, sa_modern#346, sa_modern#350, sa_modern#359, sa_modern#362, sa_modern#364, sa_modern#366, sa_modern#373, sa_modern#380; skipped what rw2/rw3 had claimed in the last six hours.
 
 **Done**
 - No new match. Inliner arithmetic on three drafts:
   - TextureDefaultRead (7f40f0): the log put the original's call to RwTextureSetMaskName for `""` at
-    TextureDefaultNormalRead 480 or more (463 here); tests written out (482) gave the call. tri4's #2232 closed the same
+    TextureDefaultNormalRead 480 or more (463 here); tests written out (482) gave the call. tri4's sa_modern#2232 closed the same
     gap with Android's rwstrncpyChecked (block locals from the DWARF) while this was in progress, so that change was
     reverted in favour of main's.
   - RpClumpStreamRead (74b420): read against the asm, the frame set as soon as the frame list is read, the frame list and

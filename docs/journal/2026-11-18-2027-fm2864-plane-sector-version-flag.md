@@ -2,7 +2,7 @@
 
 **Done.** `PlaneSectorStreamRead` (763310) no longer needs the invented `VersionBad` helper. What VC6 needs is the
 subtree arms' `||` in value context, so a local `RwBool badVersion = (version < BASE) || (version > CURRENT);` tested
-with `if (badVersion)` gives the same bytes. The helper is gone and the FAKEMATCH (#2864) tag sits on the flag. The
+with `if (badVersion)` gives the same bytes. The helper is gone and the FAKEMATCH (gtasa-windows-matching#11) tag sits on the flag. The
 empty then-arm in the left world arm is unchanged and still tagged.
 
 **Variants** (all on top of the matching file, measured with `try-func.py --symbol _PlaneSectorStreamRead --diff`):

@@ -1,7 +1,7 @@
 # RenderWare near misses under VC6, pass 3 (rw3a)
 
 Half of the RenderWare drafts left on main after the night's VC6 passes (59 functions, d3d9device.c left alone for
-#1931), each tried from what its comment said was left.
+sa_modern#1931), each tried from what its comment said was left.
 
 What matched, and why:
 
@@ -13,9 +13,9 @@ What matched, and why:
   MatrixInvertOrthoNormalized's position (the SDK macro's brackets give the product order).
 - `_rwD3D9PixelToRGB` (7ff070): 555's alpha store written last, so that VC6 stops cross-jumping 1555 into 555.
 - `RwCameraForAllClumpsInFrustum` (7516c0): the sector's list through a local and the sector pointer stepped in the
-  for statement (rw3b found the same for the atomics version independently, #1935).
+  for statement (rw3b found the same for the atomics version independently, sa_modern#1935).
 - `WorldLightSync` (750ac0): `RwInt32 nStack = 0;` at its declaration.
-- `RtSlerpGetMatrix` (7ebf40, FAKEMATCH #1936) and `VectorMultVectors` (7ed7d0, FAKEMATCH #1937): brackets round lone
+- `RtSlerpGetMatrix` (7ebf40, FAKEMATCH sa_modern#1936) and `VectorMultVectors` (7ed7d0, FAKEMATCH sa_modern#1937): brackets round lone
   operands, as the SDK's vector macros write them, set VC6's x87 load order. VectorMultVectors also needed
   `while (--numPoints >= 0)`.
 

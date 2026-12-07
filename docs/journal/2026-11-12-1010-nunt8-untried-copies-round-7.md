@@ -1,6 +1,6 @@
 # Untried copies, round 7 (nunt8)
 
-**Done:** re-listed the still-asm game slots of units no open PR touches (#1865, #1890, #1910, #1950 were open; #1959 had
+**Done:** re-listed the still-asm game slots of units no open PR touches (sa_modern#1865, sa_modern#1890, sa_modern#1910, sa_modern#1950 were open; sa_modern#1959 had
 merged) and whose last claims were released, mostly the units rounds 5-6 skipped as busy (Events/EventHandler, Task*,
 Pad, Entity). The windowless sweep missed copies with a relocation in their first bytes (symptom 1008); with that fixed,
 plus a run-owner listing (`owner.py`) and reading Android's source for each slot's neighbours, 16 functions match:
@@ -28,7 +28,7 @@ plus a run-owner listing (`owner.py`) and reading Android's source for each slot
 `HasBoneTag()` as `IsFlagSet(SEQ_HAS_BONETAG)`, AnimBlendAssociation.cpp emits both copies byte for byte.
 
 **Decided:** left `4abcd0` (`[ecx+1Ch]` between `GetInflictor` and `GetDamageApplied`: Events.cpp's `GetWeaponUsed`, but
-#1943 accepted that name at `685720` in TaskPlayer.cpp's run, filed under TaskPartner.cpp, which an open PR touches);
+sa_modern#1943 accepted that name at `685720` in TaskPlayer.cpp's run, filed under TaskPartner.cpp, which an open PR touches);
 `4dc170` (AEDataStream.cpp's `operator==(REFGUID, REFGUID)`, which it emits in the original's order when `QueryInterface`
 compares with `==`, but an open PR touches AEDataStream's config); `5b32e0` (`CBaseModelInfo::SetDynamicIndex`, used by
 Android's `CObjectData::Initialise`, which Android has in FileLoader_overlay.cpp and we have in ObjectData.cpp);

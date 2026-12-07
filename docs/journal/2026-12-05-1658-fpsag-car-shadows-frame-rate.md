@@ -1,6 +1,6 @@
-# 2026-12-05: moving cars' headlight pools and shadows keep up with them at every frame rate (GTA_FIXES, fpsAG, #4956)
+# 2026-12-05: moving cars' headlight pools and shadows keep up with them at every frame rate (GTA_FIXES, fpsAG, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D25 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D25 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -28,5 +28,5 @@ for the car's own shadow with 0.1 m (cached below 2.5 m/s at 25 fps, 30 m/s at 3
 separately. Cached shadows also take slots of the 48 static ones.
 
 **The change.** Under `GTA_FIXES` (Shadows.cpp) both tests are on a frame of PC's 25 fps, `speed x
-SHADOW_MOVING_FRAME_TIME_STEP` (2.0, defined in Shadows.h; #5137's rule for a threshold worth a frame), so a car is
+SHADOW_MOVING_FRAME_TIME_STEP` (2.0, defined in Shadows.h; sa_modern#5137's rule for a threshold worth a frame), so a car is
 cached below the same speed at every rate. At 25 fps the time step is 2.0, so nothing changes.

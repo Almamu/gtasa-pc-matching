@@ -4,16 +4,16 @@ Family: locals
 
 **Symptom:** two locals of one type each pair with a DIE by name, and the DIEs fit their declaration lines, blocks and
 type. cl 13 gives the same bytes whichever name goes where, and Android's text has the same names in the same places.
-Nothing in the text or the bytes shows that the two are the wrong way round. aud32 (#3932) found one such pair in
+Nothing in the text or the bytes shows that the two are the wrong way round. aud32 (sa_modern#3932) found one such pair in
 `CQuaternion::Slerp`
 ([11-23-1015](2026-11-23-1015-pair-a-local-with-a-differently-named-dwarf-local-by-declaration-line-block-type-and-the-use-rows-columns-and-rename-only-where-one-candidate-is-left.md)).
 
-**Try:** read each DIE's role from its location list and the rows of the instructions in its ranges. rol (#3948) did
+**Try:** read each DIE's role from its location list and the rows of the instructions in its ranges. rol (sa_modern#3948) did
 this for every accepted cl 13 function mapped to libGTASA: 9,438 functions, and 3,961 groups of two or more same-typed
 locals in 2,141 of them. For each DIE, an instruction in one of its ranges that reads the register is a use. The
 instruction that writes the register just before a range starts is the def. Map each of those rows to our statement
 through the line-diff table, and note which of the group's names that statement holds. The checker reports Slerp's text
-from before #3932 as a swap and today's as right. It found five swaps, and each was fixed with the same bytes. All five
+from before sa_modern#3932 as a swap and today's as right. It found five swaps, and each was fixed with the same bytes. All five
 are in Android's text too, so they came in with its drafting. Two of them show the method:
 
 - `TidyUpModelInfo2` (53c440). `pAtomic` (DIE 2264) is R8 over [+0x30,+0x84). Row 2272:6 loads `[r8, #0x18]` from
@@ -52,7 +52,7 @@ reviewed. Most are copy-coalesced pairs, per-case script locals or merged loop i
 `~/.cache/gtasa-pc/fm/rol/out/flagged.txt`, and `rol-result.txt` names the strongest. `CCheat::AddToCheatString`'s
 `i`/`j` are swapped against the DIEs, but libGTASA's body there is mobile's, so it was left as a lead.
 
-**The leads, settled by def rows (rol2, #3961).** rol2 went through the flagged groups and the 103 AMBIG groups (two or
+**The leads, settled by def rows (rol2, sa_modern#3961).** rol2 went through the flagged groups and the 103 AMBIG groups (two or
 more DIEs with one name) and settled each one by its def rows: the call or expression that produces the value where
 the DIE's register or slot range starts. Use counts weren't used. Six sites in four files were renamed, all with the
 same bytes. Swapping same-typed function-scope locals cost no bytes in any of the six functions. Three things came out
@@ -69,7 +69,7 @@ of it:
   whole d register, so it counted every read and write of `s<2n+1>` as that DIE's too. Most of the float groups it
   flagged came from that, CastShadowEntityXY's `DeltaX`/`Interp` among them. With the checker fixed
   (`~/.cache/gtasa-pc/fm/rol2/kit/`, plus `view.py FN NAME...` for each range's def and use rows) they show no
-  evidence, or point to their own names. aud35 (#3963) re-ran rol's five swaps with the fixed checker. Every float def
+  evidence, or point to their own names. aud35 (sa_modern#3963) re-ran rol's five swaps with the fixed checker. Every float def
   and use sits on `s<2n>`, so none of the five rested on the wrong half.
 - **A script command switch reuses its function-scope locals case by case, and the DIE says which one each case
   used.** In `ProcessCommands300To399` (47c100), `ActualIndex` and `BlipIndex` are both DIE 114. In
@@ -82,7 +82,7 @@ of it:
   command's row 1079 has the same layout, :28 and :54 either side of the `vcmp` at :51 (script11.cpp:1542).
   `ProcessCommands1400To1499`'s `temp_float` (DIE 104) starts at each `* 50.0f` product, for example the `vmul.f32` on
   1403:28. So GET_OBJECT_VELOCITY, GET_OBJECT_ROTATION_VELOCITY and GET_OBJECT_SPEED use `temp_float`, not
-  `XComponent` or `fResult` (script8.cpp:317-322, 433-438, 479). aud36 (#3969) checked GET_OBJECT_VELOCITY's z
+  `XComponent` or `fResult` (script8.cpp:317-322, 433-438, 479). aud36 (sa_modern#3969) checked GET_OBJECT_VELOCITY's z
   store, which has no def row of its own. The z product (`vmul.f32 s0`, 1407:28) branches with `b.w` to a line-0
   `vstr s0, [r0, #8]` that it shares with GET_OBJECT_ROTATION_VELOCITY's z store, and that store lies inside
   `temp_float`'s own s0 range [+0x1a54,+0x1a68), whose def is the rotation command's product on 1605:27. The columns
@@ -101,7 +101,7 @@ of it:
 r0`, 316:15) starts `pToken1`'s R11 range. The third's (`mov r5, r0`, 317:15) starts `pToken2`'s, and
 CLOTHES_REPLACE's fourth (`str r0, [sp, #0x8]`, 329:16) starts `pToken3`'s, written `DW_OP_breg13 SP+8`. The fifth
 is stored with `str r0, [sp]` on 330:16, and `pToken4`'s first entry starts right after that store, at +0x1c6. clang
-wrote that entry as `DW_OP_reg13 SP`, the register form, and rol2 and aud36 (#3969) both reported no range for it. It
+wrote that entry as `DW_OP_reg13 SP`, the register form, and rol2 and aud36 (sa_modern#3969) both reported no range for it. It
 looks like the `[sp]` slot, so the def row gives `pToken4` directly. The fifth word couldn't be `pToken1` anyway,
 because that still holds the live second word (clothes.cpp:189-200).
 
@@ -111,7 +111,7 @@ weren't changed because mobile edited the function (ME): `CClouds::RenderBottomF
 `ProcessDummyJet`'s and `ProcessPlayerJet`'s `fRatio`/`fSpinNorm`, and AddToCheatString's `i`/`j`. The table is in
 `~/.cache/gtasa-pc/fm/rol2-result.txt`.
 
-**Round 3: the fixed checker tree-wide (rol3, #3970).** rol3 re-ran rol2's fixed checker over all 9,438 mapped
+**Round 3: the fixed checker tree-wide (rol3, sa_modern#3970).** rol3 re-ran rol2's fixed checker over all 9,438 mapped
 functions, not only rol's and rol2's lists. It found one real float swap. In `CCamera::ImproveNearClip` (516b20), the
 rounding tail used `furthestClip` where libGTASA uses `nearestDist`. `nearestDist` (DIE 17275) is D1 over
 [+0x2de,+0x2e8), which runs into the `vmul.f32 s2, s2, s0` (`* 100.0f`) on 17312:16, and then D0 over [+0x2f6,+0x2fa),
@@ -124,11 +124,11 @@ tab-indented splice of the exact landed text gives 1064/1064 bytes, `furthestCli
 tail exactly. The old text gave `furthestClip` three ranges and `nearestDist` no tail, and cl 13 gives the same bytes
 for both.
 
-rol3 left the divide tagged `FAKEMATCH (#3818)`. Row 17314 has the int-to-float conversion (`vcvt.f32.s32`) at :25 and
+rol3 left the divide tagged `FAKEMATCH (sa_modern#3818)`. Row 17314 has the int-to-float conversion (`vcvt.f32.s32`) at :25 and
 the `vdiv` at :28. `nearestDist = (float)nd / 100.0f;` gives exactly those columns under r15c, because the conversion
 sits at its operand `nd`, not at the cast's bracket. `nearestDist = nd / 100.0f;` gives :18 and :21. In cl 13 the cast
 cost Camera.cpp one symbol, and with no upward count room Process_DW_HeliChaseCam (51a740) was 4 bytes off at +0x430.
-cpy (#3979) has since measured every cast form: each C-style or named cast costs its unit one symbol wherever it's
+cpy (sa_modern#3979) has since measured every cast form: each C-style or named cast costs its unit one symbol wherever it's
 parsed, and a functional `T(x)` costs none
 ([11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 cpy landed this cast, paid for by removing CHandShaker::Process's `(int32)`, which libGTASA's columns don't back, and
@@ -152,7 +152,7 @@ script-case constants or mobile's CSE. The scan, `dlx.py`, flags a DIE whose ran
 declaration row. Its outputs are in `~/.cache/gtasa-pc/fm/rol3/out/`, and the table is in
 `~/.cache/gtasa-pc/fm/rol3-result.txt`.
 
-**A swap seen as two crossed lists (pvl2, #3989).** pvl2's `cmp.py` compares each local's list in libGTASA with the
+**A swap seen as two crossed lists (pvl2, sa_modern#3989).** pvl2's `cmp.py` compares each local's list in libGTASA with the
 same local's in an r15c splice of ours. A name swap shows there as two lists that cross over: libGTASA's list for one
 name is the splice's list for the other, and the other way round. `CCarCtrl::FindAngleToWeaveThroughTraffic` (4325c0)
 had one. libGTASA's `nTop` (4083) starts at +0x112 in R0, from the `movge r0, r2` that clamps a cell to 119 on 4105:9,
@@ -164,7 +164,7 @@ order, and cl 13 gives the same bytes. Only the names changed (carctrl.cpp:3001-
 carctrl's fragile function at 0. The parameter rules from the same scan are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
 
-**More crossed lists (llx, #4013).** llx's `cross.py` (`~/.cache/gtasa-pc/fm/llx/kit/`) looks for pairs whose lists
+**More crossed lists (llx, sa_modern#4013).** llx's `cross.py` (`~/.cache/gtasa-pc/fm/llx/kit/`) looks for pairs whose lists
 cross between libGTASA and an exact splice of ours. Each landed with the same bytes:
 
 - `nTop`/`nBottom` in six more functions with FindAngleToWeave's cell clamps: `CCarCtrl::ScanForPedDanger` (42ce40,

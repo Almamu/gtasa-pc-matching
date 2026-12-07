@@ -7,7 +7,7 @@
   the draft's probe bracket `(-camera->viewOffset.x)`, and the DWARF's declarations and names (frustumVerts, target),
   it matches under VC6.
 - What's left that the evidence doesn't decide: the near plane is read through the SDK's RwCameraGetNearClipPlane and
-  the far one directly (camera->nearPlane is 9 off, both getters 8). Tagged FAKEMATCH #2486.
+  the far one directly (camera->nearPlane is 9 off, both getters 8). Tagged FAKEMATCH sa_modern#2486.
 - `TriStripStripTris` (759790): libGTASA has it inlined into TriStripMeshGenerate, and its rows show the same
   statements as the draft (the edge tests on two lines each, the attempts, the two TriStripFollow arms). What's left
   is VC6's allocator (currentAttempt and bestOffset sharing a slot, a zero in ecx). `bestSize = 0` ahead of the `?:`

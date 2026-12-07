@@ -1,11 +1,11 @@
-# 2026-12-06: a bike reads a wheel contact that was never made (GTA_FIXES, soakD, #4427)
+# 2026-12-06: a bike reads a wheel contact that was never made (GTA_FIXES, soakD, sa_modern#4427)
 
-A read of memory that was never set, in PC's own code, found by a soak run of the Linux port (#4427, soakD). The
+A read of memory that was never set, in PC's own code, found by a soak run of the Linux port (sa_modern#4427, soakD). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakD's teleport run (`SET_CHAR_COORDINATES` to a random spot every few seconds, a new car or bike every
 eighth time) crashed in the ASan build 9 times in about 20 runs, in `CAEAudioEnvironment::GetDistanceAttenuation` with a
-NaN distance (#5376 since makes that read entry 0, as PC does). The NaN was the player's bike: its speed, then its
+NaN distance (sa_modern#5376 since makes that read entry 0, as PC does). The NaN was the player's bike: its speed, then its
 position, went NaN in `CBike::ProcessControl`, in the front wheel's block, the frame after a dropped bike first touched
 the ground and bounced. The wheel's contact normal there was another object's leftover bytes (`4.5e-41, -1.5e33,
 4.5e-41`).

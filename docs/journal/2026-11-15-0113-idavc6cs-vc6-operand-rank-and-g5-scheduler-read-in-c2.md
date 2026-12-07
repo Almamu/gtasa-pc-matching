@@ -20,7 +20,7 @@
 **Left / next**
 - No draft changed. Every RW draft named for this pass (7ca330, 7ca240, 7ca410, 7c9da0, 752320, 7c90d0, 81e720) was
   claimed in the six hours before (solo91's sweep, released; solo93 still on 81e720, 7c90d0 and 7c9da0); 7ee740 already
-  matches (#2488) and 761170 is zcmp's. The next pass on them can use the rules directly: the skin blends' term order
+  matches (sa_modern#2488) and 761170 is zcmp's. The next pass on them can use the rules directly: the skin blends' term order
   is a rank question (call, tree, leaf; numbers by first use; temporaries mod 4), and their x87/integer placement is a
   cycle count with the pairing rule (`probe6.py` measures paren-node counts against the original's order).
 - The simulator's 19 misses are true-dependence folds C2 refuses for a reason in `1071635d` not modelled (for example

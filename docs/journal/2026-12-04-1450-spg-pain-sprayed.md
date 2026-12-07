@@ -1,4 +1,4 @@
-# 2026-12-04: peds sprayed or gassed say their PAIN_SPRAYED line (GTA_FIXES, from SilentPatch, spG, #5007)
+# 2026-12-04: peds sprayed or gassed say their PAIN_SPRAYED line (GTA_FIXES, from SilentPatch, spG, sa_modern#5007)
 
 **Done.** SilentPatch's "A unique pain sound is now used by peds sprayed with a spray can, fire extinguisher, or choking
 on a tear gas" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under
@@ -16,4 +16,4 @@ for `WEAPONTYPE_TEARGAS`, `WEAPONTYPE_SPRAYCAN` and `WEAPONTYPE_EXTINGUISHER`, u
 `CTaskSimpleUseGun`'s command is `GCOMMAND_PISTOLWHIP`, the victim says `PAIN_SPRAYED` (and not `PAIN_LOW`/`PAIN_HIGH`).
 Without `GTA_FIXES` the code is as before.
 
-**Next.** #5007's list: CJ's shooting lines on mouse and keyboard, the passengers' comments on running peds over.
+**Next.** sa_modern#5007's list: CJ's shooting lines on mouse and keyboard, the passengers' comments on running peds over.

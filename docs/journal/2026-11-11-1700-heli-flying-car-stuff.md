@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CHeli::ProcessFlyingCarStuff` (6c4e60, #277) is still a draft, with one difference fewer. The throttle test,
+- `CHeli::ProcessFlyingCarStuff` (6c4e60, sa_modern#277) is still a draft, with one difference fewer. The throttle test,
   `m_fThrottleControl > 0.0`, is against a double, as the original's `fcomp qword ptr [unk_859ef8]` is. That
   constant has an alias row.
 

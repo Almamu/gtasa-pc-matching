@@ -1,4 +1,4 @@
-# 2026-11-30: (mctl) magic numbers: garages, game logic, gang wars, rampages and cheats (#4545, part of #4452)
+# 2026-11-30: (mctl) magic numbers: garages, game logic, gang wars, rampages and cheats (sa_modern#4545, part of gtasa-windows-matching#32)
 
 ## Done
 

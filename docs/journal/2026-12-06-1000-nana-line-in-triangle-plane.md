@@ -1,7 +1,7 @@
-# 2026-12-06: a line lying in a triangle's plane gives a NaN collision point (GTA_FIXES, nanA, #4427)
+# 2026-12-06: a line lying in a triangle's plane gives a NaN collision point (GTA_FIXES, nanA, sa_modern#4427)
 
 A fix of PC's own collision code, behind the 64-bit crash in `CAEAudioEnvironment::GetDistanceAttenuation` that
-soakC's races soak found (#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+soakC's races soak found (sa_modern#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakC's races soak is deterministic, so it was re-run with NaN traps in a scratch port build. The first
 non-number in the run is a car on rails (`STATUS_SIMPLE`, a Stallion in Idlewood at 2007.7 -1610.5). Its front
@@ -20,7 +20,7 @@ The car's height, matrix and position became NaN, then its driver's, then the so
 - its rain sound;
 - about 3,000 game seconds later, a collision sound of the player against a building, met with a NaN height.
 
-PC reads such a NaN distance as table entry 0, but x86-64 crashes on it (#5376). `ProcessVerticalLineTriangle`
+PC reads such a NaN distance as table entry 0, but x86-64 crashes on it (sa_modern#5376). `ProcessVerticalLineTriangle`
 (`c * ZDelta`) and `IsStoredPolyStillValidVerticalLine` work out `t` the same way. The latter also meets a degenerate
 stored poly, whose zero normal `Normalise` turns into (1, 0, 0), a vertical plane. Android's are the same as PC's.
 

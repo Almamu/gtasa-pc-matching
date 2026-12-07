@@ -1,9 +1,9 @@
-# 2026-12-05: a ped's slide to an attractor's spot gets its timeout (GTA_FIXES, initA, #4427)
+# 2026-12-05: a ped's slide to an attractor's spot gets its timeout (GTA_FIXES, initA, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a fill-byte differential of the Linux port (#4427, initA). The
+An uninitialised read in PC's own code, found by a fill-byte differential of the Linux port (sa_modern#4427, initA). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
-**Found.** With the police car's bit fixed (`CTaskComplexCopInCar`, #4427), the driving runs with fresh memory filled
+**Found.** With the police car's bit fixed (`CTaskComplexCopInCar`, sa_modern#4427), the driving runs with fresh memory filled
 with 0 and with 255 still parted, 170 s in. On that frame a ped using a 2dfx effect (`TASK_COMPLEX_USE_EFFECT`) was
 standing still at the attractor with 0, and still in `TASK_SIMPLE_SLIDE_TO_COORD` with 255.
 

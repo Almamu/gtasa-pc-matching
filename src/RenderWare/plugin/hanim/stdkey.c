@@ -7,7 +7,7 @@
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/hanim/stdkey.c#1 $";
 
 /* The standard key frame scheme of the animation plugin: the SDK's plugin/hanim/stdkey.obj in rphanim.lib, which has the
-   game's bytes for all eight functions (filed under rphanim.cpp's chunk, #349). */
+   game's bytes for all eight functions (filed under rphanim.cpp's chunk, sa_modern#349). */
 
 /* how close to 1 the rotations' cosine may come before the slerp falls back to a lerp */
 #define rpHANIMSLERPEPSILON ((RwReal)0.001) /* real name unknown */

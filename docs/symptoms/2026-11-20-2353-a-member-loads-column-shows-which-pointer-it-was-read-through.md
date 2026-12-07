@@ -4,7 +4,7 @@ Family: locals
 
 **Symptom:** a function casts its parameter to a local (`CHeli *pHeli = (CHeli *)pVeh;`). Android's text reads the
 members through the parameter, and an unused local is needed to fix an operand order. In
-CCarCtrl::SteerAIHeliTowardsTargetCoors (carctrl.cpp, #2518), without `Int32 nUnused` the distance's x term subtracts
+CCarCtrl::SteerAIHeliTowardsTargetCoors (carctrl.cpp, sa_modern#2518), without `Int32 nUnused` the distance's x term subtracts
 its two `GetPosition().x` the other way round.
 
 **Try:** read the member loads' columns in libGTASA's rows (`tools/lines.py ... --cols`). A load's column is where the
@@ -22,7 +22,7 @@ that turns the commute the pad was there for. It isn't in the tree yet, because 
 for the same thing wherever a pad or a probe sits in a function with such a cast: the columns decide which pointer each
 statement uses.
 
-**The shift adds up along the line (ptr, #3650):** each respelled pointer moves every later column on the line by
+**The shift adds up along the line (ptr, sa_modern#3650):** each respelled pointer moves every later column on the line by
 len(alias) - len(pointer), so a line with two reads through the alias shifts by one step, then two. In
 CEventHandler::ComputeDamageResponse (4c0170) libGTASA's row 3882 has the two `GetSourceEntity()` calls at columns 21
 and 56, where the text through `pEvent->` puts them at 15 and 44: +6, then +12, `pEventDamage` (the DWARF's cast local,
@@ -34,7 +34,7 @@ and 56, where the text through `pEvent->` puts them at 15 and 44: +6, then +12, 
 
 A shift that stays the same along a line, or doesn't grow with each read, is spacing or wrapping, not a pointer. ptr
 found nothing column-backed in the tagged FlyingControl, ApplyCollision, SetupPaths, AddToPopulation and
-DoBulletImpact that way. carctrl.cpp's heli and plane steering (ten functions, after #3640 landed 42a630) read
+DoBulletImpact that way. carctrl.cpp's heli and plane steering (ten functions, after sa_modern#3640 landed 42a630) read
 `GetPosition()` through `pHeli`/`pPlane` on every FlightDirection line and most AutoPilot target fields too, while
 the mission and state lines (`bLeaveAfterAWhile`, `Mission`, `m_nHealth`) read through `pVeh`. Every swap the columns
 backed gave the same bytes, so the columns, not the code, decide it.

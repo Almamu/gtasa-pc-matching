@@ -7,7 +7,7 @@ list at all, as if it were never assigned. `CPointLights::GenerateLightsAffectin
 three products, has no location; ours assigned the sum and negated it in the next statement.
 
 **Try:** look for the form whose value clang folds into a later statement, and splice it into Android's file with r15c
-to check (lds, #3482). With the negation in the assignment, it folds into the later `DotPr - 0.5f`, `DotPr` loses its
+to check (lds, sa_modern#3482). With the negation in the assignment, it folds into the later `DotPr - 0.5f`, `DotPr` loses its
 location as in libGTASA, and only that form gives 223's columns (66, 69) and 224's (97) one statement column (14). The
 full set spliced gave 704 of 704 bytes, with every inlined-parameter and location-list difference gone, and cl matched:
 

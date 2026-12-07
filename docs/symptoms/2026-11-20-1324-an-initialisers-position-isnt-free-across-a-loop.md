@@ -11,7 +11,7 @@ only an address-taken local's store has to stay on its side of a call,
 goes from matching to far off.
 
 **Try:** keep the assignment on the same side of every loop. In `D3D9RasterClearGeneric` (4caea0, d3d9raster.c,
-#2726 part 5; rtg, on main 6b7f34e14) `minDistance` and `index` are set after the parent walk:
+sa_modern#2726 part 5; rtg, on main 6b7f34e14) `minDistance` and `index` are set after the parent walk:
 
 ```c
 topRaster = raster;
@@ -23,7 +23,7 @@ while (topRaster != topRaster->parent);
 
 palette = (const RwRGBA *)RASTEREXTFROMRASTER(topRaster)->palette->entries;
 
-/* FAKEMATCH (#2726): set after the walk, where the original sets them */
+/* FAKEMATCH (sa_modern#2726): set after the walk, where the original sets them */
 minDistance = 0xFFFFFFFF;
 index = 0;
 ```

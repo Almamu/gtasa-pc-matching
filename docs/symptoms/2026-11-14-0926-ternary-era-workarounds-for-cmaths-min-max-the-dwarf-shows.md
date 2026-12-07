@@ -26,5 +26,5 @@ had been bent to suit the ternary's temporary numbering.
 - CTrain::ProcessControl's DerailSpeed and BendyLimit are statics declared in the function (the DWARF lists them at the
   function's scope with no location, as it does carctrl's `static float Tweak`), and the bend test is DotProduct.
 Not every form is in the DWARF: `CAERadioTrackManager::UpdateRadioVolumes` has CMaths::Min inlined at both ducking
-clamps, but CMaths::Min there is 109-202 bytes off and only MIN matches (FAKEMATCH #2433). Android also has
+clamps, but CMaths::Min there is 109-202 bytes off and only MIN matches (FAKEMATCH sa_modern#2433). Android also has
 `Max(GetTimeStep(), 1.0f)` in FlyAIPlaneInCertainDirection, where PC compares 1.0 first (`Max(1.0f, step)`).

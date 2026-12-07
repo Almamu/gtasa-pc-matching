@@ -2,7 +2,7 @@
 
 **Done:** `_rpD3D9VertexDeclarationInstTangent` (754e20) matches its SDK object (byte-identical to the exe) and is
 accepted. It was a draft at 206 / 94 (rank-drafts, plain / registers and slots masked). Two parts are tagged FAKEMATCH
-under #3024:
+under gtasa-windows-matching#15:
 - `RwV3d *ta, *tb, *tc` set to `&tangents[a/b/c]` ahead of the edge block, with every block's update going through
   them: 206 / 94 -> 26 / 7;
 - the x block's cp.y read through `*(volatile RwReal *)&cp.y`: 26 / 7 -> 0 / 0.
@@ -18,8 +18,8 @@ under #3024:
 - The x block's last shape (the SDK stores cp.y and reads it back while the y and z blocks keep cp.y on the FPU
   stack) has no plain form: `cp.y / cp.x` is 23 / 4 (no store, `fdivrp`), and brackets, a recip local, `*=`, pointer
   or array reads of cp.y and a block copy fold back to 26 / 7. Only a volatile read gives the store.
-- The identical-arms `?:` (#2993) on numIndex, indices, minVert (on `n & 1`), n++ (on `a == b`) and tangents (on the
+- The identical-arms `?:` (sa_modern#2993) on numIndex, indices, minVert (on `n & 1`), n++ (on `a == b`) and tangents (on the
   fabs tests) made nothing better (206-212). A `goto` to the loop's end in place of `continue`, a `while` loop, and
   unsigned n / numIndex made no difference either.
 
-**Next:** #3024: a natural form for the x block's cp.y store, if there is one.
+**Next:** gtasa-windows-matching#15: a natural form for the x block's cp.y store, if there is one.

@@ -6,7 +6,7 @@ Family: tools
 or compares almost nothing of it. Its range is one line long.
 
 **Try:** map the range's end through `git diff -U0` as well as its start, and don't trust a brace count from the start
-line. rsw3 (#3680) relocated dmp's `jobs.json` with `dkit/mkjobs3.py`: header starts mapped through the diff from
+line. rsw3 (sa_modern#3680) relocated dmp's `jobs.json` with `dkit/mkjobs3.py`: header starts mapped through the diff from
 dmp's base, ends by brace balance from the start line:
 
 ```python

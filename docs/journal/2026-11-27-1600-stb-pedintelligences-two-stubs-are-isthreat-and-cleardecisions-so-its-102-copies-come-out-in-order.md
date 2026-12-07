@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (stb) PedIntelligence's two stubs are IsThreat and ClearDecisions, so its 102 copies come out in order
+# 2026-11-27: sa_modern#3751 (stb) PedIntelligence's two stubs are IsThreat and ClearDecisions, so its 102 copies come out in order
 
 **Asked (maintainer's ruling, 2026-11-27):**
 - A libGTASA DWARF local with no location counts as a backed use. So IsThreat's loop in ScanForVehicleThreatEvents
@@ -29,7 +29,7 @@
   - ScanForVehicleThreatEvents loops over the vehicles testing IsThreat. Backed by the DWARF's `int i`
     (PedIntelligence.cpp:2335), which has no location, in a function that has no code on either platform.
   - `decisionMaker.ClearDecisions();` at the top of `LoadDecisionMaker(const char *, CDecisionMaker &)`. This is
-    FAKEMATCH #4255, as no source says where the call was.
+    FAKEMATCH gtasa-windows-matching#19, as no source says where the call was.
 - **The count:**
   - The two bodies moved PedIntelligence.h's readers by about +2. That broke PedGroup.cpp's 5f8180 (window -6..-1 with
     the change) and Camera.cpp's 51a740 (-6..-2).

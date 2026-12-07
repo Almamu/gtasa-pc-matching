@@ -7,10 +7,10 @@ test, a local at function scope, one return, another declaration order), cl 13 g
 stays with a plain "cl needs ours" comment or nothing. Such sites were marked differently pass by pass.
 
 **Try:** re-run the backed form's trial on current main first (whole-file try-func, restored byte for byte). If it
-still gives other bytes, tag the site `FAKEMATCH (#3818)` with the evidence and the measured difference, unless PC's
+still gives other bytes, tag the site `FAKEMATCH (sa_modern#3818)` with the evidence and the measured difference, unless PC's
 original plausibly differs from Android's text. That needs a reason beyond "cl gives other bytes": mobile edited the
 body (an ME note) or PC's code does something else (an RV note). A difference only of order, structure or scope with
-the same meaning is debt, so it's tagged. rct (#3820) applied this to ten sites, including:
+the same meaning is debt, so it's tagged. rct (sa_modern#3820) applied this to ten sites, including:
 
 | function | libGTASA shows | ours | measured |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ the same meaning is debt, so it's tagged. rct (#3820) applied this to ten sites,
 The two plain notes show the other side. CPedAttractor::DeRegisterPed's `it2` (PedAttractor.cpp:649) is ME: Android's
 loop indexes mobile's own array class, where PC walks a std::vector. Interior_c::CalcMatrix (Interior.cpp:213) is RV: PC
 passes `m_mat` as both matrices (it pushes it twice, with a 12-byte frame) and has no 64-byte copy into the DWARF's
-TempMatrix. aud24 (#3826) re-ran four trials on f0dd218c9, and all still differ. Word the tag for what the rows show and
+TempMatrix. aud24 (sa_modern#3826) re-ran four trials on f0dd218c9, and all still differ. Word the tag for what the rows show and
 no more. GetFadingDirection's (Camera.cpp:274 (at 6621b8cec)) first said libGTASA had Android's nested if/else, but the
 direction test is on one line (11300:11/:29) with no row for either return, so the rows don't show the inner form. It
 now names Android's if/else only as the form tried.
@@ -38,7 +38,7 @@ lines apart, each with its own return, as ours. For a DWARF local, what PC's byt
 **Open:** where RV stops and FAKEMATCH starts for older notes is still to be decided. Some earlier passes wrote RV just
 because the backed form gave other bytes under cl: the switch-against-if-chain sites, lds's named constants, PedIK's
 `fHipYaw` zero. By the rule above those would be tags. The question is on
-[#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818) for the maintainer, and nothing is re-marked until
+[sa_modern#3818](https://github.com/Almamu/gtasa-pc-matching/issues/3818) for the maintainer, and nothing is re-marked until
 it's answered. rct's full table, with the sites it left alone and why, is in `~/.cache/gtasa-pc/fm/rct-result.txt`.
 
 Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable

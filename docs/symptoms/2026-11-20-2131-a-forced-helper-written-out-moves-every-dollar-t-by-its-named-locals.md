@@ -3,7 +3,7 @@
 Family: calls
 
 **Symptom:** a `__forceinline` helper's body written out at its call sites gives the same instructions, but operand
-orders far from the change flip: in `CReplay::PlayBackThisFrameInterpolation` (45f380, #2781), case 18's
+orders far from the change flip: in `CReplay::PlayBackThisFrameInterpolation` (45f380, gtasa-windows-matching#9), case 18's
 `test byte ptr [eax + edx], 0x80` where the original has `[edx + eax]` (1 byte), with ScaleAll's loops written out as
 `while`s in case 5. An increment `for` written out instead also leaks its loop frequency onto every block of the
 function (docs/symptoms/2026-11-20-0138-an-inlined-callees-*), and the GetSlot calls stay calls (676 bytes).

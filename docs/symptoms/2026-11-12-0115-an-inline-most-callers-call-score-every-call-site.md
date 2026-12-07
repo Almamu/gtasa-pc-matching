@@ -7,7 +7,7 @@ Family: calls
 **Symptom:** a header function's body is written out by hand at several call sites (as two calls of a helper, a
 local, an `||`), because the original inlines it there while other files call its out-of-line copy, and an inline
 definition seemed to inline everywhere. `CCamera::IsSphereVisible(const CVector &, float)` (420d40) was written out in
-eight places (#745, #909), and `CPopulation::AddDeadPedInFrontOfCar` (612cd0) was a draft for it.
+eight places (sa_modern#745, sa_modern#909), and `CPopulation::AddDeadPedInFrontOfCar` (612cd0) was a draft for it.
 
 **Seen:** the copy at 420d40, like the three-argument form's at 420c40, sits in carctrl.cpp's run of inline copies
 (after carai.cpp's, before carctrl.cpp's own code), so it's a header inline whose first emitter is carctrl.cpp. With

@@ -7,4 +7,4 @@ under script5.cpp. The crack moved both, so they're equivalent: padding and a sw
 
 **Learned:** `AddToList...` only stores `loop`'s stack slot before `or edx, -1`, as the original does, with
 `free_index = -1` in the `for`'s initialiser after `loop = 0`. Declaration order, a separate assignment and swapped
-comparison operands made no difference. It's a FAKEMATCH (#1400).
+comparison operands made no difference. It's a FAKEMATCH (sa_modern#1400).

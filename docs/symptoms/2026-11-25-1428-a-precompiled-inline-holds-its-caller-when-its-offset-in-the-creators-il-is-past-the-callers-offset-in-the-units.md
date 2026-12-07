@@ -5,7 +5,7 @@ Family: tools
 **Symptom:** a function that inlines a precompiled header's inline comes out after every other function of its unit
 (under `/O2`, at the end, not once the inline is ready), while another unit calls the same inline in place. In a small
 unit the header's first inline is enough to hold the first function (credits.cpp's Start, Stop); in a large one only
-the inlines far down the header do (pch5, #3750, on a6a3dcc0c).
+the inlines far down the header do (pch5, sa_modern#3750, on a6a3dcc0c).
 
 **How it works:** cl 13's C2 compares two offsets in two different files as if they were one:
 - *The inline's:* the `.pch` is the `/Yc` compile's `ex` file (its IL), with the header written over the first 0x438
@@ -42,7 +42,7 @@ is short by 916 bytes, but Android's two extra includes there are mobile-only (M
 **Since then** (round 17, 2026-11-28): the hold spreads. Any body that inlines a held body waits too, at any depth and
 from any offset, while a body that only calls one waits only if the callee is an out-of-line function of the unit that
 waits itself. CAESound() → CVector() holds every audio entity constructor in AudioEngine.obj and AEVehicleAudioEntity.obj
-(hld4's and aud128's black boxes h1-h7, and #4320:
+(hld4's and aud128's black boxes h1-h7, and sa_modern#4320:
 [the CAESound file](2026-11-28-1157-a-held-body-holds-every-body-that-inlines-it-so-caesound-holds-each-audio-entity-constructor-and-a-destructor-that-only-calls-doesnt-wait.md)).
 hld5's whole-program predictor adds forward calls to the rule and gets our order right but for 1,697 of 24,810
 functions

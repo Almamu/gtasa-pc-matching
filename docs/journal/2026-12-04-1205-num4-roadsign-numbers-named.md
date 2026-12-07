@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) the road signs' numbers named (#4452)
+# 2026-12-04: (num4) the road signs' numbers named (gtasa-windows-matching#32)
 
 CustomRoadsignMgr.cpp's literals were on num3's list as the quad vertex arithmetic.
 

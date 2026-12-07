@@ -10,7 +10,7 @@ doesn't touch any of them.
 
 **Try:** use the lever that matches the mechanism.
 
-- **Colouring: a named copy of a value modified in place** (v6d, #4183). VC6 colours ranges by priority. Per block,
+- **Colouring: a named copy of a value modified in place** (v6d, sa_modern#4183). VC6 colours ranges by priority. Per block,
   w = loop factor × n, where n is the class's ranges referenced in the block. A range gains w × refs where it is
   referenced and loses w where it is only live through. RwD3D9RasterStreamReadDDS's (81f360) skip path halved
   levelHeight in place, and only a label-copied height clamp gave the exe's registers. The plain clamps were 186
@@ -18,9 +18,9 @@ doesn't touch any of them.
   the compressed path's height references into a new range, and the code bytes come out identical to the label
   form's (0 lines off). The priorities were levelWidth 516 (eax), levelHeight 476 (edx), h 232 and raster 202, where
   plain gave 492, 460 and 194. All four copy placements matched, and the label-free form matched only with `h`. The
-  DXT1 scan's labels stay (FAKEMATCH #3039 at :1379). There raster needs +33 against the size webs, and about 15
+  DXT1 scan's labels stay (FAKEMATCH sa_modern#3039 at :1379). There raster needs +33 against the size webs, and about 15
   natural forms didn't give it.
-- **The x87 home is a stack-slot decision, not a rank** (v6n, #3024). In toys with one if, VC6 carries one x87 slot
+- **The x87 home is a stack-slot decision, not a rank** (v6n, gtasa-windows-matching#15). In toys with one if, VC6 carries one x87 slot
   into the arm. The last-defined operand the arm consumes takes it. Earlier-defined operands are stored and read
   back as memory operands, and a value live past the join stays as well. For the then-arm `y*z` with the test on x,
   VC6 stores x and y and keeps z. This refines vcf's "the member defined first is homed" to "all but the last
@@ -29,7 +29,7 @@ doesn't touch any of them.
   exe's home. Field symbols are numbered by first use, but flipping cp.x and cp.y's numbers gave identical code.
   The best new form was `const RwReal det = cp.x;` in the x block's then-arm, 25 lines off against plain's 29. The
   tag stays.
-- **Scheduler node costs of locals** (v6n, #2291, CameraSync 7ee5a0 and CameraBuildParallelViewMatrix 7ef1f0). VC6's
+- **Scheduler node costs of locals** (v6n, sa_modern#2291, CameraSync 7ee5a0 and CameraBuildParallelViewMatrix 7ef1f0). VC6's
   count needs 199 nodes, and only nodes ahead of the second cut count
   ([11-25-1543](2026-11-25-1543-single-bracket-pairs-that-pay-a-scheduler-count-are-plain-code-and-only-nodes-ahead-of-the-cut-in-stream-order-count.md)).
   Pointer locals to members (`const RwV3d *at = &cameraLTM->at` and three more, all 15 subsets) remove 1 to 5 nodes

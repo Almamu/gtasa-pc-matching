@@ -1,4 +1,4 @@
-# 2026-11-23: lnk5, what the inputs have or lack that the original's didn't (#3736)
+# 2026-11-23: lnk5, what the inputs have or lack that the original's didn't (sa_modern#3736)
 
 **Job:** lnk4's kinds that aren't asm/'s data or function order: the functions cl writes out that the original
 hasn't, the 4 bytes at 859c5c, AEUserRadioTrackManager.cpp's GUID order, and the IAT's last 7 slots.
@@ -34,7 +34,7 @@ hasn't, the 4 bytes at 859c5c, AEUserRadioTrackManager.cpp's GUID order, and the
   units called it
   ([symptom](../symptoms/2026-11-23-0537-cl-writes-out-every-inline-a-unit-calls-so-one-the-original-has-no-copy-of-was-never-called.md)).
   Camera.cpp's is the file's own `CLAMP` (Android's Camera.cpp macro), and carctrl.cpp's boat steering is two tests,
-  lower bound first, tagged FAKEMATCH (#3901): Android's `MAX(AngleDiff, -0.5f); MIN(AngleDiff, 0.5f);` compares the
+  lower bound first, tagged FAKEMATCH (sa_modern#3901): Android's `MAX(AngleDiff, -0.5f); MIN(AngleDiff, 0.5f);` compares the
   other way round (other bytes).
 
 **The 20 functions the original hasn't** (lnk4 counted 15 by another listing; lnk5's: each `.text` COMDAT LINK keeps,
@@ -44,24 +44,24 @@ then the original's `.text` searched for its body, relocations masked). Every on
 | function | first object | why it has no copy in the original |
 |-|-|-|
 | `CMaths::Clamp` | carctrl.cpp, Camera.cpp | fixed (above) |
-| `ScaleAllForced` | replay.cpp | FAKEMATCH helper (#2781) |
-| `KeepIt` | Frontend.cpp | FAKEMATCH probe (#2970) |
-| `SinTabelInTableUnits`, `CosTabelInTableUnits` | sprite2d.cpp | FAKEMATCH helpers (#2968) |
-| `CosTabelUnbracketed` | WaterLevel.cpp | FAKEMATCH helper (#2968) |
-| `H` | Shadows.cpp | FAKEMATCH helper (#2834) |
-| `DotProductUnbracketed` | Automobile.cpp | FAKEMATCH helper (#1985) |
-| `IsGeometryFlagSet` | CustomCarEnvMapPipeline.cpp | FAKEMATCH helper (#3470) |
-| `CAnimBlendSequence::KeyFramesInBlock` | AnimBlendHierarchy.cpp | FAKEMATCH member (#3258) |
-| `rwD3D9RasterGetTopRaster` | d3d9raster.c | FAKEMATCH helper (#2892) |
-| `CCamera::SetCamDirectlyBehind` | Camera.cpp (and Init_overlay.cpp) | Camera.h's inline, as Android's (#3901) |
-| `CPad::GetFunctionKeyJustDown` | Pad.cpp | Pad.h's PC inline (#3901) |
-| `CPad::GetLeftArrow` | Frontend_PC.cpp | defined inline in the file (#3901) |
-| `CFont::GetHeight` | font.cpp | font.h's PC inline; Android's is an out-of-line `GetHeight(bool)` (#3901) |
-| `CAEDataStream::GetID` | AEVorbisDecoder.cpp (and AEWMADecoder.cpp) | AEDataStream.h's inline, as Android's (#3901) |
-| `CGenericGameStorage::LoadDataFromWorkBuffer` | GenericGameStorage_overlap.cpp | a forwarding inline (#3901) |
-| `CMatrix::GetRight` const | TaskCarUtils.cpp | the const accessor (#3901) |
-| `CVehicle::ReduceVehicleDamage` | Automobile.cpp | Vehicle.h's PC inline (#3901) |
-| `CAnimBlendAssociation::GetCurrentTime` | script11.cpp (and script8.cpp, AnimBlendAssociation.cpp) | the original's one copy is replay.cpp's (45b0a0), named `GetTickCount` by windows.h's macro (#3901) |
+| `ScaleAllForced` | replay.cpp | FAKEMATCH helper (gtasa-windows-matching#9) |
+| `KeepIt` | Frontend.cpp | FAKEMATCH probe (gtasa-windows-matching#14) |
+| `SinTabelInTableUnits`, `CosTabelInTableUnits` | sprite2d.cpp | FAKEMATCH helpers (sa_modern#2968) |
+| `CosTabelUnbracketed` | WaterLevel.cpp | FAKEMATCH helper (sa_modern#2968) |
+| `H` | Shadows.cpp | FAKEMATCH helper (sa_modern#2834) |
+| `DotProductUnbracketed` | Automobile.cpp | FAKEMATCH helper (sa_modern#1985) |
+| `IsGeometryFlagSet` | CustomCarEnvMapPipeline.cpp | FAKEMATCH helper (sa_modern#3470) |
+| `CAnimBlendSequence::KeyFramesInBlock` | AnimBlendHierarchy.cpp | FAKEMATCH member (sa_modern#3258) |
+| `rwD3D9RasterGetTopRaster` | d3d9raster.c | FAKEMATCH helper (gtasa-windows-matching#13) |
+| `CCamera::SetCamDirectlyBehind` | Camera.cpp (and Init_overlay.cpp) | Camera.h's inline, as Android's (sa_modern#3901) |
+| `CPad::GetFunctionKeyJustDown` | Pad.cpp | Pad.h's PC inline (sa_modern#3901) |
+| `CPad::GetLeftArrow` | Frontend_PC.cpp | defined inline in the file (sa_modern#3901) |
+| `CFont::GetHeight` | font.cpp | font.h's PC inline; Android's is an out-of-line `GetHeight(bool)` (sa_modern#3901) |
+| `CAEDataStream::GetID` | AEVorbisDecoder.cpp (and AEWMADecoder.cpp) | AEDataStream.h's inline, as Android's (sa_modern#3901) |
+| `CGenericGameStorage::LoadDataFromWorkBuffer` | GenericGameStorage_overlap.cpp | a forwarding inline (sa_modern#3901) |
+| `CMatrix::GetRight` const | TaskCarUtils.cpp | the const accessor (sa_modern#3901) |
+| `CVehicle::ReduceVehicleDamage` | Automobile.cpp | Vehicle.h's PC inline (sa_modern#3901) |
+| `CAnimBlendAssociation::GetCurrentTime` | script11.cpp (and script8.cpp, AnimBlendAssociation.cpp) | the original's one copy is replay.cpp's (45b0a0), named `GetTickCount` by windows.h's macro (sa_modern#3901) |
 
 `_powf` in script11.cpp is the other kind (the original's copy is Init_overlay.cpp's, 46fff0).
 

@@ -1,10 +1,10 @@
 # 2026-11-24: symptoms from the declaration-home passes (mac to xpr) and the inl2 and msc research (doc45)
 
 **Done:** I wrote up our passes that gave copied declarations, macros and inlines their homes under the maintainer's
-2026-11-24 rulings: mac #4071, aud45 #4074, c51 #4076, sti #4078, aud46 #4079, aud47 #4081, hom #4083, osw #4084 and
-xpr #4086. I also wrote up two research passes that opened no PR, inl2 (cl 13's inliner) and msc (operand order), as
+2026-11-24 rulings: mac sa_modern#4071, aud45 sa_modern#4074, c51 sa_modern#4076, sti sa_modern#4078, aud46 sa_modern#4079, aud47 sa_modern#4081, hom sa_modern#4083, osw sa_modern#4084 and
+xpr sa_modern#4086. I also wrote up two research passes that opened no PR, inl2 (cl 13's inliner) and msc (operand order), as
 tools for the tags that are left. Almamu's own passes aren't documented here. The branch is main d759925c4,
-fast-forwarded to d7b56e3c7 once xpr's #4086 landed.
+fast-forwarded to d7b56e3c7 once xpr's sa_modern#4086 landed.
 
 Every line of ours I cite was read on d7b56e3c7. libGTASA's locals came from doc38's `bvloc.py` and the rows from
 `lines.py --cols` (kit in `~/.cache/gtasa-pc/fm/doc45/kit/`). These were re-checked: pMat's R5 range, the
@@ -42,7 +42,7 @@ From the research passes (`2026-11-24-1445-`):
 
 - the inline verdict as a frequency threshold (calls): inl2's formula, the threshold, the raw-IL frequencies and the
   four issues.
-- the call-result and DotPr numbering (order): msc's two rules for #2356 and #2739.
+- the call-result and DotPr numbering (order): msc's two rules for sa_modern#2356 and sa_modern#2739.
 
 Extended: 11-22-1800 (forward declarations), with c51's WellBufferMe removal as a backed negative payment.
 
@@ -51,7 +51,7 @@ Extended: 11-22-1800 (forward declarations), with c51's WellBufferMe removal as 
 - libGTASA's DWARF answers "is this a copy of the inline?" directly: one `DW_TAG_inlined_subroutine` per inlined call.
 - A plain repoint over files whose definitions were reordered maps libGTASA row numbers too. It needs a check that
   the cited line is ours.
-- The maintainer closed the FAKEMATCH campaign (#4088) while this pass ran. The remaining tags stay until a new form
+- The maintainer closed the FAKEMATCH campaign (sa_modern#4088) while this pass ran. The remaining tags stay until a new form
   or new evidence turns up, and the checklist and the inl2 and msc files are written for that.
 
-**Next:** whatever our passes land after #4086.
+**Next:** whatever our passes land after sa_modern#4086.

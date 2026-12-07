@@ -1,6 +1,6 @@
 # 2026-12-06: GANGWARS' load bounds the zones, gangs and blip fought over (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CGangWarsSaveStructure::Extract` turns the saved zone and zone info fought over into pointers into `NavigationZoneArray` and `ZoneInfoArray` with no test, and copies the two gangs (later indexes into a zone's `aGangStrengths`) and the blip's handle (later `GetActualBlipArrayIndex`'s index into `ms_RadarTrace`).
 

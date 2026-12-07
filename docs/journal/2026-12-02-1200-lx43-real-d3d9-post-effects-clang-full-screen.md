@@ -1,4 +1,4 @@
-# 2026-12-02: real D3D9 for the post effects and underwater; the clang exe's full screen, capture, mode changes and Alt+Tab on the laptop (lx43, #4735, #4766, #4780)
+# 2026-12-02: real D3D9 for the post effects and underwater; the clang exe's full screen, capture, mode changes and Alt+Tab on the laptop (lx43, sa_modern#4735, sa_modern#4766, sa_modern#4780)
 
 **The laptop runs.** The user plays on the laptop, so their user folder and `gta_sa.set` (1280x1024) are there. The
 first runs read those settings, and the game stalled on the intro's NVIDIA logo. Its main thread was in

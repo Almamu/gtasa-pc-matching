@@ -18,7 +18,7 @@
 - Read each tag's issue first. Most were read against the DWARF already (solo9, solo12, solo13, solo18, solo36): the
   scan agrees with them everywhere it reaches, and a tag that shows no hunk is mostly a count or order workaround
   (unused locals, brackets, a dead store) that leaves no row either way.
-- **#2396, two tags off:**
+- **sa_modern#2396, two tags off:**
   - 442060 `CGameLogic::RestorePlayerStuffDuringResurrection`: the original's 1150 is
     `pPlayerPed->m_fCurrentHeading = DEGTORAD(NewHeading);` (the store at 32, the multiply and the divide both at 34,
     a macro's one column) and 1151 `pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;` (a store only).

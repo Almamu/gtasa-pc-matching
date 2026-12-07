@@ -1,6 +1,6 @@
-# 2026-11-15: the items left blocked "by the count windows", against #2609's fresh maps (cntblk)
+# 2026-11-15: the items left blocked "by the count windows", against sa_modern#2609's fresh maps (cntblk)
 
-**Done.** Collected what src/ comments, #2103 and the open-chunk survey left out only for the symbol counts, measured
+**Done.** Collected what src/ comments, sa_modern#2103 and the open-chunk survey left out only for the symbol counts, measured
 each one's shift per count-fragile unit with `il-dump.py` (the number of `CTaskComplexSequence`'s constructor for
 PedGroup, `TheText`/`gHandShaker`/`gHCM`/"BUSTED" for Camera, the handling literals for Init_overlay, the .cpp's own
 symbols elsewhere), and searched the combinations against the fresh windows (every map mod 64). Then each candidate was
@@ -30,8 +30,8 @@ there; `IsWeaponFlagSet` does (added to symptom 2026-11-08-1358).
 
 **Decided.** Left blocked, with nothing left to pay PedGroup's count (the WeaponInfo.h getters were the last of our
 own removable members ahead of `CTaskComplexSequence`): the PedIntelligence.h and Pad.h bodies and the BIG_MESSAGES enum
-above, Pool.h's after-class GetSlot (+2 in every unit), the held DWARF declarations of #2523 (AnimBlendAssociation.h's
-14, hud.h's sFilename, PED_MAX_ZOOM). The other #2103 placements (World.h's two lists, GetVehicleUpgradeArray,
+above, Pool.h's after-class GetSlot (+2 in every unit), the held DWARF declarations of sa_modern#2523 (AnimBlendAssociation.h's
+14, hud.h's sFilename, PED_MAX_ZOOM). The other sa_modern#2103 placements (World.h's two lists, GetVehicleUpgradeArray,
 VisibilityPlugins.h's two, GetOldMatrix, GetAnim2FireTime, GetBaseAttackRange, RetAxes, CompressedFloat.h's pair,
 GetLastInList1, GetTempTaskEventResponse) have no body in Android's headers or the DWARF, so there is no backed form to
 move them to. Camera.cpp's 509860-509890, 5098e0 and 50e290-50e3d0 aren't held by counts (their users are drafts, or

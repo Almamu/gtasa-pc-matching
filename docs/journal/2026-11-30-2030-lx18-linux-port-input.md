@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: keyboard, relative mouse and pads through PC's own DirectInput code (lx18, #4461)
+# 2026-11-30: Linux port: keyboard, relative mouse and pads through PC's own DirectInput code (lx18, sa_modern#4461)
 
 **Done:**
 

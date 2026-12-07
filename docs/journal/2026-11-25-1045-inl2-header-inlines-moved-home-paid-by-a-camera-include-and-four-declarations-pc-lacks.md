@@ -1,20 +1,20 @@
-# 2026-11-25: #3750 (inl2) the 79 header inlines moved home, paid by Android's bacamera.h include in Camera.cpp and four declarations PC lacks
+# 2026-11-25: sa_modern#3750 (inl2) the 79 header inlines moved home, paid by Android's bacamera.h include in Camera.cpp and four declarations PC lacks
 
 **Asked:** land inl's measured change (docs/journal/2026-11-24-1517-inl-*, approved by the maintainer 2026-11-25) as one
 PR on the main of the day: the 79 functions our `.cpp` files define that Android has as header inlines, moved into
 Android's class with our bodies, the stale "out of line on PC" comments dropped, a payment for the count-fragile
 windows, the `.bss` fixes, and `reorder.py` over the units that go out of place.
 
-**Baseline:** main at 4091de7a9 (#4117), `matches`. `link7.py --compare`: 198 of 11810 functions out of place in 83
+**Baseline:** main at 4091de7a9 (sa_modern#4117), `matches`. `link7.py --compare`: 198 of 11810 functions out of place in 83
 objects, 0 of 16173 COMDATs from an object whose run isn't the original's, `.bss` 239 of 240 (Heli.cpp's
-bHeliControlsCheat and NumberOfSearchLights swapped since #4095 put GetNumberOfHeliSearchLights in Heli.h). Raw sweep
+bHeliControlsCheat and NumberOfSearchLights swapped since sa_modern#4095 put GetNumberOfHeliSearchLights in Heli.h). Raw sweep
 186, `.bss` out of order 1.
 
 ## Re-applied
 
-inl's patch (d7b56e3c7..inl-measure) applied with `--3way`. Four files conflicted, all because #4095 had already landed
+inl's patch (d7b56e3c7..inl-measure) applied with `--3way`. Four files conflicted, all because sa_modern#4095 had already landed
 part of it: TaskAttack.h's CTaskSimpleFight::Shutdown and Heli.h's GetNumberOfHeliSearchLights are in their classes on
-main (the two #4061 sites), so Game.cpp, Main.cpp and Heli.h keep main's text and TaskAttack.h takes main's comment
+main (the two sa_modern#4061 sites), so Game.cpp, Main.cpp and Heli.h keep main's text and TaskAttack.h takes main's comment
 with the patch's in-class Clone and GetTaskType. Skipped as in inl's proposal: CPad::SetInputOccured and
 InputHowLongAgo, the 9 implicit destructors, Android's GetHeightAboveRoad body and the 37 other-overload rows.
 
@@ -27,7 +27,7 @@ definitions in TaskGoTo.cpp, TaskInterior.cpp, TaskCollisionResponse.cpp and Veh
 
 With inl's payment (Pad.h's UseBomb, menusystem.h's FindCarColourFromGrid and IsCarColourInGrid out) on this main,
 `count-windows.py --shifts -16:15` against main's build: Camera.cpp's 51a740 and 51b850 and ControllerConfig.cpp's
-52fe10 differ at 0. Since #4095's +54 wrap and #4112/#4115's reorders, Camera's four only match together at +10..+22
+52fe10 differ at 0. Since sa_modern#4095's +54 wrap and sa_modern#4112/#4115's reorders, Camera's four only match together at +10..+22
 (`--shifts -32:31`: 518500 -7..+3 and +8..+31, 51a740 -21..-14, +3..+5 and +10..+22, 51b120 0..+31, 51b850 +5..+31).
 The moves cost Camera +173 at gHandShaker (+102 at TheText); ControllerConfig +1. 52fe10 matches at -2, -1, +4..+6 and
 +10..+15.
@@ -37,7 +37,7 @@ The moves cost Camera +173 at gHandShaker (+102 at TheText); ControllerConfig +1
   rwCameraGlobals, _rwCameraOpen, _rwCameraClose and cameraTKList, all of which PC has. gHandShaker goes from 117525 to
   117543 and every Camera function matches. Only Camera.cpp reads it among the fragile units. (Android's other include
   there, RenderQueue.h, is mobile-only.)
-- **ControllerConfig.cpp, -1: Frontend.h's `void ProcessControllerInput();` out.** It was #3499's payment: libGTASA's
+- **ControllerConfig.cpp, -1: Frontend.h's `void ProcessControllerInput();` out.** It was sa_modern#3499's payment: libGTASA's
   DWARF declares it (Frontend.h:452) and Android's Frontend.h:294, but no libGTASA unit or Android file defines it, no
   config row names it, no unit calls it. Frontend.h's fragile readers are Camera.cpp (+18 to +17, still in), Init_overlay
   and train (wide windows).
@@ -55,7 +55,7 @@ cited to Android, and the removals are negative ones (declarations of functions 
 ord4's `bsscmp.py` against main's sweep: only Heli.cpp's name order changes, and it now matches the original's: main
 had bHeliControlsCheat (c1c970) ahead of NumberOfSearchLights (c1c96c). `= false` on bHeliControlsCheat (inl's fix)
 puts it back. PedIntelligence.cpp keeps main's order with inl's zero initialisers on ms_fThresholdDotProduct and
-m_sDeadPedWalkingTimer, defined in Android's order. Both are #3296's class K, a zero initialiser the original's layout
+m_sDeadPedWalkingTimer, defined in Android's order. Both are gtasa-windows-matching#16's class K, a zero initialiser the original's layout
 requires, and their comments now say so. link7: `.bss` 240 of 240 (main 239).
 
 ## Order

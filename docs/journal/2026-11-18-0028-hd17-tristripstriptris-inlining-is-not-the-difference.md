@@ -1,6 +1,6 @@
 # 2026-11-18: hd17, TriStripStripTris's inlining is the exe's
 
-**Done:** TriStripStripTris (759790, #346) is unchanged at 88 lines, 36 with registers and stack masked
+**Done:** TriStripStripTris (759790, sa_modern#346) is unchanged at 88 lines, 36 with registers and stack masked
 (`rank-drafts.py`). This PR only adds notes. I checked the inline log of the logging VC6 and tried about 115 variants:
 the select's forms and where they go, where `bestSize = 0` goes, EDGEAVAIL's comparison forms, and the local types.
 

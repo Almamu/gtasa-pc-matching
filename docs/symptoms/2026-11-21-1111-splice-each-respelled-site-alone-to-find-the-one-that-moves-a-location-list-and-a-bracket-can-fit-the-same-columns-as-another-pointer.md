@@ -6,9 +6,9 @@ Family: tools
 libGTASA's, and the function had several pointer respellings at once (a PR that changed `pVeh->` to `pHeli->`
 in four places, say), so the residue could come from any of them.
 
-**Try:** splice each respelled site alone, and each with the others but without it. lds7 (#3686) on
+**Try:** splice each respelled site alone, and each with the others but without it. lds7 (sa_modern#3686) on
 `CCarCtrl::SteerAIHeliToKeepEntityInView` (42aeb0, carctrl.cpp), whose inlined `DotProduct`'s `v1` (at 11627) had
-`r4+0x48` where libGTASA has none: with all four of #3650's respellings it differs, with only the fourth
+`r4+0x48` where libGTASA has none: with all four of sa_modern#3650's respellings it differs, with only the fourth
 (`pHeli->m_vecMoveSpeed.z` in `PredictedHeight`) it differs, and without the fourth it's libGTASA's. The other three
 make no difference alone. All 824 of 824 bytes in every case.
 
@@ -23,6 +23,6 @@ landed (carctrl.cpp:8606), same bytes under cl 13 (try-func 0 failed):
 ```
 
 So when a respelling and a bracket both fit the columns, the DWARF decides. The same spelling in
-`FlyAIHeliToTarget_FixedOrientation` (carctrl.cpp:1798) already has libGTASA's columns without a bracket (cam, #3691:
+`FlyAIHeliToTarget_FixedOrientation` (carctrl.cpp:1798) already has libGTASA's columns without a bracket (cam, sa_modern#3691:
 r15c 1160/1160), so it's not a pattern to carry over without a splice. Splices:
 `~/.cache/gtasa-pc/fm/lds7/specs/heli*.py` and `heli*.out` (zsrv's machine).

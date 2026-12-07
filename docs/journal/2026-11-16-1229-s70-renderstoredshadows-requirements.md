@@ -5,7 +5,7 @@ found and checked against try-func with probe forms. Neither has a form the evid
 comment changes.
 
 **Learned**:
-- First requirement: U must have no `#615` between its `fadd 1.0` and its `fmul 0.5`, in all four corners. A by-value
+- First requirement: U must have no `sa_modern#615` between its `fadd 1.0` and its `fmul 0.5`, in all four corners. A by-value
   inline probe, `static inline float H(float v) { return v * 0.5f; }` with `U = H(DotProduct(...) * (1.0f / SideSqr) +
   1.0f)`, takes the draft from 750 bytes / 40 masked to 17 / 2. All that's left is corner 0's V term order. Any three
   corners leave 4 to 27 masked.
@@ -32,10 +32,10 @@ comment changes.
 - Corner 0's V difference written by components, `CVector((float)X - Coors.x, (float)Y - Coors.y, -Coors.z)`, fixes
   the term order but subtracts x before loading the y float: 1 masked, 10 bytes. None of 36 bracket shapes of its
   components changes that.
-- CORRECTION to #2785: rs.py's "or with one more `#615` before the fstp" was a simulator artifact. Its rebuild ranks an
+- CORRECTION to sa_modern#2785: rs.py's "or with one more `sa_modern#615` before the fstp" was a simulator artifact. Its rebuild ranks an
   inserted node by its number, so the heights came out wrong. Rebuilt in block order (helpers/s70/rs4.py), no single
-  inserted `#615` in region 51 gives the original's order, whether or not the region's last node is pushed out.
-  Removing the inner `#615` does, alone or with a node added on 283 of the 384 edges. The real build agrees: a bracket
+  inserted `sa_modern#615` in region 51 gives the original's order, whether or not the region's last node is pushed out.
+  Removing the inner `sa_modern#615` does, alone or with a node added on 283 of the 384 edges. The real build agrees: a bracket
   round all of U adds that node and still issues `fstp` before `or edx, ecx`.
 
 **Next**:

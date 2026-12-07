@@ -1,8 +1,8 @@
-# 2026-11-18: #3265, TriStripStripTris's initial offset and trial setup order (no natural form matches)
+# 2026-11-18: sa_modern#3265, TriStripStripTris's initial offset and trial setup order (no natural form matches)
 
 **Done:** tried 17 spellings of the pass-top setup, the initial edge selection and the join of `TriStripStripTris`
 (759790, `src/RenderWare/world/bameshop.c`) with `try-func.py --symbol _TriStripStripTris`. Each one changed the matched
-body in one place, starting from #3272's text, except v1, which is Android's whole arrangement. The FAKEMATCH tag and the
+body in one place, starting from sa_modern#3272's text, except v1, which is Android's whole arrangement. The FAKEMATCH tag and the
 code are unchanged.
 
 | # | Change from the matched text | Result |
@@ -40,7 +40,7 @@ code are unchanged.
   Android's source puts the setup after the selection (its `nextAttempt:` comment shows its author read the line table
   there), and v1 shows that order doesn't give the PC bytes.
 
-**Decided:** notes only (Refs #3265). v2 and v4 are no more natural than the current text, so the code stays.
+**Decided:** notes only (Refs sa_modern#3265). v2 and v4 are no more natural than the current text, so the code stays.
 
 **Next:** with the Android binary and llvm tools available, run `tools/lines.py` on Android's
 `TriStripStripTris`. Look at where the line table puts `bestSize = 0` and the `currentAttempt` select relative to

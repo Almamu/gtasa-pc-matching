@@ -1,4 +1,4 @@
-# 2026-12-04: the credits scale to the resolution (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: the credits scale to the resolution (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "credits now scale to resolution correctly" (with its two parts: the shadow's offset scaled too,
 and the lines no longer cut off early at the bottom; SilentPatch for GTA SA, MIT, by Silent, used with his permission),
@@ -19,4 +19,4 @@ by `SCALE_HUD_X`/`SCALE_HUD_Y`, the y by `HUD_Y`, the text's offset from its sha
 line is drawn from 20 under the bottom edge until 1 from the top, as SilentPatch has it, so it scrolls in and out of the
 screen. At 640 x 448 the credits look as before but for those margins.
 
-**Next.** The other resolution scaling groups of #5007's Visuals list (HUD and sprites, the menu map, post effects).
+**Next.** The other resolution scaling groups of sa_modern#5007's Visuals list (HUD and sprites, the menu map, post effects).

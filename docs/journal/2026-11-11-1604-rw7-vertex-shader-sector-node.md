@@ -1,4 +1,4 @@
-# rw7: the vertex shader world sector node as a draft (#341)
+# rw7: the vertex shader world sector node as a draft (sa_modern#341)
 
 `_rxD3D9VertexShaderWorldSectorAllInOneNode` (`75ea00`, nodeD3D9WorldSectorAllInOne.obj's only extern besides the node
 definition) was plain asm. Written from its twins: `D3D9WorldSectorAllInOneNode` for the instancing, which is the same,

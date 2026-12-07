@@ -1,6 +1,6 @@
 # 2026-11-13: ch4, the Peds-side drafts and unnamed stubs (Ped.cpp, PedFight.cpp, TaskPlayer.cpp)
 
-**Done:** the drafts and no-row functions of #23, #237 and #264.
+**Done:** the drafts and no-row functions of #23, sa_modern#237 and sa_modern#264.
 
 | Address | Function | Before | After |
 |---|---|---|---|

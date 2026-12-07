@@ -9,7 +9,7 @@ matched cl 13 functions of src/Game, all `.cpp` bodies: p3d's header compare
 fed the DWARF sweeps of its day, not these tables. Or line-diff stops at `<mangled> isn't in libGTASA.so` for a header
 function libGTASA only ever inlined.
 
-**Try:** use cov's kit and tables (#3847, `~/.cache/gtasa-pc/fm/cov/`: `README.txt`, `kit/`, `out/ld-cov.jsonl`).
+**Try:** use cov's kit and tables (sa_modern#3847, `~/.cache/gtasa-pc/fm/cov/`: `README.txt`, `kit/`, `out/ld-cov.jsonl`).
 `kit/csweep.py` writes one record per address. It falls back to rsw6's header mode for every "no definition of X in
 <unit>.cpp", for namespace-scope inlines as well as in-class ones, and finds operators the old `operator\s*\(` grep
 missed (`operator+=(`). It also applies a rewrite row whose line drifted on the nearest line with its text (44), grafts
@@ -27,7 +27,7 @@ and its depth is unknown, so it tests column shapes: a libGTASA line fits when i
 columns plus one constant for that line. Over 1,961 functions: 141 fit, 356 both differ, 5 ours differs, 5 ours is
 better, 1,112 have only one-column lines (nothing to test), 199 no instances, 145 errors. `kit/ipan.py` gives the
 abstract DIEs' variable trees to tyc's `tchk.py` and rsw7's `scope.py`: 73 locals paired, and the two `TYPEDEF`
-mismatches landed as `int i` in CAcquaintance::Initialise/From (PedType.h, same bytes). hin (#3855) ran parameter
+mismatches landed as `int i` in CAcquaintance::Initialise/From (PedType.h, same bytes). hin (sa_modern#3855) ran parameter
 names and flat counters over the same set
 ([11-20-0038](2026-11-20-0038-parameter-names-cost-no-symbols-and-what-a-function-bodys-statements-cost.md),
 [11-20-2154](2026-11-20-2154-a-for-init-counter-gets-its-own-block-even-when-the-loop-is-the-whole-body-and-the-dwarf-dump-finds-the-loops-line-diff-cant-map.md)).

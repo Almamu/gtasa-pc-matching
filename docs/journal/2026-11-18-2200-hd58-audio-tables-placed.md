@@ -1,4 +1,4 @@
-# 2026-11-18: hd58, the audio tables of `.data` from source (#2746)
+# 2026-11-18: hd58, the audio tables of `.data` from source (sa_modern#2746)
 
 **Done:** the audio units' own `.data` sections are defined with the original's bytes and placed by `data-rows.py data`
 (and the radio tables by hand, as AERadioTrackManager.cpp's section was placed already and now starts earlier):

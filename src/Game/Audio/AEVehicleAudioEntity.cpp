@@ -755,7 +755,7 @@ CVehicle *CAEVehicleAudioEntity::s_pPlayerAttachedForRadio;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AEVehicleAudioEntity.cpp has 421 of their 421 values as literals too,
-// and no name is known for them, so they stay numbers (#4452).
+// and no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CAEVehicleAudioEntity::CAEVehicleAudioEntity()
 {
@@ -3169,7 +3169,7 @@ float CAEVehicleAudioEntity::GetFrequencyForDummyRev(float fRatio, float fFadeRa
         fFrequency *= AE_DROWNING_FREQ_FACTOR;
     }
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
     // libGTASA's fFrequency has no location after the drowning multiply, and an exact r15c splice
     // of `return fFrequency * fFadeFreq;` (no store back) reproduces its list and the return row; under cl 13 that
     // form folds the drowning product into the return (fmulp) where PC stores fFrequency first, so the separate
@@ -4573,7 +4573,7 @@ void CAEVehicleAudioEntity::ProcessAircraft(cVehicleParams &vp)
     }
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2329).
 // the ratios' casts are bracketed: each pair is a scheduler node between the fild and the fmul,
 // which then issue a cycle apart, so the bool's `xor eax, eax` goes out ahead of the brake ratio's fmul and its `and`
 // ahead of the accel ratio's fstp, as in the original (14 bytes off without them; bracketing the quotients instead is
@@ -4890,7 +4890,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
                       DistantVolume + fStalledVolume, 1.0f);
 }
 
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2329).
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2329).
 // the ratios' casts are bracketed as in ProcessPlayerJet: the scheduler node between the fild and
 // the fmul lets the accel value's store (movsx edx, di; mov [esp+24h], edx) go out ahead of the brake ratio's fmul (6
 // bytes without).
@@ -5500,7 +5500,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
 // round float arithmetic is a node there (docs/decompiling.md#the-scheduler), and the original's cut needs six or seven
 // more of them ahead of it than libGTASA's one pair round `xy + 1.0f` gives. Where they are doesn't matter: the brackets
 // round the volume lines' log terms (DistantVolume's form below), the frequency's product and the two normalisations
-// are six (#2302).
+// are six (sa_modern#2302).
 void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
 {
     CAutomobile *pAutomobile;
@@ -5614,7 +5614,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     {
         if (m_PlayerEngineBank == SND_BANK_GENRL_APACHE)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2302).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2302).
             // the bracket's node puts the frequency's push after AE_DUMMY_APACHE_VOLUME's load
             FrontVolume = (20.0f * CAEAudioUtility::AudioLog10(fSpinNormVol)) + 8.0f;
             PlayAircraftSound(AE_SOUND_AIRCRAFT_FRONT, SND_BANK_SLOT_COP_HELI, SND_GENRL_APACHE_D_APACHEDUMMY,
@@ -6558,7 +6558,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     if (bPlayer)
         GetAccelAndBrake(VehicleParams);
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3473).
     // libGTASA's DWARF has no CMaths::Min here (the vmin's rows, 8984-8985, have no inlined call);
     // Android's `fAngle = 1.0f - DotProduct(...);` then `fAngle = MIN(fAngle, 1.0f);` is 474 bytes off, one MIN() 498
     fAngle =
@@ -6943,7 +6943,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
 
     CTrain *pTrain = (CTrain *)VehicleParams.pVehicle;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
     // libGTASA's location list starts fLinearSpeed at a constant 0 from +0x20, which Android's `float
     // fLinearSpeed = 0.0f;` with no else reproduces under r15c; this if/else gives no constant range there. Android's
     // form is 29 bytes off from +0xf under cl 13

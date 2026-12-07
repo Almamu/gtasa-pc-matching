@@ -25,7 +25,7 @@ bodies:
   this one wasn't swept.
 
 The keys of the other fragile units (PedGroup's ctor, TheText, AudioEngine) are header-born, or nothing DWARF-backed is
-declared above them, so their locals were neutral. On current main, nol's own Camera.cpp locals (#3587: TempVec, the
+declared above them, so their locals were neutral. On current main, nol's own Camera.cpp locals (sa_modern#3587: TempVec, the
 three LookBehind floats, VehicleWidth) put the BirdyCam static at 63, and merged with origin/main 7e6d864f5, build.py
 gives 687 bytes different in 51b850.
 
@@ -39,7 +39,7 @@ static 57, so the constraints are:
 
 The four leads alone (a = 3, g = 4) fail at gHCM. With libGTASA's other unused declarations of the file, they all fit:
 - bTimeExpired before IsTimeToExit's switch (DWARF 18858, a row at column 54 on its line) and Process_M16_1stPerson's
-  `bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();` (5967) give g = 6. That puts gHCM at 7: #3593's PostEffects.h
+  `bool bZoomOut = CPad::GetPad(0)->SniperZoomOut();` (5967) give g = 6. That puts gHCM at 7: sa_modern#3593's PostEffects.h
   took one symbol ahead of every Camera key.
 - Process_1rstPersonPedOnPC's DWARF block (MaxHorizontalAngle to colPoint, 5002-5016, with the location lists'
   `AlphaStep = 0.015f` stores; the statics DontLookThroughWorldFixer and FailedTestTwelveFramesAgo; TempTorsoVec and
@@ -49,7 +49,7 @@ The four leads alone (a = 3, g = 4) fail at gHCM. With libGTASA's other unused d
 - HandleCameraMotionForDucking's `bool bPedIsMoving = ...;` (16708, a row at column 60 on its line) counts 1.
 - Process_FollowPed_SA's `bool bIsParachuting` (3295:40) comes after BirdyCam, so it moves no key.
 
-With nol's 5 (#3587, re-measured here and moved into this change) that makes t = 39, so the static is at 32, and every
+With nol's 5 (sa_modern#3587, re-measured here and moved into this change) that makes t = 39, so the static is at 32, and every
 function of Camera.cpp matches. A top-of-file shift then keeps all four fragile functions from 0 to +10.
 RotCamIfInFrontCar's bLookLeft/bLookRight (column 43) don't land: as locals ahead of the test, they call GetLookLeft and
 GetLookRight before the GetLookBehind tests, and the function differs. Main's range is -2 to 0, and nol's locals alone
@@ -57,7 +57,7 @@ fail at 0.
 LookBehind's TestTarget/TempSource stay out: they turn LookBehind's own code
 ([11-20-1313](2026-11-20-1313-unused-cvectors-number-a-functions-reference-temporaries-two-later-each.md)).
 
-**So a payment between gHandShaker and the Birdy static breaks 51b850 (cam3, #3832).** BirdyCam needs gHandShaker's
+**So a payment between gHandShaker and the Birdy static breaks 51b850 (cam3, sa_modern#3832).** BirdyCam needs gHandShaker's
 shift to be no larger than `persistantLampPostPosBirdy`'s: the static must stay released after gHandShaker. A removal
 lowers every key after it. One between gHandShaker (Camera.cpp:106) and the static (now :8126) lowers the static and
 leaves gHandShaker where it was. cam3 measured Camera.cpp's unbacked `WellBufferMe` prototype (:927, +7; Android's

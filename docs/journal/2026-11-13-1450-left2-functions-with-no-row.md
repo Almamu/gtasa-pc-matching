@@ -10,7 +10,7 @@
 - Vehicle.cpp's inline copies 6d09c0-6d0af0: `~CAEVehicleAudioEntity` (with its unwind funclet 8486b0),
   `CTimeCycle::GetSunCoreRed/Green/Blue`, `CVehicleModelInfo::GetRemapTxdIndex` (returning `int`: the copy sign-extends,
   and GetRemapIndex/SetRemap still match), `GetComponentsUsed`, `CTrailer::NoSupportRequired`, and
-  `CEntity::SetTypeVehicle` (declared in Entity.h, defined `inline` in Vehicle.cpp as #2075 does, and the constructor
+  `CEntity::SetTypeVehicle` (declared in Entity.h, defined `inline` in Vehicle.cpp as sa_modern#2075 does, and the constructor
   calls it as Android does).
 - carctrl.cpp's `CCarPathLink::GetCoors` copy (420a60) and font.cpp's CFontDetails/CFontRenderState constructor and
   destructor copies (7185c0-7185f0, in font.obj's order, right before AsciiToGxtChar).
@@ -24,7 +24,7 @@
 
 **Pads and the reserve.** Every declaration was checked with a full build against the right original exe.
 - SetTypeVehicle and GetPedDecisionMakerTypeInGroup flipped only PedGroup (one count works).
-- FromCross's declaration took PlayLoadedDialogue (4e6f60) into a window that needs no pad, so #853's five names in
+- FromCross's declaration took PlayLoadedDialogue (4e6f60) into a window that needs no pad, so sa_modern#853's five names in
   AEPoliceScannerAudioEntity.cpp are gone (nsweep at line 1 then: PlayLoadedDialogue 3 up / 14 down,
   FinishedPlayingScannerDialogue 34 / 14).
 - The three SetFog declarations cost about 6 symbols (2 each, going by where the sweeps' windows sit) and flipped
@@ -53,7 +53,7 @@ accepting them into Camera.cpp, so they're left for the maintainer (`try-func.py
 
 **Left, with what's known:**
 - 5e9f10: PedAttractor.obj's only unplaced `_Ptr_cat` is `_Ptr_cat<_Ptrit<CVector>, _Ptrit<CVector>>`, but the slot sits
-  where the `const CTask **` overload would go (#2089 moved that name to Game.cpp's 53c4e0). Not decided.
+  where the `const CTask **` overload would go (sa_modern#2089 moved that name to Game.cpp's 53c4e0). Not decided.
 - 6d0a80: `(int)nBodyDirtLevel & 15` as a function; Android's GetBodyDirtLevelUInt8 has no `& 15`, so no name.
 - 509a10/509a20: two bare `ret`s, one of which is Camera.cpp's `~CIdleCam`.
 - The header-constant initialisers (84d330, 84e110, 84f9a0-84fa40, 850dd0-850e70) still have no single owning file.

@@ -1,4 +1,4 @@
-# 2026-12-01: #4475 (cen13) streaming's GetAnimationBlock: AnimManager.h after Timer.h, carctrl.h ahead of Entity.h
+# 2026-12-01: sa_modern#4475 (cen13) streaming's GetAnimationBlock: AnimManager.h after Timer.h, carctrl.h ahead of Entity.h
 
 **Done:** one more of streaming.obj's head-run copies is in place, with the same bytes and `.bss`.
 

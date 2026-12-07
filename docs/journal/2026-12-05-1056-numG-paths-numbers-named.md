@@ -1,6 +1,6 @@
-# 2026-12-05: (numG) the paths', road blocks' and car AI's numbers named (#4452)
+# 2026-12-05: (numG) the paths', road blocks' and car AI's numbers named (gtasa-windows-matching#32)
 
-pathfind.cpp/.h, roadblocks.cpp and carai.cpp had no #4452 note yet. Their tuning was named by #4545/#4596 and #4609;
+pathfind.cpp/.h, roadblocks.cpp and carai.cpp had no gtasa-windows-matching#32 note yet. Their tuning was named by sa_modern#4545/#4596 and sa_modern#4609;
 this takes what's left with a meaning and puts the note on the rest.
 
 ## Done

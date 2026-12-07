@@ -8,7 +8,7 @@ Family: locals
 **Try:** declare it and leave Android's store out. A local the original wrote has a location over the code after the
 store (or a `const_value` if the value never changes,
 [11-15-1519](2026-11-15-1519-what-libgtasas-location-lists-settle-and-what-they-dont.md)), so an empty list says
-nothing was stored that survived. CAERadioTrackManager::UpdateRadioVolumes (4ea010, rsw #3558): `fBassVolume` is
+nothing was stored that survived. CAERadioTrackManager::UpdateRadioVolumes (4ea010, rsw sa_modern#3558): `fBassVolume` is
 declared with `fRadioVolume` (1391), and Android's `fBassVolume = fRadioVolume;` wasn't taken. Correction (aud5): this
 one is NOT a case of this symptom. Its location list isn't empty: its only entry is zero-length, [3a19ca,3a19ca) in D9,
 which is fRadioVolume's register there. An r15c splice with Android's store gives a real range [x,x+0x1e) in D9, and

@@ -1,7 +1,7 @@
-# 2026-12-05: partner tasks' peds meet up at every frame rate (GTA_FIXES, fpsR, #4956)
+# 2026-12-05: partner tasks' peds meet up at every frame rate (GTA_FIXES, fpsR, sa_modern#4956)
 
-Part of #4427 and #4956, item O5 of fpsO's second static audit of src/Game (a small frame counter used as a timer, the
-shape of #5168 and #5169). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, item O5 of fpsO's second static audit of src/Game (a small frame counter used as a timer, the
+shape of sa_modern#5168 and sa_modern#5169). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
 game data from a retail install). At LS airport's south runway two peds (male01, mission characters so the population

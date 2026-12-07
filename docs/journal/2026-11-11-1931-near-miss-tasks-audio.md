@@ -2,13 +2,13 @@
 
 ## Done
 
-- `CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel` (651210, #256): Android's early return for model 577 fixes
+- `CCarEnterExit::IsPathToDoorBlockedByVehicleCollisionModel` (651210, sa_modern#256): Android's early return for model 577 fixes
   the radius load's base/index order.
-- `CTaskComplexTrackEntity::CalcTargetPos` (65f780, #259): the final squared distance written out in parentheses orders
+- `CTaskComplexTrackEntity::CalcTargetPos` (65f780, sa_modern#259): the final squared distance written out in parentheses orders
   the epilogue's pops and its two `fstp st(0)` as the original does.
-- `CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar` (6544f0, #257): `normals[side] * ((-d) + 0.05f)`. The draft's
-  bracketed call and loop local stay (FAKEMATCH #1784).
-- `CAEVehicleAudioEntity::CancelVehicleEngineSound` (4f55c0, #137): Android's `fPlayProportion` local, clamped in its own
+- `CTaskComplexWalkRoundCar::ComputeRouteRoundSmallCar` (6544f0, sa_modern#257): `normals[side] * ((-d) + 0.05f)`. The draft's
+  bracketed call and loop local stay (FAKEMATCH sa_modern#1784).
+- `CAEVehicleAudioEntity::CancelVehicleEngineSound` (4f55c0, sa_modern#137): Android's `fPlayProportion` local, clamped in its own
   statement; its two inlined copies still match.
 
 ## Learned

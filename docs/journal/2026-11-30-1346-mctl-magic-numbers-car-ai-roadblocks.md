@@ -1,4 +1,4 @@
-# 2026-11-30: (mctl) magic numbers: the car AI, road blocks and traffic lights (#4545, part of #4452)
+# 2026-11-30: (mctl) magic numbers: the car AI, road blocks and traffic lights (sa_modern#4545, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -21,4 +21,4 @@ literals, and its traffic-light names were already in PC's trafficlights.cpp.
   name in Timer or handling.
 - roadblocks.cpp's barrier rotation and jitter lines stay as written (their comments tie the text to libGTASA's
   columns).
-- Node `Width / 16.0f` in roadblocks.cpp is pathfind's `PF_HALF_WIDTH_SCALE` (#4545's first PR); left for a follow-up.
+- Node `Width / 16.0f` in roadblocks.cpp is pathfind's `PF_HALF_WIDTH_SCALE` (sa_modern#4545's first PR); left for a follow-up.

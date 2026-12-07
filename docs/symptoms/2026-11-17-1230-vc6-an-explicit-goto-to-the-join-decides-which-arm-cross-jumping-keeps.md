@@ -5,7 +5,7 @@ Family: flow
 **Symptom:** two arms of an if/else chain end in the same call and tail (`push edi; call X; add esp, 4; test eax,
 eax; je ...; mov esi, C`). The exe's first arm keeps its `push edi` and jumps into the second arm's call. Ours
 does it the other way round: the second arm pushes and jumps into the first arm's call. Or, with a `goto` into the
-second arm's check (#3023's form), the push sits after the label, so the first arm jumps before it pushes.
+second arm's check (sa_modern#3023's form), the push sits after the label, so the first arm jumps before it pushes.
 
 **Try:** write both arms out in full and end the first one with an explicit `goto` to a label on the statement after
 the chain. VC6's cross-jumping stops at the argument push, so each arm keeps its own push. Which copy of the tail it

@@ -13,6 +13,6 @@ which loads FindPlayerPed's result into edi in that case and still returns 0).
 **Try:** a `pNextSubTask = NULL;` in that case before its `break`. The allocator log shows why: the store starts a live
 range of its own for that path (three `_pNextSubTask$` nodes instead of two), whose value is the constant, so the path
 returns the constant and the `merge tail` of the block log joins it with the failed `new`'s `return NULL`. cl doesn't
-split the initialiser's range like that by itself, so the store is the original's, not a FAKEMATCH (#1751). Where a
-redundant store only changes which register a value gets (#1751's ComputeEventSourceType, UsePairedAttractor,
+split the initialiser's range like that by itself, so the store is the original's, not a FAKEMATCH (sa_modern#1751). Where a
+redundant store only changes which register a value gets (sa_modern#1751's ComputeEventSourceType, UsePairedAttractor,
 AffectSecondaryBehaviour) the asm doesn't show the store itself, and this doesn't apply.

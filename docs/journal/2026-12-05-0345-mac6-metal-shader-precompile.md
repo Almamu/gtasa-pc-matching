@@ -1,4 +1,4 @@
-# 2026-12-05: the Mac's hitches, Metal's shader compiles (#5171)
+# 2026-12-05: the Mac's hitches, Metal's shader compiles (sa_modern#5171)
 
 **Done.** The user saw the game lag from time to time on the Mac (Metal, M4 Pro, 120 Hz display). The cause is the
 Metal backend's shader compiles: a shader the game meets for the first time is compiled on the render queue's thread

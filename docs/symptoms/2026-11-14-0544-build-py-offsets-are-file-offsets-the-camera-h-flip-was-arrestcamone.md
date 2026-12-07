@@ -13,8 +13,8 @@ fourth count-fragile Camera.cpp function with no pad. But `try-func.py` says Pro
 with and without the declaration gives three runs, 21 bytes in all:
 - 0x117f2a, 9 bytes, VA 518b2a: `CCam::ProcessArrestCamOne` (518500), the swap of `mov esi, [esp+1Ch]` and
   `mov eax, [b6ec58]` at its loop's latch ([2026-11-12-1920](2026-11-12-1920-process-arrest-cam-one-follows-two-symbols-buckets-and-the-windows-arent-crossings.md)).
-- 0x15a40f, 3 bytes, VA 55b00f: Stats.cpp's `CStats::ConstructStatLine` pad (#1259).
-- 0x1f7867, 9 bytes, VA 5f8467: PedGroup.cpp's `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` pad (#1602).
+- 0x15a40f, 3 bytes, VA 55b00f: Stats.cpp's `CStats::ConstructStatLine` pad (sa_modern#1259).
+- 0x1f7867, 9 bytes, VA 5f8467: PedGroup.cpp's `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` pad (sa_modern#1602).
 
 The inline adds 4 symbols ahead of everything in Camera.cpp: `il-dump.py` gives the "BUSTED" string 4 and `TheText` 7
 (main: 0 and 3). With `TheText` at 7, sweeping the `ArrestPad` count from 0 to 63 (the string at 56-63 and 0-55) matches

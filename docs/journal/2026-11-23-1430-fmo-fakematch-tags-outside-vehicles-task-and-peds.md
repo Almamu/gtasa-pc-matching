@@ -5,7 +5,7 @@
 
 ## Notes as I go
 
-### CTrafficLights::DisplayActualLight (49dab0), #2808's PedLight
+### CTrafficLights::DisplayActualLight (49dab0), sa_modern#2808's PedLight
 
 The tag read libGTASA as switching on LightForPeds() at 719. Its rows say otherwise: the inlined LightForPeds has
 call_line 719, but the dispatch (the inline's last select and both compares, `cmp r1, #0` and `cmp r1, #2`) is on
@@ -27,7 +27,7 @@ Two more things the DWARF and rows give in the same block, with no tag of their 
 
 All three together: PC matches (whole file), line-diff has no hunk of ours left from 691 to 742.
 
-### CEventPlayerCommandToGroupAttack::AffectsPedGroup (4b2530), #3489
+### CEventPlayerCommandToGroupAttack::AffectsPedGroup (4b2530), sa_modern#3489
 
 The tag kept ours (the base call inside the test, no b) because Android's form, `const bool b = ...;` with the loop
 under `if (b) { ... }`, is 54 bytes off. The tag took the loop's place from Android's text; the columns don't. This
@@ -39,7 +39,7 @@ pMembership, i and loop. PC matches (whole file), b has no location under r15c a
 hunk (7379 and 7380 on one line of ours) goes. The DIE order (libGTASA i, pMembership, b; r15c pMembership, i, b)
 is the same for this form and Android's, so it decides nothing here.
 
-### CEventGunAimedAt::TakesPriorityOver (4b0810), #3489
+### CEventGunAimedAt::TakesPriorityOver (4b0810), sa_modern#3489
 
 The tag kept an early return and a switch because Android's nested form (iOtherEventType in a block inside the source
 test, one return) is 80 bytes off. Two findings:
@@ -53,7 +53,7 @@ test, one return) is 80 bytes off. Two findings:
   DWARF have the one, inlined at 5629. That's an RV note, so the tag goes.
 Android's nested form with the chain is still 80 bytes off (0x5f bytes against 0x90: one base call).
 
-### CEventHandler::ComputeDeadPedResponse (4b9470), #3489's fDistSqr
+### CEventHandler::ComputeDeadPedResponse (4b9470), sa_modern#3489's fDistSqr
 
 The tag read libGTASA's `const float fRangeSqr` as Android's constant (0.5625001f). Its DIE says otherwise: a
 location, D0, over [37f8aa, 37f8c4), which starts right after the inlined MagnitudeSqr's last vadd (into s0) and ends
@@ -63,20 +63,20 @@ under the DWARF's name. r15c gives that text a D0 range of the same length, and 
 over the whole function. PC also computes the magnitude before the IsPlayer call (4b94b7-4b94cb, stored to
 [esp+1c]), which cl can't move across the call. Renamed, tag gone, same bytes.
 
-### CIplStore::EnsureIplsAreInMemory (4053f0), #3818: vlt's claim
+### CIplStore::EnsureIplsAreInMemory (4053f0), sa_modern#3818: vlt's claim
 
 `int32 areaCode; CEntity *pPlayer = FindPlayerPed(-1); if (pPlayer) areaCode = ...; else areaCode =
 CGame::currArea; if (areaCode != CGame::currArea) return;` matches PC and gives libGTASA's code with the test at
 the function's depth (1032:5, one column; Android's test inside the if leaves a col hunk). vlt had claimed the site at
-13:06, so I reverted it and left the evidence on #3818 for them.
+13:06, so I reverted it and left the evidence on sa_modern#3818 for them.
 
 ### Tried, not landed
 
-- CCamera::GetFadingDirection (50adf0, #3818): every form (Android's nested if/else, a ?: return, a switch) gives
+- CCamera::GetFadingDirection (50adf0, sa_modern#3818): every form (Android's nested if/else, a ?: return, a switch) gives
   libGTASA's 10 instructions under r15c. The direction line's two columns (11300:11 and :29) are 18 apart, the
   member's length, where every spelling with ` == ` puts them 19 apart. Nothing decides the structure; `return (... ?
   ...)` breaks 31 Camera.cpp functions under cl.
-- CStats::CheckForThreshold (5595f0, #3489): both epilogues are on 1732:2, a depth-1 `return` (fits one return at the
+- CStats::CheckForThreshold (5595f0, sa_modern#3489): both epilogues are on 1732:2, a depth-1 `return` (fits one return at the
   end, which ours has; Android's two returns put r15c's epilogue on the `}`), but valid_new_value is const 0 in all
   three of libGTASA's DIEs, where ours (either order of the two stores) gives a 0-then-1 location list. No single-return
   form that never assigns it turned up.

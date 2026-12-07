@@ -7,7 +7,7 @@ sorted list is built; `blk` = each block's weight, the number of ranges referenc
 `scan` = the ranges unlinked when their free set empties; `delete` = ranges deleted and by whom).
 
 **Learned:**
-- The tie-break: `prio` descending, then `order` descending; exact ties go to the later-inserted range. #2348 was right
+- The tie-break: `prio` descending, then `order` descending; exact ties go to the later-inserted range. sa_modern#2348 was right
   and decompiling.md was wrong; it's corrected (symptom 1112).
 - The priority: per block `w * n * cost` for referenced ranges, `-w * n` for ranges live through, with `w` = 1 shifted by
   the loop depth and `n` = ranges referenced in the block. Recomputed from the hooks it equals the logged prio for all

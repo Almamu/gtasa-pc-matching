@@ -1,7 +1,7 @@
-# 2026-11-19: hd60, the Windows Media Format SDK's GUIDs and strings from its headers (#2746)
+# 2026-11-19: hd60, the Windows Media Format SDK's GUIDs and strings from its headers (sa_modern#2746)
 
 **Done:** UserTracks.cpp and AEWMADecoder.cpp include the Windows Media Format 9 SDK's `wmsdk.h` from `deps/wmfsdk9`
-(#3327) by a relative path, as the d3d9.h ones do, and `data-rows.py` placed what it gives:
+(sa_modern#3327) by a relative path, as the d3d9.h ones do, and `data-rows.py` placed what it gives:
 
 - `.rdata` 85f440-860178, 173 sections: `wmsdkidl.h`'s 139 GUIDs and `drmexternals.h`'s 28 `g_wszWMDRM_*` wide
   strings (and six `wmsbuffer.h` GUIDs after them). They're UserTracks.cpp's in the original: they come right after

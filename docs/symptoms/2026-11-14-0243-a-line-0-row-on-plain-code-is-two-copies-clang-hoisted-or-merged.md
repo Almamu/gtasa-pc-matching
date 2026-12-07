@@ -7,8 +7,8 @@ Family: tools
 **Symptom:** a tag says a statement is written twice (once in each arm of a test, or as two ifs with the same body)
 because cl only gets the original's registers or frame when there are two copies, which its cross-jumper then merges into
 the one the binary has. The binary can't tell that from one copy: `CTaskComplexKillPedOnFootArmed::ControlSubTask`
-(62cce0, #2217, `ChangeFiringTask(FTASK_END)` from two ifs) and `CPointLights::GenerateLightsAffectingObject` (6ffbb0,
-#2164, `Distance / Range` in both arms of the anti-light test).
+(62cce0, sa_modern#2217, `ChangeFiringTask(FTASK_END)` from two ifs) and `CPointLights::GenerateLightsAffectingObject` (6ffbb0,
+sa_modern#2164, `Distance / Range` in both arms of the anti-light test).
 
 **Try:** look at the instruction's row in libGTASA.so's line table (`tools/lines.py ... --cols` in ../gtasa-android). r15c
 clang gives an instruction made by merging two copies from different lines (SimplifyCFG hoisting the same instruction out
@@ -26,6 +26,6 @@ In the original:
   division is in both arms. Untagged.
 
 The cut doesn't go both ways: a line-0 instruction can also be a constant a phi needs on an edge (`mov.w r10, #0x1` after
-CloseFile in ProcessFileActions, #2113), or a join that a third copy elsewhere reaches (SmartFleePoint's `pReturnTask =
-m_pSubTask`, #2237, whose join the vDiff test's else reaches too). Check what jumps to it before reading it as two copies
+CloseFile in ProcessFileActions, sa_modern#2113), or a join that a third copy elsewhere reaches (SmartFleePoint's `pReturnTask =
+m_pSubTask`, sa_modern#2237, whose join the vDiff test's else reaches too). Check what jumps to it before reading it as two copies
 of the tagged statement.

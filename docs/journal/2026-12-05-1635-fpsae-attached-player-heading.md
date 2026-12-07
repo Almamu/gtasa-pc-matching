@@ -1,6 +1,6 @@
-# 2026-12-05: SET_HEADING_FOR_ATTACHED_PLAYER turns the camera as fast at every frame rate (GTA_FIXES, fpsAE, #4956)
+# 2026-12-05: SET_HEADING_FOR_ATTACHED_PLAYER turns the camera as fast at every frame rate (GTA_FIXES, fpsAE, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D5 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D5 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -29,5 +29,5 @@ DRUGS1, DRUGS4's other two, SYN1, ZERO1, FINALEC, CASINO9's 30 30 and 270 270) h
 land in one or two 25 fps frames; with the fix they take the same 40 to 80 ms at every rate.
 
 **Fix.** Under `GTA_FIXES` both sites use `ATTACHED_HEADING_STEP`, the script's step times the time step times
-`ATTACHED_HEADING_STEP_PER_TIME_STEP` (0.5, Camera.cpp), as #5298 does for ROTATE_OBJECT. In PC's build the macro is
+`ATTACHED_HEADING_STEP_PER_TIME_STEP` (0.5, Camera.cpp), as sa_modern#5298 does for ROTATE_OBJECT. In PC's build the macro is
 the script's step itself, so the code is unchanged. At 25 fps nothing changes.

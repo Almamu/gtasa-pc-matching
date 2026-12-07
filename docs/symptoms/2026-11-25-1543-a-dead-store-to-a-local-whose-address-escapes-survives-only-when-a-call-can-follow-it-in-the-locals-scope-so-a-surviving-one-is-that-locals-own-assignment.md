@@ -4,9 +4,9 @@ Family: locals
 
 **Symptom:** the original stores a value into a stack slot and never reads it back (`mov ecx, [esi+480h]; mov
 [esp+30h], ecx`), libGTASA's rows and Android's text have no such store, and the form that matches looks like an
-invented dead store. CPedStuckChecker::TestPedStuck (602c00, #1067) stores the player data into pEntity's slot.
+invented dead store. CPedStuckChecker::TestPedStuck (602c00, sa_modern#1067) stores the player data into pEntity's slot.
 
-**Try:** decide whose store it is from cl 13's rules for escaped locals. esc (#4136, 2026-11-25; logging cl 13
+**Try:** decide whose store it is from cl 13's rules for escaped locals. esc (sa_modern#4136, 2026-11-25; logging cl 13
 compiles of `~/.cache/gtasa-pc/fm/esc/s1.cpp` and `s2.cpp`, kit `fm/esc/kit`) measured:
 
 - **Its slot.** An escaped local (its address passed as `T *` or `T &`, or bound to a reference) is live across its
@@ -47,5 +47,5 @@ call only after the block or only in the other arm drop it; of two stores in a r
 is kept. libGTASA's location list for pEntity is neutral: the stand-for-jump arm branches to the block's end with no
 call, so clang drops the store there, and a deleted store can't be told from none.
 
-**Issues:** #1067 resolved (the tag became a note with this proof, #4136; flagged for the maintainer: if a dead store
+**Issues:** sa_modern#1067 resolved (the tag became a note with this proof, sa_modern#4136; flagged for the maintainer: if a dead store
 reads as steering, the tag goes back with the proof).

@@ -1,6 +1,6 @@
 # 2026-11-07: CAEStaticChannel
 
-**Done.** 10 of the 13 match (#132), `SetAudioData` (`sub_4f0c40`) among them. `Play` is a draft. `dummy_4F11D0` and `dummy_4F11E0` stay
+**Done.** 10 of the 13 match (sa_modern#132), `SetAudioData` (`sub_4f0c40`) among them. `Play` is a draft. `dummy_4F11D0` and `dummy_4F11E0` stay
 in asm, as they come right before `CAEStreamThread` and show nothing of this class.
 
 **Learned.** The members are Android's, from 0x60, with `m_bHardwareMixing` from an extra argument of the constructor. Android's

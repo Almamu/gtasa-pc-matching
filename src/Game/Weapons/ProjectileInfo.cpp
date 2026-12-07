@@ -40,7 +40,7 @@ CProjectile *CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's ProjectileInfo.cpp has 30 of their 30 values as literals too, and no
-// name is known for them, so they stay numbers (#4452).
+// name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CProjectileInfo::Initialise()
 {
@@ -456,7 +456,7 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 // Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
 // type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
 // type of its own with flare decoys). Matched with three invented parts (the first two accepted as readable on
-// 2026-11-24, the third FAKEMATCH #2820):
+// 2026-11-24, the third FAKEMATCH gtasa-windows-matching#10):
 // - the active test is Android's `pProjInfo->m_bProjectileActive`, which gives the loop top's i * 9 scaled by 4 in
 //   both addresses, but pProjInfo only gets its home slot at [esp+30h] (stored before the je, reloaded in the heat
 //   seeker's part) when the water test's FX removal also goes through pProjInfo, not Android's gaProjectileInfo[i];
@@ -491,7 +491,7 @@ void CProjectileInfo::Update()
         if (pProjInfo->m_bProjectileActive)
         {
             if (pProj->m_nPhysicalFlags.bIsInWater)
-                // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2820). Android
+                // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH gtasa-windows-matching#10). Android
                 // reads gaProjectileInfo[i]; libGTASA works the element's address out again for this line (780:57) as it
                 // does for pProjInfo-> reads (785:19), so its rows can't tell the two spellings of one address apart,
                 // and Android's spelling leaves pProjInfo in ebx with no home slot (196 masked lines off)
@@ -510,14 +510,14 @@ void CProjectileInfo::Update()
                 pProj->m_fElasticity = 0.03f;
 
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2820).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH gtasa-windows-matching#10).
                 // the DWARF has vecTestPos = GetPosition() + m_vecMoveSpeed (line 819's column 56), and
                 // fx, fy, fz = 0
                 CVector vecTestPos = pProj->GetPosition();
 
                 if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
                 {
-                    if (1) // FAKEMATCH (#2820): a constant test that halves the call's inliner frequency once more, so
+                    if (1) // FAKEMATCH (gtasa-windows-matching#10): a constant test that halves the call's inliner frequency once more, so
                            // GetRandomNumberInRange is called as in the original (the function's notes above)
                     {
                         float fx, fy, fz;

@@ -20,12 +20,12 @@ yet waits for it (F, in hld5's model:
 so Clone's copy came out after the setter's.
 
 **Try:** look at the inlined-subroutine frames of libGTASA's definition DIE before choosing between a setter and a
-plain assignment, as clang `-g` keeps a frame for every inlined call. aud132 read them for #4330 (#3750
+plain assignment, as clang `-g` keeps a frame for every inlined call. aud132 read them for sa_modern#4330 (sa_modern#3750
 [7241403837](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7241403837)). libGTASA's Clone
 (its TaskSeekEntity.h:1031, armv7 and arm64) has a local `p` at :1033 typed `CTask *`, and two inlined frames: the
 constructor (call line 1033, with the XYOffset constructor, CVector and CTaskTimer under it) and
 `CEntitySeekPosCalculatorXYOffset::operator=` (call line 1034). There's no SetEntitySeekPosCalculator frame. unx's
-#4330 writes it so (src/Game/Task/TaskSeekEntity.h:773-780):
+sa_modern#4330 writes it so (src/Game/Task/TaskSeekEntity.h:773-780):
 
 ```cpp
 CTask *p = new CTaskComplexSeekEntityAnyMeans<T>(m_pEntity);
@@ -33,7 +33,7 @@ CTask *p = new CTaskComplexSeekEntityAnyMeans<T>(m_pEntity);
 return p;
 ```
 
-Android's TaskSeekEntity.h:913-918 has the same text. It came from Android's own DWARF pass (#2378, 2026-11-06), which
+Android's TaskSeekEntity.h:913-918 has the same text. It came from Android's own DWARF pass (sa_modern#2378, 2026-11-06), which
 replaced the setter there while PC still had it, and our `CTaskComplexSeekEntity<T>::Clone` (TaskSeekEntity.h:264)
 already had this form. So the form is backed by the text, not chosen to steer a hold. The cast is the DWARF's, as `p`
 is a `CTask *`. Clone's copy goes to 696030, and five more TaskSeekEntity.obj rows move onto their addresses with it

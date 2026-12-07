@@ -1,6 +1,6 @@
-# 2026-12-01: the clang Windows exe's waits on the render queue answer the window (lx39, #4763)
+# 2026-12-01: the clang Windows exe's waits on the render queue answer the window (lx39, sa_modern#4763)
 
-Reported from win1's runs on the user's laptop (#4762): the clang exe's OpenGL draws the menu on the GTX 1050, then
+Reported from win1's runs on the user's laptop (sa_modern#4762): the clang exe's OpenGL draws the menu on the GTX 1050, then
 after "Start Game" never reaches gameplay, spinning at 100% CPU without crashing; Vulkan on the HD 630 never reaches
 the menu. D3D9 on both, OpenGL on the Intel and Vulkan on the NVIDIA start.
 
@@ -13,7 +13,7 @@ swapchain; meanwhile the main thread waits for it (`RenderQueue::Flush` and `Fin
 Win32 `OS_SemaphoreWait`, a plain `WaitForSingleObject(INFINITE)`, which answers no message. Windows drivers may send
 the window a message from the presenting thread and wait for the answer (fullscreen and flip-model handling, a
 subclassed window procedure); then each thread waits on the other. D3D9 presents on the window's own thread, so it
-can't. The Linux port's waits read the window system's events every 100 ms (#4742); the Windows form did nothing.
+can't. The Linux port's waits read the window system's events every 100 ms (sa_modern#4742); the Windows form did nothing.
 
 **Reproduced under wine** with a scratch-only `SendMessageA(window, WM_NULL, 0, 0)` before `SwapBuffers` in
 `window_win32.cpp`'s `PortWindowSwap`: the game hung at its first loading screen, the main thread's stack
@@ -29,6 +29,6 @@ input stays for `MessageLoop`. A port adaptation in port/ (no GTA_PORT/GTA_FIXES
 both reach gameplay. Whether it was the laptop's hang needs a re-test there: wine's drivers send no such message, so
 nothing here can show the NVIDIA hang itself.
 
-The run's other findings went to their own issues: #4766 (OpenGL on the HD 630, white boxes in the GDI capture), #4767
-(D3D9 at 640x480), #4768 (RWMBR's full screen doesn't change the mode; `PortWindowSetVideoMode` has no caller on
-Windows), #4769 (`RwGrabScreen` black on OpenGL/Vulkan).
+The run's other findings went to their own issues: sa_modern#4766 (OpenGL on the HD 630, white boxes in the GDI capture), sa_modern#4767
+(D3D9 at 640x480), sa_modern#4768 (RWMBR's full screen doesn't change the mode; `PortWindowSetVideoMode` has no caller on
+Windows), sa_modern#4769 (`RwGrabScreen` black on OpenGL/Vulkan).

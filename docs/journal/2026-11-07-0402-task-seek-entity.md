@@ -1,6 +1,6 @@
 # TaskSeekEntity.cpp from source
 
-Issue #267. 44 of its 48 functions match, from Android's source: `CTaskComplexFollowLeaderInFormation`,
+Issue sa_modern#267. 44 of its 48 functions match, from Android's source: `CTaskComplexFollowLeaderInFormation`,
 `CTaskComplexFollowLeaderAnyMeans`, `CTaskComplexSeekEntityAiming`, `CTaskComplexFollowPedFootsteps` and the `CTask_870CF0` labels, which
 are `CTaskComplexSeekEntityAnyMeans<CEntitySeekPosCalculatorXYOffset>`.
 

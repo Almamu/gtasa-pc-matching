@@ -1,6 +1,6 @@
 # 2026-11-16: scriptc, the script handlers' case-block locals against libGTASA's DWARF
 
-**Done:** #2841's lead was that libGTASA's DWARF declares a const local in each script `case` block for every
+**Done:** sa_modern#2841's lead was that libGTASA's DWARF declares a const local in each script `case` block for every
 ScriptParams read Android's text drops. I checked it against the four script handlers with a FAKEMATCH tag. None of the
 script files has a draft. For each handler I compared `tools/locals.py` with our text both ways: DWARF locals our text
 lacks, and locals in our text the DWARF lacks.
@@ -12,10 +12,10 @@ lacks, and locals in our text the DWARF lacks.
     `const int iTaskStatus` (6061, in r0 at the call's result), stored and then overwritten when it's -1. Android's
     ternary over iTaskStatus isn't exact, since the asm stores before the test.
   - Two things were tried and left out. Case 1547's else arm for `iDecisionMakerIndex = -1` (the DWARF's -1 range
-    starts in the out-of-line else, not at the declaration) gives 11 more bytes. #2814's TempID is still 154/155
+    starts in the out-of-line else, not at the declaration) gives 11 more bytes. sa_modern#2814's TempID is still 154/155
     bytes off with the two changes in, so its tag stays.
-- `ProcessCommands0To99` (465e60, #1118), `ProcessCommands1100To1199` (48a320, #2448) and `ProcessCommands1200To1299`
-  (48b590, #2351) have no const ScriptParams locals in their DWARF case blocks, and our text has every DWARF local they
+- `ProcessCommands0To99` (465e60, sa_modern#1118), `ProcessCommands1100To1199` (48a320, sa_modern#2448) and `ProcessCommands1200To1299`
+  (48b590, sa_modern#2351) have no const ScriptParams locals in their DWARF case blocks, and our text has every DWARF local they
   have, apart from mobile-only code. Their tags don't come from a missing case local.
 
 **Learned:**

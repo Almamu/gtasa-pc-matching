@@ -1,4 +1,4 @@
-# 2026-12-03: the Linux port's HUD weapon icon gone on the jet pack: Im2D z below 0 (#4938, hud1)
+# 2026-12-03: the Linux port's HUD weapon icon gone on the jet pack: Im2D z below 0 (sa_modern#4938, hud1)
 
 **Done.** The user's report on the port: the weapon icon (top right) disappears when flying with the jet pack, and
 "randomly" at other times. Read the code, reproduced headless with the scene hook (an M4 given in a scratch addition,

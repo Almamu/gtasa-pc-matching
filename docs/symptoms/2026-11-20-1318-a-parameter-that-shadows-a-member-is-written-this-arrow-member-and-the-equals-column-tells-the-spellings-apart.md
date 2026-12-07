@@ -8,7 +8,7 @@ takes `red`, `green`, `blue`, `alpha`), so `red = red;` would be a self-assignme
 and several spellings reach the member with the same code.
 
 **Try:** read the column of each store's row. r15c puts an assignment's row at its `=`
-(lnm2, #3577), so the left-hand side's length picks the spelling. `CRGBA::CRGBA` (7170c0, color.cpp, lnm3 #3585):
+(lnm2, sa_modern#3577), so the left-hand side's length picks the spelling. `CRGBA::CRGBA` (7170c0, color.cpp, lnm3 sa_modern#3585):
 libGTASA has the four stores at 10:12, 11:14, 12:13 and 13:14. Spliced into Android's color.cpp, the spellings give:
 
 | spelling, after one tab | `=` columns |

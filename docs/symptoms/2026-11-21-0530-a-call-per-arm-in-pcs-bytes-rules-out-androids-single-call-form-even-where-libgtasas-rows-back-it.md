@@ -5,10 +5,10 @@ Family: calls
 **Symptom:** libGTASA backs Android's form, which picks a value in each arm and makes one call after them, and PC's
 function has the call in every arm. `SayJacked` (6497a0) and `SayJacking` (6497f0) in TaskCarAccessories.cpp:
 libGTASA has one return, one `Say` call and the DWARF's `Int16 nSpeechVariant` (6239, 6251, no location), and an r15c
-splice of Android's text gives libGTASA's code, the location-less local and the return-row epilogue (uar, #3666). PC
+splice of Android's text gives libGTASA's code, the location-less local and the return-row epilogue (uar, sa_modern#3666). PC
 has two `Say` calls in SayJacked and four in SayJacking.
 
-**Try:** keep PC's call per arm. lds6 (#3671) measured Android's form under cl: 0x3f bytes for 0x50 and 0x73 for
+**Try:** keep PC's call per arm. lds6 (sa_modern#3671) measured Android's form under cl: 0x3f bytes for 0x50 and 0x73 for
 0xc0 (41 and 81 short), as cl 13 doesn't make one call into several. Ours stays, listed as cl needing it:
 
 ```cpp

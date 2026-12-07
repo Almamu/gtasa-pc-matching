@@ -1,4 +1,4 @@
-# 2026-11-30: x64 class C, the platform layer's 64-bit values (#4471)
+# 2026-11-30: x64 class C, the platform layer's 64-bit values (sa_modern#4471)
 
 **Done:** the 64-to-32 bit narrowings of `modern.py --x64` in osw.cpp, the audio streams, the timer, the network
 socket and the post effects' random seeds (27 places -> 0):

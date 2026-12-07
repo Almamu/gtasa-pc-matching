@@ -1,4 +1,4 @@
-# 2026-12-04: the player's homies don't run off from the riot police helicopter in a mission (GTA_FIXES, from SilentPatch, spD, #5007)
+# 2026-12-04: the player's homies don't run off from the riot police helicopter in a mission (GTA_FIXES, from SilentPatch, spD, sa_modern#5007)
 
 **Done.** SilentPatch's "during riots, don't target the player group during missions" (SilentPatch for GTA SA, MIT, by
 Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in

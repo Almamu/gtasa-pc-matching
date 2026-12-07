@@ -6,7 +6,7 @@ Family: flow
 (!_rwD3D9CheckValidCubeTextureFormat(format)) return NULL; pixelFormat = Y;` with the same `Y`), and the exe keeps
 the LATER arm's copy of the shared tail, the earlier arm pushing its argument and jumping into the other's call. Written
 out, VC6 keeps the earlier arm's copy (34 bytes off), and so does a macro of the same statements in bare braces. A `goto`
-from the first arm to a join label after the arms was the only fix found (FAKEMATCH #3039).
+from the first arm to a join label after the arms was the only fix found (FAKEMATCH sa_modern#3039).
 
 **Try:** the same statements as one statement macro wrapped in the SDK's own MACRO_START/MACRO_STOP (`do ... while(0)`,
 rwplcore.h:1126/1130). The loop wrappers change the blocks the cross-jumper sees, and VC6 then keeps the later arm's copy

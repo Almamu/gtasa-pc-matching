@@ -6,10 +6,10 @@ Family: locals
 ([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md))
 has been compared for the first time, and the DWARF sweep lists locals libGTASA has and ours lacks. Most of the
 biggest are mobile-edited (CamControl, CPlayerInfo::Process, ProcessPlayerWeapon, ProcessCommands2600To2699). Each
-missing local needs either a plain note under the #3296 rulings or a change, and a whole-statement trial of Android's
+missing local needs either a plain note under the gtasa-windows-matching#16 rulings or a change, and a whole-statement trial of Android's
 text can differ for a reason that has nothing to do with the local.
 
-**Try:** put each site in one of three classes, reading both texts at the local's DWARF line (rvn2, #3716,
+**Try:** put each site in one of three classes, reading both texts at the local's DWARF line (rvn2, sa_modern#3716,
 `~/.cache/gtasa-pc/fm/rvn2/kit/miss.py`):
 
 - **ME:** the local belongs to code PC's matched function doesn't have: touch widgets, CHID, co-op, MobileSettings,
@@ -34,7 +34,7 @@ bytes. So what PC's bytes rule out is Android's `+=` order, not the DWARF's loca
 byte-neutral lead, not RV. A local Android declares and never uses isn't any of the three: it's a VL candidate
 (CONTRIBUTING.md), as GetGxtStringOfCommandKeys' counts and CPlayerInfo::Process's `DropCoors`/`Delta` are.
 
-**A scan that pairs DWARF functions with ours by name has to merge overloads (cmk2, #4098).** cmk2's scan of the
+**A scan that pairs DWARF functions with ours by name has to merge overloads (cmk2, sa_modern#4098).** cmk2's scan of the
 locals Camera.cpp's functions lack (`~/.cache/gtasa-pc/fm/cmk2/k/lack3.py`, from llvm-dwarfdump's subprograms) first
 reported `curTime` and `t` missing from CCamera::ProcessShake, and `curTime` from ProcessVectorMoveLinear and
 ProcessFOVLerp. All three were false. Each name has two overloads, such as `ProcessShake(float time)` and
@@ -42,7 +42,7 @@ ProcessFOVLerp. All three were false. Each name has two overloads, such as `Proc
 `curTime` and `t` (Camera.cpp:6759, 6762). The scan had compared them against the text of the other one. So pair by
 the mangled name (`_ZN7CCamera12ProcessShakeEv` against `...Ef`), or merge every overload's DWARF locals and every
 overload's text before you look for a name. Without the false ones, the list for the functions between gHandShaker
-and persistantLampPostPosBirdy held the two locals #4098 then added (`bZoomIn`, `bustedDWFOV2`), mobile ones
+and persistantLampPostPosBirdy held the two locals sa_modern#4098 then added (`bZoomIn`, `bustedDWFOV2`), mobile ones
 (`bUsingMouseOrTouch`, `vecTouch`, `is2ndPlayer`, `vec`, `fBarHeight`, `send`), two whose forms change bytes
 (`ForwardResult`, `SourceBeforeChange`) and BirdyCam's `distToAcceptLampPostsBirdy`, which comes after
 persistantLampPostPosBirdy.

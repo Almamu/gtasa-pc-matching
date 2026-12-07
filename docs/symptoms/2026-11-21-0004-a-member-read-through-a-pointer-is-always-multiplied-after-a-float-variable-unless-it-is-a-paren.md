@@ -3,7 +3,7 @@
 Family: floats
 
 **Symptom:** the original loads a member through a pointer first and multiplies a float local into it (`fld [ecx+4]`,
-`fmul [esp+..]`), as in CTaskSimpleFight::FightHitCar (61d0b0, #2055: libGTASA's columns give
+`fmul [esp+..]`), as in CTaskSimpleFight::FightHitCar (61d0b0, sa_modern#2055: libGTASA's columns give
 `.00075f * pHitCar->pHandling->fMass * fStrikeDamage`), and cl 13 loads the local first whatever order the source has.
 
 **Why** (crL, logging cl 13, toy `~/.cache/gtasa-pc/research/crL/t/ml.cpp`, `ml2.cpp`, and FightHitCar itself): after
@@ -21,4 +21,4 @@ named float holding it (`float m = p->q->m;`). A getter returning `const float &
 original's order in cl 13; its operand was a sub-tree there. Look for a backed getter or local (libGTASA's inlined
 records, the DWARF's locals) before keeping a bracket, and tag the bracket if there's none: in FightHitCar the
 columns rule out both, and the by-value getter and a named local also move the load above the argument pushes in
-the real function (138 bytes, #2055).
+the real function (138 bytes, sa_modern#2055).

@@ -19,7 +19,7 @@ The opposite case: an address the original works out once early (`lea ebp, [ebx 
 and keeps in a slot of its own through a loop for a use after it means that use reads through a pointer *not* reassigned
 in between. With `resEntryHeader` reassigned, `resEntryHeader->indexBuffer` at the Unlock reads through the new value;
 only a copy of the header taken before the reassignments (or a pointer to the field) gave the original's slot, so that
-form is a FAKEMATCH (#1973) until a natural one turns up.
+form is a FAKEMATCH (sa_modern#1973) until a natural one turns up.
 
 Also seen there: a `RwUInt16` count (the mesh header's `numMeshes`) copied into a local and counted down tests as a word,
 `mov ax, [esi + 4]; cmp ax, di; je` and then `and eax, 0ffffh` before a `dec eax` loop; a `RwUInt32` local gives

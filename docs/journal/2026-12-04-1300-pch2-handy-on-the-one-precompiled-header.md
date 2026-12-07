@@ -1,9 +1,9 @@
-# 2026-12-04: handy on the one precompiled header (#4885, pch2)
+# 2026-12-04: handy on the one precompiled header (gtasa-windows-matching#34, pch2)
 
 **Done:** handy.cpp compiles with precompiled.h, and precompiled_handy.h (precompiled.h's headers up to TxdStore.h, then
 handy.h), its creator and its project entries go. 15 extra headers are left (14 after this one).
 
-Three forms in handy.cpp stand in for the extra header, all tagged FAKEMATCH #4955 under the user's 2026-12-04 ruling
+Three forms in handy.cpp stand in for the extra header, all tagged FAKEMATCH gtasa-windows-matching#36 under the user's 2026-12-04 ruling
 ("anything tagged"):
 
 | form | what it places |

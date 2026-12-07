@@ -1,13 +1,13 @@
-# 2026-11-29: #3750 (own4) the last four own functions out of place: no backed form, three invented ones measured for a ruling, and one cause for TaskAnims and pathfind
+# 2026-11-29: sa_modern#3750 (own4) the last four own functions out of place: no backed form, three invented ones measured for a ruling, and one cause for TaskAnims and pathfind
 
-**Asked (maintainer, 2026-11-29):** after rpl's #4359 four own functions are out of place, and the draft switch #4308
+**Asked (maintainer, 2026-11-29):** after rpl's sa_modern#4359 four own functions are out of place, and the draft switch sa_modern#4308
 needs none: StencilShadows' 711160 and 7111f0, TaskAnims' `~CTaskComplexPlayHandSignalAnim` (61bdf0) and Timer's
 UpdateVariables (5618d0). Re-examine each with today's rules (rpl's implicit-member rule, the `??_G` and vtable-anchor
 rules, the `.pch` offset rule), land what's backed, and bring the rest as options with numbers.
 
 **Answer:** nothing backed gives any of the four, so this entry is docs only and src/ and tools/ don't change. Each has
 a form that puts its object fully in place with the same bytes and `.bss`, but each is invented, so they're measured
-for a ruling. Measured on main d958d637b (after #4359 and #4362): own **4**, copies (seq2) **198**, LINK 7 image
+for a ruling. Measured on main d958d637b (after sa_modern#4359 and sa_modern#4362): own **4**, copies (seq2) **198**, LINK 7 image
 **48,297** bytes differ (patched 46,752).
 
 ## The four, by cause
@@ -47,7 +47,7 @@ Black boxes are trial compiles of the unit with the build's flags and `.pch` (wp
   the units that inline them, while RemoveIpl and RemoveCollisionModels didn't (pth3: their copies sit in their head
   runs). ControlSubTask, which inlines RequestAnimations, is in place in the original, so it's the Remove pair only.
   No `.cpp` form reproduces it (pth3); it's a header or `.pch` difference not yet found. If one is, it frees both
-  objects (about 3.4 KB here and pth3's 5.2 KB) and retires #4216's Shutdown block.
+  objects (about 3.4 KB here and pth3's 5.2 KB) and retires gtasa-windows-matching#18's Shutdown block.
 - **Invented form (option A):** a dead forward call at the destructor's top, `if (0) UseFatHands(NULL);` (any later
   own function does: CreateSubTask, GetAnimIdForPed too). The destructor waits a round, and the unit is in the
   original's order with the same bytes and `.bss`. FAKEMATCH.
@@ -72,7 +72,7 @@ Black boxes are trial compiles of the unit with the build's flags and `.pch` (wp
 
 ## Numbers
 
-Per option on 57c29bc18's code (before #4359 and #4362), and together on d958d637b:
+Per option on 57c29bc18's code (before sa_modern#4359 and sa_modern#4362), and together on d958d637b:
 
 | | own out of place | copies (seq2) | LINK 7 image, bytes differ (patched) | `.bss` |
 |-|-|-|-|-|
@@ -90,8 +90,8 @@ three edits are `options-AST.patch` in the kit.
 
 ## For a ruling
 
-- A, S and T are each a FAKEMATCH with a cleanup issue if accepted, the same kind as #4349's dead reference: an
-  invented hold (A, S) or an inline written out against the DWARF (T). With all three, #4308's condition of 0 own
+- A, S and T are each a FAKEMATCH with a cleanup issue if accepted, the same kind as gtasa-windows-matching#23's dead reference: an
+  invented hold (A, S) or an inline written out against the DWARF (T). With all three, sa_modern#4308's condition of 0 own
   functions out of place is met.
 - The lead worth more than the forms: what made the original's CStreaming::RemoveAnimations and RemovePathRegion wait.
-  One answer frees TaskAnims (A unneeded) and pathfind (5.2 KB, #4216's Shutdown block).
+  One answer frees TaskAnims (A unneeded) and pathfind (5.2 KB, gtasa-windows-matching#18's Shutdown block).

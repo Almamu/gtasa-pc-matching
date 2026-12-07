@@ -19,7 +19,7 @@ Reads of a global's members in the dead block number them in that order in the g
 `SizeArg = TheCamera.m_cameraMatrix.GetRight().z;` then `.y` made right.y $46 and right.z $44 (they were $54 and $55),
 which turned one sum's order round on its own.
 
-The two together, six statements in the loop and 60 at the end, matched 723750 byte for byte (FAKEMATCH #2733). The
+The two together, six statements in the loop and 60 at the end, matched 723750 byte for byte (FAKEMATCH sa_modern#2733). The
 commute lines' term hashes (`h(n) = 32n ^ n >> 11`, a term `h(first) + 2 h(second) + 48`, 16 bits, terms sorted
 highest first) gave the orders of the five probes checked against it from their numbers, and with the members as they were they say the up row's
 x has to be 1199 to 1476: model the sums from one log, then probe for the numbers.

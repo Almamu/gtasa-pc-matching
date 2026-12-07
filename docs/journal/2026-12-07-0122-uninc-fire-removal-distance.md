@@ -1,7 +1,7 @@
-# 2026-12-07: a new fire's removal distance starts at 60 m, not its slot's last fire's (GTA_FIXES, uninC, #4427)
+# 2026-12-07: a new fire's removal distance starts at 60 m, not its slot's last fire's (GTA_FIXES, uninC, sa_modern#4427)
 
 An uninitialised read in PC's own code, found by uninC's fill differential of the Linux port over the game's reused
-static arrays (#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+static arrays (sa_modern#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** uninB's fill reached every pool slot and heap block, but not the static arrays whose entries a "find a free
 slot" loop hands out again. uninC filled each such entry with one byte at its init and whenever it was freed, here

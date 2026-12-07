@@ -27,8 +27,8 @@ With the if forms a caller that uses the result as a number tests the bool again
 `return CGeneral::GetRandomTrueFalse() ? 433 : 432;` (32 bytes). Written `if (...) return 433; return 432;` it matches;
 `InteriorGroup_c::SetupHousePeds` (5965e0) likewise matches with `else if (...) numPedsToCreate = 3; else ... = 4;` and
 not with `? 3 : 4` (301) or Android's `4 - CGeneral::GetRandomTrueFalse()` (304). The if/else body is in General.h now;
-the two callers are FAKEMATCH #2103.
+the two callers are FAKEMATCH sa_modern#2103.
 
 **Try:** where a stored random bool goes through `al` in the original, the if/else body is already the one in General.h.
 Where a ternary on the result loses a `setcc` straight into a sum, write the caller's choice as an if/else and tag it with
-#2103, which asks for one body that gives both.
+sa_modern#2103, which asks for one body that gives both.

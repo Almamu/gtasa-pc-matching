@@ -1,6 +1,6 @@
 # 2026-11-07: the rwstring chunk, which is seven RenderWare files
 
-**Done:** #380's 67 functions are eight objects of the SDK's `rwcore.lib`, each byte-identical to the game: `src/plcore/`'s
+**Done:** sa_modern#380's 67 functions are eight objects of the SDK's `rwcore.lib`, each byte-identical to the game: `src/plcore/`'s
 rwstring.c (11), rwgrp.c (11) and bacolor.c (2), `src/baresamp.c` (3), `driver/common/`'s palquant.c (19), ssematml.c (14)
 and cpuext.c (6), and `driver/d3d9/nodeD3D9SubmitNoLight.c`'s `_rwD3D9Im3DRenderClose` (1, the last function, filed here by
 position). 45 match: rwstring 10, rwgrp 10, bacolor 2, ssematml 14, cpuext 3, palquant 5, and `_rwD3D9Im3DRenderClose`.

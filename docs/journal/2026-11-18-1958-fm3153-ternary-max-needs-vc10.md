@@ -1,6 +1,6 @@
 # 2026-11-18: fm-3153, FindNextNodeWandering's ternary Max: blocked on VC10 (notes only)
 
-**Done:** picked up #3153 (`FAKEMATCH_Max` in src/Game/Control/pathfind.cpp, `CPathFind::FindNextNodeWandering`,
+**Done:** picked up sa_modern#3153 (`FAKEMATCH_Max` in src/Game/Control/pathfind.cpp, `CPathFind::FindNextNodeWandering`,
 451b70, dual with Steam's 4557c0). No variants measured, and the tag and code are unchanged.
 
 - **The cl 13 side can't tell the forms apart.** The compact exe's code is `equivalent` with either Maths.h's
@@ -19,4 +19,4 @@ the Max's operands bound to locals first, the `Width / 8.0f` operand computed be
 `>` swapped (`Max(...) < Magnitude()`), and the subtraction bound to a `CVector` local before `.Magnitude()`. If
 none gives Steam's order, the function goes back to `equivalent`, as the issue says.
 
-Refs #3153.
+Refs sa_modern#3153.

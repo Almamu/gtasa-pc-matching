@@ -1,4 +1,4 @@
-# 2026-12-04: a new plane's spawn point is tested against the buildings around it (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: a new plane's spawn point is tested against the buildings around it (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
 **Done.** SilentPatch's "slightly improved the spawning logic of planes" (SilentPatch for GTA SA, MIT, by Silent, used
 with his permission), rewritten as plain source under `GTA_FIXES` in `CPlane::FindPlaneCreationCoors` (Planes.cpp).
@@ -19,4 +19,4 @@ five points. PC's way (position for sector) finds no building at any of them; th
 four at street level (sectors 109,26 and 110,26) and nothing at 120 m. A plane spawn itself wasn't watched (the
 generator picks its points at random).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

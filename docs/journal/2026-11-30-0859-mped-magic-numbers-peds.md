@@ -1,4 +1,4 @@
-# 2026-11-30: (mped) magic numbers: peds, the player and cops (#4512, part of #4452)
+# 2026-11-30: (mped) magic numbers: peds, the player and cops (sa_modern#4512, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -16,6 +16,6 @@ About 25 literals.
 ## Decided
 
 - Ped.cpp's ammo caps (99999), the gang members' ammo, the cop types' accuracies and shoot rates, the ped's bone
-  table and the one-off physics, audio and fx floats stay as they are. The ammo cap wants Weapon.h's name from #4506.
-- PedFight's `mFlags & 8` is a handling flag: Vehicles' to name (#4498).
+  table and the one-off physics, audio and fx floats stay as they are. The ammo cap wants Weapon.h's name from sa_modern#4506.
+- PedFight's `mFlags & 8` is a handling flag: Vehicles' to name (sa_modern#4498).
 - PedIK.cpp's angle limits stay: they're the IK's tuning table, each used once.

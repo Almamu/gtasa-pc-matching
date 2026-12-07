@@ -12,4 +12,4 @@
   declaration moves the `edi` push and clear to where the original has them (a symptom).
 
 **Next:** the written-out product is a workaround that would want a FAKEMATCH issue if the function ever matches.
-With #1537 and #1540, every Vehicle.cpp function of 0x400 bytes or more still in asm is a draft.
+With sa_modern#1537 and sa_modern#1540, every Vehicle.cpp function of 0x400 bytes or more still in asm is a draft.

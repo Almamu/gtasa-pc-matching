@@ -1,6 +1,6 @@
 # 2026-11-16: fm5, getters and member reads checked against libGTASA's inlined calls
 
-**Done:** carried #2810's lever (the call line of each `DW_TAG_inlined_subroutine`) from invented locals to two more
+**Done:** carried sa_modern#2810's lever (the call line of each `DW_TAG_inlined_subroutine`) from invented locals to two more
 forms: the tagged sites of `FAKEMATCH (#` in src/Game, and every matched game function's member reads. libGTASA's
 r15c DWARF has `DW_AT_call_line` but no `DW_AT_call_column`, so the columns came from `lines.py --cols` where needed.
 
@@ -12,7 +12,7 @@ checked against Android's text and, where it differed, against line-diff's pairi
 A missing entry is no evidence, since a CSE'd getter leaves none. So a member read was only changed where an entry is
 on its line, or where Android's text has the getter.
 
-**Tags removed (2, #2103):** both GetRandomTrueFalse sites.
+**Tags removed (2, sa_modern#2103):** both GetRandomTrueFalse sites.
 
 - `CCarCtrl::ChoosePoliceCarModel` (421980): GetRandomTrueFalse is inlined at 2452 and the select's row is 2453:4. That
   is a statement one depth in, on the next line, so the original is an if/return and not Android's one-line
@@ -49,7 +49,7 @@ on its line, or where Android's text has the getter.
   and both CCutsceneObject functions, and VolumetricCloudsRender's vehicle arm. HandObject.cpp's comment said PC's
   GetMatrix would allocate. The bytes are the same either way, so that note is gone.
 
-**Tagged (#2814, new):**
+**Tagged (sa_modern#2814, new):**
 
 - `CTaskSimpleGunControl::ProcessPed`'s `m_eState`. GetWeaponState is inlined at 3743, and with the getter the function
   is 6 bytes off.
@@ -59,17 +59,17 @@ on its line, or where Android's text has the getter.
 
 **Tried, tags kept:**
 
-- #1164: TakePhotograph's operator- and Magnitude are both at 2543, which is Android's form and still doesn't match.
-- #2264: no route local, and GetSize is inlined once at 2239.
-- #2012: triId is int32 in the DWARF.
-- #2403: there is no inlined constructor at 1949, so the dead VecTarget leaves no entry.
-- #1691: there is no bDoSound local.
-- #454 (Ropes): DotProduct is inlined at 692. That is Android's text, which stays the asm's loser.
-- #811: Android's LIB_KeyboardIsDown is mobile's.
-- Dead flag blocks (#2721, #2730, #2751, #2739): a block folded away leaves no inlined entry. The DWARF's only
+- sa_modern#1164: TakePhotograph's operator- and Magnitude are both at 2543, which is Android's form and still doesn't match.
+- sa_modern#2264: no route local, and GetSize is inlined once at 2239.
+- sa_modern#2012: triId is int32 in the DWARF.
+- sa_modern#2403: there is no inlined constructor at 1949, so the dead VecTarget leaves no entry.
+- sa_modern#1691: there is no bDoSound local.
+- sa_modern#454 (Ropes): DotProduct is inlined at 692. That is Android's text, which stays the asm's loser.
+- sa_modern#811: Android's LIB_KeyboardIsDown is mobile's.
+- Dead flag blocks (gtasa-windows-matching#6, sa_modern#2730, sa_modern#2751, sa_modern#2739): a block folded away leaves no inlined entry. The DWARF's only
   const-0 local there is roadblocks' bPlaceOnSide, which is Android's.
 
-**Not touched:** Camera.cpp, Automobile.cpp, WaterLevel.cpp (#287), audio, TaskPlayer, pickups' CPickup::Update (a
+**Not touched:** Camera.cpp, Automobile.cpp, WaterLevel.cpp (sa_modern#287), audio, TaskPlayer, pickups' CPickup::Update (a
 draft) and TaskCollisionResponse.
 
 **Learned:** a member read the scan flags is a cheap check. Where libGTASA inlines the getter on the read's line, the

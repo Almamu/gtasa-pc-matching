@@ -5,13 +5,13 @@ Family: calls
 **Symptom:** a unit's copies are out of the original's order in a way that looks like include order, but no single
 include line moved or inserted fixes it: pred4's search of every single move
 ([the include-move predictor](2026-11-29-1046-libclang-tags-each-il-body-with-its-include-piece-so-the-predictor-searches-include-moves-and-finds-8-copies-only-ones-in-25234.md))
-and wp4's single-line sweep (#3751 [7249447345](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7249447345))
+and wp4's single-line sweep (sa_modern#3751 [7249447345](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7249447345))
 found nothing more for carctrl, which still had 5 copies out (1,251 image bytes). Each line tried alone either changes
 nothing or puts another copy out.
 
-**Try:** read the run as a chain of first parse places and move the lines together (mrg, #4372, merged 17:12Z; #3750
+**Try:** read the run as a chain of first parse places and move the lines together (mrg, sa_modern#4372, merged 17:12Z; sa_modern#3750
 [7259413972](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259413972); zsrv's scratch
-`fm/mrg/s/carctrl`). carctrl is on the empty `.pch` (#4346), so every copy is an own body at its header's first parse
+`fm/mrg/s/carctrl`). carctrl is on the empty `.pch` (sa_modern#4346), so every copy is an own body at its header's first parse
 place, and:
 
 - **M2.** A header first reached through a parent takes the parent's place, and the parent brings its other children
@@ -32,13 +32,13 @@ carctrl's steps, each a scratch compile with the real flags (copies out):
 | the same without matrix.h | 1 |
 
 The landed list is src/Game/Control/carctrl.cpp:1-14 (`<math.h>`, Debug.h, Vector2D.h, matrix.h, ColModel.h, player.h)
-and :46-52 (Vehicle.h, TaskTimer.h ahead of Events.h), each with the addresses in a comment. #1328's "player.h first"
+and :46-52 (Vehicle.h, TaskTimer.h ahead of Events.h), each with the addresses in a comment. sa_modern#1328's "player.h first"
 (FindPlayerCoors's symbol number in GetAIHeliToAttackPlayer, 42f3c0) no longer binds: carctrl.obj is the same in all
 335 sections, only the `$L`/`$T` unwind labels renumber, and 42f3c0 matches at every shift from -32 to +31. Gates:
 copies 5 → 0, image 41,919 → 40,161 on its base (-1,758), seq3 165 → 160, strict byte-exact 18,586 → 18,670, 0
 SUSPECT, pairreg 4 fixed and 0 regressed, cwprobe `--full` the same as main's.
 
-**Each line graded** (aud141's strict audit of the merged squash 243b43836 against its parent, #3750
+**Each line graded** (aud141's strict audit of the merged squash 243b43836 against its parent, sa_modern#3750
 [7260110123](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260110123), PASS; scratch
 `fm/aud141/s/carctrl/x1..x8`, each dropping or reverting one line, base 5, head 0):
 
@@ -53,7 +53,7 @@ SUSPECT, pairreg 4 fixed and 0 regressed, cwprobe `--full` the same as main's.
 | Vehicle.h, moved | SetIsHandbrakeOn, GetSteerAngle, SetGasPedal, SetBrakePedal at 420dc0-420e00 | 2 (x6) |
 | TaskTimer.h, new | CTaskTimer::Set/IsOutOfTime at 420e10/420e30, ahead of Events.h's 420e60 | 2 (x7) |
 
-Every line has copies of its own at its place, so all eight are copies-only (12:43Z) and none is IL-only (#4331), and
+Every line has copies of its own at its place, so all eight are copies-only (12:43Z) and none is IL-only (gtasa-windows-matching#22), and
 every line is needed. That's the check of
 [the copies-only file](2026-11-28-1901-an-include-line-is-copies-only-when-the-originals-run-has-that-headers-own-copies-there-and-il-only-when-it-is-there-for-byte-room.md),
 done line by line.

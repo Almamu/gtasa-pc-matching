@@ -15,6 +15,6 @@ had shifted every later `RwEngineInstance` load by one register). For the consta
 inside the body (`constant = 6 + base * 2;` with no `+= 8`): VC6 strength-reduces it and sets it up in the preheader
 (356 -> 354, the directional-light loop exact). A call result pushed before the other arguments are set up
 (`call [ecx+0ch]` then `lea edx, &shader; push edx; push eax`) is the same rule as rw7's pointer arguments: a separate
-statement into a local (294 -> 290). All three are tagged FAKEMATCH (#2898), as their names are made up. A quick way
+statement into a local (294 -> 290). All three are tagged FAKEMATCH (sa_modern#2898), as their names are made up. A quick way
 to see a rotor shift: list the register of every `mov reg, [RwEngineInstance]` in both objects and line the strings
 up (`dacdac...` against `cdacda...`).

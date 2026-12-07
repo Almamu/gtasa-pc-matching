@@ -1,4 +1,4 @@
-# 2026-11-18: hd57, `.bss` defined in the original's order for 18 game files (#2746)
+# 2026-11-18: hd57, `.bss` defined in the original's order for 18 game files (sa_modern#2746)
 
 **Done:**
 - 18 game files' own `.bss` defined so that the precompiled header lays it out as the original has it, and placed with

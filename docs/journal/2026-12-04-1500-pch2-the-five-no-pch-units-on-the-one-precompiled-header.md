@@ -1,8 +1,8 @@
-# 2026-12-04: the five no-PCH units on the one precompiled header (#4885, pch2)
+# 2026-12-04: the five no-PCH units on the one precompiled header (gtasa-windows-matching#34, pch2)
 
 **Done:** AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay compile with
-precompiled.h. No unit has `PrecompiledHeader` `NotUsing` any more, so the no-PCH exception (#3750, 2026-11-25) is empty
-and its comment in ide/vs2025/gtasa.vcxproj goes. Each unit reads headers only for their IL, tagged FAKEMATCH #4966
+precompiled.h. No unit has `PrecompiledHeader` `NotUsing` any more, so the no-PCH exception (sa_modern#3750, 2026-11-25) is empty
+and its comment in ide/vs2025/gtasa.vcxproj goes. Each unit reads headers only for their IL, tagged FAKEMATCH gtasa-windows-matching#37
 under the user's 2026-12-04 ruling ("anything tagged"):
 
 | unit | pad(s), where | the window it hits |

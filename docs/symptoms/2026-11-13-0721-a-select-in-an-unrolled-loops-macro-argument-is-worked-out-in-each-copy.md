@@ -14,6 +14,6 @@ difference and isn't. `CVehicle::DoHeadLightBeam` (6e0e20): 319 bytes off, 9 byt
 **Try:** count the shifts on each side before reading the order of anything. cl unrolls after it has looked for common
 subexpressions, and with the `?:` inside the macro's argument each copy keeps a product of its own. With the select in
 a local ahead of the macro (`uint8 alpha = col; if (i == 2 || i == 3) alpha = 0;`) the three copies share one, and
-the function matches (a FAKEMATCH, #2165, as Android has no local). The five vertices written out with no loop match
+the function matches (a FAKEMATCH, sa_modern#2165, as Android has no local). The five vertices written out with no loop match
 too. Not matching: the positions in a loop and the colours written out (300 bytes), all positions and then all
 colours (300), the colours first (290).

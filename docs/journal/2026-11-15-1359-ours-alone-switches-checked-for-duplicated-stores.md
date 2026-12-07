@@ -1,7 +1,7 @@
-# 2026-11-15: #2642's switched lines checked for duplicated stores
+# 2026-11-15: sa_modern#2642's switched lines checked for duplicated stores
 
-**Done:** went through every hunk #2642 changed (165 lines, 63 units) for a statement it made appear twice, or a store
-overwritten or never read. The two-store `merge` hunks were done by hand in #2642, and none of them duplicated a store:
+**Done:** went through every hunk sa_modern#2642 changed (165 lines, 63 units) for a statement it made appear twice, or a store
+overwritten or never read. The two-store `merge` hunks were done by hand in sa_modern#2642, and none of them duplicated a store:
 RenderReflections and ProcessVerticalLineUsingCache only swap the two stores, and libGTASA's rows put them in Android's
 order (Coronas.cpp 1472 then 1473, PointLights.cpp 748 then 749). `Minutes = Minutes % 100` and train's
 `WheelHeight += ...` are new stores that are read on the next line. The one store nothing reads, `pModelInfo` in
@@ -12,7 +12,7 @@ inlined GetModelInfo at line 223. `fMaxAudioZoneVolume + ...` reads the declarat
 Spot-checked 14 switched functions with `tools/line-diff.py` (412aa0, 424ce0, 5db3d0, 544d50, 5435c0, 5f01a0, 5003a0,
 4eac30, 732a40, 5e4c50, 692e80, 6f6030, 44ca40, 717d30). Only one switched line was still flagged.
 
-**Fixed:** `CEscalator::Update` (717d30). #2642 changed the step's `m_pMat->tx` to Android's `GetMatrix().tx` but kept
+**Fixed:** `CEscalator::Update` (717d30). sa_modern#2642 changed the step's `m_pMat->tx` to Android's `GetMatrix().tx` but kept
 `m_pMat->ty` and `m_pMat->tz` on the next two lines. The original has all three statements on one line, and its columns
 repeat every 37 characters (41 in the two `StepC` loops), which is the length of `pSteps[C]->GetMatrix().tx = Coors.x; `,
 so all three use `GetMatrix()` as Android writes them. With that change, all three of the loops' `col` hunks are gone,

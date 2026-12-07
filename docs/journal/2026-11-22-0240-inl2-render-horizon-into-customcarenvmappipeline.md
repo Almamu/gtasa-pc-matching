@@ -1,10 +1,10 @@
-# 2026-11-22: #3751 (inl2) CClouds::RenderHorizon and IsEnvirinmentMappingSupprted into CustomCarEnvMapPipeline.cpp
+# 2026-11-22: sa_modern#3751 (inl2) CClouds::RenderHorizon and IsEnvirinmentMappingSupprted into CustomCarEnvMapPipeline.cpp
 
 **Done:** the two functions clouds.cpp defined at 5d8870 and 5d8980 are CustomCarEnvMapPipeline.cpp's now. The original
 has them between that file's CalculateEnvMapTransScale (5d8590) and GetFXMatEnvTexture (5d89d0), in the run of its own
 code, and the light RenderHorizon fills (`specularLight`, c02cb0) is the first of that file's .bss. Their config/matched/
 rows and their four labels moved with them. The constants they use (`__real@3e800000` and the rest) are first defined
-by earlier objects, so no data row moved. `link7.py --compare` on main after #3781: COMDATs from another object 1,224
+by earlier objects, so no data row moved. `link7.py --compare` on main after sa_modern#3781: COMDATs from another object 1,224
 to 1,112, functions out of place 910 to 908, objects out of order 150 to 149. No byte changed.
 
 **Learned:**

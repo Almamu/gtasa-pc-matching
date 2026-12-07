@@ -1,7 +1,7 @@
 // text.h, then Pad.h, ahead of Frontend.h (include order fitted to the original's layout, maintainer's ruling
-// 2026-11-28 12:43Z, #3750): the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then
+// 2026-11-28 12:43Z, sa_modern#3750): the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then
 // 572d90), and of the two held header bodies Pad.h's CMousePointerStateHelper() (574330) comes out ahead of Frontend.h's
-// GETTIMEINMILLISECONDS (574340). cl 13 writes held bodies in the order it parsed them, so Pad.h is read first (#4475)
+// GETTIMEINMILLISECONDS (574340). cl 13 writes held bodies in the order it parsed them, so Pad.h is read first (sa_modern#4475)
 #include "../Text/text.h"
 #include "../Core/Pad.h"
 #include "Frontend.h"
@@ -38,14 +38,14 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
-// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. It sits
+// Was FAKEMATCH sa_modern#2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on gtasa-windows-matching#16. It sits
 // in Frontend.cpp's run of header inline copies (fm7), after Pad.h's GetRightMouseButtonJustDown, so it's most likely a
 // header inline this file used. EmptyFrontendFunction2 is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. (Its
 // neighbour at 572d90 was CMousePointerStateHelper::Init's copy, Pad.h.) It's defined here, ahead of
 // GenericGameStorage.h, as cl writes a function where its body is parsed: the original's run has
 // CGenericGameStorage::GetSlot's copy (572eb0) after it (definition order fitted to the original's layout, untagged:
-// maintainer's ruling 2026-11-28 12:43Z, #3750; #3751 wp5)
+// maintainer's ruling 2026-11-28 12:43Z, sa_modern#3750; sa_modern#3751 wp5)
 void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
 {
 }
@@ -66,11 +66,11 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 #include "../Core/Main.h"
 
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
-// original's files before AnimManager.cpp, its first direct reference, call (#3752)
+// original's files before AnimManager.cpp, its first direct reference, call (sa_modern#3752)
 
 #include "../Audio/AEUserRadioTrackManager.h"
 
-// The numbers left bare in this file (#4452) are the menus' layout: places and sizes on the DEFAULT_HUD_WIDTH x
+// The numbers left bare in this file (gtasa-windows-matching#32) are the menus' layout: places and sizes on the DEFAULT_HUD_WIDTH x
 // DEFAULT_HUD_HEIGHT screen that StretchX/StretchY scale, font scales, CRGBA components and full alpha, and fade steps,
 // each used once or twice; Android's Frontend.cpp writes them as literals too, so no name is known for them.
 // Frontend.h names the ones the menus share (MENU_*, SLIDER_*).
@@ -114,7 +114,7 @@ char *FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
 
 // Android's place, ahead of Initialise. It calls SetDefaultPreferences, defined further down, so cl holds it, and it
 // comes out after SmallMessageScreen and the held copies of CMousePointerStateHelper() and GETTIMEINMILLISECONDS,
-// ahead of Initialise, as the original has it (574350) (#3751 fea)
+// ahead of Initialise, as the original has it (574350) (sa_modern#3751 fea)
 CMenuManager::CMenuManager()
 {
     CurrentPadInUse = 0;
@@ -1468,7 +1468,7 @@ void CMenuManager::PrintStats()
     CFont::PrintString(StretchX(STATS_X), StretchY(57.0f), RatingNumber);
 }
 
-// (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (#2970). The requirement below was met from the
+// (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (gtasa-windows-matching#14). The requirement below was met from the
 // other side: seven `KeepIt(i);` probes in the section test's block move the test's last $T to 1057 and the CRect's to
 // 1061 (a c1 pool), which needs cvt(j + 1) at tv1553-1554, i.e. 7 MORE late temps ahead of the test than the plain
 // text, with no extra early pool. The section loops are for loops again (+2), the zoom's two (MAP_OFFSET_ - 140.0f)
@@ -1500,8 +1500,8 @@ void CMenuManager::PrintStats()
 //   of the test, dead `if (bDebug)` probes (+1 early pool), PlayerCoors' other forms, the zone-test brackets.
 // (asm27, 2026-11-16) With registers and esp slots masked too: 10 lines, x57's two CRect products and the alignment
 // jump. No statement difference (every constant, load, store and argument agrees), so the operand rank is all of it.
-// (pm3, 2026-11-16) Code unchanged. #2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
-// measured with the commute log and #2513's pool replay (slack.py): c0 (early temps) has slack 0 and deficit 32, c1
+// (pm3, 2026-11-16) Code unchanged. sa_modern#2803's requirement (cvt(j + 1) at tv1537/1538, now tv1550) against the new levers,
+// measured with the commute log and sa_modern#2513's pool replay (slack.py): c0 (early temps) has slack 0 and deficit 32, c1
 // (locals, $T, inline params) slack 16 and deficit 16, and the last c1 pool ahead of the late temps (1376) is opened by
 // the black border CRects' split members. (1) DWARF locals: Menu_MapRender adds nothing ahead of the loop; `Int32 i, j;`
 // ahead of xxx or max_n leaves every tv and $T. (2) Getters: CTimer::GetCurrentTimeInPauseMode() at the three timer
@@ -1520,9 +1520,9 @@ void CMenuManager::PrintStats()
 // jmp/lea that follows from those bytes. By the rules: no DWARF local can be added (Android's PrintMap is empty;
 // Menu_MapRender's section loop has only i and j, its located-but-unused locals disc/zero/x1-y2/borderSize belong to
 // the mobile-only visited-zone mask, and halfy/columnPoint have no location); no scratch turn, region cut or layout is
-// involved, so #2783's coalesced load, #2778's bracket sweep and #2792's layout lever don't apply. It's operand rank
+// involved, so sa_modern#2783's coalesced load, sa_modern#2778's bracket sweep and sa_modern#2792's layout lever don't apply. It's operand rank
 // only: a product puts tvN first when 64N - 65536 > 32n against `$Tn`. The test's last `$T` and the CRect's last are
-// late-split numbers (#2785) exactly 4 apart ($1025, $1029) under every probe tried: 1-16 ints at the top, 1-24 unused
+// late-split numbers (sa_modern#2785) exactly 4 apart ($1025, $1029) under every probe tried: 1-16 ints at the top, 1-24 unused
 // float references after yyy, 8-24 ints in the if-block, 1-24 KeepIt(InOptionsMenu) statements there, 1-24 nested KeepIts in the
 // CRect's last argument, and a named CRect (same bytes). They all move both together, or the test's other products
 // break once their `$T`s stop reusing old numbers (3 or more top ints). So only the tvs can move: cvt(j + 1) must be
@@ -1540,14 +1540,14 @@ void CMenuManager::PrintStats()
 // the same with `m_field5a && !m_field5b` as nested ifs, the Z test as two ifs with a goto or with `!= 0`, and the
 // first DrawRect's sizes cast to float (byte-neutral, no change). The zoom's `ScreenPos.x - MAP_OFFSET_X - 140.0f`,
 // MAX for the 70.0f floor and PlayerPos built straight from the call change the code. So d = 4 isn't found yet.
-// (tvapply, 2026-11-15) With #2579's late-temp log: the late temps start at tv1440 and tv1528 is the 89th, all made by
+// (tvapply, 2026-11-15) With sa_modern#2579's late-temp log: the late temps start at tv1440 and tv1528 is the 89th, all made by
 // the function VN walk ahead of the section test (6 for the Z key test, 2 per member store, 23 for the zoom block, 12
 // for max_n..max_e, 6 for xxx/yyy, 8 for `m_field5a && !m_field5b`, 2 parens in the first DrawRect's CRect). With k
 // more c1 symbols ahead of the loop's $Ts and d fewer late temps ahead of tv1550, the test (tv first against $1025) and
 // the CRect ($T first against $1029) both hold only for 2d + k = 24, 25 or 26, and k can't pass c1's slack of 16. The
 // only byte-neutral removals are the two `(MAP_OFFSET_ - 140.0f)` brackets (d = 2); max_n..yyy declared first and then
 // assigned keeps every $T. So no natural form found.
-// (symnum, 2026-11-15) Redone with #2565's rule and the sym/free hooks. The `$T`s in the products are the inlined
+// (symnum, 2026-11-15) Redone with sa_modern#2565's rule and the sym/free hooks. The `$T`s in the products are the inlined
 // StretchX/StretchY return temporaries (two returns, so kept): each site holds two c1 numbers (new_size and the return
 // temporary, which reuses the freed `this`), so the section test's are $939/$953/$957/$1025 and the CRect's
 // $1035/$1033/$1031/$1029. Named locals get their numbers in pass 1, before the inliner, so wherever they're declared
@@ -1667,7 +1667,7 @@ void CMenuManager::PrintMap()
             NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + MAP_LIMIT_HALF_SIZE);
         else if (ScreenPos.y > MAP_OFFSET_Y + MAP_LIMIT_HALF_SIZE)
             NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + MAP_LIMIT_HALF_SIZE);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH gtasa-windows-matching#14).
         // the two redundant (MAP_OFFSET_ - MAP_LIMIT_HALF_SIZE) brackets are 2 of the late temps the section test needs
         else if (ScreenPos.x < MAP_OFFSET_X - MAP_LIMIT_HALF_SIZE)
             NEW_MAP_SCALE -= (MAP_OFFSET_X - MAP_LIMIT_HALF_SIZE) - ScreenPos.x;
@@ -1677,7 +1677,7 @@ void CMenuManager::PrintMap()
             NEW_MAP_SCALE = MAP_SMALL_MIN_SCALE;
     }
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH gtasa-windows-matching#14).
     // the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
     float SECTION_SCALE = (NEW_MAP_SCALE / (RADAR_NUM_TILES / 2));
     float SECTION_BLANK_SCALE = (NEW_MAP_SCALE / 5.0f);
@@ -1731,7 +1731,7 @@ void CMenuManager::PrintMap()
                         xxx + StretchX(SECTION_SCALE) * (i + 1) < max_e + StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * (j + 1) < max_s + StretchY(SECTION_SCALE))
                     {
-                        // FAKEMATCH (#2970): a probe (no code). Its IL keeps one more early temporary from the import
+                        // FAKEMATCH (gtasa-windows-matching#14): a probe (no code). Its IL keeps one more early temporary from the import
                         // to its own inline expansion, so at the test's StretchX/Y expansions the early class opens
                         // pool 1024 before the locals do: the test's last $T is 1057, the CRect's four 1061-1067 (not
                         // 1025, 1029-1035), and these rank ahead of tv1546/tv1553, so the CRect multiplies each Stretch
@@ -1769,7 +1769,7 @@ void CMenuManager::PrintMap()
         CRadar::DrawRadarGangOverlay(true);
         if (CTheZones::ZonesRevealed < MAP_ZONES_REVEALED_FOR_ALL_BLIPS)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH gtasa-windows-matching#14).
             // do-whiles for for loops (same bytes, 4 early temporaries fewer)
             i = 0;
             do
@@ -1846,7 +1846,7 @@ void CMenuManager::PrintMap()
 
                 Int32 y_position = StretchY(127.0f);
                 Int32 x_position = StretchX(160.0f);
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH gtasa-windows-matching#14).
                 // a guarded do-while for the for loop (same bytes, early temporaries fewer)
                 i = 0;
                 if (CRadar::MapLegendCounter > 0)
@@ -3122,7 +3122,7 @@ void CMenuManager::ProcessFileActions()
                 if (fid > 0)
                 {
                     CFileMgr::CloseFile(fid);
-                    // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2113).
+                    // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2113).
                     // found_pack is already true here. The second copy of the constant gives
                     // found_pack ebx ahead of SaveSucessFull, and the load case's two `true`s bl
                     // (docs/symptoms/2026-11-13-0337-*). Not an S1 copy (m1s1): found_pack assigned on every path

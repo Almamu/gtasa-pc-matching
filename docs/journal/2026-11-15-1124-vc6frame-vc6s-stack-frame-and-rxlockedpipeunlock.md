@@ -1,10 +1,10 @@
 # 2026-11-15: VC6's stack frame read from C2.DLL; RxLockedPipeUnlock matches (vc6frame)
 
-**Question:** how VC6's C2 (9044) gives stack slots to locals, `$T`s and spills, for the five RW drafts #2619 left as
+**Question:** how VC6's C2 (9044) gives stack slots to locals, `$T`s and spills, for the five RW drafts sa_modern#2619 left as
 "frame layout" (754e20, 7578c0, 7c9680, 805f40, 8149e0).
 
 **Answer, from the binary (a copy of C2.DLL in IDA):** the same four steps as cl 13's (docs/decompiling.md#the-stack-frame,
-#2554). The driver (1070dafa) lists the variables (1070ddc4: blocks in their order, each real instruction's sources then
+sa_modern#2554). The driver (1070dafa) lists the variables (1070ddc4: blocks in their order, each real instruction's sources then
 destinations, every operand naming a C2 temp, local/`$T` or argument still in memory counts 1, and a call's alias operand
 counts 1 for each of its members), keeping the list by size ascending, then references descending, a variable moving
 up only past same-size ones with strictly fewer (10713312); then works out liveness and conflicts per block with the

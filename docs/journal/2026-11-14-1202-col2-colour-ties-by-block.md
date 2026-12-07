@@ -1,6 +1,6 @@
 # 2026-11-14: 6513a0's tie and 695090's 1, block by block (col2)
 
-**Done:** set up #2451's kit (helpers/idareg: hk.py `block`, xp.py) on this worktree's logging C2.DLL only, restored
+**Done:** set up sa_modern#2451's kit (helpers/idareg: hk.py `block`, xp.py) on this worktree's logging C2.DLL only, restored
 afterwards, and added `pb.py` (each range's per-block contribution to its prio in a given priority pass, with the
 block's w and n), kept in this worktree's build/idareg. Tried natural variants of both drafts and read their prio.
 

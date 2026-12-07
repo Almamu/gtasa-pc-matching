@@ -13,8 +13,8 @@ divides by constants ([decompiling.md#floats](../decompiling.md#floats-floats)),
 `DEGTORAD(euler->x)` into the next line's `tx = rx * 0.5f` (BoneNode.cpp:322-328) and folds the 1/180 into the 0.5f.
 A bracket stops it. BoneNode's copy `#define DEGTORAD(x) (((x) * PI) / 180.0f)` (BoneNode.cpp:13) and the call sites'
 own brackets, `rx = (DEGTORAD(euler->x));` (BoneNode.cpp:322-324), give four levels in all and match. Written out with
-fewer brackets it's 8 to 14 bytes off (mac, #4071). The brackets are there only to steer cl, so the copy stays tagged
-`FAKEMATCH (#4061)` (BoneNode.cpp:8-13). aud45 (#4074) re-ran the 218 bytes and kept the tag.
+fewer brackets it's 8 to 14 bytes off (mac, sa_modern#4071). The brackets are there only to steer cl, so the copy stays tagged
+`FAKEMATCH (sa_modern#4061)` (BoneNode.cpp:8-13). aud45 (sa_modern#4074) re-ran the 218 bytes and kept the tag.
 
 Where the variant differs from its home only in brackets that don't split a float chain, the home gives the same
 bytes, and the copy goes:

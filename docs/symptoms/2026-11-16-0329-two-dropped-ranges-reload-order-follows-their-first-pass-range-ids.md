@@ -11,5 +11,5 @@ both), and the two split pieces take new ids in the reverse of that order, so th
 
 **Try:** the low range ids follow the file's symbol numbering, so the order is count-fragile: in-body named locals
 declared ahead of the variable move it. In 51b850 one to three unused `int32 nPadN = 0;` before curTime changed
-nothing and four to eight matched (tagged FAKEMATCH #2756, as nothing backs them). Check the build, not only
+nothing and four to eight matched (tagged FAKEMATCH sa_modern#2756, as nothing backs them). Check the build, not only
 `--flags /DNONMATCHING`, before accepting a function in a file with NONMATCHING header members.

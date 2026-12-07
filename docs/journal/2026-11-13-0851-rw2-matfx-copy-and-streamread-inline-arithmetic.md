@@ -1,7 +1,7 @@
 # 2026-11-13: rw2, rpmatfx.c's MatFXMaterialCopy and MatFXMaterialStreamRead: the inline arithmetic, no code change
 
-Task: the next of rw1's RenderWare drafts that differ in inlining, with the logging VC6's inliner lines (PR #2117).
-Claimed `MatFXMaterialCopy` (810d20) and `MatFXMaterialStreamRead` (811410) on #382.
+Task: the next of rw1's RenderWare drafts that differ in inlining, with the logging VC6's inliner lines (PR sa_modern#2117).
+Claimed `MatFXMaterialCopy` (810d20) and `MatFXMaterialStreamRead` (811410) on sa_modern#382.
 
 **Done**
 - Read both drafts' logs and worked out what the original's calls need. Nothing in the code changed: the findings are

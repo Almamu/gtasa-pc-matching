@@ -1,6 +1,6 @@
 # 2026-11-07: CVisibilityPlugins from source
 
-**Done.** All 105 functions of `Game/RwStuff/VisibilityPlugins.cpp` (#324) match, the file's inlines included: `CLinkList`'s
+**Done.** All 105 functions of `Game/RwStuff/VisibilityPlugins.cpp` (sa_modern#324) match, the file's inlines included: `CLinkList`'s
 constructors, `Init`, `Shutdown`, `Clear`, `Remove` and `InsertSorted`, and `CLink`'s `Insert`, `Remove` and `GetPrevious`,
 which cl emits here for both types.
 
@@ -11,4 +11,4 @@ functions are byte returns, as `setne al` with no `xor` shows. Without `#include
 gets written: `--all` calls that a function going to two addresses, and a draft elsewhere fails to link.
 
 **Decided.** `setAtomicVisibilityFlagsCB` and `clearAtomicVisibilityFlagsCB` keep the asm's names, not Android's
-`setClumpForAllAtomicsFlagCB`, as `try-func` checks them against the labels. `RenderWeaponPedsForPC`'s two steps are #814.
+`setClumpForAllAtomicsFlagCB`, as `try-func` checks them against the labels. `RenderWeaponPedsForPC`'s two steps are sa_modern#814.

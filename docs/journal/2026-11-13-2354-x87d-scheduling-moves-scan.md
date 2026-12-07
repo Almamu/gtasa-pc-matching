@@ -6,7 +6,7 @@
   places next to an x87 one) over every game draft, compiled with the logging compiler (381 pairs in 41 drafts).
 - `CBike::ProcessControl` (6b9250): the two instructions at 6b96db were the end of a capped scheduler region (82 nodes
   from the turn resistance's `fld` to `mov edx, $T`). Android's `TurnResistance.x *= 1.0f / (1.0f + ...)` (and `.y`)
-  for the draft's `/=` has a bracket round each sum, one `#615` node each, so the region ends at `sub esp, 12` and the
+  for the draft's `/=` has a bracket round each sum, one `sa_modern#615` node each, so the region ends at `sub esp, 12` and the
   next region issues the TurnResistance copy's loads before `mov ecx, esp`, as the original does. 13 -> 7 masked
   instructions, 1377 -> 1372 bytes; with the 8 dummies free1/free4 measured it's 4 bytes (only the first wheelie
   chain's `m_fBarSteerAngle` left), so the missing symbol count is still the gap. The same shape as `ProcessBoatControl`

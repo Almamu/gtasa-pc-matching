@@ -9,7 +9,7 @@ The decompilation is split into chunks, one GitHub issue each, for people and ag
 Each issue is labelled `decomp-chunk`, plus `game` or `renderware`, and covers one source file, or part of one when a
 file is too big for an issue. The body lists the functions with their address and size. There were 384, and libraries
 have none, as they aren't decompiled. All of them are closed: `tools/issues.py`, which wrote them from
-`config/functions.csv`, went in #4886.
+`config/functions.csv`, went in sa_modern#4886.
 
 ## Taking a chunk
 
@@ -19,7 +19,7 @@ have none, as they aren't decompiled. All of them are closed: `tools/issues.py`,
    [decompiling.md](decompiling.md); agents can use the `match-chunk` skill).
 4. **Check** it ([Before a pull request](#before-a-pull-request)).
 5. **Open a pull request** that references the issue, `Closes #N` once every function of the chunk matches and `Refs #N`
-   otherwise. Start the title with the issue number (`#142: CEntity's position functions`), so that the list shows which
+   otherwise. Start the title with the issue number (`sa_modern#142: CEntity's position functions`), so that the list shows which
    issue each change belongs to. Draft pull requests are welcome for work in progress.
 6. **Landing it is the maintainer's job**, conflicts included. Open pull requests are squash-merged into `main`
    ([Landing pull requests](#landing-pull-requests)), so stop at the open pull request, and open it as a draft if it isn't finished. Once it's
@@ -49,7 +49,7 @@ have none, as they aren't decompiled. All of them are closed: `tools/issues.py`,
 
 - A function is done when `tools/build.py` ends in `matches` with it: the build is the record. Whatever it places from
   `src/` counts as matching (`config/matched/` and `config/data/` listed it, and `try-func.py --accept`/`--draft`
-  wrote them, until #4886). `tools/try-func.py SOURCE` compares a file's functions with the original's as you work.
+  wrote them, until sa_modern#4886). `tools/try-func.py SOURCE` compares a file's functions with the original's as you work.
 - **Work in progress** stays in `src/`, in `#ifdef NONMATCHING` with a comment saying what differs, until it matches;
   only a build that defines NONMATCHING links it ([decompiling.md](decompiling.md#non-matching-builds)).
 - **Bytes the crack rewrote don't stop a function**: if what differs is only the forms the crack reassembled some functions in,
@@ -87,7 +87,7 @@ What each says:
   patcher `tools/postlink/postlink.c`, then the cl-built SecuROM pass `tools/securom/securom.c`), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
   (`link/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
   as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
-  by a script until #4477, and #4478 retired it.
+  by a script until sa_modern#4477, and sa_modern#4478 retired it.
 - `try-func.py --all` compares every function the matching link places from `src/` (LINK's map, one name an address:
   `tools/placed.py`) against `build/gta_sa_original.exe`: matching ones byte for byte, equivalent and dual ones
   (`tools/securom/securom.csv`) instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
@@ -98,21 +98,21 @@ What each says:
   which the non-matching build and a mod need ([decompiling.md](decompiling.md#non-matching-builds)).
 - `link/gta_sa.rsp` is what LINK links by, the order's source of truth; the sha256 proves it. `link7.py
   --check-response`, which held it to an order derived from `config/matched/` and `config/data/`, was gate 6 until
-  #4886.
-- `gen-ide.py --check` also holds `link/lib/`'s archives (their own source since #4817) to the Matching units of
-  `ide/vs2025/`'s renderware, zlib and libpng projects (archives.problems; `link7.py --check-response` did until #4886).
-- `gen-ide.py --check` says whether `ide/vs2025/`'s projects, the canonical ones (#4817), have every file of `src/`
+  sa_modern#4886.
+- `gen-ide.py --check` also holds `link/lib/`'s archives (their own source since sa_modern#4817) to the Matching units of
+  `ide/vs2025/`'s renderware, zlib and libpng projects (archives.problems; `link7.py --check-response` did until sa_modern#4886).
+- `gen-ide.py --check` says whether `ide/vs2025/`'s projects, the canonical ones (sa_modern#4817), have every file of `src/`
   as an item and nothing that isn't there, and whether the other IDEs' projects and `ide/matching.targets` are what
   gen-ide.py derives from them ([ide/README.md](../ide/README.md#keeping-them-current)). tools/build.py compiles the
   units those projects have, with their compilers, flags and precompiled headers (`tools/project.py`), so a file
   missing from them isn't compiled by any build. It also
   checks libjpeg's and libpng's patched copies, `thirdparty/prepared/`, which build.py and the IDEs' Matching compile
-  (upstream's with `thirdparty/patches/` applied, written by `tools/libsource.py`, #4817).
+  (upstream's with `thirdparty/patches/` applied, written by `tools/libsource.py`, sa_modern#4817).
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
 - `securom.py --check-tool` runs the build's SecuROM pass, the C program `tools/securom/securom.c` (capstone's C
   library, `thirdparty/capstone-5.0.9`), and securom.py's own pass over the patcher's output of the last build's link,
-  and exits 1 unless the two give the same exe and the same text to ML, byte for byte (#4822).
+  and exits 1 unless the two give the same exe and the same text to ML, byte for byte (sa_modern#4822).
 
 
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.
@@ -131,7 +131,7 @@ tree that was checked.
   and any with equivalents outside `tools/securom/rewritten.csv` or FAKEMATCHes without a
   `cleanup` issue.
 - **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (PedGroup.cpp's
-  #1602, Camera.cpp's #2103, #2205 and #2482), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
+  sa_modern#1602, Camera.cpp's sa_modern#2103, sa_modern#2205 and sa_modern#2482), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
   body, and the pad is re-tuned when it lands.
 
 Once `verify.yml` is switched on, its `gates` check runs [the checks](#before-a-pull-request) on each pull request; until
@@ -162,7 +162,7 @@ runs `gh workflow enable verify.yml`.
 
 Both start with `.github/actions/toolchain`: Nix (`cachix/install-nix-action`) and `nix/ci-shell.nix`, which is pinned to
 `devenv.lock`'s nixpkgs and has only what the build runs (wine, Python with `pefile` and `capstone`,
-`unzip`; GNU ld for mingw until #4478), so the pipelines build with the same wine and Python as `devenv shell` does, all from cache.nixos.org; then
+`unzip`; GNU ld for mingw until sa_modern#4478), so the pipelines build with the same wine and Python as `devenv shell` does, all from cache.nixos.org; then
 the public [gtasa-buildtools.zip](../README.md#2-the-toolchain-in-deps-one-of-three-ways), checked against
 `tools/deps-zip.sha256` and unpacked at the root, as the README's way (a) does. The zip is kept in the Actions cache by
 its sha256, so a run doesn't download it again.

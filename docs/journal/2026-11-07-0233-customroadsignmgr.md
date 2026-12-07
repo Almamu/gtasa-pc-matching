@@ -1,6 +1,6 @@
 # 2026-11-07: CCustomRoadsignMgr
 
-**Done:** 13 of the 14 functions of `src/Game/Renderer/CustomRoadsignMgr.cpp` from source (#293), with
+**Done:** 13 of the 14 functions of `src/Game/Renderer/CustomRoadsignMgr.cpp` from source (sa_modern#293), with
 `CreateRoadsignAtomicA` a draft. The placeholders are Android's statics and members: `sub_6FE1E0` `RenderTest`, `nullsub_441`
 `DebugDrawInternalTexture`, `sub_6fe200` `SetTextureMatCB`, `sub_6fe220` `SetMaterialAlphaCB`, `sub_6FE240` `SetAtomicAlpha`,
 `sub_6fe260` `getCharPXPY`, `renderRoadsignText` `drawPlateTextEE` and `sub_6ff350` `RenderRoadsignAtomic`. The label
@@ -18,4 +18,4 @@ the colour is an `RwRGBA`. Its prelit colours are set blue first, the 3-line sig
 **Decided:** `CreateRoadsignAtomicA` stays a draft after about 25 tries. Only the x87 operand order of the translation's
 register-register adds differs, and cl gives the same order for every form of the add that was tried.
 
-**Next:** that operand order. CustomCarPlateMgr (#292) has the same `drawPlateTextEE`/`getCharPXPY` pair.
+**Next:** that operand order. CustomCarPlateMgr (sa_modern#292) has the same `drawPlateTextEE`/`getCharPXPY` pair.

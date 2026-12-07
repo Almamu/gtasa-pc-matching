@@ -9,7 +9,7 @@ way round, `i` outer and `j` inner, with the names and the scope right and the b
 (4cf2f0) and `CalcTotalTimeCompressed` (4cf3e0), AnimBlendHierarchy.cpp 79/113, libGTASA's `j` has `=0 r10` and `i` no
 location. That is the outer counter (zeroed once, kept in a register) as `j`, and the inner one, rebuilt from
 `GetNumKeyFrames() - 1` on each pass, as `i`. An r15c splice with the roles swapped gives both lists exactly; rsw2
-(#3624) landed it, same bytes (renaming loop counters was byte-neutral under cl):
+(sa_modern#3624) landed it, same bytes (renaming loop counters was byte-neutral under cl):
 
 ```cpp
     int32 i, j;

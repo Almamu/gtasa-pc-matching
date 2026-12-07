@@ -1,7 +1,7 @@
 # 2026-11-23: symptoms from the opo, cst2, ait and oprt passes (doc32)
 
-**Done:** wrote up the rules from opo #3889, cst2 #3890, ait #3895 and oprt #3897 that no symptoms file
-had yet. I checked them against main (0fd9dd462, then with #3897 merged in), against libGTASA's rows
+**Done:** wrote up the rules from opo sa_modern#3889, cst2 sa_modern#3890, ait sa_modern#3895 and oprt sa_modern#3897 that no symptoms file
+had yet. I checked them against main (0fd9dd462, then with sa_modern#3897 merged in), against libGTASA's rows
 (`tools/lines.py --cols` in ../gtasa-android), against the DWARF's inlined call lines and locals (ait's `kit/inl.py`), and against the passes'
 own files.
 
@@ -37,4 +37,4 @@ const-cast rules 11-23-0230 already had, so they went in as one closing line. I 
 rows and ait's one-column macro sweep, which found nothing new.
 
 **Next:** fold the new file's tie caveat into decompiling.md's operand-order section when the symptoms are next
-folded by hand. #3897 merged while I wrote this, so the file cites Ropes.cpp:674 as it is on main.
+folded by hand. sa_modern#3897 merged while I wrote this, so the file cites Ropes.cpp:674 as it is on main.

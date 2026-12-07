@@ -6,7 +6,7 @@
   our file for each function, and loops on clang's errors. Over the 69 functions of solo40's scan that didn't compile in
   Android's file (`--failing` on that run's JSON), 55 compile with it, and 27 with `--decl-only`.
 - What it does and why is in the script's docstring. The leads read with it are in
-  2026-11-14-1002-solo43-line-diff-preludes-and-leads.md and #2438.
+  2026-11-14-1002-solo43-line-diff-preludes-and-leads.md and sa_modern#2438.
 
 **Decided**
 - A separate script rather than changes to line-diff.py. The text edits are layout noise of their own (a cast moves a

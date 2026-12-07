@@ -1,8 +1,8 @@
 # 2026-11-24: symptoms from the aud38, acc2, cro5, lds21, aud39, gnr, lcl, ord2, llx, l0m, hdi and opx passes (doc41)
 
-**Done:** I wrote up the rules from our aud38 #3993, acc2 #3994, cro5 #3996, lds21 #4000, aud39 #4002, gnr #4004, lcl
-#4008, ord2 #4012, llx #4013 and l0m #4015, and from hdi #4018 and opx #4020, which merged while I wrote this. doc40's
-#4019 had merged before I started, so the branch started from main 8a7ce301d, and origin/main f59f53209 is merged in. Almamu's own passes aren't
+**Done:** I wrote up the rules from our aud38 sa_modern#3993, acc2 sa_modern#3994, cro5 sa_modern#3996, lds21 sa_modern#4000, aud39 sa_modern#4002, gnr sa_modern#4004, lcl
+sa_modern#4008, ord2 sa_modern#4012, llx sa_modern#4013 and l0m sa_modern#4015, and from hdi sa_modern#4018 and opx sa_modern#4020, which merged while I wrote this. doc40's
+sa_modern#4019 had merged before I started, so the branch started from main 8a7ce301d, and origin/main f59f53209 is merged in. Almamu's own passes aren't
 here. swm was written up by doc40; tgr3 opened no PR and found no new rule (below); spl's results were written up by
 earlier passes.
 
@@ -50,17 +50,17 @@ Extended:
 
 **Learned:**
 
-- l0m's duplicate tag was on main until aud41's #4032, which merged while I wrote this. The coordinator's c14eb9340
-  had dropped it on the branch after #4015 was squashed, so the squash ea59164c5 carried both `FAKEMATCH (#3818)`
+- l0m's duplicate tag was on main until aud41's sa_modern#4032, which merged while I wrote this. The coordinator's c14eb9340
+  had dropped it on the branch after sa_modern#4015 was squashed, so the squash ea59164c5 carried both `FAKEMATCH (sa_modern#3818)`
   comments in `CConversationForPed::IsPlayerInPositionForConversation` (above the function and on the `else`). The
   wrapping-block file says what happened.
 - RsDestroyPresetViews' 1046:9 only reads as `if (` at depth 1 with four-space indentation, which the `PresetViews =
   NULL;` and `NumPresetViews = 0;` stores at 1061:17 and 1062:20 confirm. With tabs the condition would be at :6.
 - tgr3 re-tested all 263 FAKEMATCH lines with the newer methods and landed nothing. Its findings confirm existing
-  tags (#983, #2238, #1118, #3473) or show a line-0 rule has nothing to read (#2686's switch, whose cases store phi
-  constants on line-0 rows, and #2244), so no symptom file changes. Its #3547 measurement (seven TRUE-store placements,
-  none giving SurfaceB's +0x22c start) is on #3547.
-- hdi's #4018 and opx's #4020 merged after my first commit, together with Almamu's #4017, which reorders carctrl.cpp's
+  tags (sa_modern#983, sa_modern#2238, sa_modern#1118, sa_modern#3473) or show a line-0 rule has nothing to read (gtasa-windows-matching#5's switch, whose cases store phi
+  constants on line-0 rows, and sa_modern#2244), so no symptom file changes. Its sa_modern#3547 measurement (seven TRUE-store placements,
+  none giving SurfaceB's +0x22c start) is on sa_modern#3547.
+- hdi's sa_modern#4018 and opx's sa_modern#4020 merged after my first commit, together with Almamu's sa_modern#4017, which reorders carctrl.cpp's
   definitions. doc40's `repoint.py` maps lines through a difflib alignment, which can't follow a moved block, so I
   re-pointed every cite by its text instead (`~/.cache/gtasa-pc/fm/doc41/kit/repoint2.py`: the cited block's unique
   exact match in the new file), and kept libGTASA's own line numbers (Events.h:999) out of it.
@@ -74,5 +74,5 @@ Extended:
 - aud38's copy-placement rule went into the parameter file, which has the copy rule it limits, and its redundant-store
   rule into the constant-initialiser file, next to the HeightDiff case that shows it.
 
-**Next:** neg's #4022 (zero tests respelled toward `!x`, extending aud39's rule), aud40's splxf gotcha and static-DIE
-check, and whatever merges after #4020.
+**Next:** neg's sa_modern#4022 (zero tests respelled toward `!x`, extending aud39's rule), aud40's splxf gotcha and static-DIE
+check, and whatever merges after sa_modern#4020.

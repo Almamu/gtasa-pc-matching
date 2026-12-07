@@ -1,4 +1,4 @@
-# 2026-12-04: a New Game gets the text IPLs' pickups, car generators and stunt jumps back (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: a New Game gets the text IPLs' pickups, car generators and stunt jumps back (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's text IPL reload on a New Game (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission), rewritten as plain source under `GTA_FIXES`: `CFileLoader::LoadScene` keeps the lines and the new
@@ -20,4 +20,4 @@ jumps to the pool without emptying it, so they'd be there twice.
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

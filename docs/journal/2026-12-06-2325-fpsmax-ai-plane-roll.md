@@ -1,6 +1,6 @@
-# 2026-12-06: an AI plane's roll steering at high frame rates (GTA_FIXES, fpsMax, #4956)
+# 2026-12-06: an AI plane's roll steering at high frame rates (GTA_FIXES, fpsMax, sa_modern#4956)
 
-Part of #4956, after #5434 fixed the car camera's `Max(1, timestep)` division. fpsMax measured the game's other
+Part of sa_modern#4956, after sa_modern#5434 fixed the car camera's `Max(1, timestep)` division. fpsMax measured the game's other
 divisions of that form; this is the one in the AI planes' steering.
 
 **Measured.** A measuring tree of main with the scene hook and a scratch test block (not committed): headless
@@ -35,7 +35,7 @@ independent of the frame rate. Shorter frames divide by 1, so the prediction loo
 it changed their speed by 1% or less. Here, too, the speeds 12 s into the turn are the same with and without the fix
 (Rustler 64.0-65.0 m/s, RC Baron 21.6-22.1 m/s at every rate).
 
-**Fix (GTA_FIXES).** The division is by the time step itself, at least `TIMER_MIN_TIME_STEP` (0.01), as #5434's. With
+**Fix (GTA_FIXES).** The division is by the time step itself, at least `TIMER_MIN_TIME_STEP` (0.01), as sa_modern#5434's. With
 frames of 20 ms or more `Max(1, timestep)` already was the time step, so PC's 25 and 30 fps don't change. PC's code
 stays in `#else`.
 

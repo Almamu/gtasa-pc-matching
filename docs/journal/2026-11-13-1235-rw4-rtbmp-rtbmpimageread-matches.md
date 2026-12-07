@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, rtbmp.c: RtBMPImageRead matches
 
-Task: the drafts rw3's triage puts down to order. Claimed on #355.
+Task: the drafts rw3's triage puts down to order. Claimed on sa_modern#355.
 
 **Done**
 - `RtBMPImageRead` (7cdf60, 1648 bytes) matches and is accepted. No FAKEMATCH.
@@ -23,7 +23,7 @@ Task: the drafts rw3's triage puts down to order. Claimed on #355.
   offset in ebp, VC6 here the other way round (the log has ebx carrying a penalty when the sector's range is coloured,
   so it takes ebp), and it loads `sector->vertices` ahead of the tangent call's texture coordinate test where VC6
   works the test out first. Locals for the two arguments add frame.
-- `_rxChaseDependencies` (80f0d0): allocation; note on #381.
+- `_rxChaseDependencies` (80f0d0): allocation; note on sa_modern#381.
 
 **Next**
 - d3d9dxttex.c's DDS reader, then bameshop.c, d3d9vertexdeclaration.c's tangent instancer and the leftovers.

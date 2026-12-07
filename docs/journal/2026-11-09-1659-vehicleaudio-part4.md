@@ -1,4 +1,4 @@
-# 2026-11-09: CAEVehicleAudioEntity part four (#137)
+# 2026-11-09: CAEVehicleAudioEntity part four (sa_modern#137)
 
 **Done:** `ProcessPlayerVehicleEngine` (`4fbb10`, 3840 bytes) and `AddAudioEvent(int, float)` (`4f6420`, 4448 bytes)
 match from Android's code; three old drafts match now: `AddAudioEvent(int, CEntity *)` (`4f7580`),
@@ -11,7 +11,7 @@ fast siren's test). Still drafts: `CancelVehicleEngineSound`, `Initialise`, `Pla
 speed test reads `AE_ACC_FOR_CRZ_COUNT` (0.05, a static Android lists as unused), and every state calls
 `IsAccInhibitedForLowSpeed` once more. `AddAudioEvent`'s splash adds `AE_VOLUME_TWEAK` (the zero static Android folds).
 Declaring `cTransmission::GetGearMaxVel` moved the fragile 4c27d4 again, so `m_GearRatio` is public instead. Splitting
-an add into its own statement fixed two scheduling drafts; the `(float)` cast of #1103 fixed two more places (#1276).
+an add into its own statement fixed two scheduling drafts; the `(float)` cast of sa_modern#1103 fixed two more places (sa_modern#1276).
 
 **Decided:** the jets' and `ProcessAIHeli`'s scheduling (15 to 20 more variants each: casts, split statements, unused
 locals, Android's own text, `/G6`/`/G7`) and `CancelVehicleEngineSound`'s clamp copy (about ten) stay drafts;

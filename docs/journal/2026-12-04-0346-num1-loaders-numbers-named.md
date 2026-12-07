@@ -1,6 +1,6 @@
-# 2026-12-04: (num1) the data file loaders' numbers named (#4452)
+# 2026-12-04: (num1) the data file loaders' numbers named (gtasa-windows-matching#32)
 
-The third area of the leftover pass on #4452 (inventory on the issue).
+The third area of the leftover pass on gtasa-windows-matching#32 (inventory on the issue).
 
 ## Done
 
@@ -28,4 +28,4 @@ counted literals to 296.
 
 ## Next
 
-- The other areas in #4452's inventory.
+- The other areas in gtasa-windows-matching#32's inventory.

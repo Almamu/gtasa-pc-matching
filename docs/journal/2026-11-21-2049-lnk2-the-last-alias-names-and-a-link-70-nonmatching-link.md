@@ -1,8 +1,8 @@
-# 2026-11-21: lnk2, the last names only aliases joined, and a LINK 7.0 non-matching link (#3749)
+# 2026-11-21: lnk2, the last names only aliases joined, and a LINK 7.0 non-matching link (sa_modern#3749)
 
 **Done:**
-- lnk's #3745 found 10 references LINK 7.0 couldn't resolve, as they pointed into the middle of another object's data.
-  zsrv's #3754 defined six of them (`pWakeFx`, `pWatersplashFx`, `PC_Scratch`, `gTopSphereCastTest`, `aStdAnimDescs`,
+- lnk's sa_modern#3745 found 10 references LINK 7.0 couldn't resolve, as they pointed into the middle of another object's data.
+  zsrv's sa_modern#3754 defined six of them (`pWakeFx`, `pWatersplashFx`, `PC_Scratch`, `gTopSphereCastTest`, `aStdAnimDescs`,
   `pMouseDevice`). This does the other four, each with the same bytes:
   - `_bHideStatUpdateMessages` (b6f065) is TheCamera's `m_WideScreenOn` (TheCamera is at b6f028, the member at 0x3d):
     CStats::CheckForStatsMessage and DisplayScriptStatUpdateMessage don't show a message while the widescreen borders
@@ -19,7 +19,7 @@
   - `m_colDiamond` (8d5d88) is the first 4 bytes of asm/data/008d5d88.asm, which nothing named: the file names it now,
     so the reference is a plain definition (`unk_8d5d84 + 4`, the end of skidmarks' block, was the alias's). Defining it
     in specialfx.cpp needs specialfx.h's type changed and the rest of the file folded (docs/data-left.md).
-- `tools/link7.py` plain links with 44 weak externals (56 before #3754) and 0 absolute symbols.
+- `tools/link7.py` plain links with 44 weak externals (56 before sa_modern#3754) and 0 absolute symbols.
 - `tools/link7.py --nonmatching` links the non-matching build with LINK: build.py --nonmatching's objects, plain object
   order, nothing placed, no SecuROM pass, and fails if a name would need an absolute symbol. It links with no unresolved
   names. `--check` compares it with ld's non-matching exe of the same objects: 34,561 input sections found in LINK's
@@ -36,4 +36,4 @@
 **Next:**
 - The specialfx/weather pointer and the 5 disagreeing ones, then `--check` can be a gate.
 - build.py --nonmatching's labels of unplaced data blocks (the symptom).
-- The VS.NET 2002 solution's NonMatching configuration (#3739) can run `link7.py --nonmatching`.
+- The VS.NET 2002 solution's NonMatching configuration (sa_modern#3739) can run `link7.py --nonmatching`.

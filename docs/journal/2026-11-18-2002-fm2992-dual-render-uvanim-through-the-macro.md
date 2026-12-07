@@ -1,6 +1,6 @@
 # 2026-11-18: fm-2992, 816a80's uvAnim read through MATFXMATERIALGETDATA
 
-Closes #2992. `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) now matches without any of its three FAKEMATCH
+Closes sa_modern#2992. `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) now matches without any of its three FAKEMATCH
 parts. The flags and both `dualData` assignments read through `matFXData`, as the fixed function dual pass
 (`_rpMatFXD3D9AtomicMatFXDualPassRender`) has them. uvAnim is read again through `MATFXMATERIALGETDATA`, the same
 line `_rpMatFXD3D9AtomicMatFXDefaultRender` has.

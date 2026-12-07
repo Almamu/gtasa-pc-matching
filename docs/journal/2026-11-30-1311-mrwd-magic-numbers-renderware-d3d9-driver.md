@@ -1,4 +1,4 @@
-# 2026-11-30: (mrwd) magic numbers: RenderWare's D3D9 driver (#4550, part of #4452)
+# 2026-11-30: (mrwd) magic numbers: RenderWare's D3D9 driver (sa_modern#4550, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -27,7 +27,7 @@
 
 ## Next
 
-- d3d9dxttex.c (DXT block arithmetic) is left; it was held by #4552 when this started.
+- d3d9dxttex.c (DXT block arithmetic) is left; it was held by sa_modern#4552 when this started.
 - d3d9vertexshader.c's `_rxD3D9VertexShaderConstants[128]`, its effects' constant counts and the fog's log2(e); the
   all-in-one nodes' `- 10` constant margin and 20-entry declarations.
 - Left as format arithmetic: pixel channel shifts and masks, the D3DDECLTYPE normalisation scales (255, 32767, 65535,

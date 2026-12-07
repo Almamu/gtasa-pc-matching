@@ -9,7 +9,7 @@ as "never set". `FxManager_c::FreeUpParticle` (4a9400) is the case: its `done` i
 `if (!pFxSys->m_mustCreatePrts) done = pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys);`.
 
 **Try:** store the literal: `if (Call()) done = true;`. libGTASA's `done` is 0 over [+0x4,+0x10) and 1 over
-[+0x10,+0x3e). rck (#3935) spliced Android's fxManager.cpp with r15c. Android's assignment gives `const_value 0`.
+[+0x10,+0x3e). rck (sa_modern#3935) spliced Android's fxManager.cpp with r15c. Android's assignment gives `const_value 0`.
 Four other forms give libGTASA's list exactly: `if (FreePrtFromSystem(pFxSys)) done = true;` with or without braces,
 with `== true`, and with the call folded into the `m_mustCreatePrts` test by `&&`. So the original stored a literal
 true there. A const_value 0 on Android's form isn't a flag that was never set: clang dropped the range of a value that
@@ -18,7 +18,7 @@ it. A 0-then-1 list places the stores
 ([11-20-0306](2026-11-20-0306-a-constant-range-that-starts-after-the-declarations-with-a-line-0-row-is-a-statement-not-initialisers.md)),
 but it can't tell the four spellings apart. cl 13 gives `bool8 done = false; while (!done) { ...; if
 (!pFxSys->m_mustCreatePrts) { if (pFxSys->m_bpPtr->FreePrtFromSystem(pFxSys)) { done = true; } } }` the same bytes.
-rck landed that and removed the #3818 tag (fxManager.cpp:344-366). Android's own form is 44 bytes off
+rck landed that and removed the sa_modern#3818 tag (fxManager.cpp:344-366). Android's own form is 44 bytes off
 ([11-22-1543](2026-11-22-1543-a-located-dwarf-local-holding-a-call-result-our-text-indexes-with-directly-is-a-named-copy-pc-folded.md)'s
 flag-loop bullet). Before that, decompiling.md's `FreeUpParticle` row matched a do-while (#81).
 
@@ -27,7 +27,7 @@ function's start, for libGTASA or for a spliced object, so the two lists can be 
 leads here. The test's rows are 953:7 and 953:15, and rck asked whether an `if(` spelling explains the second. libGTASA
 also has one more line ahead of that test than ours.
 
-**A 0-then-1 list doesn't always mean a literal `= true` (shp3, #3974).** This file's title said it did. In
+**A 0-then-1 list doesn't always mean a literal `= true` (shp3, sa_modern#3974).** This file's title said it did. In
 `CEventHandlerHistory::IsRespondingToEvent` (4b8b90), `b` (DIE 77) is 0 over [+0x14,+0x22) and 1 over [+0x22,+0x54),
 and ours already gives that list with `b = (m_pCurrentEventActive || m_pStoredEventActive);` in the `iEventType == -1`
 arm (EventHandler.cpp:67). The 1 starts after the else arm's first select (`moveq r4, #0x1` on 85:68) and runs to the

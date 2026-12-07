@@ -30,4 +30,4 @@ else
 (also with `Normalise()` in the arms). The same `if` round `GetWeaponInfo` was 681 bytes, round `AddBullet` 612, round
 the moon's store 577, and at the end of the function 743 with the flag on the stack; `*= bFiredByPlayer ? 16.0f :
 16.0f` and a speed local set in both arms fold early and the flag goes (733). The asm proves the test, not which
-statement it held, so it's FAKEMATCH #2269.
+statement it held, so it's FAKEMATCH sa_modern#2269.

@@ -1,4 +1,4 @@
-# 2026-11-23: tls, the build's tools apart from the decompiling tools (#3738)
+# 2026-11-23: tls, the build's tools apart from the decompiling tools (sa_modern#3738)
 
 **Done:** `tools/README.md` sorts every file of `tools/` into four groups: the build (16), getting the toolchain (6),
 decompiling and checking (33), the project's upkeep (9). `tools/check-build-tools.py` checks that every file is in one
@@ -17,7 +17,7 @@ How the list was found, two ways that agree:
 - **Traced**: an audit hook (`sys.addaudithook` in a sitecustomize put first on `PYTHONPATH`, chaining to nix's own)
   logged every file of tools/ Python opened and every subprocess, through `build.py --link-only`, `ide.py build
   NonMatching` (`build.py --nonmatching`, then `link7.py --nonmatching`) and `gen-ide.py --check`. It opened exactly
-  the 14 files of the list that were on main then; #3880 adds postlink.py and iat.py, which the read finds.
+  the 14 files of the list that were on main then; sa_modern#3880 adds postlink.py and iat.py, which the read finds.
 
 **Learned:**
 - The one reach out of the group is `imports.py`'s `check()`, which imports `library-rows.py` to compare its tables.

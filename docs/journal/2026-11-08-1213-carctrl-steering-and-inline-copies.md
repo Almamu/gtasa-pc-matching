@@ -1,11 +1,11 @@
 # 2026-11-08: carctrl.cpp's steering helpers and inline copies (#27, part 4)
 
-**Done:** on top of #966, #1034 and #1072 (and #1085 for the non-matching build), 19 more of carctrl.cpp's functions
+**Done:** on top of sa_modern#966, sa_modern#1034 and sa_modern#1072 (and sa_modern#1085 for the non-matching build), 19 more of carctrl.cpp's functions
 match: the 15 inline copies at the start of the range (`CEventAcquaintancePedHate`'s five, `SetMoveState`,
 `GetTaskManager`, `GetTaskActive`, the recording's `GetSpeedX`/`GetSpeedY`, `IsCutsceneRunning`,
 `CTaskComplexLeaveAnyCar`'s constructor and the `CColPoint`/`CNodeAddress`/`CLinkAddress` constructors),
 `SteerAICarWithPhysicsHeadingForTarget`, both parking functions and `SteerAICarWithPhysicsFollowPreRecordedPath` (one
-FAKEMATCH, #1084). Six are drafts: `..._TryingToBlockTarget`, `..._TryingToBlockTarget_Stop`,
+FAKEMATCH, sa_modern#1084). Six are drafts: `..._TryingToBlockTarget`, `..._TryingToBlockTarget_Stop`,
 `SteerAICarTowardsPointInEscort`, `UpdateCarOnRails`, `SteerAICarWithPhysics`, `SteerAICarWithPhysics_OnlyMission`.
 The placeholders took Android's names by their callers and Android's calls at the same places.
 

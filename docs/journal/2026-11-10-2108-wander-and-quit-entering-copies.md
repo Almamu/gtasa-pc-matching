@@ -8,4 +8,4 @@ from TaskCar.cpp, its `AffectsPedGroup` (4b1010, Android's body) and `TakesPrior
 **Learned:** the `CTask_85A200`-style labels are named by the vtable rows in `config/aliases/` (`??_7CTaskComplexWanderCriminal@@6B@`
 is `__vt__CTask_85A23C`), and accepting a function that refers to a vtable writes alias rows for every entry, which names the
 `dummy_` functions in it: that's how 63a130, 63a140, 63a1a0, 63a1e0, 4b1010 and 4b1040 were tied to their names.
-`CEventLeaderQuitEnteringCarAsDriver` needed an empty user-declared destructor, as `CEventLeaderExitedCarAsDriver` did (#1549).
+`CEventLeaderQuitEnteringCarAsDriver` needed an empty user-declared destructor, as `CEventLeaderExitedCarAsDriver` did (sa_modern#1549).

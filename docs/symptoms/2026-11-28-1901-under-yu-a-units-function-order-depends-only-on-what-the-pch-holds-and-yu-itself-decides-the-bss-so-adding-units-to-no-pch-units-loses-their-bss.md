@@ -8,7 +8,7 @@ today, from pchm's sets A and B:
 [11-25-0139](2026-11-25-0139-seventeen-units-come-out-in-the-originals-order-only-with-yu-of-an-empty-precompiled-header-so-they-look-built-outside-the-games-header.md)).
 But no `/Yu` and `/Yu` of an empty header aren't two settings for the function order. They're one.
 
-**Measured** (pchx, research only, #3751 [7242662775](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7242662775),
+**Measured** (pchx, research only, sa_modern#3751 [7242662775](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7242662775),
 on main 7f5060fbe; zsrv's scratch `fm/pchx-result.txt`, kit `fm/pchx/r2/kit/np.py`). Every unit was compiled by hand
 with build.py's flags. The `/Yu` setting with a `.pch` made from event.cpp's `/Yc`, as build.py makes it, gave
 build/src's objects byte for byte in all 372 units, so it is main. Then:

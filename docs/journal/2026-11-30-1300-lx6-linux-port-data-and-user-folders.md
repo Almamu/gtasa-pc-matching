@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port, phase 6: the data folder and the XDG user folder (lx6, #4463)
+# 2026-11-30: Linux port, phase 6: the data folder and the XDG user folder (lx6, sa_modern#4463)
 
 **Done:**
 
@@ -10,7 +10,7 @@
 - Long paths: a folder longer than 64 bytes reaches the game as `/proc/self/fd/<n>`, because the game's buffers are
   short (`CFileMgr`'s 128-byte root and folder, the 100-byte save name in `CGenericGameStorage::ms_LoadFileName`). The
   compat header's `getcwd` does this for the data folder and `InitUserDirectories` for the user folder.
-- `windows.h` (port): winnt.h's `LANG_*` codes. Main's #4535 made `CMenuManager`'s constructor say `LANG_ENGLISH`, which
+- `windows.h` (port): winnt.h's `LANG_*` codes. Main's sa_modern#4535 made `CMenuManager`'s constructor say `LANG_ENGLISH`, which
   stopped the port's build at Frontend.cpp.
 - docs/linux-port.md: a Folders section, the platform layer's table, how to run with `--data`, and phase 6 marked
   done.

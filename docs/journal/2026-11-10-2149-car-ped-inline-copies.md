@@ -1,6 +1,6 @@
 # 2026-11-10: TaskCarAccessories.cpp's, PedIntelligence.cpp's and carai.cpp's inline copies
 
-**Done:** 11 `sub_` copies, accepted with no source change (#31, #240, #23):
+**Done:** 11 `sub_` copies, accepted with no source change (#31, sa_modern#240, #23):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

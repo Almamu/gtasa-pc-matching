@@ -28,7 +28,7 @@ zsrv's scratch `fm/aud116/t`), each pair one class written both ways, with the C
 | t8, t9 | t7's A with g's body at A's end (t8), or after A with D after it (t9) | f1, g, m, f2, use (both) |
 
 The two forms differ only when another class's called inline body sits between `};` and the out-of-class body (t7
-against t8). Nothing does in BaseModelInfo.h, so #4281 (hdr2) put the three declarations, with their bodies, at
+against t8). Nothing does in BaseModelInfo.h, so sa_modern#4281 (hdr2) put the three declarations, with their bodies, at
 CBaseModelInfo's end (main's BaseModelInfo.h:176-189). Entity.cpp's IncreaseAlpha 532900, AtomicModelInfo.cpp's
 IsVisibleFromDistance 4c4310 and streaming.cpp's SetModelName 406e30 then come out where the original has them, with
 no symbol added. hdr2's `kit/classfit.py` scores a class's adjacent original copy pairs against our member order and
@@ -37,7 +37,7 @@ against libGTASA's body order (the in-class decl line, or the after-class defini
 moved only the pairs both agree on.
 
 - **It's a stand-in for the copy order, not the text.** A reader of our class sees a declaration order the DWARF
-  contradicts. aud116 (#3750 7227840307) would accept it untagged under the 2026-11-24 "readable is enough" ruling, as
+  contradicts. aud116 (sa_modern#3750 7227840307) would accept it untagged under the 2026-11-24 "readable is enough" ruling, as
   a declaration order is a readable form, with the comment saying where libGTASA has the declarations and the bodies
   (BaseModelInfo.h:176-180). The maintainer hasn't ruled on it.
 - **Not in a class template.** There, which side of the brace a body is on decides its phase in each round, across all
@@ -52,5 +52,5 @@ moved only the pairs both agree on.
   after CPathFind (libGTASA's pathfind.h:684-690), past another class's bodies, so the class end isn't the same point;
   moving them out of the class costs about +4 (hdr2's lead).
 
-#4281 measured seq3 500 → 493 on 9de6d4ce6 (aud116), 7 pairs fixed and 0 reversed, objects at the original's address
+sa_modern#4281 measured seq3 500 → 493 on 9de6d4ce6 (aud116), 7 pairs fixed and 0 reversed, objects at the original's address
 755 → 757, 0 symbols new or lost, and LINK 7's 583 vtables equal to the original's slot by slot.

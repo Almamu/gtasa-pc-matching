@@ -1,6 +1,6 @@
-# 2026-12-05: a car spins on the spot in a burnout the same at every frame rate (GTA_FIXES, fpsK, #4956)
+# 2026-12-05: a car spins on the spot in a burnout the same at every frame rate (GTA_FIXES, fpsK, sa_modern#4956)
 
-Part of #4427 and #4956: item J2 of fpsJ's static audit (the list is on #4956), which fpsJ measured and left open: its
+Part of sa_modern#4427 and sa_modern#4956: item J2 of fpsJ's static audit (the list is on sa_modern#4956), which fpsJ measured and left open: its
 fix, the burnout's turn times the time step, didn't hold. The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed), fpsJ's: a car on LS airport's south runway

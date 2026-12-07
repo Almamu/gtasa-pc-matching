@@ -1,6 +1,6 @@
-# 2026-12-04: (num3) RenderWare's format arithmetic explained (#4452)
+# 2026-12-04: (num3) RenderWare's format arithmetic explained (gtasa-windows-matching#32)
 
-num1's inventory left src/RenderWare's 1,283 bare literals, mostly format arithmetic that #4550 explained in its
+num1's inventory left src/RenderWare's 1,283 bare literals, mostly format arithmetic that sa_modern#4550 explained in its
 journal but not in the code. num2 started this and was paused; num3 moved its uncommitted edits onto current main,
 reviewed them and finished them.
 

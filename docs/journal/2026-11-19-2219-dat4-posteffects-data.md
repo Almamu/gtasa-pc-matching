@@ -1,4 +1,4 @@
-# 2026-11-19: dat4, PostEffects.cpp's and PointLights.cpp's `.data` from source, paid in PostEffects.h (#2746)
+# 2026-11-19: dat4, PostEffects.cpp's and PointLights.cpp's `.data` from source, paid in PostEffects.h (sa_modern#2746)
 
 **Done:**
 - **PointLights.cpp** defines `FogSizes` with Android's values. It's a non-const global (`?FogSizes@@3PAMA`), where
@@ -28,7 +28,7 @@
   - 22 extras: all five match;
   - 23 or more extras: 51b850 differs.
 
-  pay's #3507 (2d82086de) changed headers that Camera.cpp reads. On that commit only 17 and 21 extras keep all five.
+  pay's sa_modern#3507 (2d82086de) changed headers that Camera.cpp reads. On that commit only 17 and 21 extras keep all five.
   Each of the first ten extras is a function whose cost runs from 2 to 6 symbols. The header has 17: ten Android
   function declarations (HighlightGlow, MotionBlur, OutofFocus, SetGrayScaleCLUTRaster256, GetRasterInfo,
   DepthOfFieldWithZFog, HeatHaze, FlashBang, SmokeyFilter, GetZBufferRasterInfo), the other three seam remover

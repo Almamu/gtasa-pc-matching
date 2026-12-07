@@ -1,4 +1,4 @@
-# 2026-11-23: dat, the data's drift points under LINK 7.0: initialiser-only objects ranked by their data, and DELAYIMP's d3d9.dll padding (#3736)
+# 2026-11-23: dat, the data's drift points under LINK 7.0: initialiser-only objects ranked by their data, and DELAYIMP's d3d9.dll padding (sa_modern#3736)
 
 **Job:** every point where `.rdata` and `.data` stop being at the original's address under `link7.py --emulate-order`,
 by cause, and the causes fixed. This entry is the link7.py part; the source parts are in their own pull requests and
@@ -39,7 +39,7 @@ strings have no name both maps share.
   TaskBasic.cpp's at 86db18 and its double at 86e4a0: 4 either way at an 8-aligned item) go with them.
 - *library data in asm/*: 0088df44's 0x6c zeros at the end of the `.rdata` group (no library's section has them):
   asm/'s data-only objects are on the command line, so LINK puts it ahead of RenderWare's `.rdata` (874c18, +0x68).
-- From 88e24c on, the EH tables (`.xdata$x`) follow the function order (#3750).
+- From 88e24c on, the EH tables (`.xdata$x`) follow the function order (sa_modern#3750).
 - `.data` is 100% in place with all five.
 
 **Gates:** all passed (build.py `matches`, original 23343eaae1b8ec10, patched equal, try-func --all 0 failed, --nonmatching --link-only built, check-relocation 0 unexplained, link7.py --nonmatching --check exit 0, gen-ide.py --check, check-build-tools.py 0 problems).

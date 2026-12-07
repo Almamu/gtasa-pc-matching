@@ -1,4 +1,4 @@
-# 2026-11-30: (mint) magic numbers: the events (#4544, part of #4452)
+# 2026-11-30: (mint) magic numbers: the events (sa_modern#4544, part of gtasa-windows-matching#32)
 
 ## Done
 

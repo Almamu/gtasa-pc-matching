@@ -1,4 +1,4 @@
-# 2026-11-28: #3750 (own17) Wanted's run and nullsub_409 placed, by the user's rulings
+# 2026-11-28: sa_modern#3750 (own17) Wanted's run and nullsub_409 placed, by the user's rulings
 
 **Asked (maintainer, with the user's rulings on own17's two decisions,
 [2026-11-28-0530-own17-*](2026-11-28-0530-own17-census-of-the-17-aedoor-in-libgtasas-order-and-the-two-decisions.md)):**
@@ -12,7 +12,7 @@
   CanCopJoinPursuit(CCopPed *, uint8, CCopPed **, uint8 &), IsClosestCop, ComputePursuitCopToDisplace and
   RemovePursuitCop(CCopPed *) are defined, in that order (libGTASA's among themselves), just ahead of ReportCrimeNow.
   Both get a comment that the original's layout places them. Untagged.
-- **PlayerPed.cpp:** nullsub_409's body is the dead call, tagged `// FAKEMATCH (#4323)`. #4323 (`cleanup`, `ai`) says
+- **PlayerPed.cpp:** nullsub_409's body is the dead call, tagged `// FAKEMATCH (gtasa-windows-matching#21)`. gtasa-windows-matching#21 (`cleanup`, `ai`) says
   what's invented (the call, its callee), what's proven (the place and the bytes) and what was ruled out (an empty inline).
 
 Same bytes: Wanted 33 of 33 own functions, PlayerPed 68 of 68 (own17's ownbytes.py on the units). Neither unit has a

@@ -1,6 +1,6 @@
 # 2026-11-15: the order of cl 13's latch steps, and when same-size addresses merge (latch)
 
-**Question.** #2682 left two things open in cl 13's loop optimiser: what orders the walking pointers' steps at the
+**Question.** sa_modern#2682 left two things open in cl 13's loop optimiser: what orders the walking pointers' steps at the
 latch, and when two same-size addresses share one pointer or stay apart. Then apply the answer to
 `CSkidmarks::Render` (720640, 5 bytes, the order of three steps) and `CGrassRenderer::DrawTriPlants` (5dad00, three
 unmerged same-stride pointers and an index counting up).
@@ -35,7 +35,7 @@ needs the same stride temporary (plus types, operation, block, and not both flag
   the unroller copy the loop four times (1184 bytes off).
 - 5dad00: the hook shows our three candidates sharing one stride temporary, none in C824 and all carrying the
   +21h&10h flag, so they merge. The original needs them refused, and its counter re-reads numTriPlants from its slot
-  on every trip, which #2682's rule ties to a limit C2 can't prove invariant. Android's text has neither.
+  on every trip, which sa_modern#2682's rule ties to a limit C2 can't prove invariant. Android's text has neither.
 
 **Next.** What makes the unroller fire (loop_unroll 1074650f) once the second vertex is a pointer, and what C824 and
 the +21h&10h flag hold (set up in 10734d48), which are the only refusals left for DrawTriPlants.

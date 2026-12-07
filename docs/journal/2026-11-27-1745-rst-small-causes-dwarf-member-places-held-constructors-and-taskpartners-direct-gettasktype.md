@@ -1,22 +1,22 @@
-# 2026-11-27: #3751 (rst) small causes: members at libGTASA's DWARF places, two constructors' places, and TaskPartner's direct GetTaskType uses
+# 2026-11-27: sa_modern#3751 (rst) small causes: members at libGTASA's DWARF places, two constructors' places, and TaskPartner's direct GetTaskType uses
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone (LINK 7.0, no
-emulation). Take cpo2's unclaimed small causes from its census (docs/journal/2026-11-27-1630-cpo2-*, #3751
+emulation). Take cpo2's unclaimed small causes from its census (docs/journal/2026-11-27-1630-cpo2-*, sa_modern#3751
 7222686633), unit by unit, by copies per change: include order, holds across own functions, implicit members, vtable
 groups, single virtuals, order inside one header, and the unexplained ones (TaskPartner's four GetTaskType copies
-first). Also check cpo2's note that EventHandler's copies grew 66 → 90 after #4265.
+first). Also check cpo2's note that EventHandler's copies grew 66 → 90 after sa_modern#4265.
 
 **Answer:**
-- **#4265 didn't make EventHandler.obj worse.** seq2's EventHandler.obj sequence is identical on abcba6356,
-  87a1aff91 (before #4265) and 37fee43c1 (after it): the same 251 items in the same order, 62 copies out of order.
+- **sa_modern#4265 didn't make EventHandler.obj worse.** seq2's EventHandler.obj sequence is identical on abcba6356,
+  87a1aff91 (before sa_modern#4265) and 37fee43c1 (after it): the same 251 items in the same order, 62 copies out of order.
   cpo2's own `cen.py` gives EventHandler 66 on all three. The 90 is only in the kit's saved `cen-base3.json`, which
-  doesn't come from `s2_base3.json` with the current `cen.py` (#3751 7223077709).
+  doesn't come from `s2_base3.json` with the current `cen.py` (sa_modern#3751 7223077709).
 - **Landed, same bytes:** copies out of order (seq2) **624 → 609** on main b747ec54c, no object worse; own functions
   out of place 18 = 18 (`link7.py --compare`). Numbers below.
 
 | unit | change | backing | copies |
 |-|-|-|-|
-| TaskPartner | the four partner tasks' constructors set `m_taskType = GetTaskType();` | **FAKEMATCH #4269**: the original's copy places | 4 → 0 |
+| TaskPartner | the four partner tasks' constructors set `m_taskType = GetTaskType();` | **FAKEMATCH sa_modern#4269**: the original's copy places | 4 → 0 |
 | PedIntelligence | Events.h: `~CEventAcquaintancePedHateBadlyLit`, `~CEventSeenCop` and `~CEventOnFire` right after their constructors | libGTASA's DWARF: Events.h:1579, 1614, 2090, each right after the constructor | 11 → 8 |
 | Events | PedIntelligence.h: GetCurrentEventType, GetCurrentEvent and GetNumEventsInQueue ahead of GetStaticCounter, GetSenseRange after GetEventScanner | libGTASA's DWARF: PedIntelligence.h:1404, 1405, 1407, 1417, 1432, 1449 | 15 → 11 |
 | PedTaskRecord | PedIntelligence.h: HasTaskSecondary after GetTaskActiveSimplest | libGTASA's DWARF: :1362, 1374, ahead of HasEvent :1399 | 1 → 0 |
@@ -33,7 +33,7 @@ first). Also check cpo2's note that EventHandler's copies grew 66 → 90 after #
   store `m_taskType`, and a virtual call on `this` in a constructor is a direct call for cl 13. With it, the copies go
   to 681df0's place and every own function's bytes and relocations are the same. Android stores the constants, and
   libGTASA's line table gives CTaskComplexPartnerDeal's store (534c02) the constructor's own line (TaskPartner.cpp:675),
-  so this form has no source: it's tagged, and #4269 says what's proven and what isn't.
+  so this form has no source: it's tagged, and sa_modern#4269 says what's proven and what isn't.
 - **Virtual inlines come right after the anchor in body order** ([11-27-0958](../symptoms/2026-11-27-0958-cl-13-writes-an-implicit-members-copy-at-its-first-users-slot-and-holds-the-user-and-a-classs-virtual-inlines-after-the-first-vtable-store-in-body-order.md)):
   the three Event destructors were last in their classes, so their copies came after the other virtuals'. The DWARF
   declares each right after the constructor, and the original has each copy right after the constructor's (5ff2c0,

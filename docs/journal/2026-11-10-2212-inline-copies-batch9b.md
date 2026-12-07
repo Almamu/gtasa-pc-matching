@@ -1,6 +1,6 @@
 # 2026-11-10: inline copies next to their classes' other copies
 
-**Done:** 10 `sub_` copies, accepted with no source change (#4, #16, #150, #151, #38, #181, #23):
+**Done:** 10 `sub_` copies, accepted with no source change (#4, #16, sa_modern#150, sa_modern#151, #38, sa_modern#181, #23):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

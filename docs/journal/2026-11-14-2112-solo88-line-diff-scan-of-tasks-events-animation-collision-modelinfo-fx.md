@@ -37,7 +37,7 @@
   - AnimBlendUpdate.cpp and AnimManager.cpp: `IsFlagSet(ASSOC_PARTIAL)` and `IsFlagSet(ASSOC_MOVEMENT)`, the inline
     the DWARF lists at each site of the frame callbacks, `AddAnimation` (both) and `BlendAnimation`, for the
     `IsPartial()`/`IsMovement()` getters, which are no longer called from these files (the header keeps them).
-- Tagged #2515: `CTaskSimpleIKChain::ProcessPed` (633c80), the `m_endTime` if/else, where the original's rows (5207) are
+- Tagged sa_modern#2515: `CTaskSimpleIKChain::ProcessPed` (633c80), the `m_endTime` if/else, where the original's rows (5207) are
   those of Android's `m_endTime = m_time; if (m_time != -1) m_endTime += currTime;`, 243 bytes off here, as is a ternary.
 
 **Learned**

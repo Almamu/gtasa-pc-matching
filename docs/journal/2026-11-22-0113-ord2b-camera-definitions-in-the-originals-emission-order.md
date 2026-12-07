@@ -1,4 +1,4 @@
-# 2026-11-22: #3750 (ord2b) Camera.cpp's definitions in the original's emission order
+# 2026-11-22: sa_modern#3750 (ord2b) Camera.cpp's definitions in the original's emission order
 
 **Done:** moved function definitions (whole, with the comments right above them, nothing else changed) in Camera.cpp,
 which puts 60 of its 131 out-of-place functions in place (71 left), and renamed the 14 function-static guards the move

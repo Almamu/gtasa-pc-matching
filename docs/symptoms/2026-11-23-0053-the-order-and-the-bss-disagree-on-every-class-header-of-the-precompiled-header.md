@@ -24,7 +24,7 @@ docs/decompiling.md#the-precompiled-headers-list-header-by-header.
   function in place.
 - *The maths headers' inlines do wait in the original:* only Vector.h, Maths.h, Quaternion.h, matrix.h, Rect.h and
   Vector2D.h precompiled gives 734 (53 units better, 13 worse, 234 in order), the fewest of any list; the eight headers
-  that don't reach Maths.h give 1001 (#3842).
+  that don't reach Maths.h give 1001 (sa_modern#3842).
 - *A precompiled inline both doesn't touch and waits; an inline of the unit's own headers both touches and doesn't
   wait.* In a scratch `/Yc` + `/Yu` pair, a static member accessor and a const member function of a value class wait
   alike, `__forceinline` or defined out of the class too, with or without the `/Yc` unit calling them. `/YX` gives

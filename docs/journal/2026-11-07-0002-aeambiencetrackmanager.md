@@ -1,6 +1,6 @@
 # 2026-11-07: CAEAmbienceTrackManager
 
-**Done.** All of the class matches (#109). `sub_4D7880` stays in asm: it reads a byte at +0xda8, which is outside this class, and
+**Done.** All of the class matches (sa_modern#109). `sub_4D7880` stays in asm: it reads a byte at +0xda8, which is outside this class, and
 nothing says which class it belongs to.
 
 **Learned.** The audio zone case numbers, `AudioTracks` and the radio stations are the same as Android's. PC's differences:

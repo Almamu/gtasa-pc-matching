@@ -1,6 +1,6 @@
-# 2026-12-06: a new animation association has no callback data, so a ped's named anim isn't skipped (GTA_FIXES, bitA, #4427)
+# 2026-12-06: a new animation association has no callback data, so a ped's named anim isn't skipped (GTA_FIXES, bitA, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (#4427). The
+An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (sa_modern#4427). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** fpsMis's LOWR parted at frame 3283642, at ped 19's tasks. The ped was running a sequence of named anims

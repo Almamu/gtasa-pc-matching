@@ -49,7 +49,7 @@ or T). Find the mechanism with the class swap
 code with no instruction can give that event. At these six it can't, so cfa proved them blocked (numbers posted on each
 issue):
 
-- **#3175**, CRoadBlocks::GenerateRoadBlocks (4629e0, roadblocks.cpp:866), layout. The batch has to be finished in the
+- **sa_modern#3175**, CRoadBlocks::GenerateRoadBlocks (4629e0, roadblocks.cpp:866), layout. The batch has to be finished in the
   depth-first walk before the store, and the walk takes a jcc's target first. The first real test
   (`FindPlayerWanted()->m_nChanceOnRoadBlock`) jumps to the store side in every spelling: C1 jumps away when a condition
   fails, and `A && B` false on A means no road blocks. `if (!A) {...} else if (!B)` and early-outs make the B side the
@@ -57,21 +57,21 @@ issue):
   an edge walked before the outer test, and as no instruction precedes that test in the binary, the edge must fold
   after the relink: class V or T, which ahead of the outer test is steering. Earlier rounds' early-outs, `!(A && B)`,
   nested and `||` forms are all 0x952 against 0x960, 1127 bytes from +5c.
-- **#2820**, CProjectileInfo::Update (738b20, ProjectileInfo.cpp:514), inliner, and it must be class L.
+- **gtasa-windows-matching#10**, CProjectileInfo::Update (738b20, ProjectileInfo.cpp:514), inliner, and it must be class L.
   `GetRandomNumberInRange(0, 100)` (early 43) needs f <= 0.165 against the teargas arm's 0.3125. `bool b = true;
   if (b)` keeps the call out of line too, but survives the relink and moves the layout (2479 bytes, 0xd28). So only a
   compile-time constant test gives the original. Nothing backs one: libGTASA's DWARF has no constant local for the
   function (fx/fy/fz's `const_value 0` are floats and can't make an `if`), Android's text has none, and libGTASA's rows
   leave no level. An `#if` doesn't reach the IL at all.
-- **#2303**, CPed::PositionPedOutOfCollision (5e0820, Ped.cpp:472), inliner only: `if (1) if (1)` matches as the
+- **gtasa-windows-matching#2**, CPed::PositionPedOutOfCollision (5e0820, Ped.cpp:472), inliner only: `if (1) if (1)` matches as the
   tagged tests do, so they act through the frequency alone. A readable stand-in needs two raw-IL branches that dominate
   only the comparison and emit nothing. A real test emits a compare the binary doesn't have there, and Get/SetHeading
   rule out a `do`/`while` (inl2).
-- **#2739**, CRope::Update (557530, Ropes.cpp:671, the first site), locals numbering: `if (0)` matches. The block only
+- **sa_modern#2739**, CRope::Update (557530, Ropes.cpp:671, the first site), locals numbering: `if (0)` matches. The block only
   numbers WeightSpeed.y, .x, Diff.y, WeightSpeed.z and Diff.z (338 to 345) ahead of DotPr (346) and Diff.x (347). No
   live statement can do it with no instruction
   ([11-25-1407](2026-11-25-1407-a-split-member-is-numbered-at-its-first-direct-read-in-the-callers-il-and-reads-through-inline-operators-dont-count.md)).
-- **#2748**, CReplay::ProcessLookAroundCam (45d760, replay.cpp:1239), locals numbering: `if (0)` matches. The y and z
+- **gtasa-windows-matching#8**, CReplay::ProcessLookAroundCam (45d760, replay.cpp:1239), locals numbering: `if (0)` matches. The y and z
   sums take the target first only when CamPos.y and .z are numbered before the target temporary (x is forwarded from
   Offset and takes it first anyway, as in the original). The binary has no instruction between Offset's copy and the
   add. New forms: CamPos built by its constructor with no Offset, 665 bytes (0x653); CamPos declared at the top with
@@ -79,13 +79,13 @@ issue):
   and each of those forms was already measured in the real function to change the frame or the copy (8 to 115 masked;
   pad2, fmc, jnt). CDebug::DebugLog, the repo's one empty debug hook, is varargs, so cl never inlines it and it leaves
   a call.
-- **#2740**, CAEBankLoader::UpdateVirtualChannels (4e0450, AEPCBankLoader.cpp:400), late temporaries: `if (0)` gives
+- **gtasa-windows-matching#7**, CAEBankLoader::UpdateVirtualChannels (4e0450, AEPCBankLoader.cpp:400), late temporaries: `if (0)` gives
   the no-block bytes (15 at +5b). The Bank/NumSounds address is `tv301 (slot * 0x12d4) + tv303 (m_pBankSlotData)`
   without the block and `tv1022 + tv1024` with it. A temporary ranks `(n * 64) mod 65536`, so the slot goes first only
   once the base's number wraps past a multiple of 1024: the slot at 1022 or 1023 mod 1024, which is 721 or 722 more
   late temporaries ahead of the address. That's a count, not a form; a bracket or a named float gives about 1 each,
   and an expression written again that C2 merges moves late numbers by whole pools (32) with no code, which can't
-  give the residue mod 32 this needs (esc, #4136, and mrl,
+  give the residue mod 32 this needs (esc, sa_modern#4136, and mrl,
   [11-25-1543](2026-11-25-1543-an-expression-written-twice-that-c2-merges-adds-early-temporaries-and-leaves-no-code-so-it-moves-every-late-number-by-whole-pools-only.md)).
   The other way, the base value-numbered before the slot, needs an earlier statement that loads m_pBankSlotData alone,
   and the PC-only function has none. Measured: a `tBankSlot *` local for m_pBankSlotData before the loop (276 bytes

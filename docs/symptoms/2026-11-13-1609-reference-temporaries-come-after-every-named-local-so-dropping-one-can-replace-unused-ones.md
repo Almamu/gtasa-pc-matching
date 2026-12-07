@@ -6,7 +6,7 @@ Family: floats
 
 **Symptom:** a float product or sum has two operands of the same kind, each read through an inline's reference
 temporary: a `DotProduct` argument's `$T`, or a copy of `GetPosition()`. The `commute` line puts them the other way
-round from the original, and unused valued locals at the top fix it (FAKEMATCH #1153, #831, #1270, #2099). Earlier
+round from the original, and unused valued locals at the top fix it (FAKEMATCH sa_modern#1153, sa_modern#831, sa_modern#1270, sa_modern#2099). Earlier
 notes said the locals had to come ahead of the statement. That isn't so. In `CPhysical::ApplyCollision(CEntity *)`
 (5435c0), `CShadows::StoreShadowForPedObject` (707b40) and `CGlass::FindWindowSectorList` (71afc0), three initialised
 dummies after the last statement give the same numbers as three at the top. Those are first-pool `$T`s ($20 -> $23). In

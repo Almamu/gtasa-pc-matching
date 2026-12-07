@@ -1,9 +1,9 @@
-# 2026-12-07: the aim cameras at high frame rates: the drive-by's mouse turn and the pad's uneven turns (GTA_FIXES, cam1, #4956)
+# 2026-12-07: the aim cameras at high frame rates: the drive-by's mouse turn and the pad's uneven turns (GTA_FIXES, cam1, sa_modern#4956)
 
-The user asked (2026-12-07) for a full audit of the camera code for frame-rate problems like jit2's snap (#5441). This
+The user asked (2026-12-07) for a full audit of the camera code for frame-rate problems like jit2's snap (sa_modern#5441). This
 entry is the first fix out of it, for the aim cameras (`CCam::Process_AimWeapon`: aiming a gun on foot, on the jet pack,
 from a car; `CCam::Process_M16_1stPerson`: the sniper, the M4 and the camera). The whole audit's table (every camera mode
-at every rate) is in the results comment on #4956; the cinematic cameras' fix is a separate PR.
+at every rate) is in the results comment on sa_modern#4956; the cinematic cameras' fix is a separate PR.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch block (not committed), jit2's kit
 grown to every camera mode: headless x86-64 Release port, null window, renderer and audio, `setarch -R`, bwrap, a copy of
@@ -34,7 +34,7 @@ camera, mode 55), mouse turning, the camera's yaw rate in degrees a second, PC /
 
 PC's jitter in that turn was 0.17° from 225 fps (the aim pulled back between counts), 0.06-0.10° at 25-140; with the fix
 0.10-0.14°, the mouse's whole counts (a count is 0.36° here). **Fix:** a frame without counts within the 40 ms of the
-game clock the mouse last moved in (`AIM_CAM_MOUSE_FRAME_MS`, PC's 25 fps frame, the form of #5192's and #5209's
+game clock the mouse last moved in (`AIM_CAM_MOUSE_FRAME_MS`, PC's 25 fps frame, the form of sa_modern#5192's and sa_modern#5209's
 40 ms windows) is the mouse's too. At 25 fps each frame starts its own 40 ms, so nothing changes. A mouse slower than
 one count a 25 fps frame still reaches the pad's branch on its empty 40 ms, as on PC at 25 fps.
 
@@ -55,11 +55,11 @@ snap is 1°), but it's the kind of unevenness the user sees at 200-300 fps. **Fi
 the same way, and the frame turns by them times its time step. With an exact time step of 2.0 (25 fps) the arithmetic is
 PC's (a scale by 2 is exact).
 
-**Snaps.** None in these cameras at any rate, before or after (jit2's #5441 already in main).
+**Snaps.** None in these cameras at any rate, before or after (jit2's sa_modern#5441 already in main).
 
 **Checked and not changed here.** The mouse camera's turns go by the mouse's counts at every rate. The in-car free aim's
 own pull-back (`AIMWEAPON_FREETARGET_SENS` a time step) and the lock-on turn are per time step already. The jet pack and
-swimming pad turns that speed up with the frame rate are #5444's (fpsMax's `Max(1, timestep)` in
+swimming pad turns that speed up with the frame rate are sa_modern#5444's (fpsMax's `Max(1, timestep)` in
 `Process_FollowPed_SA`, open): with its change in the measuring tree the jet pack's turn is 16.3-16.9°/s at every rate
 (PC 16.3 at 25 fps, 35.4 uncapped) and swimming holds behind CJ (PC's camera swung 36°/s uncapped).
 

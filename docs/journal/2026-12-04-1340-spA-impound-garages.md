@@ -1,9 +1,9 @@
-# 2026-12-04: the impound garages work: cars and bikes only, the car kept, impounded when busted (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: the impound garages work: cars and bikes only, the car kept, impounded when busted (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's three impound garage fixes (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission), rewritten as plain source under `GTA_FIXES`, in one PR as they're one feature: `CWorld`'s clearing of an
 area (World.cpp), `CCarCtrl::PossiblyRemoveVehicle` (carctrl.cpp) and `CGameLogic::Update`'s busted restart
-(gamelogic.cpp). spB's `CStoredCar::RestoreCar` fixes (#5061) are left alone.
+(gamelogic.cpp). spB's `CStoredCar::RestoreCar` fixes (sa_modern#5061) are left alone.
 
 **Cause, in our source.**
 
@@ -26,4 +26,4 @@ area (World.cpp), `CCarCtrl::PossiblyRemoveVehicle` (carctrl.cpp) and `CGameLogi
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

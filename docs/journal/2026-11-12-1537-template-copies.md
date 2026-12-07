@@ -1,6 +1,6 @@
 # 2026-11-12: Template copy order on other template families (tmpl)
 
-**Done:** applied #2020's template copy order (symptom 2026-11-12-1459) to every untried slot within six slots of a matched
+**Done:** applied sa_modern#2020's template copy order (symptom 2026-11-12-1459) to every untried slot within six slots of a matched
 template instance (`helpers/tmpl/near.py`) and to every byte-equal template candidate the windowless sweep finds. One
 match: MemoryMgr.cpp's `CStack<int, 16>` constructor (`72f5d0`), brought out by defining `CMemoryMgr::m_idStack` as Android
 does (symptom 2026-11-12-1537: cl folds its initialiser into data but keeps the constructor's copy).

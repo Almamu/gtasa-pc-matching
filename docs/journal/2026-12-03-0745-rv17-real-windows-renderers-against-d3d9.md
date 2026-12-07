@@ -1,4 +1,4 @@
-# 2026-12-03: the clang exe's GL and Vulkan against D3D9 on real Windows, with resolution changes in play (rv17, #4689)
+# 2026-12-03: the clang exe's GL and Vulkan against D3D9 on real Windows, with resolution changes in play (rv17, sa_modern#4689)
 
 **What was run.** The clang exe (-O2, at 85081fafd, with `scene-hook.patch`) on the user's laptop. Each run started
 in full screen at 800x600 from a fresh user folder (`GTASA_SCENE_USERDIR`), with D3D9, OpenGL or Vulkan
@@ -7,7 +7,7 @@ resolution in play to 1920x1080, 1024x768, 1280x1024, 800x600 and 1920x1080 (`GT
 game's frame and a GDI capture of the screen were taken. Five more scenes ran on the GTX 1050 at 800x600 and after a
 change to 1920x1080. Results: docs/linux-port.md, "On real Windows, against D3D9".
 
-**Found.** No renderer differs from D3D9 (8x8 0.2-0.9). The user's lit rectangle (#4780) doesn't happen on current
+**Found.** No renderer differs from D3D9 (8x8 0.2-0.9). The user's lit rectangle (sa_modern#4780) doesn't happen on current
 main, at any mode, on either GPU. The screen captures differ only by PC's gamma ramp, which RWMBR applies at the swap
 and D3D9 leaves to the display's hardware ramp. Nothing needed a fix.
 

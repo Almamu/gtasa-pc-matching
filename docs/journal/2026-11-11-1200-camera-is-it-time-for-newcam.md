@@ -5,7 +5,7 @@
 - `CCamera::IsItTimeForNewcam` (51d770, #26) matches. It's Android's, with the PC's right stick in place of
   `CinemaCamera()`, and the cinematic cams' checks pass `true` where Android's pass `false`.
 - `Process_DW_HeliChaseCam` and `Process_DW_BirdyCam` are declared in the matching build now, as it calls them. That
-  flipped PedGroup.cpp's #1602 pad, which is 11 structs now, not 15.
+  flipped PedGroup.cpp's sa_modern#1602 pad, which is 11 structs now, not 15.
 
 ## Learned
 

@@ -6,7 +6,7 @@ Family: data
 right: 89.58% in place on 2a48fd971, 0x77f1 bytes off, 310 of 332 objects laid out as the original's. ld places each
 row at its address, so build.py doesn't see it, and `--emulate-order` puts all of it in place.
 
-**Try:** order the definitions by rdl's model (2026-11-27, #4242; logging cl 13 compiles of each unit on the build's
+**Try:** order the definitions by rdl's model (2026-11-27, sa_modern#4242; logging cl 13 compiles of each unit on the build's
 `.pch` and variants, zsrv's scratch `fm/rdl/kit/lg.sh` with NOPCH=1 and TEXTPCH=1):
 
 - **File-scope data comes out in reverse definition order.** Each section of a unit's file-scope data (`.data`, the
@@ -27,9 +27,9 @@ row at its address, so build.py doesn't see it, and `--emulate-order` puts all o
   header-constant block comes ahead of RadarBlipSpriteFilenames' 62 strings, where the original has it after them
   (86695c), 0x353 bytes off. Of the block's four constants only COLMISSIONMARKER (specialfx.h) is precompiled, and
   Radar.cpp compiled with precompiled.h as text, or with no precompiled header, gives the original's order. That's new
-  evidence for #4010: the original didn't precompile specialfx.h's COLMISSION constants. It's a tools/PCH matter.
+  evidence for gtasa-windows-matching#17: the original didn't precompile specialfx.h's COLMISSION constants. It's a tools/PCH matter.
 
-**#4242's four units (0x477 bytes, `.rdata` in place 89.58% → 89.97%, same bytes):**
+**sa_modern#4242's four units (0x477 bytes, `.rdata` in place 89.58% → 89.97%, same bytes):**
 
 | unit | was | now (main's) |
 |-|-|-|
@@ -38,7 +38,7 @@ row at its address, so build.py doesn't see it, and `--emulate-order` puts all o
 | CutsceneObject.cpp | a file-scope `aWantedCsVehicles` ahead of the vtable | FixCutsceneVehiclePipe's static `WantedCsVehiclesHashNames` (CutsceneObject.cpp:53; libGTASA's DWARF has it as that function's third static, libGTASA's CutsceneObject.cpp:101) |
 | PedIK.cpp | 18 TweakFloats as function statics, in another order | file scope (PedIK.cpp:274-277 and 324-337), where libGTASA's DWARF has them (libGTASA's PedIK.cpp:361-364, :409-426); PedIK.csv's 19 rows became one 84-byte row |
 
-**Literal order is evidence for function emission order** (uk3, #3750 7212303090). AECollisionAudioEntity's own
+**Literal order is evidence for function emission order** (uk3, sa_modern#3750 7212303090). AECollisionAudioEntity's own
 literals in the original are UpdateLoopingCollisionSound's (`3faaaaab`, `3e2aaaab`), then ReportWaterSplash(CPhysical
 *)'s (`c1900000` and `3fd55555`, -18 and 1/0.6), then PlayBulletHitCollisionSound's (`3bb60b61`, 1/180). LINK on ours
 has PlayBulletHit's ahead of ReportWaterSplash's. So the original compiled ReportWaterSplash before PlayBulletHit, as
@@ -47,7 +47,7 @@ DWARF call_line 532): `CMaths::Sqrt(m_vecMoveSpeed.MagnitudeSqr())` gives 0 of 1
 backed. What the original had and ours lacks is a hold on PlayBulletHitCollisionSound. The same check fails where a
 unit has no literals of its own: StencilShadows' `__real@`s are all shared, so its order can't be read that way.
 
-**Offsets that cancel** (rdl's census on #3736 7214809565). About 90% of the bytes off come from one object.
+**Offsets that cancel** (rdl's census on sa_modern#3736 7214809565). About 90% of the bytes off come from one object.
 EventHandler.obj's `??_7CEventLeaderExitedCarAsDriver` (0x44 bytes, 8-aligned) comes out with its constructor's copy
 (main's Events.h:1292, an in-class `{}`), which the original has at 4b8300, ahead of the five task constructors
 (4b8670-4b8a00), and ours at 4b89a0, after them. That gives 4 bytes of padding at 85b984 and +8 from the double at

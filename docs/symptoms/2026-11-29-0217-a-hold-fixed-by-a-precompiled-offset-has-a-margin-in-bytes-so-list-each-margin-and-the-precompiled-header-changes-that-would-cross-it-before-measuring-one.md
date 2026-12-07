@@ -8,10 +8,10 @@ waits (or no longer waits) on a `.pch` body.
 
 **Try:** the hold is a comparison of two offsets: the `.pch` body's offset, which depends on everything ahead of it in
 the precompiled header, and the own function's key, which depends only on the unit's own text. So each such fix has a
-margin, and a `.pch` change that moves enough bytes across it undoes the fix. aud135 (#3750
-[7244619573](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7244619573), note to wp1 on #3751
+margin, and a `.pch` change that moves enough bytes across it undoes the fix. aud135 (sa_modern#3750
+[7244619573](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7244619573), note to wp1 on sa_modern#3751
 [7244644515](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7244644515)) measured the two from
-own19's #4338 on the /O2 `.pch` 050705fc0f440dfa:
+own19's sa_modern#4338 on the /O2 `.pch` 050705fc0f440dfa:
 
 | own function | waits on | offsets | margin | crossed by |
 |-|-|-|-|-|
@@ -25,16 +25,16 @@ GetAnimation(uint32) is held again.
 
 **What the later measurements show.** The doc72 file on
 [a `.pch` change reopening holds](2026-11-28-1901-a-precompiled-header-change-reopens-the-holds-it-moves-so-re-read-the-units-whose-gaps-it-crossed-and-their-backed-orders.md)
-has how #4332 made these margins. Since:
+has how sa_modern#4332 made these margins. Since:
 
-- **#4346** (the empty `.pch` for 16 units) lists neither loadingscreen nor AnimManager and leaves precompiled.h as it
+- **sa_modern#4346** (the empty `.pch` for 16 units) lists neither loadingscreen nor AnimManager and leaves precompiled.h as it
   was, so both margins are untouched (wp1, cpo5).
 - **wp6's lever 2** (handy.h's bodies at 10 places in the list) reports loadingscreen's two own functions held again and
   AnimManager losing 1 or 2 own functions
   ([wp6's journal](../journal/2026-11-29-0140-wp6-the-quaternion-pair-in-compressedfloat-h-and-the-precompiled-headers-levers-measured-for-a-ruling.md)).
   handy.h adds bodies, which is the direction the table warns about. The journal gives totals per place, so which places
   cross which margin isn't in it.
-- **pchz's `cw_end`** (CutsceneMgr.h and weather.h moved to the end, #3751
+- **pchz's `cw_end`** (CutsceneMgr.h and weather.h moved to the end, sa_modern#3751
   [7249101494](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7249101494)) takes bodies *out* from
   ahead of `CRect`, which widens RenderSplash's margin, and both headers come after AnimManager.h. Own stayed at 9, as the
   table predicts.

@@ -38,12 +38,12 @@ cd gtasa-pc-matching
   The compilers run in a wine prefix of the build's own, `deps/wine`, made at the first build.
 - **Windows**: Python 3.8 or later from python.org (not the Microsoft Store's stub), with `py -3 -m pip install pefile
   capstone`. The compilers and LINK 7.0 run natively, with no wine, and nothing of MSYS2 is needed to build (GNU ld
-  was, until #4478). Building from Visual Studio needs no Python at all (below).
+  was, until sa_modern#4478). Building from Visual Studio needs no Python at all (below).
 
 What needs Python: `tools/build.py` (Python 3 alone) and the checking and decompiling tools (`pefile` and `capstone`
 for try-func.py, report.py, check-relocation.py, securom.py). The compact exe's own post-build steps don't: the
 post-link patcher and the SecuROM pass are C programs the build compiles with the toolchain's cl 13, the SecuROM
-pass with capstone's C library from `thirdparty/capstone-5.0.9` (#4822).
+pass with capstone's C library from `thirdparty/capstone-5.0.9` (sa_modern#4822).
   Clone with `git clone -c core.longpaths=true ...`: some of `docs/`'s file names are over 200 characters, which Git
   for Windows can't check out under a folder of more than 28 characters without it ("Filename too long"). The
   build reads none of them.
@@ -139,7 +139,7 @@ ordinary project, with no Python ([ide/README.md](ide/README.md)). The first bui
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
 the rest are for decompiling and checking. What every build compiles, and how, is `ide/vs2025/`'s projects'
-(#4817): a new file is added to its project there ([CONTRIBUTING.md](CONTRIBUTING.md#adding-moving-or-removing-a-file)).
+(sa_modern#4817): a new file is added to its project there ([CONTRIBUTING.md](CONTRIBUTING.md#adding-moving-or-removing-a-file)).
 
 **A clang-built exe, for debugging and modding** (non-matching, never compared): `tools/modern.py --link` compiles
 `src/` with clang and links it with lld-link into `build/modern/gta_sa.exe`, with a PDB and the D3D9, OpenGL and
@@ -223,7 +223,7 @@ Windows.
   `GTASA_PORT_WINDOWED=1` gives a window of the mode's size instead (PC has no windowed mode).
 - The menu's frame limiter (Display Setup, Advanced) picks a limit: 25, 30, 60, 90, 120, 140 or 300 fps, or off
   (uncapped), with every frame evenly spaced. PC's own limiter alternated short and long frames, which made the camera
-  and positional sound jitter (`GTA_FIXES`, #4933, #4939; see the wiki's
+  and positional sound jitter (`GTA_FIXES`, sa_modern#4933, sa_modern#4939; see the wiki's
   [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page).
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
@@ -240,7 +240,7 @@ drivers: Debian/Ubuntu `libgl1-mesa-dri:i386 libegl-mesa0:i386 mesa-vulkan-drive
 package of the same version. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) needs none of them.
 [docs/linux-port.md#troubleshooting](docs/linux-port.md#troubleshooting) has the details.
 
-**Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
+**Known gaps** ([sa_modern#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
 bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
 sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not
 through the missions, and the visuals haven't yet been compared frame by frame with the Windows game. gcc isn't
@@ -252,7 +252,7 @@ x86-64 and arm64 builds, and the CI.
 ## The scripts: main.scm and script.img
 
 The game's own scripts are compiled back from source too, so that their bugs can be fixed there rather than in the
-game's code (#5055). Two submodules hold what it takes, both pinned:
+game's code (sa_modern#5055). Two submodules hold what it takes, both pinned:
 
 - `scm/sources`: [sa_scm_sources](https://github.com/Almamu/sa_scm_sources), the PC 1.0 scripts as `.sc` source (from
   Sergeanur's UndefinifiedGrove), with the data folder the compiler reads, so no game install is needed. Its base is
@@ -290,7 +290,7 @@ information.
 | `gtasa-pc-<version>-windows-x86.zip` | the clang exe (`tools/modern.py --link --opt --fixes --port`, built on Linux from the toolchain zip): Direct3D 9, OpenGL and Vulkan | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-windows-x64.zip` | the 64-bit exe (`modern.py --link --x64 --opt --fixes`, on a Windows runner with its Visual Studio's MSVC and Windows SDK), with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft and FFmpeg (their licences in `licences/`) | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-linux-{x86-64,i386,aarch64}.tar.xz` | the Linux port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg), built from Ubuntu 24.04's packages and loading them from the system (its `README.txt` lists them); aarch64 is built and started on GitHub's arm64 runner only, untested on real hardware | `gtasa-pc-<version>-linux-<arch>-debug.tar.xz`: `gta_sa.debug` |
-| `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |
+| `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (sa_modern#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |
 | `SHA256SUMS` | every asset's SHA-256 | |
 
 Every archive also has `data/script/main.scm` and `script.img`, the game's scripts with their fixes ([The
@@ -329,7 +329,7 @@ until a draft is published) with the run's artifacts: check it, then delete it (
 
 Every build writes a symbols file next to its exe, from that link's own output, so each build (and each later
 version of one) says where its own functions and data are: for a modding framework, a debugger or a disassembler
-(#4750). `tools/linksymbols.py` writes it; nothing needs running by hand.
+(sa_modern#4750). `tools/linksymbols.py` writes it; nothing needs running by hand.
 
 | Build | Exe | Symbols file | Read from |
 |---|---|---|---|

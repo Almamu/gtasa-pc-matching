@@ -2,13 +2,13 @@
 
 **Done:** re-ran the fixed copy sweep (nunt8's `sweep7.py`, `sweep7all.py` and `owner.py`, which index on the first byte
 and so see `mov eax, [global]; ret` copies) over every untried game slot, against both `build/src` and
-`build/src-nonmatching` objects, keeping only emitters no open PR (#1865, #1890, #1910, #1950) touches, and re-ran it
-after #1962 landed. 13 functions match:
+`build/src-nonmatching` objects, keeping only emitters no open PR (sa_modern#1865, sa_modern#1890, sa_modern#1910, sa_modern#1950) touches, and re-ran it
+after sa_modern#1962 landed. 13 functions match:
 
 - AEVehicleAudioEntity.cpp (8): `CAESound::SetDoppler` (`4f4bf0`), `cTransmission::GetGearChangeUpVel`/`DownVel`
   (`4f4c10`, `4f4c20`), `cVehicleParams`' constructor (`4f4c30`), `GetTimeACStopped`/`GetACPlayPercentWhenStopped`
   (`4f4c80`, `4f4c90`), `CVehicle::GetGasPedal`/`GetBrakePedal` (`4f4cc0`, `4f4cd0`). All unique bytes, all already
-  emitted; they are filed under AETwinLoopSoundManager.cpp, which #1865 touches, so the earlier rounds' slot-unit filter
+  emitted; they are filed under AETwinLoopSoundManager.cpp, which sa_modern#1865 touches, so the earlier rounds' slot-unit filter
   hid them.
 - player.cpp (2): `CTaskComplexEnterBoatAsDriver::GetTargetVehicle` (`56da30`) and `CTaskComplexStealCar::GetTargetVehicle`
   (`56da40`). The draft `CPlayerInfo::Process` now reads the steal-car task's target through `CTaskComplexStealCar` as

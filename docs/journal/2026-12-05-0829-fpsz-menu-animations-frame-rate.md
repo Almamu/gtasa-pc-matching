@@ -1,6 +1,6 @@
-# 2026-12-05: the menu's helper text, stats scroll and user-track scan bar go as fast at every frame rate (GTA_FIXES, fpsZ, #4956)
+# 2026-12-05: the menu's helper text, stats scroll and user-track scan bar go as fast at every frame rate (GTA_FIXES, fpsZ, sa_modern#4956)
 
-Part of #4427 and #4956, items X34, X35 and X37 of fpsX's audit of the frontend code (the list is on #4956). The
+Part of sa_modern#4427 and sa_modern#4956, items X34, X35 and X37 of fpsX's audit of the frontend code (the list is on sa_modern#4956). The
 reference for these fixes is 25 fps. The menu runs at the frame limit too, or uncapped with the limiter off.
 
 **The three.**
@@ -26,7 +26,7 @@ screen (`DisplayWarningScreenForUserTrackScanning` set, the bar's `anim_x` logge
 | uncapped | 1.64 s / 24.5 / 0.02 s | 5.93 s / 12.5 / 7.9 s |
 
 **The change.** Under `#if defined(GTA_FIXES)` each takes its step once a frame that starts a new slot of the pause-mode
-clock: `HELPER_FADE_FRAME_MS` (40) for the fade and `FLASH_FRAME_MS` (40, #5151's) for the bar, one of PC's 25 fps
+clock: `HELPER_FADE_FRAME_MS` (40) for the fade and `FLASH_FRAME_MS` (40, sa_modern#5151's) for the bar, one of PC's 25 fps
 frames, and `STATS_SCROLL_FRAME_MS` (80) for the stats, two of them, as PC's 25 fps scrolls every other frame. At 25 fps
 nothing changes.
 

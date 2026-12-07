@@ -4,7 +4,7 @@ Family: order
 
 **Symptom:** a VC6 sum's operand order depends on its `[tv<n>]` temporaries' numbers mod 4
 ([VC6's operand order](../decompiling.md#vc6s-operand-order)), and two sites in one function need different shifts.
-In _rpD3D9VertexDeclarationInstWeights (752320, #2668), D3DCOLOR's remainder written
+In _rpD3D9VertexDeclarationInstWeights (752320, sa_modern#2668), D3DCOLOR's remainder written
 `dst[2] = 0xff; dst[2] = dst[2] - dst[3] - dst[1] - dst[0];` gets the SDK object's numbers. Written as four numbers
 (D3DCOLOR's dst+1 and dst[0] reads, UBYTE4N's dst[2] and dst[1] reads) they are (1, 0, 3, 1). UBYTE4N then wants
 (1, 0, x, 0) with x not 0. Its dst[1] has to move an odd step (3) against D3DCOLOR's dst+1. None of these did:

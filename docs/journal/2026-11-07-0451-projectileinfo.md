@@ -1,4 +1,4 @@
-# 2026-11-07: CProjectileInfo from source (#329)
+# 2026-11-07: CProjectileInfo from source (sa_modern#329)
 
 **Done**: 11 of Game/Weapons/ProjectileInfo.cpp's 12 own functions match, `AddProjectile` (0xbe0 bytes) among them.
 `Update` (0xd40 bytes) is a draft with the same logic and calls, and its comment says what differs. Three placeholders took

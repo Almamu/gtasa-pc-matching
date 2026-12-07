@@ -24,7 +24,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Heli.h"
 
-// The numbers left bare in this file (#4452), Android's literals too: the blend deltas (the CPR anim's 4, the stand
+// The numbers left bare in this file (gtasa-windows-matching#32), Android's literals too: the blend deltas (the CPR anim's 4, the stand
 // still's 8)
 
 // CTaskSimpleGiveCPR
@@ -724,7 +724,7 @@ CTask *CTaskComplexDriveFireTruck::ControlSubTask(CPed *pPed)
     // the guard assigns, where Android returns early: libGTASA's epilogue sits on the final `return pReturnTask;`
     // (1343:2), as r15c puts it only for a function with one return. Spliced into Android's file, the early return
     // moves it to the closing brace (column 1) and the assignment keeps it on the return; code and DWARF are the same
-    // either way (spl, #3457's splice test)
+    // either way (spl, sa_modern#3457's splice test)
     if (!pPed->m_nPedFlags.bInVehicle || !pPed->m_pMyVehicle)
     {
         pReturnTask = CreateFirstSubTask(pPed);

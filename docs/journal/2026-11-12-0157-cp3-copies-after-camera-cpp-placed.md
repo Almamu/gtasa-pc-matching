@@ -25,12 +25,12 @@ Each was tried from its file before `--accept`; only labels were written, no ali
 
 ## Left
 
-- `5096c0` (`_modff`, Camera.cpp's run): zsrv claimed it on #145 at 01:25.
+- `5096c0` (`_modff`, Camera.cpp's run): zsrv claimed it on sa_modern#145 at 01:25.
 - `420bc0`, `420bd0`: their references tie them to `CDraw::GetNearClipZ` and `GetFarClipZ`, and they sit in carctrl.cpp's
   run, but nothing calls them and carctrl.cpp emits neither, in either build, so there is no file to take them from.
   `420be0`-`420c30` (six `lea eax, [ecx+...]` getters, offsets 0xA4C to 0xB48) and `420d90` match nothing compiled.
-- `653040`, `655e10` (TaskCollisionResponse.cpp, SalihOPP), TaskJumpFall.cpp's run (#261), the Audio units, and the
-  copies in held issues (#13, #14, #15, #24, #42, #62, #67, #70, #94, #165, #224, #257, #264, #297, #300).
+- `653040`, `655e10` (TaskCollisionResponse.cpp, SalihOPP), TaskJumpFall.cpp's run (sa_modern#261), the Audio units, and the
+  copies in held issues (#13, #14, #15, #24, #42, #62, #67, #70, #94, sa_modern#165, sa_modern#224, sa_modern#257, sa_modern#264, sa_modern#297, sa_modern#300).
 - 50 outside those: 41 whose name has its bytes in an unplaced slot of an earlier file's run (`420880`
   `CMatrix::GetUp` and `420890` `GetBoundBoxMin` among them), and 13 past a still-asm function of another unit bigger
   than 32 bytes (script.cpp's run past PedGroup.cpp's 463610, Stats.cpp's past Ropes.cpp's 558de0, and others), some

@@ -4,7 +4,7 @@
 // player.h's CPlayerInfo::GetLastTargetVehicle (4208b0), ahead of pathfind.h's run (4208c0-420ac0). Each header has to
 // come in ahead of the next: Debug.h alone first puts DebugLog ahead of math.h's copies, and matrix.h brings Vector.h but
 // not Vector2D.h, whose copies would then come after GetUp. player.h was first for FindPlayerCoors's symbol number
-// (#1328); with these ahead of it GetAIHeliToAttackPlayer keeps its bytes. Android's include list is sorted by path, so
+// (sa_modern#1328); with these ahead of it GetAIHeliToAttackPlayer keeps its bytes. Android's include list is sorted by path, so
 // its order isn't evidence
 #include <math.h>
 #include "../Core/Debug.h"
@@ -55,7 +55,7 @@
 #include "../ModelInfo/ModelInfo.h"
 // TaskGoTo.h after Events.h: the original's layout places it there, as its carctrl.obj has
 // CTaskComplexWander::SetMoveState's copy (420fe0) after Events.h's run (420e60-420fd0) and ahead of PedIntelligence.h's
-// (420ff0-4210c0). It stood first while carctrl.cpp compiled under the full precompiled header, before #4346
+// (420ff0-4210c0). It stood first while carctrl.cpp compiled under the full precompiled header, before sa_modern#4346
 #include "../Task/TaskGoTo.h"
 // PedIntelligence.h ahead of VehicleModelInfo.h, as the original has its copies (420ff0-4210c0) ahead of
 // CVehicleModelInfo's (421110-421120); Events.h doesn't bring it in (Events.cpp)
@@ -111,7 +111,7 @@
 // Android's definitions (its 79-107), in its order, which the original's .bss (969070-9690e8) follows. Under the
 // precompiled header the plain ones come out last defined first (bSequenceOtherWay at 969070 to apCarsToKeep at
 // 969084), then those with a zero initialiser in definition order (gpTestCar at 96908c to bCarIsBeingCreated at
-// 9690cc: class K, #3296), then the header constants. Nothing on PC reads gpTestCar, gpPhysicsCar, MiamiViceCycle or
+// 9690cc: class K, gtasa-windows-matching#16), then the header constants. Nothing on PC reads gpTestCar, gpPhysicsCar, MiamiViceCycle or
 // LastTimeMiamiViceGenerated, but the original has them
 CAutomobile *gpTestCar = NULL;
 CAutomobile *gpPhysicsCar = NULL;
@@ -153,7 +153,7 @@ static const float PED_HORN_DISTANCE_SQR = 49.0f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's carctrl.cpp has 240 of their 247 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 // The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances (a mask of 15 tested
 // against one value is one in 16), CTimer::m_FrameCounter's masks spread work over frames (every fourth, the eighth's
 // fourth...), and the few speeds and counts (CruiseSpeed's 3 / 4 and 100, a riot car's health up to 1000, a bounding
@@ -517,7 +517,7 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
             }
 
             DistanceAlongRoad += (pNewNode->GetCoors() - pCurrentNode->GetCoors()).Magnitude2D();
-            // The store before the copy (#2129): libGTASA's rows allow either order (the store is 560, the copy has no
+            // The store before the copy (sa_modern#2129): libGTASA's rows allow either order (the store is 560, the copy has no
             // row and 559 and 561-564 each leave a spare line), and only this one gives the original's registers.
             // Android's copy-first order keeps NewNode live past the copy, so CurrentNode loses ebp and gets an extra
             // copy at the loop's end (1045 bytes)
@@ -599,9 +599,9 @@ void CCarCtrl::GenerateRandomCars()
 // (simsched, 2026-11-14) The last two differences, both found with libGTASA's columns:
 // - Interp's numerator is `((float)(Now - TimeToLeaveLink))`: libGTASA's row 1440 has its conversion, `-` and `/` at
 //   24/57/100, which only this text fits at one offset (Android's misses the `/` by one, `(float)(...)` alone too).
-//   Its brackets are one more scheduler node (#615) in the block that starts at Interp's fdiv, so the block's first
+//   Its brackets are one more scheduler node (sa_modern#615) in the block that starts at Interp's fdiv, so the block's first
 //   81-instruction region ends one instruction earlier: SetCoors.z's `mov ecx, ebp` falls into the next region and
-//   issues after the first product's `fmul; fstp`, as in the original (the #2528 simulator gives the whole region's
+//   issues after the first product's `fmul; fstp`, as in the original (the sa_modern#2528 simulator gives the whole region's
 //   order with the cut one node earlier, no other change).
 // - TotalCarsOnMap sums the counts in Android's order (Random + LawEnforcer + Mission + Ambulances + FireTrucks): cl
 //   loads them in reverse, which the masked diff hid (try-func's `data at 10 of .bss is at both` line).
@@ -635,7 +635,7 @@ void CCarCtrl::GenerateOneRandomCar()
     CVehicle *pPlayerVehicle;
     Int32 FractionMadDrivers;
     bool bRequiredInside;
-    // RV (#3296): libGTASA's PlayerForGeneration is a function-local static (DIE order, 767), but PC keeps it as a
+    // RV (gtasa-windows-matching#16): libGTASA's PlayerForGeneration is a function-local static (DIE order, 767), but PC keeps it as a
     // plain local (no .bss load or store), and `static` gives other bytes (sta, rvn, 2026-11-21)
     Int32 PlayerForGeneration;
     bool bTopDown = false;
@@ -1384,7 +1384,7 @@ void CCarCtrl::GenerateOneRandomCar()
                         pNewVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_AVOIDCARS_STOPFORPEDS_OBEYLIGHTS;
                     }
 
-                    // RV (#3296): libGTASA's bPoliceChaseCreated (Android's flag, tested before the mad-driver arms)
+                    // RV (gtasa-windows-matching#16): libGTASA's bPoliceChaseCreated (Android's flag, tested before the mad-driver arms)
                     // gives other bytes here; PC chains those arms onto the chase test (rvn, 2026-11-21)
                     if (!bIsBoat && CarRating != CARRATING_COPS &&
                         FindPlayerPed()->GetWantedLevel() == WANTED_CLEAN &&
@@ -2070,13 +2070,13 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
     }
 }
 
-// (r4b, 2026-11-25) MATCHES with no invented part. The dead debug-flag block after the status test (FAKEMATCH #2730)
+// (r4b, 2026-11-25) MATCHES with no invented part. The dead debug-flag block after the status test (FAKEMATCH sa_modern#2730)
 // is gone: the wobble lines' Int32 cast sits on the link's index, as libGTASA's columns give (see DirVec1's note),
 // rather than on the sum, and with it cl 13 numbers the seed and link2's temporaries the original's way. The notes
 // below are the history; their temporary counts describe the old cast-on-the-sum text.
-// (close2, 2026-11-15) MATCHED with two parts tagged under #2730, the dead block after the status test and Interp's
+// (close2, 2026-11-15) MATCHED with two parts tagged under sa_modern#2730, the dead block after the status test and Interp's
 // bracket round the numerator's cast (the notes below are the history). The scheduler simulator on the region's log
-// (#2528's kit) shows that Interp's old outer bracket put a #615 node between the fidiv and the fstp: it shares unit 0
+// (sa_modern#2528's kit) shows that Interp's old outer bracket put a sa_modern#615 node between the fidiv and the fstp: it shares unit 0
 // with DirXb's movsx at a lower priority, so the movsx went first. Without that node the order is the original's.
 // Android's unbracketed Interp, with the block, folds the second lane offset's link pointer differently (750 bytes
 // for 92-99 statements), so the bracket stays on the numerator.
@@ -2114,7 +2114,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 // member (a member-load argument, so both are kept), 4 the x/y parameters of CalcCurvePoint's two CVector
 // constructors, 16 the two SetMoveSpeed(CVector(0, 0, 0)) statements (the temporary, two more symbols and five split
 // members each) and most of the rest split members of DirVec1/2, ThingyCoors/Speed and CalcCurvePoint's
-// temporaries. #2532's rule the other way round doesn't reach it: OldLink/NewLink copied into two locals and passed
+// temporaries. sa_modern#2532's rule the other way round doesn't reach it: OldLink/NewLink copied into two locals and passed
 // to every FindLinkPointer drops one pool of C2 temporaries (late tvs from 896) but the locals' peak deficit grows
 // to 24, and the code changes (986 bytes), as cl then keeps each link in a register.
 // (idapool, 2026-11-14) In C2's pool terms (docs/symptoms/2026-11-14-2001-*): the wobble's tv's are the late pass's
@@ -3863,7 +3863,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
     UInt8 AllowedDirs, PathDirection;
     bool bComingOutOfOneWayStreet, bSharpTurn, bGoingIntoOneWayStreet, GoingAgainstTraffic;
     float OldLaneOffset, NewLaneOffset;
-    // Named limits (fmb, 2026-11-24; was FAKEMATCH #3014's five locals the DWARF doesn't have): five more symbols
+    // Named limits (fmb, 2026-11-24; was FAKEMATCH sa_modern#3014's five locals the DWARF doesn't have): five more symbols
     // here move the long-link test's GetCoors().y fields up a pool, so its sum takes the x term first, as the original
     // does (5 to 13 match, 0 to 4 don't)
     const Int32 MinLanesForTurnsOnly = 3;    // from three lanes up the middle ones don't turn
@@ -3935,7 +3935,7 @@ void CCarCtrl::PickNextNodeRandomly(CVehicle *pVehicle)
         PathDirection =
             FindPathDirection(FromNode, pVehicle->AutoPilot.OldNode, pVehicle->AutoPilot.NewNode, &bSharpTurn);
 
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3014).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3014).
         // the clears the other way round from Android's text (the stores' order at 42e103)
         GoingAgainstTraffic = false;
         bGoingIntoOneWayStreet = false;
@@ -4292,7 +4292,7 @@ UInt8 CCarCtrl::FindPathDirection(CNodeAddress OldNode, CNodeAddress CurrentNode
 //   `for`'s `NeighLoop++` at 5903:56 checks the tab count), and there's no `ClosestNeighbour = NeighLoop;` row;
 // - the orientation arm's `ClosestNeighbour = 0;` (Android's text; the old -1 was the SetEmpty store below).
 // Those two locals are the "symbol count" the three PickNextNode drafts were thought to need (their valued locals and
-// the counter's ranges give ClosestNeighbour ebx, as in the original; FAKEMATCH #2104's pad in
+// the counter's ranges give ClosestNeighbour ebx, as in the original; FAKEMATCH gtasa-windows-matching#1's pad in
 // PickNextNodeToFollowPath may be the same TargetX/TargetY-style dropped locals).
 bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY, float CarZ, CVehicle *pCarWeChase)
 {
@@ -4360,7 +4360,7 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
         TargetOrientation = CGeneral::GetATanOfXY(TargetX - pVehicle->GetPosition().x, TargetY - pVehicle->GetPosition().y);
         Neighbours = ThePaths.FindNodePointer(CurrNode)->NumberAdjNodes;
         ClosestNeighbour = 0;
-        // The original stores a word -1 to ClosestCandidate's region here (4271c7), which is SetEmpty() (#2758): cl 13
+        // The original stores a word -1 to ClosestCandidate's region here (4271c7), which is SetEmpty() (sa_modern#2758): cl 13
         // adds no store the source lacks, and `= EmptyNodeAddress` (a dword) and `= CNodeAddress()` compile otherwise.
         // ClosestCandidate already holds -1 from its constructor (426ef7) on this path, so clang drops the store,
         // rows and all, as it drops other statements it can prove redundant (docs/decompiling.md, "Tests clang
@@ -4500,13 +4500,13 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
 
 // Unlike Android's: the path search starts from AutoPilot.NewNode.
 // Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*).
-// FAKEMATCH (#2104): a count pad spread over the body. NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink,
+// FAKEMATCH (gtasa-windows-matching#1): a count pad spread over the body. NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink,
 // bForwards, Rand, bFastLane, NewLinkLaneOffset, TimeToGetToNextLink, bRegionLoaded and SpecialFunction (11) are there
 // to be counted: without them the long-link test's squared distance takes its terms in another order and other
 // registers (TimeToLeaveLink has to be a UInt32, like the timer it's compared with; an Int32 gives the other order).
 // Each is read once where the text would read the member or call in place; libGTASA's DWARF has none of them (its
 // locals are the text's), and NumPathNodes/NumPathNodesLeft read the same member twice. They replaced 11 unused locals
-// and an increment in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
+// and an increment in sa_modern#4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
 bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
 {
     Int16 Link;
@@ -4741,7 +4741,7 @@ float CCarCtrl::FindGhostRoadHeight(CVehicle *pVehicle)
 // FrontPoint takes only pCoors' x and y, HighPoint is a copy of the point with its z replaced, the
 // second vertical line test stores its low end in the point again, and the front's successful tests set FrontPoint.z last
 // (cl then merges them with the stored poly case as the original does). Android's ThisRoadObjectCouldMove stand-in
-// (#1184 there) has no trace here.
+// (sa_modern#1184 there) has no trace here.
 void CCarCtrl::DragCarToPoint(CVehicle *pVehicle, CVector *pCoors)
 {
     CVector FrontPoint, RearPoint;
@@ -7368,10 +7368,10 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3901).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3901).
     // Android's two statements, the lower bound first, written as tests. Not CMaths::Clamp,
     // which cl would write out (it writes out every inline a unit calls) and which no object of the original has
-    // (LINK 7.0 keeps every one, #3736). Android's MAX(AngleDiff, -0.5f) and MIN(AngleDiff, 0.5f) test `>` and `<`
+    // (LINK 7.0 keeps every one, sa_modern#3736). Android's MAX(AngleDiff, -0.5f) and MIN(AngleDiff, 0.5f) test `>` and `<`
     // where the original tests `<` and `>` (test ah, 0x41 for its test ah, 5: other bytes)
     if (AngleDiff < -0.5f)
         AngleDiff = -0.5f;
@@ -7380,7 +7380,7 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
 
     // the whole move speed with z cleared, and Magnitude, which libGTASA inlines here (9920; Android builds the vector
     // from x, y and 0, which gives other bytes). Magnitude2D gives the same bytes, but then this comes out a pass early:
-    // the original waits on CVector::Magnitude's late copy, as this form does (#3750)
+    // the original waits on CVector::Magnitude's late copy, as this form does (sa_modern#3750)
     SpeedVector = pBoat->GetMoveSpeed();
     SpeedVector.z = 0.0f;
     Speed = SpeedVector.Magnitude() * CARCTRL_SPEED_SCALE;
@@ -7540,7 +7540,7 @@ void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *p
 
     // the whole move speed with z cleared, and Magnitude, which libGTASA inlines here (10120; Android builds the vector
     // from x, y and 0, which gives other bytes). Magnitude2D gives the same bytes, but then this comes out a pass early:
-    // the original waits on CVector::Magnitude's late copy, as this form does (#3750)
+    // the original waits on CVector::Magnitude's late copy, as this form does (sa_modern#3750)
     SpeedVector = pVehicle->GetMoveSpeed();
     SpeedVector.z = 0.0f;
     Speed = SpeedVector.Magnitude() * CARCTRL_SPEED_SCALE;
@@ -7793,7 +7793,7 @@ void CCarCtrl::FlyAIPlaneInCertainDirection(CPlane *pPlane)
     }
     else
     {
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2429).
+        // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2429).
         // The original's rows have Turn's multiply two lines after its declaration, with nothing on
         // the line between; what's there is picked by the count of IL nodes, which orders PredictedRoll's product
         float Turn = OrientationDiff;
@@ -8431,7 +8431,7 @@ void CCarCtrl::FlyAIHeliToTarget_FixedOrientation(CHeli *pHeli, float Orientatio
 
 // PC passes true to FlyAIHeliToTarget_FixedOrientation, where Android passes false
 // Every member is read through pHeli, where Android's text has pVeh: libGTASA's member-load columns are one further on
-// than pVeh-> gives (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68; crK on #2518). Read through the
+// than pVeh-> gives (11349:13, 11351:78, 11356:78/103, 11357:64/89, 11358:43/68; crK on sa_modern#2518). Read through the
 // local, the distance's x term comes out as the original's with no unused local
 void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 {
@@ -8455,7 +8455,7 @@ void CCarCtrl::SteerAIHeliTowardsTargetCoors(CAutomobile *pVeh)
 }
 
 // Android's text, whose locals are the DWARF's (pHeli, FlightDirection and Distance), with no pad (fmpch, 2026-11-20,
-// #1328). The distance's two position pointers take the original's stack slots by FindPlayerCoors's symbol number
+// sa_modern#1328). The distance's two position pointers take the original's stack slots by FindPlayerCoors's symbol number
 // (docs/symptoms/2026-11-20-0833-*): with player.h right after carctrl.h it's 15011, where three unused valued locals
 // were needed with it after World.h (22030). FindPercDependingOnDistToLink needs none since GetPosition() is the
 // original's if/return after the class.
@@ -8655,7 +8655,7 @@ void CCarCtrl::SteerAIHeliToLand(CAutomobile *pVeh)
 }
 
 // The three matrix reads go through GetMatrix(), as Android writes them: with m_pMat instead, the side speed's dot
-// product loads its x term the other way round (#1696). Unlike Android's: the yaw multiplied by -1, and the throttle
+// product loads its x term the other way round (sa_modern#1696). Unlike Android's: the yaw multiplied by -1, and the throttle
 // set to 0.3 and then added to in each arm of the height test
 void CCarCtrl::SteerAIHeliToKeepEntityInView(CAutomobile *pVeh)
 {
@@ -8741,7 +8741,7 @@ void CCarCtrl::FireHeliRocketsAtTarget(CAutomobile *pVeh, CEntity *pTarget)
         {
             if ((pVeh->GetPosition() - pTarget->GetPosition()).Magnitude() < HELI_ROCKET_RANGE)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3487).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3487).
                 // libGTASA's DWARF has the inlined operator+'s v1 = the position (the other order;
                 // the splice of pVeh->GetPosition() + pVeh->m_pMat->GetForward() is byte-exact under r15c); that order
                 // is 8 bytes off at +a6 under cl

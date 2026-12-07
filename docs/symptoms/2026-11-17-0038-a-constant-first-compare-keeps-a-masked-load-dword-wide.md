@@ -12,5 +12,5 @@ Locals, casts to RwUInt8/bool/RwBool, inlines, `volatile`, `!= 0`, `== 1` and `>
 and `and ecx, 1` with `test cl, cl; je`, and 745920 matched (222 bytes to 0). `FALSE != x`, `0u != x` and `!(0 == x)`
 gave the same code; `0 < x` and `0u < x` too but with `jle`/`jbe` (1 byte off); `x > 0`, `(RwInt32)x > (RwInt32)0` and
 `x != (RwInt32)0` stayed narrowed. Unary minus (`-x`, `0 - x`, `x * -1`) also kept the dword `and` but left `neg ecx` for
-the test. It was tagged FAKEMATCH (#2978), as the function is PC only and nothing backs the order there, though
+the test. It was tagged FAKEMATCH (sa_modern#2978), as the function is PC only and nothing backs the order there, though
 Android's task code is written constant-first (`0 == m_pPartnerPed`, `NULL == m_pTargetVehicle`).

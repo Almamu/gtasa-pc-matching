@@ -1,6 +1,6 @@
 # 2026-11-09: the leftover header-constant blocks below 84fc20
 
-**Done:** 65 of the 89 blocks #1179 left below `84fc20` were placed and accepted by key: 340 initialisers, in two batches.
+**Done:** 65 of the 89 blocks sa_modern#1179 left below `84fc20` were placed and accepted by key: 340 initialisers, in two batches.
 Every owner already had a file in `src/`. 28 of them needed Camera.h and/or handlingMgr.h. Most were placed by their
 `.bss` (the unit's data on both sides, or on one side with the neighbour's block known) and the `.rdata` right after the
 block's constants. Eight were placed by elimination between two placed neighbours, where Android's folder has exactly one
@@ -20,7 +20,7 @@ end without padding and its `MIN_HORIZONTAL_ACCEL` initialiser passes the data c
 **Decided:**
 - carai.cpp's block (`8497a0`) is placed by its `.rdata`, but no file was started: SalihOPP has a claim on #24.
 - The 23 other blocks are skipped with reasons in the PR: two or more candidates, or files with no unit.
-- handlingMgr.h's order was left as #1177 has it.
+- handlingMgr.h's order was left as sa_modern#1177 has it.
 
 **Next:**
 - Swapping `HEADER_CONST_50`/`HEADER_CONST_3_6` in handlingMgr.h, with a full check, would probably let AEVehicleAudioEntity's

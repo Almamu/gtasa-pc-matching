@@ -1,12 +1,12 @@
 # 2026-11-13: RenderWare drafts against the binary's function order (rword)
 
-**Done:** swept the 35 RenderWare files that have drafts for #2285's lever, where a same-file callee defined above its
+**Done:** swept the 35 RenderWare files that have drafts for sa_modern#2285's lever, where a same-file callee defined above its
 caller changes the caller's VC6 allocation. No draft changed. Notes were added to `_rwD3D9RWSetRenderState` (7fe420),
 the four skind3d9generic.c blends (7c9da0, 7ca240, 7ca330, 7ca410) and palquant.c's four drafts (80af60, 80b5d0,
 80b730, 80bf20).
 - For 24 files the compiled object's function order is already the binary's. So VC6 compiles them in the original's
-  order, and no definition move can work through this lever. That covers the ten allocator-only drafts from #2232,
-  #2241, #2262 and #2280 (7c9680, 8099f0, 75e310, 80e020, 7f5b10, 80e270, 763310, 81edc0, 7578c0, 75e5e0).
+  order, and no definition move can work through this lever. That covers the ten allocator-only drafts from sa_modern#2232,
+  sa_modern#2241, sa_modern#2262 and sa_modern#2280 (7c9680, 8099f0, 75e310, 80e020, 7f5b10, 80e270, 763310, 81edc0, 7578c0, 75e5e0).
 - d3d9rendst.c: the five setters after 7fe420 in the binary are statics VC6 emitted after their first caller. Defined
   below the draft as externs they change nothing (1240 bytes). As statics they're inlined, the same code above or below
   (1056).

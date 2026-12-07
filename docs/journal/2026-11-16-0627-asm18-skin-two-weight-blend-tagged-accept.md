@@ -1,7 +1,7 @@
 # 2026-11-16: _rpD3D9SkinGenericMatrixBlend2Weights accepted with FAKEMATCH tags (asm18)
 
 **Done.** 7ca410 `_rpD3D9SkinGenericMatrixBlend2Weights` matches rpskin.lib's skind3d9generic.obj (= the exe), from
-asm6's 67-byte form. Each of its 18 sums is written out with its own brackets and volatile reads (FAKEMATCH #2799);
+asm6's 67-byte form. Each of its 18 sums is written out with its own brackets and volatile reads (FAKEMATCH sa_modern#2799);
 the flow and integer code are asm6's draft, unchanged. That leaves none of the four skin blends as drafts.
 
 **Learned** (symptom 2026-11-16-0627): the arm-1 point y step was early because of a paren node in the first product;

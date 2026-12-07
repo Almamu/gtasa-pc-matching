@@ -1,8 +1,8 @@
-# 2026-12-04: entryexits.cpp keeps its own precompiled header (#4885, pch2)
+# 2026-12-04: entryexits.cpp keeps its own precompiled header (gtasa-windows-matching#34, pch2)
 
 **Done:** precompiled_entryexits.h stays, and is now documented as the second approved exception to the one
-precompiled header (user, 2026-12-04; Game.cpp's precompiled_game.h is the first, #4980). The evidence is in the
-header's comment and on #4885.
+precompiled header (user, 2026-12-04; Game.cpp's precompiled_game.h is the first, sa_modern#4980). The evidence is in the
+header's comment and on gtasa-windows-matching#34.
 
 **Evidence:** the original's entryexits.obj has CRect's and CEntryExit's copies first (43e020-43e090), then
 CPlaceable::SetHeading (43e0c0, from Placeable.h, which the unit reads itself), then CVector2D() (43e0e0). Precompiled

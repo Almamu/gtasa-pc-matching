@@ -6,7 +6,7 @@
 - batextur.c: `TextureDefaultMipmapRead` (7f4ae0) and `TextureRasterDefaultBuildMipmaps` (7f5140) match. The mipmap
   read tests `rasterFlags & rwRASTERFORMATAUTOMIPMAP` with that arm first, both cleanup loops are
   `while (--mipLevel >= 0)`, and the mipmap read inlines `RwTextureCreate`, whose body is now compiled in the matching
-  build (its row stays zsrv's draft) in Android's order with `refCount` set one statement earlier (FAKEMATCH #1893,
+  build (its row stays zsrv's draft) in Android's order with `refCount` set one statement earlier (FAKEMATCH sa_modern#1893,
   which also covers the mipmap read staying external while `TextureDefaultRead` is a draft).
   `TextureRasterDefaultBuildMipmaps` is static again, as in the SDK.
 - batkreg.c: `_rwPluginRegistryAddPlugin` (8084a0) matches with the rest of the function nested in

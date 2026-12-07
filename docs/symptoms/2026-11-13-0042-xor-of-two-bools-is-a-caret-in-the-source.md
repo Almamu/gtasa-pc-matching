@@ -10,4 +10,4 @@ jne`, where Android's `==` gives `cmp dl, al` (1 byte off). Seen in `CTrain::Fin
 **Try:** write the `^`: `if (!(m_nTrainFlags.bDirection ^ bDir))`. In a scratch unit at the game's flags, every other form
 gave `cmp`: `==` and `!=` with either side first, `!a == !b`, a `(bool)` cast or a `bool`, `UInt8` or `int` copy of
 either side, a `bool` bitfield instead of a `UInt8` one, an empty `!=` arm with an `else`, an early `return`, `*= -1.0f`,
-and a ternary (about 20 forms, in place and in the scratch unit). Only `^` gives `xor`, so it is the original's operator, not a workaround (#851 closed).
+and a ternary (about 20 forms, in place and in the scratch unit). Only `^` gives `xor`, so it is the original's operator, not a workaround (sa_modern#851 closed).

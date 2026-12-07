@@ -1,6 +1,6 @@
-# 2026-11-18: Game/FrontEnd states its intent (#3113)
+# 2026-11-18: Game/FrontEnd states its intent (sa_modern#3113)
 
-**Done:** Game/FrontEnd's bare numbers that Android names became the names (#3113, part of #3105). Radar.cpp is most of
+**Done:** Game/FrontEnd's bare numbers that Android names became the names (sa_modern#3113, part of sa_modern#3105). Radar.cpp is most of
 it: the blip sprites (`RADAR_SPRITE_*`, `MAX_RADAR_SPRITE_BLIPS`), blip colours (`BLIP_COLOUR_*`), blip heights,
 airstrips, the clip edges of `LineRadarBoxCollision` (`CLIP_*`), the zone radar modes (`RADARMODE_*`), the tile count
 (`RADAR_NUM_TILES`), the HUD colours, `AREA_MAIN_MAP` and `MAX_RADAR_SPRITE_BLIPS`. hud.cpp names the big-message rows,

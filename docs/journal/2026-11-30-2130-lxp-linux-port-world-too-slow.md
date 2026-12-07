@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: the world no longer runs at half speed (lxp, #4645)
+# 2026-11-30: Linux port: the world no longer runs at half speed (lxp, sa_modern#4645)
 
 **What the user saw:** the GL ES build on Wayland, radeonsi, RX 5700 XT, windowed at 2560x1440: the world "waaaay too
 slow".
@@ -23,7 +23,7 @@ hardware.
   command, `rqTextureFromBackBuffer` (`RenderQueue.h`, `RQCommands.inl`, the command arrays sized `RQC_MAX`;
   `RQTexture::CopyFromBackBuffer` and its handler in `RQES2Texture.cpp`), blits the back buffer into the texture
   through a framebuffer of the port's (`PortRendererBlitFromBackBuffer` in `rwmbr_os.cpp`). Same pixels as the CPU
-  copy: matching formats, the clip to the destination's parent (#4637), the texture's first row the camera's top one.
+  copy: matching formats, the clip to the destination's parent (sa_modern#4637), the texture's first row the camera's top one.
   The texture is made once as the unlock makes it. Without `glBlitFramebuffer` (GL ES 2.0 only), or a locked
   destination, the CPU copy runs as before.
 - `osw_linux.cpp`: `GTASA_PORT_RATE`.

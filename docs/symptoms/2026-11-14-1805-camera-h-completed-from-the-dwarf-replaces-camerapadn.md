@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
 Family: locals
 
 **Symptom:** `Process_DW_HeliChaseCam` (51a740) needed 30 `struct CameraPadN;` ahead of `extern CHeliCamSettings
-gHCM[1]` (#2103). With Camera.h's CCamera fields, CCam and CCamera method declarations, the whole collision-settings
+gHCM[1]` (sa_modern#2103). With Camera.h's CCamera fields, CCam and CCamera method declarations, the whole collision-settings
 enum, `SCamColVars` and `CHandShaker` as the original's DWARF declares them, and CCam's alignment-only `_pad0e` gone,
 gHCM is at 19 mod 64 with no pad and HeliChaseCam, `Process_DW_CamManCam` (51b120) and `ProcessArrestCamOne` (518500)
 all match (pad counts that work: 0, 45-47, 52-63). With `_pad0e` still in, gHCM is at 20 and no pad fails by 4 bytes.

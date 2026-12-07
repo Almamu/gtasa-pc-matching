@@ -1,9 +1,9 @@
 # tiny2: the game drafts pass 3 left closest
 
-Six drafts that pass 3 (#2001) left a few instructions off, plus PlayerControlFighter after #2002.
+Six drafts that pass 3 (sa_modern#2001) left a few instructions off, plus PlayerControlFighter after sa_modern#2002.
 
 - `WellBufferMe` (509ae0), 3 off: the original stores DeltaChange to TheTarget's slot and reloads it at the first
-  loop's test. Only computing DeltaChange a second time inside the angle branch gives that: matched, FAKEMATCH #2006.
+  loop's test. Only computing DeltaChange a second time inside the angle branch gives that: matched, FAKEMATCH sa_modern#2006.
 - `CAEVorbisDecoder::Initialise` (5024d0), 4 off: matched with `bResult = false;` repeated before the member store in the
   short-stream arm and `else bResult = true;` (symptom 1519). A sweep of ~80 return/assignment combinations found it
   first at 2 off ("ternary"), then statement order fixed the rest.
@@ -16,7 +16,7 @@ Six drafts that pass 3 (#2001) left a few instructions off, plus PlayerControlFi
 - `pluginEnvMatCopyConstructorCB` (5d9600): offsetInObject stays in edi through ~25 more variants. The sibling Atm
   copy constructor's original also leaves edi to the memcpy, so the cause is probably shared. Still a draft.
 - `PlayerControlFighter` (687530): 16 -> 6 bytes with the 2-player branch's direction built component by component
-  (#1860's technique); the break-fight MagnitudeSqr order is left.
+  (sa_modern#1860's technique); the break-fight MagnitudeSqr order is left.
 
 Tools: `build/tiny2/fv.py` (whole-function variants, prints sv.py's score and try-func's byte count; the byte count
 sees stack-offset changes that sv.py's normalisation hides).

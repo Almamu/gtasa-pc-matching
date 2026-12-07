@@ -1,6 +1,6 @@
-# 2026-12-04: the minigun fires as fast at every frame rate (GTA_FIXES, fpsG, #4956)
+# 2026-12-04: the minigun fires as fast at every frame rate (GTA_FIXES, fpsG, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsG's audit of the minigun's fire rate (a system with no player report). The reference
+Part of sa_modern#4427 and sa_modern#4956, from fpsG's audit of the minigun's fire rate (a system with no player report). The reference
 for these fixes is 25 fps.
 
 **Measured.** fpsC's scratch test block on `scene-hook.patch` (not committed): CJ at Grove Street with a minigun, a
@@ -30,6 +30,6 @@ so this doesn't happen to them (fpsC measured their 5-20% residual for items 19-
 **The change.** Under `#if defined(GTA_FIXES)`: the minigun fires at most once in each 40 ms
 (`MINIGUN_SHOT_INTERVAL_MS`, PC's 25 fps frame) of the game clock: not in the 40 ms its last shot was in.
 `CWeapon::Fire` sets a ped's minigun no timer, so `m_nTimer` holds that shot's time. That's 25 a second at every
-rate, as at 25 fps. Comparing with the previous frame's 40 ms instead (#5000's form) fired far too seldom here: the
+rate, as at 25 fps. Comparing with the previous frame's 40 ms instead (sa_modern#5000's form) fired far too seldom here: the
 loop's passes fall on frames that don't start a new 40 ms (8 rounds a second at 140 fps, 0 at 1000). Other weapons are
 untouched.

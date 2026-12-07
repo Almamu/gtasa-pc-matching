@@ -18,7 +18,7 @@
   conversions in D3D9Raster16LinearSetFromImage's arms, which the functions' sizes (44, 44, 55, 53 against 101 of budget)
   can't give; written out in the arms, with the source pointer stepped first and the X1R5G5B5 arm before R5G6B5, it's
   428 -> 79 instructions off the SDK object (138 -> 30 masked).
-- Notes added to 7c90d0, 81e720, 761170 (correcting #2308's "SDK compiler" note), 7fe420 and 75b780. Nothing matched.
+- Notes added to 7c90d0, 81e720, 761170 (correcting sa_modern#2308's "SDK compiler" note), 7fe420 and 75b780. Nothing matched.
 
 **Learned**
 - Diff a RenderWare draft against its SDK object, not the exe: same compiler, relocations by name, and `allf.py` shows

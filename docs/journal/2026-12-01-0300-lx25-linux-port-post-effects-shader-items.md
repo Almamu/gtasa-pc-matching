@@ -1,8 +1,8 @@
-# 2026-12-01: Linux port: PC's post effects on an X8R8G8B8 front buffer, shader items 1, 6, 8 and 9 (lx25, #4453)
+# 2026-12-01: Linux port: PC's post effects on an X8R8G8B8 front buffer, shader items 1, 6, 8 and 9 (lx25, sa_modern#4453)
 
 The user's ruling (2026-11-30): prefer PC's own code. Port code only; nothing in `src/`, the matching builds untouched.
 
-**Where the post effects stood.** `CPostEffects::Render` is PC's and was already compiled as it is; since #4645 the
+**Where the post effects stood.** `CPostEffects::Render` is PC's and was already compiled as it is; since sa_modern#4645 the
 camera goes into its front buffer on the GPU. Every effect was forced in turn, at 13:00 and 01:00, with a debug switch
 (not committed: `LX25_SEQ` in `Render`, a cutscene and movie skip, the clock held), in play at Grove Street: the colour
 filter, night vision (green, grain), infrared vision (heat objects red, `SetFilterMainColour`'s `rwBLENDDESTALPHA`),
@@ -45,4 +45,4 @@ PC's `stream.ini`. Forcing it changed 0.25% of a frame's pixels. Not changed: it
 
 **Verified** offscreen on the RX 5700 XT (SDL's offscreen EGL, `/dev/dri` bound, bwrap with its own `/dev`, no udev, a
 private `/tmp`, no network, null sound), `GTASA_PORT_PLAY=1`, 800x600, `GTASA_PORT_SCREENSHOT` frames of every effect
-before and after, day and night (PNGs in lx25's scratch). Not compared with the Windows exe (#4464).
+before and after, day and night (PNGs in lx25's scratch). Not compared with the Windows exe (sa_modern#4464).

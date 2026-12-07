@@ -8,7 +8,7 @@ Family: locals
 later reads that slot, where the draft has no slot and reads the source itself (a parameter's member, `[esp+0ECh]`).
 Or the original's compares read the local, where the draft's read the value it was copied from. Neither `const`, a
 member read in place of an inline getter, a struct or array local, a reference nor a pointer changes it. Seen in 6e91d0
-(the four Start*Waves locals, #2615) and 4e2ee0 (the bike clamp's `fRatio = fForwardSpeed`, #2593).
+(the four Start*Waves locals, sa_modern#2615) and 4e2ee0 (the bike clamp's `fRatio = fForwardSpeed`, sa_modern#2593).
 
 **Try:** work out the rule below for the copy. C2.DLL (13.00.9466) does this in the global optimiser, so only under /Og
 (with `/Og-` every copy is kept). Take a use of `t` that only `t = x` reaches. It reads `x` in place of `t`, and `t` gets

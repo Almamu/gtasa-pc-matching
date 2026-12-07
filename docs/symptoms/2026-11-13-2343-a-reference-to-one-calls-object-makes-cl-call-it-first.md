@@ -12,6 +12,6 @@ register (234 bytes). Seen in `CAEPedSpeechAudioEntity::RequestPedConversation` 
 
 **Try:** a block-scope reference to the object that should be called first, declared just before the test
 (`CAEPedSpeechAudioEntity &PedSpeech1 = pPed1->m_PedSpeechAudioEntity; if (PedSpeech1.GetAllocatedVoice() == ...)`):
-4e50e0 matched (FAKEMATCH #2335, which local the original had is unknown). A pointer local to it declared after one to
+4e50e0 matched (FAKEMATCH sa_modern#2335, which local the original had is unknown). A pointer local to it declared after one to
 the other object also matches; references to both with pPed1's first (4 bytes), pPed2's alone (4), both swapped in the
 test (3) or one at the top of the function (35 masked instructions) don't.

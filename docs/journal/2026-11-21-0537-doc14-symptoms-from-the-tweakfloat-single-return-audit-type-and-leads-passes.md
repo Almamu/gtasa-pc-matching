@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the TweakFloat, single-return, audit, type and leads passes (doc14)
 
-**Done:** went through the rules written down since doc13 (#3668): stw #3665 (with its #3667 fix), uar #3666, aud13
-#3669, typ #3670 and lds6 #3671. crP (#3672) and crO (#3673) wrote their own files: crO's count-window map is cited by
+**Done:** went through the rules written down since doc13 (sa_modern#3668): stw sa_modern#3665 (with its sa_modern#3667 fix), uar sa_modern#3666, aud13
+sa_modern#3669, typ sa_modern#3670 and lds6 sa_modern#3671. crP (sa_modern#3672) and crO (sa_modern#3673) wrote their own files: crO's count-window map is cited by
 the ConstructStatLine file, not repeated.
 
 New files:
@@ -32,6 +32,6 @@ Extended rather than duplicated:
 invisible to r15c (11-20-1028 had said it is), and stacked labels, not the single return, were what cl needed changed
 in HitPedWithCar. Both were found by measuring each case instead of carrying a rule over.
 
-**Next:** bHideStatUpdateMessages' FAKEMATCH (#3667) comment, which #3665's last merge dropped from Stats.cpp (main's
+**Next:** bHideStatUpdateMessages' FAKEMATCH (sa_modern#3667) comment, which sa_modern#3665's last merge dropped from Stats.cpp (main's
 comment has the untagged wording), needs putting back; Sequence's `==` order and CanCopJoinPursuit's inverted test are
 cl-needed orders with no tag or ruling yet; typ's 75 qualifier leads.

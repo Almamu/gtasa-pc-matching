@@ -5,12 +5,12 @@ Family: data
 **Symptom:** an object's `__real@`/string COMDATs come out in another order than the original's though the function
 that uses them is right. AEWeatherAudioEntity.obj's five private literals are 0.35636, 0.25 (a double), 0.0375,
 1.75, 1/0.95 in ours, and 1.75, 1/0.95, 0.25, 0.0375, 0.35636 in the original (862e2c-862e48). rdl's census
-(#3736 7214809565) read part of it as an order inside UpdateParameters ("the thunder branch's literals before the city
+(sa_modern#3736 7214809565) read part of it as an order inside UpdateParameters ("the thunder branch's literals before the city
 noise's", its class (f)), and
 [11-27-0958](2026-11-27-0958-cl-13-writes-a-units-file-scope-data-in-reverse-definition-order-and-a-functions-literals-with-the-function-so-rdata-order-is-evidence-for-emission-order.md)
 has that reading.
 
-**Try:** order a function's literals by aew's rule (2026-11-27, #3736 7218256296; logging cl 13 on the build's
+**Try:** order a function's literals by aew's rule (2026-11-27, sa_modern#3736 7218256296; logging cl 13 on the build's
 `.pch`, zsrv's scratch `fm/aew/kit/lg.sh`): **inside one function, cl 13 writes the literals it's the first to use in
 descending order of where its code first references them.** A literal another function already emitted stays with
 that one. Over all 476 cl objects in build/src, 5,769 of 5,775 adjacent pairs of a function's own literal COMDATs are
@@ -60,4 +60,4 @@ AEWeather alone puts its five literals in order but takes away the -4 that cance
 ([11-27-0958's cancelling offsets](2026-11-27-0958-two-wrong-offsets-that-cancel-pass-bytes-in-place-so-measure-link-7-per-commit-and-expect-a-right-fix-to-look-like-a-regression.md)),
 so the band after it becomes +8. The two land only together, and both are function-order fixes: AddAudioEvent behind
 UpdateParameters, and EventHandler's `CEventLeaderExitedCarAsDriver` constructor copy ahead of the five task
-constructors (#3750).
+constructors (sa_modern#3750).

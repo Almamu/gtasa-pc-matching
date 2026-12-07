@@ -21,7 +21,7 @@
 initialiser of fifteen combinations that turns AlphaSpeed's blend round, and whether the original had it isn't known.
 If the function matches with it, it needs a look first.
 
-**Pins.** Neither accept moves them: on main with #2207 (37058ab8f) TheText is 29, the BUSTED string 17, gHandShaker
+**Pins.** Neither accept moves them: on main with sa_modern#2207 (37058ab8f) TheText is 29, the BUSTED string 17, gHandShaker
 45 and gHCM 11 with both accepted, as before, and the three functions match. 1rstPersonPedOnPC's accept renumbers a
 guard of Process_DW_HeliChaseCam (`$S31`, one alias row).
 

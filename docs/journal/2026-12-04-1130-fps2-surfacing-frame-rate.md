@@ -1,13 +1,13 @@
-# 2026-12-04: CJ surfaces after a dive as fast at every frame rate (GTA_FIXES, fps2, #4956)
+# 2026-12-04: CJ surfaces after a dive as fast at every frame rate (GTA_FIXES, fps2, sa_modern#4956)
 
-Part of #4427, item 3 of #4956's list ("can't dive", left by fps1: "deep diving and surfacing"). The reference for
+Part of sa_modern#4427, item 3 of sa_modern#4956's list ("can't dive", left by fps1: "deep diving and surfacing"). The reference for
 these fixes is 25 fps (the user's choice).
 
 **Measured.** A scratch hook added to `scene-hook.patch` (not committed) puts CJ in the sea off Santa Maria Beach
 (330, -2800, deep enough that he never reaches the bed), the fixed camera behind him, holds the stick forward for
 20 s and the fire button for 0.3 s at 1 s (a dive), logging CJ's position, speed and swim state every frame. The
 frame rate is held by `$GTASA_SCENE_FPS`; uncapped is the headless i386 port's own rate. Same code as PC, the
-swimming fix (#4964) in:
+swimming fix (sa_modern#4964) in:
 
 | rate | PC: under | PC: rise | PC: surfaced | fix: under | fix: rise | fix: surfaced |
 | --- | --- | --- | --- | --- | --- | --- |

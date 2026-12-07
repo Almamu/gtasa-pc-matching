@@ -1,4 +1,4 @@
-# 2026-12-04: timecyc.dat's directional light multiplier and its broken rainy countryside line (GTA_FIXES, from SilentPatch, sp4, #5007)
+# 2026-12-04: timecyc.dat's directional light multiplier and its broken rainy countryside line (GTA_FIXES, from SilentPatch, sp4, sa_modern#5007)
 
 **Done.** SilentPatch's three timecycle fixes (SilentPatch for GTA SA, MIT, by Silent, used with his permission): the
 illumination value defaults to 1.0 when the file has none, it takes any value from 0 to 2 rather than only 0, 1 and 2,
@@ -23,4 +23,4 @@ all 0 and the 8PM line shifted as above; the `--fixes` build's were all 100 and 
 167 198 223, sky 40 40 40 / 70 70 70. In grove-hud's frame, the car and CJ take the sun's directional light with
 `--fixes` (the white car is white, not cream). The values between 0 and 2 weren't seen (PC's file has none).
 
-**Next.** #5007's visual items.
+**Next.** sa_modern#5007's visual items.

@@ -2,7 +2,7 @@
 
 - **5d8590 sub_5d8590, 4 -> 2 bytes.** The operand ranks of the move test and the dot product are the fields' symbol
   numbers, and a field is numbered at its first read (docs/symptoms, "a field's number comes from its first read").
-  vecMove built by its constructor and the move test written `y*y + x*x` give y $31 and x $256, which drops #2615's
+  vecMove built by its constructor and the move test written `y*y + x*x` give y $31 and x $256, which drops sa_modern#2615's
   bracket round x*x and puts the dot product's x term second, as in the original. Left: inside the x term vecForward.x
   ($268) still outranks vecMove.x ($256); the original needs vecMove.x read for the first time after vecForward.x.
 - **71a220 CFont::ProcessCurrentString, still 3.** An `if` round the loop shares one load with the loop's guard for

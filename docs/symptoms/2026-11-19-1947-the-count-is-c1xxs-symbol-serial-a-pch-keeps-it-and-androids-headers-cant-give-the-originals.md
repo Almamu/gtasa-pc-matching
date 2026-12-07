@@ -2,7 +2,7 @@
 
 Family: locals
 
-**Symptom:** a body moved into its class's header (#3045, #3051, #3053, #3382) breaks one of the count-fragile
+**Symptom:** a body moved into its class's header (sa_modern#3045, sa_modern#3051, sa_modern#3053, sa_modern#3382) breaks one of the count-fragile
 functions (docs/decompiling.md#count-fragile-functions), and it looks as if the original's headers or its precompiled
 header must have numbered symbols some other way. They didn't. cnt measured this on 4ff8aa09e with scratch
 compiles through `il-dump.py`'s logging `CL.EXE`, reading the number of a global declared after each construct.
@@ -62,7 +62,7 @@ one run (about 13 minutes for shifts -16 to +15, two try-funcs at a time). On 4f
 - 4e6f60 -5..+3;
 - the rest at least ±9.
 
-A header edit is a shift only for the symbols after it. Check its result with try-func: #3045's GetVehicleMouseLook in
+A header edit is a shift only for the symbols after it. Check its result with try-func: sa_modern#3045's GetVehicleMouseLook in
 Pad.h, plus Android's four body-less mouse `JustUp`s, is +6 in Pad.h, and the only net that kept all four Camera.cpp
 functions was +6. 51b850 also follows something ahead of Pad.h, so the top-of-file map's +8..+15 for it didn't hold
 there. List which fragile units read a header (they're the only ones it can move: Pad.h reaches Camera, ControllerConfig,

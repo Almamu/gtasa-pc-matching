@@ -1,6 +1,6 @@
-# 2026-12-04: the Skimmer noses over in the water the same at every frame rate (GTA_FIXES, fpsE, #4956)
+# 2026-12-04: the Skimmer noses over in the water the same at every frame rate (GTA_FIXES, fpsE, sa_modern#4956)
 
-Part of #4427 and #4956, a follow-up to #5150 (fpsB), which asked whether the Skimmer's nose-over impulses in
+Part of sa_modern#4427 and sa_modern#4956, a follow-up to sa_modern#5150 (fpsB), which asked whether the Skimmer's nose-over impulses in
 `CVehicle::ProcessBoatControl` depend on the time step. They do. The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): the Skimmer off Santa Maria Beach (330,
@@ -27,8 +27,8 @@ again, and takes half its forward speed off every frame (`SEAPLANE_H_FWD_MULT`).
 smaller the turn a second and the sooner the speed is gone: at 140 fps it's gone in two frames, 14 ms.
 
 **The change.** Under `#if defined(GTA_FIXES)`: the turn takes 25 fps's time step (`SEAPLANE_ENDO_TIME_STEP`, 2.0) in
-place of the frame's, as #5150's aquaplane lift, and the forward speed keeps `SEAPLANE_H_FWD_KEEP_PER_TIME_STEP`
+place of the frame's, as sa_modern#5150's aquaplane lift, and the forward speed keeps `SEAPLANE_H_FWD_KEEP_PER_TIME_STEP`
 (0.7071068, the root of 25 fps's 0.5) a time step, raised to the time step. At 25 fps nothing changes.
 
 The nose-over only runs with the nose down more than 30 degrees or during its 300 ms, so it isn't what makes the
-Skimmer climb a little slower after take-off at high rates (#5150's 135 m against 154 m in 40 s); that wasn't followed.
+Skimmer climb a little slower after take-off at high rates (sa_modern#5150's 135 m against 154 m in 40 s); that wasn't followed.

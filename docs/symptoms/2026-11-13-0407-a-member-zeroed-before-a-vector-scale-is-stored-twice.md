@@ -13,4 +13,4 @@ with them a float and three bools (about 1,000 of its 2,200 instructions differe
 **Try:** write the zero first, `v.z = 0.0f; if (cond) v *= 0.5f;`: cl folds `0 * 0.5` and stores the zero again inside
 the block. That one statement order put every slot where the original has it, so when a draft's frame differs by a
 constant for some locals, look for a small source difference in a statement that uses them before trying declaration
-orders or dead locals. `ApplySoftCollision(CPhysical *)` (54a2c0) has the same statement (#1932 found it there).
+orders or dead locals. `ApplySoftCollision(CPhysical *)` (54a2c0) has the same statement (sa_modern#1932 found it there).

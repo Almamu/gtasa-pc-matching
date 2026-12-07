@@ -1,5 +1,5 @@
-// FAKEMATCH (#4979): Pad.h, fxEmitter.h and ModelIds.h are read here only for their IL: with Timer.h after tag.h in
-// the one precompiled header (#4885), CTaskTimer::IsOutOfTime would otherwise wait on CTimer::GetTimeInMilliseconds and
+// FAKEMATCH (gtasa-windows-matching#38): Pad.h, fxEmitter.h and ModelIds.h are read here only for their IL: with Timer.h after tag.h in
+// the one precompiled header (gtasa-windows-matching#34), CTaskTimer::IsOutOfTime would otherwise wait on CTimer::GetTimeInMilliseconds and
 // hold CTaskSimpleSay's and CTaskSimplePause's ProcessPed (48e440, 48e830) to the end of the unit
 #include "../Core/Pad.h"
 #include "../Effects/fxEmitter.h"
@@ -66,7 +66,7 @@
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script8.cpp has 25 of their 25 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
@@ -1290,7 +1290,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         LatestCmpFlagResult = FALSE;
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2814).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2814).
             // the original has Android's `TempID = pPed->m_pMyVehicle->GetModelIndex();` and
             // `if (TempID == 438 || TempID == 420)` (libGTASA's DWARF declares TempID with the other IDs, 4231, and
             // inlines GetModelIndex once, 4847); with TempID declared the function is 154-155 bytes off, either order
@@ -1995,7 +1995,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     return -1;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2905; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2905; closed as unimprovable, maintainer 2026-11-19)
 // ScriptReturnIntMax is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 int ScriptReturnIntMax() // real name unknown: named from what it does; nothing calls it (was sub_48E8D0)

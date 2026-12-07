@@ -1,9 +1,9 @@
 # 2026-11-13: CWorld::GetIsLineOfSightClear matches (ch11)
 
-**Done** (#174, Game/Core/World.cpp):
+**Done** (sa_modern#174, Game/Core/World.cpp):
 
 - `CWorld::GetIsLineOfSightClear` (56a490, 4432 bytes) matches. Its last 9 bytes were the place of one `fnstsw`; a
-  second pair of brackets round DiCo's numerator gives the original's schedule (FAKEMATCH #1766).
+  second pair of brackets round DiCo's numerator gives the original's schedule (FAKEMATCH sa_modern#1766).
 - `CWorld::ProcessLineOfSight` (56ba00), still a draft: the same brackets, 2850 to 2841 bytes off. Its comment has
   what the original's registers say about its loops, and five loop forms measured with the brackets in.
 - `CWorld::TestForBuildingsOnTopOfEachOther` (563950): read, unchanged. Its comment already covers what the dead

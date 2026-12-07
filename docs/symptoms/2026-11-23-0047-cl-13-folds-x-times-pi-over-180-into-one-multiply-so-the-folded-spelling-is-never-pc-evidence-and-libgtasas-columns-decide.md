@@ -11,20 +11,20 @@ PI/180, so the folded spelling, the written-out one and Android's `DEGTORAD(x) (
 same bytes, and PC can't choose. clang keeps both operations, so libGTASA's rows can: a multiply and a divide at one
 column, the right-hand side's start, is a macro
 ([11-15-0912](2026-11-15-0912-sector-conversions-and-angle-conversions-are-macros-in-the-columns.md)); each at its own
-operator's column is the expression written out. rsw8 (#3853) landed it in `CTaskComplexUseEntryExit::UseEntryExit`
+operator's column is the expression written out. rsw8 (sa_modern#3853) landed it in `CTaskComplexUseEntryExit::UseEntryExit`
 (66c350): libGTASA's `vmul.f32` at 52610a and `vdiv.f32` at 526112 both have row 6789:28, so `pPed->m_fCurrentHeading =
-DEGTORAD(m_pSpawnEE->spawnrot);` (TaskGoTo.cpp:3992; rsw8 put a define with #3299's marker above the function), same
+DEGTORAD(m_pSpawnEE->spawnrot);` (TaskGoTo.cpp:3992; rsw8 put a define with sa_modern#3299's marker above the function), same
 bytes, ratio 0.944 to 0.973. `Interior_c::PlaceObject`'s row 1135 is the other kind: `*` at 21 and `/` at 24, so cnm
-(#3858) wrote it out, `rot * PI / 180.0f`. About 50 more sites spell the folded `(PI / 180.0f)` (script4, script10,
+(sa_modern#3858) wrote it out, `rot * PI / 180.0f`. About 50 more sites spell the folded `(PI / 180.0f)` (script4, script10,
 gamelogic, Camera, sprite2d, cargen, QuadBike, handlingMgr); each is a lead for libGTASA's rows. Still run try-func on
 each: the macro's inner `(x)` can move the multiply in PC's schedule
 ([11-13-2310](2026-11-13-2310-degtorads-inner-brackets-delay-the-angles-fmul.md)), and a constant worked out at file
 scope rounds differently from a literal
 ([11-21-0355](2026-11-21-0355-a-degree-constant-one-ulp-apart-in-pc-and-libgtasa-was-an-expression-cl-folds-in-double-and-clang-per-float-op.md)).
 
-**deg (#3869) swept all 323 sites** (`~/.cache/gtasa-pc/fm/deg/kit/`: `sites.py` finds them, `an.py` reads libGTASA's
+**deg (sa_modern#3869) swept all 323 sites** (`~/.cache/gtasa-pc/fm/deg/kit/`: `sites.py` finds them, `an.py` reads libGTASA's
 multiply and divide by PI, 180 or their quotient per row). Where the row puts both at one column, it landed the macro in
-16 functions of 11 files, the same bytes in each, with #3299's marker and the define in the file (since #3908 the
+16 functions of 11 files, the same bytes in each, with sa_modern#3299's marker and the define in the file (since sa_modern#3908 the
 macro is defined once, in Maths.h, and the files keep only the rows in a comment; don't add a define to a file):
 gamelogic.cpp's UpdateSkip, five sites in script10.cpp's two ProcessCommands, script13.cpp and two in script4.cpp,
 Camera.cpp's AvoidTheGeometry and Process_FollowPedWithMouse, cutscenecamera.cpp's Process_FlyBy, Weapon.cpp's
@@ -41,7 +41,7 @@ and
 [11-23-0230](2026-11-23-0230-clang-reuses-a-repeated-conversions-value-only-for-the-same-expression-so-a-conversion-with-no-row-of-its-own-has-the-form-of-the-one-it-reuses.md).
 
 **The macro's brackets can still change cl's x87 order, so try-func every site.** Two sites have rows that back the
-macro and bytes that rule it out. lds16 (#3885) tagged both #3818, as PC-side FAKEMATCHes, not RV notes:
+macro and bytes that rule it out. lds16 (sa_modern#3885) tagged both sa_modern#3818, as PC-side FAKEMATCHes, not RV notes:
 
 - `CCam::Process_AimWeapon` (521500) has `fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);` (Camera.cpp:10214, tag at
   :10211). Row 1968:18 has the multiply by 0.5, the multiply by PI and the divide all at one column, which is
@@ -54,7 +54,7 @@ macro and bytes that rule it out. lds16 (#3885) tagged both #3818, as PC-side FA
   both (lds16's `tf-bike-1244.log`, `tf-bike-1527.log` and `tf-bike-A.log` in `~/.cache/gtasa-pc/fm/lds16/`). This
   file had read the old comment's "6 bytes, 14 with one" the other way round.
 
-So a one-column DEGTORAD site whose macro changes the bytes gets a #3818 tag (a form libGTASA backs, kept out because cl
+So a one-column DEGTORAD site whose macro changes the bytes gets a sa_modern#3818 tag (a form libGTASA backs, kept out because cl
 13 gives other bytes with it), not an RV note, when the file's other DEGTORAD sites give PC's folded multiply: those
 show PC's file used the macro too, so nothing says PC's original differs here. The tag comment gives the row and the
 measured difference.

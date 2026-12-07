@@ -7,10 +7,10 @@ calls, argument order, locals and scopes, dead stores) on current main, keyed ag
 ([11-20-0717](2026-11-20-0717-one-splice-compile-serves-all-four-dwarf-sweeps-and-a-re-sweep-keys-its-deltas-on-libgtasas-lines.md)),
 expecting either nothing new or kit gains.
 
-**Try:** expect the new items in the functions the merges changed, and read them as residues. rsw2 (#3624, kit in
+**Try:** expect the new items in the functions the merges changed, and read them as residues. rsw2 (sa_modern#3624, kit in
 `fm/rsw2/kit/`) re-swept 9,176 `.cpp` functions and 1,040 header inlines: no new inlined-call, argument-order or
 dead-store items, 42 new locals and scopes items in 24 functions, and every one of those sat in a function a merge had
-changed that day (lps3 #3566, lnm #3570, v4r #3579, dat7 #3589, aud6 #3590, lds2 #3598, crJ #3596, ...). An earlier fix
+changed that day (lps3 sa_modern#3566, lnm sa_modern#3570, v4r sa_modern#3579, dat7 sa_modern#3589, aud6 sa_modern#3590, lds2 sa_modern#3598, crJ sa_modern#3596, ...). An earlier fix
 had turned a scope item into a location or block item that the earlier subtraction couldn't see. Four were landed the
 same bytes, among them CalcTotalTime's swapped counters
 ([11-20-2158](2026-11-20-2158-two-loop-counters-location-lists-say-which-loop-each-one-drives.md)) and
@@ -23,7 +23,7 @@ Check the delta's sources too. rsw's `delta.py` read earlier dead stores only fr
 rsw2's `delta2.py` reads every `*/dst.jsonl`. rsw2 also found `rewrite5.txt` had drifted: nine functions' line numbers
 pointed at the wrong place after merges (443f80, 464fe0, 49ae70, ...), costing nine comparisons until re-pointed.
 
-**Saturated (rsw3, #3680, on 4820e358d):** the third full re-sweep, with dmp's dump passes, found almost nothing new.
+**Saturated (rsw3, sa_modern#3680, on 4820e358d):** the third full re-sweep, with dmp's dump passes, found almost nothing new.
 Line-diff had 11 hunks in 6 functions, argument order 3 items in 2 functions, locals and scopes 4 items in 3, and
 dmp's declaration splits 6, with no new inlined-call or dead-store items. Every new item sat in a function a merge since
 rsw2/dmp had changed, and none was newly comparable. Most were register-allocation or spacing residues of those
@@ -39,11 +39,11 @@ mapped the same way
 `ldelta2.py`'s halves must be run one at a time: with `HALVES="ae fw h"` the header half's error records overwrite
 the .cpp halves' (one record per address).
 
-**Two more checks per merged change (rsw11, #3940).** The per-PR re-sweeps compare each changed function before and
+**Two more checks per merged change (rsw11, sa_modern#3940).** The per-PR re-sweeps compare each changed function before and
 after its commit (`~/.cache/gtasa-pc/fm/rsw11/kit/`, `chg.py`: 130 pairs over 17 commits). rsw11 added `rowset.py`,
 which lists, before and after, the lines that carry rows: our row lines that line-diff maps to no libGTASA line, and
 libGTASA row lines that no line of ours maps to. A count that rises flags a spelling that adds or loses a row the hunk
-counts can miss. It flagged only Almamu's #3916 Pad write-outs (one more unmapped libGTASA line each in
+counts can miss. It flagged only Almamu's sa_modern#3916 Pad write-outs (one more unmapped libGTASA line each in
 ConversationYes/NoJustDown and CycleCameraModeDownJustDown), which rest on PC LINK evidence. rsw11 also listed icl's
 miss and extra records, which `sum.py` doesn't count. That's how it found the GetRwObject record that gvm's member
 spelling had left unpaired in script10's command

@@ -11,11 +11,11 @@ Magnitude records where ours writes two calls:
 float fMaxDist = MAX(colModel.GetBoundBox().m_vecMin.Magnitude(), colModel.GetBoundBox().m_vecMax.Magnitude());
 ```
 
-**Try:** expand our `MIN`/`MAX`/`ABS` macros before counting (mth, #3730, `fm/mth/bin/expand.py`). `MAX(a, b)` is
+**Try:** expand our `MIN`/`MAX`/`ABS` macros before counting (mth, sa_modern#3730, `fm/mth/bin/expand.py`). `MAX(a, b)` is
 `(((a) > (b)) ? (a) : (b))` (Maths.h:21), so each call in an argument is written twice, and clang keeps a record for
 more than one copy. Expanded, the count fits, and the four functions stay as they are (Automobile.cpp:3238,
 Bike.cpp:365, MonsterTruck.cpp:156, Trailer.cpp:416). Expanding first also took the macro double counts out of set's
-accessor sweep (#3742: the cheat and pickups `GetWantedLevel`, Sunbathe's `GetTimeLeft`). After that, a gap that's left
+accessor sweep (sa_modern#3742: the cheat and pickups `GetWantedLevel`, Sunbathe's `GetTimeLeft`). After that, a gap that's left
 is a real lead: mth found GrabPhone's 2D sum
 ([11-21-1958](2026-11-21-1958-a-sqrt-record-with-no-magnitude-record-and-no-row-for-z-is-a-2d-sum-written-out.md)),
 `CGeneral::GetRandomNumberInRange(0.0f, 1.0f)` in `DamageCarBonnet` (653cf0, inlined at 1029;

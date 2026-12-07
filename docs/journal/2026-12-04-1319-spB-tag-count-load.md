@@ -1,4 +1,4 @@
-# 2026-12-04: the gang tags' count is loaded from a save (GTA_FIXES, from SilentPatch, spB, #5007)
+# 2026-12-04: the gang tags' count is loaded from a save (GTA_FIXES, from SilentPatch, spB, sa_modern#5007)
 
 **Done.** SilentPatch's "the savegame loading not loading the number of tags correctly" fix (SilentPatch for GTA SA,
 MIT, by Silent, used with his permission; its changelog: "additional gang tags added through mods can now load from the
@@ -15,4 +15,4 @@ wrong number of alphas, so `GenericLoad` doesn't find the next block's header wh
 **The change.** Under `#if defined(GTA_FIXES)`: the count is loaded with `LoadDataFromWorkBuffer`, as SilentPatch and
 Android have it. The original call stays in the `#else`. The matching builds don't define `GTA_FIXES`: same bytes.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

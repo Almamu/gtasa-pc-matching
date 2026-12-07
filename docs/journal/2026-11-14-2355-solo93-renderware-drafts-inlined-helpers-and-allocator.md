@@ -1,11 +1,11 @@
 # 2026-11-14: solo93, RenderWare's remaining drafts with the allocator's rule
 
 **Done**
-- `_rxChaseDependencies` (80f0d0, #381) matches: in the inlined propagation's first loop the clusters are read through
+- `_rxChaseDependencies` (80f0d0, sa_modern#381) matches: in the inlined propagation's first loop the clusters are read through
   `node->nodeDef->io` and the duplicate error names `cluster2`, which takes references off `iospec` and `cluster`, so
   VC6 colours `node` first and leaves those two in their slots, as the original. libGTASA's DWARF columns put the reads
-  through `iospec`, so it's FAKEMATCH #2538.
-- `RwPalQuantResolvePalette` (80af60, #380) matches: the cut in an inlined `nCut(root, whole, set1, set2)` and each
+  through `iospec`, so it's FAKEMATCH sa_modern#2538.
+- `RwPalQuantResolvePalette` (80af60, sa_modern#380) matches: the cut in an inlined `nCut(root, whole, set1, set2)` and each
   volume in an inlined `nVol(volume, root, cube)` (Android's names for the same jobs), `CountLeafs` with one return,
   and one return of `numcols`, set to `maxcols` ahead of the last loop (symptoms 2026-11-14-2355-*).
 - `_rwD3D9DecompressDXT1` (81e720): draft 161 lines off to 31 (248 instructions, as the original), with a DXT1 copy

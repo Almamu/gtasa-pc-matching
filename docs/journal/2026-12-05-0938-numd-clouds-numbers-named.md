@@ -1,4 +1,4 @@
-# 2026-12-05: (numD) clouds' numbers named, second pass (#4452)
+# 2026-12-05: (numD) clouds' numbers named, second pass (gtasa-windows-matching#32)
 
 The earlier passes named clouds.h's table sizes and the volumetric clouds' and moving fog's distances, and num1 noted
 the file's tuning floats. This pass names what's left with a meaning and adds the int note.

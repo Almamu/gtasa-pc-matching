@@ -1,4 +1,4 @@
-# 2026-11-20: datall, the `.bss` of seven files from data-map.py's list (#2746)
+# 2026-11-20: datall, the `.bss` of seven files from data-map.py's list (sa_modern#2746)
 
 **Done:** seven files' `.bss` sections are placed by `data-rows.py bss`, nine asm files are gone, and two smaller ones
 are split off. Each fix was found with bss-order.py, and then each file's own section is the original's, symbol for

@@ -1,6 +1,6 @@
 # 2026-11-14: solo15, three Camera.cpp copies Camera.obj already emitted
 
-**Done:** accepted from Camera.cpp, with no source change (so no symbol numbers move), as #2318 did:
+**Done:** accepted from Camera.cpp, with no source change (so no symbol numbers move), as sa_modern#2318 did:
 - 5097e0 `CCamera::GetGaitSway`
 - 509820 `CPad::RightShoulder2JustDown`
 - 509a00 `CTaskComplexProstituteSolicit::IsInSexCamMode`

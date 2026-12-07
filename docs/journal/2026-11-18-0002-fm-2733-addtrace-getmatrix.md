@@ -2,8 +2,8 @@
 
 **Done:** `CBulletTraces::AddTrace(CVector *, CVector *, float, UInt32, UInt8)` matches with its six dot products
 reading the camera rows as `TheCamera.GetMatrix().GetRight()` / `GetUp()` / `GetForward()` instead of
-`TheCamera.m_cameraMatrix.Get...()`, and with both dead `bDebug` blocks of #2733 removed. try-func, the full build,
-`try-func --all` and the nonmatching build all pass. The tag is gone (closes #2733). The work was started by an agent
+`TheCamera.m_cameraMatrix.Get...()`, and with both dead `bDebug` blocks of sa_modern#2733 removed. try-func, the full build,
+`try-func --all` and the nonmatching build all pass. The tag is gone (closes sa_modern#2733). The work was started by an agent
 that hit a usage limit (it found the form); this session checked and finished it.
 
 **Learned:**

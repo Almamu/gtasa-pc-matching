@@ -1,7 +1,7 @@
-# 2026-12-01: replay.cpp on the maths `.pch`, with its two copies-only include lines (#4475)
+# 2026-12-01: replay.cpp on the maths `.pch`, with its two copies-only include lines (sa_modern#4475)
 
 **Done:** replay.obj's 3 copies out of order are in place. They come in place once AnimManagerData.h is Android's
-(#4737). Three changes:
+(sa_modern#4737). Three changes:
 - replay.cpp moves from SHORT_PCH_UNITS to MATHS_PCH_UNITS. This is a `.pch`-list change, under the user's 2026-12-01
   go-ahead.
 - AnimBlendAssocGroup.h is now included after player.h.
@@ -11,9 +11,9 @@ The two include lines are copies-only (the 12:43Z ruling). Placed there, replay.
 CAnimBlendAssociation's and CAnimManager's copies in the original's order, which is AnimManager.obj's own run order.
 `rw2` found the form, and `pay40` landed it.
 
-Measured on #4737's head 82e711bb1 (main 679c12c5f + R5):
+Measured on sa_modern#4737's head 82e711bb1 (main 679c12c5f + R5):
 
-| | #4737 | this |
+| | sa_modern#4737 | this |
 |-|-|-|
 | build | `matches` | `matches` (normal exe too), twice |
 | copies out of order (cen6 on the LINK 7 maps) | 42 in 16 objects | **39** in 15 (replay 3 -> 0) |
@@ -26,11 +26,11 @@ Measured on #4737's head 82e711bb1 (main 679c12c5f + R5):
 try-func --all gives 0 failed, `--nonmatching` builds, check-relocation finds 0 bytes, data coverage is 0x0 of 0xc3,
 pairreg fixes 2 pairs and reverses none, no non-`.text` symbol moves, and `gen-ide.py --check` passes. objcmp: only
 replay.obj changes (its copies' order and EH label numbers). replay.cpp hosts no count-fragile function, and cwprobe
---full's rooms are #4737's.
+--full's rooms are sa_modern#4737's.
 
 **Learned:**
 - Under precompiled_short.h, AnimManager.h is precompiled, so its copies come ahead of the unit's own run.
-- Under the maths header the unit parses AnimManager.h itself, at its include line. Before #4737 player.h (through
+- Under the maths header the unit parses AnimManager.h itself, at its include line. Before sa_modern#4737 player.h (through
   replay.h) still pulled AnimManager.h in at its line 6, so the move alone couldn't place them.
 
-**Next:** the other copies are in #4475's census.
+**Next:** the other copies are in sa_modern#4475's census.

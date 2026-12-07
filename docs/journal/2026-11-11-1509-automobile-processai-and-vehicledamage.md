@@ -2,8 +2,8 @@
 
 ## Done
 
-- `CAutomobile::ProcessAI` (6b4800, #273) matches. It was a draft 182 bytes off.
-- `CAutomobile::VehicleDamage` (6a7650, #273) matches, with FAKEMATCH #1689. It was a draft one spot off
+- `CAutomobile::ProcessAI` (6b4800, sa_modern#273) matches. It was a draft 182 bytes off.
+- `CAutomobile::VehicleDamage` (6a7650, sa_modern#273) matches, with FAKEMATCH sa_modern#1689. It was a draft one spot off
   (`and eax, 3; test al, al`).
 - Tried and left as drafts, with what was tried added to their comments: `CAutomobile::ProcessControl` (6b1880, 22
   bytes: one copy's load scheduled earlier), `PlaceOnRoadProperly` (6af420, 50 bytes: HeightFound kept on the x87 stack

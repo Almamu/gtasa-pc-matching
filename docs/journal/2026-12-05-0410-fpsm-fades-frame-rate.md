@@ -1,6 +1,6 @@
-# 2026-12-05: peds, vehicles and objects fade in and out in the same time at every frame rate (GTA_FIXES, fpsM, #4956)
+# 2026-12-05: peds, vehicles and objects fade in and out in the same time at every frame rate (GTA_FIXES, fpsM, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsJ's audit's "cosmetic" list (claimed by fpsM). The reference is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, from fpsJ's audit's "cosmetic" list (claimed by fpsM). The reference is 25 fps.
 
 **Measured.** The headless i386 null-renderer port with the scene hook and a scratch test block (not committed), at
 origin/main. Frames of exactly 1000/R ms of game time for 25/30/60/140/300 fps; uncapped on the real clock (about
@@ -28,7 +28,7 @@ long at every rate.
 
 **The change.** Each step is taken once for every 40 ms of the game clock the frame starts,
 `CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS - CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS`
-(40, PC's 25 fps frame, defined in VisibilityPlugins.h; #5137's convention). At 25 fps every frame starts exactly one,
+(40, PC's 25 fps frame, defined in VisibilityPlugins.h; sa_modern#5137's convention). At 25 fps every frame starts exactly one,
 so nothing changes; a paused game (no time) doesn't fade, as no frame starts one.
 
 **Gates.** build.py matches; try-func 0 failed; `--nonmatching --fixes` and `--nonmatching --link-only` built;

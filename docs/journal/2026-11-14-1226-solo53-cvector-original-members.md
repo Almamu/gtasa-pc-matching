@@ -8,7 +8,7 @@
 - Vector.h now has the original's members in its order, the four new ones declared only (no copy of them exists, and
   Android declares them so), and `+=`, `-=`, `*=(float)`, `*=(const CVector &)` and `/=` defined after the class.
   Magnitude and MagnitudeSqr stay as main has them. This flips only the three pads:
-  `CCam::Process_DW_CamManCam` (51b120, #1980, 113 bytes), `CStats::ConstructStatLine` (55a780, 3 bytes) and
+  `CCam::Process_DW_CamManCam` (51b120, sa_modern#1980, 113 bytes), `CStats::ConstructStatLine` (55a780, 3 bytes) and
   `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, 9 bytes).
 - Re-measured form A on top of it with solo49's five natural edits: 6 failed (the 3 pads and 66fda0, 6b1880, 6b9250)
   against solo49's 7. 52fe10 and 6240b0 match. Details in docs/symptoms/2026-11-14-1226-*.

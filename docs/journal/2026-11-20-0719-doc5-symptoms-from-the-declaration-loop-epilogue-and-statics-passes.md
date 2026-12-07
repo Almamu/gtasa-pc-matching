@@ -1,7 +1,7 @@
 # 2026-11-20: symptoms from the declaration, loop, epilogue and statics passes (doc5)
 
-**Done:** went through the rules the passes after doc4 (#3542) wrote down (bal #3554, lps #3555, sta #3557, rsw #3558,
-epi #3559, dcl #3560, lps2 #3561, sta2 #3562, still open while this was written), checked each against
+**Done:** went through the rules the passes after doc4 (sa_modern#3542) wrote down (bal sa_modern#3554, lps sa_modern#3555, sta sa_modern#3557, rsw sa_modern#3558,
+epi sa_modern#3559, dcl sa_modern#3560, lps2 sa_modern#3561, sta2 sa_modern#3562, still open while this was written), checked each against
 docs/decompiling.md and docs/symptoms, and wrote up the ones not covered, from the passes' result tables and the merged
 diffs:
 
@@ -14,7 +14,7 @@ diffs:
 - [a frameless leaf function's ret often has no epilogue row](../symptoms/2026-11-20-0711-a-frameless-leaf-functions-ret-often-has-no-epilogue-row-of-its-own.md) (epi);
 - [GVN merges per-arm readnone maths calls on the first arm's line](../symptoms/2026-11-20-0711-clang-merges-per-arm-readnone-maths-calls-into-one-on-the-first-arms-line.md) (epi);
 - [cl 13's same bytes for a returned comparison and if/return TRUE/FALSE](../symptoms/2026-11-20-0714-cl-13-gives-the-same-bytes-for-a-returned-comparison-and-if-return-true-false.md) (epi);
-- [a no-location variable before the parameters is a function-local static](../symptoms/2026-11-20-0715-a-no-location-dwarf-variable-listed-before-the-parameters-is-a-function-local-static-whose-scope-the-dwarf-cant-show.md) (aud4's #3549 rule, sta, sta2);
+- [a no-location variable before the parameters is a function-local static](../symptoms/2026-11-20-0715-a-no-location-dwarf-variable-listed-before-the-parameters-is-a-function-local-static-whose-scope-the-dwarf-cant-show.md) (aud4's sa_modern#3549 rule, sta, sta2);
 - [what a DWARF function-local static costs under cl 13](../symptoms/2026-11-20-0716-what-a-dwarf-function-local-static-costs-under-cl-13.md) (sta, sta2);
 - [a same-bytes build doesn't test statics' order](../symptoms/2026-11-20-0717-a-same-bytes-build-doesnt-test-function-local-statics-order-and-the-originals-isnt-declaration-order.md) (sta, sta2);
 - [one splice compile for the four DWARF sweeps, deltas keyed on libGTASA's lines](../symptoms/2026-11-20-0717-one-splice-compile-serves-all-four-dwarf-sweeps-and-a-re-sweep-keys-its-deltas-on-libgtasas-lines.md) (rsw);
@@ -48,6 +48,6 @@ aggregate's extra `$T` (ScanForCrimes, WindowRespondsToExplosion) and the count 
 
 Not written as findings, since nothing landed: lps2's pointer walk (`while ((pList = pList->pNext) != NULL)`), where
 every r15c spelling that starts from `m_list.pNext` rotates the loop to 56 bytes against libGTASA's 44, and Android's
-44-byte text has other rows; the details are in lps2's release comment on #3403.
+44-byte text has other rows; the details are in lps2's release comment on sa_modern#3403.
 
 **Next:** fold these with the rest when the folder next passes ~20 files.

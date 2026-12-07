@@ -5,11 +5,11 @@ Family: order
 **Symptom:** a loop over packets has the original's `mov eax, [ebx+4]; mov ecx, [ebx]; lea esi, [ecx+eax]; mov al,
 [esi]` (the address worked out into a register, then the type byte loaded through it), and ours coalesces the buffer
 pointer's load with the packet pointer (`mov esi, [ebx+4]; mov al, [esi+ecx]; add esi, ecx`). Reading the packet
-three times (in the loop test, for the pointer and in the switch) matched, and was tagged (#2781, 45f380).
+three times (in the loop test, for the pointer and in the switch) matched, and was tagged (gtasa-windows-matching#9, 45f380).
 
 **Try:** read the type once into a local in the loop test, compute the pointer separately, and switch on the local:
 `uint8 Type; while (... (Type = buf[off]) != 8) { pPacket = &buf[off]; switch (Type) ...`. That gives the original's
-four instructions exactly, the same as the three reads (cfb, 2026-11-25, #4129, with the same bytes and every
+four instructions exactly, the same as the three reads (cfb, 2026-11-25, sa_modern#4129, with the same bytes and every
 gate green). What doesn't:
 
 - a switch on `*pPacket`, with pPacket computed after the test, or `pPacket[0]`, or `buf + off`: 2528 bytes off

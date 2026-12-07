@@ -1,4 +1,4 @@
-# 2026-11-20: dat8, VehicleModelInfo.cpp's `.bss` (#2746)
+# 2026-11-20: dat8, VehicleModelInfo.cpp's `.bss` (sa_modern#2746)
 
 **Done:** VehicleModelInfo.cpp's `.bss` (b4dbe8-b4e754, 0xb6c bytes) is the original's, and `data-rows.py` placed it.
 The asm/bss file is gone.
@@ -19,12 +19,12 @@ touch are in the reverse of the order Android's header has the bodies:
   (`try-func.py --all`).
 - **The plain definitions** are in Android's order: `ms_numWheelUpgrades` and `ms_upgradeWheels` move ahead of
   `ms_compsUsed`.
-- **The zero-initialised run** (class K, #3296) is, in definition order:
+- **The zero-initialised run** (class K, gtasa-windows-matching#16) is, in definition order:
   - Android's `gbUseCarColTex` (b4e684, unread on PC, in libGTASA's DWARF), defined;
   - PC's `vehicleTxd`, moved up ahead of the colour table;
   - `ms_pLightsTexture` and `ms_pLightsOnTexture`;
   - three unread dwords at b4e694-b4e6a0, which libGTASA's unit doesn't have. They're placeholders,
-    `vehicleModelInfoUnreferencedWord1` to `3`, named under #3299;
+    `vehicleModelInfoUnreferencedWord1` to `3`, named under sa_modern#3299;
   - `gDefaultFindCB`;
   - Android's `maxNumMat1` to `maxNumMat4` and `maxNumDirt` (b4e6a4-b4e6b8), between `gDefaultFindCB` and
     `pMatFxIdentityFrame`, as Android defines them. PC's FindEditableMaterialList doesn't keep them, and nothing

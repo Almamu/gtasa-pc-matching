@@ -1,6 +1,6 @@
 # 2026-11-10: CVector's operator!=, Camera.cpp's copy
 
-**Done:** 1 inline copies on #145's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#145's list match, compiled from files that already emit them, with no source change:
 
 - 509760: `??9@YA_NABVCVector@@0@Z`, from Camera.cpp
 

@@ -37,9 +37,9 @@
   with cl.
 - 5ea220 CPedAttractorManager::IsApproachable: fDist's line has one column (44), so the original used an inline
   DotProduct, not a written-out sum. The draft lists that combination as tried.
-- 66ebe0 CTaskComplexFollowNodeRoute::CalcGoToTaskType (FAKEMATCH #2264): `int index = m_iProgress;` is on 2238 and
+- 66ebe0 CTaskComplexFollowNodeRoute::CalcGoToTaskType (FAKEMATCH sa_modern#2264): `int index = m_iProgress;` is on 2238 and
   the GetSize() test reads m_pPointRoute on 2239. There's no reference local in the original, which agrees with the tag.
-- 5f3880 LiesInsideBoundingBox and 5f3970 IsEntityBlockingTarget (FAKEMATCH #454): there are no columns on the sum's
+- 5f3880 LiesInsideBoundingBox and 5f3970 IsEntityBlockingTarget (FAKEMATCH sa_modern#454): there are no columns on the sum's
   line, so the original used the inline. This agrees with the tags.
 - 627600 CTaskSimpleGangDriveBy::LookForTarget: the angle wraps are one-line ifs (8187: `if(...) ... -= TWOPI;`), as
   gcols found. That is layout only.

@@ -22,7 +22,7 @@
 #include "../Vehicles/cargen.h"
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84dcf0-84dd90, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 
 // Maths.h's RADTODEG: its parentheses are what LoadCarGenerator needs, and libGTASA's row 1703:16 puts the multiply
@@ -31,7 +31,7 @@
 #include "../win/osw.h"
 #include "../RwStuff/NodeNamePlugin.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the "_dam" and "_L0" name suffixes' lengths,
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the "_dam" and "_L0" name suffixes' lengths,
 // the collision files' sizes (explained where they're used: the 28 bytes before a CColModelFile, the static_asserts'
 // model sizes), name buffers (21 characters for an IDE name and its terminator), the quaternion's 0.05f tolerance for
 // an unrotated object and the crossing barrier's 0.43f of PI; model 508 is explained where it's tested
@@ -469,7 +469,7 @@ static uint32 GetNumOfShadTriangleVerts(const CCollisionData &cCol)
 }
 
 // a pointer in a col file's model structure (CColModelFile): PC's 32-bit offset from the record's start. The ports
-// (#4421) read it as the 32-bit value it is, as Android's arm64 build does
+// (sa_modern#4421) read it as the 32-bit value it is, as Android's arm64 build does
 #define COLFILE_PTR(T) T *
 
 void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName)

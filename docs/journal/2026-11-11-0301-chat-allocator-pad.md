@@ -5,7 +5,7 @@
 - PedGroup.cpp (#56): `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) matches, and with it the
   out-of-line `CTaskComplexSequence::Clone` (5f6710) that only it calls. Its last difference, a pair of reloads, follows
   the number of symbols declared ahead of `CTaskComplexSequence`'s constructor, mod 64, in a window of one value; 30
-  `struct` forward declarations ahead of PedGroup.cpp's includes give it (FAKEMATCH #1602).
+  `struct` forward declarations ahead of PedGroup.cpp's includes give it (FAKEMATCH sa_modern#1602).
 
 **Learned.**
 

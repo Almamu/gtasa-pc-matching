@@ -12,7 +12,7 @@ The stack-slot rows of the draft triage, worked with the frame log (`frame var` 
 - `CAutomobile::ProcessBuoyancy` (6a8c00): the GetSpeed result's `$T` is in every address-taken variable's live list.
 - `sub_70fae0`: vecOrigin/vecTip are the extra slot; in a block of their own the frame is 12 bytes too small.
 - `CPointLights::GenerateLightsAffectingObject` (6ffbb0) and `GeneratePedCreationCoors` (44e790) had already matched
-  (#2166). No other close draft is off only in stack offsets: 5ea220 (two swapped operands) was claimed in the last 6
+  (sa_modern#2166). No other close draft is off only in stack offsets: 5ea220 (two swapped operands) was claimed in the last 6
   hours, 4a1940 matches.
 
 Helpers (in the worktree's build/frm, not committed): var.py runs text variants through try-func; fsearch.py scores

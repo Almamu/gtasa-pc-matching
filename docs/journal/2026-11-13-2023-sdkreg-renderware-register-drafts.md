@@ -1,7 +1,7 @@
 # 2026-11-13: sdkreg, the ten register-only RenderWare drafts against the SDK objects
 
 **Done**
-- Compiled the ten units with the logging VC6 and diffed each draft against its SDK object (#2312's `oc.py`).
+- Compiled the ten units with the logging VC6 and diffed each draft against its SDK object (sa_modern#2312's `oc.py`).
 - `ImagePathForAllFullNames` (8030c0) and `_rwD3D9CameraClear` (7f7730) match: both were add operand orders that follow
   VC6's symbol numbers, which go by first use (symptom 2026-11-13-2023). 8030c0 takes Android's order (single-name case
   first); 7f7730 has one function-level `zTopRaster` used first in the swap chain's arm and no `clearImage` local.

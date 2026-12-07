@@ -1,4 +1,4 @@
-# 2026-12-01: AnimManagerData.h as Android's, with its count payment from Android's and the DWARF's own text (#4475)
+# 2026-12-01: AnimManagerData.h as Android's, with its count payment from Android's and the DWARF's own text (sa_modern#4475)
 
 **Done:** rw2's "R5" lands with a payment that holds every count-fragile function, and every part of it is
 backed.
@@ -63,7 +63,7 @@ ControllerConfig -1..+11 -> -7..+1, Stats -0..+5 -> -2..+0, PedGroup -4..+1 -> -
 - Dead ends:
   - Android's `#include "Crime.h"` in AEPoliceScannerAudioEntity.h costs 39, and moves s_SlotState and AudioEngine but
     not AESoundManager.
-  - weather.h -> AEWeatherAudioEntity.h undoes #4288.
+  - weather.h -> AEWeatherAudioEntity.h undoes sa_modern#4288.
   - Android's carctrl.h without pathfind.h loses pathfind.h's copy run.
 
 **Next:** replay's 3 copies, with R5 in, need the maintainer's `.pch`-list move (rw2's replay-v1.diff, SHORT ->

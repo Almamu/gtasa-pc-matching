@@ -1,9 +1,9 @@
-# 2026-11-25: line cites re-pointed after the #3750 reorders (cite1)
+# 2026-11-25: line cites re-pointed after the sa_modern#3750 reorders (cite1)
 
-**Done:** the #3750 definition-order passes (Almamu's ord* PRs, our #4106-#4113, aud57's #4115) moved whole functions
+**Done:** the sa_modern#3750 definition-order passes (Almamu's ord* PRs, our sa_modern#4106-#4113, aud57's sa_modern#4115) moved whole functions
 inside our source files, so many `File.cpp:NNN` cites in docs/symptoms and docs/journal named lines that now hold other
-code. doc49 (#4114) listed about 50. This pass swept every cite of one of our source files in both folders, not only
-that list, on main 7a22ac989 (#4115 in):
+code. doc49 (sa_modern#4114) listed about 50. This pass swept every cite of one of our source files in both folders, not only
+that list, on main 7a22ac989 (sa_modern#4115 in):
 
 - 1635 cites (1828 line numbers or ranges) in 377 files;
 - 680 unchanged: the cited text is the same as when the cite was written;
@@ -13,7 +13,7 @@ that list, on main 7a22ac989 (#4115 in):
   in docs/symptoms whose code is gone or changed (a FAKEMATCH tag turned into a note under the 2026-11-24 ruling, a pad
   paid off, a declaration moved home, a helper removed). The commit is the one that wrote the cite, where it was right;
 - 7 kept as written: the cited comment is still on those lines, with edited text;
-- 6 already pinned in their text ("at 7d6acca58", "on #3718's branch", "after that PR");
+- 6 already pinned in their text ("at 7d6acca58", "on sa_modern#3718's branch", "after that PR");
 - 326 left: 116 are libGTASA's or Android's lines (rows, DWARF decl lines, "Android's X.cpp:N", "its X.cpp:N") or name
   both ours and Android's, and 210 didn't match the prose even at the commit that wrote them (most are libGTASA rows
   without a marker word, the rest were off when written), so there's nothing to re-point them from.

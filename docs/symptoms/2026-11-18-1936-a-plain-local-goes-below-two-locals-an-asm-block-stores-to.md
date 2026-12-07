@@ -10,7 +10,7 @@ always puts the ordinary one lowest (`[ebp-0Ch]`) and the other two above it in 
 **Try:** make the two stored-to locals one 8-byte object (the matches below); no order or form of three separate
 locals tried gets there.
 
-**Tried** (#2869), each with the blocks and the call unchanged, through `tools/try-func.py --frame --diff`; all but the
+**Tried** (sa_modern#2869), each with the blocks and the call unchanged, through `tools/try-func.py --frame --diff`; all but the
 last three differ only in those offsets:
 
 - `UInt32 *start = NULL, *end = NULL;` with `UInt32 sum = sub_7467D0(start, end);` declared at its use.
@@ -19,7 +19,7 @@ last three differ only in those offsets:
 - `volatile UInt32 sum`; `start`/`end` as `UInt32` cast at the call; `start = end = NULL;`.
 - `(void)sum;` after the call, the call in a block of its own, `if ((sum = sub_7467D0(...)) != 0) {}`.
 - The result discarded: the store to `[ebp-4]` goes, so it's a variable of its own in the original.
-- asm28's 12 orders of declaration and initialisation (#2869's body).
+- asm28's 12 orders of declaration and initialisation (sa_modern#2869's body).
 
 **Matches:** any form that makes the two stored-to locals one 8-byte object: `UInt32 *range[2]` (with `lea ebx, range`
 / `range[4]` or `range + 4` in the blocks), `struct { UInt32 *start; UInt32 *end; } range;`, and a 12-byte
@@ -30,4 +30,4 @@ source keeps the array under its FAKEMATCH.
 (docs/decompiling.md#the-stack-frame). The `frame` lines of `tools/logging-cl.py` would show it; they weren't logged.
 
 **Update (fsf, 2026-11-27):** the array is no longer a FAKEMATCH: the maintainer accepted it as one of equal forms on
-#3296 (2026-11-20, class T), and sub_746800 is now `CheckCodeSum` (src/Game/win/osw.cpp, was FAKEMATCH #2869).
+gtasa-windows-matching#16 (2026-11-20, class T), and sub_746800 is now `CheckCodeSum` (src/Game/win/osw.cpp, was FAKEMATCH sa_modern#2869).

@@ -1,7 +1,7 @@
 # gd1: the far-off game drafts in Peds, Task, Vehicles, World and Physics
 
 **Done:** measured every game draft with `report.draft_scores`. Only six drafts in this area score under 0.5. Four of
-them are held by others: WaterLevel.cpp's sub_6eb810 and sub_6ecf00 (#287, zyqvolt), TaskCollisionResponse's sub_653b40
+them are held by others: WaterLevel.cpp's sub_6eb810 and sub_6ecf00 (sa_modern#287, zyqvolt), TaskCollisionResponse's sub_653b40
 (SalihOPP), and PedGroup's ComputeScriptCommandTasks (5f7800, zsrv's n5a). The other two are World.cpp's
 TestForBuildingsOnTopOfEachOther (563950, 0.30) and Physical.cpp's ApplySpringDampeningOld (544100, 0.34), which already
 gives the original's bytes in full. 544100 can't be accepted because config/functions.csv splits it in two (544100 and

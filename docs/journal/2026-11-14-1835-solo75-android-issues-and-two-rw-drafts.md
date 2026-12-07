@@ -1,17 +1,17 @@
-# 2026-11-14: solo75, Android issues from #2478 on, and RpClumpClone and _rxChaseDependencies
+# 2026-11-14: solo75, Android issues from sa_modern#2478 on, and RpClumpClone and _rxChaseDependencies
 
 **Done**
-- Read the PRs merged from #2478 to #2500 against Android's main and libGTASA's DWARF and line table. Opened thirteen issues
-  on Almamu/gtasa-android-matching, #2583 to #2592: _rwPalQuantMatchImage (#2484), CameraBuildPerspClipPlanes
-  (#2488), CameraUpdateZShiftScale, bavector.cpp's VectorMult* (one issue for the four), RwMatrixRotateOneMinusCosineSine,
-  _rpAtomicResyncInterpolatedSphere (all #2487), RwTextureCreate (#1893), RtSlerpGetMatrix (#1936),
-  CVehicleModelInfo::PreprocessHierarchy (#2480) and ProcessCommands700To799's temp_float (#1273). From the later
-  PRs, #2596 (CPlaceable::GetPosition's if/return after the class, #2495) #2597 (GenerateOneRandomCar's
-  bracketed Dist product, #2499) and #2598 (CTaskComplexSequence's members after its methods, #2493).
-- Skipped: CTaskSimpleUseGun::ProcessPed (Android already has the set-then-clear form, from #2436), CPed's
-  `(fHitGround = Magnitude2D())` (#2163: Android's own note calls the columns unconfirmed, and 3905 has an 18-column
-  offset of the same kind), CBoat::PreRender's loop (#877: clang unrolled it, and the PC tag is still open), and
-  #2478, #2479, #2481, #2483, #2485, #2489 and #2490-#2500 but #2493/#2495/#2499 (no Android text against them, or a PC-only or cl-only form).
+- Read the PRs merged from sa_modern#2478 to sa_modern#2500 against Android's main and libGTASA's DWARF and line table. Opened thirteen issues
+  on Almamu/gtasa-android-matching, sa_modern#2583 to sa_modern#2592: _rwPalQuantMatchImage (sa_modern#2484), CameraBuildPerspClipPlanes
+  (sa_modern#2488), CameraUpdateZShiftScale, bavector.cpp's VectorMult* (one issue for the four), RwMatrixRotateOneMinusCosineSine,
+  _rpAtomicResyncInterpolatedSphere (all sa_modern#2487), RwTextureCreate (sa_modern#1893), RtSlerpGetMatrix (sa_modern#1936),
+  CVehicleModelInfo::PreprocessHierarchy (sa_modern#2480) and ProcessCommands700To799's temp_float (sa_modern#1273). From the later
+  PRs, sa_modern#2596 (CPlaceable::GetPosition's if/return after the class, sa_modern#2495) sa_modern#2597 (GenerateOneRandomCar's
+  bracketed Dist product, sa_modern#2499) and sa_modern#2598 (CTaskComplexSequence's members after its methods, sa_modern#2493).
+- Skipped: CTaskSimpleUseGun::ProcessPed (Android already has the set-then-clear form, from sa_modern#2436), CPed's
+  `(fHitGround = Magnitude2D())` (sa_modern#2163: Android's own note calls the columns unconfirmed, and 3905 has an 18-column
+  offset of the same kind), CBoat::PreRender's loop (sa_modern#877: clang unrolled it, and the PC tag is still open), and
+  sa_modern#2478, sa_modern#2479, sa_modern#2481, sa_modern#2483, sa_modern#2485, sa_modern#2489 and sa_modern#2490-#2500 but sa_modern#2493/#2495/#2499 (no Android text against them, or a PC-only or cl-only form).
 - 749f70 and 80f0d0 after zsrv's 12 hours: notes only, no change in code.
 
 **Learned**

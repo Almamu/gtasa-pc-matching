@@ -1,4 +1,4 @@
-# 2026-11-23: guid, control.h's and uuids.h's GUIDs defined in osw.cpp, as the original's `.rdata` run has them (#3736)
+# 2026-11-23: guid, control.h's and uuids.h's GUIDs defined in osw.cpp, as the original's `.rdata` run has them (sa_modern#3736)
 
 **Done:** osw.cpp reads the DirectX 9.0b SDK's control.h and uuids.h under INITGUID, after strmif.h (`<initguid.h>`,
 then the two), in place of `<prerelease/control.h>` at its top. The 388 GUIDs at 872ef8-874738 move from

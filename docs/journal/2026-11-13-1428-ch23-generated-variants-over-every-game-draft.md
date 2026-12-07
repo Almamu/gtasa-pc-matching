@@ -26,7 +26,7 @@ Follows ch20's two merged-copies sweeps (2026-11-13-1304, -1332). Nothing matche
 | retlocal | `x = e; return x;` against `return e;`, and `return e;` as `x = e; return x;` for the local returned last | 23 | 22 | 5 | 0 | 0 |
 | total | | 5172 | 4085 | 1801 | 61 | 0 |
 
-- `CWorld::ProcessLineOfSight` (56ba00, #174): three `if`s turned round (`nEndX > nStartX`, `LastYTile >
+- `CWorld::ProcessLineOfSight` (56ba00, sa_modern#174): three `if`s turned round (`nEndX > nStartX`, `LastYTile >
   CurrentYTile` twice), 382 differing instructions to 140, 50 with slots and padding masked; the byte count rises,
   2841 to 4240. Kept in the draft with what's left in its comment. A fourth (`NextYTile >= LoopYTile` in a `for`)
   gives 134 and isn't kept: it's a stand-in for the entry test the original has there.
@@ -43,7 +43,7 @@ The drafts a variant brought closer (differing instructions; one change unless s
 | draft | base | best | by | a form? |
 |---|---|---|---|---|
 | `CWorld::ProcessLineOfSight` (56ba00) | 382 | 140 | three `if`s turned round | yes: the entry tests agree. Kept |
-| `CWaterLevel::SplitWaterTriangleAlongYLine` (6ee5a0) | 247 | 178 | `if (Y3 > Y1)` as `Y1 < Y3` | not read (zyqvolt's file): reported on #287 |
+| `CWaterLevel::SplitWaterTriangleAlongYLine` (6ee5a0) | 247 | 178 | `if (Y3 > Y1)` as `Y1 < Y3` | not read (zyqvolt's file): reported on sa_modern#287 |
 | `someShittyCrash_afterCarBlownUp` (710310) | 426 | 318 | `CVector vec2 = pPointsOut[vertex2]` member by member | not read (zyqvolt's file) |
 | `CWaterLevel::RenderBoatWakes` (6ed9a0) | 67 | 52 | two member stores as `CVector2D(...)` | not read (zyqvolt's file) |
 | `CPlayerPed::FindWeaponLockOnTarget` (60dc50) | 60 | 36 | `vecForward = m_pMat->GetForward()` member by member | no: the original copies whole through one pointer |

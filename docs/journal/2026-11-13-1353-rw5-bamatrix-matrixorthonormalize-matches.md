@@ -1,6 +1,6 @@
 # 2026-11-13: rw5, bamatrix.c: MatrixOrthoNormalize matches; d3d9vertexdeclaration.c's tangent instancer read and left
 
-Task: the step-1 files rw4 didn't reach. Claimed on #362 (7f1930 only) and #341 (754e20 only, released unchanged).
+Task: the step-1 files rw4 didn't reach. Claimed on sa_modern#362 (7f1930 only) and sa_modern#341 (754e20 only, released unchanged).
 
 **Done**
 - `MatrixOrthoNormalize` (7f1930, 976 bytes) matches and is accepted. Only its frame was left (0x34 against 0x3c):
@@ -36,4 +36,4 @@ Task: the step-1 files rw4 didn't reach. Claimed on #362 (7f1930 only) and #341 
 
 **Next**
 - Step 2's `_rwD3D9RasterSetFromImage` (8001e0) and `_rpD3D9SkinVertexShaderAtomicRender` (7c8060); zsrv holds
-  7578c0. The x87 operand order drafts (bamatrix.c's and bacamera.c's) are what zsrv's commute logging (#2254) is for.
+  7578c0. The x87 operand order drafts (bamatrix.c's and bacamera.c's) are what zsrv's commute logging (sa_modern#2254) is for.

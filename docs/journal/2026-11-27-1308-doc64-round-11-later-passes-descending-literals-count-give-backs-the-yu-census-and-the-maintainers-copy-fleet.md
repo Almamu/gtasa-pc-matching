@@ -8,20 +8,20 @@ entry; two of doc63's files got update notes. Every PR below is merged, all with
 
 | PR | pass | what | audit |
 |-|-|-|-|
-| #4246 | aud104 | only ComputeEffectForwardDir after IsApproachable; its three siblings back at their DWARF place (libGTASA's PedAttractor.cpp:1721-1733), the same copies. It's aud104's fix from its audit of #4241 and #4242 (both **pass**; #4242's four units all backed) | aud106: **passes**, one swap is the minimum (full DWARF order puts IsApproachable in pass 1, own +1) |
-| #4247 | cm9 | MovieTool.h's and data-left.md's notes on 8cd4d0 after #4235. Comment-only. It's cm9's fix from its audit of #4235 (**pass**: the bytes at 8cd4d0, Main.obj's only non-COMDAT `.data`, the LINK 7 map, the #3299 name) | (the audit's fix) |
-| #4248 | cp5 | CTaskComplexSeekEntity's ten in-class accessors in libGTASA's DWARF order (libGTASA's TaskSeekEntity.h:208-238): seq3 923 → 921. cp5 yielded Pool.h to the maintainer's cpo, and found Store.h backed but blocked by PedGroup's window | aud106: **passes**, every subprogram DIE on armv7 and arm64; 661d70-661db0 disassembled is declaration order |
-| #4249 | cpo (the maintainer's) | CPool's GetIsFree and GetReference ahead of SetIsFree and SetReference, and the census of LINK 7's copies by cause | the maintainer's gates |
-| #4250 | pchc (the maintainer's) | docs: 209 of cpo's 310 "own-place" copies follow 16-byte stubs at header places; the precompiled copies' bounds | docs |
-| #4251 | pgp | Store.h's ForAllItemsUsed after the class (+3) and Events.h's last six GetEventPriority bodies at their DWARF slots (+6), paid by giving back #3528's queue declarations (-10): seq3 921 → 907 | aud107: **passes**; two points for the maintainer (the removals' caveat, the room trade) and a "(mod 64)" nit in the new Events.h comment |
-| #4252 | lp1 | the later-pass model; seven Task `.cpp`s' definitions and four Task headers' classes in libGTASA's DWARF order: seq3 866 → 826, `.text` 90.43% → 90.94% | aud108: **sound**; refines the vtable anchor (an out-of-line destructor ahead of its constructor), bisects TaskAttack's room move to TaskAttack.h, one comment nit |
+| sa_modern#4246 | aud104 | only ComputeEffectForwardDir after IsApproachable; its three siblings back at their DWARF place (libGTASA's PedAttractor.cpp:1721-1733), the same copies. It's aud104's fix from its audit of sa_modern#4241 and sa_modern#4242 (both **pass**; sa_modern#4242's four units all backed) | aud106: **passes**, one swap is the minimum (full DWARF order puts IsApproachable in pass 1, own +1) |
+| sa_modern#4247 | cm9 | MovieTool.h's and data-left.md's notes on 8cd4d0 after sa_modern#4235. Comment-only. It's cm9's fix from its audit of sa_modern#4235 (**pass**: the bytes at 8cd4d0, Main.obj's only non-COMDAT `.data`, the LINK 7 map, the sa_modern#3299 name) | (the audit's fix) |
+| sa_modern#4248 | cp5 | CTaskComplexSeekEntity's ten in-class accessors in libGTASA's DWARF order (libGTASA's TaskSeekEntity.h:208-238): seq3 923 → 921. cp5 yielded Pool.h to the maintainer's cpo, and found Store.h backed but blocked by PedGroup's window | aud106: **passes**, every subprogram DIE on armv7 and arm64; 661d70-661db0 disassembled is declaration order |
+| sa_modern#4249 | cpo (the maintainer's) | CPool's GetIsFree and GetReference ahead of SetIsFree and SetReference, and the census of LINK 7's copies by cause | the maintainer's gates |
+| sa_modern#4250 | pchc (the maintainer's) | docs: 209 of cpo's 310 "own-place" copies follow 16-byte stubs at header places; the precompiled copies' bounds | docs |
+| sa_modern#4251 | pgp | Store.h's ForAllItemsUsed after the class (+3) and Events.h's last six GetEventPriority bodies at their DWARF slots (+6), paid by giving back sa_modern#3528's queue declarations (-10): seq3 921 → 907 | aud107: **passes**; two points for the maintainer (the removals' caveat, the room trade) and a "(mod 64)" nit in the new Events.h comment |
+| sa_modern#4252 | lp1 | the later-pass model; seven Task `.cpp`s' definitions and four Task headers' classes in libGTASA's DWARF order: seq3 866 → 826, `.text` 90.43% → 90.94% | aud108: **sound**; refines the vtable anchor (an out-of-line destructor ahead of its constructor), bisects TaskAttack's room move to TaskAttack.h, one comment nit |
 
-No-PR passes this round: aud105 (audit of #4244, **sound**, found pay4; #3750 7216609346), pcc (the `/Yu` census;
-#4010 7217597626, #3750 7217601287) and aew (AEWeather's `.rdata`; #3736 7218256296). vt1 (vtable groups, #3750
+No-PR passes this round: aud105 (audit of sa_modern#4244, **sound**, found pay4; sa_modern#3750 7216609346), pcc (the `/Yu` census;
+gtasa-windows-matching#17 7217597626, sa_modern#3750 7217601287) and aew (AEWeather's `.rdata`; sa_modern#3736 7218256296). vt1 (vtable groups, sa_modern#3750
 7216788339) is still running and has yielded script8.cpp and ModelInfo.cpp's include lines to the maintainer's inc
 (7217925950, 7218144166).
 
-**Counts** (doc64, fresh on main f5373deff = #4254, 12:57-13:00Z): build.py `matches` (23343eaae1b8ec10).
+**Counts** (doc64, fresh on main f5373deff = sa_modern#4254, 12:57-13:00Z): build.py `matches` (23343eaae1b8ec10).
 `link7.py --compare`: **18** of 11736 own functions out of place, in 12 of 473 objects (18 at doc63's entry). seq3 over
 the real and `--emulate-order` maps: **809** in 150 of cl's objects (986 in 159 at doc63's entry), plus 28 in four
 rpworld library objects. Bytes in place: `.text` **0x3cad4a of 0x42afd9 (90.99%)**, the first off at 404190
@@ -31,9 +31,9 @@ and 281 at the address, input groups `.rdata` 313 of 332, `.data` 216 of 217, `.
 object's run 0 of 16173. 65 of the SecuROM pass's 204 functions are off their address. `--emulate-order` is 100% in
 every section. data-coverage: asm/ holds 0x5e3 data bytes, 0x0 of them defined by compiled sections. The maintainer's
 seq2 (cpo's census count) isn't in the repo, so this entry doesn't run it: its last figures are tpl's, 1,126 → 1,109 on
-#4254, with the LINK 7 image at 469,185 / 465,494 bytes differing (compact / patched). Issues: **26 open** (gh, 13:00Z):
-19 FAKEMATCH issues (the 18 and #4255, the maintainer's, 12:30Z) and #2746, #3296, #3736, #3739, #3740, #3741, #3750.
-`git grep 'FAKEMATCH (#' -- src` gives 30 lines across 18 issues, as #4255's tag hasn't landed. Measurements: zsrv's
+sa_modern#4254, with the LINK 7 image at 469,185 / 465,494 bytes differing (compact / patched). Issues: **26 open** (gh, 13:00Z):
+19 FAKEMATCH issues (the 18 and gtasa-windows-matching#19, the maintainer's, 12:30Z) and sa_modern#2746, gtasa-windows-matching#16, sa_modern#3736, sa_modern#3739, sa_modern#3740, sa_modern#3741, sa_modern#3750.
+`git grep 'FAKEMATCH (#' -- src` gives 30 lines across 18 issues, as gtasa-windows-matching#19's tag hasn't landed. Measurements: zsrv's
 scratch `fm/doc64/m/` (real.txt, emu.txt, both maps, seq3.txt, datacov.txt, times).
 
 **Learned.** One file per finding, all 2026-11-27-1301:
@@ -64,24 +64,24 @@ scratch `fm/doc64/m/` (real.txt, emu.txt, both maps, seq3.txt, datacov.txt, time
   after the unit's own, an unread one isn't written) is
   [11-26-1438](../symptoms/2026-11-26-1438-under-yu-a-units-own-static-consts-come-out-in-definition-order-and-precompiled-ones-after-them-in-reverse-of-first-reference.md)'s.
 
-**The maintainer's fleet** (11:04Z on, #3750): the census and the copy causes are the maintainer's agents', and ours
+**The maintainer's fleet** (11:04Z on, sa_modern#3750): the census and the copy causes are the maintainer's agents', and ours
 keep off their files (Pool.h, `<std>`, include lines, precompiled.h).
 
 - **cpo**: [its entry](2026-11-27-1140-cpo-census-of-link-7s-inline-copies-and-cpools-readers-ahead-of-its-setters.md),
-  [#4249](https://github.com/Almamu/gtasa-pc-matching/pull/4249), [census](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7216644711).
+  [sa_modern#4249](https://github.com/Almamu/gtasa-pc-matching/pull/4249), [census](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7216644711).
   1,167 of LINK's 5,096 kept copies out of order on cbc20fef2 (seq2, each counted in the object LINK takes it from;
   our seq3 counts another way, so report both), by cause; Pool.h's readers first: 1,167 → 1,128.
 - **pchc**: [its entry](2026-11-27-1143-pchc-the-copies-that-follow-own-functions-are-stubs-at-header-places-and-the-precompiled-copies-bounds.md),
-  [#4250](https://github.com/Almamu/gtasa-pc-matching/pull/4250). 209 of cpo's 310 follow 16-byte stubs at header
+  [sa_modern#4250](https://github.com/Almamu/gtasa-pc-matching/pull/4250). 209 of cpo's 310 follow 16-byte stubs at header
   inlines' places; the precompiled copies' bounds don't meet. pcc's census (above) is the `/Yu` half of the same
   question.
 - **stb**: [its entry](2026-11-27-1331-stb-the-stubs-header-inlines-named-from-the-dwarf-and-their-uses-for-the-maintainer.md),
-  [#4253](https://github.com/Almamu/gtasa-pc-matching/pull/4253). Four stubs named from the DWARF (IsThreat,
+  [sa_modern#4253](https://github.com/Almamu/gtasa-pc-matching/pull/4253). Four stubs named from the DWARF (IsThreat,
   ClearDecisions, GetDebugTimer, likely CreateTagPipeline), none with a backed use. The maintainer then ruled on
   ClearDecisions: a FAKEMATCH call with a cleanup issue,
-  [#4255](https://github.com/Almamu/gtasa-pc-matching/issues/4255) (12:30Z).
+  [gtasa-windows-matching#19](https://github.com/Almamu/gtasa-pc-matching/issues/4255) (12:30Z).
 - **tpl**: [its entry](2026-11-27-1530-tpl-cl-13s-template-rounds-and-cpools-flush-after-the-class.md),
-  [#4254](https://github.com/Almamu/gtasa-pc-matching/pull/4254). The round rule; Flush after the class (+1
+  [sa_modern#4254](https://github.com/Almamu/gtasa-pc-matching/pull/4254). The round rule; Flush after the class (+1
   everywhere): 1,126 → 1,109. The whole DWARF Pool.h layout needs a +34 (or -30) backed payment.
 - **inc**: include lines in about 30 units, seq2 1,126 → 988 so far, own 18, `matches`; script8.obj 27 → 1
   ([7217928995](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7217928995)), and include-only
@@ -91,29 +91,29 @@ keep off their files (Pool.h, `<std>`, include lines, precompiled.h).
   the `<std>` copies (AEUserRadioTrackManager first) and the 43 implicit-member copies.
 
 **Decided.** pay4's kind of give-back (an earlier PR's payment declarations PC has nothing of) is now the first
-place to look for a count payment, under the 2026-11-23 rule, with aud107's caveat stated in the file. #4251's room
+place to look for a count payment, under the 2026-11-23 rule, with aud107's caveat stated in the file. sa_modern#4251's room
 trade was taken (14 copies for 3 symbols of upward room in every `/Yu` unit): aud107 accepts it and flags it for the
-maintainer. No FAKEMATCH tag was added or removed by our PRs this round; #4255 (the maintainer's) is new.
+maintainer. No FAKEMATCH tag was added or removed by our PRs this round; gtasa-windows-matching#19 (the maintainer's) is new.
 
-**Open maintainer questions.** The #3296 table of doc63's entry stands: #3296 has no new comment since doc63 checked it
+**Open maintainer questions.** The gtasa-windows-matching#16 table of doc63's entry stands: gtasa-windows-matching#16 has no new comment since doc63 checked it
 at 10:09Z (checked again 13:00Z), so sum6 1(b), 2, 3, 5, 6 and 7, sum7 B1-B4 and aud103's are still open. New this round:
 
 | from | question | status |
 |-|-|-|
-| stb 1 | IsThreat's call in ScanForVehicleThreatEvents and GetDebugTimer's in CTheScripts::Process rest on DWARF locals with no location: backed uses, or FAKEMATCH under a cleanup issue? | open (the #4255 ruling covers ClearDecisions only) |
-| stb 2 | ClearDecisions has no use in any text | **answered**: a FAKEMATCH call, #4255 |
+| stb 1 | IsThreat's call in ScanForVehicleThreatEvents and GetDebugTimer's in CTheScripts::Process rest on DWARF locals with no location: backed uses, or FAKEMATCH under a cleanup issue? | open (the gtasa-windows-matching#19 ruling covers ClearDecisions only) |
+| stb 2 | ClearDecisions has no use in any text | **answered**: a FAKEMATCH call, gtasa-windows-matching#19 |
 | aud107 1 | the six give-backs move our Events.h away from the DWARF-proven original: do DWARF-proven declarations stay? A yes brings them back at -10 in PedGroup.cpp | open |
-| aud107 3 | #4251's room trade: `/Yu` units' upward room is now Stats +1, Camera +2, TaskAttack +2 | open, accepted by the audit |
-| pcc | AnimBlendNode.cpp and AEFireAudioEntity.cpp pass #4153's rule (seq3 923 → 920, objects 722 → 723): add them to `NO_PCH_UNITS`? | open (tools/build.py is the maintainer's) |
+| aud107 3 | sa_modern#4251's room trade: `/Yu` units' upward room is now Stats +1, Camera +2, TaskAttack +2 | open, accepted by the audit |
+| pcc | AnimBlendNode.cpp and AEFireAudioEntity.cpp pass sa_modern#4153's rule (seq3 923 → 920, objects 722 → 723): add them to `NO_PCH_UNITS`? | open (tools/build.py is the maintainer's) |
 
 **Next.**
 
-- vt1's vtable groups (running), lp2's TaskGoTo.h, TaskCar.h and TaskGangs.h class order (claimed 12:33Z, #3750
+- vt1's vtable groups (running), lp2's TaskGoTo.h, TaskCar.h and TaskGangs.h class order (claimed 12:33Z, sa_modern#3750
   7218385936), and audits of whatever they and inc land. Measure seq3 against inc's include order once it merges.
 - lp1's leftovers: TaskCollisionResponse's four (TaskAnims.h's HitFromBehind/HitWall `??_E` and `??1` after
   TaskCollisionResponse.h's Clones) and TaskAnims' `~CTaskComplexPlayHandSignalAnim`, held in the original only.
-- A comment touch-up PR: #4252's header comments cite each class's first member line, not its `DW_AT_decl_line`
-  (aud108), and #4251's Events.h comment lost "(mod 64)" (aud107).
+- A comment touch-up PR: sa_modern#4252's header comments cite each class's first member line, not its `DW_AT_decl_line`
+  (aud108), and sa_modern#4251's Events.h comment lost "(mod 64)" (aud107).
 - Count room: a backed -3 for the `/Yu` stream that leaves PedGroup and train whole; measure Stats, Camera and
   TaskAttack before any change in the precompiled stream. PedAttractor's new/delete stays blocked (-91).
 - `.rdata`: AEWeather and EventHandler only together, and both are function order (AddAudioEvent behind

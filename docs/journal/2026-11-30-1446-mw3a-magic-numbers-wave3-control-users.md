@@ -1,8 +1,8 @@
-# 2026-11-30: (mw3a) magic numbers, wave 3: other folders' uses of Control's names (#4609, part of #4452)
+# 2026-11-30: (mw3a) magic numbers, wave 3: other folders' uses of Control's names (sa_modern#4609, part of gtasa-windows-matching#32)
 
 ## Done
 
-The Control agent (#4545) named these in Control's headers, and left the call sites in other folders as literals.
+The Control agent (sa_modern#4545) named these in Control's headers, and left the call sites in other folders as literals.
 They switch here:
 
 - garages.h's `NUM_CAR_TYPES_COLLECTED`, `MAX_STORED_CARS_IN_SAFEHOUSE` and `NUM_SAFEHOUSES` in savegame_overlay.cpp's

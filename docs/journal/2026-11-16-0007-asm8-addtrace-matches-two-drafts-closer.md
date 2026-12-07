@@ -1,6 +1,6 @@
 # asm8: AddTrace matches with dead flag blocks; two drafts closer
 
-**Done.** `CBulletTraces::AddTrace` (723750) matches, with two dead debug blocks tagged FAKEMATCH #2733. ch22's note had
+**Done.** `CBulletTraces::AddTrace` (723750) matches, with two dead debug blocks tagged FAKEMATCH sa_modern#2733. ch22's note had
 the requirement: the camera's up and forward rows, which overflow the globals' first pool, needed numbers 16 to 24
 pools higher while the dot products' `$T` members stayed put, and the right row needed `y` numbered above `z`. Dead
 statements at the top or the end move the rows and the members together; dead statements inside the first loop's body

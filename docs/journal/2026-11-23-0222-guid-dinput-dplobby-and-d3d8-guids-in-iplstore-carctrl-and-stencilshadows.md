@@ -1,4 +1,4 @@
-# 2026-11-23: guid, dinput.h's, dplobby.h's and d3d8.h's GUIDs defined in IplStore.cpp, carctrl.cpp and StencilShadows.cpp (#3736)
+# 2026-11-23: guid, dinput.h's, dplobby.h's and d3d8.h's GUIDs defined in IplStore.cpp, carctrl.cpp and StencilShadows.cpp (sa_modern#3736)
 
 **Done:** three files read a DirectX header under INITGUID, as the original's `.rdata` runs have its GUIDs inside
 theirs, and dxguid.lib's 85 rows move to their config/data/ (17 labels to config/labels/Game/Buildings/IplStore.csv;
@@ -28,7 +28,7 @@ WinIoCtl.h's 12, which none of these runs has. Both SDKs' dinput.h, dplobby.h an
 - by input section group: `.rdata` 269 of 336 / 270 of 336; `.data` 216 of 218 and `.bss` 239 of 241 either way;
 - by output section: .rdata (0003) 273 of 346 / 274 of 346.
 
-**Learned:** see #3875's symptom file (a GUID run's order names the SDK's headers). A file's plain `.rdata` moves past a
+**Learned:** see sa_modern#3875's symptom file (a GUID run's order names the SDK's headers). A file's plain `.rdata` moves past a
 header's GUIDs when the header comes before the last header constant's definition, so where a run sits relative to
 MAX_HORIZ_MOUSE_ACCEL says whether the GUID header came before or after handlingMgr.h.
 

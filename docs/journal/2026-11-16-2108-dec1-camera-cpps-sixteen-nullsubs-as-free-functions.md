@@ -8,9 +8,9 @@ the argument, `mov eax, ecx`), 16 thiscall getters, setters and 5b2ab0's constru
 headers, MemoryMgr.cpp's 72f380 (`CreateSemaphoreA`), 3 WM_KEY lParam helpers in osw.cpp, hud.cpp's 588800,
 fxEmitter.cpp's SinTabel/CosTabel pair, the 7 static initialisers, and `std::vector`'s 5eccb0 with its funclet.
 
-**Done here:** Camera.cpp's 50e290-50e330 (eleven) and 50e390-50e3d0 (five), in #2887's form: free functions with
+**Done here:** Camera.cpp's 50e290-50e330 (eleven) and 50e390-50e3d0 (five), in sa_modern#2887's form: free functions with
 their placeholder names at the end of Camera.cpp, `__stdcall` with `int` parameters for the `ret N` ones, tagged
-FAKEMATCH #2909. At the end of the file they add no symbol ahead of Camera.cpp's four pinned ones.
+FAKEMATCH sa_modern#2909. At the end of the file they add no symbol ahead of Camera.cpp's four pinned ones.
 
 **Identity, checked:** Camera.h declares, from the DWARF (Camera.h:318-335), CCam members that neither our Camera.cpp
 nor Android's defines (Android has only an empty Process_BehindCar), whose argument counts fit some of the pops:
@@ -19,7 +19,7 @@ Process_BehindCar, Process_Circle, Process_Debug, Process_ModelView, Process_Top
 ClipAlpha and ResetFirstPersonUpCastFixer none. That's six for fourteen `ret 10h` stubs and nothing for the `ret 4`,
 nothing in the exe refers to any of the sixteen, and Android's file has only Process_SpecialFixedForSyphon (defined on
 PC at its own address) and Process_BehindCar between DoAverageOnVector and ShouldPedControlsBeRelative, where PC has
-five stubs. So none is assigned; #2909 lists the candidates. Defining them as those members would need no header
+five stubs. So none is assigned; sa_modern#2909 lists the candidates. Defining them as those members would need no header
 change, so whoever finds an order can move them.
 
 **Next:** the other files' stubs (separate PRs), then the getters, which need members in shared headers.

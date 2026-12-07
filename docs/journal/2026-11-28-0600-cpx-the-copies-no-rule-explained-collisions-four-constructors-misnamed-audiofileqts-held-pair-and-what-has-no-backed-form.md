@@ -1,4 +1,4 @@
-# 2026-11-28: #3751 (cpx) the copies no rule explained: Collision's four constructors misnamed, AudioFileQT's held pair, AEVorbisDecoder's waiting anchor, and what has no backed form
+# 2026-11-28: sa_modern#3751 (cpx) the copies no rule explained: Collision's four constructors misnamed, AudioFileQT's held pair, AEVorbisDecoder's waiting anchor, and what has no backed form
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only. Take the inline
 copies that none of the rules found so far explains (cpo2's, cpo3's and rst's lists), find with black-box units on
@@ -54,7 +54,7 @@ after the vtable's first store and waits to the end of pass 1; held functions co
 loadQuickTime (4e7c70) and Initialise (4e7cb0) come after `??_G`, so both were held. loadQuickTime calls StartQuickTime
 and Initialise calls GetMovieMedia and GetSoundDescription; defined ahead of them (after the destructor, with
 loadQuickTime next to unloadQuickTime), both wait. The four prototypes that order needs are file-local. QuickTime is PC
-only, so the original's layout is the evidence (as osw's CGamma in #4273). std left this one as "prototypes nothing
+only, so the original's layout is the evidence (as osw's CGamma in sa_modern#4273). std left this one as "prototypes nothing
 backs" (docs/journal/2026-11-27-1700-std-*): it's the maintainer's call whether the layout backs them.
 
 ### AEVorbisDecoder

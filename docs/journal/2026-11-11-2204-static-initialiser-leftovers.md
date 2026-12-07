@@ -1,4 +1,4 @@
-# Static initialisers: the leftover blocks that the data settles (#383, #384)
+# Static initialisers: the leftover blocks that the data settles (sa_modern#383, sa_modern#384)
 
 **Done:** 39 initialisers and atexit functions (32 and 7), each in the file whose data holds it.
 
@@ -20,6 +20,6 @@
 
 **Left:** blocks with two candidates (`84d330` AEWaterCannonAudioEntity or AEWaveDecoder, `84e110` MapStats or
 ModelIndices, `84f440` one of InteriorBathroom/Bedroom/Group/HotelRoom, `84f9a0` netload or network), `850dd0` (no file
-between Ped.cpp and PedAttractor.cpp), units with fresh claims (`852380` TaskCollisionResponse #257, Collision.cpp's
+between Ped.cpp and PedAttractor.cpp), units with fresh claims (`852380` TaskCollisionResponse sa_modern#257, Collision.cpp's
 `855ff0` and `856000` #17), `856010`/`856020` (ProcessColModels' statics, a draft), `856c90` (the C runtime's), and the
 13 `atexit`-only initialisers with bare-`ret` functions, which have no key.

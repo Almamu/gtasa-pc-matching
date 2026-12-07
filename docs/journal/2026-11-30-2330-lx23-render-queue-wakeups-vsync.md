@@ -1,6 +1,6 @@
-# 2026-11-30: Linux port: render queue wake-ups, the swap's vsync, and where the frame rate's ceiling is (lx23, #4654)
+# 2026-11-30: Linux port: render queue wake-ups, the swap's vsync, and where the frame rate's ceiling is (lx23, sa_modern#4654)
 
-lxp's leftovers from #4645 (`2026-11-30-2130-lxp-linux-port-world-too-slow.md`), and the maintainer's question
+lxp's leftovers from sa_modern#4645 (`2026-11-30-2130-lxp-linux-port-world-too-slow.md`), and the maintainer's question
 whether 110-130 fps with the frame limiter off is too low on an RX 5700 XT.
 
 **Done** (port code only, nothing in `src/`):
@@ -10,7 +10,7 @@ whether 110-130 fps with the frame limiter off is too low on an RX 5700 XT.
   there are commands, a flush, a finish or the kill; the main thread wakes it after each of those
   (`PortRenderQueueWake`), which costs one atomic read unless the thread sleeps. The flags it waits on are stored
   sequentially consistent before the wake and read the same way under the wake mutex, so no wake is lost. The shutdown
-  keeps #4634's order (flush, kill, join), with a wake after the kill.
+  keeps sa_modern#4634's order (flush, kill, join), with a wake after the kill.
 - `bawines2.cpp` (`PC:`), `rwmbr_os.cpp`, `window_sdl2.cpp`: the swap takes the flip's `rwRASTERFLIPWAITVSYNC`
   (PC's `psCameraShowRaster` passes it with the limiter on and on loading screens; D3D9's `_rwD3D9RasterShowRaster`
   resets the device with `D3DPRESENT_INTERVAL_ONE` for it). `SDL_GL_SetSwapInterval` on the render queue's thread:

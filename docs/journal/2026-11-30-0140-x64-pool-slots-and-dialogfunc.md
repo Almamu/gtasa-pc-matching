@@ -1,4 +1,4 @@
-# 2026-11-30: the pools' 64-bit slots, and DialogFunc as a DLGPROC (#4421)
+# 2026-11-30: the pools' 64-bit slots, and DialogFunc as a DLGPROC (sa_modern#4421)
 
 **Done:** Pools.h's choice of the task, event and vehicle pools' slots now tests for any 64-bit target (`__aarch64__`,
 `_WIN64`, `__LP64__`), not only arm64: on x86-64 it took the 32-bit sizes. The vehicle pool's 64-bit slot is
@@ -12,4 +12,4 @@ the largest pool event CEventDamage (80, slot 88), CPlane 3,136 and CHeli 3,128 
 short), CPedScriptedAttractor and CPedTriggerScriptAttractor 256 (PC's slot is 196). `modern.py --x64` now fails in
 one file, rtpng.c, whose `setjmp` needs a modern CRT.
 
-**Next:** class B of #4421's inventory.
+**Next:** class B of sa_modern#4421's inventory.

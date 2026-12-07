@@ -27,7 +27,7 @@ instruction list as they left it, in two loops.
    costs at most 20 and holds no call (`copy`).
 
 So a join is pulled up behind one arm's `jmp` exactly when the block in front of it, at that point, ends in a `jmp`
-or return. In reverse postorder (#2564) the jcc's target arm lands right before the join and falls into it, so the
+or return. In reverse postorder (sa_modern#2564) the jcc's target arm lands right before the join and falls into it, so the
 pull needs something that makes that arm end in a jump: a block between it and the join, or the arm's fall-through
 threaded elsewhere before register allocation. A register edge block that falls into the join (457410) has the
 opposite effect: it makes the join fallen into and blocks the pull.

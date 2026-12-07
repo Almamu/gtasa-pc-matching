@@ -9,7 +9,7 @@ tests fit either arm order, and ours had the one-call (paused) arm first.
 earlier line is the arm written first. In `FxEmitterBP_c::Update` (4a2bc0, fxEmitter.cpp) the paused arm's `GetNext`
 (0x366dbe) has call line 460 and the `UpdateParticle`-false arm's (0x366dd0) 455, with the `UpdateParticle` test
 (441) two lines after the paused test (439), so the paused arm comes last. An r15c splice of ours swapped the two
-`GetNext` location lists against libGTASA's; the flipped form gave none. aud8 (#3609) landed it, same bytes:
+`GetNext` location lists against libGTASA's; the flipped form gave none. aud8 (sa_modern#3609) landed it, same bytes:
 
 ```cpp
         if (prtPtr->m_fxSysPtr->m_playStatus != FX_PAUSED)

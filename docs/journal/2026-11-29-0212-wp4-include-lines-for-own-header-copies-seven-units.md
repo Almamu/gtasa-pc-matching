@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (wp4) include lines for own-header copies in seven units
+# 2026-11-29: sa_modern#3751 (wp4) include lines for own-header copies in seven units
 
-**Asked (the maintainer, cpo5's WP4 brief, #3751 7247667882):** for the WP4 units (carctrl, IplStore, Collision,
+**Asked (the maintainer, cpo5's WP4 brief, sa_modern#3751 7247667882):** for the WP4 units (carctrl, IplStore, Collision,
 AnimBlendUpdate, carai, phones, Ped, TaskGoTo, TaskCar, pickups, Heli, script3, script7, TaskAttack, PC_PlantsMgr,
 taskallocator, Stats, Entity, PC_GrassRenderer, script10), put each own-header copy in the original's place with an
 include line fitted to the original's copy run, `.cpp` files only, no shared header.
@@ -14,7 +14,7 @@ include line fitted to the original's copy run, `.cpp` files only, no shared hea
 ## What changed, by unit
 
 Each line is a move (or, in script3, an added line) of one include, placed where the original's copy run puts the
-header's copies, with a comment giving the addresses (the 12:43Z ruling, as in #4337, #4344, #4345, #4347).
+header's copies, with a comment giving the addresses (the 12:43Z ruling, as in sa_modern#4337, sa_modern#4344, sa_modern#4345, sa_modern#4347).
 
 | unit | line | copies | image bytes (imgattr) |
 |-|-|-|-|
@@ -41,7 +41,7 @@ objects); Events +3, TaskThreatResponse +3, TimeCycle +11.
 - **Moves dropped:**
   - TaskCar's Vehicle.h after TaskCar.h: it puts UsesTandemSeating in place, but changes the unit's `.bss` order.
   - carctrl's ColModel.h after player.h: it puts GetBoundBoxMin/Max in place but takes player.h's GetLastTargetVehicle
-    out. ColModel.h can't go ahead of player.h, which stays first for GetAIHeliToAttackPlayer (#1328).
+    out. ColModel.h can't go ahead of player.h, which stays first for GetAIHeliToAttackPlayer (sa_modern#1328).
   - carctrl's TaskTimer.h added after General.h: it only moves Timer's copy, which the Timer.h move does honestly.
   - taskallocator's PedGroup.h ahead of taskallocator.h: one copy fewer, but the image is 13 bytes worse.
 - **No single move helps** in Collision, TaskGoTo, pickups, Heli, script7, phones, Stats, script10 or TaskAttack (only

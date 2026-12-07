@@ -1,14 +1,14 @@
 # 2026-11-16: tagm, the tag sites fm6 skipped, with every method together
 
-**Scope:** what #2824 skipped: TaskPlayer, #2518's pads, and the PC-only code (replay.cpp, osw.cpp, StencilShadows,
+**Scope:** what sa_modern#2824 skipped: TaskPlayer, sa_modern#2518's pads, and the PC-only code (replay.cpp, osw.cpp, StencilShadows,
 RwCam, DrawPlayerInfo, the D3D9 driver and d3d9raster.c). Left out: Camera.cpp (cam3); Automobile.cpp, WaterLevel.cpp
-and the audio files (getsw's sweep; getsw hadn't written its file list); #2824's and #2823's files. For each site I read
+and the audio files (getsw's sweep; getsw hadn't written its file list); sa_modern#2824's and sa_modern#2823's files. For each site I read
 libGTASA's locals (block scopes, const-0 ranges, location lists), the inlined-call counts and the rows' columns, then
 let the bytes choose between readings the columns allow.
 
 **Tag removed:**
 
-- `CWaterCannon::PushPeds` (7295e0, #2518): Android's `const CVector &vWaterSpeed`/`vWaterPos` (DWARF 373/374, no
+- `CWaterCannon::PushPeds` (7295e0, sa_modern#2518): Android's `const CVector &vWaterSpeed`/`vWaterPos` (DWARF 373/374, no
   location) are declared in the hit block and passed to the event. They replace the unused local. The pushes take
   libGTASA's column orders (`k * (k * speed - move)` at 385/390, `fPush * speed` at 387/391). Through the reference,
   the pushes are 332 bytes off and the tests 405, so they read the array. The columns can't choose that spelling,
@@ -16,10 +16,10 @@ let the bytes choose between readings the columns allow.
 
 **Narrowed:**
 
-- `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530, #2193): the break-fight test's second read is Android's
+- `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530, sa_modern#2193): the break-fight test's second read is Android's
   `GetWeaponLockOnTarget()`. That is s24's second matching subset, and libGTASA's 1118 has one inlined getter for the
   line. Six direct reads are left.
-- `CTaskSimpleSwim::ProcessControlInput` (688a90, #2193): ten of the fourteen m_pPlayerData reads are now Android's
+- `CTaskSimpleSwim::ProcessControlInput` (688a90, sa_modern#2193): ten of the fourteen m_pPlayerData reads are now Android's
   `GetPlayerData()`, each alone and all together byte-exact. The first four, ahead of the 2-player dot product, are 12
   or 13 bytes off with any getter.
 

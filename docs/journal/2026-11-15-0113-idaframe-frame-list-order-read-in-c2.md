@@ -19,7 +19,7 @@
 - Applied:
   - 6a8c00 `CAutomobile::ProcessBuoyancy` MATCHES: an extra block after GetSpeed with an inline-constructed `CVector`
     becomes the last EH alias group, so GetSpeed's `$T` leaves the alias and shares the damage calculators' slot
-    (FAKEMATCH #2552: the local and its initialiser are guesses; Android's line table is empty there).
+    (FAKEMATCH sa_modern#2552: the local and its initialiser are guesses; Android's line table is empty there).
   - 6ed9a0 `RenderBoatWakes`: proof in its comment: the original needs fWaveZ to reach its third reference after
     LoopBoats (outer latch), i.e. its call walked after the latches or one reference fewer; 12 forms tried, none.
   - 51b850 `Process_DW_BirdyCam`: with the realigned diff all 199 stack operands line up; every 2-, 4-byte and named

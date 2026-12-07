@@ -1,6 +1,6 @@
-# 2026-11-19: hd70, the ped header inlines back in their headers, paid by Android's body-less scanner timers (#3047, #3049)
+# 2026-11-19: hd70, the ped header inlines back in their headers, paid by Android's body-less scanner timers (sa_modern#3047, sa_modern#3049)
 
-**Done:** the last bodies of #3047 and #3049 are where libGTASA's DWARF has them, and the full build still matches.
+**Done:** the last bodies of sa_modern#3047 and sa_modern#3049 are where libGTASA's DWARF has them, and the full build still matches.
 
 - `CPed::GetPlayerWanted` (libGTASA Ped.h:1102, past the class) is defined at the end of Ped.h after
   `#include "../Core/player.h"`, as Android's Ped.h has it, in place of PlayerPed.h. PedGroup.cpp's
@@ -15,7 +15,7 @@
   CVehiclePotentialCollisionScanner, CObjectPotentialCollisionScanner, CPedAcquaintanceScanner, CSexyPedScanner,
   CNearbyFireScanner) are declared with no body, as Android's PedIntelligence.h declares all eight, and libGTASA has no
   body for any of them in any unit (`defsites.py`: undefined). Their only user,
-  `CPedIntelligence::SortAndStaggerAllPedsEventScannerTimers`, defines them just ahead of itself, as #3259 did for
+  `CPedIntelligence::SortAndStaggerAllPedsEventScannerTimers`, defines them just ahead of itself, as sa_modern#3259 did for
   `GetCollisionScanner`. That's -2 each, -14.
 - Net -5: the constructor at 0 mod 64 (window 0-5), Camera.cpp's `TheText` 22, `gHandShaker` 33, `"BUSTED"` 53,
   `gHCM` 7, inside the windows of docs/decompiling.md#count-fragile-functions; the full build matches.
@@ -29,5 +29,5 @@ game header PedGroup.cpp reads ahead of TaskBasic.h is also in Camera.cpp's unit
 **Headroom now:** PedGroup.cpp's constructor can take +5 more, Camera.cpp's `gHCM` up to +12 and `"BUSTED"` +9, for
 the next header body that wants to go back.
 
-**Left:** #3042 and #3043's copies of `GetBoundingBox` and `GetBoundRadius` in Peds files (PedIntelligence.cpp,
+**Left:** sa_modern#3042 and sa_modern#3043's copies of `GetBoundingBox` and `GetBoundRadius` in Peds files (PedIntelligence.cpp,
 Population.cpp, PedGeometryAnalyser.cpp) go only with the header move for all 22-27 files, which this didn't try.

@@ -1,7 +1,7 @@
-# 2026-12-05: (numB) the automobile's numbers named (#4452)
+# 2026-12-05: (numB) the automobile's numbers named (gtasa-windows-matching#32)
 
-Extends num3's #4995 (the damage choices, `MAX_WHEELS`) in Automobile.cpp. Its floats stay tuning, under the file's
-note from #4975; this takes the numbers that mean something.
+Extends num3's sa_modern#4995 (the damage choices, `MAX_WHEELS`) in Automobile.cpp. Its floats stay tuning, under the file's
+note from sa_modern#4975; this takes the numbers that mean something.
 
 ## Done
 
@@ -12,7 +12,7 @@ note from #4975; this takes the numbers that mean something.
   `PHYSICAL_MAX_STATIC_FRAMES` for the still frames' cap (Bike.cpp already has it).
 - Automobile.h, invented and marked `real name unknown` (Android has the literals): the rhino's road wheel lines
   (`RHINO_ROAD_WHEELS_PER_SIDE`, `RHINO_LEFT_ROAD_WHEEL_LINE`, `RHINO_RIGHT_ROAD_WHEEL_LINE`), `HYDRAULIC_JACKED_STEPS`
-  (in the #4956 GTA_FIXES branch and PC's alike: same value and meaning, behaviour unchanged),
+  (in the sa_modern#4956 GTA_FIXES branch and PC's alike: same value and meaning, behaviour unchanged),
   `AUTOMOBILE_BURN_TIME_TO_ENGINE_FIRE`/`_TO_BLOW_UP` (as Bike.h's `BIKE_BURN_TIME_TO_BLOW_UP`), the flying components'
   lives by temporary object count, `AUTOMOBILE_NUM_SIREN_CORONAS`, `HARVESTER_BODY_PART_FRAMES`, `TANK_GUN_RELOAD_TIME`,
   `TOWTRUCK_PICKUP_MAX_FOUND`.

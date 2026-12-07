@@ -8,7 +8,7 @@
 #include <new>
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8533a0-853440, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8533a0-853440, sa_modern#383)
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
@@ -18,7 +18,7 @@ char gGxtString[GXT_STRING_LENGTH];
 char gGxtString2[GXT_STRING_LENGTH];
 char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 
-// The numbers left bare in this file (#4452): the upper-case tables cover the characters 128 to 255 (hence `C - 128`),
+// The numbers left bare in this file (gtasa-windows-matching#32): the upper-case tables cover the characters 128 to 255 (hence `C - 128`),
 // GxtCharToAscii's runs map the GXT font's accented letters back to Latin-1, and the Filename and CheckName buffers
 // are sized for the GXT file names and a mission's 8-character table name; Android's text.cpp has the same literals
 

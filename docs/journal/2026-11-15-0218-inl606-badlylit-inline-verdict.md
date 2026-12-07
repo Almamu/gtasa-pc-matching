@@ -1,7 +1,7 @@
 # inl606: why 606ba0 inlines BadlyLit's constructor and CloneEditable doesn't
 
-Took only `CPedAcquaintanceScanner::AddAcquaintanceEvent` (606ba0, 39 masked after #2560) to explain the one gap
-#2560 left: the original expands `CEventAcquaintancePedHateBadlyLit`'s constructor there and calls it from
+Took only `CPedAcquaintanceScanner::AddAcquaintanceEvent` (606ba0, 39 masked after sa_modern#2560) to explain the one gap
+sa_modern#2560 left: the original expands `CEventAcquaintancePedHateBadlyLit`'s constructor there and calls it from
 `CloneEditable` (5ff2e0).
 
 - Logging cl: CloneEditable's site f = 0.5, early 99 (cost 108 - 1 - 8), weighted 113; 606ba0's f = 1/48, early 50

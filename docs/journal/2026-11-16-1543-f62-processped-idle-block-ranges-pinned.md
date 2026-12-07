@@ -1,6 +1,6 @@
 # 2026-11-16: ProcessPed's idle block keeps all seven ranges in the original (f62)
 
-**Done.** `CTaskSimpleFight::ProcessPed` (629920), following #2861: which of the seven ranges in the idle arm's block
+**Done.** `CTaskSimpleFight::ProcessPed` (629920), following sa_modern#2861: which of the seven ranges in the idle arm's block
 after the inlined GetAvailableComboSet the original's IL lacks. No code change; the draft's comment has the result.
 
 **Learned.**
@@ -9,7 +9,7 @@ after the inlined GetAvailableComboSet the original's IL lacks. No code change; 
   1 (`push 1` and the dword store) and 4 (the index's `sub ecx, 4`) are each used by an instruction it has, and the
   push and the sub flag their constant's reference at cost 0 (the priority rule in decompiling.md), which still counts
   in n. A constant is a range only with 2 or more costed uses in the function, so a probe value used once has none.
-- A third probe works like #2861's two: `- 77` for the index's 4 gives the original's code but that immediate (5
+- A third probe works like sa_modern#2861's two: `- 77` for the index's 4 gives the original's code but that immediate (5
   masked), so ANY one of the three constants out of the block gives the original's allocation.
 - Measured with currentCombo first (n, pPed): the call's result through an int8 local (7, 44); `(m_aComboData -
   MCOMBO_UNARMED_1)[m_nComboSet]` and `+ -MCOMBO_UNARMED_1` (cl turns both into `- 4`; 7, 44); the pointer sum (7, 44);

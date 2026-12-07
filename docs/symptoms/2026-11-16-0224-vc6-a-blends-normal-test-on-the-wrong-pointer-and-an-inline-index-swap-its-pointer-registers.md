@@ -29,6 +29,6 @@ Float term and operand order in these functions follow VC6's address-temporary r
 renumber them. Every bracketing, operand order and term order of each sum compiled in one file
 ([11-13-1458](2026-11-13-1458-thousands-of-forms-of-a-leaf-function-in-one-vc6-compile-compared-by-bytes.md)), line by
 line with the prefix that agrees with the original as the measure, matched Blend1Matrix and (with one volatile read)
-Blend1Weight; both are FAKEMATCH #2715. Where the original hoists one sum above a test into both arms (2Weights and
+Blend1Weight; both are FAKEMATCH sa_modern#2715. Where the original hoists one sum above a test into both arms (2Weights and
 the general blend start both arms with matrix0's point x sum), the two arms' texts of that sum have to be searched as
 one: changed apart, the hoist stops.

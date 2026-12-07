@@ -4,8 +4,8 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-14.
 
 Family: tools
 
-**Symptom:** a tag says only a `while` keeps a call after the loop out of line, where Android has a `for` (#1803), or a
-function's EH table has a state its code doesn't use, as if cl dropped a `new` (#1233).
+**Symptom:** a tag says only a `while` keeps a call after the loop out of line, where Android has a `for` (sa_modern#1803), or a
+function's EH table has a state its code doesn't use, as if cl dropped a `new` (sa_modern#1233).
 
 **Try:** read the original's DWARF and line table in ../gtasa-android (`tools/locals.py`, `tools/lines.py --cols`). In a
 `for`, the init, the test and the increment all have rows on the header line. In a `while`, the step has a row of its own

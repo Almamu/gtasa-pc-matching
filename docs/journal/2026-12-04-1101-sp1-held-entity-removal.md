@@ -1,4 +1,4 @@
-# 2026-12-04: a dropped held object in the moving list is removed by CWorld::Process (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: a dropped held object in the moving list is removed by CWorld::Process (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a crash that occurred when mashing the replay button near groups of gang members holding
 items" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES`
@@ -23,4 +23,4 @@ cigarette (`CJ_CIGGY`, 1485), puts it in the moving list if it isn't, and 30 fra
 pool, flagged and in the moving list, and three frames later it's gone. The crash itself wasn't reproduced (it needs
 the object's node right after the player's during the walk).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

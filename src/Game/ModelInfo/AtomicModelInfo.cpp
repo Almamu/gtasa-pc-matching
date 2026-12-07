@@ -11,7 +11,7 @@
 #include "VehicleModelInfo.h"
 #include "../Renderer/HierarchyIds.h"
 
-// The numbers left bare in this file (#4452): FindOtherTimeModel's 24-byte name and the 4 bytes of "_dy" and "_nt"
+// The numbers left bare in this file (gtasa-windows-matching#32): FindOtherTimeModel's 24-byte name and the 4 bytes of "_dy" and "_nt"
 // with their terminator
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
@@ -134,7 +134,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
         int32 id;
     } UpgradePrefix;
 
-    // RV (#3296): libGTASA's two prefix tables are function-local statics (DW_OP_addr, 272/288), but PC builds them on
+    // RV (gtasa-windows-matching#16): libGTASA's two prefix tables are function-local statics (DW_OP_addr, 272/288), but PC builds them on
     // the stack, and `static const` gives other bytes (sta, rvn, 2026-11-21)
     const UpgradePrefix pUpgradePrefixes[NUM_UPGRADE_PREFIXES + 1] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},

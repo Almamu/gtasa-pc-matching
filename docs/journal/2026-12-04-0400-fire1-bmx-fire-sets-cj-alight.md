@@ -1,4 +1,4 @@
-# 2026-12-04: a fire near a BMX no longer sets CJ alight across the map (#4949, fire1)
+# 2026-12-04: a fire near a BMX no longer sets CJ alight across the map (sa_modern#4949, fire1)
 
 The user saw CJ go up in flames when a bike caught fire, even off the bike and far away, in the original game too.
 

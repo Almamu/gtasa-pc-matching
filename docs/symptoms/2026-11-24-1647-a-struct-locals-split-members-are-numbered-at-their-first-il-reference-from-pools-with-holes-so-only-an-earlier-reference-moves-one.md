@@ -7,7 +7,7 @@ Family: order
 another order changes nothing.
 
 **Try:** read each member's number as the point where it is first referenced in the IL. pd3 compiled
-`CRoadBlocks::CreateRoadBlockBetween2Points` with logging cl 13, with TowardPlayerUnit.y stored first and #2751's
+`CRoadBlocks::CreateRoadBlockBetween2Points` with logging cl 13, with TowardPlayerUnit.y stored first and sa_modern#2751's
 block removed. The `+= GetTranslate()` sums use these:
 
 | member | OurMat's translation | BoxMinTrans | BoxMaxTrans |
@@ -21,9 +21,9 @@ BoxMinTrans.x took a hole in an old pool ($897), while its y and z got fresh num
 _BoxMinTrans$+0$897` puts OurMat first, where the original takes the box member first in all three sums. Declaring
 OurMat first or last, or the boxes first, left the function 196 bytes off. Writing `OurMat.tz` directly changed
 nothing. Only a first reference to tx and ty ahead of the boxes would move them, and nothing natural touches them
-there: SetTranslateOnly is the out-of-line 460c50. So #2751's block stays tagged.
+there: SetTranslateOnly is the out-of-line 460c50. So sa_modern#2751's block stays tagged.
 
-The same holds for split members across sites. In `CTrain::DoTrainGenerationAndRemoval`, #2101's eight
+The same holds for split members across sites. In `CTrain::DoTrainGenerationAndRemoval`, sa_modern#2101's eight
 `Magnitude2D` sites have x members 343, 577, 588, 597, 606 and 711 with no pad. Sites 2 to 5 fill one pool (577 to
 608), and the SF loop's x spills to 711 in the next pool, past 682, where its rank no longer beats y's. A payment
 there has to free about 7 numbers between the train loop and the SF loop, or add about 20 ahead of them (pd3's

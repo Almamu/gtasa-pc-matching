@@ -16,4 +16,4 @@ the original's store-before-copy order in the asm doesn't mean the source had it
 **Try:** when the copy-first form is wanted, put a later use of the source value (here the NumBytes store) after the
 statement that computes from it, and read the colour log's two ranges to confirm before try-func. In 4dfe30 that order
 also gives the original's BankOffset reload (the store then sits between the two reads), and leaves one priority gap:
-pSound needs one more reference in the join block (#2451's 56 points there) to beat NextOffset on order.
+pSound needs one more reference in the join block (sa_modern#2451's 56 points there) to beat NextOffset on order.

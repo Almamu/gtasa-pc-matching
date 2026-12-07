@@ -4,7 +4,7 @@
 it where it keeps the bytes and adds no invented form.
 
 **Landed:**
-- **CTaskComplexEnterCar::GetCameraAvoidVehicle (63a690), #3818's first row.** The tag read libGTASA's jump table
+- **CTaskComplexEnterCar::GetCameraAvoidVehicle (63a690), sa_modern#3818's first row.** The tag read libGTASA's jump table
   (1990:2) as Android's switch. The rows fit an `||` chain one condition a line instead: the test is on 1990 and the
   vehicle's return on 2006, 16 lines on for 16 types. A switch with its brace and 16 case lines puts the return at
   +18, as Android's text does (226 to 244). PC compares the types one by one in an unsorted order, and cl 13 sorts a
@@ -12,7 +12,7 @@ it where it keeps the bytes and adds no invented form.
   nSubTaskType at function scope (1987:21), the chain matches. bAvoid goes. line-diff leaves one column: r15c puts
   the chain's row at another column of 1990 (60, not the keyword's 2), with the `||` at either end of the lines.
   Kept as an RV note.
-- **CTaskComplexUseMobilePhone::MakeAbortable (634930), #3818's second row.** The tag had a return in every branch
+- **CTaskComplexUseMobilePhone::MakeAbortable (634930), sa_modern#3818's second row.** The tag had a return in every branch
   where libGTASA has `bool rt = false;` and `rt = ...` (5950:20), and that form was 241 bytes off. Read by its
   columns, the pause test on 5961 is a plain `if` at depth 1 (5961:5 is the keyword's column; an `else if` puts it
   five on), so the immediate block ends in its own `return rt;`. The pause block returns true itself. rt's DIE in
@@ -22,10 +22,10 @@ it where it keeps the bytes and adds no invented form.
   too, so the constant the tag kept is gone. The form matches, and the whole file still matches.
 
 **Tried, not landed:**
-- CTaskSimpleFight::ChooseAttackPlayer (624710, #3818): libGTASA's rows put the store at 1644 and the one
+- CTaskSimpleFight::ChooseAttackPlayer (624710, sa_modern#3818): libGTASA's rows put the store at 1644 and the one
   `return nChosenMove;` at 1647:2, with no return in the store's block. PC gives the store an epilogue of its own,
   after `mov ax, bp; jne` to the shared one. Android's tail is still 23 bytes off from +1ac.
-- CPed::PreRenderAfterTest (5e65a0, #3818): with Android's pTaskLeaveCar/pTaskDragPedFromCar it's 2 bytes off at +233,
+- CPed::PreRenderAfterTest (5e65a0, sa_modern#3818): with Android's pTaskLeaveCar/pTaskDragPedFromCar it's 2 bytes off at +233,
   in the shadow's distSqr. The x pair's two TheCamera.GetPosition() copies come out in esi/eax, where the original has
   eax/esi. The function's other locals are the DWARF's, except the splash's hoisted pos/vel (cl needs them hoisted:
   Android's in-loop pos and RwV3d vel are 491 bytes off), so no other backed local is left to move the numbering.

@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CAEWeatherAudioEntity::UpdateParameters` (505a00, #141) is a draft in `AEWeatherAudioEntity.cpp`, from Android's
+- `CAEWeatherAudioEntity::UpdateParameters` (505a00, sa_modern#141) is a draft in `AEWeatherAudioEntity.cpp`, from Android's
   source and the asm. It's the original's size (0xe00), and 33 bytes differ, all in one schedule in the thunder.
 - The file's statics are Android's, at 8cc2a4 on in `.data` and at b6baf8 and b6bafc in `.bss`. The function's four
   statics are at b6bc68 to b6bc74. All of them have alias rows, as the nonmatching build doesn't find them otherwise.

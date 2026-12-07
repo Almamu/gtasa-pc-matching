@@ -1,4 +1,4 @@
-# 2026-11-07: GenericGameStorage_overlap.cpp (#220)
+# 2026-11-07: GenericGameStorage_overlap.cpp (sa_modern#220)
 
 **Done**: 16 of the file's functions match: `ReportError`, `OpenFileForReading`, `OpenFileForWriting`, `CloseFile`,
 `MakeSaveNameSave` (a `static` taking its argument in `eax`, as cl makes it), `MakeValidSaveName`, `GetNameOfSavedGame`,
@@ -11,7 +11,7 @@ where the original keeps its own copy.
 **Learned**: PC's save code is Android's without the endian buffer, the data fences, the cloud slots, the briefs and the
 post effects block (28 blocks, not 29). The work buffer is 0xc800 bytes and a save is always padded to 0x31800 bytes, the
 checksum in its last 4. PC's version check is gone: `GenericLoad` hashes the version string and throws the key away, and the
-string is the build's `__DATE__` and `__TIME__` ("Apr 28 2005", "10:28:55"; FAKEMATCH #775). `CheckSlotDataValid` ignores
+string is the build's `__DATE__` and `__TIME__` ("Apr 28 2005", "10:28:55"; FAKEMATCH sa_modern#775). `CheckSlotDataValid` ignores
 `DeleteRwObjects`. The asm's labels for `ms_FilePos`/`ms_WorkBufferPos`/`ms_WorkBufferSize` were rotated and those of
 `JustLoadedDontFadeInYet`/`StillToFadeOut` swapped; Main.cpp's `DoFade` had followed the swapped pair.
 

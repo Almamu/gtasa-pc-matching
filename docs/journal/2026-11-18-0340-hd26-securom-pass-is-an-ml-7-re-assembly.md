@@ -36,7 +36,7 @@ place of `tools/securom.py`'s rules if it gives the same.
   code between them was longer, as it is where the maker collapsed a sequence (untested: the cracked exe's `.HOODLUM`
   copy would show it).
 - ML's batch of the 203 is about a second cold; the build took 2m11s with its object cleared first (2m09s before
-  #3157, same machine).
+  sa_modern#3157, same machine).
 - Gates: build.py matches both exes, `build/gta_sa_original.exe` `23343eaae1b8ec10...`, try-func.py --all 0 failed,
   the non-matching link builds, report.py --summary unchanged.
 

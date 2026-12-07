@@ -1,7 +1,7 @@
 # na5: FindSplinePathPositionFloat matching
 
-**Done.** `FindSplinePathPositionFloat` (5b2330, #212) matches, with parentheses round the blend's last factor,
-`(pPath[ArrayMarker + 1])`, tagged with the redundant-parentheses FAKEMATCH #1766. It was 12 bytes off: the innermost
+**Done.** `FindSplinePathPositionFloat` (5b2330, sa_modern#212) matches, with parentheses round the blend's last factor,
+`(pPath[ArrayMarker + 1])`, tagged with the redundant-parentheses FAKEMATCH sa_modern#1766. It was 12 bytes off: the innermost
 product of cl's Horner form loaded TimerFraction first (`fld st(5); fmul [mem]`) where the original loads the point.
 
 **Learned.** Scratch files showed that cl sorts a variable ahead of a memory factor whichever way round they're written,

@@ -1,6 +1,6 @@
 # tcam: Process_DW_BirdyCam matches; CamControl unchanged
 
-`CCam::Process_DW_BirdyCam` (51b850) MATCHED (FAKEMATCH #2756). `CCamera::CamControl` (527fa0) is still a draft, so
+`CCam::Process_DW_BirdyCam` (51b850) MATCHED (FAKEMATCH sa_modern#2756). `CCamera::CamControl` (527fa0) is still a draft, so
 the four Camera stubs that wait on it (509860, 509880, 509890, 5098e0) stay in asm.
 
 ## 51b850

@@ -1,4 +1,4 @@
-# 2026-11-21: dat13, Planes.cpp's literals, script7.cpp's numeric_limits, fx/RealTimeShadow/TexturePool's .data and AEVehicleAudioEntity.cpp's .bss (#2746)
+# 2026-11-21: dat13, Planes.cpp's literals, script7.cpp's numeric_limits, fx/RealTimeShadow/TexturePool's .data and AEVehicleAudioEntity.cpp's .bss (sa_modern#2746)
 
 **Done:**
 - **Planes.cpp:** the twelve no-plane-zone constants were file-scope `static const float`s with invented names, so
@@ -6,7 +6,7 @@
   as `__real@` constants among the file's COMDATs (871a78-871ab0). AreWeInNoPlaneZone and AreWeInNoBigPlaneZone now
   use Android's literals, and each function's come out last used first, the exe's order. With literals Android's own
   form of AreWeInNoBigPlaneZone (`(TestCoors - CVector(...)).Magnitude2D() < 800.0f`) gives the original's bytes, so
-  its `FAKEMATCH (#3464)` tag goes: with the named constants it had been 103 bytes off. The `CVector2D(...).Magnitude()`
+  its `FAKEMATCH (sa_modern#3464)` tag goes: with the named constants it had been 103 bytes off. The `CVector2D(...).Magnitude()`
   form gives other x87 stack order with literals. fluff.cpp's rows for 2200.0f and 1300.0f (871a88, 871a8c) move to
   Planes.cpp, whose they are by place. The own `.rdata` (8718f4-871948) is then the original's and is placed too.
 - **script7.cpp:** 859f90-85a0c4 is VC7's `<limits>`: including it makes every `numeric_limits` specialisation's and
@@ -19,7 +19,7 @@
 - **fx.cpp:** 8a6220 is Android's `g_windDir = {1, 0, 0}` and `g_windStrength = 1.0f` (fx.cpp:20-21), which nothing on
   PC reads.
 - **RealTimeShadow.cpp:** 8d5208-8d5218 (1, 130.0f, 0.8f, 1) is the file's `.data`; nothing reads it and Android has
-  nothing there, so the four are named from their place (#3299).
+  nothing there, so the four are named from their place (sa_modern#3299).
 - **TexturePool.cpp:** 8d6085 is a second byte of 1 after `gbD3DPoolsEnabled`, named from its place. The row's size
   goes from 1 to 4 by hand, as the section grew at its end.
 - **AEVehicleAudioEntity.cpp:** its `.bss` (b6b98c-b6bac0) is the original's: `s_DummyEngineSlots[10]` is defined

@@ -1,4 +1,4 @@
-# AEStreamingChannel.cpp's first ten (#134)
+# AEStreamingChannel.cpp's first ten (sa_modern#134)
 
 **Done:** a new src/Game/Audio/AEStreamingChannel.cpp, reversed from this binary with Android's names (Android's is
 OpenAL, PC's DirectSound): the constructor (4f1800), `SynchPlayback` (4f1870), `GetLength` (4f1880), `GetPlayTime`

@@ -1,6 +1,6 @@
 # 2026-11-07: AEAudioHardwarePC
 
-**Done:** #113, from Android's `Code/Audio/AEAudioHardwarePC.cpp`, in `src/Game/Audio/AEAudioHardwarePC.cpp`, with
+**Done:** sa_modern#113, from Android's `Code/Audio/AEAudioHardwarePC.cpp`, in `src/Game/Audio/AEAudioHardwarePC.cpp`, with
 `AEAudioHardware.h` laid out as this build has it. 47 of the chunk's 49 functions match; `Initialise` and `sub_4d9640`
 are left in asm.
 

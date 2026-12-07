@@ -22,7 +22,7 @@ unit spells one header two ways. line-diff matches names exactly in two places:
 
 1. In `joined()`, 37 libGTASA functions have their own rows under `events.h` or `taskpolice.h`; 29 of them are header
    inlines the header-inline sweep compared (26 in Events.h, 3 in TaskPolice.h), and none was really compared. hdl
-   (#3610) lower-cased the compare in its `hdr.py` copy and re-ran them: all pair, every hunk Android-shared.
+   (sa_modern#3610) lower-cased the compare in its `hdr.py` copy and re-ran them: all pair, every hunk Android-shared.
 2. In `diff()`, 1,096 of lhd's 9,182 `.cpp` functions had a header split this way (1,276 header comparisons that never
    happened). cic re-ran them through a wrapper that lower-cases the names (`fm/cic/kit/ci.py`): `hdr` hunks 3,499 to
    1,025, 12 spurious ours-alone hunks gone, no new ours-alone hunk; a control run of 40 functions unpatched had the

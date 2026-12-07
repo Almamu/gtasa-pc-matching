@@ -1,9 +1,9 @@
-# 2026-12-06: sine wobbles and the coronas' fades keep their precision late in the game (GTA_FIXES, clkA, #4956)
+# 2026-12-06: sine wobbles and the coronas' fades keep their precision late in the game (GTA_FIXES, clkA, sa_modern#4956)
 
-Part of #4956, after fpsTr's #5414 and with the camera's share in #5418: the game clock (saved, so it grows with play)
-put whole into a float. These are the sines of it and #5210's corona fade step.
+Part of sa_modern#4956, after fpsTr's sa_modern#5414 and with the camera's share in sa_modern#5418: the game clock (saved, so it grows with play)
+put whole into a float. These are the sines of it and sa_modern#5210's corona fade step.
 
-**How it was measured.** The same measuring tree as #5418 (headless x86-64 Release, null renderer and audio, every
+**How it was measured.** The same measuring tree as sa_modern#5418 (headless x86-64 Release, null renderer and audio, every
 frame exactly 1000/R ms; fpsF's save with the clock at 10 minutes, 27.6 hours or 40 days). The logger worked out each
 site's expression every frame, PC's and the fix's, and set it against the same sine in double: the underwater
 ripple's (`UnderWaterRipple`, row 24 at its 0.0015 rad/ms and 0.04 rad/row), the hovering jetpack's nozzles (`Sin(Now /
@@ -41,7 +41,7 @@ millions of radians) loses more. So the wobbles went in steps, frames apart at h
 was anything, four times a second: the underwater ripple stuttered and its rows' offsets (a few hundredths of a radian
 each) were lost in the phase's step, the hovering jetpack's nozzles jumped about, and the shots' circle round the aim
 held still for 256 ms at a time. PC's other phases mask the clock first (`& 2047` for the pick-ups, the water's, the
-plants'), and these don't. #5210's corona fade step works `floor(Now * FadeSpeed / 20)` out in double, exact on the
+plants'), and these don't. sa_modern#5210's corona fade step works `floor(Now * FadeSpeed / 20)` out in double, exact on the
 ports; but the Windows build's x87 runs in RenderWare's single precision, where those doubles are floats, so on the
 Windows fixes build the step came in lumps of 8 at 27.6 hours and at 40 days in one lump of 255: coronas popped on and
 off.
@@ -54,7 +54,7 @@ for the one frame the low bits wrap.
 **Left.** Expiry times kept in floats (`CExplosion::m_TimeExpires`, `CBulletInfo`/`CShotInfo::m_fTimeExpires`, the
 Skimmer's nose-over time, the audio's delayed starts in `CAESound`'s client variable, a knocked-down ped's unconscious
 time) are only rounded to half a float's step once, with no frame-rate effect: 4 ms at 27.6 hours, 128 ms at 40 days
-(the spray can's and extinguisher's 1000 ms shots then reach 13% shorter or longer). The site table is on #4956.
+(the spray can's and extinguisher's 1000 ms shots then reach 13% shorter or longer). The site table is on sa_modern#4956.
 
 Kit (zsrv's scratch): `clkA/kit` (`run.sh`, `matrix.sh`, `analyze.py`, `corona_sim.py`, `ck.inc`) and
 `clkA/measuring-tree.diff`.

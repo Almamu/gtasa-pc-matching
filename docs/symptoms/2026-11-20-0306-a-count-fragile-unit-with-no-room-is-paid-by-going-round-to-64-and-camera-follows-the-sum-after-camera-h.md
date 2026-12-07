@@ -4,13 +4,13 @@ Family: locals
 
 **Symptom:** a real header move (an enum the DWARF puts in a class, in place of a .cpp's `#define`s) adds symbols
 ahead of a count-fragile function that has almost no room. PedGroup.cpp's 5f8180 had -3..+2 ahead of TaskBasic.h
-(#3499), and the vehicle light enum, Events.h's queue limits and `GROUP_COMMAND_*` stayed blocked on it after #3507,
+(sa_modern#3499), and the vehicle light enum, Events.h's queue limits and `GROUP_COMMAND_*` stayed blocked on it after sa_modern#3507,
 with only about 23 real PedGroup-reaching declarations left to pay with.
 
 **Try:** go round. The count matters mod 64 (period 64 in every window of
 [11-15-0845](2026-11-15-0845-count-fragile-windows-on-ab0136e52-and-430050-is-one-of-them.md)), so pay the blocked unit up
 to +64, not back to 0, and let each other unit the payment reaches land on another point of its own window. pay2
-(#3528) did that: the three moves (+5, +6, +4) reach only PedGroup and the wide-window units (carctrl, Init_overlay,
+(sa_modern#3528) did that: the three moves (+5, +6, +4) reach only PedGroup and the wide-window units (carctrl, Init_overlay,
 EventHandler, train), so PedGroup's other ~49 could come from widely read headers, 80 symbols of libGTASA DWARF
 declarations no libGTASA unit defines (Events.h 12, TaskManager.h 12, Pad.h 16, TaskTypes.h's `TASK_CATEGORY_*` 9,
 VehicleModelInfo.h 8, text.h 6, font.h 5, PedGroup.h 3, PedIntelligence.h 3, ColPoint.h 3, EventGroup.h 2,

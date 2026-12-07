@@ -21,14 +21,14 @@
     `if (!CTimer::m_UserPause && !CTimer::m_CodePause)`, as the DWARF's block round `pRwMatrix` says, for an early
     return.
 - Tagged, as the original's form doesn't match:
-  - #2503 (locals and stores the DWARF doesn't have): carai's `GetCarToGoToCoorsStraightLine`, `Accurate` and `Racing`
+  - sa_modern#2503 (locals and stores the DWARF doesn't have): carai's `GetCarToGoToCoorsStraightLine`, `Accurate` and `Racing`
     (`fDistance`), `LineRadarBoxCollision` (`y, x` for the whole function, member stores), `CRadar::ClipRadarPoly`
     (`x, y` and `clip`) and `CRadar::TransformRealWorldToTexCoordSpace` (two `/= 500.0f` where the DWARF has
     `operator/=`: that form matches 583600 but not its copy inlined in `DrawRadarSection`).
-  - #2504 (products grouped otherwise than the original's): `CPed::SpecialEntityCalcCollisionSteps` (constants
+  - sa_modern#2504 (products grouped otherwise than the original's): `CPed::SpecialEntityCalcCollisionSteps` (constants
     folded by hand where the original has `(1.5f * fStepDist) / 0.3f`), `CPhysical::ApplySpringCollision` and
-    `ApplySpringCollisionAlt` (the impulse products). Alt's `(1.0f - fCompressionRatio)` takes #1766.
-  - #2505: `CWeapon::Fire`'s grenade force clamp, an if/else-if where the original has `MAX` then an `if` (2 bytes off).
+    `ApplySpringCollisionAlt` (the impulse products). Alt's `(1.0f - fCompressionRatio)` takes sa_modern#1766.
+  - sa_modern#2505: `CWeapon::Fire`'s grenade force clamp, an if/else-if where the original has `MAX` then an `if` (2 bytes off).
 
 **Learned**
 - line-diff's "a getter the DWARF doesn't inline" can be wrong the other way: `SortAndStaggerAllPedsEventScannerTimers`

@@ -10,7 +10,7 @@ which VC7's headers declare differently under `_MT` (that's `errno`, `_doserrno`
 `getc`/`putc`, none of them used).
 
 **Try:** they're members of RenderWare's rtpng.lib (the SDK's has them, built as its rtpng.obj is), so they take
-RenderWare's whole build setting, `/O2 /Gy /GX /MT /G5 /Ob2`, as build.py compiles src/RenderWare (#3752). Every
+RenderWare's whole build setting, `/O2 /Gy /GX /MT /G5 /Ob2`, as build.py compiles src/RenderWare (sa_modern#3752). Every
 section of all 25 objects but `.drectve` (now LIBCMT and OLDNAMES) and `.debug$S` (the object's path) is the same as
 before, and LINK links with no LNK4098 and no `/NODEFAULTLIB`. The SDK's own RenderWare objects have no default
 library at all (`/Zl`), and its `gzio.obj` reads the global `errno` and rttiff's `tif_print.obj` `__pctype`, so the

@@ -4,7 +4,7 @@ Family: order
 
 **Symptom:** a unit's functions that call a class template's member (CPool<CEntryExit>::GetSlot) come out in their
 place in our object, where the original holds them to the second pass with the unit's other template callers.
-savegame_overlay.cpp (tpl, #3750, on nam's #3884): CRadar::Load and CEntryExitManager::Load in the first pass, the
+savegame_overlay.cpp (tpl, sa_modern#3750, on nam's sa_modern#3884): CRadar::Load and CEntryExitManager::Load in the first pass, the
 original's 5d53c0 and 5d55c0 among TheScripts' and IplStore's held functions. The original's objects show it as well:
 entryexits.cpp's end-of-pass batch of CPool<CEntryExit> copies (43edc0 to 43eeb0) has GetSlot (43ee20) in it, with
 GetEntryExit's copy right after (43ef00); ColStore.cpp's batch (410550 to 410610) has GetSlot<ColDef> (410570), with

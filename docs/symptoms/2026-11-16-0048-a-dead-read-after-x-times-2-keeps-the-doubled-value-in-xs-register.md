@@ -16,5 +16,5 @@ doubled value was `x`'s own def, coloured with it.
 (`bool bDebug = false; if (bDebug) p[0] = x;`). The flag is folded only after dead-store elimination, so the store
 survives that pass as a def of `x`, the two-address `add` goes in `x`'s register, and the dead read then leaves no
 code. In `CAEBankLoader::UpdateVirtualChannels` (4e0450) this took the draft from 9 masked instructions (with asm8's
-top dead block for the address sum, 2026-11-16-0007) to byte for byte the original's (FAKEMATCH #2740). The read is
+top dead block for the address sum, 2026-11-16-0007) to byte for byte the original's (FAKEMATCH gtasa-windows-matching#7). The read is
 invented; a natural form would be a later use of `x` that leaves no instructions.

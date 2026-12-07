@@ -11,7 +11,7 @@ grep's hits were already accepted (CPlane::PreRender, AddAcquaintanceEvent, Upda
   left, and neither Interp's spelling nor the count's fine tuning moves it.
 - 575130 `CMenuManager::PrintMap`: tvapply's 2d + k rule with d = 2 and 1-16 unused ints never reaches the window;
   the byte-neutral rewrites tried don't add to d.
-- 426ef0 `CCarCtrl::PickNextNodeToChaseCar`: #2104's pad form (unused ints and an increment) gets to about 89 masked
+- 426ef0 `CCarCtrl::PickNextNodeToChaseCar`: gtasa-windows-matching#1's pad form (unused ints and an increment) gets to about 89 masked
   at best; ClosestNeighbour escaping puts its -1 in memory as the original does but leaves the rest.
 
 **Decided.** No form is exact, so nothing is accepted; the measurements are in each draft's comment.

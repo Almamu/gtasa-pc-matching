@@ -1,4 +1,4 @@
-# 2026-11-18: fm-2971, _rpD3D9SkinAtomicCreateVertexBuffer's CPU-skinned positions (#2971, part)
+# 2026-11-18: fm-2971, _rpD3D9SkinAtomicCreateVertexBuffer's CPU-skinned positions (sa_modern#2971, part)
 
 **Done.** One of the three invented parts in 7c9680's CPU-skinned branch is gone. The positions now fill
 `declaration[declarationIndex]` from `declarationIndex = 0;` and increment it ahead of their two stream stores,
@@ -33,5 +33,5 @@ targets; "match" is byte-identical):
   positions' store, the normals' `add [ebp+8], eax`, `or word ptr [ebp+0ch], cx`, the Offset (`mov si, ax`) and
   the prelight's `add edx, ecx`.
 
-**Next:** a natural source for a stream value that VC6 doesn't settle to 0 before forwarding would close #2971. The
+**Next:** a natural source for a stream value that VC6 doesn't settle to 0 before forwarding would close sa_modern#2971. The
 GPU branch's `? 0 : numStreams - 1` changes the code, since the exe's CPU normals have no test.

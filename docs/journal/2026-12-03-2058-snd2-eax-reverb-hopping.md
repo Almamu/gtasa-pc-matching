@@ -1,13 +1,13 @@
-# 2026-12-03: EAX's reverb no longer makes sounds hop between speakers (#4923, snd2)
+# 2026-12-03: EAX's reverb no longer makes sounds hop between speakers (sa_modern#4923, snd2)
 
-The user's A/B settled #4923's cause: with `GTASA_PORT_EAX=0` no sound hopped from one speaker to the other, and with
+The user's A/B settled sa_modern#4923's cause: with `GTASA_PORT_EAX=0` no sound hopped from one speaker to the other, and with
 EAX on (the default) they did, NPC voices mostly. A harness on `port/linux/audio/dsound_openal.cpp` and OpenAL Soft's
 wave writer (a voice-like sound, 140 Hz with syllables of 180 ms and gaps of 80 ms, through `EAXDirectSoundCreate8`
 with PC's listener and EAX calls, positions set every 7 ms with a running bob of 15-20 cm) shows two faults, both in
 the reverb, none in the direct path:
 
 - **The reverb was 7.8 dB too loud.** EAX's Room is the reverb's level against the source's direct path. The send
-  left out the -4.8 dB of DirectSound's software 3D that the dry path had (a filter on the dry path only, from #4771),
+  left out the -4.8 dB of DirectSound's software 3D that the dry path had (a filter on the dry path only, from sa_modern#4771),
   and OpenAL Soft feeds a stereo source's two channels into the reverb at ±30°, where for a sound ahead they add in
   phase (+3 dB). The 3D samples carry the -4.8 dB again (the dry filter is gone) and the send takes 1/√2, so a sound
   ahead sends at its dry level exactly and one at 90° 1.9 dB under it.

@@ -1,7 +1,7 @@
 # 2026-11-13: CAnimManager::LoadAnimFile's draft, 2444 bytes off to 1003 (ch10)
 
 **Done:** a structural read of `CAnimManager::LoadAnimFile(RwStream *, bool, const char (*)[32])` (4d47f0, 3552 bytes,
-#104) against its draft, which was Android's code and 0x98 bytes longer than the original. It's still a draft: 0xdd4
+sa_modern#104) against its draft, which was Android's code and 0x98 bytes longer than the original. It's still a draft: 0xdd4
 bytes against 0xde0, 1003 bytes differing where 2444 did, and every difference left is a register or a stack slot.
 
 - The two formats are an `if` and `else` with the `ms_numAnimations` update shared after them. cl lays the old format

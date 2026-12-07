@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the audit, lever-set, data and single-return passes (doc13)
 
-**Done:** went through the rules written down since doc12 (#3659): aud11 #3655, lev2 #3656, wcf's fix of #3645 (open),
-cnr #3660, datF #3661 and aud12 #3664. crN (#3663) wrote its own file,
+**Done:** went through the rules written down since doc12 (sa_modern#3659): aud11 sa_modern#3655, lev2 sa_modern#3656, wcf's fix of sa_modern#3645 (open),
+cnr sa_modern#3660, datF sa_modern#3661 and aud12 sa_modern#3664. crN (sa_modern#3663) wrote its own file,
 [an lea's base/index swap in a loop is a loop temporary's rank window](../symptoms/2026-11-21-0315-an-leas-base-and-index-swapped-in-a-loop-is-a-strength-reduced-temporarys-rank-window-work-it-out-before-trying-forms.md),
 which explains CastShadowEntityXY's nearest lever-set miss, so it's cited there, not repeated.
 
@@ -35,4 +35,4 @@ inline site, the file-scope globals' lines, a compiled splice) before landing or
 
 **Next:** Stats.cpp's TweakFloat blocks as statics before their readers (needs `try-func.py --all`, 55a780);
 TaskGoTo.cpp's `g_PedIkDiffDot`/`g_VehicleAtRestSqr` order (DWARF 63 < 65, unmeasured); Stats'
-GetFatAndMuscleModifier single return with U arms once #3645 lands.
+GetFatAndMuscleModifier single return with U arms once sa_modern#3645 lands.

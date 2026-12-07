@@ -1,4 +1,4 @@
-# 2026-11-30: (mrw) magic numbers: RenderWare's core and world (#4550, part of #4452)
+# 2026-11-30: (mrw) magic numbers: RenderWare's core and world (sa_modern#4550, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -29,5 +29,5 @@
 - Left as obvious arithmetic or data: pixel and channel shifts, 0xff bytes and opaque alpha, 16-bit halves of the
   streamed triangle words, frustum corner and plane indices, image depths (4/8/32), `(x + 3) & ~3` alignment, the
   degrees-to-radians 180, data tables (badevice.c's `_rwMsbBit`).
-- The files x6c's #4552 held while this was done (baimage.c, p2core/p2define/p2dep/p2heap.c, bamemory/bastream/resmem/
+- The files x6c's sa_modern#4552 held while this was done (baimage.c, p2core/p2define/p2dep/p2heap.c, bamemory/bastream/resmem/
   rwstring.c, bameshop.c) come in a second PR.

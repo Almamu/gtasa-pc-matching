@@ -6,7 +6,7 @@ Family: calls
 for the call. clang r15c, with libGTASA's flags, leaves no trace of a call to an empty in-class inline: no row at the call's
 line, and no `DW_TAG_inlined_subroutine` (a probe with `void Init() {}` called between two stores, fm/evi/t1/e.cpp). It
 also emits no `DW_TAG_call_site` at all: libGTASA's only two are GNU ones in GCC-built libgcc code. Neither build shows
-the call, so for #4255's ClearDecisions and #4262's CMousePointerStateHelper::Init the most libGTASA can show is room: row-less lines where
+the call, so for gtasa-windows-matching#19's ClearDecisions and gtasa-windows-matching#20's CMousePointerStateHelper::Init the most libGTASA can show is room: row-less lines where
 the call could go (LoadDecisionMaker 3078-3080, SetDefaultPreferences 2667-2672).
 An unqualified virtual call on `this` in a constructor is invisible too. LLVM devirtualises it after the vtable store
 and folds an inlined `return <constant>` into the store's immediate. Android's TaskPartner.cpp compiled with
@@ -17,9 +17,9 @@ and folds an inlined `return <constant>` into the store's immediate. Android's T
 with r15c and diff the whole objects. The qualified call (`CTaskComplexPartnerDeal::GetTaskType()`) is the one libGTASA can
 tell apart. clang's front end emits a directly called inline at its first use, so its COMDATs come out first in the
 object, where libGTASA's don't. cl 13 treats the unqualified call in a constructor as direct, so on PC it places the copy at
-the header's place. That made `m_taskType = GetTaskType();` the one plain form both binaries accept (#4269, evi).
+the header's place. That made `m_taskType = GetTaskType();` the one plain form both binaries accept (sa_modern#4269, evi).
 
-**Reproduced** (aud114, #3750 7225423274, on Android's TaskPartner.cpp at gtasa-android-matching 5e778eb, three
+**Reproduced** (aud114, sa_modern#3750 7225423274, on Android's TaskPartner.cpp at gtasa-android-matching 5e778eb, three
 versions differing only at its lines 403, 471, 589 and 830, compiled with evi's `acc2.sh` and `acc64.sh`): the constant
 and the unqualified call give byte-identical `.o` files, whole, on both arches (sha256 74f806da… on armv7, bbdc733a…
 on arm64), and so every `.debug_*` section is identical, `.debug_str` and `.debug_abbrev` included. The qualified call

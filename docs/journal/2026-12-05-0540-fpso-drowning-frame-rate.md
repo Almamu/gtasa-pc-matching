@@ -1,6 +1,6 @@
-# 2026-12-05: CJ drowns at every frame rate (GTA_FIXES, fpsO, #4956)
+# 2026-12-05: CJ drowns at every frame rate (GTA_FIXES, fpsO, sa_modern#4956)
 
-Part of #4427 and #4956, item O4 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
+Part of sa_modern#4427 and sa_modern#4956, item O4 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
 an amount a frame cut to whole numbers, which vanishes at high frame rates). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null

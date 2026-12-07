@@ -14,4 +14,4 @@ two such variables follows their priorities, which also change when the code ord
 = 0;` at the top of the block, then `w = levelWidth;` where it's needed. The dead store produces no code, but it
 gives w the lowest symbol number, so `levelHeight * w` sorts as the exe has it. An `if (0) { w = 0; }` does the same.
 In 81f360's skip path this put both products in the exe's order. Without the dead store the second product swaps (3
-off); without the copy the registers swap (15 off). Declaration order and scope change nothing (#3023).
+off); without the copy the registers swap (15 off). Declaration order and scope change nothing (sa_modern#3023).

@@ -4,9 +4,9 @@
 search, valued-local probes, Android's text and the shared-return forms. Two match, both with brackets round arithmetic
 that only feeds one statement:
 
-- `CAEWeatherAudioEntity::UpdateParameters` (505a00, #141): `CMaths::Log10((LightningDuration * 0.75f / 20.0f + 0.25))`.
+- `CAEWeatherAudioEntity::UpdateParameters` (505a00, sa_modern#141): `CMaths::Log10((LightningDuration * 0.75f / 20.0f + 0.25))`.
   Without the brackets cl schedules FadeInMs's integer multiply after the `fyl2x`.
-- `CAESmoothFadeThread::RequestFade` (4eeaa0, #130): `volDiff = (finishVolume - currentVol);`. Without them cl stores the
+- `CAESmoothFadeThread::RequestFade` (4eeaa0, sa_modern#130): `volDiff = (finishVolume - currentVol);`. Without them cl stores the
   difference right after the switch's first compare.
 
 **Tried, left:** the other 19 drafts' comments say what was tried, except the two `CTaskComplexSeekEntity::ControlSubTask`

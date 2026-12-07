@@ -4,8 +4,8 @@ Family: calls
 
 **Symptom:** a .cpp defines a small macro that does what a header inline does (`CLAMP` beside `CMaths::Clamp`, `SQR`
 beside `CMaths::Sqr`), and the inline in its place changes the bytes. Under the 2026-11-24 ruling a copy of an inline
-outside its header stays tagged, so mac (#4071) tagged Camera.cpp's `CLAMP` and VisibilityPlugins.cpp's `SQR`
-`FAKEMATCH (#4061)`. With `CMaths::Clamp`, 51a740 and the other Process_DW_* cams that clamp differ. With
+outside its header stays tagged, so mac (sa_modern#4071) tagged Camera.cpp's `CLAMP` and VisibilityPlugins.cpp's `SQR`
+`FAKEMATCH (sa_modern#4061)`. With `CMaths::Clamp`, 51a740 and the other Process_DW_* cams that clamp differ. With
 `CMaths::Sqr`, SetRenderWareCamera, RenderPedCB and VehicleVisibilityCB differ.
 
 **Try:** before calling it a copy, count where libGTASA inlines the header's inline. Every inlined call is a
@@ -25,8 +25,8 @@ Neither is inlined in any Camera.cpp or VisibilityPlugins.cpp function. Then che
 - Android's file has the same macro from its first draft, so it isn't a PC-forms copy: Camera.cpp's `CLAMP` came in
   d68cace (2026-10-30) and VisibilityPlugins.cpp's `SQR` in f0e8800 (2026-10-20). Check with `git log -L`.
 
-When all three hold, the macro is the file's own, not a stand-in for the inline. aud45 (#4074) turned both tags into
-plain notes (Camera.cpp:116-121, VisibilityPlugins.cpp:27-30), and aud46 (#4079) re-checked them. PC has no
+When all three hold, the macro is the file's own, not a stand-in for the inline. aud45 (sa_modern#4074) turned both tags into
+plain notes (Camera.cpp:116-121, VisibilityPlugins.cpp:27-30), and aud46 (sa_modern#4079) re-checked them. PC has no
 out-of-line `CMaths::Clamp` either (Camera.cpp's TargetInterFraction note).
 
 A macro that takes the home's own name is different. BoneNode.cpp's `#undef DEGTORAD` and stdkey.c's `RtQuatNegate`

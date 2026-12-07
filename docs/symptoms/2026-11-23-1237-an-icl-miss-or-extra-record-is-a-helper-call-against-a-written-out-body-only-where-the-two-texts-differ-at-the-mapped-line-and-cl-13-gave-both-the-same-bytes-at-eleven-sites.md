@@ -6,7 +6,7 @@ Family: calls
 ([11-22-2235](2026-11-22-2235-libgtasas-inlined-call-lines-place-statements-line-diff-cant-and-icls-kit-compares-them-for-every-function.md))
 lists a callee as `miss` (libGTASA has an inlined record that our r15c splice lacks) or `extra` (the reverse), and
 the question is whether the original called a header helper where ours writes its body out, or the other way round.
-On today's main wro (#3931) found 1,502 `miss` and 474 `extra` records in 9,108 functions. Most of them aren't that
+On today's main wro (sa_modern#3931) found 1,502 `miss` and 474 `extra` records in 9,108 functions. Most of them aren't that
 question at all. They're a `.cpp` function clang inlines in one build and not the other, a getter's record that CSE
 dropped, mobile-only code, or a pair that line-diff matched to the wrong line.
 
@@ -44,7 +44,7 @@ all seven files:
 | `CColPoint::SetPosition(...)` against a member store | 1 |
 
 So at these sites the bytes can't choose, and the records and columns have to. That doesn't hold everywhere: gvm
-(#3933) found getters that change cl's temporaries in PlayerControlFighter
+(sa_modern#3933) found getters that change cl's temporaries in PlayerControlFighter
 ([11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
 
 wro left three leads, and two of them are measured already. `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60,

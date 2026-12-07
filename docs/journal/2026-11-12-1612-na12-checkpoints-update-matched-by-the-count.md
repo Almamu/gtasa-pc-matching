@@ -3,7 +3,7 @@
 **Done:** took na8's five closest drafts in FrontEnd, Renderer and RenderWare (driver/ included) for a search
 elsewhere in each function. `CCheckpoints::Update` (7229c0) matches: Android's three plain `+=` for the adds, with
 `distSq` and `sizeSq` locals in the type-7 and type-8 blocks' distance tests and `minZ` for the type-8 height test,
-which compile to the same code and move cl 13's count. It's a FAKEMATCH (#2038), as nothing says the original had
+which compile to the same code and move cl 13's count. It's a FAKEMATCH (sa_modern#2038), as nothing says the original had
 those locals; the bracket round z's sum, the draft's earlier workaround, is gone. Unchanged, with notes in their
 comments: `CMenuManager::AdditionalOptionInput` (5773d0), `RpClumpClone` (749f70), `assignindex` (80b5d0).
 `_rpMatFXD3D9VertexShaderAtomicDualRender` (816a80) was claimed and read, but not tried beyond that, as its comment

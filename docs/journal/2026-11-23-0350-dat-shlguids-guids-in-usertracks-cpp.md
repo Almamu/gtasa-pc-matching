@@ -1,4 +1,4 @@
-# 2026-11-23: dat, ShlGuid.h's GUIDs defined in UserTracks.cpp, as the original's `.rdata` has them (#3736)
+# 2026-11-23: dat, ShlGuid.h's GUIDs defined in UserTracks.cpp, as the original's `.rdata` has them (sa_modern#3736)
 
 **Done:** UserTracks.cpp reads ShlGuid.h under INITGUID (`<initguid.h>`, `<shlguid.h>`, then `<shlobj.h>`, which
 reads ShlGuid.h itself only without INITGUID), with Frontend.h ahead of them. The 145 GUIDs at 860178-860a88 move
@@ -17,7 +17,7 @@ was read before INITGUID, as Frontend.h ahead of the block gives.
 
 `link7.py --compare` (origin/main 2d4848401 / after):
 - by output section: .rdata (0003) 272 of 347 / 272 of 346 (shguids.obj is no longer an object of the link);
-- by input section group (#3866's measurement): `.rdata` 267 of 337 / 268 of 336: UserTracks.cpp's symbols are all
+- by input section group (sa_modern#3866's measurement): `.rdata` 267 of 337 / 268 of 336: UserTracks.cpp's symbols are all
   laid out as the original's (its 7 `sa-utrax.dat` strings were displaced after shguids' GUIDs), and Uuid.lib's
   shguids.obj is no longer pulled; `.data` 216 of 218 and `.bss` 239 of 241 either way.
 

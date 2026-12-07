@@ -1,6 +1,6 @@
 # 2026-11-07: CAEVehicleAudioEntity's helpers
 
-**Done:** the first 50 functions of #137, `004F4D10` to `004F63E0`: 49 match and `CancelVehicleEngineSound` is a draft.
+**Done:** the first 50 functions of sa_modern#137, `004F4D10` to `004F63E0`: 49 match and `CancelVehicleEngineSound` is a draft.
 They're the bank slot functions, the static ones, the inhibit timers, `GetAccelAndBrake`, the dummy engine volume and
 frequency curves, `JustGotInVehicleAsDriver`, the radio switches, the player engine volume, the skid values, the horn and
 siren state, the six empty `ProcessPlayer*` functions, `CAETwinLoopSoundEntity`'s inline constructor and the class's own.
@@ -22,4 +22,4 @@ difference, as the order follows symbol numbers, not the source. The four sympto
 `CVehicle *` type, which other files link to, though Android's is `CPlayerPed *`. `s_DummyEngineSlots` is only declared, as
 the data check finds its slots at several offsets. `CancelVehicleEngineSound` is a draft after over 20 tries at one clamp.
 
-**Next:** the rest of #137 from `AddAudioEvent` (`004F6420`) on. The draft's comment lists what was tried.
+**Next:** the rest of sa_modern#137 from `AddAudioEvent` (`004F6420`) on. The draft's comment lists what was tried.

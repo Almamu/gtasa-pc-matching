@@ -1,8 +1,8 @@
-# 2026-11-27: #3751 (cpo2) census of the 694 copies out of order by today's rules, and three backed moves
+# 2026-11-27: sa_modern#3751 (cpo2) census of the 694 copies out of order by today's rules, and three backed moves
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone, so every
 inline copy and own function has to come out in the original's order under LINK 7.0. Take a fresh census of what's
-left on main (694 copies after #4263, 18 own functions) with today's rules, give every copy a cause and a holder, flag
+left on main (694 copies after sa_modern#4263, 18 own functions) with today's rules, give every copy a cause and a holder, flag
 what no rule explains, fix the biggest unclaimed causes with backed changes, and list what needs the maintainer.
 
 **Answer:**
@@ -11,8 +11,8 @@ what no rule explains, fix the biggest unclaimed causes with backed changes, and
   one unit outside streaming.obj, whose 30 follow its stubs.
 - **Landed (three moves, same bytes):** copies out of order **694 → 689**, own functions 18 = 18, LINK 7 image
   **378,894 → 378,636** bytes differ (compact) and 375,387 → 374,851 (patched).
-  - On 87a1aff91 (with stb2's #4264): 684 → 679, image 378,739 → 378,481 / 375,232 → 374,696.
-  - **With main 37fee43c1 merged in (inc's #4265, zsrv's hld #4266): 648 → 643**, own 18 = 18, LINK 7 image
+  - On 87a1aff91 (with stb2's sa_modern#4264): 684 → 679, image 378,739 → 378,481 / 375,232 → 374,696.
+  - **With main 37fee43c1 merged in (inc's sa_modern#4265, zsrv's hld sa_modern#4266): 648 → 643**, own 18 = 18, LINK 7 image
     309,691 → **309,433** (compact) and 306,276 → 305,740 (patched), `.bss` order the same in all 473 objects.
   - **script.cpp: CMissionCleanup's constructor at libGTASA's place**, ahead of Init (script.cpp:370 and :379 in the
     DWARF, and Android's order). It calls Init, which is then defined after it, so it waits a pass and comes out at
@@ -37,7 +37,7 @@ what no rule explains, fix the biggest unclaimed causes with backed changes, and
   3. the rest, with those own functions taken out, cut into runs (`blocks.py`) and classified as cpo's
      `classify.kind` does (tpl, imp, pch, vt, vtg, own) and by where they land (x-own: across own functions, a hold in
      one build; same-hdr: order inside one header; x-hdr: include or parse order).
-- `owners.py` assigns each row to the claim holding its unit or header (#3750/#3751 comments up to 15:00Z).
+- `owners.py` assigns each row to the claim holding its unit or header (sa_modern#3750/#3751 comments up to 15:00Z).
 - `libord.sh UNIT...`: each unclaimed unit compiled with every definition that has a libGTASA line in libGTASA's
   order (hld's `defcmp.py --write`). Nothing beyond the one-copy gains in cheat and fluff came of it; Collision,
   Automobile, Game, specialfx and AEAudioHardwarePC moved own functions that way.
@@ -48,7 +48,7 @@ what no rule explains, fix the biggest unclaimed causes with backed changes, and
 |-|-|-|-|
 | include or parse order between own headers | 207 (162) | streaming 30, EventHandler 24, Events 22, carctrl 18, carai 8 | inc 50 (Events.h, Vehicle.h's line); ehs/inc 24 (EventHandler); zsrv's hld 9; **unclaimed 120**: streaming 30 (follows its stubs), carctrl 12 and carai 8 (inc: every candidate failed), Init_overlay 5, PedIntelligence 5, script9 4, AnimBlendUpdate 4, Ped 4 |
 | precompiled copies (merge offset, across own functions) | 141 (104) | IplStore 17, streaming 11, AnimManager 14, entryexits 7, script10 7, Camera 7 | **maintainer**: the original's precompiled.h order |
-| stubs at header places | 102 (8) | streaming 38, script 33, Main 16, Frontend 8 | stb2's #4264 (Frontend); the rest are precompiled (Main 16, script 4633d0, tag 2, streaming's nullsub_212 and EmptyStreamingFunction1) or unnamed (stb2's list) |
+| stubs at header places | 102 (8) | streaming 38, script 33, Main 16, Frontend 8 | stb2's sa_modern#4264 (Frontend); the rest are precompiled (Main 16, script 4633d0, tag 2, streaming's nullsub_212 and EmptyStreamingFunction1) or unnamed (stb2's list) |
 | holds: own copies across own functions | 67 (55) | EventHandler 13, Pad 7, AudioEngine 5, watercannon 4 | zsrv's hld 19, ehs 13, Camera 2; **unclaimed 31**, 1-3 each (AEDataStream, osw, cheat, script12, Init_overlay, savegame, GrassRenderer) |
 | held functions with code | 45 (10) | AESoundManager 16, Entity 6, script 5, AnimBlendNode 5, QuadTree 4 | zsrv's hld 34, Camera 3; **script 5: this PR** |
 | templates | 40 (33) | IplStore 5, PedAttractor 5, Game 4, entryexits 3, OctTree 3 | Pool.h's rounds need the whole DWARF layout (+30 symbols, tpl); Game's 4 are most likely misnamed stubs (stb2) |

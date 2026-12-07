@@ -1,7 +1,7 @@
-# 2026-12-05: a heli's rotor takes as long to spin up at every frame rate (GTA_FIXES, fpsJ, #4956)
+# 2026-12-05: a heli's rotor takes as long to spin up at every frame rate (GTA_FIXES, fpsJ, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsJ's static audit of src/Game for frame-rate dependence nobody had reported (the
-audit's list is on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, from fpsJ's static audit of src/Game for frame-rate dependence nobody had reported (the
+audit's list is on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): a Maverick on LS airport's south runway
 (1500, -2593.5), CJ put in as its driver with the rotor stopped, and the throttle held (the pad's accelerate forced to
@@ -30,4 +30,4 @@ the same value.
 **The change.** Under `#if defined(GTA_FIXES)`: the spin-up is `HELI_ROTOR_SPIN_UP_PER_TIME_STEP` (0.0005) times the
 time step, PC's 0.001 a 25 fps frame of 2.0 of time step, so a heli waits 6 s at every rate and at 25 fps nothing
 changes. The RC helis' spin-up (`HELI_RC_ROTOR_SPIN_UP`, the line above) has the same form; it's left as found here,
-as RC vehicles are fpsH's part of #4956.
+as RC vehicles are fpsH's part of sa_modern#4956.

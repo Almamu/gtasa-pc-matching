@@ -6,7 +6,7 @@ Family: flow
 
 **Symptom:** the original reaches one shared tail from several arms that each load a different value into the same
 register first (`mov edi, 38Bh; jmp tail`, `mov edi, 1F4h; jmp tail`, ...), and the tail uses that register
-(`push edi; call [eax+2Ch]`). Writing the tail out in each arm (the #2551 lever, so that the copies' references
+(`push edi; call [eax+2Ch]`). Writing the tail out in each arm (the sa_modern#2551 lever, so that the copies' references
 change the register priorities before cl merges them) does move the priorities, but the final code is far off.
 
 **Try:** check what feeds the tail before writing it out. cl propagates the arm's value into its own copy (`push 0CBh`

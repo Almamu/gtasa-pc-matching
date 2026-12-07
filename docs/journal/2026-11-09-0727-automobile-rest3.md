@@ -1,6 +1,6 @@
 # 2026-11-09: Automobile.cpp's big leftovers, part one
 
-**Done:** of the 13 bigger functions #1197 left on #273 and its two drafts, 9 were claimed, smallest first, and four
+**Done:** of the 13 bigger functions sa_modern#1197 left on sa_modern#273 and its two drafts, 9 were claimed, smallest first, and four
 match: `ProcessEntityCollision`, `ProcessControlInputs`, `UpdateWheelMatrix` and `UpdateMovingCollision`.
 `ProcessBuoyancy` went from 606 bytes off (and 0x38 too long) to 75 bytes of stack slots, the same size.
 
@@ -22,7 +22,7 @@ match: `ProcessEntityCollision`, `ProcessControlInputs`, `UpdateWheelMatrix` and
 **Decided:** `ProcessSwingingDoor` (4 bytes, x87 operand order), `PlaceOnRoadProperly` (50 bytes, HeightFound on the
 x87 stack) and `MakeTyresMuddySectorList` (`this` not in edi) stay drafts with what else was tried in their comments.
 The constructor wasn't started: its doors are cleared with one `rep stosd`, which wants Android's `CDoor()` constructor,
-and that has broken `CTrain`'s and `CBoat`'s constructors before (#851, #902).
+and that has broken `CTrain`'s and `CBoat`'s constructors before (sa_modern#851, sa_modern#902).
 
 **Next:** the six still free (ProcessSuspension, HydraulicControl, VehicleDamage, ProcessAI, ProcessControl, PreRender);
 try the `GetAmountMouseMoved()` getter on Bike.cpp's and QuadBike.cpp's `ProcessControlInputs` drafts.

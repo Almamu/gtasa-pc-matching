@@ -1,6 +1,6 @@
 # 2026-11-06: CPedScriptedTaskRecord from source, but for Process
 
-**Done.** 13 of 15 functions of `Game/Peds/PedTaskRecord.cpp` (#241) match. `Process` is a draft that's three bytes long, and
+**Done.** 13 of 15 functions of `Game/Peds/PedTaskRecord.cpp` (sa_modern#241) match. `Process` is a draft that's three bytes long, and
 `608780` stays in asm: it's a bare `ret` that `CPedType` refers to, so it belongs to that file's chunk if anything. Partial
 headers for `CPedIntelligence`, `CTaskManager` and `CEventGroup` came with it.
 

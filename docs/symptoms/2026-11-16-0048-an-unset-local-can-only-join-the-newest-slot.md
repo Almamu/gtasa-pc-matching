@@ -11,4 +11,4 @@ as many references as the vars that made the newer slots, and that many referenc
 
 **Try:** if the original's read is in an older slot, the original read another variable: 557530 matches reading
 `RoofCoors.z` there (libGTASA can't tell the two apart, as both are undefined on that path, so it's tagged FAKEMATCH
-#2739).
+sa_modern#2739).

@@ -1,4 +1,4 @@
-# 2026-11-19: hd62, Vehicles' IDA placeholders named (#3299)
+# 2026-11-19: hd62, Vehicles' IDA placeholders named (sa_modern#3299)
 
 **Done:** the 95 data placeholders of src/Game/Vehicles (door, Bmx, MonsterTruck, Trailer, Transmission, Vehicle,
 Automobile, Bike, QuadBike, Planes, WaterLevel, boat) have names; their rows of `config/aliases/` follow.

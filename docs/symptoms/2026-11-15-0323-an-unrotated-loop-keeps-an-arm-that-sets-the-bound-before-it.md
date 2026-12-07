@@ -10,7 +10,7 @@ it before the loop and runs it through the loop test. In the original the loop h
 jumps back to it; ours has a guard test before the loop and a second test at the bottom (a rotated loop). Seen in
 `CAEWMADecoder::FillBuffer` (5027d0, a draft).
 
-**Why:** #2564's reverse postorder puts an arm that reaches the loop ahead of the loop, so the order rule isn't what
+**Why:** sa_modern#2564's reverse postorder puts an arm that reaches the loop ahead of the loop, so the order rule isn't what
 moves it. The rotation (loop pass, `loop_rotate` 10784177 in C2) runs first and leaves a guard copy of the test that
 only the arms reach; global optimisation then threads the arm through the guard (`retarget known`) straight to the
 return, and the arm then reaches only the exit. Without rotation the arm's edge goes into the loop header itself and

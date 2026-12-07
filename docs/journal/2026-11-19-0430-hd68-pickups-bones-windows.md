@@ -1,4 +1,4 @@
-# 2026-11-19: hd68, pickups.cpp's, BoneNode.cpp's and Coronas.cpp's tables from Android (#2746)
+# 2026-11-19: hd68, pickups.cpp's, BoneNode.cpp's and Coronas.cpp's tables from Android (sa_modern#2746)
 
 **Done:**
 - **pickups.cpp** defines Android's `AmmoForWeapon_OnStreet[47]` (its values the original's) between

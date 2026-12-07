@@ -1,4 +1,4 @@
-# 2026-12-04: the Quadbike's wind and handlebars (GTA_FIXES, from SilentPatch, spH, #5007)
+# 2026-12-04: the Quadbike's wind and handlebars (GTA_FIXES, from SilentPatch, spH, sa_modern#5007)
 
 **Done.** SilentPatch's two Quadbike animation fixes (SilentPatch for GTA SA, MIT, by Silent, both contributed by
 Wesser, used with his permission): the wind on the player's clothes, and the handlebars following the rider's
@@ -21,4 +21,4 @@ BMX the steering animations are blended out then, so only the Quadbike's handleb
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a file's functions come out of cl 13's object (its section table, which is LINK 7.0's order) in another
 order than they're defined in, so putting the definitions in the original's address order doesn't give the original's
-order (#3750, `link7.py --compare`). AnimBlendAssocGroup.cpp, defined in Android's order (ctor, dtor, strcmpIgnoringDigits,
+order (sa_modern#3750, `link7.py --compare`). AnimBlendAssocGroup.cpp, defined in Android's order (ctor, dtor, strcmpIgnoringDigits,
 GetModelFromName, the four CreateAssociations, InitEmptyAssociations, DestroyAssociations, GetAnimation, CopyAnimation,
 GetAnimationId), comes out as ctor, strcmpIgnoringDigits, GetModelFromName, InitEmptyAssociations, DestroyAssociations,
 GetAnimation(uint32), CopyAnimation(uint32), then dtor, the CreateAssociations, GetAnimation(const char *),
@@ -24,7 +24,7 @@ CopyAnimation(const char *) and GetAnimationId. What cl does, read off /Zd compi
 - The waiting functions come out after all the others, in passes over them in definition order: each pass emits those
   whose callees are all compiled by then (Shadows.cpp's 20 come out in five such passes).
 
-**Try:** model it before moving anything, and let the compile decide. For #3750 (ord), each file was tried in address
+**Try:** model it before moving anything, and let the compile decide. For sa_modern#3750 (ord), each file was tried in address
 order and then in an order chosen with that model (fitted to the file's current object: which functions wait on their
 own, which calls found by name are real), and an order was kept only if `try-func.py SOURCE` still matched every
 function and the object came out closer to the addresses. A function that waits on its own can still be put in place by

@@ -1,6 +1,6 @@
-# 2026-12-05: street gangs keep their members as long at every frame rate (GTA_FIXES, fpsS, #4956)
+# 2026-12-05: street gangs keep their members as long at every frame rate (GTA_FIXES, fpsS, sa_modern#4956)
 
-Part of #4427 and #4956, item O14 of fpsO's second static audit of src/Game (#5167's shape: a random chance drawn every
+Part of sa_modern#4427 and sa_modern#4956, item O14 of fpsO's second static audit of src/Game (sa_modern#5167's shape: a random chance drawn every
 frame, here an AI decision). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
@@ -31,7 +31,7 @@ under 5 to look for a car to lean on and 20 to look for a gang ped to recruit, u
 timer again (60 s or 10 s), so the higher the frame rate the sooner a gang leans on a car or takes a member in.
 
 **The change.** `GANG_ROLL_FRAME_MS` (40, PC's frame at its 25 fps): the follower's leave chance and the leader's scan
-roll are drawn only on a frame where the game clock crosses a 40 ms boundary (#5151's and #5167's form), once every
+roll are drawn only on a frame where the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form), once every
 40 ms at any rate. At 25 fps every frame crosses one, so nothing changes (the same numbers are drawn in the same order).
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

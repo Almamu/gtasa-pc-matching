@@ -1,4 +1,4 @@
-# 2026-11-21: datU, World.cpp's two col point arrays, and who owns data-map's "(unknown)" bytes (#2746)
+# 2026-11-21: datU, World.cpp's two col point arrays, and who owns data-map's "(unknown)" bytes (sa_modern#2746)
 
 **Done:** World.cpp's `.bss` grows at its end by 0xb00 bytes (b9acd0-b9b7d0) to take Android's two `CColPoint[32]`
 arrays:
@@ -20,10 +20,10 @@ config/labels, and `asm/bss/00b9acd0_unk_b9acd0.asm` is gone.
 **The "(unknown)" bucket** (0x3d80 bytes on 0b182305c):
 - **The commons area** (c9b0a8 on, 0x28c0): RenderWare's D3D9 driver commons and the CRT's.
 - **Runs nothing placed reads** (0xdc8).
-- **Runs several units read** (0x6d9). Most of them are elements of arrays and structs in files #3642 places (Pad,
+- **Runs several units read** (0x6d9). Most of them are elements of arrays and structs in files sa_modern#3642 places (Pad,
   cheat, Gangs, skeleton's `Scene.camera`).
 
-The owner table, with the evidence for each run, is on #2746. Two findings that change what's blocked:
+The owner table, with the evidence for each run, is on sa_modern#2746. Two findings that change what's blocked:
 - **c0afe0-c0b030** is PedIntelligence.cpp's `CDecisionMakerTypes::m_types[20]`, `ScriptReferenceIndex[20]` and
   `m_bIsActive[20]` (Android's PedIntelligence.cpp:1690-1692). data-map's `count` labels there are array elements.
   - The original has Android's definitions reversed, ahead of `m_pPedDecisionTypes`. With the CDecisionMakerTypes

@@ -72,7 +72,7 @@
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script11.cpp has 7 of their 7 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints left are Android's literals too: the local text buffers' sizes, the program counter's steps in
 // ReadStreamedScriptData (past each GOTO's 2-byte command and 1-byte type, 3, then its 4-byte address), a char blip's
 // scale of 3 (as script2.cpp's ADD_BLIP_FOR_* commands), the special hydraulics' four script controls, and
@@ -391,7 +391,7 @@ int32 CStreamedScripts::FindStreamedScript(const char *pName)
 // matches Steam's 475f50. The fourth jump (dead) reads through the inline as Android's does, same bytes; the size through
 // it takes eax for edx (2026-11-19), so libGTASA's rows for the first three jumps and the size (inline rows only) are
 // still unmet.
-// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+// Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3464).
 // the direct reads of the first three jumps and the size are contradicted: libGTASA's DWARF has
 // CTheScripts::ReadInt32FromScript inlined at each of them (516, 530, 544, 564), as Android's text has it
 void CStreamedScripts::ReadStreamedScriptData()
@@ -470,7 +470,7 @@ bool CStreamedScripts::LoadStreamedScript(RwStream *pStream, int32 StreamedScrip
         return false;
     }
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
     // libGTASA's DWARF has `streamed_script_struct *pScript` (no location) and no pMemory, and an
     // exact r15c splice of Android's `pScript = &ScriptStructures[StreamedScriptIndex]` form (pScript->SizeInBytes,
     // pScript->pStreamedScriptMemory) gives libGTASA's bytes and DIE set, but under cl 13 it changes this function's
@@ -1563,7 +1563,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(4);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         // GetTurnSpeed() where Android reads the member: the original has CPhysical::GetTurnSpeed's copy (470030)
-        // among this file's, after SetTurnSpeed's, and this is the file's one read of a turn speed (#3751)
+        // among this file's, after SetTurnSpeed's, and this is the file's one read of a turn speed (sa_modern#3751)
         TempVec = pVehicle->GetTurnSpeed();
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];

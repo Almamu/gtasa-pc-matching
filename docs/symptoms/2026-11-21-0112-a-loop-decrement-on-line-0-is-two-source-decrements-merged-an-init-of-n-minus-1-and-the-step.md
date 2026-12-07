@@ -9,7 +9,7 @@ skeleton.cpp) had `i = rwstrlen(x); while (--i >= 0)` in both loops, and libGTAS
 
 **Try:** write the decrement in two places, an init of `n - 1` and the loop's step, which LLVM merges into one
 instruction with line 0, as it does any two copies
-([11-14-0243](2026-11-14-0243-a-line-0-row-on-plain-code-is-two-copies-clang-hoisted-or-merged.md)). aud10 (#3634)
+([11-14-0243](2026-11-14-0243-a-line-0-row-on-plain-code-is-two-copies-clang-hoisted-or-merged.md)). aud10 (sa_modern#3634)
 spliced the forms under r15c, all 272 of 272 bytes: `while (--i >= 0)` puts the decrement's row on the header at the
 `--` (+2:12), Android's `while (i-- > 0)` at +2:13 and `for (; --i >= 0; )` at +4:12. Only `for (i--; i >= 0; i--)`
 and `for (i = i - 1; i >= 0; i--)` give line 0. The counter's location list picks between those: libGTASA has `i` in

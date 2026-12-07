@@ -21,7 +21,7 @@
 - The shared mouse arm of Process_Rocket, 1rstPersonPedOnPC and FollowPedWithMouse is still open. AimWeapon's
   mouse arm (scale first, then each stick) matched with the constant bracketed with its factor,
   `(mouse.y * 4.0f) * fFOVScale * accel`, but those three compute both sticks before the scale; dead-local counts and a
-  greedy parenthesis search (#1706's) left Rocket and 1rstPersonPedOnPC unchanged, and FollowPedWithMouse only moved
+  greedy parenthesis search (sa_modern#1706's) left Rocket and 1rstPersonPedOnPC unchanged, and FollowPedWithMouse only moved
   its difference elsewhere.
 
 ## Next

@@ -1,6 +1,6 @@
-# 2026-11-20: pchplace, streaming.cpp's and AnimManager.cpp's `.bss` under the real precompiled header (#3382, #2746)
+# 2026-11-20: pchplace, streaming.cpp's and AnimManager.cpp's `.bss` under the real precompiled header (sa_modern#3382, sa_modern#2746)
 
-**Done:** with Streaming.h and AnimManager.h precompiled (#3573), both files' `.bss` follows their definitions, and
+**Done:** with Streaming.h and AnimManager.h precompiled (sa_modern#3573), both files' `.bss` follows their definitions, and
 `data-rows.py bss` places them. Clock.cpp's and FileMgr.cpp's `.bss` came with them, with no source change (pchbss
 foresaw Clock.cpp's).
 - **streaming.cpp (8e48a0-965524, 0x80c84 bytes):** the plain definitions are gathered at the top in the reverse of the
@@ -25,4 +25,4 @@ foresaw Clock.cpp's).
 
 **Gates:** see the pull request. data-coverage.py's `.bss`: 0xbf9ac bytes in 70 files before, 0x2eac4 in 66 after.
 
-**Next:** the other #3382 files of docs/data-map.md.
+**Next:** the other sa_modern#3382 files of docs/data-map.md.

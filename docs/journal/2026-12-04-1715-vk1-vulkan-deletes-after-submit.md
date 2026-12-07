@@ -1,4 +1,4 @@
-# 2026-12-04: Vulkan's deletes between frames wait for the frame just submitted (vk1, #4719)
+# 2026-12-04: Vulkan's deletes between frames wait for the frame just submitted (vk1, sa_modern#4719)
 
 **Found** on the user's laptop (Windows 11, GTX 1050 + HD 630), running the clang exe's Vulkan renderer (Win32 and
 x64, `modern.py --link --opt --fixes`) with the Khronos validation layer (Vulkan SDK 1.4.363, x64 only: the SDK on
@@ -22,5 +22,5 @@ so are the textures and buffers the game deletes after its swap.
 so it runs after that frame's fence. Port code only; nothing in `src/`.
 
 **Checked:** with this fix, the x64 validation runs on both GPUs (grove-noon and the menu) report neither error (0
-errors, 0 warnings, together with #5141-#5143), and 3 more Win32 starts on the HD 630 and the Win32 GTX 1050 matrix
+errors, 0 warnings, together with sa_modern#5141-#5143), and 3 more Win32 starts on the HD 630 and the Win32 GTX 1050 matrix
 (menu and five scenes, on D3D9 and Vulkan) had no device lost.

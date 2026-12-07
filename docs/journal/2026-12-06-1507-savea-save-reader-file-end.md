@@ -1,6 +1,6 @@
 # 2026-12-06: a save's load stops at the file's end instead of recursing (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CGenericGameStorage::LoadDataFromWorkBuffer`, on a read longer than what's left of the work buffer, reads the rest, loads the next piece and calls itself for what's left. It takes what's left as `SAVE_WORK_BUFFER_SIZE - ms_WorkBufferPos`, but a save is 202,752 bytes: three 51,200-byte pieces and a last one of 49,152, so in the last piece it's 2,048 bytes too many. A read past the file's end (which any count from a broken save asks for) then finds `LoadWorkBuffer` failing, ignores it, and calls itself with the same size forever, a stack overflow. A read longer than a whole piece also copied past `ms_WorkBuffer`.
 

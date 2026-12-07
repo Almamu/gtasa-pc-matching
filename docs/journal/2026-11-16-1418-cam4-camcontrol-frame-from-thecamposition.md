@@ -1,6 +1,6 @@
 # 2026-11-16: CamControl's frame follows from TheCamPosition and the DWARF's locals (cam4)
 
-**Done:** `CCamera::CamControl` (527fa0, draft, on top of #2837) went from 562 to 8 in rank-drafts (23 -> 8 with the
+**Done:** `CCamera::CamControl` (527fa0, draft, on top of sa_modern#2837) went from 562 to 8 in rank-drafts (23 -> 8 with the
 frame masked, 19 -> 6 with the registers masked too); its frame is the original's 0xb4 with every slot in place. The
 garage tails' end position goes into TheCamPosition (invented, marked), which alone gave 19. Backed: the DWARF's
 directionOfDoor1/2 in both garage blocks, the ped block's `player`, the car block's GroundZ/HeightUp, Android's

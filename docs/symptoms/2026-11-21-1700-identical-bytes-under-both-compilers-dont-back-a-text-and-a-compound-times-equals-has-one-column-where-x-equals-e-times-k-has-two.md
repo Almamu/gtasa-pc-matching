@@ -8,7 +8,7 @@ CalcColoursForPoint's ambient scaling is like this (5603d0, ours TimeCycle.cpp:7
 `__real@3b808081`, 1/255, at 5611d1-56124d). Ours divides each truncated value by 255.0f in one statement. Android
 (its TimeCycle.cpp:613-626) has six cast statements, then `const float inv255 = 1.0f / 255.0f;`, then six
 `*= inv255`. libGTASA's DWARF has `inv255` (1086, const 1/255). In whole-file try-func, Android's form gives the same
-bytes and a 1/256 control differs (rvn, #3713), because cl compiles both to the same multiply
+bytes and a 1/256 control differs (rvn, sa_modern#3713), because cl compiles both to the same multiply
 ([11-16-0931](2026-11-16-0931-a-division-by-a-constant-is-the-same-multiply-but-not-the-same-numbering.md)).
 
 **Try:** read libGTASA's rows against the rows r15c gives Android's text before you land it. Same bytes from both
@@ -26,5 +26,5 @@ So the shape is backed (cast statements, then `inv255` at 1086, then multiply st
 Android's spelling are contradicted. Landing it would need a FAKEMATCH tag, and nothing was changed. The divide that
 ours has isn't evidence either way, as cl gives the same code for it. The column-2 casts look like a one-column macro,
 and the multiplies like plain assignments of a longer product; that is still undetermined. The same rule applies to
-rvn2's (#3716) byte-neutral DWARF locals: a local that gives the same bytes is a lead for the rows, not a change
+rvn2's (sa_modern#3716) byte-neutral DWARF locals: a local that gives the same bytes is a lead for the rows, not a change
 ([11-21-1701](2026-11-21-1701-a-never-compared-functions-missing-dwarf-local-is-mobile-code-a-form-pcs-bytes-rule-out-or-byte-neutral-so-try-the-local-alone.md)).

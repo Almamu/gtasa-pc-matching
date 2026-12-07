@@ -1,6 +1,6 @@
 # 2026-11-10: inline copies among their files' other copies
 
-**Done:** 12 `sub_` copies, accepted with no source change (#286, #272, #59):
+**Done:** 12 `sub_` copies, accepted with no source change (sa_modern#286, sa_modern#272, #59):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

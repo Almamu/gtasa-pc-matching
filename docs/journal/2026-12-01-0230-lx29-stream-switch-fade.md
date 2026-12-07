@@ -1,4 +1,4 @@
-# 2026-12-01: a user track at another sample rate goes silent: the stream switch's fade stops it (lx29, #4696)
+# 2026-12-01: a user track at another sample rate goes silent: the stream switch's fade stops it (lx29, sa_modern#4696)
 
 **Done:**
 
@@ -15,7 +15,7 @@
   stopped at once, as `Play` and `SetReady` do for a stopping buffer. The buffer only holds the silence `FillBuffer`
   wrote, so there's nothing to fade. Listed in docs/decompiling.md's fixes table.
 
-**Verified** (the Linux port's headless build with OpenAL and FFmpeg, from PR #4699's branch, with `GTA_FIXES`;
+**Verified** (the Linux port's headless build with OpenAL and FFmpeg, from PR sa_modern#4699's branch, with `GTA_FIXES`;
 every run in bwrap with its own `/dev`, an empty `/run/udev`, a private `/tmp`, `--unshare-net`; sound to OpenAL
 Soft's wave writer under the scratchpad, read per second with a Goertzel filter on the test tones; uncommitted debug
 switches: lx27's, which scans the user tracks and opens Audio Setup on the MP3 player, and one that puts CJ in an

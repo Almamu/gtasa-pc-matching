@@ -1,6 +1,6 @@
-# 2026-12-04: (num4) the bank loader's numbers named (#4452)
+# 2026-12-04: (num4) the bank loader's numbers named (gtasa-windows-matching#32)
 
-AEPCBankLoader.cpp's 136 constant subscripts are UpdateVirtualChannels' dead debug block (FAKEMATCH #2740), one
+AEPCBankLoader.cpp's 136 constant subscripts are UpdateVirtualChannels' dead debug block (FAKEMATCH gtasa-windows-matching#7), one
 statement per virtual channel; the rest are a request's states and the stream reads.
 
 ## Done
@@ -8,7 +8,7 @@ statement per virtual channel; the rest are a request's states and the stream re
 - `AEBankLoader.h`: a request's Status, `BANK_REQUEST_FREE`, `_WAITING` (for the stream channel), `_READING` (the bank,
   or a lone sound's header) and `_READING_SOUND` (that sound's data), invented, for readAudioStreams' switch and the
   requests' set-up.
-- `BANK_MAX_REQUESTS` (from #4970) for the ring's other `% 50`.
+- `BANK_MAX_REQUESTS` (from sa_modern#4970) for the ring's other `% 50`.
 
 ## Decided
 

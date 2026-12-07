@@ -7,14 +7,14 @@ Six pads go, each replaced by named `const` locals that the function now uses wh
 
 | site | was | now |
 |-|-|-|
-| CPad::StartShake_Train 53fa70 (#2518) | `Int32 nUnused = 0;` | `fShakeRange` (the 70 m range, in the test and the frequency) |
-| CPed::KillPedWithCar (#2518) | `Int32 nUnused = 0;` | `fCarriedSpeedMult` (the 0.9 share of the car's speed, three sites) |
-| CPhysical::ApplyCollision (#1153) | three unused ints | `fSteepNormalZ`, `fSteepForceMult`, `fRelVelSqr` |
-| CBike::ProcessControl 6b9250 (#2345) | eight unused ints | eight named limits (ground normal, side stand, still and stopped speeds, tyre temperature, wheelie limit, upside-down dot, burnout gas) |
-| CCarCtrl::PickNextNodeRandomly 42de80 (#3014) | five unused ints | `MinLanesForTurnsOnly`, `DeliveryWaitTime`, `LongLinkSqr`, `MinLaneChangeCounter`, `MinTimeToGetToNextLink` |
-| CRunningScript::ProcessCommands1200To1299 48b590 (#2351) | eight unused ints | `NoGroundZ`, the label lengths, the corona's range and fade speed, the node search distance, the stand-still task's time and blend |
+| CPad::StartShake_Train 53fa70 (sa_modern#2518) | `Int32 nUnused = 0;` | `fShakeRange` (the 70 m range, in the test and the frequency) |
+| CPed::KillPedWithCar (sa_modern#2518) | `Int32 nUnused = 0;` | `fCarriedSpeedMult` (the 0.9 share of the car's speed, three sites) |
+| CPhysical::ApplyCollision (sa_modern#1153) | three unused ints | `fSteepNormalZ`, `fSteepForceMult`, `fRelVelSqr` |
+| CBike::ProcessControl 6b9250 (sa_modern#2345) | eight unused ints | eight named limits (ground normal, side stand, still and stopped speeds, tyre temperature, wheelie limit, upside-down dot, burnout gas) |
+| CCarCtrl::PickNextNodeRandomly 42de80 (sa_modern#3014) | five unused ints | `MinLanesForTurnsOnly`, `DeliveryWaitTime`, `LongLinkSqr`, `MinLaneChangeCounter`, `MinTimeToGetToNextLink` |
+| CRunningScript::ProcessCommands1200To1299 48b590 (sa_modern#2351) | eight unused ints | `NoGroundZ`, the label lengths, the corona's range and fade speed, the node search distance, the stand-still task's time and blend |
 
-#1153, #2345, #3014 and #2351 have no tags left. #2518 keeps Heli.cpp's five incremented locals.
+sa_modern#1153, sa_modern#2345, sa_modern#3014 and sa_modern#2351 have no tags left. sa_modern#2518 keeps Heli.cpp's five incremented locals.
 
 ## Why it works
 
@@ -31,10 +31,10 @@ bytes at +2ca7, and `16.0f * 16.0f` written as `LongLinkLength * LongLinkLength`
 
 ## Left
 
-- Heli.cpp's five incremented locals (#2518): plain valued pads of 1 to 8 (the tag's sweep) and 1 to 14
+- Heli.cpp's five incremented locals (sa_modern#2518): plain valued pads of 1 to 8 (the tag's sweep) and 1 to 14
   `const` locals don't match; the increments do something a declaration doesn't.
-- train.cpp's 20 (#2101), Planes.cpp's 10 (#2371), CustomRoadsignMgr's 39 incremented floats (#2671) and carctrl's 11
-  with an increment (#2104): the functions don't have that many constants a name would make clearer (Planes' are
+- train.cpp's 20 (sa_modern#2101), Planes.cpp's 10 (sa_modern#2371), CustomRoadsignMgr's 39 incremented floats (sa_modern#2671) and carctrl's 11
+  with an increment (gtasa-windows-matching#1): the functions don't have that many constants a name would make clearer (Planes' are
   macros already).
 - The scratch kit (logging copies with substitutions, try-func with substitutions, const-pad sweeps) is in
   ~/.cache/gtasa-maintainer/fmb/.

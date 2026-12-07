@@ -1,4 +1,4 @@
-# 2026-12-06: the follow cameras' per-frame floors stop the pad's slow turns at high frame rates (GTA_FIXES, jit1, #4956)
+# 2026-12-06: the follow cameras' per-frame floors stop the pad's slow turns at high frame rates (GTA_FIXES, jit1, sa_modern#4956)
 
 The user's report (2026-12-06, 64-bit Linux port, frame limit uncapped): "something in the camera (or on CJ's
 movement) makes it jitter a little bit", worse when turning the camera, more obvious in the jetpack, everywhere.
@@ -25,7 +25,7 @@ ms ±50% a frame (470-520 fps, uneven frames). "Off a smooth path" is each frame
 
 The run and the flight without a turn are the same at every rate. The yaw's residue is the mouse's whole counts (one
 count turns 0.36° at this sensitivity, the same at every rate); the time step is the real elapsed time (QPC in ns,
-#4942's clock carry), and the camera's target is CJ's own position with the mouse camera (no smoothing to toggle).
+sa_modern#4942's clock carry), and the camera's target is CJ's own position with the mouse camera (no smoothing to toggle).
 
 **The pad camera is.** `Process_FollowPed_SA` and `Process_FollowCar_SA` have two floors written for a frame:
 - the turn speed eases toward the stick's by `1 - fDiffBetaRate^timestep` a frame and is zeroed under 0.0001
@@ -53,7 +53,7 @@ holds are `0.0001 · timestep / 2`. Both are PC's at 25 fps.
 real time. What's left is the present:
 - main presents uncapped play with IMMEDIATE (Vulkan) or interval 0 (GL): it tears. With a mouse turn, the frames that
   get a count move the view 0.36° (about 9 px across 1920 px), and at ~3,000 fps a 144 Hz refresh shows two such tear
-  lines at random heights each refresh; in a turn that reads as the picture shaking. zsrv's #5322 (open) presents in
+  lines at random heights each refresh; in a turn that reads as the picture shaking. zsrv's sa_modern#5322 (open) presents in
   play with vsync (MAILBOX uncapped), which ends that.
 - with MAILBOX each refresh shows the newest frame, whose time is up to a frame before the refresh: at 475 fps with
   uneven frames, CJ's per-refresh step in a flight varies 0.29 of its mean (0.07 at 2,786 fps; 0.33 at 140 fps on 144 Hz,

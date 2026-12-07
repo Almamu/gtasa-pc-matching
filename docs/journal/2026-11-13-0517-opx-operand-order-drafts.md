@@ -1,6 +1,6 @@
 # 2026-11-13: operand-order drafts read through the commute log (opx)
 
-**Done:** read #2115's `commute` lines for the drafts whose difference is a commutative operand order, and looked for
+**Done:** read sa_modern#2115's `commute` lines for the drafts whose difference is a commutative operand order, and looked for
 the source change that gives the original's numbers.
 
 - `FxEmitterBP_c::RenderHeatHaze` (4a1940) matches. The pair was prtPos.x (`$29`, rank `03a0`) against C2's temporary
@@ -10,7 +10,7 @@ the source change that gives the original's numbers.
   before its x renumbers the two (y $28, x $31) and the test's DotProduct sums z, x, y as the original; with Android's
   order the x and y terms tied on rank and the tie kept y first. What's left is the boxes' `+= GetTranslate()` operand
   order and the cars' z adjustment, where cl 13 and VC10 want different forms.
-- `CTaskSimpleFight::FightHitCar` (61d0b0): its #2055 brackets stay. The log shows the float lowering's pointer swap,
+- `CTaskSimpleFight::FightHitCar` (61d0b0): its sa_modern#2055 brackets stay. The log shows the float lowering's pointer swap,
   which goes by kind, so no numbering can stand in for them.
 - Drafts left, with what the log showed written at the top of their comments: IsApproachable (5ea220, w.z `$21`
   against n.z `$18`; 2592 form combinations, the only one with the original's fDot order adds a frame slot),

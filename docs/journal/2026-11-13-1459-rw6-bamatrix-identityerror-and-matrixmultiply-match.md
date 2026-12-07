@@ -1,16 +1,16 @@
 # 2026-11-13: rw6, bamatrix.c: _rwMatrixIdentityError and MatrixMultiply match; the rotation's draft from 55 bytes to 27
 
 Task: carry on the pass over RenderWare's drafts (VC6), the x87 and sum-order ones first, with the commute log.
-Claimed on #361 (7f12f0, 7f1590) and #362 (7f1d00).
+Claimed on sa_modern#361 (7f12f0, 7f1590) and sa_modern#362 (7f1d00).
 
 **Done**
 - `_rwMatrixIdentityError` (7f1590, 208 bytes) matches and is accepted. Two things: the four sums are flat and written
   out, the position's too (Android groups z's member products and uses RwV3dDotProduct for the position), which is
   what the asm shows, as VC6 adds the sums by rank and the original's order x, position, z, y is the flat sums'
   (82 bytes to 33); and brackets round two of x's products, which only move two pairs of integer moves and are a
-  FAKEMATCH (#2274): the one bracketing of 4096 that matches.
+  FAKEMATCH (sa_modern#2274): the one bracketing of 4096 that matches.
 - `MatrixMultiply` (7f12f0, 320 bytes) matches and is accepted, static as in Android and the SDK's object. Its brackets
-  are a FAKEMATCH (#2275): zsrv's rwl2's for the first nine statements (#2262) and, for the position's three, the form
+  are a FAKEMATCH (sa_modern#2275): zsrv's rwl2's for the first nine statements (sa_modern#2262) and, for the position's three, the form
   whose bytes match the original's furthest out of 17836 per statement. No one form for all twelve was found (64
   bytes at best).
 - `RwMatrixRotateOneMinusCosineSine` (7f1d00) stays a draft, 55 bytes off to 27 (13 instructions to 7) with brackets

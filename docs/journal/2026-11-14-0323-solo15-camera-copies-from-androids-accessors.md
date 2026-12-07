@@ -16,8 +16,8 @@ None of these is a FAKEMATCH: each is Android's text. The copies were accepted a
 before the changes, and each compared `matches`.
 
 **Pads:** the full build then differs from the original only in four padded functions: `ProcessArrestCamOne` (518500,
-#2205, 9 bytes, from the Placeable.h change), `Process_DW_HeliChaseCam` (51a740, #2103, 4 bytes), Stats.cpp's #1259
-(55a780, 3 bytes) and PedGroup.cpp's #1602 (5f8180, 9 bytes). Process_DW_CamManCam doesn't flip. The pads are left for
+sa_modern#2205, 9 bytes, from the Placeable.h change), `Process_DW_HeliChaseCam` (51a740, sa_modern#2103, 4 bytes), Stats.cpp's sa_modern#1259
+(55a780, 3 bytes) and PedGroup.cpp's sa_modern#1602 (5f8180, 9 bytes). Process_DW_CamManCam doesn't flip. The pads are left for
 the maintainer.
 
 **Left in asm:** 509860 `GetPedWalk`, 509870 `GetAmountWheelMoved` and 509880/509890 `CPad::Disable/EnableControlsCamera`

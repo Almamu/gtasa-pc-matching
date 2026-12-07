@@ -8,7 +8,7 @@
   Camera.cpp's file-local `EnableControlsCamera(CPad *)`/`DisableControlsCamera(CPad *)` are gone, CamControl calling the
   members. Cost: +10 symbols in every unit that reads Pad.h.
 - Camera.cpp: its fifteen mid-file includes are at the end of the top list, and Android's `train.h` is added; the
-  HELI_CAM_* constants are in the top block at the DWARF's place, so FAKEMATCH #2103's Camera.cpp item is gone.
+  HELI_CAM_* constants are in the top block at the DWARF's place, so FAKEMATCH sa_modern#2103's Camera.cpp item is gone.
 - sprite2d.h has CSprite2d's four members libGTASA's DWARF declares and ours lacked (`SetMask`, `DrawTriangle`, both
   `DrawRotated` overloads), declarations only, in the DWARF's order.
 
@@ -28,4 +28,4 @@ declaring every other CPad member libGTASA has and ours lacks with no mobile bod
 55a780 fail.
 
 **Next.** The windows are narrow again: gHCM is at 15 (7-19), gHandShaker 30 (21-63), and 52fe10/5bd830 at 32. Frontend.cpp's
-`CMousePointerStateHelper` constructor (FAKEMATCH #2103, Pad.h) is the next Pad.h item to try in-class.
+`CMousePointerStateHelper` constructor (FAKEMATCH sa_modern#2103, Pad.h) is the next Pad.h item to try in-class.

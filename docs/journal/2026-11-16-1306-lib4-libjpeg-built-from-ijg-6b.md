@@ -1,4 +1,4 @@
-# 2026-11-16: lib4, libjpeg built from IJG's 6b source (#2745)
+# 2026-11-16: lib4, libjpeg built from IJG's 6b source (sa_modern#2745)
 
 **Done:** all 242 of `Libraries/libjpeg`'s functions (5c26b0-5d0240) left asm/. They're compiled at build time from IJG's
 own jpegsrc.v6b.tar.gz with the game's cl 13, and placed by `config/libraries/libjpeg.csv` as lib2's machinery places

@@ -29,7 +29,7 @@ around the files". On bf09f3f3c, 47 macro names were #defined in more than one s
   brackets). Android's BoneNode.cpp has a DEGTORAD of its own too, with yet another body, so it stays local, after an
   `#undef`.
 - **stricmp and _stricmp aren't one value.** They're one function, but the old name comes through OLDNAMES and the new
-  one straight from LIBCMT, which decides where the linker pulls stricmp.obj (#3752: everything before AnimManager.cpp,
+  one straight from LIBCMT, which decides where the linker pulls stricmp.obj (sa_modern#3752: everything before AnimManager.cpp,
   the original's first direct reference, calls the old name).
 
 **Done (this PR, DEGTORAD and RADTODEG):** both are in Maths.h, next to PI, with Android's bodies (the ones its

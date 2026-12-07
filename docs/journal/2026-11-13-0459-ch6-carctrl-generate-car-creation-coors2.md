@@ -1,6 +1,6 @@
 # 2026-11-13: carctrl.cpp's GenerateCarCreationCoors2 (ch6)
 
-**Done** (#27): `CCarCtrl::GenerateCarCreationCoors2` (424210, 2,768 bytes) matches and is accepted (FAKEMATCH #2129).
+**Done** (#27): `CCarCtrl::GenerateCarCreationCoors2` (424210, 2,768 bytes) matches and is accepted (FAKEMATCH sa_modern#2129).
 
 - The draft was 1045 bytes off: CurrentNode in esi for the original's ebp, and a copy at the node walk's end. The
   allocator's log had CurrentNode preferring ebp and not getting it, NewNode being live past `CurrentNode = NewNode;`.
@@ -15,6 +15,6 @@ line of the allocator's log shows it.
 end in `matches`: 16 bytes differ, all in three functions kept by symbol-number pins, and nothing else. They are
 `CStats::ConstructStatLine` (55a570, Stats.cpp's pad, 3 bytes), `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask`
 (5f8140, PedGroup.cpp's pad, 9 bytes) and `CCam::Process_DW_HeliChaseCam` (51a740, 4 bytes: `extern gHCM`'s number goes
-from 19 to 24 mod 64, and #2103's window is 0-2 and 7-19). The pads are the maintainer's, so they're left as they are.
+from 19 to 24 mod 64, and sa_modern#2103's window is 0-2 and 7-19). The pads are the maintainer's, so they're left as they are.
 
 **Next:** `GenerateOneRandomCar` (430050) uses the same `GetCoors`; its draft is untouched.

@@ -1,9 +1,9 @@
-# 2026-12-04: a car hit by another is damaged where it was hit (GTA_FIXES, from SilentPatch, spD, #5007)
+# 2026-12-04: a car hit by another is damaged where it was hit (GTA_FIXES, from SilentPatch, spD, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed car collisions - car you're hitting gets proper damage now" (SilentPatch for GTA SA,
 MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
 `CPhysical::SetDamagedPieceRecord` (Physical.cpp). SilentPatch hooks 0x5428EA, the load of the collision point's piece
-type in that function (0x5428C0); #5007's list had it under `CAutomobile::VehicleDamage`, which reads the record.
+type in that function (0x5428C0); sa_modern#5007's list had it under `CAutomobile::VehicleDamage`, which reads the record.
 
 **Cause, in our source.** `CCollision`'s tests fill a `CColPoint` with the first model's surface and piece in
 `m_dataA` and the second's in `m_dataB` (`SetDataA(sphereA.m_data)`, `SetDataB(sphereB.m_data)`).

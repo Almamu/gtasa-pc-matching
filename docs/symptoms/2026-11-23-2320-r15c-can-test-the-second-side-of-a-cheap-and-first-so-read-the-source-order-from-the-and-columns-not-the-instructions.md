@@ -8,7 +8,7 @@ such a note (rvn): PC tests `TimeSinceEvent` first (442dc1, 4430d5, 443467), and
 `OldTimeSinceEvent` first.
 
 **Try:** read the order from the columns. When both sides are cheap compares of values already loaded, r15c may test
-the second one first, and the instruction order then says nothing about the text. rvs (#3980) spliced PC's order,
+the second one first, and the instruction order then says nothing about the text. rvs (sa_modern#3980) spliced PC's order,
 `if (TimeSinceEvent > 3000 && OldTimeSinceEvent <= 3000)`, into Android's file. r15c compiled it to libGTASA's code,
 with the `OldTimeSinceEvent` compare first. In libGTASA that compare (`cmp r0, r1; bhi`) is on 309:35 and the
 `TimeSinceEvent` one (`movw r0, #0xbb9; cmp r5, r0; blo`) is on line 0 at :35. Both are at the `&&`'s column, and the

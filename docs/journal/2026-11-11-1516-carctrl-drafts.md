@@ -1,6 +1,6 @@
 # carctrl.cpp's drafts (#27)
 
-**Done:** of carctrl.cpp's 23 drafts, three match: `SteerAIHeliToKeepEntityInView` (42aeb0, FAKEMATCH #1696, two extra
+**Done:** of carctrl.cpp's 23 drafts, three match: `SteerAIHeliToKeepEntityInView` (42aeb0, FAKEMATCH sa_modern#1696, two extra
 locals beside Android's unused `ThrottleExtra`), `SlowCarDownForOtherCar` (42d0e0, Android's order of the two matrix
 reads, once `TestCollisionBetween2MovingRects` is compiled), and `SteerAICarWithPhysics` (437c20: Android's
 `HandBrake = false` in the wait branch, which the draft had dropped, then the steer angle set before the handbrake and

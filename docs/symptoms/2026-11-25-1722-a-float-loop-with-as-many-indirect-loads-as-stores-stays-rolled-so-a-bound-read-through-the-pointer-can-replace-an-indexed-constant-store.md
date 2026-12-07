@@ -4,11 +4,11 @@ Family: loops
 
 **Symptom:** a loop stays rolled only while one constant store goes through an address written from the counter, and
 every form that sets the element through a pointer gets copied four times by cl 13. `CSkidmarks::Render` (720640) was
-the case: until #4148 its first vertex was set through `vert` but its U by index, which steered cl's unroller
-(FAKEMATCH #2732;
+the case: until sa_modern#4148 its first vertex was set through `vert` but its U by index, which steered cl's unroller
+(FAKEMATCH sa_modern#2732;
 [11-24-1647](2026-11-24-1647-a-live-constant-store-through-a-counter-indexed-address-keeps-a-loop-rolled-as-a-dead-ones-did-and-its-position-sets-the-latch-steps-but-it-still-steers.md)).
 
-**Try:** look for the unroller's other gate. unr2 (#4148, 2026-11-25; hooked logging compiles of C2 13.00.9466, kit
+**Try:** look for the unroller's other gate. unr2 (sa_modern#4148, 2026-11-25; hooked logging compiles of C2 13.00.9466, kit
 `~/.cache/gtasa-pc/fm/unr2/kit/`) read the two gates that keep a counted loop rolled. They are independent: either one
 keeps the loop rolled, and if neither fires the factor rule picks 4, or the largest divisor from 10 down to 2 of a
 constant trip count. The rules in
@@ -42,7 +42,7 @@ survives and absorbs the rest. RemoveTime's and NumPoints' candidates tied at 4 
 `switch (pSkidmark->Type)` for `aSkidmarks[C].Type` (skidmarks.cpp:149) was the only one of 12 single spellings that
 gave the same bytes. That switch is libGTASA's form too, not a departure from it: unr2 read libGTASA's 452:23 as the
 `[` of `aSkidmarks[C]`, but clang gives a member read the member name's column, so 452:23 is `Type` in
-`switch(pSkidmark->Type)` (aud62, #4150;
+`switch(pSkidmark->Type)` (aud62, sa_modern#4150;
 [11-25-1842 (member column)](2026-11-25-1842-clang-puts-a-member-reads-row-at-the-member-names-column-for-an-array-element-as-for-a-pointer-so-the-operands-length-not-a-bracket-tells-the-spellings-apart.md)).
 The original read these members through `pSkidmark`.
 
@@ -51,12 +51,12 @@ last (55 bytes off); both vertices by index have the wrong latch (31 to 108); An
 index, has the latch's steps in another order. Two pointer families, one by index and one through a pointer, never
 merge in the first pairing, and the later survivor sets the bias.
 
-aud62 (#4150) reproduced both gates with its own hooked compiles (`~/.cache/gtasa-pc/fm/aud62/lur/`). The veto:
+aud62 (sa_modern#4150) reproduced both gates with its own hooked compiles (`~/.cache/gtasa-pc/fm/aud62/lur/`). The veto:
 `buf[i].u = 0` kept the loop rolled (base defined by an add of the counter), `Vx *v = &buf[i]; v->u = 0` was unrolled
 four times (base defined by a copy), and `for (...; i++, v++)` kept it rolled. The count gate: 3 loads and 3 stores
 stayed rolled; the same with one member copied to a local first (3 stores, 2 loads) was unrolled, as was 2 loads for
 3 stores. Render itself: the landed form counts 12 and 12 (factor 0) with the latch `inc edi | add esi,4 | add eax,72 |
 add edx,12` (SidesX, vertex, aPoints); `Point == numPoints` counts 11 and 12 and unrolls to 0x64c bytes.
 
-**Issues:** #2732: closed by unr2's #4148 (same bytes); aud62's audit (#4150) found it sound and corrected the switch's
+**Issues:** sa_modern#2732: closed by unr2's sa_modern#4148 (same bytes); aud62's audit (sa_modern#4150) found it sound and corrected the switch's
 evidence (comment and docs only).

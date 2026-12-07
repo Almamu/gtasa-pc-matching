@@ -1,6 +1,6 @@
-# 2026-11-21: dat12, unread globals from Android and the SDK, and the room between sections (#2746)
+# 2026-11-21: dat12, unread globals from Android and the SDK, and the room between sections (sa_modern#2746)
 
-**Done:** runs from data-map's "(unknown)" bucket (datU's owner table on #2746) that nothing on PC reads, placed with
+**Done:** runs from data-map's "(unknown)" bucket (datU's owner table on sa_modern#2746) that nothing on PC reads, placed with
 their definitions:
 - **BulletInfo.cpp:** Android's `char *pTempStrings[7]` (BulletInfo.cpp:28) is the `.data` at 8d60e8, and its six
   strings are the `.rdata` at 872b18-872b4c, last-used first. Its "Head" is the one AnimManager has already
@@ -12,9 +12,9 @@ their definitions:
 - **badevice.c:** the SDK object's `.rdata` has `_rwBuildDateTime` after rcsid, the "\nCore built at Sep  4 2003
   06:48:34\n" at 884674 (the SDK made it from `__DATE__` and `__TIME__`).
 - **rpuvanim.c's `rpUVAnimModule` and rpmatfx.c's `MatFXInfo`:** set to 0, as the original has them in their files'
-  `.bss`, not with the commons. VC6 puts a definition there only when it has an initialiser (#3636's note, dat5's
+  `.bss`, not with the commons. VC6 puts a definition there only when it has an initialiser (sa_modern#3636's note, dat5's
   lead for `MatFXInfo = {{0,0},NULL}`). rpuvanim's row grows to 12. data-rows.py placed rpmatfx's `.bss` (c9ab50-c9ab8c),
-  which compiles the same with its drafts (#3529).
+  which compiles the same with its drafts (sa_modern#3529).
 - **d3d92drend.c:** the 4 zeros at 8848a4 are its slot's room, before d3d9rendst.c's 8-aligned `.rdata`.
 
 Every unit's functions still match (try-func.py --all). Eight asm files are gone.

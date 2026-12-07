@@ -1,6 +1,6 @@
 # 2026-11-10: InteriorGroup_c's constructor and destructor, InteriorManager.cpp's copies
 
-**Done:** 2 inline copies on #193's list match, compiled from files that already emit them, with no source change:
+**Done:** 2 inline copies on sa_modern#193's list match, compiled from files that already emit them, with no source change:
 
 - 597fe0: `??0InteriorGroup_c@@QAE@XZ`, from InteriorManager.cpp
 - 597ff0: `??1InteriorGroup_c@@QAE@XZ`, from InteriorManager.cpp

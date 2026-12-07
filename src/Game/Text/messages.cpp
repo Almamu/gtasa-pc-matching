@@ -6,12 +6,12 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-// the original's file works out Camera.h's constants at startup (853360, #383)
+// the original's file works out Camera.h's constants at startup (853360, sa_modern#383)
 #include "../Core/Camera.h"
 
 #include "../Core/controllerconfig.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the number buffers' 10 characters, the
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the number buffers' 10 characters, the
 // tokens' lengths (~1~ and ~a~ 3, ~k~ and the tilde after the action 4) and the numbers' order after the first
 
 // hud.cpp's big message rows' state (NUM_BIG_MESSAGE_ROWS), declared here as Android's messages.cpp:11 does (C++

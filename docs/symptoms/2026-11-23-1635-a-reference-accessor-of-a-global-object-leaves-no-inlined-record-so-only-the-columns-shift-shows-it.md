@@ -14,7 +14,7 @@ address into the load that uses it, so the accessor keeps no instruction and no 
 mechanism. So the DWARF can't tell the accessor from the member read. But the accessor's name is a different length
 from the member's, and every column to the right of it on that row moves by the difference.
 
-**Try:** count the row's columns for both spellings. acc (#3950) changed three functions this way, all with the same
+**Try:** count the row's columns for both spellings. acc (sa_modern#3950) changed three functions this way, all with the same
 bytes, and an r15c splice of the accessor gave libGTASA's columns in each:
 
 - `CWeather::RenderRainStreaks` (weather.cpp:813-817). libGTASA's row 1603 has `=` at :13, `+` at :41, `.x` at :78,
@@ -26,8 +26,8 @@ bytes, and an r15c splice of the accessor gave libGTASA's columns in each:
   `m_viewMatrix` would put the `*` at 36. Row 821 has :50, :52, :74 and :76. Two tabs in, `Diff1 =
   CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);` gives the `*`, `gOccluderCoors`, the `z`
   and the `-` there, and the member would give 47, 49, 71 and 73. Camera.h declares `GetViewMatrix` with no body, so
-  acc gave occlusion.cpp the same file-local inline body as Sprite.cpp. aud35 (#3963) tagged that body FAKEMATCH
-  (#3962), because an inline body belongs in its class's own .h or .cpp. It kept the six reads, and found the same
+  acc gave occlusion.cpp the same file-local inline body as Sprite.cpp. aud35 (sa_modern#3963) tagged that body FAKEMATCH
+  (sa_modern#3962), because an inline body belongs in its class's own .h or .cpp. It kept the six reads, and found the same
   columns on rows 93, 822, 837 and 838.
 - `CMenuSystem::DisplayGridMenu` (MenuSystem.cpp:524). Row 675 is :53, :17, :17. Three tabs in, `RwRGBA col =
   CVehicleModelInfo::GetVehicleColour(MenuNumber[id]->CarColsNum[colour_count]);` starts the call at 17 and the

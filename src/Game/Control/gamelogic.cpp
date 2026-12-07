@@ -57,7 +57,7 @@
 #include "../Renderer/PostEffects.h"
 // entryexits.h after PostEffects.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run
 // has CEntryExitManager::ClearEntryExitStack (441200) after CPostEffects::EffectsOff (4411f0), last ahead of the
-// file's own functions (an include fitted to the original's layout, #3751 fpa)
+// file's own functions (an include fitted to the original's layout, sa_modern#3751 fpa)
 #include "entryexits.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
@@ -65,7 +65,7 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/Renderer.h"
 
-// The DirectX 9.0b SDK's headers (#3339's way to deps). The original's file has d3d9.h's 17 IIDs and ddraw.h's 16
+// The DirectX 9.0b SDK's headers (sa_modern#3339's way to deps). The original's file has d3d9.h's 17 IIDs and ddraw.h's 16
 // GUIDs, as <initguid.h> makes them (selectany), ahead of its MAX_HORIZ_MOUSE_ACCEL (859814): 859604-859814, ddraw.h's
 // IID_IDirectDrawGammaControl first and d3d9.h's IID_IDirect3D9 last, cl's reverse definition order, so d3d9.h comes in
 // first. Nothing reads them. After the game's headers, as the precompiled header writes the file's data last defined
@@ -86,7 +86,7 @@
 // Android's definitions (its 63-90), in its order, which the original's .bss (96a840-96ab24) follows. Under the
 // precompiled header the plain ones come out last defined first (f2PlayerStartHeading at 96a840 to ActivePlayers at
 // 96a8b1), then those with a zero initialiser in definition order (bPlayersCannotTargetEachother at 96a8b2 to
-// nPrintFocusHelpCounter at 96a8b8: class K, #3296), then the header constants and the constructed ones
+// nPrintFocusHelpCounter at 96a8b8: class K, gtasa-windows-matching#16), then the header constants and the constructed ones
 // (SkipDestination at 96a8d4 to SavedWeaponSlots at 96a9b8). Nothing on PC reads ShortCutDropOffForMission (96a9a0),
 // ShortCutDropOffOrientationForMission (96a848) or MissionDropOffReadyToBeUsed (96a844), but the original has them
 UInt8 CGameLogic::ActivePlayers;
@@ -120,7 +120,7 @@ CWeapon CGameLogic::SavedWeaponSlots[NUM_WEAPON_SLOTS];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's gamelogic.cpp has 17 of their 17 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 // The functions are in libGTASA's definition order (its decl_lines, which Android's file follows). Those that call a
 // function defined further down wait for it: IsPlayerAllowedToGoInThisDirection and IsPlayerUse2PlayerControls on

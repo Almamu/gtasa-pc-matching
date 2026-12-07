@@ -10,10 +10,10 @@
   `(type << 16) | flags`, then `_rwPluginRegistryWriteDataChunks(&lightTKList, ...)`, returning the light or NULL. That's
   `RpLightStreamWrite` in rpworld.h; the SDK has no `RwLightStreamWrite`, and rpworld.lib only has `_RpLightStreamWrite`.
   `config/matched/RenderWare/world/balight.csv` already had the draft as `_RpLightStreamWrite`.
-- Matched `ClumpLightStreamWrite` (74aea0, #337): its bytes were already the original's, and it failed only the name
+- Matched `ClumpLightStreamWrite` (74aea0, sa_modern#337): its bytes were already the original's, and it failed only the name
   check on its call to 751e30 (rw11's finding).
 
 ## Next
 
 - `RpLightStreamWrite` itself stays a draft in `src/RenderWare/world/balight.c`: its three failed calls each get their
-  own epilogue in the original, and cl sends them all to one (the comment by the draft, #345).
+  own epilogue in the original, and cl sends them all to one (the comment by the draft, sa_modern#345).

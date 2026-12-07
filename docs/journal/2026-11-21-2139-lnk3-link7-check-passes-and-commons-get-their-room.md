@@ -1,7 +1,7 @@
-# 2026-11-21: lnk3, `link7.py --nonmatching --check` passes, and commons get their room in the non-matching ld link (#3757)
+# 2026-11-21: lnk3, `link7.py --nonmatching --check` passes, and commons get their room in the non-matching ld link (sa_modern#3757)
 
 **Done:**
-- The 5 bytes and 5 disagreeing pointers `--check` left (#3756) were the check's, not either exe's: ld's and LINK's
+- The 5 bytes and 5 disagreeing pointers `--check` left (sa_modern#3756) were the check's, not either exe's: ld's and LINK's
   pointers each go where their link put what they name.
   - specialfx.cpp's 3 bytes: `CMirrors::BeforeConstructRenderList` (726df0) loops over `Screens8Track` from +0x20 to
     0x20 past its end (`cmp esi, 8d5e58` in the original). ld links asm/'s copy (alias `unk_8d5dd4 + 4`, in
@@ -29,4 +29,4 @@
 - It's in docs/workflow.md's checks, the skill's verify list and CONTRIBUTING.md.
 
 **Next:**
-- #3739's NonMatching configuration can run `link7.py --nonmatching` and trust its exe.
+- sa_modern#3739's NonMatching configuration can run `link7.py --nonmatching` and trust its exe.

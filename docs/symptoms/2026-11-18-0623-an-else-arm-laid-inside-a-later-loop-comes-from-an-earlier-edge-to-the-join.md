@@ -20,5 +20,5 @@ functions (one of them RenderWare's). Each one I read has that edge:
 
 `CRoadBlocks::GenerateRoadBlocks` (4629e0) had no such edge. Its outer test is the first branch. Adding one with a test
 that only the optimiser folds, after the walk, gave the original's layout: `bool bTrue = true; if (bTrue) { if (A && B)
-{ init } else { store; goto Script; } }` before the batch (FAKEMATCH #3175). `if (1)` and `if (true)` are folded by the
+{ init } else { store; goto Script; } }` before the batch (FAKEMATCH sa_modern#3175). `if (1)` and `if (true)` are folded by the
 front end and don't add the edge.

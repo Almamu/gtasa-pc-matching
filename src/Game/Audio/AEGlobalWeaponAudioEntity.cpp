@@ -23,7 +23,7 @@ CAESound *pWaterfall[3];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AEGlobalWeaponAudioEntity.cpp has 27 of their 27 values as literals
-// too, and no name is known for them, so they stay numbers (#4452).
+// too, and no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {

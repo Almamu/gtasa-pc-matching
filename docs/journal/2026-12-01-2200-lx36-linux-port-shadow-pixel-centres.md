@@ -1,10 +1,10 @@
-# 2026-12-01: Linux port: shadows in the wrong place, D3D9's pixel centres (lx36, #4744)
+# 2026-12-01: Linux port: shadows in the wrong place, D3D9's pixel centres (lx36, sa_modern#4744)
 
 Reported from playing the port (RX 5700 XT, GL and Vulkan, windowed 2560x1440): "shadows are not placed exactly in
 the right position".
 
 **Which shadows:** CJ's real-time shadow (`CRealTimeShadow`, effects quality high for the player, very high for every
-ped). The projected decals (`CShadows`' blobs, the car's `shad_car`, poles), the stencil volumes (#4639) and the
+ped). The projected decals (`CShadows`' blobs, the car's `shad_car`, poles), the stencil volumes (sa_modern#4639) and the
 headlight shadows are placed by the game's own code in world space (`RwIm3D`) and come out where the Windows build has
 them. The real-time shadow is the only one drawn through 2D passes over a texture.
 
@@ -40,7 +40,7 @@ multiplies on the right, so that translation was in pixels divided by the width.
 
 **Fix** (port code only, `PC:`): Im2D's projection draws a vertex half a pixel right and down (`width * -0.5 + 0.5`,
 `height * -0.5 + 0.5`), and `_rwOpenGLCameraBeginUpdate` moves the 3D view by the same half pixel in clip space
-(`1 / width`, `-1 / height`, before the camera texture's turn of #4646), so everything is drawn where D3D9 draws it and
+(`1 / width`, `-1 / height`, before the camera texture's turn of sa_modern#4646), so everything is drawn where D3D9 draws it and
 a camera texture holds what PC's held, where PC's had it. Both backends take it (the Vulkan one keeps GL's clip space,
 `RQVK.h`). The rest of the frame moves by half a pixel, as D3D9's is.
 

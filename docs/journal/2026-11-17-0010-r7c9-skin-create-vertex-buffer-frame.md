@@ -7,9 +7,9 @@
   address the streams through resEntryHeader (edi), and ebp goes to n. A per-pass `vertexStream =
   &resEntryHeader->vertexStream[n]` in the create loop and `resEntryHeader->vertexStream[0]` in the base index give
   the SDK's slot order and numStreams in memory (symptom 2026-11-17-0010).
-- #2953's rule 1: the one-stream call's product is the create loop's `size`, one function-scope variable; that fixes
+- sa_modern#2953's rule 1: the one-stream call's product is the create loop's `size`, one function-scope variable; that fixes
   that call's registers.
-- With the frame fixed, #2941's at-push texCoords read and the `stream = 0;` store in the CPU normals both help
+- With the frame fixed, sa_modern#2941's at-push texCoords read and the `stream = 0;` store in the CPU normals both help
   (X 36 -> 27 -> 8; the Offset as sizeof(RwV3d) and the stride through `vertexStream->` take it to 2). Those
   CPU-normals forms aren't backed; the notes say so.
 

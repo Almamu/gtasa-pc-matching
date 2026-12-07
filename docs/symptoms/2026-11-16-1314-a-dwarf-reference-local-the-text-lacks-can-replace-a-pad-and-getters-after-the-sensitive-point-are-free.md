@@ -2,8 +2,8 @@
 
 Family: tools
 
-**Symptom:** a matched function keeps an unused valued local (a #2518 pad) or reads members directly where Android
-calls inline getters (#2193), because the count of C2 symbols ahead of one statement decides an operand order there.
+**Symptom:** a matched function keeps an unused valued local (a sa_modern#2518 pad) or reads members directly where Android
+calls inline getters (sa_modern#2193), because the count of C2 symbols ahead of one statement decides an operand order there.
 
 **Try:**
 

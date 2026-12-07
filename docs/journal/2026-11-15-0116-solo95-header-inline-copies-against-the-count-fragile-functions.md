@@ -19,10 +19,10 @@ Android's text does, the copy and `Render` match and no fragile function's symbo
 | 6d56a0 | `CVehicle::DoReverseLightEffect` (empty, `ret 18h`; an out-of-line function, Android's order) | Vehicle.h (declaration) | Vehicle.cpp | declared, empty body in Vehicle.cpp | +7 (1 + 6 parameters; unnamed parameters cost the same) | 518500, 51a740, 5bd830, 5f8180 |
 | 4a1340, 4a1360 | `CMaths::SinTabel` / `CosTabel` in radians | Maths.h | fxEmitter.cpp | body (radians) | 0 | none, but `RotateVecAboutVec` (4a1780) |
 
-Left to others or out of scope: the 13 copies #2498 dropped (40ef90, 411580, 4a1390, 4a13a0, 54e8c0, 54e8d0, 5531a0,
+Left to others or out of scope: the 13 copies sa_modern#2498 dropped (40ef90, 411580, 4a1390, 4a13a0, 54e8c0, 54e8d0, 5531a0,
 5531b0, 59f040, 447010, 5dab80, 5dab90, 6a0590) are zsrv's (copies13, claimed 2026-11-14 23:45); 685720's unit is
 TaskPlayer.cpp (zyqvolt's), so it was measured only; 421120, 509860-509890, 5b2ab0 and 5feba0 have only drafts as users;
-the copies with a body and no name (#2498's list), the static initialisers and the PC-only osw.cpp/Pad.cpp/MemoryMgr.cpp
+the copies with a body and no name (sa_modern#2498's list), the static initialisers and the PC-only osw.cpp/Pad.cpp/MemoryMgr.cpp
 stubs weren't touched.
 
 **Windows** (uniform shifts, `try-func --flags /FI<N declarations>`, shift N + 1, serial): near 0 they are the same on

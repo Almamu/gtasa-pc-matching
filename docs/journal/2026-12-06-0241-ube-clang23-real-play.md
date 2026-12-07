@@ -1,11 +1,11 @@
 # 2026-12-06: real play on clang 23 builds of the port: identical to clang 21 but for three reads (GTA_FIXES, ubE)
 
 Users build the port with their distro's newest clang. clang 22 and 23 at -O3 use undefined behaviour that our CI's
-clang 21 leaves alone (#5338's menu crash, #5349; ubD's slot searches, #5353-#5356). ubD's runs never got CJ out of the
+clang 21 leaves alone (sa_modern#5338's menu crash, sa_modern#5349; ubD's slot searches, sa_modern#5353-#5356). ubD's runs never got CJ out of the
 house, so nothing had driven, walked or fought on such a build. ubE played the game on one.
 
 **Done.**
-- One scratch tree: origin/main with ubD's open #5353, #5354 and #5356, #5331, #5333, #5342 (the hook), #5347, and
+- One scratch tree: origin/main with ubD's open sa_modern#5353, sa_modern#5354 and sa_modern#5356, sa_modern#5331, sa_modern#5333, sa_modern#5342 (the hook), sa_modern#5347, and
   initC's deterministic kit (every frame 1000/30 ms, the streaming reads done at once, a hash of every ped's, vehicle's
   and object's position and speed, and of rand's state, each frame). Built x86-64, headless, null renderer, Release
   (-O3) with `-fstack-protector-strong` and the nix wrapper's hardening off, three ways: clang 21.1.8 (the nix shell's),
@@ -23,7 +23,7 @@ house, so nothing had driven, walked or fought on such a build. ubE played the g
 - **No crash, and the same game.** Every clang 23 and clang 22 run ran its five minutes. Frame for frame, the clang 21
   and clang 23 runs had the same positions, speeds and rand state for 100,000 to 745,000 frames per scenario, in all
   but one; clang 22's matched clang 21's in all. The one, a Sandking in San Fierro's bay, parted in the last bit of one
-  speed: #4956's water-drag fix in `CAutomobile::ProcessBuoyancy` calls `Pow(x, 2.0f)`, which clang 21 and 22 make
+  speed: sa_modern#4956's water-drag fix in `CAutomobile::ProcessBuoyancy` calls `Pow(x, 2.0f)`, which clang 21 and 22 make
   `x * x` and clang 23 leaves a call to `powf`. That's no undefined behaviour, only a different rounding.
 - **Three reads outside an array**, none on sanA's, ubB's, ubC's or ubD's lists:
   - `CRadar::ClipRadarPoly` takes `radarCorners[-1]`, the stack below a local array, when its backward search finds no
@@ -31,7 +31,7 @@ house, so nothing had driven, walked or fought on such a build. ubE played the g
     build left there, and clang 21's and clang 23's frames differ. Fixed: the corners start at the first.
   - `CMenuSystem`'s item searches read `ItemActive` and `Item[0]` at an index before testing it: -1 when scrolling up
     from the first item (seen at the gym's level menu), 12 past a full menu's last. clang 21 and 23 compile them as
-    written; gcc bounds loops by member arrays (ubD, #5355), so they are fixed with #5355's shape: the bound first.
+    written; gcc bounds loops by member arrays (ubD, sa_modern#5355), so they are fixed with sa_modern#5355's shape: the bound first.
   - `CTaskSimpleCarSlowDragPedOut::ProcessPed`'s `pPassengers[-1]` for the driver's door is ubB's
     `GoToCarDoorAndStandStill` case again: `pDriver`, read the same by both compilers. Left.
 - With the three fixes, the clang 21, 22 and 23 runs (foot, drive4) matched in everything hashed, Im3D and Im2D too,

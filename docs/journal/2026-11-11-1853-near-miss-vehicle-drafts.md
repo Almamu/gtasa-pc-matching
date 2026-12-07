@@ -3,7 +3,7 @@
 **Done:** a sweep of the closest vehicle drafts (Automobile, Vehicle, Heli, Planes, cargen, Trailer, QuadBike,
 WaterLevel, Transmission, train) with the parentheses search. Matched: `CAutomobile::ProcessControl` (6b1880),
 `CVehicle::ProcessBikeWheel` (6d73b0), `CVehicle::UpdateTractorLink` (6e0050), `CHeli::ProcessFlyingCarStuff`
-(6c4e60, FAKEMATCH #1776), `CHeli::SearchLightCone` (6c58e0), `CCarGenerator::CheckIfWithinRangeOfAnyPlayers` (6f2f40)
+(6c4e60, FAKEMATCH sa_modern#1776), `CHeli::SearchLightCone` (6c58e0), `CCarGenerator::CheckIfWithinRangeOfAnyPlayers` (6f2f40)
 and `CPlane::FindPlaneCreationCoors` (6cd090). Closer: `ProcessBoatControl` (33 → 16 bytes), `DoSunGlare` (44 → 23),
 `CTrailer::SetupSuspensionLines` (38 → 25).
 

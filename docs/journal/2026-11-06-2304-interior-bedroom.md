@@ -1,7 +1,7 @@
 # 2026-11-06: FurnishBedroom from source
 
 **Done:** `Interior_c::FurnishBedroom`, `Interior_c::Bedroom_AddTableItem` (`sub_593f10`, listed under Interior.cpp) and
-`InteriorGroup_c::Init` (`sub_5947e0`, listed under InteriorBedroom.cpp) match (#190). `src/Game/Interiors/` has the class
+`InteriorGroup_c::Init` (`sub_5947e0`, listed under InteriorBedroom.cpp) match (sa_modern#190). `src/Game/Interiors/` has the class
 headers now, from Android's, whose offsets agree with this binary as far as these use them.
 
 **Learned:** Android's `switch` on the wall is an `if` chain here, `pos >= 1` is `pos > 0`, `infoType` is set first in each arm,

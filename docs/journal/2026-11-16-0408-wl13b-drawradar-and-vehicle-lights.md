@@ -1,6 +1,6 @@
 # 2026-11-16: DrawRadar 45 -> 12 masked, DoVehicleLights measured (wl13b)
 
-**Done:** `CHud::DrawRadar` (58a330, #185) went from 45 to 12 masked (1023 -> 59 bytes, now the original's size) with
+**Done:** `CHud::DrawRadar` (58a330, sa_modern#185) went from 45 to 12 masked (1023 -> 59 bytes, now the original's size) with
 two invented forms, still a draft: the angle split so its only use (`angle -= PI / 4.0f`) follows the `verts`
 constructor, and the altimeter thumb's y written out twice in its `CRect` with no `fThumbY` local. `CVehicle::DoVehicleLights`
 (6e1a60, #22) stays at 74: dead flag blocks reading plain members change no byte, and declaring `lightFxId1` where it

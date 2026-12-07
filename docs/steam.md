@@ -128,7 +128,7 @@ its neighbours) has no callers left and `CControllerConfigManager`'s members 8 b
 whatever the pair; `531f20 ReinitControls`, which Steam's callers of it don't call (inlined or changed); the other
 `likely` drafts and asm rows, whose callers pair only through the matcher's own picks.
 
-Raised later the same day (asmonly, #2498), by the same checks:
+Raised later the same day (asmonly, sa_modern#2498), by the same checks:
 
 | 1.0 | Steam | was | evidence |
 |---|---|---|---|

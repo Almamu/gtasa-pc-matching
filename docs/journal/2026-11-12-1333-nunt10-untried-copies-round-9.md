@@ -1,9 +1,9 @@
 # 2026-11-12: Untried copies, round 9 (nunt10)
 
 **Done:** re-ran round 8's fixed sweep (`sweep7all.py`, `sweep7.py`, `owner.py`, `ulistall.py` without the slot-unit
-filter) over every still-asm game slot, against `build/src` and `build/src-nonmatching`, after #1865, #1910 and #1964
+filter) over every still-asm game slot, against `build/src` and `build/src-nonmatching`, after sa_modern#1865, sa_modern#1910 and sa_modern#1964
 landed. The candidate sets were the same as round 8's; what changed is which emitting units are free. Skipped: units open
-PR #1890 and #1988 touch, units running agents' worktrees touch, and chunks claimed in the last 6 hours by anyone but
+PR sa_modern#1890 and sa_modern#1988 touch, units running agents' worktrees touch, and chunks claimed in the last 6 hours by anyone but
 the landed untried rounds. 32 functions match, each placed by its emitter's object order between already-matched anchors:
 
 - ColModel.cpp (5): `CBoundingBox::GetBoundSphere` const / non-const (`40efb0`, `40efc0`), `GetBoundBox` const /

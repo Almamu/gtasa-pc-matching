@@ -30,7 +30,7 @@ Ped.h, also move Camera.cpp's four pins and most of the others:
 That's at most about 55, mostly overloads PC can't have had. The removals (header-pool's `drop`) that reach the key are
 layout members or placeholders, and CColSphere's constructor, which changes code. None is a real removal.
 
-**Not landed** (#3751). The move would be about 108 of `link7.py --compare`'s COMDATs from another object. After it,
+**Not landed** (sa_modern#3751). The move would be about 108 of `link7.py --compare`'s COMDATs from another object. After it,
 savegame_overlay.cpp's first own function would be 5d1b70, so link7.py would place GenericGameStorage_overlap.cpp ahead of
 it, as the original has.
 

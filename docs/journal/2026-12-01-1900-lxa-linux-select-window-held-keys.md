@@ -1,6 +1,6 @@
-# 2026-12-01: Linux port: the selection window ignores keys held from before it opened (lxa, #4686)
+# 2026-12-01: Linux port: the selection window ignores keys held from before it opened (lxa, sa_modern#4686)
 
-rv9 saw the port's start-up selection window (#4686, rv3's `select_dialog_sdl2.cpp`) not appear within 60 s on a
+rv9 saw the port's start-up selection window (sa_modern#4686, rv3's `select_dialog_sdl2.cpp`) not appear within 60 s on a
 second start, after a first start had chosen Vulkan and saved `Renderer=vulkan`.
 
 **Reproduced** with rv9's own flow (sandboxed: bwrap with its own `/dev`, empty `/run/udev`, no network, null sound;

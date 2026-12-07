@@ -1,11 +1,11 @@
-# 2026-11-25: #3750 (tse) CTaskComplexSeekEntity's members in their header
+# 2026-11-25: sa_modern#3750 (tse) CTaskComplexSeekEntity's members in their header
 
 **Asked:** ord8's census left three TaskSeekEntity.cpp functions out of place because of the class template
 CTaskComplexSeekEntity<T>. libGTASA defines its members in TaskSeekEntity.h, where ours defined them in .cpp files.
 The task was to move them into the header in libGTASA's order with our bodies, measure, pay the count cost if one
 appears, and land the change if every gate passes.
 
-**Baseline:** origin/main 8529b0773 (#4122 and #4123), `matches`. `link7.py --compare`: 178 of 11735 in 82 objects.
+**Baseline:** origin/main 8529b0773 (sa_modern#4122 and sa_modern#4123), `matches`. `link7.py --compare`: 178 of 11735 in 82 objects.
 
 ## What was there
 
@@ -55,7 +55,7 @@ puts the constructor in the class, but the DWARF has it outside.
 ## Result
 
 - `link7.py --compare`: **169 of 11735 in 80 objects** (was 178). COMDATs taken from the wrong run: 0 of 16173.
-  Rebased onto #4124 (spl, 170 on main): **161 of 11735 in 77 of 473 objects**.
+  Rebased onto sa_modern#4124 (spl, 170 on main): **161 of 11735 in 77 of 473 objects**.
 - ord4's bsscmp over the 16 units that read the header: the `.bss` name order is the same in every one.
 - Scratch sweep over those 16 units: 19 to 10.
 - Count windows on the final tree, before the rebase: EventHandler.cpp's 4c2610 matches at -32 to +1, PedGroup.cpp's

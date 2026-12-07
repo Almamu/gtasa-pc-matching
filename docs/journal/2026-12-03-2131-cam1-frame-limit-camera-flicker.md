@@ -1,4 +1,4 @@
-# 2026-12-03: The camera's flicker and the frame limiter's uneven frames are PC's pacing; a frame limit to pick (#4932, cam1)
+# 2026-12-03: The camera's flicker and the frame limiter's uneven frames are PC's pacing; a frame limit to pick (sa_modern#4932, cam1)
 
 **Done.** The user saw the Linux port's camera flicker and lag behind CJ while walking (frame limiter off, Vulkan,
 RX 5700 XT), and uneven frame times with the limiter on. Measured headless (Xvfb :200+, bwrap, null audio) with a

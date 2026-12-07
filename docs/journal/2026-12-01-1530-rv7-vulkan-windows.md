@@ -1,7 +1,7 @@
-# 2026-12-01: Vulkan in the clang-built Windows exe, with SPIR-V compiled on the host (rv7, #4724)
+# 2026-12-01: Vulkan in the clang-built Windows exe, with SPIR-V compiled on the host (rv7, sa_modern#4724)
 
-Part of #4682 (renderer options, non-matching builds only), on rv5's OpenGL in the Windows exe (#4726, #4688) and
-rv1's/rv4's Vulkan backend (#4687, #4716-#4718). The user's choice (2026-12-01, #4724): **the SPIR-V is compiled on the
+Part of sa_modern#4682 (renderer options, non-matching builds only), on rv5's OpenGL in the Windows exe (sa_modern#4726, sa_modern#4688) and
+rv1's/rv4's Vulkan backend (sa_modern#4687, sa_modern#4716-#4718). The user's choice (2026-12-01, sa_modern#4724): **the SPIR-V is compiled on the
 build's host**, nothing of shaderc or glslang is built for Windows.
 
 **Done:**

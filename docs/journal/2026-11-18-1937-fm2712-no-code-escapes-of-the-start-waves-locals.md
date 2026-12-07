@@ -1,12 +1,12 @@
 # 2026-11-18: fm-2712, forms that might escape 6e91d0's four Start*Waves locals without code
 
-Notes only, for #2712. `CWaterLevel::RenderHighDetailWaterRectangle_OneLayer` (6e91d0) still matches through the
+Notes only, for sa_modern#2712. `CWaterLevel::RenderHighDetailWaterRectangle_OneLayer` (6e91d0) still matches through the
 `if (0)` stand-in, and the code is unchanged.
 
 **Done**
 - The original's copies (`mov eax, [P1+x]; mov [slot], eax`) sit at the declarations, interleaved with the delta
   computations, and no second store to those slots appears. So a second definition can't explain them. Only an escape
-  can, as #2623 found.
+  can, as sa_modern#2623 found.
 - Each variant replaced the stand-in block. Results from `try-func.py ... 6e91d0`:
 
 | variant | result |
@@ -32,5 +32,5 @@ Notes only, for #2712. `CWaterLevel::RenderHighDetailWaterRectangle_OneLayer` (6
   have no row for it (3495 to 3573). The local-flag form is no less invented than `if (0)`, so the tag stays.
 
 **Next**
-- #2712 stays open. Closing it needs the original's text for libGTASA's rowless lines 3496-3572. Without that, a
+- sa_modern#2712 stays open. Closing it needs the original's text for libGTASA's rowless lines 3496-3572. Without that, a
   plain form would have to make cl 13 keep the four copies, and none of the forms above does.

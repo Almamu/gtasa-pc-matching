@@ -1,6 +1,6 @@
 # 2026-12-05: (nixA) the Xvfb nix shell builds the i386 port; Vulkan on a GPU under Xvfb documented
 
-#4848's investigation (vkA, the i386 port's Vulkan renderer on RADV under Xvfb) hit three problems with how the port is
+sa_modern#4848's investigation (vkA, the i386 port's Vulkan renderer on RADV under Xvfb) hit three problems with how the port is
 run. None of them was in the game. This entry fixes the first and documents the other two.
 
 ## Done
@@ -33,4 +33,4 @@ run. None of them was in the game. This entry fixes the first and documents the 
 
 ## Next
 
-- Nothing here. #4848 itself stays open: vkA couldn't reproduce it (see its comment there).
+- Nothing here. sa_modern#4848 itself stays open: vkA couldn't reproduce it (see its comment there).

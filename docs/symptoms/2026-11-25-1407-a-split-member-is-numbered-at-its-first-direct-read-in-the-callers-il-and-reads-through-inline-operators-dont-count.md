@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** a sum or product of a vector's members loads them in the wrong order, the commute log shows the split
 members' `$n` numbers on the wrong side of another operand's, and the members are already used earlier in the
 function, through `-=`, `*` or another CVector operator. So it looks as if the earlier use should have numbered them.
-A dead block that reads them is what matched (#2739, CRope::Update 557530; #2748, CReplay::ProcessLookAroundCam
+A dead block that reads them is what matched (sa_modern#2739, CRope::Update 557530; gtasa-windows-matching#8, CReplay::ProcessLookAroundCam
 45d760).
 
 **Try:** count only direct member reads in the function's own text. cl 13 numbers a split member at its first

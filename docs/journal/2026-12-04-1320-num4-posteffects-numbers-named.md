@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) the post effects' numbers named (#4452)
+# 2026-12-04: (num4) the post effects' numbers named (gtasa-windows-matching#32)
 
 PostEffects.cpp's literals are the members' initial values, screen quads, colours and the heat haze settings.
 

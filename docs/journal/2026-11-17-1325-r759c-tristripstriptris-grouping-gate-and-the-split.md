@@ -1,12 +1,12 @@
 # 2026-11-17: r759c, 759790's arms without the block grouping
 
 **Done:** TriStripStripTris (759790) is unchanged (88, 36 with registers and stack masked, against the exe), notes
-only. I tested #3031's levers on scratch copies of the logging C2, with the GroupBlocks gate patched (the threshold,
+only. I tested sa_modern#3031's levers on scratch copies of the logging C2, with the GroupBlocks gate patched (the threshold,
 the jump, and a cave that skips the grouping for one round size). I didn't use IDA. I only disassembled 40
 instructions of my own copy (ida/r759c/C2.DLL) with objdump to find the gate.
 
 **Learned:** the block-count lever is dead. The counter is 127 or more, and the bytes are the same with the gate at
-127. #3031's condition is also wrong: with bestOffset's 16-range round sent down the one-by-one path, its arms 2 to 5
+127. sa_modern#3031's condition is also wrong: with bestOffset's 16-range round sent down the one-by-one path, its arms 2 to 5
 still store to the home with refs=0 and no kill at any arm. The split itself drops those defs' cost. Source levers
 tried (r.py, about 17 s each): the join ahead of the tests through gotos (VC6's colour order puts it after the arms
 again: same bytes, or 37 masked); trisUsedTemp ahead of the tests (bestOffset drops with currentAttempt in a round

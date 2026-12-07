@@ -1,4 +1,4 @@
-# 2026-11-23: #3751 (cpy) inline copies from another object, and the IAT's last two slots
+# 2026-11-23: sa_modern#3751 (cpy) inline copies from another object, and the IAT's last two slots
 
 **Job:** under `link7.py --emulate-order`, the .text copies LINK takes from an earlier object than the original's
 (carctrl.cpp's run at 4207a0, `powf`, the DPad JustDowns, GetTimeStepInSecondsNonClipped, GetAnimLoopStart), and
@@ -8,7 +8,7 @@ AEPCTrackLoader.cpp's `lstrcatA`/`lstrcpyA` (lnk5's last 2 IAT slots).
 
 | | main | branch |
 |-|-|-|
-| .text in place | 9.05%, first drift 4207a0 (carai.cpp's extra copies ahead of carctrl.cpp's) | 9.03%, first drift 460630 (replay.cpp's `ScaleAllForced`, FAKEMATCH #2781, unc's) |
+| .text in place | 9.05%, first drift 4207a0 (carai.cpp's extra copies ahead of carctrl.cpp's) | 9.03%, first drift 460630 (replay.cpp's `ScaleAllForced`, FAKEMATCH gtasa-windows-matching#9, unc's) |
 | .rdata / .data | 15.21% from 859f2c / 73.12% from 8d21f8 | the same |
 | IAT slots out of the dump's order | 2 | 0 |
 | COMDATs from another object (`--compare`'s count) | 7 | 3 |
@@ -35,7 +35,7 @@ put some later inputs back in phase by chance.
   the precompiled inline that calls another inline arrived at Camera.cpp's 380th function, the leaf form at its 7th,
   so CHandShaker::Process no longer waits. Camera.cpp's source order was arranged for the old timing (CHandShaker::Process is
   defined after CIdleCam::Init, the original has it right after CHandShaker::Reset). Moving it there keeps every byte,
-  but it only gets 82 to 81. The file needs reordering as a whole under the new timing: it's unc's (#3901) and hdr's
+  but it only gets 82 to 81. The file needs reordering as a whole under the new timing: it's unc's (sa_modern#3901) and hdr's
   (precompiled header) ground, so it's left for them, at a cost of 14 functions out of place. The original's form is
   the leaf, so a better order has to start from that form, not from the old one.
 - *powf (46fff0).* It's a tool fix, not a source one. ld's map gives C names without their underscore, and

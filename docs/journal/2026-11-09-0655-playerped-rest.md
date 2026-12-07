@@ -1,6 +1,6 @@
-# 2026-11-09: PlayerPed.cpp's leftovers (#243)
+# 2026-11-09: PlayerPed.cpp's leftovers (sa_modern#243)
 
-**Done:** after #838 and #927, FindTargetPriority (the old draft), KeepAreaAroundPlayerClear, ProcessWeaponSwitch,
+**Done:** after sa_modern#838 and sa_modern#927, FindTargetPriority (the old draft), KeepAreaAroundPlayerClear, ProcessWeaponSwitch,
 Compute3rdPersonMouseTarget, FindNextWeaponLockOnTarget and DrawTriangleForMouseRecruitPed match, and so do two of the
 file's used inlines, `CTaskSimpleUseGun::GetIsReloading` (sub_609340) and `CTaskComplexSmartFleeEntity::GetFleeEntity`
 (sub_609370). ProcessAnimGroups (one byte) and FindWeaponLockOnTarget (125 bytes) are drafts.
@@ -12,7 +12,7 @@ local sharing a parameter's register, results arrays larger than their count, 2D
 switch-with-assignments form.
 
 **Decided:** `CDarkel::FrenzyOnGoing` is redeclared as `bool` in PlayerPed.cpp as hud.cpp does, as darkel.h's is int32 for
-its draft. `CPlaceable::GetRight` gets the #1078 file-local inline for DrawTriangleForMouseRecruitPed.
+its draft. `CPlaceable::GetRight` gets the sa_modern#1078 file-local inline for DrawTriangleForMouseRecruitPed.
 
 **Next:** SetRealMoveAnim (0xaa0) and ProcessControl (0xe20) weren't tried; sub_609360 (`return m_pAnim` at 0x2c) is
 probably `CTaskSimpleUseGun`'s inline `GetAnim()`, which ProcessControl would emit. The other stubs (sub_6096F0, sub_609700,

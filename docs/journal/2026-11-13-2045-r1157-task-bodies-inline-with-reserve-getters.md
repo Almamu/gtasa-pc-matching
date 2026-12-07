@@ -1,11 +1,11 @@
-# 2026-11-13: the rest of #1157's task bodies inline, paid for with five reserve getters (r1157)
+# 2026-11-13: the rest of sa_modern#1157's task bodies inline, paid for with five reserve getters (r1157)
 
 **Done.** `CTaskComplexStealCar::Clone` / `GetTaskType` (TaskCar.h) and the `GetTaskType` of `CTaskSimpleGunControl`,
 `CTaskSimpleFightingControl`, `CTaskComplexKillPedOnFootArmed` and `CTaskSimpleGangDriveBy` (TaskAttack.h) are inline
-again, as Android has them. With #2311's BeInGroup pair, all of #1157's out-of-line task bodies are back in their
+again, as Android has them. With sa_modern#2311's BeInGroup pair, all of sa_modern#1157's out-of-line task bodies are back in their
 headers. Everything still matches (full build, `try-func --all` 0 failed, `--nonmatching` builds).
 
-**Room bought with the reserve (#2109).** The six bodies put Camera.cpp's three count-fragile functions together only at
+**Room bought with the reserve (sa_modern#2109).** The six bodies put Camera.cpp's three count-fragile functions together only at
 N = 54-55 (9-10 symbols fewer). A test of every split of 0-12 dropped getters over WeaponInfo.h (4),
 CAnimBlendStaticAssociation (3) and CAnimBlendAssociation (5) showed that Camera.cpp depends only on how many are
 dropped, not on which: 0-2 fail, 3-7 all match (76 of 76 splits), 8-12 all fail. So every critical symbol of 518500,
@@ -36,7 +36,7 @@ shopping's and train's small numbers are narrow pits (2 bad counts and 1 bad cou
 or 3 fewer (train, one getter) are fine again. Both move with WeaponInfo.h and AnimBlendAssociation.h alike, so no choice
 of getters spares them.
 
-**Left on #1157:** the CHandShaker class declared in Camera.cpp instead of Camera.h (agents can't edit Camera.cpp),
+**Left on sa_modern#1157:** the CHandShaker class declared in Camera.cpp instead of Camera.h (agents can't edit Camera.cpp),
 EventHandler.cpp's 34-declaration pad, and TaskCollisionResponse.cpp's two classes kept out of TaskAnims.h.
 
 **Reserve now:** 7 getters, WeaponInfo.h's GetCanAim / GetOnlyFreeAim / GetFirstPerson / GetHeavy and

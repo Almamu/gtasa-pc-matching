@@ -1,6 +1,6 @@
-# 2026-12-05: forklift forks, ramps, the ladder and the Hydra's nozzles move at every frame rate (GTA_FIXES, fps9, #4956)
+# 2026-12-05: forklift forks, ramps, the ladder and the Hydra's nozzles move at every frame rate (GTA_FIXES, fps9, sa_modern#4956)
 
-Part of #4956. The user, at high frame rates: "forklift movement up and down is really slow". The reference for these
+Part of sa_modern#4956. The user, at high frame rates: "forklift movement up and down is really slow". The reference for these
 fixes is 25 fps.
 
 **Measured.** A scratch test block on the scene hook (fps8's harness, not committed): each vehicle made on LS
@@ -8,7 +8,7 @@ airport's south runway with CJ in it at player status, the right stick (Num8/Num
 12 s, +128 for 12 s and -128 for 12 s. Every frame is exactly 1000/R ms of game time; uncapped is the headless i386
 port's own rate (about 2,500-3,400 fps). Logged every frame: `m_nSuspensionHydraulics`. The time from the stick's
 change until the part stops at its limit (0, 2500; 20000 for the hoist, 5000 for the nozzles). "PC" is main's code,
-which is PC's here; the firela is main's (#5128 lets the player raise its ladder).
+which is PC's here; the firela is main's (sa_modern#5128 lets the player raise its ladder).
 
 | part | 25 fps | 60 | 120 | 300 | 1000 | uncapped | fix, every rate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,4 +41,4 @@ their arguments twice: a first try inside `MAX` carried the fraction twice a fra
 when lowered at 0). The angle itself isn't saved (`CAutomobile::Save` keeps the damage and the vehicle's save
 structure), so saves are unaffected; a vehicle loaded from a save is constructed afresh.
 
-Nothing here is main.scm's, so there's nothing for #5055.
+Nothing here is main.scm's, so there's nothing for sa_modern#5055.

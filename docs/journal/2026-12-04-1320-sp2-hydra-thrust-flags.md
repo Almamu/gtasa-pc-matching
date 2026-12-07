@@ -1,4 +1,4 @@
-# 2026-12-04: the Hydra's thrust matrices get clean RenderWare flags (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: the Hydra's thrust matrices get clean RenderWare flags (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed Hydra's jet thrusters not displaying due to an uninitialized variable in RwMatrix"
 (SilentPatch for GTA SA, MIT, by Silent, used with his permission; that fix by B1ack_Wh1te), rewritten as plain source
@@ -21,4 +21,4 @@ copies the other operand when one has `rwMATRIXINTERNALIDENTITY`, so with that b
 (08f5391c with the fixes): stack garbage, as read, but with the identity bit clear in these runs, so the missing
 thrust itself wasn't seen. That the bit hides the thrust is read from `RwMatrixMultiply`, not watched.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

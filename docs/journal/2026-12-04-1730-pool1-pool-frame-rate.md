@@ -1,6 +1,6 @@
-# 2026-12-04: the pool game at high frame rates: the shot is the script's, the english is the game's (GTA_FIXES, pool1, #4956)
+# 2026-12-04: the pool game at high frame rates: the shot is the script's, the english is the game's (GTA_FIXES, pool1, sa_modern#4956)
 
-Part of #4427 and #4956. The user, playing the 64-bit Linux port uncapped: in the pool game "balls do not move"
+Part of sa_modern#4427 and sa_modern#4956. The user, playing the 64-bit Linux port uncapped: in the pool game "balls do not move"
 when CJ shoots. The reference for these fixes is 25 fps (the user's choice).
 
 **Measured.** A scratch hook added to `scene-hook.patch` (not committed) puts CJ by the pool table of the Lil'
@@ -28,7 +28,7 @@ frame the drawn cue `247@` follows it by a third of the gap (at least 0.01) and 
 target passes 0.25 the shot is `(246@ - 247@) / 0.1` m/s. The shot is the cue's lag, and the lag is a frame's: above
 ~31 fps the cue snaps every frame and the shot is one frame's mouse movement, 1/fps. Also per frame there: slow balls
 (under 0.05 m/s) damped by 0.9, the cue ball's english decayed by 0.98, the cue tip cursor moved 5 units. main.scm's
-own bugs are out of scope here (#5055, written up there with offsets); no game-side change fixes the lag without
+own bugs are out of scope here (sa_modern#5055, written up there with offsets); no game-side change fixes the lag without
 bending other scripts.
 
 **The game's part.** Two script commands scale a one-off speed by the frame's time step, as if it were an
@@ -48,6 +48,6 @@ the handler, against what POOL2 asked:
 **The change.** Under `#if defined(GTA_FIXES)`, in script8.cpp: both handlers scale by `SCRIPT_ONE_OFF_TIME_STEP`,
 2.0, PC's 25 fps frame, in place of `CTimer::GetTimeStep()`; at 25 fps nothing changes. `SET_CAR_ROTATION_VELOCITY`
 (script11.cpp; DRUGS1, DRUGS4, CAT2, DESERT9, FINALEC) has the same scaling and is left for its own check. This
-doesn't make the balls move at high rates: that's POOL2's, #5055.
+doesn't make the balls move at high rates: that's POOL2's, sa_modern#5055.
 
 SilentPatch was checked (its source and changelogs): nothing on pool.

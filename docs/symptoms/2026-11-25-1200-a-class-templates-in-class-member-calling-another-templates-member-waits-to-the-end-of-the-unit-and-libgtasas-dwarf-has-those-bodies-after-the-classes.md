@@ -5,7 +5,7 @@ Family: order
 **Symptom:** a unit's functions that call a class template's member (CLinkList's `Init`, `Insert` or `Remove`) come
 out at the end of the unit, with every function that calls them, though nothing they call is defined later in the text.
 ord6's rule ([11-24-1058](2026-11-24-1058-an-inline-that-calls-an-inline-whose-body-comes-later-is-compiled-at-the-end-of-the-unit-and-no-il-releases-its-callers.md))
-doesn't show it: `CLink<T>`'s `Insert` and `Remove` are defined in `CLink`'s class, above `CLinkList`. ord8 (#3750) saw
+doesn't show it: `CLink<T>`'s `Insert` and `Remove` are defined in `CLink`'s class, above `CLinkList`. ord8 (sa_modern#3750) saw
 it in Collision.cpp, where `CCollision::Init`, both `CalculateTrianglePlanes`/`RemoveTrianglePlanes` and the three
 line-of-sight functions were held (6 out of place), in streaming.cpp (`CStreaming::AddEntity` and `RemoveEntity`) and
 in AnimManager.cpp. Only the members that call `CLink`'s waited: `Shutdown`, `GetFirst` and `GetLast` came out in

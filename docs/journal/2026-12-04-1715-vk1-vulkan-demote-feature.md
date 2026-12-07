@@ -1,4 +1,4 @@
-# 2026-12-04: Vulkan enables shaderDemoteToHelperInvocation for the precompiled SPIR-V (vk1, #4719)
+# 2026-12-04: Vulkan enables shaderDemoteToHelperInvocation for the precompiled SPIR-V (vk1, sa_modern#4719)
 
 **Found** with the Khronos validation layer on the user's laptop (the clang exe, x64, GTX 1050 and HD 630):
 `VUID-VkShaderModuleCreateInfo-pCode-08740`, "SPIR-V Capability DemoteToHelperInvocation was declared" without the

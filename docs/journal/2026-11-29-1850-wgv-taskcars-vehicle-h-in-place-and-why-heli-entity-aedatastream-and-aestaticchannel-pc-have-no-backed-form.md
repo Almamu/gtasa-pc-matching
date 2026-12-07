@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (wgv) TaskCar's Vehicle.h in place; Heli, Entity, AEDataStream and AEStaticChannel_PC have no backed form
+# 2026-11-29: sa_modern#3751 (wgv) TaskCar's Vehicle.h in place; Heli, Entity, AEDataStream and AEStaticChannel_PC have no backed form
 
-**Asked (maintainer, cpo7's packages #3751 7260354499):** WP-G, the generated members in AEDataStream.cpp
+**Asked (maintainer, cpo7's packages sa_modern#3751 7260354499):** WP-G, the generated members in AEDataStream.cpp
 (`ISequentialStream()` 4dc480, `IStream()` 4dc5a0) and AEStaticChannel_PC.cpp (`??_G` 4f1020); WP-V, copies-only
 include lines for Vehicle.h's copies in TaskCar.cpp (`UsesTandemSeating` 63a010) and Heli.cpp
 (`SetMatrixForOrientation` 6c4130), and PtrList.h's in Entity.cpp (`CPtrListSingleLink::Remove` 533610).
@@ -27,7 +27,7 @@ Camera.h still came after it. Both lines are moves, not additions, and they're u
 |-|-|-|-|
 | measured | 177 → **176** (TaskCar.obj 1 → 0) | 30,674 → **30,480** (29,128 → 28,934) | 0x425284 → 0x425315; objects laid out 827 → 828 |
 
-After merging main 253ebc2c3 (#4381, #4383, #4384): 174 copies, image 28,415 bytes differ (26,869 patched), `.text`
+After merging main 253ebc2c3 (sa_modern#4381, sa_modern#4383, sa_modern#4384): 174 copies, image 28,415 bytes differ (26,869 patched), `.text`
 in place 0x4257ea, 830 objects laid out, bssdump 0 of 473 against 06c982972's.
 
 These stay the same: the bytes (build `matches`), bssdump (0 of 473 objects differ), `.rdata` and `.data`. TaskCar.cpp

@@ -2,8 +2,8 @@
 
 Family: floats
 
-**Symptom:** a VC6 (RenderWare) float sum needs brackets that change nothing in C (the skin blends, #2715 #2762
-#2799), and a plainer stand-in is wanted. This is crL's cl 13 rule R2 (#3641) measured for VC6.
+**Symptom:** a VC6 (RenderWare) float sum needs brackets that change nothing in C (the skin blends, sa_modern#2715 sa_modern#2762
+sa_modern#2799), and a plainer stand-in is wanted. This is crL's cl 13 rule R2 (sa_modern#3641) measured for VC6.
 
 **Measured** (crQ, 2026-11-21, `commute` lines of `o->x = m->_11 * i->x + m->_12 * i->y + m->_13 * i->z` with the first
 product respelled, then in Blend1Weight's context):

@@ -24,5 +24,5 @@ address-taken local gives every call outside an EH state its alias
 in it and is live from the first call to the last. A block of its own after the call, holding a local built by an
 inline constructor (no code), becomes the last group instead and frees the `$T`. `CAutomobile::ProcessBuoyancy`
 (6a8c00) matches with `{ CVector vecSplash(0.0f, 0.0f, 0.0f); }` after GetSpeed in the dry wheel loop, where Android's
-line table has 68 lines with no rows (FAKEMATCH #2552, as #2403). Declaring the local in GetSpeed's own block doesn't
+line table has 68 lines with no rows (FAKEMATCH sa_modern#2552, as sa_modern#2403). Declaring the local in GetSpeed's own block doesn't
 do it: that block's group still has the `$T`.

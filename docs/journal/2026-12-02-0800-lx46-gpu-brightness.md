@@ -1,6 +1,6 @@
-# 2026-12-02: Linux port: the GPU's "2 levels brighter" frames were an unsettled colour filter (lx46, #4792)
+# 2026-12-02: Linux port: the GPU's "2 levels brighter" frames were an unsettled colour filter (lx46, sa_modern#4792)
 
-The task: #4792. In rv14's matrix (#4732) the port's frames on the RX 5700 XT (radeonsi, RADV) were about 2 levels
+The task: sa_modern#4792. In rv14's matrix (sa_modern#4732) the port's frames on the RX 5700 XT (radeonsi, RADV) were about 2 levels
 brighter than the same build on llvmpipe/lavapipe, on GL ES 2 and Vulkan alike. Was it the GPU's rounding (blend,
 dither, sRGB, the gamma ramp) or the port?
 
@@ -17,9 +17,9 @@ dither, sRGB, the gamma ramp) or the port?
    time. Until then the colour filter's extra multiplier is above 1 (1.06 at ready on the GPU) and the frame is
    brighter.
 
-#4732 turned the frame limiter off from "applied" to measure frame rates. The hook's 200 settling frames were then
-about 2 s of game time at the GPU's 110 fps, against about 6 s at llvmpipe's 30-35 fps. Before #4732 the limiter held every
-run to at most `RsGlobal.maxFPS` (30), so win1's real D3D9 frames (#4762) and the earlier comparisons were taken settled.
+sa_modern#4732 turned the frame limiter off from "applied" to measure frame rates. The hook's 200 settling frames were then
+about 2 s of game time at the GPU's 110 fps, against about 6 s at llvmpipe's 30-35 fps. Before sa_modern#4732 the limiter held every
+run to at most `RsGlobal.maxFPS` (30), so win1's real D3D9 frames (sa_modern#4762) and the earlier comparisons were taken settled.
 
 **The fix** is in `scene-hook.patch`, a test tool, not port code. "ready" now waits for 200 frames and also
 15 s of game time since "applied" (`$GTASA_SCENE_SETTLE_MS`). That covers the multiplier's whole range, 0.35 / 0.0005
@@ -47,5 +47,5 @@ scratch build:
   against their own BC1 decode;
 - radeonsi's 16-bit `mediump` (`AMD_DEBUG=nofp16`): no change, and Vulkan has no precision qualifiers anyway.
 
-Real D3D9 on the GTX 1050 sides with llvmpipe in those two scenes. It is left on #4792 as a finding: at most about
+Real D3D9 on the GTX 1050 sides with llvmpipe in those two scenes. It is left on sa_modern#4792 as a finding: at most about
 1 level, and only in some scenes.

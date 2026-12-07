@@ -14,7 +14,7 @@
     are 6-7. Every form with the original's layout reaches the i == iHighestY jmp first.
   - 4d47f0 `CAnimManager::LoadAnimFile` (44): the DWARF has no aggregate for Y6e (iAllocSize and iFlags are int32s).
     Two statement splits and one reorder make no change.
-- Skipped 5d8590, as open PR #2498 changes CustomCarEnvMapPipeline.cpp.
+- Skipped 5d8590, as open PR sa_modern#2498 changes CustomCarEnvMapPipeline.cpp.
 
 **Learned**
 - line-diff can tell a conversion's spelling from its columns. For `a / n` with an int n, the divide's row and the

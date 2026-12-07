@@ -1,12 +1,12 @@
-# 2026-12-01: Linux port: lx23's Xvfb stalls and the user's single-digit fps are the window losing the focus (lx24, #4681)
+# 2026-12-01: Linux port: lx23's Xvfb stalls and the user's single-digit fps are the window losing the focus (lx24, sa_modern#4681)
 
-lx23 saw two hangs on Xvfb while measuring #4654 (#4669) and left them: the logo movie stalling unless a key was sent,
+lx23 saw two hangs on Xvfb while measuring sa_modern#4654 (sa_modern#4669) and left them: the logo movie stalling unless a key was sent,
 and the game drawing nothing about 30 s into play with its main thread idle while Return keys were sent. And the
-user's own logs (`portrun-game3.log`, `portrun-game5.log`, RX 5700 XT on Wayland, before #4669) have `GTASA_PORT_RATE`
+user's own logs (`portrun-game3.log`, `portrun-game5.log`, RX 5700 XT on Wayland, before sa_modern#4669) have `GTASA_PORT_RATE`
 lines of 7.6, 6.5, 1.6, 33 and 2.2 fps.
 
-**Not a missed wake-up.** #4669's condition variable was the first suspect. Neither hang came back, with or without
-it (origin/main before #4669, and lx23's branch), on Xvfb/llvmpipe and on the RX 5700 XT offscreen:
+**Not a missed wake-up.** sa_modern#4669's condition variable was the first suspect. Neither hang came back, with or without
+it (origin/main before sa_modern#4669, and lx23's branch), on Xvfb/llvmpipe and on the RX 5700 XT offscreen:
 
 - no input: the logo ends at 15.40 s of movie time and the titles at 88.80 s (their lengths, 15.37 and 88.79 s), in
   every run, both builds;

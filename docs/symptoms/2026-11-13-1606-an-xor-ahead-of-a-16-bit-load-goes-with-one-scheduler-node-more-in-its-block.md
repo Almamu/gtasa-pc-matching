@@ -14,6 +14,6 @@ gk = 7; ... n = t + 1; if (n >= num) n = 0; return nodes[n].x;`) the `xor eax, e
 after the load and gone with three or more. In `CTrain::ProcessControl` (6f86a0) one bracket pair more in the block,
 either `CurrentDist = (pTrackNodes_T[CurrentNode].GetLengthFromStart());` at the rear loop's entry or the getter's own
 body bracketed in train.h (`return (LengthFromStart / 3.0f);`, as GetCoorsX's already was), took the `xor` away and
-put the `fild`'s store where the original has it: a bracket is a `#615` pseudo-instruction for the scheduler
+put the `fild`'s store where the original has it: a bracket is a `sa_modern#615` pseudo-instruction for the scheduler
 (2026-11-13-0353), which counts as one more node though it emits nothing. So the original has a paren node (a bracket,
 a named single-use float, an inline helper's bracketed return) in that block that the draft lacks.

@@ -10,7 +10,7 @@ and then assigning it: `CWeaponEffects::Render` (0xf16 to 0xf24 bytes of 0xf30, 
 `CCollision::ProcessSphereTriangle` (247 to 211 differing instructions, stack offsets aside) and `CBike::ProcessControl`
 (40 to 31). The other drafts' comments now say what was tried.
 
-**Learned:** under cl 13 the placement and order of scalar declarations changes nothing at all, unlike VC6 (#1909): see
+**Learned:** under cl 13 the placement and order of scalar declarations changes nothing at all, unlike VC6 (sa_modern#1909): see
 docs/symptoms/2026-11-12-0406-*. What moves the frame is the form of class-type locals (a temporary or not) and, a
 little, where they're declared. Two drafts' frames are explained but not fixed: `ProcessCommands100To199`'s extra 12
 bytes are IS_POINT_ON_SCREEN's CVector temporary (TempCoors in its place gives the 0x38 frame but moves other slots),

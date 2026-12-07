@@ -15,9 +15,9 @@ slots or a constant's register.
 | Function | The range that was short | The split | Do the bytes decide it? |
 |---|---|---|---|
 | `CReplay::IsThisVehicleUsedInRecording` (45de40) | the buffer (86) and the offset (72) against `pPacket` (100), and the index against the switch's value | the vehicle test once per `case` label, six bodies | yes: one body, 1+5, 2+4 and three to five bodies don't match. No tag; Android has no replay code |
-| `CTaskComplexSmartFleePoint::ControlSubTask` (65c1e0) | `pReturnTask` (16) against the wander block's `pPed` (21) | `pReturnTask = m_pSubTask` at the end of the direction test's block and in an `else`, where Android has it after the `if` | no: the `if` inverted matches, and probes say five other blocks would do. FAKEMATCH #2237 |
-| `CVehicleModelInfo::CreateInstance` (4c9680) | the frame: `pParentFrame` 4 references against `pClump`'s 5 | `GetFrameFromId` from two ifs (bike or BMX, then below boat) | no: 1+2 and three arms match too. FAKEMATCH #2238 |
-| `CEntity::IsEntityOccluded` (71fae0) | `bVisible` (48) against the occluder's address (`tv998`, 50) | the first corner's three tests as three arms that each set `bVisible` | the count yes (1+2 and 2+1 don't match), the place no (the fifth corner's test, or the second's or third's in four arms, match too). FAKEMATCH #2244 |
+| `CTaskComplexSmartFleePoint::ControlSubTask` (65c1e0) | `pReturnTask` (16) against the wander block's `pPed` (21) | `pReturnTask = m_pSubTask` at the end of the direction test's block and in an `else`, where Android has it after the `if` | no: the `if` inverted matches, and probes say five other blocks would do. FAKEMATCH sa_modern#2237 |
+| `CVehicleModelInfo::CreateInstance` (4c9680) | the frame: `pParentFrame` 4 references against `pClump`'s 5 | `GetFrameFromId` from two ifs (bike or BMX, then below boat) | no: 1+2 and three arms match too. FAKEMATCH sa_modern#2238 |
+| `CEntity::IsEntityOccluded` (71fae0) | `bVisible` (48) against the occluder's address (`tv998`, 50) | the first corner's three tests as three arms that each set `bVisible` | the count yes (1+2 and 2+1 don't match), the place no (the fifth corner's test, or the second's or third's in four arms, match too). FAKEMATCH sa_modern#2244 |
 
 - 65c1e0 also needed both differences as `FromSubtract` (the second was an assignment), and 71fae0 the second and
   third corners as `if (bVisible || ...)`, which the bytes decide (the original's `jne` goes to the store).

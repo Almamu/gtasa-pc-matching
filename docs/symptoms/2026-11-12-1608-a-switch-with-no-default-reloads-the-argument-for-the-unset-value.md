@@ -7,7 +7,7 @@ Family: flow
 **Symptom:** a `switch` on an argument, dispatched with `sub eax, n; je; dec eax; jne`, has a block of its own for the
 values no case takes: `mov eax, [esp + 4]` (the argument again), then the function's common tail (`add eax, 45h; ret`).
 Yours switches on a copy (`mov ecx, eax; sub ecx, n; ...`) and the no-case values jump into another arm's tail, with the
-argument still in `eax`. `CWeaponInfo::GetSkillStatIndex` (743cd0, #331) was 40 bytes off that way, written with
+argument still in `eax`. `CWeaponInfo::GetSkillStatIndex` (743cd0, sa_modern#331) was 40 bytes off that way, written with
 `default: nWeaponIndex = WeaponType; break;`, through several passes.
 
 **Cause:** the original has no `default`. Every weapon the function's range test lets through has a case, so the

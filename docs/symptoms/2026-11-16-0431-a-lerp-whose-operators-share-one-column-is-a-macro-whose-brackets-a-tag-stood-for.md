@@ -3,7 +3,7 @@
 Family: floats
 
 **Symptom:** a matched function needs a bracket round one argument or right-hand side that changes nothing in C++
-(FAKEMATCH, #1766's kind), and libGTASA's rows put every float operation of that expression (the subtraction, the
+(FAKEMATCH, sa_modern#1766's kind), and libGTASA's rows put every float operation of that expression (the subtraction, the
 multiply and the add of a lerp, or a random fraction's modulo, multiplies and add) at one column, the argument's or the
 right-hand side's first, where a written-out expression has a row at each operator. A scan of every tagged function's
 rows for lines whose two or more `vadd`/`vsub`/`vmul`/`vdiv` sit at one column (`lines.py --cols`, files under `.h`
@@ -20,7 +20,7 @@ those functions were already written out and matching, and it found nothing for 
 `Process_Editor`'s Beta step (50f3f0) aren't a macro's (the rows have the constant ahead of XValues at their own
 columns, and only `(DEGTORAD(1.5f) * XValues) / 19.0f` also matches, a bracket still).
 
-**The same two macros in matching code (lds16, #3885).** The macros fit untagged code too, and changed nothing in the
+**The same two macros in matching code (lds16, sa_modern#3885).** The macros fit untagged code too, and changed nothing in the
 bytes there. lds16 wrote the sine-eased lerp as `UNK_MACRO_51B850` in the eased branches of
 `CCamera::ProcessVectorTrackLinear(float)` (50d350) and `ProcessVectorMoveLinear(float)` (50d430), with rows
 16929/16930:27 and 16950/16951:26, one column at the right-hand side's start. It did the same for both angles of
@@ -38,7 +38,7 @@ isn't evidence for any one line
 ([11-14-0243](2026-11-14-0243-a-line-0-row-on-plain-code-is-two-copies-clang-hoisted-or-merged.md)). Only Android's
 and ProcessSlerp's forms suggest the macro there.
 
-The product in `UNK_MACRO_51A740` changed after this: rsw10 (#3917) wrote it `(a) + (t) * ((b) - (a))`, because only
-that order lets the z lines' tails merge as libGTASA's do. mbo (#3922) found 51B850's outer order pinned the same way.
+The product in `UNK_MACRO_51A740` changed after this: rsw10 (sa_modern#3917) wrote it `(a) + (t) * ((b) - (a))`, because only
+that order lets the z lines' tails merge as libGTASA's do. mbo (sa_modern#3922) found 51B850's outer order pinned the same way.
 How the rows show a one-column macro's order is in
 [11-23-1012](2026-11-23-1012-a-one-column-macros-operand-order-shows-only-in-which-lines-keep-rows-and-a-ternary-macros-arm-order-in-its-conditional-moves-condition-code.md).

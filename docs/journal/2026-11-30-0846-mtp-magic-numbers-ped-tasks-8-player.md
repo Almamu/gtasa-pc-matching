@@ -1,4 +1,4 @@
-# 2026-11-30: (mtp) magic numbers: the ped tasks, part 8: TaskPlayer (#4501, part of #4452)
+# 2026-11-30: (mtp) magic numbers: the ped tasks, part 8: TaskPlayer (sa_modern#4501, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -16,7 +16,7 @@
 ## Decided
 
 - `#define`s only, each the literal it replaces with the same suffix; negative values keep their minus at the use
-  site. Nothing from #4516-#4522's open headers is used: TaskPlayer's values are its own.
+  site. Nothing from sa_modern#4516-#4522's open headers is used: TaskPlayer's values are its own.
 - Left: blend deltas and the IK call's blend arguments; values already in globals, statics and local consts (the
   sprint, fighter and swim tweaks, fStandUpBlendDelta, TEST_PLAYER_BLEND_RUN_FROM_DUCK_SPEED,
   SWIM_AI_PED_MOVESPEED_MULT); ProcessControlInput's dead `fReturnRate = 0.95f`; PI fractions and `* PI / 180.0f`;

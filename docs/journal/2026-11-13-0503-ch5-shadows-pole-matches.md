@@ -1,6 +1,6 @@
 # 2026-11-13: Shadows.cpp: StoreShadowForPole matches, RenderStoredShadows' term order is Android's unused local (ch5)
 
-**Done** (#299):
+**Done** (sa_modern#299):
 
 - `CShadows::StoreShadowForPole` (70c750) matches, from 45 bytes off: the displacements are `-(Length * 0.5f) * sun.x`,
   the bracket closing after the half length. It's in `config/rewritten.csv` as patched (70c760-70c768), and compares

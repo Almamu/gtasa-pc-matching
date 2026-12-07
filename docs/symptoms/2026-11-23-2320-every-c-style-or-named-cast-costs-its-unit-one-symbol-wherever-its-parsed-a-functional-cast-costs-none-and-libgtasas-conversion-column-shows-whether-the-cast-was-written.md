@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a backed form needs a cast our text lacks, or our text has a cast libGTASA's columns don't fit, in a
 count-fragile unit ([count-fragile functions](../decompiling.md#count-fragile-functions)) with no room for one more
-symbol. rol3 (#3970) measured one such cast, ImproveNearClip's `(float)nd` in Camera.cpp, at one site: it cost the unit
+symbol. rol3 (sa_modern#3970) measured one such cast, ImproveNearClip's `(float)nd` in Camera.cpp, at one site: it cost the unit
 one symbol, and Process_DW_HeliChaseCam (51a740) moved
 ([11-23-1635](2026-11-23-1635-same-typed-locals-androids-drafting-swapped-show-only-in-their-location-lists-so-vote-by-the-def-and-use-rows-lines-and-by-column-only-at-an-arithmetic-operator.md)).
 The statement table in
@@ -12,7 +12,7 @@ The statement table in
 says "cast 1", but not which casts, or where.
 
 **Try:** price each cast by its form, and pay a backed cast with an unbacked one in the same stretch of the unit. cpy
-(#3979) measured the forms with crX's `calib.py` and il-dump, cold and warm, with the same numbers both ways (specs
+(sa_modern#3979) measured the forms with crX's `calib.py` and il-dump, cold and warm, with the same numbers both ways (specs
 `~/.cache/gtasa-pc/fm/cpy/spec/c1.txt` and `c2.txt`):
 
 | Cast | Symbols |
@@ -76,7 +76,7 @@ cpy left one lead, and it turned out the other way. General.h's int `GetRandomNu
 (int32)(num * (max - min));`. In CHandShaker's inlined copy, libGTASA's general.h:145 has the `subs` of `max - min` at
 :28, its conversion at :23, the `vmul` at :21 and the float-to-int conversion at :16 (re-read). cpy read those as the
 cast-free `min + (num * (max - min))` two tabs in, which would have made removing the cast a -1 payment in every unit
-that reads General.h. gnr (#4004) spliced each candidate into Android's General.h. The header is indented one tab, so
+that reads General.h. gnr (sa_modern#4004) spliced each candidate into Android's General.h. The header is indented one tab, so
 :16 is the bracket after a 7-character cast in `\treturn (int32)(num * (max - min)) + min;`, and the cast-free text
 makes the add a float one (`vadd`, then `cmp #2`), which isn't libGTASA's code. So the cast is backed, and only its
 place changed: the return is now the cast first and `+ min` last (General.h:46), with the same symbols and bytes. Where
@@ -91,7 +91,7 @@ cast costs +1 as well; a cold run's first-time costs hide it, so calibrate warm.
 cpy's table of every cast in the 15 fragile units is `~/.cache/gtasa-pc/fm/cpy/casts.jsonl`, and the verdicts are in
 `cls-cam.jsonl` and `cls-rest.jsonl` there.
 
-**A cast in a header inline is paid in every unit that reads the header (cpy2, #4043).** cpy2 redid cpy's inventory
+**A cast in a header inline is paid in every unit that reads the header (cpy2, sa_modern#4043).** cpy2 redid cpy's inventory
 with crY2's counter and added the 78 cast lines in header inlines that the fragile units read. Six were unbacked, and
 removing them gave the same bytes. libGTASA's headers are tab-indented, so each one-line inline was read by its token
 starts at one offset (re-read):

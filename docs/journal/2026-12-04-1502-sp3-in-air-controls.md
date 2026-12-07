@@ -1,4 +1,4 @@
-# 2026-12-04: in-air controls: the mouse turns an airborne car only with Steer with Mouse, and the jetpack hovers on the keyboard (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: in-air controls: the mouse turns an airborne car only with Steer with Mouse, and the jetpack hovers on the keyboard (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** Two of SilentPatch's control fixes, rewritten as plain source under `GTA_FIXES` (SilentPatch for GTA SA, MIT,
 by Silent, used with his permission): "mouse rotates an airborne car only with the Steer with Mouse option enabled"
@@ -22,4 +22,4 @@ the jetpack's mouse branch also needs `!pPad->GetLookBehindForCar()`, so holding
 **Checked** by reading only: the tests and the original's bytes at the addresses above. Mouse and keyboard input isn't
 driven by the headless scene, so neither was played.
 
-**Next.** #5007's list: the other control items.
+**Next.** sa_modern#5007's list: the other control items.

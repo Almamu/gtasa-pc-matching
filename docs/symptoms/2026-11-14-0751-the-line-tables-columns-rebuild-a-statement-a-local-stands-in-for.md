@@ -8,8 +8,8 @@ Family: locals
 stops matching. The DWARF's locals and inlined calls look the same as the draft's.
 
 **Seen:** `../gtasa-android/tools/lines.py --cols` on the original libGTASA.so gives each instruction's line and column.
-Columns count a tab as one, so a statement at one tab's indent starts at column 2. In six of the extra locals of #2387
-and #2397, the columns gave the original statement exactly, and that statement matched on PC with no extra local:
+Columns count a tab as one, so a statement at one tab's indent starts at column 2. In six of the extra locals of sa_modern#2387
+and sa_modern#2397, the columns gave the original statement exactly, and that statement matched on PC with no extra local:
 
 - `CClothesBuilder::RequestGeometry` (5a41c0): `AppendStringToKey` is called at ClothesBuilder.cpp:161:8, which is the
   callee's column after `\tkey = `. Writing `key = CKeyGen::AppendStringToKey(key, ".DFF");` and then passing `key` to

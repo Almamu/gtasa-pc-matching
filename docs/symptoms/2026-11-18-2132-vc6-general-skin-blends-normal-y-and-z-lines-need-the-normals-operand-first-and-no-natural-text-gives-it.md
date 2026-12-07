@@ -2,7 +2,7 @@
 
 Family: floats
 
-**Symptom:** `_rpD3D9SkinGenericMatrixBlend` (7c9da0, FAKEMATCH #2762) is 224 bytes off with its sums bare. Every
+**Symptom:** `_rpD3D9SkinGenericMatrixBlend` (7c9da0, FAKEMATCH sa_modern#2762) is 224 bytes off with its sums bare. Every
 integer instruction is the object's. The one-bone normal x line is already the object's when bare. The y line has the
 object's term order (z, y, x) but every product's operands are turned round. The object loads `in->z` and `in->y` first
 and `m->_21` first. The z line is off in both term and operand order: the object has y, x, z, with the normal's operand

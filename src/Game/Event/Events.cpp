@@ -43,7 +43,7 @@
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
 // weather.h after TaskCollisionResponse.h: the unit parses it itself (build.SHORT_PCH_UNITS), so CWeather::IsRaining
-// comes where the original has it (an include fitted to the original's layout, #3751 fpa)
+// comes where the original has it (an include fitted to the original's layout, sa_modern#3751 fpa)
 #include "../Renderer/weather.h"
 // PedGroup.h and Pools.h after TaskCollisionResponse.h and weather.h, in the order of the original's copies:
 // TaskCollisionResponse.h's (4abf10-4abf40), CWeather::IsRaining (4abf50), then
@@ -118,7 +118,7 @@ float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Events.cpp has 45 of their 45 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CEvent::CEvent()
     : m_bIsPersistent(false),
@@ -148,7 +148,7 @@ bool CEvent::IsValid(CPed *pPed) const
 
 // The quiet sound's position through CEventSoundQuiet::GetTargetPosAtHeardTime, where Android reads the member as a
 // friend: libGTASA's DWARF has the member private and no friend in that class, and the original has the getter's copy
-// (4abd10) among this file's (#3751)
+// (4abd10) among this file's (sa_modern#3751)
 float CEvent::GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const
 {
     if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
@@ -649,10 +649,10 @@ bool CEventGunShot::TakesPriorityOver(const CEvent &otherEvent) const
             (otherGunShotEvent.m_pFiringEntity && otherGunShotEvent.m_pFiringEntity->GetType() == ENTITY_TYPE_PED)
                 ? ((CPed *)otherGunShotEvent.m_pFiringEntity)->IsPlayer()
                 : false;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3464).
         // contradicted: r15c gives libGTASA's code, and its epilogue on the test's row (881:16, the
         // `&&`), only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`; this
-        // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (#3403)
+        // form compiles to other code there. Kept for cl's sete, which none of 12 `&&` forms gives (sa_modern#3403)
         if (bIsPlayer)
             return bIsOtherPlayer ? false : true;
         return false;
@@ -2867,7 +2867,7 @@ bool CEventAcquaintancePed::TakesPriorityOver(const CEvent &otherEvent) const
         const bool bIsOtherPlayer = otherAcquaintanceEvent.m_pAcquaintancePed
                                         ? otherAcquaintanceEvent.m_pAcquaintancePed->IsPlayer()
                                         : false;
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3464).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3464).
         // contradicted, as in CEventGunShot's: r15c gives libGTASA's code (epilogue on 4826:16, the
         // `&&`) only with Android's `if (bIsPlayer && bIsOtherPlayer == false) return true; return false;`. Kept for
         // cl's sete

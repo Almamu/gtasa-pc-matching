@@ -1,6 +1,6 @@
 # 2026-12-06: GAMELOGIC's load bounds the after-death start points' count (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CGameLogic::Load` reads `NumAfterDeathStartPoints` and loads that many points into `AfterDeathStartPoints` (16) with no test.
 

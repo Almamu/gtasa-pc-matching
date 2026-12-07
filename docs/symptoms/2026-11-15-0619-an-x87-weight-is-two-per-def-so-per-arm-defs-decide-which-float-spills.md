@@ -8,7 +8,7 @@ Family: floats
 the `x87 node ... weight=` lines show the two ranges tried in the other order. C2's weights (107a43c3, optimised build)
 for a 4-byte float are: +2 per def (times 2^loop depth), 0 per read (only a last-read `fld` of some symbol kinds
 counts), -1 per 616 copy-in, -2 per 617 copy-out, and -1 for every edge into a block where the range is dead (a
-branch that redefines it). Ranges are tried by weight, ties by the higher order (the later-defined), and #2481's rules
+branch that redefines it). Ranges are tried by weight, ties by the higher order (the later-defined), and sa_modern#2481's rules
 then refuse the later one.
 
 **Try:** count defs. cTransmission::CalculateDriveAcceleration (6d05e0) matched when fScale's final web got a def in

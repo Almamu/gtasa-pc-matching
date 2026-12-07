@@ -1,6 +1,6 @@
 # 2026-11-10: five inline copies other compiled files emit
 
-**Done:** 5 inline copies on #239's list match, compiled from files that already emit them, with no source change:
+**Done:** 5 inline copies on sa_modern#239's list match, compiled from files that already emit them, with no source change:
 
 - 5f6900: `??_GCTaskAllocatorKillThreatsBasicRandomGroup@@UAEPAXI@Z`, from PedGroup.cpp
 - 5f68e0: `?Abort@CTaskAllocator@@UAEXXZ`, from PedGroup.cpp

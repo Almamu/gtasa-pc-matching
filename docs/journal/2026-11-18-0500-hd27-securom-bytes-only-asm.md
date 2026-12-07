@@ -1,7 +1,7 @@
 # 2026-11-18: SecuROM's bytes only in asm/securom/, and the rewritten functions' asm gone (hd27)
 
 The user: "we should end up with no asm files with game's code and just these patches instead". After a scope change,
-each rewritten function's bytes come from its cl code re-encoded by the pass (ML since hd26's #3163), and what else the
+each rewritten function's bytes come from its cl code re-encoded by the pass (ML since hd26's sa_modern#3163), and what else the
 compact exe has in its slot "can live in asm files no problem".
 
 **Done:**

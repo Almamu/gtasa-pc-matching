@@ -1,4 +1,4 @@
-# 2026-11-30: (mtask) magic numbers: the ped tasks, part 2: TaskJumpFall (#4501, part of #4452)
+# 2026-11-30: (mtask) magic numbers: the ped tasks, part 2: TaskJumpFall (sa_modern#4501, part of gtasa-windows-matching#32)
 
 ## Done
 

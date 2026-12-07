@@ -1,8 +1,8 @@
-# 2026-12-05: (numK) the audio engine's, streams' and decoders' numbers named (#4452)
+# 2026-12-05: (numK) the audio engine's, streams' and decoders' numbers named (gtasa-windows-matching#32)
 
-Twelve audio files had 3-7 counted literals each and no #4452 note: AEStaticChannel_PC.cpp, AERadioTrackManager.h,
+Twelve audio files had 3-7 counted literals each and no gtasa-windows-matching#32 note: AEStaticChannel_PC.cpp, AERadioTrackManager.h,
 ModelToVoice.h, AudioEngine.cpp, AEUserRadioTrackManager.cpp, AEPCTrackLoader.cpp, AEVorbisDecoder.cpp,
-AEStreamThread.cpp, AEBankLoader.h and the WMA and wave decoders (after numH's #5280, which moved
+AEStreamThread.cpp, AEBankLoader.h and the WMA and wave decoders (after numH's sa_modern#5280, which moved
 MIN_STREAM_LENGTH_MS to AEStreamingDecoder.h).
 
 ## Done
@@ -21,7 +21,7 @@ MIN_STREAM_LENGTH_MS to AEStreamingDecoder.h).
   extension size and path room; the track loader's file name room; the 1000 ms a second of the Vorbis and wave
   decoders; the WMA decoder's stereo 16-bit format and 100 ns units; the stream thread's 5 ms and 100 ms; the wave
   header's 4-character tags; AEBankLoader.h's name and sector sizes; ModelToVoice.h's table shapes. AERadioTrackManager.h's
-  existing comment on its 14s is tagged (#4452).
+  existing comment on its 14s is tagged (gtasa-windows-matching#32).
 - `#define`s and existing names only, no new includes. Same bytes.
 
 `tools/bare-literals.py --per-file`: AudioEngine.cpp 5 → 3, AEUserRadioTrackManager.cpp 5 → 3, AEVorbisDecoder.cpp

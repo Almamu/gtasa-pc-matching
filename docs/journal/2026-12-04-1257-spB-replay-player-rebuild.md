@@ -1,4 +1,4 @@
-# 2026-12-04: a replay of CJ in other clothes or with another body type no longer crashes (GTA_FIXES, from SilentPatch, spB, #5007)
+# 2026-12-04: a replay of CJ in other clothes or with another body type no longer crashes (GTA_FIXES, from SilentPatch, spB, sa_modern#5007)
 
 **Done.** SilentPatch's "PlayerPed replay crashes" fix (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission), rewritten as plain source under `GTA_FIXES` in `CReplay::DealWithNewPedPacket` and
@@ -30,4 +30,4 @@ permission), rewritten as plain source under `GTA_FIXES` in `CReplay::DealWithNe
 
 The matching builds don't define `GTA_FIXES`: same bytes.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

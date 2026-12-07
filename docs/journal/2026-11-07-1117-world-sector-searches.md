@@ -1,4 +1,4 @@
-# #174: CWorld's sector searches and small helpers
+# sa_modern#174: CWorld's sector searches and small helpers
 
 Took 44 of World.cpp's 95 functions (the issue lists the rest as free), mostly the self-contained ones: `Initialise`,
 `ShutDown`, `ClearForRestart`, `Add`, `Remove`, `ClearScanCodes`, the `FindObjects*` families and their sector-list
@@ -15,7 +15,7 @@ as `FindObjectsOfTypeInRange` by other files, and `sub_564ed0` calls the same he
 The `CameraToIgnoreThisObject` label had no class, so the name check failed for its callers: renamed to its Itanium name in
 the five asm files that use it.
 
-Learned: a `Dist2D` choice between two inlined magnitudes reorders the 3D sum (FAKEMATCH #949,
+Learned: a `Dist2D` choice between two inlined magnitudes reorders the 3D sum (FAKEMATCH sa_modern#949,
 `docs/symptoms/2026-11-07-1117-2d-and-3d-magnitude-inlined-together.md`), and `ProcessVerticalLine` has a rewritten compare
 (`docs/symptoms/2026-11-07-1117-nop-before-a-short-word-compare.md`). `TestCoors = CVector(x, y, z)` builds a temporary
 that the original doesn't have, as known; member assignments match.

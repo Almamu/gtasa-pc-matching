@@ -1,6 +1,6 @@
-# 2026-12-06: a BMX's scrape and bullet hits don't read their sound past the surface table (GTA_FIXES, fixH, #4427)
+# 2026-12-06: a BMX's scrape and bullet hits don't read their sound past the surface table (GTA_FIXES, fixH, sa_modern#4427)
 
-An out-of-bounds read in PC's own code that soakE left (#4427, comment 7457638898): ASan's global-buffer-overflow in
+An out-of-bounds read in PC's own code that soakE left (sa_modern#4427, comment 7457638898): ASan's global-buffer-overflow in
 `SurfaceInfos_c::IsAudio*`, from `CAECollisionAudioEntity::PlayLoopingCollisionSound`. The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 

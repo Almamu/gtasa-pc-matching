@@ -1,7 +1,7 @@
 # 2026-11-16: _rpD3D9GenerateVertexShader (75f0b0), desc's piece in the declarations (notes only)
 
 **Done:** a VC6 colour log with vc6spill's sphook on the draft of `_rpD3D9GenerateVertexShader`
-(`src/RenderWare/driver/d3d9/d3d9vertexshader.c`, on top of #2943), and about 30 variants and probes through a cut copy.
+(`src/RenderWare/driver/d3d9/d3d9vertexshader.c`, on top of sa_modern#2943), and about 30 variants and probes through a cut copy.
 The code is unchanged (266 masked); the draft gets an `(r75c)` note.
 
 **Found:**

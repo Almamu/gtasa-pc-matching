@@ -1,7 +1,7 @@
 # 2026-11-12: RenderWaterRectangle calls SplitWaterRectangleAlongYLine as Android does (fm13)
 
 **Done**
-- #1685: `CWaterLevel::RenderWaterRectangle` (6ec5d0) matches calling `SplitWaterRectangleAlongYLine` for its two y
+- sa_modern#1685: `CWaterLevel::RenderWaterRectangle` (6ec5d0) matches calling `SplitWaterRectangleAlongYLine` for its two y
   splits, with that function defined after it, as Android has it and as the original's addresses order them (6ed6d0
   after 6ec5d0). The two written-out bodies, their `SplitY` locals and the tags went; 6ed6d0 still matches.
 

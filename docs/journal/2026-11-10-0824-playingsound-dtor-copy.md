@@ -1,6 +1,6 @@
 # 2026-11-10: CAEPhysicallyPlayingSound's destructor, AESoundManager.cpp's copy
 
-**Done:** 1 inline copies on #130's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#130's list match, compiled from files that already emit them, with no source change:
 
 - 4ef070: `??1CAEPhysicallyPlayingSound@@QAE@XZ`, from AESoundManager.cpp
 

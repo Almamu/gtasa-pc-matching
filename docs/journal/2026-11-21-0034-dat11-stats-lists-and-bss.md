@@ -1,4 +1,4 @@
-# 2026-11-21: dat11, Stats.cpp's lists and `.bss` (#2746)
+# 2026-11-21: dat11, Stats.cpp's lists and `.bss` (sa_modern#2746)
 
 The maintainer lifted the ruling that kept Stats.cpp's lists in asm, so they and the file's `.bss` are placed now.
 
@@ -14,7 +14,7 @@ asm/data/008cd8a0_StatsPlayerList.asm is gone. tools/data-map.py no longer leave
 **The `.bss`** (b78200-b79530, 0x1330 bytes): Android's definitions in its order give it under the precompiled header,
 as datA found for gamelogic.cpp: the plain ones last defined first (`StatMessage` at b78200 back to `DebugStatValue`
 at b794c8), then the ones with `= 0` in definition order (`m_ThisStatIsABarChart`, `TotalNumStatMessages`, PC's
-`m_byteB794D4`, the sixteen counters), then the six header constants. The zero initialisers are class K (#3296).
+`m_byteB794D4`, the sixteen counters), then the six header constants. The zero initialisers are class K (gtasa-windows-matching#16).
 Android's `usingSexCheat` and `usingRespectCheat` aren't defined: nothing on PC reads them, and `m_byteB794D4` (b794d4)
 is where they'd be, so it's defined there. They stay declared in Stats.h, which the count-fragile units read.
 bss-order.py then gives the original's offset for every symbol, and `data-rows.py bss` placed it:

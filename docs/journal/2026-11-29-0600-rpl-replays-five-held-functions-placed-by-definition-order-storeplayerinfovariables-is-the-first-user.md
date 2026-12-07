@@ -1,4 +1,4 @@
-# 2026-11-29: #3750 (rpl) replay.cpp's five held functions placed by definition order: StorePlayerInfoVariables is the first user
+# 2026-11-29: sa_modern#3750 (rpl) replay.cpp's five held functions placed by definition order: StorePlayerInfoVariables is the first user
 
 **Asked (maintainer):** replay.cpp's 5 own functions out of place, about 10 KB of LINK 7's image (cen11's row 1).
 Our build held RestorePlayerInfoVariables, RestoreStuffFromMem, FinishPlayback, PlayBackThisFrameInterpolation and

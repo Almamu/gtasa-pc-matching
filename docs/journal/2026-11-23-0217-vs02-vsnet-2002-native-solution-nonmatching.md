@@ -1,4 +1,4 @@
-# 2026-11-23: #3739 (vs02) VS.NET 2002's native solution: NonMatching compiled by VS.NET 2002, Matching temporary
+# 2026-11-23: sa_modern#3739 (vs02) VS.NET 2002's native solution: NonMatching compiled by VS.NET 2002, Matching temporary
 
 **Done:**
 - **`tools/gen-ide.py` writes `ide/vs2002/`** ([ide/README.md](../../ide/README.md#vsnet-2002-vs2002-3739)), from the
@@ -23,7 +23,7 @@
     `ConfigurationType="10"` project of per-file `VCCustomBuildTool` steps.
   - `gtasa.vcproj` (`ConfigurationType="0"`, `VCNMakeTool`): NonMatching runs `ide.cmd build NonMatching --compiled
     build\ide\vs2002\NonMatching`; Matching runs `ide.cmd build Matching`, the matching build, as the NMake projects
-    do. **That's temporary** until LINK 7.0 links the matching exe (#3736).
+    do. **That's temporary** until LINK 7.0 links the matching exe (sa_modern#3736).
 - **`link7.py --nonmatching --compiled DIR`**: links the objects found in DIR (by build.py's stem, else by the file's
   own name, cl's default in a project) instead of compiling; a source with no object there is an error naming it.
   Everything else is the --nonmatching link as it was. **`ide.py ... NonMatching --compiled DIR`** runs only that,
@@ -73,6 +73,6 @@ each; setting the debugger's command and working directory (`deps\game`) by hand
 - cl's objects differ from one build to another only in the paths of `.debug$S` and `.file` (and the COFF
   timestamp), so objects from two folders can be compared with those masked.
 
-**Next:** the maintainer tries it in VS.NET 2002. Once #3736's matching LINK 7.0 link exists, the Matching
+**Next:** the maintainer tries it in VS.NET 2002. Once sa_modern#3736's matching LINK 7.0 link exists, the Matching
 configuration becomes the game's and RenderWare's projects compiled without `NONMATCHING` and the matching link with
 the SecuROM pass as a post-build step.

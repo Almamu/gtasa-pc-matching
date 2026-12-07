@@ -1,21 +1,21 @@
-# 2026-11-30: #3751 (fpa) a sixth precompiled header without the six headers ten units parse themselves
+# 2026-11-30: sa_modern#3751 (fpa) a sixth precompiled header without the six headers ten units parse themselves
 
-**Asked (maintainer, cpo9's package A, #3751
+**Asked (maintainer, cpo9's package A, sa_modern#3751
 [7263331437](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7263331437)):** fit package A's
 objects (Control, script, streaming, Events) to the original's copy order, backed forms first, then the smallest tagged
-form, for LINK 7 linking from sources alone (#4308).
+form, for LINK 7 linking from sources alone (sa_modern#4308).
 
 **Answer:** the "late" precompiled rows of package A aren't late once the unit parses the header itself. The original's
 copies of CutsceneMgr.h's, weather.h's, tag.h's, entryexits.h's, Streaming.h's and shopping.h's inlines sit in these
 objects exactly where the units' own include lines put those headers if they aren't precompiled. So a sixth precompiled
 header, **precompiled_short.h**, precompiled_tlate.h's list without those six, places 18 copies with include lines
-fitted to the copy runs, untagged, and nothing invented. It's a **draft** (#4420), as the standing approval names a 4th
-header (pcl's 5th, #4411, went the same way).
+fitted to the copy runs, untagged, and nothing invented. It's a **draft** (sa_modern#4420), as the standing approval names a 4th
+header (pcl's 5th, sa_modern#4411, went the same way).
 
 **Why the unit-side forms couldn't do it.** Under the offset merge (docs/symptoms/2026-11-27-1142-*) a precompiled copy
 comes after every own record whose `ex` offset is below its `.pch` offset. script.obj's EnableStreaming (463520) sits
 after PedIntelligence.h's FindTaskPrimaryByType and nullsub_236, about 180 KB of the unit's own IL in, while its `.pch`
-offset is under 0x6800: ilw's floors (#3750 7261871189) say no include order or body move gets there. But script.cpp
+offset is under 0x6800: ilw's floors (sa_modern#3750 7261871189) say no include order or body move gets there. But script.cpp
 includes Streaming.h right after PedIntelligence.h and nullsub_236, and nullsub_237 is defined right after that line:
 with the header parsed by the unit, EnableStreaming's copy comes out there. The same holds for the others:
 
@@ -54,9 +54,9 @@ from precompiled.h (gamelogic, script10, pickups, World, script6, script7, Event
   CRGBA::operator='s `.pch` 0x4e20, EnableControlsScript at 0x91cd below GetTimeElapsedInMillisecondsNonClipped's
   0x9332). Taking CutsceneMgr.h, weather.h and tag.h out too lowers the Timer copies to 0x8b26, and Pad.h's IL from
   ForceCinemaCam to EnableControlsScript is 0x416a, so the window is empty. Six copies beat one, so that line and its
-  FAKEMATCH (#4414, closed) are out.
+  FAKEMATCH (sa_modern#4414, closed) are out.
 
-**Measured** on main 00c24c5bc (with #4419), against this branch merged onto it:
+**Measured** on main 00c24c5bc (with sa_modern#4419), against this branch merged onto it:
 
 | | main | this |
 |-|-|-|

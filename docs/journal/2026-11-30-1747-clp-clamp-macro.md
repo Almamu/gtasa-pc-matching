@@ -1,4 +1,4 @@
-# 2026-11-30: one shared CLAMP for the clamp-shaped MAX/MIN nests (#4635)
+# 2026-11-30: one shared CLAMP for the clamp-shaped MAX/MIN nests (sa_modern#4635)
 
 **Done.** Maths.h has a CLAMP(x, lo, hi) next to MIN and MAX, `MAX(lo, MIN(hi, x))`: Android's name and argument
 order (its Camera.cpp and Transmission.cpp each define one), with the body of PC's commonest clamp spelling. 68 of the

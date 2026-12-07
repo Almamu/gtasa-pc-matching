@@ -1,7 +1,7 @@
-# 2026-12-05: a ped slides down ground too steep to stand on as fast at every frame rate (GTA_FIXES, fpsAB, #4956)
+# 2026-12-05: a ped slides down ground too steep to stand on as fast at every frame rate (GTA_FIXES, fpsAB, sa_modern#4956)
 
-Part of #4956: the general case behind #5240. fpsAA found that when a falling ped's body rests on steep ground, the
-collision takes a share of his speed every frame, not every time step. #5240 fixed only the landing check that this
+Part of sa_modern#4956: the general case behind sa_modern#5240. fpsAA found that when a falling ped's body rests on steep ground, the
+collision takes a share of his speed every frame, not every time step. sa_modern#5240 fixed only the landing check that this
 upset. This entry is about the slide itself. The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook (scratch, not committed): headless i386 with the
@@ -41,7 +41,7 @@ the 68 degree face CJ's leg line catches the ground again before he gets going, 
 **The change.** Under `#if defined(GTA_FIXES)`, in that ped branch, the share of the speed taken is
 `PED_FRICTION_SHARE_PER_TIME_STEP` (0.5) times the frame's time step, at most all of it. A 25 fps frame, 2.0 of time step,
 takes all of it, as PC does. The steady slide is then `2 x gravity x sin(a) / cos(a)^2` at every rate, PC's 25 fps
-value. The time step is `GetTimeStepNonClipped()`, as in #5240: `CPhysical::ProcessCollision` tests a fast ped in steps
+value. The time step is `GetTimeStepNonClipped()`, as in sa_modern#5240: `CPhysical::ProcessCollision` tests a fast ped in steps
 and sets `GetTimeStep()` to each step's part of the frame, and the friction is taken once a frame (the first contact sets
 `SetHasContacted`). The cap is left as PC's: making it per time step too changed nothing at 25 to 300 fps.
 
@@ -59,12 +59,12 @@ runs and 2 wall runs gave identical test logs (positions every 0.1 s) with and w
   the ground, which no slide speed gives at 300 fps.
 - A ped knocked down (TASK_FALL_AND_GET_UP) on a 63 degree face stays where he falls at every rate: a fallen ped stands
   on his leg line too.
-- Falls onto steep ground (#5240's measurement, drops that cost 5 out of 30 at gradients 0.8 / 1.2 / 1.5): main
+- Falls onto steep ground (sa_modern#5240's measurement, drops that cost 5 out of 30 at gradients 0.8 / 1.2 / 1.5): main
   30/27/30 at 60 fps and 30/26/30 at 300; with the change 30/30/30 at both. 25 fps is identical. Two exceptions: at
   30 fps two drops on the 1.2 gradient slid a frame longer on the spheres and touched down with the fall anim gone
   (28/30), and at 140 fps one point on the 1.5 gradient slid off a ledge after landing and fell again (5 more health, at
-  each of the 3 heights). #5240 is still
-  needed: with this change and #5240 off, the 1.2 gradient gives 12/30 from 60 fps.
+  each of the 3 heights). sa_modern#5240 is still
+  needed: with this change and sa_modern#5240 off, the 1.2 gradient gives 12/30 from 60 fps.
 
 **Left as it was.**
 - From 12 m on the 1.2 gradient, three points hurt by their speed at 25 fps (23.3) and cost 5 from 30 fps, with or

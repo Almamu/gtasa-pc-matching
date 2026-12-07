@@ -1,4 +1,4 @@
-# 2026-11-23: #3740 (ide) NMake projects for VS2005, VS2010 and VS2025, Matching and NonMatching
+# 2026-11-23: sa_modern#3740 (ide) NMake projects for VS2005, VS2010 and VS2025, Matching and NonMatching
 
 **Done:**
 - **Layout** ([ide/README.md](../../ide/README.md)): `ide/vs2005/gtasa.sln` + `gtasa.vcproj` (solution 9.00, project
@@ -52,8 +52,8 @@ working directory; the MSYS2 PATH fallback; `$(DefaultPlatformToolset)` in VS202
   `mingw-w64-cross-mingw32-binutils`), Matching needs `capstone`, and `link7.py --nonmatching` takes its object
   order from the matching link's map, so NonMatching needs a Matching build first and, with modded sources, the
   map of the last one that linked. LINK 7.0 linking on its own (Phase 2) removes all three.
-- `src/Game/Renderer/Occlusion.h` and `occlusion.h` differ only in case: a Windows checkout has one of them (#3863).
+- `src/Game/Renderer/Occlusion.h` and `occlusion.h` differ only in case: a Windows checkout has one of them (sa_modern#3863).
 
-**Next:** the maintainer tries it on Windows. #3739 (VS.NET 2002) can reuse the generator's file list, filters and
+**Next:** the maintainer tries it on Windows. sa_modern#3739 (VS.NET 2002) can reuse the generator's file list, filters and
 GUIDs, the vcproj writer (7.00 is 8.00 without `ToolFiles` and the IntelliSense attributes) and `ide.py`'s
 error translation for its post-build step.

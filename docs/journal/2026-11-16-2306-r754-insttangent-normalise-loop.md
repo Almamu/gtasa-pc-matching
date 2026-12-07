@@ -8,7 +8,7 @@
   Any pointer form gives the same bytes: a walking pointer, a function-scope pointer, or
   `_rwV3dNormalizeMacro(recip, tangent, tangent)`. Indexing `tangents[i]` directly gave the two shapes r26b reported:
   it multiplies x*x before y*y, and it loads x before scaling it by recip.
-- Applied #2953's frame rules. The SDK's frame has one variable per slot: no twins and no 8-byte half. Its locals come
+- Applied sa_modern#2953's frame rules. The SDK's frame has one variable per slot: no twins and no 8-byte half. Its locals come
   to 0x50 bytes, under the 128 at which VC6 sorts the slots, so their order is the reference-list order and follows
   the colouring. No declaration scope moved a byte: function scope against block scope for every local, one `tangent`
   shared by the three blocks, cp per block.

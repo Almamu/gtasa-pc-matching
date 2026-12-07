@@ -1,6 +1,6 @@
-# 2026-12-05: the time-lapse cheat runs the clock as fast at every frame rate (GTA_FIXES, fpsAG, #4956)
+# 2026-12-05: the time-lapse cheat runs the clock as fast at every frame rate (GTA_FIXES, fpsAG, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D27 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D27 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -18,5 +18,5 @@ goes by 12 times as fast at 300 fps as at 25, and uncapped in half a second, too
 
 **The change.** Under `GTA_FIXES` (Clock.cpp) the cheat moves it on a minute for every 40 ms of the game clock the frame
 starts, `CTimer::GetTimeInMilliseconds() / CLOCK_TIME_LAPSE_FRAME_MS != CTimer::GetPreviousTimeInMilliseconds() /
-CLOCK_TIME_LAPSE_FRAME_MS` (40, PC's 25 fps frame, in Clock.h; #5193's form). At 25 fps every frame starts one, so
+CLOCK_TIME_LAPSE_FRAME_MS` (40, PC's 25 fps frame, in Clock.h; sa_modern#5193's form). At 25 fps every frame starts one, so
 nothing changes.

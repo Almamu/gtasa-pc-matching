@@ -1,10 +1,10 @@
 # 2026-11-07: CPhysical's second part (#6)
 
-**Done:** on top of #975, seven more CPhysical functions match: `DettachEntityFromEntity`, `ApplyCollisionAlt`,
+**Done:** on top of sa_modern#975, seven more CPhysical functions match: `DettachEntityFromEntity`, `ApplyCollisionAlt`,
 `ApplyFriction(float, CColPoint &)`, `ProcessShiftSectorList`, `PositionAttachedEntity`,
 `ProcessCollisionSectorList_SimpleCar` and `ProcessShift`. Drafts: `ApplySoftCollision`
 (both), `ApplySpringDampeningOld` (544100, which functions.csv splits at 544144), `ApplyFriction(CPhysical *, ...)`,
-`ApplySpeed`, `ApplyCollision(CPhysical *, ...)`, `ProcessCollisionSectorList` and `ProcessCollision`. #975's three drafts
+`ApplySpeed`, `ApplyCollision(CPhysical *, ...)`, `ProcessCollisionSectorList` and `ProcessCollision`. sa_modern#975's three drafts
 weren't touched.
 
 **Learned:** PC's source differs from Android's in small, regular ways: arms in another order (bike before upside-down

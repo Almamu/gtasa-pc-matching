@@ -11,7 +11,7 @@ other two changes are notes only.
   table ids, bounded loops and the upgrade test's placement. With the NULL test as a `break` under a bound, the test
   stays at the top of an unrotated loop. The original needs the stored address to reach the rotated loop's entry test
   after branch folding.
-- 4629e0: the pre-layout dump (#2792's NOLAYOUT) shows our blocks in source order: the Width arm, the paired search,
+- 4629e0: the pre-layout dump (sa_modern#2792's NOLAYOUT) shows our blocks in source order: the Width arm, the paired search,
   the stubs, the increment, then the chain falling into the script road block. The original's order is what one late
   pass pull would make of this. That needs an unconditional `jmp` to the chain's head ending the block right after the
   Width arm, and only the outer test's two `je`s reach the chain.

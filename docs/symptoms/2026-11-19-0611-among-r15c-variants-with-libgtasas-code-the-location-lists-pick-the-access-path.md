@@ -3,13 +3,13 @@
 Family: tools
 
 **Symptom:** a RenderWare FAKEMATCH reads a value through another path than Android's text, and every spelling compiled
-with r15c gives libGTASA's code, so the code can't say which one the original wrote. #2538's `_rxChaseDependencies`
+with r15c gives libGTASA's code, so the code can't say which one the original wrote. sa_modern#2538's `_rxChaseDependencies`
 (80f0d0) read the clusters of its inlined `_PropagateDependenciesAndKillDeadPaths` through `node->nodeDef->io` where
 Android reads them through `iospec`: 16 r15c compiles of p2dep.cpp (Android's and fifteen others) all gave libGTASA's
 2552 bytes.
 
 **Try:** compare the DWARF as well: Android's `tools/dwcmp.py ... --inlined` compares the inlined callees' location
-lists with libGTASA's, and the rows' columns go with them. Only one of the 16 gave libGTASA's (#3396):
+lists with libGTASA's, and the rows' columns go with them. Only one of the 16 gave libGTASA's (sa_modern#3396):
 
 - `iospec` has no location at all in libGTASA, nor has the inlined `_IoSpecSearch4Cluster`'s. Android's text, which
   reads the first loop's bounds and clusters through it, gives it one (lr+0x20). It's still declared

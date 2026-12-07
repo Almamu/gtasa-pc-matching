@@ -8,7 +8,7 @@ cl 13 instead.
 - `_rxD3D9SkinInstance` (7c8d60, skind3d9instance.c) matches and is accepted: the vertex stream loop a plain for (the
   do/while was a cl-13 FAKEMATCH that never got an issue), `numMeshes` a `RwUInt16`, the header worked out again from
   resEntry after the stream loop and before the triangle-list test, as the original reloads it. The Unlock reads
-  through a copy of the header from before those (FAKEMATCH #1973, new).
+  through a copy of the header from before those (FAKEMATCH sa_modern#1973, new).
 - `_rpD3D9SkinGenericMatrixBlend2Weights` (7ca410, skind3d9generic.c), still a draft, closer: a plain for loop with
   matrixWeightsMap stepped in its increments gives the original's prologue and loop foot.
 

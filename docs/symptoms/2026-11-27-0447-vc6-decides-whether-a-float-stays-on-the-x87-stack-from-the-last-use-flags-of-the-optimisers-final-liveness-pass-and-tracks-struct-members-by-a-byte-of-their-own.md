@@ -4,7 +4,7 @@ Family: floats
 
 **Symptom:** a VC6 function has the original's instructions except that one float is stored to its frame slot and
 read back as a memory operand where ours keeps it on the x87 stack, or the other way round. Brackets, temporary numbers,
-member order and scheduler cuts don't move it. `_rpD3D9VertexDeclarationInstTangent` (754e20, #3024) is the case: the
+member order and scheduler cuts don't move it. `_rpD3D9VertexDeclarationInstTangent` (754e20, gtasa-windows-matching#15) is the case: the
 SDK object stores the x block's cp.y (`fstp [cp.y]; fld st(0); fabs ... fdivr [1.0]; fmul [cp.y]`) and keeps cp.x,
 where plain reads give `fsubp; fld st(1); fabs` with cp.y kept. Main gets it with a volatile read
 (main's d3d9vertexdeclaration.c:1629-1637, `*(volatile RwReal *)&cp.y * (1.0f / cp.x)`).
@@ -39,7 +39,7 @@ names is `ida/x87v6/C2.DLL.i64`, with NOTES.md):
 
 So the exe's shape is plain's IL with a different last-use answer for cp.y at the x arm, the one the first liveness
 run leaves. Every natural text reads cp.y only in the arm and then redefines it in the y block's cross product, so
-the member walk says dead and keeps it on the stack. #3024 stays open, and the closest readable form is still v6n's
+the member walk says dead and keeps it on the stack. gtasa-windows-matching#15 stays open, and the closest readable form is still v6n's
 then-arm `const RwReal det = cp.x;` (25 lines against plain's 29,
 [11-26-1001](2026-11-26-1001-vc6-a-named-copy-of-a-value-changed-in-place-moves-colour-priorities-the-x87-home-is-a-stack-slot-decision-and-locals-have-scheduler-node-costs.md)).
 

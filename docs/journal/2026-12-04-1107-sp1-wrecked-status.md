@@ -1,4 +1,4 @@
-# 2026-12-04: a wrecked vehicle stays wrecked when its driver gets out (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: a wrecked vehicle stays wrecked when its driver gets out (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed an issue where vehicles exploded twice if the driver left the car before the
 explosion" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under
@@ -19,4 +19,4 @@ an Infernus made and blown up (`BlowUpCar`, status 5, health 0), then `RemoveDri
 status 5. In 1500 frames after it the probe's car didn't blow up again either way (it stood still, with no driver), so
 the second explosion itself wasn't reproduced; the task and script parts are only read.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

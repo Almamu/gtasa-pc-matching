@@ -1,4 +1,4 @@
-# 2026-12-01: Renderer.h and CutsceneMgr.h out of streaming.cpp's precompiled header (#4475)
+# 2026-12-01: Renderer.h and CutsceneMgr.h out of streaming.cpp's precompiled header (sa_modern#4475)
 
 **Done:** streaming.obj's CRenderer copies (IsLoadingPriority, SetIsLoadingPriority, GetLowLodDistanceScale,
 407360-407380) and CCutsceneMgr::IsCutsceneProcessing (407390) are in place, after EmptyStreamingFunction3 (407350) and
@@ -16,7 +16,7 @@ ClumpModelInfo.h's copies.
 The lever is the `.pch` list: a precompiled inline's copy comes out where the unit's own IL passes its offset in the
 `.pch` (docs/symptoms/2026-11-25-1428-*), and lc3's search found no place in the list that put these four between
 EmptyStreamingFunction3 and VehicleModelInfo.h's. Parsed by the unit itself, cl writes them where the include line is.
-cen12 found it with one-unit compiles (#4475 7291920083); this lands it on main 679c12c5f:
+cen12 found it with one-unit compiles (sa_modern#4475 7291920083); this lands it on main 679c12c5f:
 
 | | main | this |
 |-|-|-|
@@ -42,4 +42,4 @@ as on main.
 at the time, CutsceneMgr.h alone 7, both 4. Taking AnimManager.h out as well (for GetAnimationBlock, 406f90) gives 14.
 
 **Next:** streaming's 6 left: math.h's three and GetBoundRadius after the head stub, GetAnimationBlock and
-GetLevelPlayerIsIn (PopCycle.h includes zones.h) (lc3's and cen12's bounds, #4475).
+GetLevelPlayerIsIn (PopCycle.h includes zones.h) (lc3's and cen12's bounds, sa_modern#4475).

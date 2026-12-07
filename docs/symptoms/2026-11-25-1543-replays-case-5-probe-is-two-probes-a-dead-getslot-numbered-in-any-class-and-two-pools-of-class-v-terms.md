@@ -4,11 +4,11 @@ Family: flow
 
 **Symptom:** a dead block with several parts is tagged as one probe, and the class swap
 ([11-25-1407](2026-11-25-1407-swap-only-a-code-less-tests-class-to-find-which-pass-it-steers.md)) says it steers the
-late temporaries, so the hunt is for one live stand-in. CReplay::PlayBackThisFrameInterpolation (45f380, #2781):
+late temporaries, so the hunt is for one live stand-in. CReplay::PlayBackThisFrameInterpolation (45f380, gtasa-windows-matching#9):
 case 5's `bool bDebug = false; if (bDebug) { int32 Pad0 = pPacket[1] + ... + pPacket[29]; pVehicle =
 CPools::GetVehiclePool().GetSlot(VehicleRef); }` (replay.cpp:2349 on).
 
-**Try:** split the block and swap each part's class on its own. esc (#4136, 2026-11-25, whole-file try-func) found:
+**Try:** split the block and swap each part's class on its own. esc (sa_modern#4136, 2026-11-25, whole-file try-func) found:
 
 | Case-5 block | Result |
 |---|---|
@@ -39,4 +39,4 @@ per exit, so no loop shape gets there. The four accessors unrolled (`GetRight() 
 (0xdec), with no loop where the original has `cmp eax, 0Ch; jle`. CMatrix has no indexed row accessor, so every loop
 over its rows is pointer arithmetic.
 
-**Issues:** #2781 proved blocked (both tagged parts).
+**Issues:** gtasa-windows-matching#9 proved blocked (both tagged parts).

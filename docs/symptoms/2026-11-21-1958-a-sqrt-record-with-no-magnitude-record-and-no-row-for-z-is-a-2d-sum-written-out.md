@@ -8,7 +8,7 @@ say what the original wrote.
 
 **Try:** look at libGTASA's records for the line. If it has a `CMaths::Sqrt` record and no `Magnitude`/`Magnitude2D`
 one, and its rows leave no line for a z store, the original wrote the sum of squares itself. `CPhoneInfo::GrabPhone`
-(454010, mth #3730): x and y are their own subtractions on 549 and 550 (a vsub at :43 each, no `operator-` record, so
+(454010, mth sa_modern#3730): x and y are their own subtractions on 549 and 550 (a vsub at :43 each, no `operator-` record, so
 Android's `pos - CVector(CoorX, CoorY, 0.0f)` doesn't fit either) and Sqrt is inlined at 551, the next line. Without
 the `z` store it's the same bytes (phones.cpp:137-139):
 

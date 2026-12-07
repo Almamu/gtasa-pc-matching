@@ -1,6 +1,6 @@
-# 2026-12-05: the null audio device reports every channel idle (port, initA, #4427)
+# 2026-12-05: the null audio device reports every channel idle (port, initA, sa_modern#4427)
 
-A fix of our port's code, found by a fill-byte differential of the Linux port (#4427, initA). Only
+A fix of our port's code, found by a fill-byte differential of the Linux port (sa_modern#4427, initA). Only
 port/linux/stubs/audio_null.cpp changes; nothing under src/.
 
 **Found.** The headless null-renderer build with the null audio device (`GTASA_PORT_AUDIO=null`), made deterministic in a
@@ -18,4 +18,4 @@ the 0 and 255 runs stayed the same on foot (5,074 frames).
 
 PC's own `GetChannelPlayTimes` (AEAudioHardwarePC.cpp, the OpenAL build's) writes all but the last channel (its loop
 stops at `firstChannel + numChannels - 1`; Android's has the same loop), so the sound manager's last entry is never
-written there either. That's PC's bug, noted on #4427; it changed nothing in these runs.
+written there either. That's PC's bug, noted on sa_modern#4427; it changed nothing in these runs.

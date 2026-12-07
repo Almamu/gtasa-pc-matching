@@ -19,7 +19,7 @@ Three functions:
   the deltas, with 7 references to 8 and 5 to 6 in its code. `Distance / Range` in both arms (`LightMult *= Distance /
   Range;` and `DistScaled = Distance / Range;`) gives each one more, and cl hoists the two copies into the one `fld` /
   `fdiv` between the `cmp` and the `jne` (`merge hoisted n=2`). A sign of it in the listing: instructions of the arms
-  sitting ahead of the jump that chooses between them. It matched (FAKEMATCH #2164, as Android divides once).
+  sitting ahead of the jump that chooses between them. It matched (FAKEMATCH sa_modern#2164, as Android divides once).
 - `CPed::ProcessEntityCollision` (5e2530): `vecNormal.Normalise()` had been written in each arm of the head-stuck test,
   which an earlier search found closer. cl merges the two `lea ecx, [vecNormal]` / `call`s, so the code is the same as
   with Android's single call after the test, but vecNormal has 19 references instead of 18, and its 20-byte slot's key

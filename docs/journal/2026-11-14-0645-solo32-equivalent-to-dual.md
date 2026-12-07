@@ -1,4 +1,4 @@
-# 2026-11-14: solo32, the `equivalent` game functions against VC10, and the rewritten drafts after #2383
+# 2026-11-14: solo32, the `equivalent` game functions against VC10, and the rewritten drafts after sa_modern#2383
 
 **Done**
 - Ran `tools/dual.py` on the 19 game functions recorded `equivalent`. Seven have a `certain` pair in config/steam.csv;
@@ -20,9 +20,9 @@
 - Step 2: the 18 rewritten drafts (patched and moved, `nonmatching`) outside zsrv's, zyqvolt's, SalihOPP's and
   solo30's files and RenderWare, each set to `equivalent` in a throwaway row and compared with `--flags /DNONMATCHING`:
   none passes. In every one the first difference is outside SecuROM's bytes or a real one at its start (430050's frame,
-  0x12c against 0x128), as solo3 found on 2026-11-13 and #2383 measured on all 33.
+  0x12c against 0x128), as solo3 found on 2026-11-13 and sa_modern#2383 measured on all 33.
 - Step 3: scanned the asm of every rewritten function still in asm/ for `push r1; mov r1, x; <op> ..., r1; pop r1`
-  with an op other than `cmp`: none. The only such sequence is 470510's `cmp`, which #2383 takes. The patched drafts'
+  with an op other than `cmp`: none. The only such sequence is 470510's `cmp`, which sa_modern#2383 takes. The patched drafts'
   ranges are 5 to 7 bytes at the patch point and I only read each draft's first difference, none of which is a
   SecuROM substitution, so I found none that `--equivalent` doesn't take yet.
 

@@ -1,6 +1,6 @@
 # 2026-11-07: PedIntelligence.cpp part two
 
-**Done:** 46 of #55's functions, from Android's `Code/Peds/PedIntelligence.cpp`, on top of part one (#963):
+**Done:** 46 of #55's functions, from Android's `Code/Peds/PedIntelligence.cpp`, on top of part one (sa_modern#963):
 
 - the rest of `CPedIntelligence` from `ProcessAfterProcCol` to `IsPedGoingForCarDoor` (without `ProcessFirst`, `Process`,
   `ProcessStaticCounter` and the constructor, further on), and `TestForStealthKill`;

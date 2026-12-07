@@ -1,9 +1,9 @@
 # 2026-11-15: sched, game drafts whose gap is a scheduling order within a block
 
 **Done**
-- 6e52d0 `CRenPar::InterpolateAll` matches (was 11 bytes off, asm). The simulator (#2528 kit) showed two ways to get the
+- 6e52d0 `CRenPar::InterpolateAll` matches (was 11 bytes off, asm). The simulator (sa_modern#2528 kit) showed two ways to get the
   original's order. One is `movsx ecx, Par2.m_FlowX` at h+s 2 to 26 lower. The other is `push esi` at 2 to 7 higher, on
-  the Z/BigWaves/SmallWaves x87 chain. Two #615 nodes on that chain (BigWaves and SmallWaves bracketed) gave the order in
+  the Z/BigWaves/SmallWaves x87 chain. Two sa_modern#615 nodes on that chain (BigWaves and SmallWaves bracketed) gave the order in
   a test file. libGTASA's columns for the copies inlined in FixVertexOnToLine (WaterLevel.h 138-142) confirm that form:
   each argument on its own line, each product as `Par.m * factor` (`*` with no spaces, `(1.0f-I)`), and the `(Int8)(`
   lines one column left of the BigWaves/SmallWaves lines. So those two start with a bracket, and Z's line does too at the
@@ -23,7 +23,7 @@
   ch26's block-end reading stands.
 - Diffs of all 73 game drafts (helpers/sched2/an.py): only 70e1c0/70e2d0 are pure permutations. idasched found that
   neither is a tie, and Set4Vertices2D's stores are RW macros. 710d50 (store order in its first block) was claimed
-  5.5 hours earlier, and 714650 (missing #615 nodes) 4.3 hours earlier, so both were skipped.
+  5.5 hours earlier, and 714650 (missing sa_modern#615 nodes) 4.3 hours earlier, so both were skipped.
 
 **Next**
 - Collision.cpp (3496-3506) and pedpath.cpp (255-258) write `CMaths::Floor(x / 50.0f + 60.0f)`. If libGTASA's rows show

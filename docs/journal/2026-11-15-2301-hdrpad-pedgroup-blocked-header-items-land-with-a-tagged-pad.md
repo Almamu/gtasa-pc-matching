@@ -1,14 +1,14 @@
 # 2026-11-15: the PedGroup-blocked header items land, with a tagged pad (hdrpad)
 
-**Done.** I landed the four backed header items that #2665 left blocked:
+**Done.** I landed the four backed header items that sa_modern#2665 left blocked:
 - PedIntelligence.h: Android's in-class `IsPedStuckInAir`/`ClearPedStuckInAir` and `GetTaskSecondarySay` bodies. The out-of-line copies in
   Events.cpp, TaskJumpFall.cpp and EventHandler.cpp go.
 - Pool.h: `GetSlot` defined after the class, as the DWARF has it (line 347).
 - Camera.h: the DWARF's `PED_MAX_ZOOM_IN`/`PED_MAX_ZOOM_OUT` anonymous enums.
 
 All four reach PedGroup.cpp ahead of `CTaskComplexSequence`'s constructor, +12 in all. 5f8180 matches only at 0 mod 64,
-so PedGroup.cpp now starts with 52 `struct PedGroupPadN;` declarations (FAKEMATCH #2719, the same form as #1602's pad).
-Camera.cpp needed more than the expected T/B/H shift: its FAKEMATCH #2103 top-of-file block now sits behind `gHCM`
+so PedGroup.cpp now starts with 52 `struct PedGroupPadN;` declarations (FAKEMATCH sa_modern#2719, the same form as sa_modern#1602's pad).
+Camera.cpp needed more than the expected T/B/H shift: its FAKEMATCH sa_modern#2103 top-of-file block now sits behind `gHCM`
 instead of ahead of it, and `fRangePlayerRadius`/`fCloseNearClipLimit` joined it at Android's place. Camera has no new
 invented symbols.
 
@@ -33,7 +33,7 @@ invented symbols.
   (518500) follows the "BUSTED" literal's number once the header symbols ahead of TheText move unevenly. The
   2026-11-14-2140 symptom now says so.
 - The PedGroup pad's size is 64 minus what the headers add. A backed set of PedGroup-visible additions coming to 52
-  would replace it (#2719 lists where to look).
+  would replace it (sa_modern#2719 lists where to look).
 
 **Next.** Stats moved +6 into main's +6..+7, so it has one value of headroom upward (0..+1 now). Camera has +3, about
 what it had. A header change that Stats.cpp or Camera.cpp reads must be measured first.

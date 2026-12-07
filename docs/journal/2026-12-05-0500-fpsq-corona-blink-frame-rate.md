@@ -1,6 +1,6 @@
-# 2026-12-05: blinking lights blink at the same rate at every frame rate (GTA_FIXES, fpsQ, #4956)
+# 2026-12-05: blinking lights blink at the same rate at every frame rate (GTA_FIXES, fpsQ, sa_modern#4956)
 
-Part of #4427 and #4956: one of the two cosmetic follow-ups fpsM left unmeasured (its #4956 table: "coronas'
+Part of sa_modern#4427 and sa_modern#4956: one of the two cosmetic follow-ups fpsM left unmeasured (its sa_modern#4956 table: "coronas'
 `BLINK_FAST`/`BLINK_SLOW`", no blinking light found in its scenes). The reference for these fixes is 25 fps.
 
 **Which lights blink.** `CEntity::ProcessLightsForEntity` dims a 2dfx light's corona to nothing on most frames when
@@ -43,7 +43,7 @@ quarter-bright glow and the beacons flash four or five times a second, each flas
 **Found and left.** A corona's `FadedIntensity` is a byte, raised by `FadeSpeed` (15) times the time step each frame
 and truncated: a new corona's fade-in (the Alhambra's) takes 0.36 s at 25-140 fps, 0.43 s at 300 and 600 fps, and
 never ends from about 750 fps (the step under 1), so above that no default corona appears at all (uncapped here).
-Not this PR's: reported on #4956.
+Not this PR's: reported on sa_modern#4956.
 
 **Gates.** build.py matches; try-func 0 failed; `--nonmatching --fixes` and `--nonmatching --link-only` built;
 check-relocation as main; count windows intact; securom --check-tool byte for byte.

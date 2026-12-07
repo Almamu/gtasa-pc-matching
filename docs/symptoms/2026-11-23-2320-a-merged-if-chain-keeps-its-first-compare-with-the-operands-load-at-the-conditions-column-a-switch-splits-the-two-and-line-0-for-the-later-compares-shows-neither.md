@@ -8,7 +8,7 @@ on line 0. clang turned the chain into one dispatch, and cl 13 gives the same by
 if-chain is wrong: a real switch puts them there too.
 
 **Try:** compare the first compare's column with the operand's load, not the later compares' lines. clang merges an
-if/else-if chain on one variable, or an `||` chain of equality tests, into a switch. lds20 (#3976) and swm (no PR) found
+if/else-if chain on one variable, or an `||` chain of equality tests, into a switch. lds20 (sa_modern#3976) and swm (no PR) found
 what each source form leaves:
 
 - **A merged if-chain** keeps the operand's load and the first compare together, at the first `if`'s condition column.
@@ -38,7 +38,7 @@ iSubTaskType)` family to be switches, as ours already are.
 `||` chains on one variable merge the same way. In a condition split over lines, the merged compare takes the column
 of the continuation line's leading operator, as a two-test `||` does
 ([11-23-1635](2026-11-23-1635-a-compare-at-the-switch-keywords-column-is-a-one-case-switch-when-the-operands-load-or-the-case-bodys-row-three-lines-down-confirms-it-a-braced-arms-closing-brace-puts-a-locals-select-there-too.md)'s
-swi2 round). rvs (#3980) found the jump table version of this in `CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690),
+swi2 round). rvs (sa_modern#3980) found the jump table version of this in `CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690),
 whose sixteen tests of `nSubTaskType` became a table. Its `sub.w r2, r1, #0x2c0; cmp r2, #0x74; bhi` is at 1990:2, the
 line after the `if` (1989 has no row of its own). That is the first `||`, at the `if`'s own column plus one. The `tbb`
 is on line 0, the return on 2006:10 and the closing brace on 2010:1. Leading `||` lines and a braced return give those
@@ -57,7 +57,7 @@ switches, and were left as leads for layout:
   line below 453;
 - `CPhysical::ApplyCollisionAlt` (544d50): `cmp r1, #0x5` at 2761:5, the continuation line of a bike-and-status test;
 - `CTaskSimplePlayerOnFoot::PlayerControlZelda` (6883d0): one `if` with leading `&&` lines from 1520 to 1523, whose
-  camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`). lds21 (#4000) has since
+  camera-mode `||` chain is the jump table at 1524:2 (`subs r0, #0x7; cmp r0, #0x2c; bhi`). lds21 (sa_modern#4000) has since
   made it one test, the camera modes joined to the jump test's condition (TaskPlayer.cpp:1316-1324). What showed it was
   the body: ClearWeaponTarget at 1530:15, one tab shallower than a nested `if` would put it, and AddTaskPrimary at
   1534:53 and :57. A body row a tab shallower than a nested test puts it, with a leading `&&` line before that test,
@@ -65,5 +65,5 @@ switches, and were left as leads for layout:
   :34, :9 and :45), and leading against trailing `&&` is layout.
 
 swm's kit and outputs are in `~/.cache/gtasa-pc/fm/swm/` (`kit/scanm.py`, `view.py`, `rows.py`, `README.txt`;
-`scanm.tsv`). lds20's #3976 body says that a real switch splits the load from the compares, while the merged chain
+`scanm.tsv`). lds20's sa_modern#3976 body says that a real switch splits the load from the compares, while the merged chain
 puts "the rest on line 0". Both are true, but the line-0 part doesn't tell the two apart, which swm's sweep showed.

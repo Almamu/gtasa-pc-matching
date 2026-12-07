@@ -1,4 +1,4 @@
-# 2026-11-21: hdr, GAME_AIR_RESISTANCE_MASS in handlingMgr.h, paid by VehicleNames' extern at Android's place (#2746)
+# 2026-11-21: hdr, GAME_AIR_RESISTANCE_MASS in handlingMgr.h, paid by VehicleNames' extern at Android's place (sa_modern#2746)
 
 **Done:**
 - `GAME_AIR_RESISTANCE_MASS` is declared once, in handlingMgr.h after `GAME_VELOCITY_CONST`, as Android's

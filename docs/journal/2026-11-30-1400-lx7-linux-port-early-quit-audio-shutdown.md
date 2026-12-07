@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: an early quit no longer crashes in CAudioEngine::Shutdown (lx7, #4563)
+# 2026-11-30: Linux port: an early quit no longer crashes in CAudioEngine::Shutdown (lx7, sa_modern#4563)
 
 **Done:**
 

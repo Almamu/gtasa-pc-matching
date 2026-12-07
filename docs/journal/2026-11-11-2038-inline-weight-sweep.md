@@ -8,8 +8,8 @@ rewritten ones, Camera.cpp, Vehicle/Bike/Automobile/Collision.cpp and Events.cpp
 
 | Draft | Call | Weight | Needs | Result |
 |---|---|---|---|---|
-| 45e300 `CReplay::RecordThisFrame` | sub_45bf90, sub_45c070 (orig calls) | 52 | >= 74 | matches: two size loops as `while`s (93), #1803 |
-| 5da230 `CCustomCarEnvMapPipeline::SetFxEnvTexture` | CPool::Delete (orig calls) | 69 | >= 74 | matches: `(...) == true` (86) and the arms swapped, #1691 |
+| 45e300 `CReplay::RecordThisFrame` | sub_45bf90, sub_45c070 (orig calls) | 52 | >= 74 | matches: two size loops as `while`s (93), sa_modern#1803 |
+| 5da230 `CCustomCarEnvMapPipeline::SetFxEnvTexture` | CPool::Delete (orig calls) | 69 | >= 74 | matches: `(...) == true` (86) and the arms swapped, sa_modern#1691 |
 | 541290 `CPad::ResetAverageWeapon` | GetWeapon(NULL) (orig inlines) | 79 | < 74 | left: GetWeapon's forms that keep its bytes stay at 79-93; testing the L1 flag first gives 75 but changes GetWeapon |
 | 5e0820 `CPed::PositionPedOutOfCollision` | operator- (orig calls) | 29 | >= 74 | left: its loop as a `while` gives 76 but also calls SetPosition, GetHeading and SetHeading |
 | 738b20 `CProjectileInfo::Update` | GetRandomNumberInRange (orig calls) | 56 | >= 74 | left: the frame and the loop pointer differ as well (gb6) |

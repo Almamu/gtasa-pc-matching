@@ -6,7 +6,7 @@
 
 class CAEDataStream;
 
-// #4452: the chunk tags' 4 characters ("RIFF", "WAVE", "fmt ", "data")
+// gtasa-windows-matching#32: the chunk tags' 4 characters ("RIFF", "WAVE", "fmt ", "data")
 
 typedef struct
 {

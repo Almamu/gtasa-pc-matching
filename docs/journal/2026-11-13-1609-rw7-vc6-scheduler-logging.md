@@ -1,6 +1,6 @@
 # 2026-11-13: VC6's logging compiler logs the scheduler (rw7)
 
-**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's scheduler hooks (#2107, lgx87) and logged them with
+**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's scheduler hooks (sa_modern#2107, lgx87) and logged them with
 cl 13's line formats, in a section of their own (`.c2sch`, after `.c2blk`; `build_sched_vc6`/`patch_sched_vc6` in
 `tools/patch-c2.py`). cl 13's patched DLL is byte for byte what it was (sha256 b26d3eae...); deps/ isn't touched.
 
@@ -24,9 +24,9 @@ listing's in every region of 4 or more instructions but at a few blocks' ends, w
 28 functions in bamatrix.c, 24 of 26 in bacamera.c, 70 of 76 in baclump.c, 61 of 66 in d3d9device.c.
 
 **Learned:** the symptom file of the same time; docs/decompiling.md#vc6s-scheduler. The nodes rw6 counted are visible:
-`#611 paren`, the front end's bracket, stays in the block as a pseudo-op through scheduling and takes an issue slot.
+`sa_modern#611 paren`, the front end's bracket, stays in the block as a pseudo-op through scheduling and takes an issue slot.
 
-**Next:** use it on rw6's four FAKEMATCHes (#2274, #2275, #2287, #2291).
+**Next:** use it on rw6's four FAKEMATCHes (sa_modern#2274, sa_modern#2275, sa_modern#2287, sa_modern#2291).
 
 **Helpers:** `/tmp/claude-1000/-home-almamu-Development-Projects-gtasa-pc-matching/77371225-d804-4e4b-b349-f2e93d4f0dfd/scratchpad/rw7/`:
 `same6.sh` + `coffcmp.py` (the stock comparison), `schedchk.py <log> <cod>` (the issue order against the listing),

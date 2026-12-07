@@ -1,10 +1,10 @@
 # 2026-11-13: rw6, bamatrix.c: RwMatrixRotateOneMinusCosineSine matches; VC6's scheduler regions measured
 
-Task: the RenderWare drafts whose x87 code is right and whose integer instructions aren't. Claimed on #362 (7f1d00).
+Task: the RenderWare drafts whose x87 code is right and whose integer instructions aren't. Claimed on sa_modern#362 (7f1d00).
 
 **Done**
 - `RwMatrixRotateOneMinusCosineSine` (7f1d00, 720 bytes) matches and is accepted, with a macro of its own for
-  RwV3dScale (two pointer temporaries) and all nine axis rows bracketed: FAKEMATCH #2287. The asm shows a count of
+  RwV3dScale (two pointer temporaries) and all nine axis rows bracketed: FAKEMATCH sa_modern#2287. The asm shows a count of
   scheduler nodes, four more ahead of right.z than the draft had, and 134 of 648 mixes of macro bodies and brackets
   give it; these are the most uniform of them.
 - VC6's scheduler works as cl 13's does (docs/symptoms 2026-11-13-0353 and -0442), measured without a log: regions of

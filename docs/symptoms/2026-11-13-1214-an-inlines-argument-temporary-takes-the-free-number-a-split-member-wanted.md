@@ -6,7 +6,7 @@ Family: order
 
 **Symptom:** a vector local reached only through inlines (`vDiff.Magnitude2D()`, `vDiff.MagnitudeSqr()`) is split
 late, and its members take numbers C2 has freed. Which numbers they get depends on what else was made first. In
-`CPedGeometryAnalyser::IsEntityBlockingTarget` (5f3970, #454), Android's `DotProduct(normals[s], pos)` makes a `$T` for
+`CPedGeometryAnalyser::IsEntityBlockingTarget` (5f3970, sa_modern#454), Android's `DotProduct(normals[s], pos)` makes a `$T` for
 `normals[s]` that takes `$28`, and `vDiff.y` gets the free `$15`, below x's `$21`, so the commute sort sums x first. The
 original sums y first. With the dot product written out, `normals$+4` takes the 15 and `vDiff.y` gets `$28`. With
 `const CVector &n = normals[s]; DotProduct(n, pos)`, there's no `$T`, and `vDiff.y` gets `$30`.

@@ -1,6 +1,6 @@
 # 2026-11-07: garage, path, vehicle and ped saves
 
-**Done:** 12 of #219's released save functions match, from Android's `savegame_overlay.cpp`:
+**Done:** 12 of sa_modern#219's released save functions match, from Android's `savegame_overlay.cpp`:
 - `CSaveGarage::CopyGarageIntoSaveGarage` and `CopyGarageOutOfSaveGarage`
 - `CGarages::Save`/`Load`
 - `CPathFind::Save`/`Load`

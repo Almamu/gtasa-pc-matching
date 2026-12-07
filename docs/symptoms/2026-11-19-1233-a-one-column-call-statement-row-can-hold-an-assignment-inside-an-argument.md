@@ -7,7 +7,7 @@ text assigns the local on a line of its own, but libGTASA has no row for that li
 statement. `CRunningScript::ProcessCommands2100To2199` (470a90), `COMMAND_ENABLE_ENTRY_EXIT_PLAYER_GROUP_WARPING`:
 row 4662 is the `FindNearestEntryExit` statement alone, and without `fRadius` the code differs from +aa8 (ld3).
 
-**Try:** the assignment inside the argument (#3424). It fits the one statement and keeps cl's dead store to the
+**Try:** the assignment inside the argument (sa_modern#3424). It fits the one statement and keeps cl's dead store to the
 slot:
 
 ```cpp

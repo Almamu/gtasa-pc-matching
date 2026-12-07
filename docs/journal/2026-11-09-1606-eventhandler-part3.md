@@ -2,7 +2,7 @@
 
 **Done:** issue #88's untried responses, from Android's source with the PC changes the asm shows. Matching:
 `ComputeKnockOffBikeResponse` (4b9ff0), `ComputeDraggedOutCarResponse` (4bcc30), `ComputePedCollisionWithPedResponse`
-(4bdb80), `ComputePedCollisionWithPlayerResponse` (4be7d0, one FAKEMATCH, #1233), `ComputeBuildingCollisionResponse`
+(4bdb80), `ComputePedCollisionWithPlayerResponse` (4be7d0, one FAKEMATCH, sa_modern#1233), `ComputeBuildingCollisionResponse`
 (4bf2b0), `ComputePersonalityResponseToDamage` (4bf9b0), `ComputeDamageResponse` (4c0170), `ComputePedThreatResponse`
 (4c19a0), and `CTaskComplexSeekEntity<CEntitySeekPosCalculator>::SetTargetRadius`'s out-of-line copy (4bc470).
 `ComputeVehiclePotentialCollisionResponse` (4c0bd0) is a draft.
@@ -13,7 +13,7 @@
   `bPedShouldAvoidOtherPed` once (group 0 with three members or more) and reads it where Android tests `sameGang`, the
   building response passes `bIsHeadOnCollision` to the walk-round task where Android passes true/false, the damage
   response calls `HasKilledPed()` alone, tests gas weapons spray can first and writes the weapon test as
-  `< WEAPONTYPE_LAST_WEAPONTYPE`, and the duck-forever length is 0xe0ff/0x967f as in #1096.
+  `< WEAPONTYPE_LAST_WEAPONTYPE`, and the duck-forever length is 0xe0ff/0x967f as in sa_modern#1096.
 - A `switch` whose `TASK_NONE` case is laid out right after the jump table has that case first in the source
   (personality and threat responses).
 - An `if (x == NULL) {...} else {...}` in place of `if (x) {...} else {...}` changed which `new` blocks cl tail-merged in

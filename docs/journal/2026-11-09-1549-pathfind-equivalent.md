@@ -8,4 +8,4 @@
 (452090), `SwitchOffNodeAndNeighbours` (452160) and `LoadPathFindData(RwStream *, int)` (4529f0). Their comments already
 said only the crack's forms differed; the compare agrees. Source unchanged but for leaving `NONMATCHING`.
 
-**Left:** the near-miss drafts (`GeneratePedCreationCoors` and the rest #1013 and #1056 list), as before.
+**Left:** the near-miss drafts (`GeneratePedCreationCoors` and the rest sa_modern#1013 and sa_modern#1056 list), as before.

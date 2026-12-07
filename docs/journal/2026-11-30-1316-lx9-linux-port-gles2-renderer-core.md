@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: RWMBR's GL ES 2 driver on PC's RenderWare 3.6, the front end draws (lx9, #4449)
+# 2026-11-30: Linux port: RWMBR's GL ES 2 driver on PC's RenderWare 3.6, the front end draws (lx9, sa_modern#4449)
 
 **Done:**
 
@@ -19,7 +19,7 @@
   renderers; its null device is built only without GL ES 2.
 - A heap overrun once the level loaded: `CCustomCarPlateMgr` writes its 64x16 `rwRASTERFORMAT888` plate at 4 bytes a
   pixel, D3D9's X8R8G8B8, where RWMBR's 888 is packed 24-bit. 32-bit 888 rasters are now 8888.
-- Issues: #4578 (world/atomic pipelines, lights, Im3D), #4579 (D3D9 raster semantics still Android's), #4580
+- Issues: sa_modern#4578 (world/atomic pipelines, lights, Im3D), sa_modern#4579 (D3D9 raster semantics still Android's), sa_modern#4580
   (Android render-state behaviours: blend from the raster format, mobile effect gates).
 
 **Verified** (port only, nothing in `src/` changed; gates: build `matches`, both exes 23343eaae1b8ec10, normal exe
@@ -33,6 +33,6 @@ pointer, link7 `--check` 0, count-windows `--shifts -2:2 --check` OK, gen-ide `-
 - pkg-config found a 64-bit libGLESv2 first when the calling shell's `PKG_CONFIG_PATH` held devenv's x86-64 entries:
   `env -u PKG_CONFIG_PATH nix-shell ...` (noted in docs/linux-port.md).
 
-**Left:** 3D (#4578, #4450, #4451), shaders and post effects (#4453), raster semantics (#4579), render states
-(#4580). The swap ignores `rwRASTERFLIPWAITVSYNC` (no swap interval set). A driver without GL ES 3.0's blit draws
+**Left:** 3D (sa_modern#4578, sa_modern#4450, sa_modern#4451), shaders and post effects (sa_modern#4453), raster semantics (sa_modern#4579), render states
+(sa_modern#4580). The swap ignores `rwRASTERFLIPWAITVSYNC` (no swap interval set). A driver without GL ES 3.0's blit draws
 unscaled. Not tried on a real GPU or display.

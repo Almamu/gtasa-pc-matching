@@ -1,6 +1,6 @@
-# 2026-11-09: AERadioTrackManager.cpp's remaining functions (#128)
+# 2026-11-09: AERadioTrackManager.cpp's remaining functions (sa_modern#128)
 
-**Done:** matched 16 of the 21 functions left in asm after #1006: `CheckForMissionStatsChanges`, `ChooseTalkRadioShow`,
+**Done:** matched 16 of the 21 functions left in asm after sa_modern#1006: `CheckForMissionStatsChanges`, `ChooseTalkRadioShow`,
 `ChooseDJBanterIndexFromList`, `AddIdentIndexToHistory`, `AddAdvertIndexToHistory`, `AddDJBanterIndexToHistory`
 (sub_4e9720/4e9760/4e97b0), `StopRadio`, `DisplayRadioStationName`, `UpdateRadioVolumes`, `QueueUpTracksForStation`,
 `CheckForTrackConcatenation`, `TrackRadioStation` (sub_4eac30), `ChooseTracksForStation`, `CheckForStationRetune`,

@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CBoat::FillBoatList` (6f2710, #283) matches. It's Android's, with two tests written as the PC's code has them.
+- `CBoat::FillBoatList` (6f2710, sa_modern#283) matches. It's Android's, with two tests written as the PC's code has them.
 
 ## Learned
 

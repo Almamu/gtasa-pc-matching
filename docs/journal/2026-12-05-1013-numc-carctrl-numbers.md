@@ -1,6 +1,6 @@
-# 2026-12-05: (numC) carctrl.cpp's numbers named (#4452)
+# 2026-12-05: (numC) carctrl.cpp's numbers named (gtasa-windows-matching#32)
 
-num5's #5029 put a note for carctrl.cpp's ints next to num1's float note. carctrl.h already names most of the file's
+num5's sa_modern#5029 put a note for carctrl.cpp's ints next to num1's float note. carctrl.h already names most of the file's
 creation, cruise and racing values, so this takes what's left with a meaning of its own.
 
 ## Done

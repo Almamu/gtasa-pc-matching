@@ -1,7 +1,7 @@
-# 2026-11-24: fin, `build.py --link7`, event.cpp's `.bss` is the `/Yc` unit's, and LIBCMT's 2 bytes (#3736)
+# 2026-11-24: fin, `build.py --link7`, event.cpp's `.bss` is the `/Yc` unit's, and LIBCMT's 2 bytes (sa_modern#3736)
 
 **Job:** what's left before LINK 7.0 replaces GNU ld, but the function order and cpy5's items: event.cpp's `.bss`
-(c8cdb8), LIBCMT's 2 bytes at 8370ce, fluff.cpp's 8 bytes at c6e980 (#4029), and what build.py needs to link with
+(c8cdb8), LIBCMT's 2 bytes at 8370ce, fluff.cpp's 8 bytes at c6e980 (sa_modern#4029), and what build.py needs to link with
 `link7.py` instead of ld, with a `--link7` option off by default. Nothing about event.cpp's build settings is to land
 without the maintainer.
 
@@ -20,7 +20,7 @@ without the maintainer.
   runs postlink.py's passes on LINK's exe and map for both exes and compares them as ever. Today it ends in `doesn't
   match`, as `link7.py --matching` does (the function order first). It writes no ld map, so try-func.py and the
   other tools that read one need a build without it.
-- *The switch-over plan* is in ROADMAP.md (Phase 2) and #3736: the tools that read ld's map, the non-matching link,
+- *The switch-over plan* is in ROADMAP.md (Phase 2) and sa_modern#3736: the tools that read ld's map, the non-matching link,
   wine and Windows, CI's deps zip (it has everything link7.py links with), the IDE projects.
 
 **Learned:**

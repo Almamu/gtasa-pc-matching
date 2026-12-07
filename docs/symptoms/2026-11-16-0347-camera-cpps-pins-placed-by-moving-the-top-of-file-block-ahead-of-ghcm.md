@@ -15,7 +15,7 @@ on this tree with pads at a line (one run per count, 0-63):
   the cheap way to free 518500 is a header shift that takes T into 45-62, after which B has room.
 
 With ~CAutoPilot, AnimBlendAssociation.h's and Placeable.h's DWARF declarations and hud.h's sFilename (T 48, S 34),
-moving the twelve declarations of #2103's block and the ZOOM_* and Zm* arrays (Android's top-of-file order) ahead of
+moving the twelve declarations of sa_modern#2103's block and the ZOOM_* and Zm* arrays (Android's top-of-file order) ahead of
 gHCM put H at 13 and B at 41, and all three functions match with room (-2..+14, -6..+6, -13..+29). The HELI_CAM_*
 constants (14 symbols) stay by Process_DW_HeliChaseCam: ahead of gHCM they'd put it at 27.
 

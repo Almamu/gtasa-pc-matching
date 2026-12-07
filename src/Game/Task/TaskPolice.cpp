@@ -39,7 +39,7 @@
 #include "TaskJumpFall.h"
 #include "TaskSeekEntity.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the 4.0f and 8.0f blend deltas (tuning, as in
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the 4.0f and 8.0f blend deltas (tuning, as in
 // every task), the arrest speech's 0.6 s, the handling's top speed scaled by 60 into a drive speed, an even chance as
 // `& 3) < 2`, the move test's 50.0f scale and the tuning floats
 
@@ -383,7 +383,7 @@ CTask *CTaskComplexArrestPed::CreateFirstSubTask(CPed *pPed)
 CTask *CTaskComplexArrestPed::CreateSubTask(int iSubTaskType, CPed *pPed)
 {
     // libGTASA has one return (its epilogue on 629's return row) and pSubTask (573), NULL from the switch's line.
-    // The FINISHED and default arms are #3418's form (class U): an r15c splice of Android's text with them gives
+    // The FINISHED and default arms are sa_modern#3418's form (class U): an r15c splice of Android's text with them gives
     // libGTASA's code, location lists and scopes, and their stores have no row; cl needs both
     CTask *pSubTask = NULL;
     switch (iSubTaskType)
@@ -924,7 +924,7 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, co
 // The not-mad-driver arm keeps a dead store of the criminal's model index (`xor edx, edx; mov dx, [eax + 22h];
 // mov [esp + 58h], edx`, pPed's slot), as Steam's VC10 build does too (6bafe6); libGTASA has no rows for TaskPolice.cpp
 // 1531-1534 and 1539-1556, so the source had something there that clang compiled to nothing. Its stand-in is tagged
-// (was #2787). CreateSubTask has to be defined first, to inline here.
+// (was sa_modern#2787). CreateSubTask has to be defined first, to inline here.
 // 2026-11-18: the else arm setting bProbabilityOfChase and one test after the if/else (Android's single return) lay the
 // store block out after the partner loop with no goto; the stand-in went from a false flag's block to a uint16 local
 // tested to pick between equal values (symptom 2026-11-17-2337).
@@ -967,7 +967,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
         else
         {
             // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH
-            // #2787), accepted on class K's footing (#3296, 2026-11-20); libGTASA's rows leave 1531-1534 and 1539-1556
+            // sa_modern#2787), accepted on class K's footing (gtasa-windows-matching#16, 2026-11-20); libGTASA's rows leave 1531-1534 and 1539-1556
             // code-less (see above), and mi is a guess: a uint16 local of the model index tested to pick between equal
             // values keeps the original's dead store of it (zero-extended, into pPed's slot); what the original had
             // here is unknown
@@ -1924,7 +1924,7 @@ CTask *CTaskComplexCopInCar::ControlSubTask(CPed *pPed)
     return pSubTask;
 }
 
-// At libGTASA's place (TaskPolice.cpp:2910, after ControlSubTask). At the top of the file (#4113's place) it waited for
+// At libGTASA's place (TaskPolice.cpp:2910, after ControlSubTask). At the top of the file (sa_modern#4113's place) it waited for
 // a later pass and came out after the Clone copies; here it comes out right after MakeAbortable, as at 68c9e0.
 CTask *CTaskComplexCopInCar::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {

@@ -1,7 +1,7 @@
-# 2026-12-05: (numE) the road signs' and car plates' numbers named, second pass (#4452)
+# 2026-12-05: (numE) the road signs' and car plates' numbers named, second pass (gtasa-windows-matching#32)
 
-num4's #5010 named CustomRoadsignMgr.cpp's `ROADSIGN_LINE_VERTICES` and commented its corners and font cells; num5's
-#5034 commented CustomCarPlateMgr.cpp's plate text, charset grid and palette lines. Neither file had a #4452 note.
+num4's sa_modern#5010 named CustomRoadsignMgr.cpp's `ROADSIGN_LINE_VERTICES` and commented its corners and font cells; num5's
+sa_modern#5034 commented CustomCarPlateMgr.cpp's plate text, charset grid and palette lines. Neither file had a gtasa-windows-matching#32 note.
 
 ## Done
 

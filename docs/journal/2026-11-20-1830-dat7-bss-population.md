@@ -1,4 +1,4 @@
-# 2026-11-20: dat7, Population.cpp's `.bss` (#2746)
+# 2026-11-20: dat7, Population.cpp's `.bss` (sa_modern#2746)
 
 **Done:** Population.cpp's `.bss`, c0e998-c0fd00 (0x1368 bytes), is the original's. That covers datall's
 c0ec78-c0fcb2 lead, the car and ped groups. Until now the file defined none of its `.bss`, and its row held only

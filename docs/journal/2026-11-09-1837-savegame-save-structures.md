@@ -1,4 +1,4 @@
-# The save structures' Construct and Extract (#219)
+# The save structures' Construct and Extract (sa_modern#219)
 
 a1_1 note: eight functions in `savegame_overlay.cpp`, from Android's source, with each structure's PC layout read off
 the original.
@@ -15,7 +15,7 @@ the original.
   - **Ped:** no heading or ped flags.
   - **Object:** no script brain. The entity flags are one dword, and Extract restores `ObjectCreatedBy` from the save
     instead of setting `MISSION_OBJECT`.
-- FAKEMATCH #1319: `Extract` writes out `CCheat::ActivateCheat` twice, as #1279 does for `SetOrientation`.
+- FAKEMATCH sa_modern#1319: `Extract` writes out `CCheat::ActivateCheat` twice, as sa_modern#1279 does for `SetOrientation`.
 
 ## Learned
 
@@ -28,4 +28,4 @@ the original.
 
 ## Next
 
-- #219's `CTheScripts::Save`/`Load`, `CPlayerPed::Save`/`Load` and the task copies from 5f65a0 on aren't mine.
+- sa_modern#219's `CTheScripts::Save`/`Load`, `CPlayerPed::Save`/`Load` and the task copies from 5f65a0 on aren't mine.

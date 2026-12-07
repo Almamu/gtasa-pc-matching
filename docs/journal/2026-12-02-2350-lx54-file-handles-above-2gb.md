@@ -1,9 +1,9 @@
-# 2026-12-02: group members wouldn't get into the player's car: CFileMgr handles above 2 GB (GTA_PORT, lx54, #4849)
+# 2026-12-02: group members wouldn't get into the player's car: CFileMgr handles above 2 GB (GTA_PORT, lx54, sa_modern#4849)
 
-Part of #4427. In the user's Linux port (i386, Vulkan on RADV), group members followed the player on foot but never got
+Part of sa_modern#4427. In the user's Linux port (i386, Vulkan on RADV), group members followed the player on foot but never got
 into his car: Ryder in Cleaning the Hood, recruited Grove homies, Denise. Each walked up to the player's door and stopped
 there, and stayed behind when the car drove off. They also didn't defend the player. lx51's headless runs from the
-user's saves always boarded (#4849's comments), and so did lx54's from the user's latest save: leaving CJ's house
+user's saves always boarded (sa_modern#4849's comments), and so did lx54's from the user's latest save: leaving CJ's house
 through the door, driving the van first, and recruiting an ambient homie instead of a spawned one.
 
 **Ruled out on the way.** The pad: the user's `gta_sa.set` has PC's default joypad and keyboard bindings (group

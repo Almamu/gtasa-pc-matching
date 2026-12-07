@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
 
 Family: tools
 
-**Symptom:** a count-fragile function decided by a member function's symbol number (#1602: `CTaskComplexSequence`'s
+**Symptom:** a count-fragile function decided by a member function's symbol number (sa_modern#1602: `CTaskComplexSequence`'s
 constructor, which `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` needs at exactly 7 mod 64) still misses
 after its header's classes are put in the DWARF's order.
 

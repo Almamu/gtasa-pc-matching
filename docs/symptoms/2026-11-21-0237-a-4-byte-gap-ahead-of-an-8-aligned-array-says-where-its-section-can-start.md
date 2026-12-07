@@ -7,7 +7,7 @@ they open the same section as the array (one object file's section) or come from
 c8cdcc-c8cde4 holds six header constants, then 4 zero bytes at c8cde4 that nothing refers to, then `trapDisplay` at
 c8cde8.
 
-**Try:** read the gap as the array's alignment and work out where a section holding both could start (datE, #3654,
+**Try:** read the gap as the array's alignment and work out where a section holding both could start (datE, sa_modern#3654,
 [journal](../journal/2026-11-21-0215-datE-native-id-custompipelinescommon-data.md)). A cl 13 `.bss` section with an
 object of 64 bytes or more is `2**3`, and ours for protCheck.cpp is (0x118 bytes, `trapDisplay` at offset 0). c8cde8 is
 8-aligned and c8cde4 isn't, so the 4 bytes are padding for `trapDisplay`. A section that also held the constants would

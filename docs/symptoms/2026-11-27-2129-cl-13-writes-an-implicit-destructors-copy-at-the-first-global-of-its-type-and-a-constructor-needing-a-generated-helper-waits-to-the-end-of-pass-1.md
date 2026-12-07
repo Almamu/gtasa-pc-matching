@@ -20,14 +20,14 @@ globals' user-declared constructors come out late (CWeaponInfo, CPointList, wate
   A held function after it then comes out after it. A non-array member with a user-declared constructor doesn't make
   it wait (g4d, g3c's EJ), and neither do trivial members (g4a, g4c, g4e).
 
-So an implicit destructor's copy names where the original defined the global. #4277 (imp) moved Placeable.cpp's
+So an implicit destructor's copy names where the original defined the global. sa_modern#4277 (imp) moved Placeable.cpp's
 `CMatrixLinkList gMatrixList;` to right after GetNumUsed2 (main's Placeable.cpp:121; libGTASA's variable and
 `__cxx_global_var_init.1` both at libGTASA's Placeable.cpp:164, after GetNumUsed2 :152), and `~CMatrixLinkList`
 (DW_AT_artificial in libGTASA) came out at 54eb70. It moved Events.cpp's CEventKnockOffBike copy constructor to between
 the second constructor and `operator=` (main's Events.cpp:2989, libGTASA's :5199): the default constructor then makes
 the first vtable store, and `??_G` anchors there at 4b63a0; the copy constructor itself still waits (it calls From)
 and stays at 4b4a50. seq3 502 → 500 on c61b535f4, 2 pairs fixed and 0 reversed, and 27 `.text` symbols newly at their
-original addresses (aud115, #3750 7226070753). Nothing outside `.text` moved: 0 of 12864 symbols, and Placeable.obj's
+original addresses (aud115, sa_modern#3750 7226070753). Nothing outside `.text` moved: 0 of 12864 symbols, and Placeable.obj's
 and Events.obj's data, `.xdata$x`, `.CRT$XCU` and `_$E` bodies are byte-identical. The original's XCU table at 8a4a80
 still constructs gDummyMatrix (b74240), then gMatrixList (b74288), as ours does.
 

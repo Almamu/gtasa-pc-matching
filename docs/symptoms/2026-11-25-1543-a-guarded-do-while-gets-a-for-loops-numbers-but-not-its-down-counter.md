@@ -4,9 +4,9 @@ Family: loops
 
 **Symptom:** a numbering tag needs one more early temporary at a pool race and none at the late peak, and a `for`
 loop rewritten as `i = 0; if (n > 0) { do { ... } while (i < n); }` gives exactly the right numbers, but the loop's
-code changes. CMenuManager::PrintMap's legend loop (575130, #2970).
+code changes. CMenuManager::PrintMap's legend loop (575130, gtasa-windows-matching#14).
 
-**Try:** know what each form gives before trying it. lds (#4139, 2026-11-25, hooked logging compiles) found:
+**Try:** know what each form gives before trying it. lds (sa_modern#4139, 2026-11-25, hooked logging compiles) found:
 
 - The guarded do-while's explicit guard is a compare temporary made at the import, which the late pass doesn't keep. A
   `for` gets its entry test later. So the guarded form has the same late peak and +2 early temporaries at the import:
@@ -21,4 +21,4 @@ table's `for` against `if (n > 0) do {} while` row
 ([11-25-1407](2026-11-25-1407-a-late-temporarys-number-is-32-times-the-pools-opened-before-the-late-pass-plus-the-late-temporaries-before-it-so-a-dead-block-in-a-big-function-moves-only-pools.md)),
 which measured the late side (`for` +8).
 
-**Issues:** #2970 (closest readable candidate; still blocked).
+**Issues:** gtasa-windows-matching#14 (closest readable candidate; still blocked).

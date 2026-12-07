@@ -19,7 +19,7 @@ test), and the layout pass then `pull`s or copies the blocks into the original's
 - `_rwD3D9Im2DRenderOpen` (7fb480) and `_rwD3D9Im3DRenderOpen` (80e020): `if (D3D_OK == Create...(...)) result = TRUE;`
   then `if (!result) Close(); else { declarations }` (9 and 425 bytes off with one if/else; in 80e020 the known TRUE
   also gets its own register, ebp, as the original has it).
-- `RwD3D9SetLight` (7fa660, FAKEMATCH #1915 settled): `equal = _rwD3D9LightsEqual(...)` in the else of the growing test,
+- `RwD3D9SetLight` (7fa660, FAKEMATCH sa_modern#1915 settled): `equal = _rwD3D9LightsEqual(...)` in the else of the growing test,
   then `if (!equal) { copy; return ...; } return TRUE;` (replaces an empty `else if` arm).
 - `_NodeCreate` (806de0): the third error sets `result = FALSE` as the other two do, instead of returning, and the work
   goes under one `if (result)`: the known FALSE after the third error returns 0 through its own epilogue copy, the

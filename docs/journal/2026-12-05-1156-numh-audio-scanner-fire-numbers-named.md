@@ -1,7 +1,7 @@
-# 2026-12-05: (numH) the police scanner's, fire's and explosion's audio numbers named (#4452)
+# 2026-12-05: (numH) the police scanner's, fire's and explosion's audio numbers named (gtasa-windows-matching#32)
 
-AEPoliceScannerAudioEntity.cpp, AEFireAudioEntity.cpp and AEExplosionAudioEntity.cpp, with no #4452 note yet. The
-#4956 GTA_FIXES blocks in them (the scanner's fade, the fire's AE_FIRE_SOUND_STEP, the explosion's decay, the scanner's
+AEPoliceScannerAudioEntity.cpp, AEFireAudioEntity.cpp and AEExplosionAudioEntity.cpp, with no gtasa-windows-matching#32 note yet. The
+sa_modern#4956 GTA_FIXES blocks in them (the scanner's fade, the fire's AE_FIRE_SOUND_STEP, the explosion's decay, the scanner's
 "????" zone) are untouched.
 
 ## Done

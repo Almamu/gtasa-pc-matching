@@ -1,6 +1,6 @@
-# 2026-12-04: (num1) the vehicles', audio's and effects' tuning literals explained (#4452)
+# 2026-12-04: (num1) the vehicles', audio's and effects' tuning literals explained (gtasa-windows-matching#32)
 
-Part of the leftover pass on #4452. About 7,800 of the inventory's literals are tuning floats, and the user's rule for
+Part of the leftover pass on gtasa-windows-matching#32. About 7,800 of the inventory's literals are tuning floats, and the user's rule for
 those is a short comment saying why they stay bare.
 
 ## Done

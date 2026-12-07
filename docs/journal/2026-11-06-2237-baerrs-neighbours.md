@@ -1,6 +1,6 @@
 # 2026-11-06: baerr's neighbours
 
-**Done:** the 36 functions #377 had from other files, each in its own SDK file's source, from Android's `RWMBR/SDK/src`:
+**Done:** the 36 functions sa_modern#377 had from other files, each in its own SDK file's source, from Android's `RWMBR/SDK/src`:
 `plcore/batkbin.c` (8: five match, three drafts), `babincam.c` (6: three match, three drafts), `babbox.c` (4: three
 match, one draft), `plcore/balist.c` (15, all match) and `basync.c` (3: one matches, two drafts). 27 match, 9 are drafts.
 `plcore/babinary.h` declares `_rwStreamReadChunkHeader` (Android's, partial), and `bacamera.h` declares `cameraTKList`.
@@ -18,7 +18,7 @@ match, one draft), `plcore/balist.c` (15, all match) and `basync.c` (3: one matc
 - `--accept` writes bad alias rows for calls to accepted functions with Itanium labels, and a `static` function only a
   draft calls isn't compiled (two symptom files).
 
-**Decided:** `FrameSyncHierarchyRecurse` is external in the matching build (#495); `_rwSListToArray`'s second
-`cpNew = NULL` stays (#496). `FrameSyncHierarchy` is `__forceinline` in the draft only, so it needs no issue.
+**Decided:** `FrameSyncHierarchyRecurse` is external in the matching build (sa_modern#495); `_rwSListToArray`'s second
+`cpNew = NULL` stays (sa_modern#496). `FrameSyncHierarchy` is `__forceinline` in the draft only, so it needs no issue.
 
 **Next:** the drafts wait on a way to make cl reuse argument slots and keep an epilogue per return.

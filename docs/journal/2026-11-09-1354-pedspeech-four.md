@@ -1,4 +1,4 @@
-# 2026-11-09: four of AEPedSpeechAudioEntity.cpp (#125)
+# 2026-11-09: four of AEPedSpeechAudioEntity.cpp (sa_modern#125)
 
 **Done:** the source already had all four, unrecorded. `IsGlobalContextImportantForStreaming` (4e4510) matches with
 the two ped-type tests as separate `if`s (with `||` the `return true` block comes out after the `return false`).

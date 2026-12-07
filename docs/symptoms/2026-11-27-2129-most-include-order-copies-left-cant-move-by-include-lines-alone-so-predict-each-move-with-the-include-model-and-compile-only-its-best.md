@@ -2,10 +2,10 @@
 
 Family: tools
 
-**Symptom:** cen6's census (#3750 7225423538) counts 111 copies whose order is an include-order cause, after the
-maintainer's inc pass had already moved 43 units' include lists (#4256, its
+**Symptom:** cen6's census (sa_modern#3750 7225423538) counts 111 copies whose order is an include-order cause, after the
+maintainer's inc pass had already moved 43 units' include lists (sa_modern#4256, its
 [journal](../journal/2026-11-27-1430-inc-units-include-orders-from-the-originals-copy-order.md)) and Events.h's two
-(#4265). inc2 (#4283) could land only 11 of the 111, in four files. Every other candidate it compiled either held own
+(sa_modern#4265). inc2 (sa_modern#4283) could land only 11 of the 111, in four files. Every other candidate it compiled either held own
 functions, changed data, broke a count-fragile function or needed another kind of line.
 
 **Try:** predict first, then compile. inc2's `model.py` (zsrv's scratch `fm/inc2/kit`) is an independent build of the
@@ -25,7 +25,7 @@ and links the best. What landed, each backed by the unit's own copy run in the o
 | World.cpp | copped.h right after World.h (main's :1-4) | 5630f0 ~CPtrListDoubleLink first | 2 → 1 |
 
 seq3 488 → 477 on c72915f1a (aud118), only in those four objects, 6 pairs fixed and 0 reversed. Android's include
-lists differ in all four (clang's build, so they neither back nor contradict). World.cpp's refines #4082's
+lists differ in all four (clang's build, so they neither back nor contradict). World.cpp's refines sa_modern#4082's
 copped.h-first, whose gain holds.
 
 **Why the rest didn't** (each trial built and linked, on 7dc073d43 to a3bb11958):
@@ -41,7 +41,7 @@ copped.h-first, whose gain holds.
   streaming's CVector(MMM)/GetBoundRadius pair reverses, so it was dropped under the no-reversal rule.
 - **Not an include line.** VehicleModelInfo.h's copies (garages, script9/10/12, Automobile, Vehicle, carai, carctrl)
   come after the `.cpp`-level headers (door.h, Events.h, PedIntelligence.h) in the original, so its Vehicle.h didn't
-  include VehicleModelInfo.h; ours must, for the VehicleType enum (#4265), and even at Vehicle.h's tail the model
+  include VehicleModelInfo.h; ours must, for the VehicleType enum (sa_modern#4265), and even at Vehicle.h's tail the model
   leaves them all. Pools.h after PedGroup.h (Events, PedIntelligence, taskallocator) can't move either, as
   PedAttractor.h's in-class `operator new`/`delete` need Pools.h first.
 - **A header-level include.** PedIntelligence.obj's 7: the original parses TaskSecondary.h and TaskGoTo.h ahead of
@@ -50,7 +50,7 @@ copped.h-first, whose gain holds.
 - AnimBlendUpdate.cpp's AnimBlendNode.h first leaves its count: the precompiled CQuaternion/Hierarchy copies are still
   after TaskAnims.h's, as our IL ahead of AnimBlendAssociation.h is below their `.pch` offsets (11-27-1736).
 
-**An include move also reorders one-slot vftables.** aud118 (#3750 7228183749): AudioEngine.h's 61 readers rebuilt,
+**An include move also reorders one-slot vftables.** aud118 (sa_modern#3750 7228183749): AudioEngine.h's 61 readers rebuilt,
 57 identical outside `.debug` and the header timestamp, and only AudioEngine.obj's `.rdata` vftable COMDATs reordered.
 By config/data's AudioEngine.csv the original has Frontend at 862e54, Script 58, GlobalWeapon 5c, Explosion 60,
 Collision 64 and Weapon 68. Before, LINK 7 had Collision 58, Frontend 5c, Explosion 60, Script 64, Weapon 68,
@@ -58,5 +58,5 @@ GlobalWeapon 6c; after, Frontend 58, Explosion 5c, Script 60, Collision 64, Weap
 gained its address and Explosion lost its own, so 2 are at the original's address either way and `.rdata` bytes in
 place are unchanged (0x40ee4), though the relative order is better (3 of 6 out → 2). The run starts at 862e58, not
 862e54, on both sides because AEWeatherAudioEntity.obj's `.rdata` constants are laid out differently, which aud118
-gave to the maintainer's `dat` (#3736 7228184088). So check `.rdata` per symbol after an include move in a header
+gave to the maintainer's `dat` (sa_modern#3736 7228184088). So check `.rdata` per symbol after an include move in a header
 with vtables, not just the copy count.

@@ -1,4 +1,4 @@
-# 2026-12-02: pickups.obj's WeaponGroupSharesAmmo in place, through rule E1 (#4475)
+# 2026-12-02: pickups.obj's WeaponGroupSharesAmmo in place, through rule E1 (sa_modern#4475)
 
 **Done:** pickups.obj's last out-of-order copy is now in place. Two changes:
 - pickups.cpp includes `Weapon.h` first, ahead of `TaskJumpFall.h`. Weapon.h's line comes up from the tail.
@@ -7,7 +7,7 @@
 
 Every function keeps its bytes and relocations, and `.bss` is the same.
 
-**Evidence (rule E1, misc, #4475):** under `/Yu`, a header constant with a dynamic initialiser
+**Evidence (rule E1, misc, sa_modern#4475):** under `/Yu`, a header constant with a dynamic initialiser
 (Camera.h's `MIN_HORIZONTAL_ACCEL`, handlingMgr.h's five) gets its `_$E` only if the unit reads it. When the unit
 parses the header itself, the `_$E` is always there.
 - pickups.obj has Camera.h's `_$E`, and nothing in pickups reads the constant. So the original parsed Camera.h

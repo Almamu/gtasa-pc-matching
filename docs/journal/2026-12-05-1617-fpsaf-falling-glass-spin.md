@@ -1,6 +1,6 @@
-# 2026-12-05: falling glass panes spin as fast at every frame rate (GTA_FIXES, fpsAF, #4956)
+# 2026-12-05: falling glass panes spin as fast at every frame rate (GTA_FIXES, fpsAF, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D9 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D9 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed): headless
 i386 with the null renderer and null audio, address randomisation off (`setarch -R`), every frame exactly 1000/R ms of
@@ -28,6 +28,6 @@ re-orthonormalises: each step lengthens the axes by about sqrt(1 + |Spin|^2) and
 a fall takes, the more the pane grows and shears. Uncapped, a pane 10 m up landed some 20,000 times its size.
 
 **Fix.** `Spin` stays PC's turn a 25 fps frame; the turn used each frame is `Spin * GLASS_PANE_SPIN_PER_TIME_STEP
-(0.5) * CTimer::GetTimeStep()` (glass.h), as #5137's rule for an amount a frame. At 25 fps nothing changes. The growth
+(0.5) * CTimer::GetTimeStep()` (glass.h), as sa_modern#5137's rule for an amount a frame. At 25 fps nothing changes. The growth
 is a by-product of the step: at higher rates the steps are smaller, so panes grow less than at 25 fps (never more),
 and at 25 fps they grow as on PC.

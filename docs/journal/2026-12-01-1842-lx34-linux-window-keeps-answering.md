@@ -1,7 +1,7 @@
 # 2026-12-01: Linux port: the window keeps answering the compositor through the fades and loading (lx34)
 
 The user, on Hyprland (Wayland, RX 5700 XT, Vulkan, windowed 2560x1440): after the selection window, the desktop
-said "gta_sa is not responding" (#4742).
+said "gta_sa is not responding" (sa_modern#4742).
 
 **Cause.** The port reads SDL's events only in `MessageLoop`, which runs where osw.cpp's WinMain loop and PC's few
 `MessageLoop` calls run it. PC's title fades (`GS_START_UP`: two titles of 50 + 1 + 200 + 50 frames each, at vsync),

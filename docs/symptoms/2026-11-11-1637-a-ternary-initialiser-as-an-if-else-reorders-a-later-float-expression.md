@@ -21,7 +21,7 @@ else
 ```
 
 the code up to the clamps is the same, and the second clamp comes out as the original's: it matched. `int16 limit = 140;
-if (m_field78) limit = ...;` is 133 bytes off, and a `float` or `int32` local over 130. FAKEMATCH #1730, as Android has
+if (m_field78) limit = ...;` is 133 bytes off, and a `float` or `int32` local over 130. FAKEMATCH sa_modern#1730, as Android has
 the ternary.
 
 **Try:** where a float expression's order won't move, look at how the values it uses were set further up: a ternary

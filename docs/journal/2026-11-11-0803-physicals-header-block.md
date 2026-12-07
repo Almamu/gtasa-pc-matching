@@ -1,6 +1,6 @@
 # 2026-11-11: the block at 84e220 is Physical.cpp's, not Placeable.cpp's
 
-**Done:** `84e220`-`84e2c0`, six header-constant initialisers recorded under Placeable.cpp since #1179, are now recorded
+**Done:** `84e220`-`84e2c0`, six header-constant initialisers recorded under Placeable.cpp since sa_modern#1179, are now recorded
 under Physical.cpp. Physical.cpp already gets the constants through its headers. Placeable.cpp no longer includes
 Camera.h and handlingMgr.h, which it had only for this block, and its functions still match.
 

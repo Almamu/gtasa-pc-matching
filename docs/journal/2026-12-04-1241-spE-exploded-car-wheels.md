@@ -1,4 +1,4 @@
-# 2026-12-04: an exploded car loses the wheel its suspension lost (GTA_FIXES, from SilentPatch, spE, #5007)
+# 2026-12-04: an exploded car loses the wheel its suspension lost (GTA_FIXES, from SilentPatch, spE, sa_modern#5007)
 
 **Done.** SilentPatch's "improved the behavior of exploded cars losing their wheels" (SilentPatch for GTA SA, MIT, by
 Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in `CDamageManager::FuckCarCompletely`
@@ -24,4 +24,4 @@ all four wheels marked missing, now loses all of them.
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

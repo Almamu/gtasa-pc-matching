@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: a renderer start that explains itself, `--diagnose` (lx37, #4745)
+# 2026-12-01: Linux port: a renderer start that explains itself, `--diagnose` (lx37, sa_modern#4745)
 
 The user ran the Linux port on another computer (distro and GPU unknown): OpenGL showed a black screen at the start
 and Vulkan crashed, where both work here in `nix/linux-port-shell.nix`. Most likely a missing 32-bit driver (the i386

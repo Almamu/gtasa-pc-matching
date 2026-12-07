@@ -1,4 +1,4 @@
-# 2026-11-27: #3750/#3751 (inc) 43 units' include orders from the original's copy order
+# 2026-11-27: sa_modern#3750/#3751 (inc) 43 units' include orders from the original's copy order
 
 **Asked (maintainer, 2026-11-27):** take the largest cause in cpo's census of LINK 7's out-of-order inline copies:
 "include or parse order between own headers", 260 copies, led by PedIntelligence.h 34, TaskAttack.h 16,
@@ -72,7 +72,7 @@ copies. Own functions must not move, and no count window may break.
   | 23 more units | -1 or -2 each |
 
   - script8's 27 was most of cpo's "vtable group" run there. Once Events.h is included right after Route.h, its
-    classes are parsed ahead of the other Task headers', and their copies come out as the original's do (#3750
+    classes are parsed ahead of the other Task headers', and their copies come out as the original's do (sa_modern#3750
     7217928995 told vt1).
   - Collision.cpp no longer starts with Ped.h. Its first copies in the original are Placeable's, ColBox's, ColModel's,
     ColPoint's and Collision.h's (411990-411cf0), and only then CEntity's, CPed's and CPedIntelligence's (411d10-411e00).
@@ -90,7 +90,7 @@ copies. Own functions must not move, and no count window may break.
     68dc60 by 4 bytes. It's a lead for one PR with its own count measure.
 - **VehicleModelInfo.h 14** (carctrl, garages, script10, Automobile) and **Vehicle.h 6.** In those units the original
   has CVehicle's copies ahead of CVehicleModelInfo's, and only Vehicle.h includes VehicleModelInfo.h (:11, at its top).
-  #4239 moved it to Vehicle.h's tail and no object changed, and the model doesn't rank that move either. What's left
+  sa_modern#4239 moved it to Vehicle.h's tail and no object changed, and the model doesn't rank that move either. What's left
   is in carctrl and Automobile, below.
 - **carctrl (18) and carai (8).** No include move passes the check. Every candidate changes `.bss` order (handlingMgr.h's
   and Camera.h's constants) or carctrl's count-fragile 42f3c0. So these orders are already bound by the original's

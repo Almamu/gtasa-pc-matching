@@ -1,7 +1,7 @@
-# 2026-11-30: modern.py --x64, the x64 port's inventory compile (#4421)
+# 2026-11-30: modern.py --x64, the x64 port's inventory compile (sa_modern#4421)
 
 **Done:** `tools/modern.py --x64` compiles every file of `src/` with clang 21 for `x86_64-pc-windows-msvc` into
-`build/modern-x64/`, defines `GTA_PORT` (the port switch proposed on #4421: no matching build defines it) and turns on
+`build/modern-x64/`, defines `GTA_PORT` (the port switch proposed on sa_modern#4421: no matching build defines it) and turns on
 clang's 64-bit warnings (`-Wpointer-to-int-cast`, `-Wint-to-pointer-cast`, `-Wvoid-pointer-to-int-cast`,
 `-Wshorten-64-to-32`). Every file's diagnostics go to `build/modern-x64/diagnostics.txt`. Nothing the matching builds
 read changes; ide/README.md says how to run it.
@@ -14,7 +14,7 @@ casts, 111 int-to-pointer casts and 212 64-to-32 bit narrowings. A dump of clang
 are written to save games whole (CRunningScript, CPickup, CPedSaveStructure through CWeapon, CVehicleSaveStructure
 through CMatrix, sRadarTrace), the set Android's arm64 build saves through serialise structures
 (Arch64Serialize.h). Pools.h's two `__aarch64__` choices of the task and event pools' sizes pick the 32-bit sizes on
-x86-64. The plan and the full inventory are on #4421.
+x86-64. The plan and the full inventory are on sa_modern#4421.
 
 **Next:** `u_native`/`s_native` (Android's arch64define.h) for the integers that hold pointers, at no cost to the
 matching builds' symbol numbering.

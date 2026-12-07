@@ -1,6 +1,6 @@
-# 2026-12-03: securom.py's trial link is LINK's (#4478, first of three)
+# 2026-12-03: securom.py's trial link is LINK's (sa_modern#4478, first of three)
 
-**Done:** the first of lk5's three steps for retiring GNU ld (#4478's plan comment).
+**Done:** the first of lk5's three steps for retiring GNU ld (sa_modern#4478's plan comment).
 - `tools/securom.py`: `generate()` no longer links through `build.link(..., "securom")` (ld, by build.py's script). It
   compiles the sources into its own folder (`build.link_with_ld(..., name="securom", run=False)`, which only
   compiles and writes a script of its own), links them by LINK from link/gta_sa.rsp as

@@ -7,9 +7,9 @@ Family: tools
 **Symptom:** a run of tiny placeholders that are the out-of-line copies of `std::vector` members for several element types
 (`size`, `begin`, `_Ptrit::operator*`, `allocator::deallocate`, `_Destroy`...). For pointer types (`CPed *`,
 `const CTask *`, `CPedAttractor *`) the copies are byte for byte the same, so a comparison can't tell which instantiation
-sits where, and `try-func.py` accepts any of them. Seen in `PedAttractor.cpp` (#235), 0x5e96c0 to 0x5ecc30.
+sits where, and `try-func.py` accepts any of them. Seen in `PedAttractor.cpp` (sa_modern#235), 0x5e96c0 to 0x5ecc30.
 
-**Try:** name each copy from the calls into it first: an accepted caller's `config/aliases/` rows (#976's `insert`s name
+**Try:** name each copy from the calls into it first: an accepted caller's `config/aliases/` rows (sa_modern#976's `insert`s name
 the `_Insert_n`s), then each `_Insert_n`'s calls name that type's `_Xlen`, `_Ufill`, `_Uninit_copy`, `fill`,
 `copy_backward` and so on. Only the copies nothing calls are left to the order: cl emits them in the order the source first
 uses them, so line our object's sections up with the original's (a longest common subsequence over masked bytes) and keep

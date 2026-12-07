@@ -3,9 +3,9 @@
 **Done:** the rest of TaskCar.cpp: `CTaskComplexEnterCarAsPassengerWait` (`CTask_86E778`), `CTaskComplexLeaveCarAsPassengerWait`
 (`CTask_86E7A4`), `CTaskComplexEnterBoatAsDriver` (`CTask_86E7D0`), `CTaskComplexStealCar` (`CTask_86E7FC`) and
 `CTaskSimpleCarDrive`. 38 functions of the four complex tasks and 19 of `CTaskSimpleCarDrive` match, `ProcessPed` (0x9b0
-bytes) among them; `ProcessArmBopping` is a draft (`tapAnimId` and `pArmAnim` in each other's registers). With #1020's
-`TaskTimer.h` (`GetTimeElapsed` tests `m_bIsActive`), #1010's four timed-task drafts (`63ae60`, `63aff0`, `63b120`, `63b2e0`)
-match too and are accepted here. Builds on #970, #987 and #1010.
+bytes) among them; `ProcessArmBopping` is a draft (`tapAnimId` and `pArmAnim` in each other's registers). With sa_modern#1020's
+`TaskTimer.h` (`GetTimeElapsed` tests `m_bIsActive`), sa_modern#1010's four timed-task drafts (`63ae60`, `63aff0`, `63b120`, `63b2e0`)
+match too and are accepted here. Builds on sa_modern#970, sa_modern#987 and sa_modern#1010.
 
 **Learned:** the placeholders are, by Android's order, bodies and call sites: `sub_6408d0`, `sub_640be0`, `sub_63b6c0` and
 `sub_640f30` the four tasks' `CreateSubTask`s, `sub_63b500` and `sub_63b540` `GetNextPassengerToLeave` and
@@ -22,8 +22,8 @@ had to be `if`/`else` (cl makes them branchless), its `== true` tests plain test
 **Decided:** `sub_6455B0`..`sub_645770` (16 functions) stay in asm: they're out-of-line copies of inlines placed before
 TaskCarAccessories.cpp's first function (`CVehicleAnimGroup`'s getters, `CTaskSimpleGoToPoint`'s target update called from
 TaskCarAccessories/TaskGoTo code, accessors), not TaskCar.cpp code. Declarations copied from open PRs: #27's
-`CAutoPilot` mission and temp-action enums, #1007's seven `CPed` vehicle methods (with `SetPedPositionInCar`), #259's
-`miCjCiggy`, and #1020's `TaskTimer.h`. New: four TaskCarAccessories classes (auto-driver, boat steering wheel, boat seat,
+`CAutoPilot` mission and temp-action enums, sa_modern#1007's seven `CPed` vehicle methods (with `SetPedPositionInCar`), sa_modern#259's
+`miCjCiggy`, and sa_modern#1020's `TaskTimer.h`. New: four TaskCarAccessories classes (auto-driver, boat steering wheel, boat seat,
 wait-until-in-car), `CTaskComplexCarDriveMissionFleeScene`, seven task types, five anim ids, `CVehicle::CanPedLeanOut`,
 `CTaskSimpleCarSetPedOut::SetIsFallingOutOfCar` and `CTaskUtilityLineUpPedWithCar`'s two getters.
 

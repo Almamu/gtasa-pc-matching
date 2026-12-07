@@ -1,7 +1,7 @@
-# 2026-12-06: sprint stamina drains the same at every frame rate (measured, no fix; fps10, #4956)
+# 2026-12-06: sprint stamina drains the same at every frame rate (measured, no fix; fps10, sa_modern#4956)
 
 The user's report (2026-12-05, high frame rates): "take a look at running stamina, i have the sensation that i can run
-infinitely". Item 46 of #4956's list. The reference rate for these checks is PC's 25 fps (time step 2.0).
+infinitely". Item 46 of sa_modern#4956's list. The reference rate for these checks is PC's 25 fps (time step 2.0).
 
 **How it works.** CJ's breath for sprinting is `CPlayerData::m_fSprintEnergy`:
 - **Its maximum** is `CStats::GetFatAndMuscleModifier(STAT_MODIFIER_SPRINT_ENERGY)`: 150 + stamina / 1000 x 3000. That's
@@ -15,7 +15,7 @@ infinitely". Item 46 of #4956's list. The reference rate for these checks is PC'
 - **There is no infinite sprint from the stat.** Only `SET_PLAYER_NEVER_GETS_TIRED` (`DoesNotGetTired`) or adrenaline
   skip the drain. The stamina stat only raises the maximum.
 - **The stat's growth.** `CStats::UpdateStatsWhenSprinting` counts `GetTimeElapsedInMilliseconds`, which carries its
-  fraction under `GTA_FIXES` (#4943), so the growth goes by game time too.
+  fraction under `GTA_FIXES` (sa_modern#4943), so the growth goes by game time too.
 
 So the drain and the refill are both per time step, with no per-frame term, no truncation, and no one-frame floor.
 
@@ -48,7 +48,7 @@ After exhaustion, CJ starts sprinting again 20.0 s later at every rate (from -15
 **25 fps's tapped runs are about 1 s shorter.** That comes from the press, not the drain. At 25 fps a 100 ms press is
 held for three 40 ms frames and released for two, so each tap nets the counter +0.4. At 60 fps and above it nets about
 +0.65. The counter therefore spends its first ~1.5 s under the bashing threshold at 25 fps (full drain), against
-~0.6 s at the higher rates. Once it's over 5, the drain is 0.5 per time step at every rate. #4992's tap fix is what
+~0.6 s at the higher rates. Once it's over 5, the drain is 0.5 per time step at every rate. sa_modern#4992's tap fix is what
 gives the higher rates 25 fps's counter. Without it, five taps a second at 140 fps and above held the counter at 1, so
 the drain stayed at 1.0 (shorter sprints, not longer). There's no interaction left that lengthens the sprint.
 

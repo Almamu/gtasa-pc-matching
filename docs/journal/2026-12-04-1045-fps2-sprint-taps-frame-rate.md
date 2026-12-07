@@ -1,13 +1,13 @@
-# 2026-12-04: a sprint tap is worth as much at every frame rate (GTA_FIXES, fps2, #4956)
+# 2026-12-04: a sprint tap is worth as much at every frame rate (GTA_FIXES, fps2, sa_modern#4956)
 
-Part of #4427, item 30 of #4956's list (found by fps1 while fixing the swimming speed): tapping the sprint button
+Part of sa_modern#4427, item 30 of sa_modern#4956's list (found by fps1 while fixing the swimming speed): tapping the sprint button
 gives more at low frame rates. The reference for these fixes is 25 fps (the user's choice).
 
 **Measured.** A scratch hook added to `scene-hook.patch` (not committed) puts CJ in the sea off Santa Maria Beach
 (330, -2100) with the fixed camera behind him, holds the stick forward for 8 s and taps the sprint button 5 times a
 second from 1 s (`CPad::UpdatePads`' state set at the top of `CGame::Process`), logging CJ's position and
 `m_fSprintControlCounter` every frame. The frame rate is held by `$GTASA_SCENE_FPS`; uncapped is the headless i386
-port's own rate. Same code as PC, swimming fix (#4964) in. Over seconds 2-7:
+port's own rate. Same code as PC, swimming fix (sa_modern#4964) in. Over seconds 2-7:
 
 | rate | PC: crawl | PC: counter | fix: crawl | fix: counter |
 | --- | --- | --- | --- | --- |

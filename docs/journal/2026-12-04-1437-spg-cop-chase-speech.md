@@ -1,4 +1,4 @@
-# 2026-12-04: CJ's chase quotes at 1 star, and the cops' surrender and cover lines (GTA_FIXES, from SilentPatch, spG, #5007)
+# 2026-12-04: CJ's chase quotes at 1 star, and the cops' surrender and cover lines (GTA_FIXES, from SilentPatch, spG, sa_modern#5007)
 
 **Done.** Two of SilentPatch's speech fixes (SilentPatch for GTA SA, MIT, by Silent, used with his permission), "CJ now
 shouts his police chase quotes also at 1 wanted level star" and "Cops now use their dialogue lines for ordering CJ to
@@ -26,5 +26,5 @@ surrender and asking others to cover them", rewritten as plain source under `GTA
   after the player" (`FindPlayerWanted()->m_nCopsInPursuit > 1`) and for anyone else the group test as before.
 The originals are in the `#else` branches.
 
-**Next.** #5007's list: `PAIN_SPRAYED`, CJ's shooting lines on mouse and keyboard, the passengers' comments on running
+**Next.** sa_modern#5007's list: `PAIN_SPRAYED`, CJ's shooting lines on mouse and keyboard, the passengers' comments on running
 peds over.

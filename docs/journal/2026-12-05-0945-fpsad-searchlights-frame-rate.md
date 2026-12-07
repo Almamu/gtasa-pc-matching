@@ -1,6 +1,6 @@
-# 2026-12-05: script searchlights sweep and home in as fast at every frame rate (GTA_FIXES, fpsAD, #4956)
+# 2026-12-05: script searchlights sweep and home in as fast at every frame rate (GTA_FIXES, fpsAD, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D1 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D1 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game

@@ -2,7 +2,7 @@
 
 **Job:** (1) every FAKEMATCH tag that rejected an accessor only because libGTASA's DWARF has no inlined record for it,
 checked with the r15c both-ways object diff (docs/symptoms/2026-11-23-1130-*); (2) the FAKEMATCH issues last commented
-before 2026-11-22; (3) #3258's KeyFramesInBlock, which needs a +1 next to AnimBlendSequence.h in the precompiled header.
+before 2026-11-22; (3) sa_modern#3258's KeyFramesInBlock, which needs a +1 next to AnimBlendSequence.h in the precompiled header.
 
 ## Notes as I go
 
@@ -11,7 +11,7 @@ before 2026-11-22; (3) #3258's KeyFramesInBlock, which needs a +1 next to AnimBl
 Method: `line-diff.py --keep` twice on Android's own unit text (its file compiles as is, where ours spliced in needs
 Android's FindPlayerVehicle overloads), once with Android's form and once with the accessor, then `llvm-dwarfdump
 --debug-info`/`--debug-line` and `llvm-objdump -d` of the two `ours*.o`, paths masked. Grep of the tags: "no inlined",
-"no record", "DWARF has no", "inlined only at". Four sites are accessors, all #3473:
+"no record", "DWARF has no", "inlined only at". Four sites are accessors, all sa_modern#3473:
 
 | Site | Accessor | Code | Line table / DWARF |
 |-|-|-|-|
@@ -22,34 +22,34 @@ Android's FindPlayerVehicle overloads), once with Android's form and once with t
 
 Each accessor leaves an instruction of its own (GetState's load is the line's first read of State, as 858's load is only
 on the bDeActivated path; the others are a store, a vmin and a store), so clang keeps its scope, and libGTASA's missing
-record does contradict it. All four tags stand. The other "DWARF has no" tags are about locals (#3489, #2443, #2808),
+record does contradict it. All four tags stand. The other "DWARF has no" tags are about locals (sa_modern#3489, sa_modern#2443, sa_modern#2808),
 not accessors.
 
-The other way round, #2625's IsWeaponFlagSet in CCam::Process_AimWeapon (521500, Camera.cpp's three sites; Android's
+The other way round, sa_modern#2625's IsWeaponFlagSet in CCam::Process_AimWeapon (521500, Camera.cpp's three sites; Android's
 Camera.cpp 1574, 1801, 1926): Android's `!(pWeaponInfo->m_nFlags & WEAPONINFO_AIMWITHARM)` and
 `!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)` give the same code and byte-identical `--debug-info` under
 r15c: the accessor leaves no inlined record either, so the missing record isn't what tells them apart. The columns
 do, and they fit neither: line-diff's `col` hunks put libGTASA's columns after the flag test at offset +18, +12 and
 +18 (1574, 1801, 1926) from Android's text, against the line's first column's -4, and at +14, +8 and +14 with the
 accessor (4 characters longer). The original's text ahead of those columns is longer than both, so the tag stays;
-noted on #2625.
+noted on sa_modern#2625.
 
 ### 2. The issues last commented before 2026-11-22
 
-Of the eleven (#2462, #2670, #2265, #3489, #3296, #3464, #3473, #3547, #3675, #3759, #3856), #3675 and #3759 are Task
-and Peds code (another agent's now) and #3296 is the maintainer's summary. #2462, #2670 and #2265 are D3D9 driver code
+Of the eleven (gtasa-windows-matching#3, sa_modern#2670, sa_modern#2265, sa_modern#3489, gtasa-windows-matching#16, sa_modern#3464, sa_modern#3473, sa_modern#3547, sa_modern#3675, sa_modern#3759, sa_modern#3856), sa_modern#3675 and sa_modern#3759 are Task
+and Peds code (another agent's now) and gtasa-windows-matching#16 is the maintainer's summary. gtasa-windows-matching#3, sa_modern#2670 and sa_modern#2265 are D3D9 driver code
 with no Android text or libGTASA rows (VC6, or cl 13 with only 1.0's bytes): no new evidence source reaches them.
-#3856 waits on symbols the SDK headers declare, which nothing records. Re-measured on 92b22fce0 (whole-file try-func,
+sa_modern#3856 waits on symbols the SDK headers declare, which nothing records. Re-measured on 92b22fce0 (whole-file try-func,
 files restored):
-- Fire.cpp's CFireManager::Update (53af00, #3473): Android's `DotProduct(camToPt, TheCamera.GetForward())`, either
+- Fire.cpp's CFireManager::Update (53af00, sa_modern#3473): Android's `DotProduct(camToPt, TheCamera.GetForward())`, either
   argument order, still differs.
-- Physical.cpp's CPhysical::ApplyScriptCollision (546ed0, #3473): Android's `vecColPt = *pVecColPos;` and one
+- Physical.cpp's CPhysical::ApplyScriptCollision (546ed0, sa_modern#3473): Android's `vecColPt = *pVecColPos;` and one
   SetPosition after the if still differs.
-- #3547 (ReportCollision's TRUE store): libGTASA's =1 starts at 0x3938f0, row 135:7, the `cmp r0, #1` of the second
+- sa_modern#3547 (ReportCollision's TRUE store): libGTASA's =1 starts at 0x3938f0, row 135:7, the `cmp r0, #1` of the second
   inner test's GetFrictionEffect result, which libGTASA files under line 135, not 128. No placement of a plain store
   tried here gives that; left as aud4 described it.
 
-### 3. KeyFramesInBlock (#3258)
+### 3. KeyFramesInBlock (sa_modern#3258)
 
 What declarations cost, measured with il-dump on PedGroup.cpp, is in the symptom
 [11-23-1300](../symptoms/2026-11-23-1300-a-declaration-costs-one-plus-its-parameters-named-or-not-and-keyframesinblocks-plus-one-fits-anywhere-ahead-of-weather-h.md).
@@ -87,7 +87,7 @@ fmp wrote down stays ready.
 
 ## Next
 
-- #3258: one new parameterless PC-has-it declaration anywhere in the precompiled header ahead of weather.h pays
+- sa_modern#3258: one new parameterless PC-has-it declaration anywhere in the precompiled header ahead of weather.h pays
   KeyFramesInBlock. Or CLightFxs in specialfx.h (+13) with removals there of 12 symbols' worth that PC lacks:
   Streaming.h and Pool.h declare many functions nothing calls (AssertImageSize, CheckImageSize,
   EnableRequestListPurge, RequestCarRecording, SavePool, StoreInMem...), and any PC doesn't have would count, but each

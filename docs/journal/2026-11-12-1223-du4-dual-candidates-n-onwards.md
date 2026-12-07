@@ -1,7 +1,7 @@
 # du4: rewritten drafts in Game/N* onwards against Steam
 
 **Done:** ran `dual.py SOURCE ADDRESS --nonmatching` on the 21 drafts of `config/rewritten.csv` in units `Game/N*` onwards
-and outside `Game` (not Audio) that nobody had claimed, after #1971 gave them Steam rows. Of st1's eight leads only
+and outside `Game` (not Audio) that nobody had claimed, after sa_modern#1971 gave them Steam rows. Of st1's eight leads only
 `683ad0` was in this area, and it's already matching; `4cad90` is Game/ModelInfo's (du3 took it).
 
 - `665760` and `673540`, the TaskGangs.cpp and TaskGoTo.cpp copies of `CTaskComplexSeekEntity<T>::ControlSubTask`,

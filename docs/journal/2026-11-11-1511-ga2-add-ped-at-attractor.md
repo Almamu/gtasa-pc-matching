@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CPopulation::AddPedAtAttractor` (614210, #245) matches with `vDiff.FromSubtract(effectPos, pPed->GetPosition())`
+- `CPopulation::AddPedAtAttractor` (614210, sa_modern#245) matches with `vDiff.FromSubtract(effectPos, pPed->GetPosition())`
   where Android subtracts with `operator-`, which loaded the y difference first.
 
 ## Learned

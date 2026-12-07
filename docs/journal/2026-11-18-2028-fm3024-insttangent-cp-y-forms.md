@@ -1,6 +1,6 @@
 # 2026-11-18: fm-3024, _rpD3D9VertexDeclarationInstTangent (754e20) cp.y and tangent-pointer forms
 
-**Done.** Notes only. Both FAKEMATCH tags for #3024 stay: the volatile read of the x block's `cp.y`, and the `ta`, `tb`,
+**Done.** Notes only. Both FAKEMATCH tags for gtasa-windows-matching#15 stay: the volatile read of the x block's `cp.y`, and the `ta`, `tb`,
 `tc` pointers. Each form below replaces the volatile read with a plain `cp.y` and keeps the pointers, unless the
 table says otherwise. Each was scored with `try-func.py ... 754e20 --symbol __rpD3D9VertexDeclarationInstTangent`
 (bytes off). The tagged text is 0.
@@ -37,7 +37,7 @@ the volatile `cp` at `[esp+3ch]` and plain at `[esp+54h]` (the slot order counts
 the edges' u/v differences in every block, which would break the CSE, is far worse (over 1000 bytes), so the
 original shares them as written.
 
-**Not done.** No natural form for the pointers was tried beyond the notes in #3024 (made only in the z block, or
+**Not done.** No natural form for the pointers was tried beyond the notes in gtasa-windows-matching#15 (made only in the z block, or
 only inside the if blocks: 203 / 92 instructions).
 The next lever to try is the patched logging VC6 (2026-11-18-0940): log which forwarding or colouring step
 drops `cp.y`'s x-block piece in the SDK object's shape.

@@ -3,13 +3,13 @@
 ## Done
 
 - 635640 `CTaskSimpleWaitUntilAreaCodesMatch::ProcessPed`: an early `return true` for no target, the rest in an `else`
-  and the area test as `==` with its own `return true` (FAKEMATCH #1746). All 12 combinations of those three and the
+  and the area test as `==` with its own `return true` (FAKEMATCH sa_modern#1746). All 12 combinations of those three and the
   bInVehicle polarity were compiled; only this one matches.
 - 6301e0 `CTaskComplexDie::CreateNextSubTask`, 632940 `CTaskComplexWaitForBus::CreateNextSubTask` and 638d30
   `CTaskComplexUsePairedAttractor::CreateSubTask`: Android's form with the result set to NULL again before the `break`
-  of the case that doesn't set it (FAKEMATCH #1751). The Die draft is compiled now; WaitForBus already was.
+  of the case that doesn't set it (FAKEMATCH sa_modern#1751). The Die draft is compiled now; WaitForBus already was.
 - 4abac0 `CEventSource::ComputeEventSourceType` (EventSources.cpp, #86): the same with an int, an else-if chain of
-  assignments and the no-ped `else` storing EVENT_SOURCE_UNDEFINED again (#1751).
+  assignments and the no-ped `else` storing EVENT_SOURCE_UNDEFINED again (sa_modern#1751).
 
 ## Learned
 

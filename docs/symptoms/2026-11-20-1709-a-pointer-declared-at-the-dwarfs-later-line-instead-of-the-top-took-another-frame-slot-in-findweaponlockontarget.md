@@ -8,13 +8,13 @@ byte-neutral scope change.
 
 **Try:** move each one alone and measure; one moved free and one didn't. In `CPlayerPed::FindWeaponLockOnTarget`
 (60dc50, PlayerPed.cpp) the DWARF has `pTargetEntity` at 2584 (2584:11, the name's column, so
-`CEntity *pTargetEntity = NULL;` there) and `fTargetValue` at 2585 (2585:8). lhd2 (#3607) found:
+`CEntity *pTargetEntity = NULL;` there) and `fTargetValue` at 2585 (2585:8). lhd2 (sa_modern#3607) found:
 
 - `float fTargetValue = -10000.0f;` at 2585, in place of the top declaration and the later assignment: same bytes,
   landed.
 - `CEntity *pTargetEntity = NULL;` at 2584, in place of `pTargetEntity = 0;`, and no declaration at the top: 4 bytes
   differ at +3b4, `[esp+0x18]` where PC has `[esp+0x24]`, with or without fTargetValue moved too. Ours stays, listed
-  as cl-needs-ours on #3403:
+  as cl-needs-ours on sa_modern#3403:
 
 ```cpp
 bool CPlayerPed::FindWeaponLockOnTarget()

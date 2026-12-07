@@ -5,8 +5,8 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
 Family: locals
 
 **Symptom:** you need to know how many symbols a header or source change may add or remove before a count-fragile
-function flips, and the maps you have were measured before #2572 (`/FI` sweeps then could return a stale object:
-2026-11-15-0141, 2026-11-15-0251) or before #2587 and #2595 moved the counts.
+function flips, and the maps you have were measured before sa_modern#2572 (`/FI` sweeps then could return a stale object:
+2026-11-15-0141, 2026-11-15-0251) or before sa_modern#2587 and sa_modern#2595 moved the counts.
 
 **Try:** these maps, measured on origin/main ab0136e52 after `tools/verify-cache.py --cache build` (468 cached objects,
 0 bad) and a matching build. Each was made with `try-func.py <unit> --flags /FI<file of N declarations>`, one file per
@@ -40,7 +40,7 @@ where the top of the file gives -20..+8 and more. It reads symbols on both sides
 later one. 52fe10 also matches at +43 after WeaponInfo.h:254. ControllerConfig.cpp doesn't read ModelInfo.h. The
 refinement in 2026-11-15-0141 still holds, so measure a header edit with pads at its own line.
 
-430050 `CCarCtrl::GenerateOneRandomCar` (matched in #2544) is new to the list. At shifts +18..+19 and +36..+38 the
+430050 `CCarCtrl::GenerateOneRandomCar` (matched in sa_modern#2544) is new to the list. At shifts +18..+19 and +36..+38 the
 two globals of its first car-count sum (+61..+83) swap ecx and edx (`add ecx, edx` for `add edx, ecx`), and the two
 stack stores around them swap order. carctrl.cpp's
 4341c0 and 435830 then fail too, only because their calls into it are followed. Under `/DNONMATCHING` the same

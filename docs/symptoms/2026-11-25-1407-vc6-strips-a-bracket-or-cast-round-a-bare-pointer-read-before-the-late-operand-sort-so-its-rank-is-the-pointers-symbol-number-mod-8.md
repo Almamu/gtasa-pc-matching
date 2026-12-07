@@ -5,7 +5,7 @@ Family: order
 **Symptom:** a VC6 product or sum has a bare read through a pointer, `p->x` at offset 0, on the wrong side, and
 brackets or a cast round that read look like the lever, since a bracket round float arithmetic is a paren node that
 outranks a leaf ([11-21-0652](2026-11-21-0652-vc6-a-real-cast-or-unary-plus-round-float-arithmetic-is-the-same-paren-node-as-a-bracket.md)).
-The skin blends (#2715, #2762, #2799) have such reads in every normal line.
+The skin blends (sa_modern#2715, sa_modern#2762, sa_modern#2799) have such reads in every normal line.
 
 **Try:** don't bracket the read. A bracket or cast round a bare `[p+0]` read is folded away before the late commute
 pass: `matrix->_21 * (originalNormals->x)` still logs `[_originalNormals$$2+0] 1.4007` with no `paren` (vcv,
@@ -17,9 +17,9 @@ so on) and the locals by first use
 and an SDK function's signature is the SDK's. Only the temporaries a bare read ties with can move, through paren nodes
 or an earlier statement's temporaries.
 
-In Blend1Weight (7ca240, #2715) 36 bracket mixes of the normal's y line (each of its three products, the read alone
+In Blend1Weight (7ca240, sa_modern#2715) 36 bracket mixes of the normal's y line (each of its three products, the read alone
 or whole) all gave the plain 2 lines. crQ's sixteen spellings of the same read (`(RwReal)`, unary `+`,
 `(*originalNormals).x`, `((const RwReal *)originalNormals)[0]` and the rest) were all still a level-1 leaf for the same
 reason ([11-21-0652](2026-11-21-0652-vc6-a-volatile-read-is-a-rank-lever-it-outranks-every-plain-read-and-the-fresh-load-follows-from-the-order.md)).
 The same goes for a cast of a float local: sch found `(RwReal)scale` as the RW macros' scale argument in
-CameraBuildPerspViewMatrix makes no node (2026-11-25, #2291).
+CameraBuildPerspViewMatrix makes no node (2026-11-25, sa_modern#2291).

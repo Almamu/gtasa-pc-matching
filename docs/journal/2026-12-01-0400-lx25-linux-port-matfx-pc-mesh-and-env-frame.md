@@ -1,6 +1,6 @@
-# 2026-12-01: Linux port: matfx's mesh and environment map in PC's D3D9 forms (lx25, #4615)
+# 2026-12-01: Linux port: matfx's mesh and environment map in PC's D3D9 forms (lx25, sa_modern#4615)
 
-Part of #4615. Port code only (`plugin/matfx/mbr/effectPipesMBR.cpp`, `PC D3D9:`), nothing in `src/`.
+Part of sa_modern#4615. Port code only (`plugin/matfx/mbr/effectPipesMBR.cpp`, `PC D3D9:`), nothing in `src/`.
 
 **Done**, each from PC's `src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c`:
 
@@ -18,7 +18,7 @@ Part of #4615. Port code only (`plugin/matfx/mbr/effectPipesMBR.cpp`, `PC D3D9:`
   second pass's UV transform, as `_rpMatFXD3D9AtomicMatFXDualPassRender` reads them; Android's switch fell to the
   default render.
 
-**Left (#4615):** the bump map's perturbed coordinates (`CalculatePerturbedUVs`: Android's draws the bump texture
+**Left (sa_modern#4615):** the bump map's perturbed coordinates (`CalculatePerturbedUVs`: Android's draws the bump texture
 twice with the base coordinates), the dual pass's one-pass stage forms (the port keeps the second blended pass), the
 env map's blended second pass (PC's for a mesh with vertex alpha, a material alpha under 255 or a base texture with
 alpha: the map over what's drawn at SRCALPHA/ONE, unlit, black fog; here it's always the one-pass sum) and its pixel
@@ -28,4 +28,4 @@ shader for a map with alpha.
 No matfx effect was reached: a counter in the render callback (not committed) saw fewer than 200 matfx meshes in a
 minute and a half at Grove Street, none with an effect, even with an M4 or a Desert Eagle given to CJ. So none of the
 above has been seen in a frame; a scene with a non-car env-mapped object is still needed, against the Windows exe
-(#4464).
+(sa_modern#4464).

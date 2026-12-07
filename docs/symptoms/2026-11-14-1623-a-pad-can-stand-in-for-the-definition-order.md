@@ -11,10 +11,10 @@ or the other way, moves its literals. Two pads went this way (solo74):
 - `Init_overlay.cpp` defined, ahead of `cHandlingDataMgr::LoadHandlingData` (5bd830), `CAnimManager::Initialise`, which
   Android has much later, and defined after it `Initialise3D`, `GameInit`, `InitialiseCoreDataAfterRW`, `Init1`,
   `ReadPlayerCoordsFile`, `Init2` and `CTempColModels::Initialise`, which Android has ahead of it. In Android's order it
-  matches with no pad, at shifts 0-19, 21 and 38-63 (19 up, 26 down); the 31-declaration pad (#1600) is gone.
+  matches with no pad, at shifts 0-19, 21 and 38-63 (19 up, 26 down); the 31-declaration pad (sa_modern#1600) is gone.
 - `Stats.cpp` defined `BuildStatLine`, which `ConstructStatLine` (55a780) inlines, and fourteen more ahead of it, where
   Android has `BuildStatLine` right after it. In Android's order it matches with no pad, at 37 of 64 counts (25 before),
-  with 1 up and 2 down; the 17-declaration pad (#1259) is gone.
+  with 1 up and 2 down; the 17-declaration pad (sa_modern#1259) is gone.
 
 Every other function of both files matched at every count tried, as the build places code by its script, not by the
 object's order.

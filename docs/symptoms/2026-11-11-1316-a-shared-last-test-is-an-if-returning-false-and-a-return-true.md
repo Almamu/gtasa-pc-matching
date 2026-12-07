@@ -28,7 +28,7 @@ return true;` and as `if (x) return true; return false;`, one at a time. Only th
 
 # Two early returns for an `||` test
 
-In the same family of sweeps, `CPlantMgr::SetPlantFriendlyFlagInAtomicMI` (5db650, #228) matched with
+In the same family of sweeps, `CPlantMgr::SetPlantFriendlyFlagInAtomicMI` (5db650, sa_modern#228) matched with
 `if (!pColData || (numTris = pColData->m_nNoOfTriangles) == 0) return false;` as two tests, each with its own
 `return false;`, with the count read into its local between them. The draft's comment had the original testing both
 before pushing `ebp`, `esi` and `edi`, which ours pushed first. Splitting each top-level `if (a || b)` with a body ending

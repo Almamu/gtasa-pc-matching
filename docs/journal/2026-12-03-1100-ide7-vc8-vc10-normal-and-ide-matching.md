@@ -1,7 +1,7 @@
-# 2026-12-03: #4839 (ide7) VS2005's Normal on VC8, VS2010's on VC10 SP1, Matching from devenv
+# 2026-12-03: sa_modern#4839 (ide7) VS2005's Normal on VC8, VS2010's on VC10 SP1, Matching from devenv
 
-**Asked:** finish #4839: vs2005's Normal with VC8 (never built), vs2010's Normal with VC10 linked and run (it missed
-`EncodePointer`/`DecodePointer`), Matching from Visual Studio 2026's own build path after #4888, x64 for vs2010 if
+**Asked:** finish sa_modern#4839: vs2005's Normal with VC8 (never built), vs2010's Normal with VC10 linked and run (it missed
+`EncodePointer`/`DecodePointer`), Matching from Visual Studio 2026's own build path after sa_modern#4888, x64 for vs2010 if
 cheap, and ide/README.md's "What builds where" and "Tried" brought to today.
 
 **vs2005 Normal Win32, VC8:** builds and plays. VC++ 2005 Express's admin-extracted files (lk13's) with
@@ -37,10 +37,10 @@ found without the SDK's registry entries). SDK 7.1's `kernel32.lib` has `EncodeP
 **vs2010 Normal x64:** VC10 SP1's x64 compiler compiles all of it with 0 errors; the link stops at `ddraw.lib` (and
 would at `dxguid.lib`): SDK 7.0A/7.1 have no x64 DirectDraw or DirectX GUID libraries. With those two from the laptop's
 Windows 10 SDK (a diagnostic, given through `LibraryPath`) it links and plays (Grove Street, 110 fps, GTX 1050,
-`D3DX9_43.dll` beside the exe). Listed in #4900 with vs2005's x64 (Express has no x64 compiler) and the old IDEs'
+`D3DX9_43.dll` beside the exe). Listed in sa_modern#4900 with vs2005's x64 (Express has no x64 compiler) and the old IDEs'
 windows, never opened.
 
-**Matching from Visual Studio 2026:** on main after #4888 and #4898, `devenv ide\vs2025\gtasa.sln /build
+**Matching from Visual Studio 2026:** on main after sa_modern#4888 and sa_modern#4898, `devenv ide\vs2025\gtasa.sln /build
 "Matching|Win32"` from an empty `build\` took 43 s, `GTASA_PYTHON` naming the laptop's venv with capstone:
 `build\gta_sa.exe` is `23343eaa...`, "build\link7\gta_sa_compact.exe matches link\gta_sa.sha256".
 

@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#the-scheduler on 2026-11-15.
 Family: order
 
 **Symptom:** in a capped block (more than 82 scheduler nodes) the first two instructions of the second region are two
-loads in the other order, and the region's edge is already where the original's is, so no count of `#615` nodes can
+loads in the other order, and the region's edge is already where the original's is, so no count of `sa_modern#615` nodes can
 fix it. `sub_45d060` (45d060, replay.cpp, a draft), 5 bytes: the original has `mov eax, [Right.z]` and then `mov ecx,
 [TheCamera.m_cameraMatrix.tx]`, ours the camera's load first. Earlier passes had moved the edge by one and two nodes
 (21, 8 and 13 bytes).

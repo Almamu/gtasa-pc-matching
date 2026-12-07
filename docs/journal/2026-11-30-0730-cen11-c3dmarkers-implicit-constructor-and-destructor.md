@@ -1,6 +1,6 @@
-# 2026-11-30: C3dMarker's constructor and destructor implicit, as libGTASA's DWARF has them (#4475)
+# 2026-11-30: C3dMarker's constructor and destructor implicit, as libGTASA's DWARF has them (sa_modern#4475)
 
-**Done:** specialfx.obj's two copies out of order (C3dMarker's constructor and destructor at 720f60/720f70, 2 of #4475's
+**Done:** specialfx.obj's two copies out of order (C3dMarker's constructor and destructor at 720f60/720f70, 2 of sa_modern#4475's
 92) are in place. specialfx.h no longer declares `C3dMarker() {}` and `~C3dMarker() {}`. To keep every count-fragile
 function's symbol numbers, it now declares two static members that libGTASA's specialfx.h has and ours didn't:
 `C3dMarkers::m_colDiamondMat` and `CMirrors::reflBuffer`. Measured on main a704c476b:
@@ -40,4 +40,4 @@ try-func --all gives 0 failed, `--nonmatching` builds, data coverage is 0x0 of 0
 **Decided:** both declarations are the DWARF's text at its places. No PC function reads either, so they cost no data
 and no code. The header says what they pay for.
 
-**Next:** the other 90 copies are in #4475's census (cen11).
+**Next:** the other 90 copies are in sa_modern#4475's census (cen11).

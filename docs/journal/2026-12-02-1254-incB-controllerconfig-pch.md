@@ -1,4 +1,4 @@
-# 2026-12-02: ControllerConfig.cpp on a precompiled header of its own with AnimBlendAssociation.h, without its invented count payment (FAKEMATCH #4405 retired)
+# 2026-12-02: ControllerConfig.cpp on a precompiled header of its own with AnimBlendAssociation.h, without its invented count payment (FAKEMATCH gtasa-windows-matching#30 retired)
 
 **Done:** ControllerConfig.cpp's invented count payment (`enum eControllerConfigCountPayment`, 44 symbols) goes. The
 unit gets a precompiled header of its own, `src/Game/precompiled_controllerconfig.h`: precompiled.h's headers, then
@@ -7,7 +7,7 @@ AnimBlendAssociation.h.
 **Why it works:**
 - GetControllerSettingTextKeyBoard (52fe10) keeps its bytes only while its key symbols' numbers sit in a narrow window
   mod 64.
-- #4405's own text gives the cause: Ped.h stopped including AnimBlendAssociation.h, as Android's and libGTASA's DWARF
+- gtasa-windows-matching#30's own text gives the cause: Ped.h stopped including AnimBlendAssociation.h, as Android's and libGTASA's DWARF
   Ped.h don't. That took 299 symbols from ahead of the keys.
 - Precompiled, the header gives the unit those symbols back without a line in its text. The unit doesn't read
   AnimBlendAssociation.h itself, and it doesn't reach Camera.h or handlingMgr.h.
@@ -23,7 +23,7 @@ AnimBlendAssociation.h.
 The file's head comment now gives the new room.
 
 
-**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (#4361, #4331, #4415, #4416, #4405), on
+**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (sa_modern#4361, gtasa-windows-matching#22, gtasa-windows-matching#31, sa_modern#4416, gtasa-windows-matching#30), on
 main 86f655aaa, as run `c1` against base run `b0`. Each change touches only its own units' lists and text, so their
 objects are the same alone as together. This branch was then built alone too (below).
 - build.py: `matches` twice, sha 23343eaae1b8ec10, and the normal exe matches.

@@ -1,6 +1,6 @@
 # 2026-11-13: CTrain::ProcessControl, a structural pass over the draft (ch9)
 
-**Done.** `CTrain::ProcessControl` (6f86a0, 5904 bytes, #284) stays a draft, with five statements changed to what the
+**Done.** `CTrain::ProcessControl` (6f86a0, 5904 bytes, sa_modern#284) stays a draft, with five statements changed to what the
 original's code reads (the node tests' arm order, the front loop's `||` order, the wheel height's negation, the
 static-frame limits' arm order, `MAX(0.01f, step)`): an aligned diff of 87 lines is 23, with the original's instruction
 count and one byte more.

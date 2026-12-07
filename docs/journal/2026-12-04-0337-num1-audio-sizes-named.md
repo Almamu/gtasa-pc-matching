@@ -1,6 +1,6 @@
-# 2026-12-04: (num1) the audio engine's slot and list sizes named (#4452)
+# 2026-12-04: (num1) the audio engine's slot and list sizes named (gtasa-windows-matching#32)
 
-The second area of the leftover pass on #4452 (inventory on the issue).
+The second area of the leftover pass on gtasa-windows-matching#32 (inventory on the issue).
 
 ## Done
 
@@ -31,4 +31,4 @@ All invented, marked `real name unknown`: Android's headers have the same litera
 
 ## Next
 
-- The other areas in #4452's inventory.
+- The other areas in gtasa-windows-matching#32's inventory.

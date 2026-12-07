@@ -4,7 +4,7 @@
 `try-func.py --flags /DNONMATCHING`. The closest unclaimed six: `CCheckpoints::Update` (7229c0, 2 bytes),
 `CMenuManager::AdditionalOptionInput` (5773d0, 4), `RpClumpClone` (749f70, 4), `RwFreeListForAllUsed` (801e90, 8),
 `FrameSyncHierarchyRecurseNoLTM` (809780, 17) and `MatrixInvertGeneric` (7f2160, 18). StencilShadows.cpp's
-`sub_70fa70` already compares clean as a draft, but the file is zyqvolt's (#300). None matched.
+`sub_70fa70` already compares clean as a draft, but the file is zyqvolt's (sa_modern#300). None matched.
 
 **Learned:** two mechanisms, each pinned in a scratch model (symptoms 2026-11-12-1543-*):
 - cl 13 orders a commutative x87 add's two memory operands by a count over the whole function, with a period of 4:

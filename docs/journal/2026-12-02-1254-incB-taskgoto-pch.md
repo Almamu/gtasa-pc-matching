@@ -1,7 +1,7 @@
-# 2026-12-02: TaskGoTo.cpp on a precompiled header of its own with pathfind.h, without its four IL-only include lines (FAKEMATCH #4416 retired)
+# 2026-12-02: TaskGoTo.cpp on a precompiled header of its own with pathfind.h, without its four IL-only include lines (FAKEMATCH sa_modern#4416 retired)
 
 **Done:** TaskGoTo.cpp no longer reads AEPedSpeechAudioEntity.h, AEPedWeaponAudioEntity.h, Physical.h and pathfind.h
-ahead of TaskBasic.h for their IL. The four lines and their `FAKEMATCH (#4416)` comment go. The unit gets a precompiled
+ahead of TaskBasic.h for their IL. The four lines and their `FAKEMATCH (sa_modern#4416)` comment go. The unit gets a precompiled
 header of its own, `src/Game/precompiled_taskgoto.h`: precompiled.h's headers, then pathfind.h.
 
 **Why it works:** the original's TaskGoTo.obj has CPathNode::GetCoors(CVector &) const (667310) between
@@ -21,7 +21,7 @@ CVector2D::operator= (6672f0) and CPed::GetDesireadHeading (667380).
   are the same.
 
 
-**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (#4361, #4331, #4415, #4416, #4405), on
+**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (sa_modern#4361, gtasa-windows-matching#22, gtasa-windows-matching#31, sa_modern#4416, gtasa-windows-matching#30), on
 main 86f655aaa, as run `c1` against base run `b0`. Each change touches only its own units' lists and text, so their
 objects are the same alone as together. This branch was then built alone too (below).
 - build.py: `matches` twice, sha 23343eaae1b8ec10, and the normal exe matches.

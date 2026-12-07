@@ -1,8 +1,8 @@
-# 2026-11-13: ch1, three of Frontend.cpp's four drafts match (#181)
+# 2026-11-13: ch1, three of Frontend.cpp's four drafts match (sa_modern#181)
 
 **Done**
 - `CMenuManager::ProcessFileActions` (578d60, 496 bytes) matches. The save case's `if (fid > 0)` arm assigns
-  `found_pack = true;` again (FAKEMATCH #2113: Android's has no such line, and it changes nothing at run time).
+  `found_pack = true;` again (FAKEMATCH sa_modern#2113: Android's has no such line, and it changes nothing at run time).
 - `CMenuManager::DrawBackground` (57b750, 2880 bytes) matches. Its second `switch` has one case per background, in the
   enum's order (2 3 4 5 6 7 8), each with its own rectangle, where the draft grouped the cases that end up sharing
   code; and the three map values saved round `PrintMap` are declared scale, x, y (the members' order, and the order
@@ -29,7 +29,7 @@
   same function for the optimiser: `AdditionalOptionInput`'s swapped `fld`/`fadd` pair, two thousand lines earlier,
   followed it. The earlier notes (a function-wide count, "less code gives the original's order") were this.
   (docs/symptoms/2026-11-13-0356-*)
-- Declaration order decided two stack slots and a load order in `DrawBackground` (four bytes), as #2112 found elsewhere.
+- Declaration order decided two stack slots and a load order in `DrawBackground` (four bytes), as sa_modern#2112 found elsewhere.
 
 **Decided**
 - The repeated `found_pack = true;` is tagged, though the binary needs some second reference there: the line itself is a

@@ -1,7 +1,7 @@
 # 2026-11-16: rw80, rxD3D9SubmitNode's vertices pieces in VC6's colour log
 
 **Done:** compared VC6's colour and spill logs (vc6spill's sphook) of the `rxD3D9SubmitNode` (80e270) draft against
-#2847's two better variants (a volatile `src++`, 111 lines off, and the large path's textured loop as a `for`, 99), and
+sa_modern#2847's two better variants (a volatile `src++`, 111 lines off, and the large path's textured loop as a `for`, 99), and
 read VC6's piece builder in C2 (vc6split_MakePieces 107448ef, with its masks from 1074449e and 10744725). Notes only:
 the draft is still 226 / 448 against rwcore.lib's object.
 

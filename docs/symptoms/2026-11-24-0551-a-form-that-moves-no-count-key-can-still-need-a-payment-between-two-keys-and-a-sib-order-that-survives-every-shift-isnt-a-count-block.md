@@ -7,7 +7,7 @@ moving), yet the function differs once it's in. Or a form differs from PC only i
 like the order class of [count-fragile functions](../decompiling.md#count-fragile-functions).
 
 **Try:** probe more than top-of-file shifts before calling it count-blocked, and before looking for a payment. cpy2
-(#4043) measured two forms in `CCarCtrl::GenerateOneRandomCar` (430050):
+(sa_modern#4043) measured two forms in `CCarCtrl::GenerateOneRandomCar` (430050):
 
 - **Moving one key against another.** cro5's `float DirX = 1.0f; float DirY = 0.0f;` moves no key, but 430050 then
   differs by 1960 bytes from +0x68, where the registers of the `TotalCarsOnMap` sum change. The form keeps at

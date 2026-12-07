@@ -1,8 +1,8 @@
 # 2026-11-12: RenderWare near misses under VC6 (nrw3)
 
 **Done**
-- Took the 0.80-0.95 RenderWare drafts of the second half of that tier, skipping those rw14 accepted in #1839, and
-  matched 16 under VC6 (#1832). Six matched unchanged and only came out of `#ifdef NONMATCHING`:
+- Took the 0.80-0.95 RenderWare drafts of the second half of that tier, skipping those rw14 accepted in sa_modern#1839, and
+  matched 16 under VC6 (sa_modern#1832). Six matched unchanged and only came out of `#ifdef NONMATCHING`:
   `RpUVAnimKeyFrameStreamWrite` (7cc920), `RxPipelineLock` (806990), `_rpSkinGeometryNativeWrite` (7c8840), `RwEngineStart`
   (7f2e70), `RwEngineClose` (7f2f00), `RwBBoxContainsPoint` (8090e0). `RwStreamWriteReal` (7ed3d0) loops while
   `numBytes != 0`.

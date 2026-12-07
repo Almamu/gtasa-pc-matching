@@ -1,7 +1,7 @@
 # 2026-11-08: Frontend.cpp part three
 
 **Done:** `CMenuManager::DrawStandardMenus` (0x1fa0) matches, from Android's source with PC's sizes, options and save
-slots (#181). `PrintMap` and `AdditionalOptionInput`, PC-only bodies that Android's MobileMenuMap.cpp took over as
+slots (sa_modern#181). `PrintMap` and `AdditionalOptionInput`, PC-only bodies that Android's MobileMenuMap.cpp took over as
 Menu_MapRender and Menu_MapUpdate (whose names they use), are drafts: `AdditionalOptionInput` is four bytes off, `PrintMap`
 differs only in the x87 stack in one loop's tests. PC's `DrawRadarSectionMap` lost its opacity parameter (its matched row
 renamed), `DrawBlips()` its argument, and `CPad` gained `GetMsWheelForward`/`GetMsWheelBackward` as inlines.

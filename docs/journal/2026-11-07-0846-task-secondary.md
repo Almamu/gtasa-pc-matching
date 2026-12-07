@@ -1,6 +1,6 @@
 # 2026-11-07: TaskSecondary
 
-**Done:** 79 of #266's 107 functions match, from Android's `TaskSecondary.cpp`, with Android's serialisation left out of the header. 19
+**Done:** 79 of sa_modern#266's 107 functions match, from Android's `TaskSecondary.cpp`, with Android's serialisation left out of the header. 19
 are drafts, most not yet worked through against the asm, as the chunk came second in a session and it was better to land what matched.
 
 **Left in asm, no draft:** `dummy_691720`; `nullsub_102` (`69259d`), which is `DeleteDuckAnimCB`'s tail and tables, split off by

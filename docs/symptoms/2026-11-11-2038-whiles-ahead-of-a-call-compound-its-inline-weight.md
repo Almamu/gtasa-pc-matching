@@ -29,4 +29,4 @@ Any two of the three gave the original's bytes (the plane and heli packets stay 
 
 **Try:** when a call that the original keeps is a factor of 1.4 to 2 under `inlT`, sweep the loops ahead of it as
 `while`s, alone and in pairs, with the logging compiler, and check every other inline after them, not only the one you
-want. It's #1803's FAKEMATCH: nothing in the binary tells a `for` from a `while`.
+want. It's sa_modern#1803's FAKEMATCH: nothing in the binary tells a `for` from a `while`.

@@ -1,7 +1,7 @@
-# 2026-12-05: (numF) the script command files' numbers named (#4452)
+# 2026-12-05: (numF) the script command files' numbers named (gtasa-windows-matching#32)
 
-num4's #5016 did the script*.cpp files' text label reads and argument counts. script3.cpp, script4.cpp and
-script10.cpp-script13.cpp still had no #4452 note. This pass names what other headers already have names for, and
+num4's sa_modern#5016 did the script*.cpp files' text label reads and argument counts. script3.cpp, script4.cpp and
+script10.cpp-script13.cpp still had no gtasa-windows-matching#32 note. This pass names what other headers already have names for, and
 leaves a note for the rest.
 
 ## Done
@@ -24,7 +24,7 @@ leaves a note for the rest.
   (`NUM_VEHICLE_CAM_TWEAKS - 1`, the tweak the scripts set).
 - Comments in place: CREATE_RANDOM_CHAR's model 7 (ModelIds.h's `MODEL_MALE01`, which script4.cpp doesn't include) and
   the mission passed tunes' beat tracks.
-- A #4452 note in each of the six files: the floats (num1's wording; Android's file has every value left as a literal
+- A gtasa-windows-matching#32 note in each of the six files: the floats (num1's wording; Android's file has every value left as a literal
   too) and the ints left.
 
 ## Decided

@@ -7,7 +7,7 @@ for `MIN`, so the PC binary can't tell them apart. In libGTASA, every instructio
 and column: the arithmetic inside the arguments, the `vcmpe` and the select. A ternary or a written-out clamp spreads
 them over the tokens, with the add at its operator.
 
-**Try:** write the macro, with its arguments in the order that puts the select at that column. sel2 (#3747) found
+**Try:** write the macro, with its arguments in the order that puts the select at that column. sel2 (sa_modern#3747) found
 the expression at one column in all three of fx's wheel functions: `Fx_c::AddWheelSpray` (49fb30, libGTASA's 856:13),
 `AddWheelSand` (4a0610, 1139:12) and `AddWheelDust` (4a09c0, 1260:12). There the ternary puts the add at the `*`
 (:45). Only `MIN(1.0f, x)` gave libGTASA's code in the splice. `MIN(x, 1.0f)` and `CMaths::Min` gave other clang
@@ -17,7 +17,7 @@ bytes. All three landed with the same cl bytes (fx.cpp:441, 675, 766):
                 ratio = MIN(1.0f, pVeh->m_vecMoveSpeed.Magnitude() * 2.0f);
 ```
 
-sel3 (#3755) found `CAudioEngine::ServiceLoadingTune` (5078a0) the same: the add, the min and the select are all at
+sel3 (sa_modern#3755) found `CAudioEngine::ServiceLoadingTune` (5078a0) the same: the add, the min and the select are all at
 158:13. The ternary puts the add at :47, and our two-step form gave other clang bytes. It landed as
 `fVolume = MIN(fCurrentEffectsFaderScalingFactor + 0.005f, fVolume);` (AudioEngine.cpp:95).
 
@@ -28,7 +28,7 @@ Every instruction at one column is a macro. A macro names each argument as often
 before you count the function's inlined-helper records
 ([11-21-1958](2026-11-21-1958-expand-min-and-max-before-counting-a-functions-inlined-helper-records-as-a-macro-names-each-argument-twice.md)).
 
-**A select sunk out of its block keeps a row only as a one-column macro (lds10, #3769).** When LLVM sinks a select
+**A select sunk out of its block keeps a row only as a one-column macro (lds10, sa_modern#3769).** When LLVM sinks a select
 out of the block it was built in, past a loop for example, r15c drops its line to 0 unless every token of it shares
 one location, which only a macro expansion gives. So a sunk select that still has a real row in libGTASA was a
 one-column macro, even where nothing else says so. `CGangWars::CreateAttackWave` (444810) has the group's gang choice,
@@ -36,8 +36,8 @@ compare and select included, at 898:10, the start of the right-hand side, and th
 loop. Ten written-out forms all left it on line 0: Android's if/else, a ternary with or without brackets, `!Group`,
 init plus if, and a two-line `if (!Group) ... else ...`. Only a macro kept 898:10, and its splice gave libGTASA's 3276
 bytes. A statement macro puts the select at :3. The compare is Android's `Group == 0`, as `Group ? Gang2 : Gang1`
-gives other code in libGTASA. It landed with the same cl bytes and an invented name with the #3299 marker
-(gangwars.cpp:780-786, 890; renamed in #3773):
+gives other code in libGTASA. It landed with the same cl bytes and an invented name with the sa_modern#3299 marker
+(gangwars.cpp:780-786, 890; renamed in sa_modern#3773):
 
 ```cpp
 #define GANG_FOR_GROUP(group) ((group) == 0 ? Gang1 : Gang2)
@@ -45,7 +45,7 @@ gives other code in libGTASA. It landed with the same cl bytes and an invented n
         Gang = GANG_FOR_GROUP(Group);
 ```
 
-**A MAX ternary the same way, with its argument order from r15c's bytes (lds24, #4051).** `CWanted::ReportCrimeNow`
+**A MAX ternary the same way, with its argument order from r15c's bytes (lds24, sa_modern#4051).** `CWanted::ReportCrimeNow`
 (562120) loads `m_nWantedLevelBeforeParole`, compares and selects all at Wanted.cpp:948:19, the start of the right-hand
 side, and stores at :17. Our ternary put the load at :36. Spliced word for word, `MAX(m_nWantedLevel,
 m_nWantedLevelBeforeParole)` gave libGTASA's rows and r15c's bytes. `MAX(b, a)` and the three swapped ternaries

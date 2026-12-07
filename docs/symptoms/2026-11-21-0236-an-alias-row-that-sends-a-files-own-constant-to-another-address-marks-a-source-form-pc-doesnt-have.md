@@ -8,7 +8,7 @@ to another file's label. TaskCollisionResponse.cpp's 86f10c-86f168 had
 `?ms_fMinVertDamageImpulse@CTaskComplexHitPedWithCar@@2MB,unk_858b3c`: HitHurtsPed's vertical test reads the 3.0f at
 858b3c, `__real@40400000`, while the original's member sits at 86f12c and nothing reads it.
 
-**Try:** take the row as the sign that PC's text doesn't read the constant there, and write what PC reads (datD, #3651,
+**Try:** take the row as the sign that PC's text doesn't read the constant there, and write what PC reads (datD, sa_modern#3651,
 [journal](../journal/2026-11-21-0130-datD-rdata-foreign-table.md)). The test became the number, the row became
 `__real@40400000,unk_858b3c`, and the section came out the original's whole:
 

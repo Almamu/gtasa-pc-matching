@@ -1,4 +1,4 @@
-# 2026-11-14: solo47, line-diff.py's overloads and access checks (#2431)
+# 2026-11-14: solo47, line-diff.py's overloads and access checks (sa_modern#2431)
 
 **Done**
 - Overloads: line-diff.py picked a definition by its parameter count alone, and of several with the same count our last

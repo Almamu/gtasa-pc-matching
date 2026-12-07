@@ -1,7 +1,7 @@
-# 2026-11-23: hud, one name for the screen scale (#3906)
+# 2026-11-23: hud, one name for the screen scale (sa_modern#3906)
 
 **Asked** (maintainer): HUD_X and SCREEN_SCALE_X are the same value under two names, ours and Android's; use Android's.
-The follow-up to 2026-11-23-0640-def-strcasecmp-and-the-screen-scales-in-one-place.md (#3909), which put both pairs
+The follow-up to 2026-11-23-0640-def-strcasecmp-and-the-screen-scales-in-one-place.md (sa_modern#3909), which put both pairs
 in skeleton.h.
 
 **Done:**

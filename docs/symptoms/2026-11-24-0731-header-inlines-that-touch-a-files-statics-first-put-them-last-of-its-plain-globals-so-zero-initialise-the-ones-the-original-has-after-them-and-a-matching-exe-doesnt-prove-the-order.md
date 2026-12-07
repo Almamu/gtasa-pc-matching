@@ -16,18 +16,18 @@ come last of the plain globals. Zero-initialised globals come after the plain on
 ([11-20-1342](2026-11-20-1342-under-the-precompiled-header-zero-initialised-globals-follow-the-plain-ones-in-definition-order.md)).
 Together they give any order where the touched statics sit just before the zero-initialised run.
 
-inl (#4063) moved `CGenericGameStorage::GetSlot`, `GetSlotPC`, `GetSlotFileNamePC` and `GetSlotSaveDatePC` into the
+inl (sa_modern#4063) moved `CGenericGameStorage::GetSlot`, `GetSlotPC`, `GetSlotFileNamePC` and `GetSlotSaveDatePC` into the
 class in GenericGameStorage.h (GenericGameStorage.h:82-91), where libGTASA's DWARF declares them (its lines 140 and
-202-204), and dropped the copies in Frontend.cpp, PCSave.cpp and GenericGameStorage.cpp. That closes #3382.
+202-204), and dropped the copies in Frontend.cpp, PCSave.cpp and GenericGameStorage.cpp. That closes sa_modern#3382.
 GenericGameStorage.h isn't in src/Game/precompiled.h, whose comment says why. The bodies touch `ms_Slots`,
 `ms_SlotFileName` and `ms_SlotSaveDate` first. The original's `.bss` (c15f60-c16f18) has `ms_SlotSaveDate` and
 `ms_SlotFileName` right after the four untouched plain globals, then 14 more, from Android's `SlotSaveDate` through
 `ms_Slots` to `ms_bLoading`. Those 14 now have zero initialisers, in that order (GenericGameStorage.cpp:29-52), as plain
-notes (the maintainer's class K for zero initialisers the `.bss` layout needs, #3296). Fewer don't work: every global
+notes (the maintainer's class K for zero initialisers the `.bss` layout needs, gtasa-windows-matching#16). Fewer don't work: every global
 after the touched ones has to follow them. The object's `.bss` is the original's order and size (0xfb8 bytes), and the
 original's copies 572eb0, 619020, 619030 and 618cf0 still match. No count-fragile unit reads the header.
 
-**A matching exe doesn't prove a `.bss` order.** unr (#4058) tried the same move without the initialisers. build.py
+**A matching exe doesn't prove a `.bss` order.** unr (sa_modern#4058) tried the same move without the initialisers. build.py
 still said `matches`, but `try-func.py --all` failed `C_PcSave::PopulateSlotInfo` (619140): its `ms_SlotSaveDate`
 relocations at +26 and +51 had landed on `SlotSaveDate`, Android's unused global, which has the same `[8][70]` size.
 The two arrays had swapped places, and their identical sizes hid it from the exe's hash. Only the relocation names

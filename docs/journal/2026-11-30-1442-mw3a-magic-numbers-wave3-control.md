@@ -1,8 +1,8 @@
-# 2026-11-30: (mw3a) magic numbers, wave 3: Control's screen scales, coronas and static frames (#4609, part of #4452)
+# 2026-11-30: (mw3a) magic numbers, wave 3: Control's screen scales, coronas and static frames (sa_modern#4609, part of gtasa-windows-matching#32)
 
 ## Done
 
-Wave 2's follow-ups (#4605) left src/Game/Control/'s call sites to the Control agent. These switch to names already in
+Wave 2's follow-ups (sa_modern#4605) left src/Game/Control/'s call sites to the Control agent. These switch to names already in
 main:
 
 - skeleton.h's `DEFAULT_SCREEN_WIDTH` and `DEFAULT_SCREEN_HEIGHT` for the `640.0f` and `448.0f` of the screen scales
@@ -25,6 +25,6 @@ header through its own include lines ahead of the use.
 - pickups.cpp's StoreStaticShadow depth is 4.0f, not SHADOW_DEFAULT_DEPTH's 15.0f, and stays.
 - trafficlights.cpp's coronas and shadow already use the Control agent's own names (`TRAFFIC_LIGHT_CORONA_*`,
   `TRAFFIC_LIGHT_SHADOW_RANGE`), equal to the defaults. They aren't merged here: a later pass handles duplicate names.
-- entryexits.cpp already uses `ENTRYEXIT_TITLE_LENGTH` and `ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME` (#4594).
+- entryexits.cpp already uses `ENTRYEXIT_TITLE_LENGTH` and `ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME` (sa_modern#4594).
   gamelogic.cpp, roadblocks.cpp and conversations.cpp have no `640`/`448` screen scale left.
 - Long lines are re-wrapped at 120 columns.

@@ -1,7 +1,7 @@
-# 2026-12-05: (numE) font.cpp's numbers named, second pass (#4452)
+# 2026-12-05: (numE) font.cpp's numbers named, second pass (gtasa-windows-matching#32)
 
-num3's #4989 named font.cpp's glyph metrics (texture grid, glyph UVs, fonts.dat widths, FO_PS2_* sprites) and
-commented what stays bare where it's used. The file had no #4452 note yet.
+num3's sa_modern#4989 named font.cpp's glyph metrics (texture grid, glyph UVs, fonts.dat widths, FO_PS2_* sprites) and
+commented what stays bare where it's used. The file had no gtasa-windows-matching#32 note yet.
 
 ## Done
 

@@ -19,7 +19,7 @@ differing lines: its differences start at the first instructions (the four const
 a note. `Process_FollowPedWithMouse` (50f970) and `Process_AimWeapon` (521500) read the mouse in their own ways and
 weren't tried.
 
-**Pins.** With gHCM's `extern` ahead of the statics (#2184) the accept moved nothing: gHCM 10, gHandShaker 56, TheText
+**Pins.** With gHCM's `extern` ahead of the statics (sa_modern#2184) the accept moved nothing: gHCM 10, gHandShaker 56, TheText
 28 on this main before and after, and the three functions match.
 
 **Next.** 1rstPersonPedOnPC's last 37 bytes: one turn of the scratch registers in its head-bone and ResetStatics code,

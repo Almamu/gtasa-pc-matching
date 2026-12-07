@@ -2,16 +2,16 @@
 
 **Done.**
 
-- WaterLevel.cpp (#287): `CWaterLevel::RenderWater` (6ef650, 2688 bytes) matches, from Android's with PC's differences
+- WaterLevel.cpp (sa_modern#287): `CWaterLevel::RenderWater` (6ef650, 2688 bytes) matches, from Android's with PC's differences
   read off the asm: the scroll speed (0.04), the highlight's random range (0.01), the texture address mode (1) and the
   detailed sea bed's distance (600) are variables in `.data` (`unk_8d392c`, `unk_8d3928`, `unk_8d3930`, `unk_8d3934`);
   the second layer's alpha is half the time cycle's water alpha and the main one `256a / (256 - a)`, at most 255; a
   debug flag (`unk_c228dc`) colours each quad by its index; the sea bed's corners set `bBlockTwo = false` again in the
   world, `BlockTwoYMax = 1.0f` at the far edge, and no zero minimums. `CTimeCycle::GetWaterAlpha()` would flip
-  `CStreaming::ReadIniFile` (5bccd0) if added to TimeCycle.h, so the member is read directly (FAKEMATCH #1600).
-- TaskBasic.cpp (#239): `CTaskComplexInWater::CreateNextSubTask` (635110) matches, with the climb height set to
+  `CStreaming::ReadIniFile` (5bccd0) if added to TimeCycle.h, so the member is read directly (FAKEMATCH sa_modern#1600).
+- TaskBasic.cpp (sa_modern#239): `CTaskComplexInWater::CreateNextSubTask` (635110) matches, with the climb height set to
   `CLIMB_GRAB` and changed in an `if` (Android's ternary stores once, after the compare).
-- TaskCarUtils.cpp (#256): `CTaskUtilityLineUpPedWithCar::ProcessPed`'s draft has the bike branch's `fBlendDelta = 0`
+- TaskCarUtils.cpp (sa_modern#256): `CTaskUtilityLineUpPedWithCar::ProcessPed`'s draft has the bike branch's `fBlendDelta = 0`
   in a last `else`, which gives the original's block layout there. The register swap and the side position's
   `DotProduct` are left; declaration pads ahead of it (1 to 34) change nothing.
 - PedGroup.cpp (#56): `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) is a draft that compares clean

@@ -1,6 +1,6 @@
-# 2026-12-05: a fire truck's water jet reaches as far at every frame rate (GTA_FIXES, fpsL, #4956)
+# 2026-12-05: a fire truck's water jet reaches as far at every frame rate (GTA_FIXES, fpsL, sa_modern#4956)
 
-Part of #4427 and #4956, item J5 of fpsJ's static audit (the list is on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, item J5 of fpsJ's static audit (the list is on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): a fire truck (`firetruk`) on LS airport's
 south runway, heading 265 degrees, CJ put in as its driver, its gun straight ahead (`GunOrientation` 0, `GunElevation`
@@ -37,4 +37,4 @@ take him to the jet's speed in a few of them at any rate. So they're left as fou
 game clock (`WATERCANNON_DROP_INTERVAL_MS`, PC's 25 fps frame), the newest input written over the slot until then, so
 a drop lives 1.28 s and the jet is as long as at 25 fps at every rate. At 25 fps nothing changes. The drops' fall and
 flight were already per time step. Each drop puts fires out once a frame (`ExtinguishPointWithWater`); that's fpsH's
-part of #4956 (fire) and is left as found.
+part of sa_modern#4956 (fire) and is left as found.

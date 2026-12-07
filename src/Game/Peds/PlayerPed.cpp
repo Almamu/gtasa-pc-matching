@@ -100,7 +100,7 @@ static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's PlayerPed.cpp has 91 of their 91 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     : CPed(PEDTYPE_PLAYER1)
@@ -446,7 +446,7 @@ void CPlayerPed::ProcessControl()
         CWeaponEffects::MarkTarget(GetPedType(), vecDrawTargetPos, Red, Green, Blue, 255, dist, 0);
     }
 
-    // both recovery calls take the rate from a local (was FAKEMATCH #1208, an always-true `!= PEDMOVE_SPRINT` test):
+    // both recovery calls take the rate from a local (was FAKEMATCH sa_modern#1208, an always-true `!= PEDMOVE_SPRINT` test):
     // a non-constant argument keeps the default's call out of line and merged with the NONE case's, as the original has
     float fRecoverRate = 1.0f;
     switch (GetMoveState())
@@ -543,7 +543,7 @@ void CPlayerPed::ProcessControl()
         }
 
         CVector2D vec2DMoveSpeed = CVector2D::ConvertTo2D(m_vecMoveSpeed);
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #4006).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#4006).
         // stands in for Android's `vec2DMoveSpeed.Magnitude()`, written out with the y term first:
         // with the minigun's GetAnimLoopStart/End calls above (the original's, by its copies at 608f00/61c0f0), the call
         // pops y first here (10 bytes at +a3f), and this order gives the original's
@@ -671,7 +671,7 @@ void CPlayerPed::ReApplyMoveAnims()
 }
 
 
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stubs with no name or use in any source (was FAKEMATCH sa_modern#2887; closed as unimprovable, maintainer 2026-11-19)
 // PlayerPedReturnMinusOne and EmptyPlayerPedFunction are written as free functions with invented names. Nothing in
 // the exe refers to either, so their class, names and parameter are unknown, and only their address puts them here.
 float PlayerPedReturnMinusOne() // real name unknown: named from what it does; nothing calls it (was sub_6096F0)
@@ -1014,7 +1014,7 @@ bool CPlayerPed::DoesPlayerWantNewWeapon(eWeaponType newWeapon, bool bInCar)
     if (bInCar)
         return false;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2625).
     // tests the flag twice, the second time negated (lines 1754-1756, an && on each); dead as written. 
     // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` both times, and libGTASA's rows agree (no WeaponInfo.h row), but
     // PC's shr/test needs a bool, and that form tests the dword
@@ -1472,12 +1472,12 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
     return false;
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2887; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_409 is written as a free function with IDA's placeholder name: nothing in the exe says
 // whose it is, or that it belongs in this file beyond its address.
 void nullsub_409()
 {
-    // FAKEMATCH (#4323): an invented dead call. Its IL holds the function in cl's second pass, after
+    // FAKEMATCH (gtasa-windows-matching#21): an invented dead call. Its IL holds the function in cl's second pass, after
     // LOSBlockedBetweenPeds, as the original emits it (60b640); C2 deletes it, so the bytes are the same `ret`
     if (0)
         LOSBlockedBetweenPeds(NULL, NULL);
@@ -2124,7 +2124,7 @@ void CPlayerPed::CheatWantedLevel(Int32 NewLevel)
     GetPlayerWanted()->CheatWantedLevel(NewLevel);
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2887; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2887; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_224 is written as a free function with its placeholder name: nothing in the exe refers to
 // it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_224()
@@ -2155,7 +2155,7 @@ bool CPlayerPed::DoesTargetHaveToBeBroken(CEntity *pTargetEnt, CWeapon *pWeapon)
 
 bool CPlayerPed::CanIKReachThisTarget(CVector Target, CWeapon *pWeapon, bool bTestYaw)
 {
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2625).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2625).
     // Android tests `m_nFlags & WEAPONINFO_AIMWITHARM` here, and libGTASA's rows agree (no WeaponInfo.h
     // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!CWeaponInfo::GetWeaponInfo(pWeapon->GetWeaponType(), GetWeaponSkill(pWeapon->GetWeaponType()))
@@ -2392,7 +2392,7 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
     if (CCamera::m_bUseMouse3rdPerson && pTargetEnt == NULL)
         pTargetEnt = m_pMouseLockOnRecruitPed;
 
-    // ME (#3296): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
+    // ME (gtasa-windows-matching#16): libGTASA's bIsMember, bHasGangMember, NumInGroup, nCurMember and pPed are mobile's group-member loop
     // (Android's text), which PC's group controls, driven by the press time alone, don't have (spl, rvn, 2026-11-21)
     if (FindPlayerVehicle() == NULL)
     {

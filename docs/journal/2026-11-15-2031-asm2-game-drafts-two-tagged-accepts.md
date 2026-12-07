@@ -7,11 +7,11 @@ claims (4e2ee0, 45f380, 5dad00, 527fa0, all zsrv's from 20:00). Two now match, e
   a local with an invented `RwBool bDebug = FALSE; if (bDebug) format = 0;` between the shift and the test, so the
   demanded-bits pass (docs/symptoms/2026-11-15-1257-*) never sees the test in the shift's block and keeps the
   original's `xor eax, eax; mov ah, [esi + 23h]; test ah, 60h`. The RwInt16 cast of the mip test is tagged with it
-  (#2670).
+  (sa_modern#2670).
 - `CCarAI::UpdateCarAI` (41da30, carai.cpp, with its funclet 837330): c1num's probe measurement from 2026-11-14 made
   real. An identity inline, `KeepIt`, holds one c1 number per call and adds no code; one round UsesSiren() in
   APPROACHPLAYER_FARAWAY, three round DO_DRIVEBY_FARAWAY's target test and one round ESCORT's distance test give the
-  original's GetPosition() pairings in every Sqrt distance (#2674).
+  original's GetPosition() pairings in every Sqrt distance (sa_modern#2674).
 
 Measured and noted in their comments, no form found: GetMovieMedia (a dead second def in the track arm still folds to
 `mov ax`), sub_45d060 (`__assume` rewrites the case), ProcessLookAroundCam (the target first in CamPos's sum: 91),

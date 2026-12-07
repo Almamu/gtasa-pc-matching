@@ -3,10 +3,10 @@
 Family: tools
 
 **Symptom:** a unit's copies or own functions come out closer to the original's when it's compiled without the
-precompiled header, and it looks like a candidate for build.py's `NO_PCH_UNITS` (#4153's exception list), or like
-evidence that the original built some units without `/Yu` (#4010's script9 and Radar questions).
+precompiled header, and it looks like a candidate for build.py's `NO_PCH_UNITS` (sa_modern#4153's exception list), or like
+evidence that the original built some units without `/Yu` (gtasa-windows-matching#17's script9 and Radar questions).
 
-**Try:** check the unit against pcc's census before proposing it (2026-11-27, #4010 7217597626, pointer on #3750
+**Try:** check the unit against pcc's census before proposing it (2026-11-27, gtasa-windows-matching#17 7217597626, pointer on sa_modern#3750
 7217601287; measured on a3df417f6, zsrv's scratch `fm/pcc/`, full lists in `fm/pcc-result.txt`). Each of the 358 game
 cl 13 units on `/Yu` (not the 15 `NO_PCH_UNITS` and not event.cpp's `/Yc`) was compiled the way `NO_PCH_UNITS`
 compiles one (no `/FI`, `/Yu` or `/Fp`), readied as build.py readies it, and compared with main's object by section
@@ -40,17 +40,17 @@ maintainer's Q5 finding for script9
 ([11-26-1438's rulings](2026-11-26-1438-the-maintainers-rulings-of-2026-11-26-fakematch-issues-close-only-when-no-tag-is-left-2167s-statics-are-readable-and-script9-was-built-with-the-pch.md)),
 game-wide.
 
-**#4010's units.** script9 without `/Yu`: bytes differ (Q5's `.bss` order), own 0 → 3, seq3 10 → 13. Radar can't be
+**gtasa-windows-matching#17's units.** script9 without `/Yu`: bytes differ (Q5's `.bss` order), own 0 → 3, seq3 10 → 13. Radar can't be
 readied (`.bss` +4, airstrip_location's section); rdl's `.rdata` reading of COLMISSIONMARKER stands, but the bytes
 rule it out. StencilShadows, Shadows, PedAttractor and AECollisionAudioEntity differ in bytes too. The only units whose
 own count gets better without `/Yu` are Timer (1 → 0), loadingscreen (2 → 0) and font (1 → 0), the three whose `.bss`
 proves `/Yu`. Copies get better while the bytes differ in AnimManager (seq3 15 → 5), IplStore (29 → 20) and carctrl
 (24 → 20): a lead on what the original's precompiled.h held (pchc's), not a list candidate.
 
-The earlier ruling, quoted exactly. pchm2 on #3750
+The earlier ruling, quoted exactly. pchm2 on sa_modern#3750
 ([7162691683](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7162691683), 2026-11-25 12:40Z):
 "No second project's settings to propose. The only setting that fits is `/Yu` of a precompiled header holding no
 header at all, not even the CRT's. That would be a per-file setting under another name, describing cl 13's emulation
-rather than the original." #4153 then added the one exception list, whose rule is the same bytes and `.bss` with
+rather than the original." sa_modern#4153 then added the one exception list, whose rule is the same bytes and `.bss` with
 function order closer. The census is consistent with both: AnimBlendNode.cpp and AEFireAudioEntity.cpp are the only
-units left that pass #4153's rule.
+units left that pass sa_modern#4153's rule.

@@ -7,7 +7,7 @@
   offset's move through a `newOffset` local.
 - `RwCameraForAllAtomicsInFrustum` (7517f0) matches: the camera's extension after the count, a list local, the sector
   pointer stepped in the for statement, `i` as the test.
-- `RtBMPImageWrite` (7ce990) matches with Android's two header writers as static helpers (FAKEMATCH #1934).
+- `RtBMPImageWrite` (7ce990) matches with Android's two header writers as static helpers (FAKEMATCH sa_modern#1934).
 - Closer: `_rpD3D9GetVertexShader` 29 -> 24 bytes, `_rwD3D9Im3DRenderOpen` 38 -> 20 instructions,
   `_rwD3D9ImageFindFormat` 135 -> 84 instructions, `RwD3D9DestroyVertexBuffer` 6 -> 4 instructions.
 

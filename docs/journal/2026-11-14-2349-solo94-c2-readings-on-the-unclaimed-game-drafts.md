@@ -3,8 +3,8 @@
 **Done:** claimed the drafts solo92 left (IsApproachable, RestoreStuffFromMem, ChooseCivilianOccupation,
 CSkidmarks::Render, CalculateDriveAcceleration, DrawBlips, sub_45d060, ProcessLookAroundCam, CTaskSimpleFight::ProcessPed,
 CRope::Update, sub_5d8590, CHud::DrawRadar) and two more (PreprocessHierarchy, FindWeaponLockOnTarget). Left the carctrl
-pair (#27 is zsrv's in the common brief) and LookForTarget (zsrv's #2539 applied the cross-jump rule to it and found no
-case order). Re-ranked the game drafts and read each one's hunks and notes against #2528's pick rule, the allocator,
+pair (#27 is zsrv's in the common brief) and LookForTarget (zsrv's sa_modern#2539 applied the cross-jump rule to it and found no
+case order). Re-ranked the game drafts and read each one's hunks and notes against sa_modern#2528's pick rule, the allocator,
 operand-order and zero-compare readings. Two got measured notes:
 
 - `CSkidmarks::Render` (720640): the three latch steps are a true tie at 5120, so block order decides; what the

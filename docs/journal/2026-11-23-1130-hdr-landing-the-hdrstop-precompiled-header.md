@@ -1,4 +1,4 @@
-# 2026-11-23: #3750 (hdr) landing tpl's `#pragma hdrstop` precompiled header
+# 2026-11-23: sa_modern#3750 (hdr) landing tpl's `#pragma hdrstop` precompiled header
 
 **Asked:** land tpl's branch `tpl-pch-hdrstop-wip` (journal 2026-11-23-0930-tpl-*): merge main into it, find a backed
 payment for StencilShadows.cpp's RenderStencilShadowVolumes (710d50), which still differs with the 18 symbols paid in
@@ -32,14 +32,14 @@ differs.
   rebuilt): all match at 0. Room: 52fe10 -1..+1, 55a780 -0..+1, 5f8180 -1..+4, 4e6f60 -0..+7, 51a740 -8..+0, 5bd830
   -2..+8, 710d50 -8..+3; the other eleven (41da30, 42f3c0, 430050, 49b6a0, 518500, 51b120, 51b850, 4c2610, 4087e0,
   6f8170, 4e4840, 4e6c30) -8..+8.
-- Merged main again (b1d93f854, with tpl's #3896 docs: the symptom's last paragraph now says where the 18 went).
+- Merged main again (b1d93f854, with tpl's sa_modern#3896 docs: the symptom's last paragraph now says where the 18 went).
   build.py `matches`; `link7.py --compare` 808 of 11810 functions out of place in 146 objects (main 811 in 147),
   `.bss` 239 of 241 objects laid out as the original's, as main; COMDATs 7, as main.
 - The final tree's fragile map (`count-windows.py --shifts -16:15`): every function matches at 0. Room: 4e6f60 -0..+7,
   430050 -8..+15, 51a740 -12..+0, 52fe10 -1..+1, 5bd830 -2..+15, 55a780 -0..+1, 5f8180 -1..+4, 710d50 -16..+3,
   4e4840 -16..+14; 41da30, 42f3c0, 49b6a0, 518500, 51b120, 51b850, 4c2610, 4087e0, 6f8170 and 4e6c30 -16..+15.
   gen-ide.py --check passes (the VS.NET 2002 project generates as committed); VS.NET 2002 itself can't be run here.
-- Merged main again (cba3f7108, lnk5's #3902, which touches carctrl.cpp and Camera.cpp; then bf09f3f3c, docs only) and
+- Merged main again (cba3f7108, lnk5's sa_modern#3902, which touches carctrl.cpp and Camera.cpp; then bf09f3f3c, docs only) and
   ran every gate on that tree: build.py `matches` (23343eaae1b8ec10, the patched exe's sha256 equal), try-func --all 0
   failed, `--nonmatching --link-only` built, check-relocation 0 unexplained, link7 --nonmatching --check exit 0,
   gen-ide.py --check exit 0, check-build-tools 0 problems. `link7.py --compare`: 807 of 11810 out of place in 146

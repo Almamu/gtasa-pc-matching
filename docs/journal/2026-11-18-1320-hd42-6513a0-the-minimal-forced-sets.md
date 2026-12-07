@@ -1,6 +1,6 @@
 # 2026-11-18: hd42, 6513a0: the minimal forced sets (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I turned
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I turned
 hd35's priority hook into a scripted search on Android's plain getters (67/64). A driver compiles with a forcing spec
 in its own folder and environment and returns the raw and masked counts, so ten compiles run at once. Then I searched
 every single change and every change on top of each partial fix, about 2,100 compiles in all.

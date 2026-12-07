@@ -1,4 +1,4 @@
-# 2026-11-19: hd65, the other folders' literal model IDs to ModelIds.h's names (#3350)
+# 2026-11-19: hd65, the other folders' literal model IDs to ModelIds.h's names (sa_modern#3350)
 
 **Done:** 28 files outside Vehicles and Control use `MODEL_*` from Core/ModelIds.h for their literal model IDs, each
 including it: Peds (Population.cpp 104, Ped.cpp 7, CopPed.cpp 5), Audio (AEVehicleAudioEntity.cpp 52,

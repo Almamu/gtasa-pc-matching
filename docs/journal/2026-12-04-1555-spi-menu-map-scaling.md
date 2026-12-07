@@ -1,4 +1,4 @@
-# 2026-12-04: the map screen's cursor and the menus' line wraps scale to the resolution (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: the map screen's cursor and the menus' line wraps scale to the resolution (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "the boundaries of the cursor on the Map screen, and the cursor itself now scale to resolution
 correctly" (contributed there by Wesser) and the menu part of its "fixed most line wraps not scaling to resolution"
@@ -25,4 +25,4 @@ after it, which comes to the same). The menus' margins go through `StretchX` (`s
 `StretchX(10.0f)` and so on), as SilentPatch scales them by the menu's scale, and the area name wraps at the screen's
 width. At 640 wide nothing changes but the cross's height on a 480-high screen.
 
-**Next.** The HUD and sprites group of #5007's resolution scaling.
+**Next.** The HUD and sprites group of sa_modern#5007's resolution scaling.

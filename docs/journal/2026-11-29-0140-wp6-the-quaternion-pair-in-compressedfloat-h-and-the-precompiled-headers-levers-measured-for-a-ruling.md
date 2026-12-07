@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (wp6) the quaternion pair in CompressedFloat.h, and the precompiled header's other levers measured for a ruling
+# 2026-11-29: sa_modern#3751 (wp6) the quaternion pair in CompressedFloat.h, and the precompiled header's other levers measured for a ruling
 
-**Asked (maintainer, 2026-11-29):** cpo5's WP6 (#3751 comment 7247668382). Lever 1: move CompressQuaternion and
+**Asked (maintainer, 2026-11-29):** cpo5's WP6 (sa_modern#3751 comment 7247668382). Lever 1: move CompressQuaternion and
 DecompressQuaternion to CompressedFloat.h, their home in libGTASA's DWARF, and land it if every count window and `.bss`
 hold. Levers 2-4 change what units precompile, so build and measure them but don't land them: handy.h's and
 2DEffect.h's bodies in precompiled.h, a maths-only header for the `epch` units, and Timer.h later. Bring back copies,
@@ -16,7 +16,7 @@ own functions, image bytes, `.bss` and count rooms.
   functions and puts more copies out of order. The rows it was meant for (2dEffect.obj's held run, handy.obj's
   GETANIMHIERARCHYFROMATOMIC, ModelInfo's DESTROYATOMIC) don't move.
 - **Lever 3 (a maths-only third header): -4 copies, -571 bytes, for 3 units.** It would need the user's ruling, as
-  #4346 did. Nothing of it is in this PR.
+  sa_modern#4346 did. Nothing of it is in this PR.
 - **Lever 4 (Timer.h later): no.** It frees 7 to 9 copies but puts 30 to 40 own functions out of place.
 
 ## Lever 1: what changed
@@ -119,7 +119,7 @@ build.py, the same `/Yc` of PCH_UNIT as the empty one):
 - What the original's `.pch` held for these units isn't known. It had the maths headers' bodies, but neither Placeable.h
   nor what IplStore reads after them: GetPosition goes out of order.
 
-wp4 (#3751, include lines) has IplStore.cpp, Collision.cpp and carctrl.cpp in its package. A ruling for lever 3 should
+wp4 (sa_modern#3751, include lines) has IplStore.cpp, Collision.cpp and carctrl.cpp in its package. A ruling for lever 3 should
 be measured again after wp4's PR.
 
 ## Lever 4: Timer.h later
@@ -138,5 +138,5 @@ Timer.h moved from first in the list (per unit, against main's 7 own and 230 cop
 - The own functions held are TaskCar's 6, TaskFlee's 5, TaskGoTo's 5, messages' 8 (after Streaming.h), and 2 each in
   Clock, Frontend_PC, Radar, lights and taskallocator.
 
-That's wp1's result less TaskBasic's 8, which #4346 took out of the list's reach. No bytes change and `.bss` is the
+That's wp1's result less TaskBasic's 8, which sa_modern#4346 took out of the list's reach. No bytes change and `.bss` is the
 same, but 30 or more own functions out of place cost far more than 9 copies gain. The original's Timer.h was early, as ours is.

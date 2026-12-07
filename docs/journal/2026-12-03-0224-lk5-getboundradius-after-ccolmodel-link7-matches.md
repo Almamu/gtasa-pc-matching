@@ -1,11 +1,11 @@
-# 2026-12-03: the last copy out of order, CBoundingBox::GetBoundRadius, by its body after CColModel: `link7.py --matching` matches (#4475, #4863)
+# 2026-12-03: the last copy out of order, CBoundingBox::GetBoundRadius, by its body after CColModel: `link7.py --matching` matches (sa_modern#4475, sa_modern#4863)
 
-**Census before** (main 88be10309, posted on #4475/#4476): own 0 of 473 objects, 1 copy out of order
+**Census before** (main 88be10309, posted on sa_modern#4475/#4476): own 0 of 473 objects, 1 copy out of order
 (streaming.obj's CBoundingBox::GetBoundRadius at 406ce0, the original's 406d40), LINK 7's image 90 bytes off, all of
 them that copy, the neighbours it shifts and 12 bytes of calls to them (residue 0).
 
 **Done:** ColModel.h declares GetBoundRadius in CBoundingBox and defines it `inline` at the end of the header, after
-CColModel, tagged FAKEMATCH #4863 (cleanup + ai, sub-issue of #4475) under the standing approval of 2026-11-29.
+CColModel, tagged FAKEMATCH sa_modern#4863 (cleanup + ai, sub-issue of sa_modern#4475) under the standing approval of 2026-11-29.
 - streaming's IL: the stub (EmptyStreamingFunction0) at 7,098, GetBoundRadius in the class at 7,924. Its copy has
   to come after CVector(float, float, float)'s precompiled record (0x25eb = 9,707 in precompiled_streaming.h's
   `.pch`) and ahead of Magnitude2D's. After CColModel the body is parsed after CCollisionData's and CColModel's
@@ -24,4 +24,4 @@ lines after the stub found only overshoots (+CVector(float,float,float) moved) i
 0 in 0 objects, residue 0 bytes. `link7.py --matching`: **matches**, both exes (compact 23343eaa…, normal
 config/gta_sa_normal.sha256).
 
-**Next:** #4477, the flip (LINK7_BY_DEFAULT) with the Normal ruling (LINK's own output, no passes, no sha256).
+**Next:** sa_modern#4477, the flip (LINK7_BY_DEFAULT) with the Normal ruling (LINK's own output, no passes, no sha256).

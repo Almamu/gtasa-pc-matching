@@ -17,11 +17,11 @@ comment changes.
   product keeps its order. The result is 733 bytes, 38 masked. libGTASA's DWARF declares both inside the RenderShadowNum
   block, so this form is invented. It isn't applied.
 - What's left is scheduler region 51. The original issues the RGBA's last `or edx, ecx` before U's `fstp [edi+28]`. Ours
-  issues it a cycle later, because U's assignment `#615` takes the integer unit's slot in that cycle. In the simulator,
-  the region gives the original's order without the `#615` between `+ 1.0f` and `* 0.5f` (splitting U into two
-  statements keeps it), or with one more `#615` before the fstp. In a real build, an extra bracket round U opens a pool
+  issues it a cycle later, because U's assignment `sa_modern#615` takes the integer unit's slot in that cycle. In the simulator,
+  the region gives the original's order without the `sa_modern#615` between `+ 1.0f` and `* 0.5f` (splitting U into two
+  statements keeps it), or with one more `sa_modern#615` before the fstp. In a real build, an extra bracket round U opens a pool
   (x members +32) and moves the region's end, which gives 42 masked.
 
-**Next**: a form that drops U's inner `#615` (or adds one before the fstp) without opening a pool, on top of a -2 shift
+**Next**: a form that drops U's inner `sa_modern#615` (or adds one before the fstp) without opening a pool, on top of a -2 shift
 the DWARF can back. Scripts: `~/.cache/gtasa-pc/helpers/x70/` (run.py: logging compile ranks + bytes + masked per variant; rs.py:
 region-51 simulator probes).

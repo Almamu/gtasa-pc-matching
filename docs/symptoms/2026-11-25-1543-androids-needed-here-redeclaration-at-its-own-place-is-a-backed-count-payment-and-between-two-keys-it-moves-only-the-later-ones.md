@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a header move into a count-fragile unit (Camera.cpp) is short of a few symbols on one key but not
-another, and every include order either breaks a second fragile function or is unbacked. In hdr's #4131, Camera.h's
+another, and every include order either breaks a second fragile function or is unbacked. In hdr's sa_modern#4131, Camera.h's
 new `gbCineyCamProcessedOnFrame` (Android's Camera.h:1072) is +1 on gHandShaker only, and the set needed +2 on gHCM and
 persistantLampPostPosBirdy without moving gHandShaker.
 
@@ -11,7 +11,7 @@ persistantLampPostPosBirdy without moving gHandShaker.
 these have no declaration in the headers Camera.cpp includes yet)`. Android's Camera.cpp:4016-4018 redeclares
 `int32 ConvertPedNode2BoneTag(int32 nPedNode);` and `TestMatrix` directly ahead of
 `CCam::Process_1rstPersonPedOnPC` (Android's 4020), and `git log -L` dates it to Android's first draft of the file
-(#756, 2026-10-30).
+(sa_modern#756, 2026-10-30).
 
 - **It is backed.** It is Android's own text at Android's place, a declaration that Android has and ours lacked, which
   the "keep paying" ruling accepts (aud60's audit). On PC it is redundant (AnimManagerData.h:52 declares the function
@@ -27,7 +27,7 @@ these have no declaration in the headers Camera.cpp includes yet)`. Android's Ca
 
 A redeclaration that isn't Android's (or the DWARF's) at that place is still an unbacked count key
 ([11-22-0402](2026-11-22-0402-an-extern-that-only-gives-a-global-its-symbol-number-early-is-an-unbacked-count-key-so-check-cwbases-decl-site-and-removing-it-is-a-fix.md)),
-so check Android's text and its date first. Since #4131 (and still after ord9's #4135), gHCM is at 8, one above
+so check Android's text and its date first. Since sa_modern#4131 (and still after ord9's sa_modern#4135), gHCM is at 8, one above
 51a740's floor of 7: a later net -2 in Camera.cpp's own stream ahead of gHCM has to be paid again.
 
-**Issues:** #4061 (part of hdr's payment for its moves, which resolved four of its sites).
+**Issues:** sa_modern#4061 (part of hdr's payment for its moves, which resolved four of its sites).

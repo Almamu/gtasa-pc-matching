@@ -1,6 +1,6 @@
 # 2026-11-13: scheduler-log pass over scheduling drafts (schd)
 
-**Done:** read the logging compiler's `sched` and `x87` lines (#2107) for the scheduling drafts. Matched
+**Done:** read the logging compiler's `sched` and `x87` lines (sa_modern#2107) for the scheduling drafts. Matched
 `CAEAudioHardware::sub_4d8490` (4d8490, statement order of the buffer description), and four by moving a scheduler
 region break with bracket pseudo-instructions: `CSprite2d::DrawCircleAtNearClip` (727d60), `CDarkel::DrawMessages`
 (43cec0), `CAEWeatherAudioEntity::AddAudioEvent` (506800) and `CLines::RenderLineWithClipping` (6ff4f0). `CVehicle::ProcessBoatControl`
@@ -10,7 +10,7 @@ HandleFootstepEvent (4e13a0), AddAudioEvent (506800), Set4Vertices2D (70e1c0), C
 DrawSubtitles (58c250).
 
 **Learned:** see the two symptom files of the same time. The main one: the scheduler works in regions of 80
-instructions cut from a block's start, bracketed float arithmetic adds `#615` pseudo-instructions that count towards
+instructions cut from a block's start, bracketed float arithmetic adds `sa_modern#615` pseudo-instructions that count towards
 them, and that is one way redundant brackets change code far from where they are. RenderHeatHaze (4a1940) isn't an
 x87 spill: its two differences are commutative operand order against cl's CSE temporaries, decided in the IL.
 HandleFootstepEvent's merged call has `mov ecx` between the pushes in block order before scheduling (a tie the log

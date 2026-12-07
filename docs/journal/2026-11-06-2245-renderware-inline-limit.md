@@ -1,7 +1,7 @@
 # 2026-11-06: RenderWare's inline limit
 
 **Done:** `/d2inlS100` is in `RENDERWARE_FLAGS`, and 28 of the 30 `__forceinline`s in code that's linked are gone, with the
-exact executable. Issues #418, #423, #424, #430, #441, #442 and #476 had nothing left to mark.
+exact executable. Issues sa_modern#418, sa_modern#423, sa_modern#424, sa_modern#430, sa_modern#441, sa_modern#442 and sa_modern#476 had nothing left to mark.
 
 **Learned:** each one was removed only if every matching function of its file stayed the same. `_rwFrameSyncHierarchyLTM` was the
 best evidence: Android's plain recursive call matches now, where a level had to be written out by hand. See `docs/symptoms/`.

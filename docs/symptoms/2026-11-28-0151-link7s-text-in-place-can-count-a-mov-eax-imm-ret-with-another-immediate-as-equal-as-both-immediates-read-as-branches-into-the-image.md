@@ -4,11 +4,11 @@ Family: tools
 
 **Symptom:** a PR that moves no code of its own lowers `link7.py --compare`'s `.text` bytes in place by a few bytes,
 and a per-input comparison of the two images shows one tiny input going from in place to off, though it was never at
-its own address. #4294 (ehs2) took `.text` from 0x3f7d4e to 0x3f7d48 (-6). aud120 built the per-input `.text` table on
-both sides (#3750 [7231774111](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7231774111);
+its own address. sa_modern#4294 (ehs2) took `.text` from 0x3f7d4e to 0x3f7d48 (-6). aud120 built the per-input `.text` table on
+both sides (sa_modern#3750 [7231774111](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7231774111);
 `tsec.py` with `SEC=.text`). Of 23,891 inputs, exactly one changed status: 4b89c0,
 `CTaskComplexCarDriveMissionFleeScene::GetTaskType`, 6 bytes, from ok to off. Its run sat -0x610 off before and
--0x600 after, so it was never at its address. Before #4294, LINK 7 had put
+-0x600 after, so it was never at its address. Before sa_modern#4294, LINK 7 had put
 `CEventLeaderExitedCarAsDriver::GetEventType` at 4b89c0:
 
 ```text
@@ -26,7 +26,7 @@ window over the first differing byte. At 4b89c1 the windows are `37 00 00 00` an
 `cmp reg, imm32` with a small immediate, a few hundred or a few thousand, reads that way, and these getters
 (`mov eax, <type>; ret`) are common in the event and task headers' copies. So:
 
-- `.text` in place can be a few bytes high wherever two type getters line up by chance. #4294's -6 was such a
+- `.text` in place can be a few bytes high wherever two type getters line up by chance. sa_modern#4294's -6 was such a
   coincidence going away, and aud120 confirmed no real match was lost.
 - A drop or a rise of a handful of bytes, with no code moved, is worth a per-input diff before anything else. ehs2
   and aud120 both did that (`fm/ehs2/tsec-*-real.tsv`, `fm/aud120/kit/tsec.py`).

@@ -4,12 +4,12 @@
 - I read C2.DLL's argument-slot loop (`10777162`-`107771d4`). For each argument's slot, in order, it tests the
   variable's size against the slot's `+8`, the variable's bit in the slot's conflict set (`+4`), and whether the slot's
   members meet the variable's live set (`10715a4d`). The first slot that passes all three takes the variable
-  (`107773bf`). That's the rule fr1 left open, and #2170 had already put it into `frame-model.py`, using the logged live
+  (`107773bf`). That's the rule fr1 left open, and sa_modern#2170 had already put it into `frame-model.py`, using the logged live
   sets and the second packing. Over the 1531 functions in the logs of the 30 files with game drafts, 1526 gave the
   logged frame.
 - The five misses were frames whose locals are reached through ebp: psInitialize, basic_string::_Copy and three
   vector::_Insert_n. There C2 gives offsets from the first slot down (`10776f27`) instead of the last, so the first slot
-  is the highest. #2362 makes the tool do that, and tells the new slots by their members rather than by a negative
+  is the highest. sa_modern#2362 makes the tool do that, and tells the new slots by their members rather than by a negative
   offset. All 1531 match now.
 - I diffed the 68 game drafts that are free (no RenderWare, none of zyqvolt's, Camera.cpp or zsrv's
   Vehicle/Automobile/Bike/Collision files) and compared frame sizes, then read each one's comment for frame or slot

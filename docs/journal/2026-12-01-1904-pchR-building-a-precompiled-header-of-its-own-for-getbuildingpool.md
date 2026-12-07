@@ -1,4 +1,4 @@
-# 2026-12-01: Building.cpp on a precompiled header of its own, with Placeable.h and Pools.h (copies 31 -> 30) (#4475)
+# 2026-12-01: Building.cpp on a precompiled header of its own, with Placeable.h and Pools.h (copies 31 -> 30) (sa_modern#4475)
 
 **Done:** Building.obj had one copy out of order: CPools::GetBuildingPool (403df0) came ahead of LOCALE.H's ___dummy
 (403de0), which the unit's `<ios>` brings (see Building.cpp's comment). The census had this row as "a .pch-list change only".
@@ -22,7 +22,7 @@ then). Placeable.h ahead of Pools.h closes the gap from both sides:
 The order came from a search (one-unit compiles), not from a known original list. Every existing header with Pools.h last
 gives 1. With Placeable.h and ColModel.h ahead of Pools.h: 0 as well.
 
-Measured on main f054bbb9c (with #4747):
+Measured on main f054bbb9c (with sa_modern#4747):
 
 | | main | this |
 |-|-|-|
@@ -37,4 +37,4 @@ Measured on main f054bbb9c (with #4747):
 
 Also: try-func --all 0 failed; `--nonmatching` builds; check-relocation and data-coverage (0x0 of 0xc3) as main's; no non-`.text` symbol moved (12,875); `.bss` 0 of 1,036 objects differ (bssdump); objcmp: only Building.obj's function order differs (all 31 functions and every other section byte-identical); cwprobe --full all -9..+14 at 0, every room as main's; `count-windows.py --shifts -2:2 --check` passes (Building.cpp hosts no count-fragile function); `gen-ide.py --check` passes.
 
-(main's numbers are the gate run of #4747's branch, whose tree is f054bbb9c's.)
+(main's numbers are the gate run of sa_modern#4747's branch, whose tree is f054bbb9c's.)

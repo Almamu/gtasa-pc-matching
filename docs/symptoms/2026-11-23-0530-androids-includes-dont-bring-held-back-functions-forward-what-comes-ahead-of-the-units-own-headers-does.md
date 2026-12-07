@@ -36,7 +36,7 @@ Android's line for line). A header moved to the top of a unit is invented, and m
 dynamically initialised header constants. Check every include trial's `.bss` order as well as its count: script5.cpp's
 looked like a gain until the order was compared.
 
-**An Android include the unit doesn't need can still free a waiter, at the right place (ordz, #4101).** ordz added
+**An Android include the unit doesn't need can still free a waiter, at the right place (ordz, sa_modern#4101).** ordz added
 Android's includes that our units lacked, on 65 units with one to three functions out of place. Two moved:
 
 - In AudioEngine.cpp, Android's AEStreamingChannel.h and Physical.h right after Camera.h, ahead of AudioEngine.h
@@ -51,8 +51,8 @@ more (link7.py `--compare`: 294 to 292 out of place). The search and the three u
 separate objects are in
 [11-24-2256 (objects)](2026-11-24-2256-a-held-function-android-defines-in-a-file-of-its-own-that-sits-where-that-files-object-would-sort-is-a-separate-object-so-no-order-or-include-in-its-unit-frees-it.md).
 
-Android's place isn't always the one that works (aud53, #4107). font.cpp's text.h is where Android has it, right
+Android's place isn't always the one that works (aud53, sa_modern#4107). font.cpp's text.h is where Android has it, right
 after messages.h (Android's lines 15-16). In AudioEngine.cpp, Physical.h is right after Camera.h as in Android
 (Android's 17-18), but Android has AEStreamingChannel.h after AudioEngine.h, after AESoundManager.h (its line 12).
 There, with Physical.h after Camera.h, AudioEngine.cpp has 2 of 85 out of place, and so does either include alone.
-Only both together ahead of AudioEngine.h give 1. #4107 made the comment say so (AudioEngine.cpp:4-5).
+Only both together ahead of AudioEngine.h give 1. sa_modern#4107 made the comment say so (AudioEngine.cpp:4-5).

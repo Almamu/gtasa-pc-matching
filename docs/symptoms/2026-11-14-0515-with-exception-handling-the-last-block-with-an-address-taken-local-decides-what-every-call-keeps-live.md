@@ -42,4 +42,4 @@ or bind it to a reference: that makes its block the last group and frees the mar
 `CWeapon::DoBulletImpact` (73b550) the second vBulletPath's block was the last, which gave a 0x7c frame against 0x6c
 and 2410 bytes off. Android's unused `CVector VecTarget;` in the `else` of `if (pHitEntity)` (DWARF line 1949, no
 location) as `CVector VecTarget(0.0f, 0.0f, 0.0f);` gives the original's frame. With brackets round the angle
-products and the original's case order, it matches. The constructor's arguments are a guess (FAKEMATCH #2403).
+products and the original's case order, it matches. The constructor's arguments are a guess (FAKEMATCH sa_modern#2403).

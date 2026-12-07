@@ -1,8 +1,8 @@
-# 2026-11-29: #4010 (s9e) script9.cpp under the empty `.pch`: the COLMISSION pair is in place, but three own functions aren't
+# 2026-11-29: gtasa-windows-matching#17 (s9e) script9.cpp under the empty `.pch`: the COLMISSION pair is in place, but three own functions aren't
 
 **Asked (the maintainer, from rdx's lead in docs/journal/2026-11-29-1900-rdx-*):** under precompiled.h, cl 13 treats a
 `.pch` constant that the unit reads as defined after everything else in the unit. That is why Radar's header-constant
-block came out ahead of its strings. script9's FAKEMATCH (#4010) has the same cause. The tube's colour is read from
+block came out ahead of its strings. script9's FAKEMATCH (gtasa-windows-matching#17) has the same cause. The tube's colour is read from
 COLMISSIONTORUS so that the tube's copy comes first at 85a32c. Does script9.cpp under the empty `.pch` (EMPTY_PCH_UNITS)
 take Android's text (COLMISSIONTUBE for all four reads) without the tag?
 
@@ -41,7 +41,7 @@ offsets.
 **B, the maths `.pch` (MATHS_PCH_UNITS), same text:** builds `matches`, and the same three are out of place. That
 header holds matrix.h too, but not at an offset that holds these callers.
 
-These results agree with pcc's census (#4010, 2026-11-27): script9 without `/Yu` has own 0 → 3. They also point the same
+These results agree with pcc's census (gtasa-windows-matching#17, 2026-11-27): script9 without `/Yu` has own 0 → 3. They also point the same
 way as s9p's A2. The original's script9 read matrix.h's inlines from precompiled.h's `.pch`, as ours does, and parsed the
 COLMISSION definitions itself. Neither the empty header nor the maths one gives both.
 

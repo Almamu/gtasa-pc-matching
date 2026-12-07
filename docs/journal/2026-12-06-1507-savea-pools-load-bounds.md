@@ -1,6 +1,6 @@
 # 2026-12-06: POOLS' load bounds the peds' and objects' counts, slots, models and weapons (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CPools::LoadPedPool` and `LoadObjectPool` take the count, each record's pool handle, model and (for peds) type from the save and call `New(handle)`, which tests nothing; for a ped type other than the player's they make no ped and load the record into the last one (or NULL). `CPedSaveStructure::Extract` uses the current weapon slot, each slot's weapon type, the extra melee combo (an index into `m_aComboData` less `MCOMBO_UNARMED_1`) and the last entry exit's index as they are. A broken or edited save wrote past the pools' arrays, called a NULL ped, and read past `m_WeaponSlots`, the weapon infos and the entry-exit pool.
 

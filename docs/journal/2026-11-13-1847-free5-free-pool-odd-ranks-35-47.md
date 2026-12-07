@@ -13,7 +13,7 @@
   bytes too.
 - `MatFXMaterialStreamRead` (811410), `_rpD3D9SkinGeometryReinstance` (7c90d0) and `_rwD3D9DecompressDXT1` (81e720):
   the SDK's own objects have the original's instructions exactly, so they were only noted, as the brief's triage says.
-- `_rpD3D9GenerateVertexShader` (75f0b0): looked at once #2308 had landed; its SDK object differs (361 of ~2100
+- `_rpD3D9GenerateVertexShader` (75f0b0): looked at once sa_modern#2308 had landed; its SDK object differs (361 of ~2100
   instructions) and ours is ~2150 normalised instructions off from the first allocation on. Unchanged.
 
 **Learned**

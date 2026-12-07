@@ -1,6 +1,6 @@
 # 2026-11-07: TaskGoTo.cpp's wander subclasses and patrol route
 
-**Done**: the fourth part of #52, on top of #978, #1001 and #1017. With #1020's `TaskTimer.h` (`GetTimeElapsed` testing
+**Done**: the fourth part of #52, on top of sa_modern#978, sa_modern#1001 and sa_modern#1017. With sa_modern#1020's `TaskTimer.h` (`GetTimeElapsed` testing
 `m_bIsActive`), the three `CTaskTimer::Stop` drafts of the earlier parts match. Then `CTaskComplexWanderStandard`,
 `CTaskComplexWanderCop`, `CTaskComplexWanderCriminal`, `CTaskComplexWanderProstitute`, the rest of `CTaskComplexWanderGang`,
 `CTaskComplexWander::GetWanderTaskByPedType`'s two overloads, `CTaskComplexFollowPatrolRoute` with its `SetRoute`, and the
@@ -15,7 +15,7 @@ subtask passes `CTaskComplexFollowNodeRoute`'s statics, not literals; `LookForCh
 `MagnitudeSqr` out of line, which tells Android's `FromSubtract` from `operator-`. `CTaskTimer::IsOutOfTime` stays out of line
 in `CTaskComplexWanderCop::ControlSubTask` (the logging compiler scores it weighted=84 there, against 74).
 
-**Decided**: `CPlayerPedData`'s members from 0x50 are copied from the world and ped PRs (#174's and #23's branches), so the
+**Decided**: `CPlayerPedData`'s members from 0x50 are copied from the world and ped PRs (sa_modern#174's and #23's branches), so the
 lines merge. `CTaskComplexWanderStandard` now derives from `CTaskComplexWander` with Android's inline constructor, replacing
 the placeholder; TaskPartner and TaskThreatResponse still match. Labels renamed across `asm/`: the
 `CEventAcquaintancePedDislike` and `CTaskComplexFollowPatrolRoute` `__getId`/`__getPriority`/`__clone` ones, and `66d4b0`,

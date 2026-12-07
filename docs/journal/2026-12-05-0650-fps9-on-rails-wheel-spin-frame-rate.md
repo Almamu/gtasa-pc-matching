@@ -1,6 +1,6 @@
-# 2026-12-05: traffic's wheels turn at the same speed at every frame rate (GTA_FIXES, fps9, #4956)
+# 2026-12-05: traffic's wheels turn at the same speed at every frame rate (GTA_FIXES, fps9, sa_modern#4956)
 
-Part of #4956. The user, at high frame rates: "wheels also seem to spin way too fast on npc traffic". zsrv's #5195
+Part of sa_modern#4956. The user, at high frame rates: "wheels also seem to spin way too fast on npc traffic". zsrv's sa_modern#5195
 fixed a wheel's spin in the air; this is the drawn spin of on-rails traffic on the ground. The reference for these
 fixes is 25 fps.
 
@@ -34,4 +34,4 @@ times as fast as the car rolls: 1.5 at 25 fps, 7 at 300. `CBmx::ProcessAI`'s arm
 `BMX_ON_RAILS_WHEEL_TURN_PER_TIME_STEP`, all of it in a 25 fps frame). At 25 fps nothing changes, so on-rails traffic
 keeps PC's 25 fps look (1.5 times the rolling speed) at every rate.
 
-Nothing here is main.scm's, so there's nothing for #5055.
+Nothing here is main.scm's, so there's nothing for sa_modern#5055.

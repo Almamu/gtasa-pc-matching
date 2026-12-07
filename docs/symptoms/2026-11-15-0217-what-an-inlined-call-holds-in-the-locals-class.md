@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
 Family: calls
 
 **Symptom:** two inlined copies (GetPosition() return temporaries, a Sqrt's argument) are ranked the other way round
-from the original at one site only, and #2553's no-code probe says the original held one locals-class (c1) number more
+from the original at one site only, and sa_modern#2553's no-code probe says the original held one locals-class (c1) number more
 or fewer between two sites. The front end's temporaries can't do that (they're numbered before inlining,
 2026-11-15-0216); the inliner's symbols can.
 

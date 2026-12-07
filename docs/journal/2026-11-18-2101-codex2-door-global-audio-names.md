@@ -2,7 +2,7 @@
 
 ## Done
 
-Continued #3108 on fresh branch `codex2-3108-door-global-audio-names` from upstream main `67724cd77`, after submitting the previous effects batch. The door/global files were claimed before the evidence audit and edits.
+Continued sa_modern#3108 on fresh branch `codex2-3108-door-global-audio-names` from upstream main `67724cd77`, after submitting the previous effects batch. The door/global files were claimed before the evidence audit and edits.
 
 In `AEDoorAudioEntity.cpp`, named the door bank and slot, the loop/open/limit sound IDs, and garage-door/entry-exit events throughout the dispatch and timeout code. In `AEGlobalWeaponAudioEntity.cpp`, named the weapon/vehicle bank and slot checks and the rocket-launch/thrust sounds in `ProjectileFire`; the old numeric-to-name comment is now expressed by the code itself.
 

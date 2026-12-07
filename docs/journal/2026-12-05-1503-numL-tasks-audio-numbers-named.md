@@ -1,8 +1,8 @@
-# 2026-12-05: (numL) the last task, audio and animation files' numbers named (#4452)
+# 2026-12-05: (numL) the last task, audio and animation files' numbers named (gtasa-windows-matching#32)
 
-The final sweep of #4452, third part: TaskCollisionResponse.h, TaskCar.h, taskallocator.cpp, cover.cpp,
+The final sweep of gtasa-windows-matching#32, third part: TaskCollisionResponse.h, TaskCar.h, taskallocator.cpp, cover.cpp,
 AETwinLoopSoundManager.cpp, AESoundManager.h, AEPedSpeechAudioEntity.h, AECutsceneTrackManager.cpp,
-AnimBlendSequence.cpp and AnimBlendNode.cpp had 2-3 counted literals each and no #4452 note.
+AnimBlendSequence.cpp and AnimBlendNode.cpp had 2-3 counted literals each and no gtasa-windows-matching#32 note.
 
 ## Done
 

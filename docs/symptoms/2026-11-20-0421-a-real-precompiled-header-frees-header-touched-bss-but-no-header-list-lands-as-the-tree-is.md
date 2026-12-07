@@ -3,7 +3,7 @@
 Family: data
 
 **Symptom:** a file's `.bss` can't reach the original's order because a header's inline body reads one of its statics
-(#3382: streaming.cpp, AnimManager.cpp and 20 more, about 0x91000 bytes of asm/bss). Under the empty precompiled header
+(sa_modern#3382: streaming.cpp, AnimManager.cpp and 20 more, about 0x91000 bytes of asm/bss). Under the empty precompiled header
 the static comes out last whatever the definitions' order, and it looks as if the original's precompiled header held
 that header. pchbss measured it on a2538e82d with scratch `/Yc` + `/Yu` compiles (`build.py`'s new `GTASA_PCH_FILE`).
 
@@ -28,7 +28,7 @@ change). What's measured:
   Draw.h; VehicleModelInfo.h's aren't either, which with the point above says its inlines weren't in the PC header.
   Pools.h's and cover.h's fit either way.
 - What breaks with any of them in the precompiled header, as the tree is:
-  - fxEmitter.cpp's `#define SINTABEL_RADIANS` ahead of its includes (#2968) can't switch Maths.h's body once Maths.h is
+  - fxEmitter.cpp's `#define SINTABEL_RADIANS` ahead of its includes (sa_modern#2968) can't switch Maths.h's body once Maths.h is
     precompiled: its `__real@4222f983` (256/2pi) goes, and the build stops at the data rows. Every candidate but
     Streaming.h, Timer.h, Clock.h, Draw.h, shopping.h, tag.h, TxdStore.h and FileMgr.h reaches Maths.h.
   - the stand-in classes some files define for themselves (Game.cpp, Main.cpp, gamelogic.cpp, entryexits.cpp,
@@ -49,4 +49,4 @@ change). What's measured:
     at +1..+15, and 5f8180 at none of the 32. The other fragile units keep 0 in their windows.
 
 So no header list lands without re-paying those functions with backed declarations, and none that reaches Maths.h
-lands before #2968 has one SinTabel body.
+lands before sa_modern#2968 has one SinTabel body.

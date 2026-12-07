@@ -27,6 +27,6 @@ paid elsewhere (see the update below).
 **Not tried:** `/FI` sweeps for the window of each; renaming an existing member is free (`LeftShockJustDown` to
 libGTASA's `ShockButtonLJustDown` matched), so a rename doesn't move symbol numbers.
 
-**Update (fsf, 2026-11-27):** all three landed in-class in Pad.h (#3029, +10 symbols), paid for by Camera.cpp's
+**Update (fsf, 2026-11-27):** all three landed in-class in Pad.h (sa_modern#3029, +10 symbols), paid for by Camera.cpp's
 mid-file includes moved to its top list, Android's train.h and CSprite2d's four libGTASA declarations
 ([11-17-1009](2026-11-17-1009-pad-h-inlines-cost-10-and-camera-cpps-top-includes-and-androids-train-h-pay-for-them.md)).

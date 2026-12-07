@@ -1,12 +1,12 @@
-# 2026-12-05: the scene hook starts a mission as the game does (hookA, #4427, #4956)
+# 2026-12-05: the scene hook starts a mission as the game does (hookA, sa_modern#4427, sa_modern#4956)
 
-**Done.** fpsDiff's mission-level frame-rate comparisons (#4956) crashed in `CTheScripts`' `ProcessCommands0To99` at
+**Done.** fpsDiff's mission-level frame-rate comparisons (sa_modern#4956) crashed in `CTheScripts`' `ProcessCommands0To99` at
 every rate. Reproduced on a `-O0 -g` headless port with gdb, the cause found in the hook's use, and the scene hook
 (`port/linux/tools/scene-hook.patch`) given a documented way to start a mission: `$GTASA_START_MISSION`, with
 `$GTASA_START_MISSION_AT` and `$GTASA_SKIP_CUTSCENES` (docs/linux-port.md, "Side by side with the Windows build").
 
 **Learned.**
-- fpsDiff's runs set `GTASA_PORT_PLAY` with `GTASA_LOAD_SLOT`. With #5153's hook the load is asked a frame after the
+- fpsDiff's runs set `GTASA_PORT_PLAY` with `GTASA_LOAD_SLOT`. With sa_modern#5153's hook the load is asked a frame after the
   menu opens, but `GTASA_PORT_PLAY` leaves the menu at the end of its first frame: the slot was never loaded and a new
   game ran (the hook's report: Grove Street, day 1, money 0), its `intro` mission script still running.
 - The launch (LOAD_AND_LAUNCH_MISSION_INTERNAL's work, copied) read CRASH1 over the one mission script space. `intro`'s
@@ -29,7 +29,7 @@ every rate. Reproduced on a `-O0 -g` headless port with gdb, the cause found in 
   and runs `LOAD_AND_LAUNCH_MISSION_INTERNAL` through its own handler from a script of the hook's (as fpsAD and fpsAE ran
   script commands). It refuses a new game, `$GTASA_SCENE`, and an interior without `_AT`.
 - `GTASA_LOAD_SLOT` with `GTASA_PORT_PLAY` (or `$GTASA_SCENE`) asks the load on the menu's first frame again: those
-  leave the menu themselves, so #5153's stuck menu flag can't happen there.
+  leave the menu themselves, so sa_modern#5153's stuck menu flag can't happen there.
 
 **Checked.** Headless i386, null renderer and audio, every frame exactly 1000/R ms of game time (a scratch timer, not
 committed), the user's day-22 save: SWEET1, GUNS1 (RYDER_1), RYDER2, SMOKE2, CRASH1 and CESAR1 (in a Savanna) each ran
@@ -38,5 +38,5 @@ fpsDiff's combination (`GTASA_PORT_PLAY` and `GTASA_LOAD_SLOT`, CRASH1 by index 
 both rates. TRUTH1 and SYN1 run too, in areas the save hasn't opened (four stars; TRUTH1's CJ is killed and the hook
 reports the mission's end).
 
-**Next.** Mission-level frame-rate comparisons for #4956: a test block's input and logger on top of
+**Next.** Mission-level frame-rate comparisons for sa_modern#4956: a test block's input and logger on top of
 `$GTASA_START_MISSION`.

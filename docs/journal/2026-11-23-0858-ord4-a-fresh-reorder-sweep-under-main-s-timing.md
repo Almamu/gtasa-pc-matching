@@ -1,11 +1,11 @@
-# 2026-11-23: #3750 (ord4) a fresh reorder sweep: 33 units in better order, 772 to 620 out of place
+# 2026-11-23: sa_modern#3750 (ord4) a fresh reorder sweep: 33 units in better order, 772 to 620 out of place
 
 **Asked:** `reorder.py` over every unit with functions out of place (Camera.cpp aside, cam's), now that main has made
 the templates plain, moved inline copies between units and changed Timer.h's accessors; apply what helps, and for each
 unit still out of place say what holds it back.
 
 **Counts** (`link7.py --compare`): on ecf8ab730, 823 of 11810 functions out of place in 146 of 470 objects. On this
-branch, rebased on 9f8df2e9d (cam's #3921, 772 in 146), 620 in 139. `.text` objects laid out as the original's 661 to
+branch, rebased on 9f8df2e9d (cam's sa_modern#3921, 772 in 146), 620 in 139. `.text` objects laid out as the original's 661 to
 665 of 880, `.rdata` by input section group 276 to 279 of 335, `.data` 216 of 217 and `.bss` 239 of 241 unchanged,
 COMDATs from another object 3 of 16173 both times. No byte changes and both exes match.
 
@@ -19,7 +19,7 @@ slot or out of place goes to every slot, one compile each, and the best is kept.
 12 functions) it found nothing, so the model was right there. Lines.cpp and Route.cpp got no compiles at all, since every
 move crossed a declaration.
 
-**Sweep 3, cam's hoist** (maintainer's lead from #3921). Every non-function item between the first and last function
+**Sweep 3, cam's hoist** (maintainer's lead from sa_modern#3921). Every non-function item between the first and last function
 (classes, enums, `#define`s, externs, data definitions; directives other than `#define` stay) moves to just before the
 first function, in its order. Then reorder.py runs on that text. A file is kept only if the compile gets better, so
 a hoist that gains nothing is put back. cl lays data out in definition order wherever the functions fall, so the data
@@ -65,7 +65,7 @@ Bike.cpp 2 to 1, script10.cpp 2 to 0, skind3d9generic.c 1 to 0, osw.cpp 1 to 0, 
   waited as well, for something ours doesn't have.
 - *Class templates* (PC's own, so their waits are the original's too, unless the precompiled header instantiates one):
   Pools.cpp's and Dummy.cpp's `CPool` members, and TaskSeekEntity.cpp's `CTaskComplexSeekEntity<T>` (7). This is
-  #3905's ground (`#pragma hdrstop`).
+  sa_modern#3905's ground (`#pragma hdrstop`).
 - *RenderWare's VC6 files:* batextur.c and palquant.c, where a callee moved above its caller changes the caller's code
   (try-func rejects it), plus bageomet.c 2 and baimage.c 5.
 - *No better order even with the hoist* (reorder.py and a compile agree): Ped.cpp 21, PedIntelligence.cpp 16,
@@ -88,15 +88,15 @@ Bike.cpp 2 to 1, script10.cpp 2 to 0, skind3d9generic.c 1 to 0, osw.cpp 1 to 0, 
 - After a reorder, check the guards against HEAD's object (cam's `apply.py`), not only reorder.py's own rename: a
   hoisted text's first object already has the new numbering in some units.
 
-**After rtl's #3923** (`reorder.py --hoist --keep-sides`, on 86faf452f, without this branch):
+**After rtl's sa_modern#3923** (`reorder.py --hoist --keep-sides`, on 86faf452f, without this branch):
 - Camera.cpp stays at 31 (`--rounds 2`, `--time 300`). Nothing is gathered ahead of 5816, the first fragile function,
-  since #3921 already did it. 27 functions wait on their own. rtl's 29 came from #3921's parent.
+  since sa_modern#3921 already did it. 27 functions wait on their own. rtl's 29 came from sa_modern#3921's parent.
 - EventHandler.cpp 5, Init_overlay.cpp 2, AEPedSpeechAudioEntity.cpp 5, Ped.cpp 21, TaskGangs.cpp 14 and
   PedIntelligence.cpp 16: no better order, which agrees with sweep 3.
 - A bug in the tool: when `--hoist` finds no better order it reports *no better order found*, but it leaves the
   gathered text in the file. That happened in Init_overlay.cpp, Ped.cpp, PedIntelligence.cpp and TaskGangs.cpp, and the
   files had to be checked out again. Until it's fixed, check `git status` after a `--hoist` run.
 
-**Next:** the precompiled header's timing is behind most of what's left. That is #3905's `#pragma hdrstop` and the
+**Next:** the precompiled header's timing is behind most of what's left. That is sa_modern#3905's `#pragma hdrstop` and the
 what-came-ahead-of-the-call leads unit by unit. The tool also needs fixing: script5.cpp's splitter gap, and `--hoist`
 leaving its text behind.

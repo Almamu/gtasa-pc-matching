@@ -1,6 +1,6 @@
 # scr2: the script drafts and two WaterLevel frame drafts (2026-11-13)
 
-Targets from the coordinator: the script drafts left after #2267 and the "slots" rows of nearmiss/triage.txt. Three
+Targets from the coordinator: the script drafts left after sa_modern#2267 and the "slots" rows of nearmiss/triage.txt. Three
 match; two more are narrowed down.
 
 - **466de0 CRunningScript::ProcessCommands100To199 matches**: GET_CHAR_COORDINATES and GET_CAR_COORDINATES copy the

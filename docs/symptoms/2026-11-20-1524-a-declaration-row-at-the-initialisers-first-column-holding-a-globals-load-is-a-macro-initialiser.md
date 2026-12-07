@@ -7,7 +7,7 @@ and the code on that row is a global's load that Android's text does somewhere e
 
 **Try:** read it as a macro initialiser. A macro's code all takes the macro name's column, so an expression whose every
 instruction sits on one column at the start of the initialiser is a macro there. `GetFrameNodeName` (72fb30,
-NodeNamePlugin.cpp; nol2 #3592): libGTASA loads gPluginOffset at 131:19, `\tchar *pExtData = ` ends at 18, and the
+NodeNamePlugin.cpp; nol2 sa_modern#3592): libGTASA loads gPluginOffset at 131:19, `\tchar *pExtData = ` ends at 18, and the
 epilogue is on the closing brace (two returns,
 [11-19-1233](2026-11-19-1233-a-ret-row-at-the-closing-brace-is-a-return-per-path-a-return-var-has-a-row-of-its-own.md)).
 An r15c splice of this gives every row; Android's own form puts the load on the `if` row:

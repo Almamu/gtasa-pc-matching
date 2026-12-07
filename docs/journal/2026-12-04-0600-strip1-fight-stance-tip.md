@@ -1,4 +1,4 @@
-# 2026-12-04: punching then tipping at the strip club freezes CJ (#4953, strip1)
+# 2026-12-04: punching then tipping at the strip club freezes CJ (sa_modern#4953, strip1)
 
 **Report.** The user, on the Linux port: in the Pig Pen (LASTRIP, area 2), "if I punch and then give money the player
 gets stuck". The lock clears on its own after a few seconds.
@@ -20,7 +20,7 @@ anims, and the first run of every command of the `str*` scripts (all of them in 
   priority than `E_PRIORITY_IN_AIR` while a secondary attack task exists. The event waits until the fight task ends.
 - The stance ends only from the player's controls (gone) or when `m_nIdleCounter > m_nIdlePeriod`
   (`PLAYER_FIGHT_IDLE_PERIOD`, 2000). The counter adds `GetTimeElapsedInMilliseconds()`, so at 600 fps (1.67 ms
-  steps, 1 ms counted) the stance took 3.1 s, and above 1000 fps it adds 0 and never ends. #4950 (#4943) makes the
+  steps, 1 ms counted) the stance took 3.1 s, and above 1000 fps it adds 0 and never ends. sa_modern#4950 (sa_modern#4943) makes the
   count exact under GTA_FIXES.
 - Frame rate also decides whether the tip is taken at all during the stance: `IS_CHAR_STOPPED` (`IsPedStopped`, a zero
   extracted velocity) was false for the whole stance at 25-30 fps and true at 140+ fps. At PC's cap the prompt waits
@@ -32,12 +32,12 @@ anims, and the first run of every command of the `str*` scripts (all of them in 
 | --- | --- | --- |
 | PC hook exe (`build.py --nonmatching`, no fixes), wine | tip not taken during the stance | 3.75 s at 146 fps (stance ends +2.14 s) |
 | port, GTASA_FIXES off | tip not taken during the stance | 3.79 s at 140 fps (+2.16 s) |
-| port, main with #4950, without this fix | tip not taken during the stance | 3.85 s at 256 fps (+2.17 s) |
+| port, main with sa_modern#4950, without this fix | tip not taken during the stance | 3.85 s at 256 fps (+2.17 s) |
 | port, this fix | tip not taken during the stance | 2.19 s at 259 fps (+0.50 s) |
-| port, before #4950, alone on the machine | - | 4.3 s at ~600 fps (stance 3.1 s after the punch) |
+| port, before sa_modern#4950, alone on the machine | - | 4.3 s at ~600 fps (stance 3.1 s after the punch) |
 | any build, tip without a punch | 1.76 s | 1.60-1.68 s |
 
-So PC does the same: it's the original's bug, and only uncapped play shows it. #4950 doesn't change the length at
+So PC does the same: it's the original's bug, and only uncapped play shows it. sa_modern#4950 doesn't change the length at
 these rates; it only stops the stance growing at 600+ fps and freezing for good above 1000.
 
 **Fix** (GTA_FIXES, `CTaskSimpleFight::ProcessPed`): the player's stance also ends (`MCOMMAND_END_SLOW`, as the

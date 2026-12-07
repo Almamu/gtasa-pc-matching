@@ -1,7 +1,7 @@
-# 2026-12-01: OpenGL in the clang-built Windows exe, beside D3D9 (rv5, #4688)
+# 2026-12-01: OpenGL in the clang-built Windows exe, beside D3D9 (rv5, sa_modern#4688)
 
-Part of #4682 (renderer options, non-matching builds only), on rv2's `modern.py --link` (#4715) and rv3's selection
-dialog (#4722) and render queue backends (#4720).
+Part of sa_modern#4682 (renderer options, non-matching builds only), on rv2's `modern.py --link` (sa_modern#4715) and rv3's selection
+dialog (sa_modern#4722) and render queue backends (sa_modern#4720).
 
 **Done:**
 
@@ -46,11 +46,11 @@ and the world, CJ on the bike; the next start's dialog offered OpenGL again and 
 again, restarted into D3D9 to the menus and the world. The matching builds and cl 13's non-matching link are
 unchanged (gates in the PR).
 
-**Not done** (sub-issues of #4682):
+**Not done** (sub-issues of sa_modern#4682):
 
-- **Vulkan on Windows** (#4724) needs shaderc (glslang) for Windows: nixpkgs has none (glslang isn't available for
+- **Vulkan on Windows** (sa_modern#4724) needs shaderc (glslang) for Windows: nixpkgs has none (glslang isn't available for
   i686-windows), so it needs a new source; asked in its issue.
-- #4725: a real full-screen mode change and the GL frame's screenshot (psGrabScreen gets a black surface).
+- sa_modern#4725: a real full-screen mode change and the GL frame's screenshot (psGrabScreen gets a black surface).
 
 **Learned:**
 

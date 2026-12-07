@@ -1,9 +1,9 @@
-# 2026-11-28: #3751 (cpo4) census by LINK image bytes, three work packages, and Init_overlay's WeaponModelInfo.h
+# 2026-11-28: sa_modern#3751 (cpo4) census by LINK image bytes, three work packages, and Init_overlay's WeaponModelInfo.h
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only (LINK 7.0, no
-order emulation; #4308 waits on it). Take a fresh census on current main of every copy out of order and own function
+order emulation; sa_modern#4308 waits on it). Take a fresh census on current main of every copy out of order and own function
 out of place, by cause and owner under today's rules, with the LINK 7 image bytes each block accounts for. Flag what
-nothing explains and what #4332's Streaming.h move freed. Group the work into three independent packages with disjoint
+nothing explains and what sa_modern#4332's Streaming.h move freed. Group the work into three independent packages with disjoint
 files, written as ready-to-use briefs. Fix anything small and clearly backed met on the way.
 
 **Answer:**
@@ -28,7 +28,7 @@ inside an object's original `.text` contribution goes to that object: the bytes 
 own object, since every object keeps its size. A byte of an in-place function is decoded as a rel32/abs32 site whose
 original target LINK put elsewhere, and goes to the target's object (9,752 bytes).
 
-By section, `.text` has 135,939 bytes, `.rdata` 1,753 (AEWeaponAudioEntity's and three others' layout, #3736) and
+By section, `.text` has 135,939 bytes, `.rdata` 1,753 (AEWeaponAudioEntity's and three others' layout, sa_modern#3736) and
 `.data` 135. About 7,800 of the `.text` bytes are outside every object's contribution: the SecuROM pass's 40 moved
 functions. Where an object has several blocks, its bytes are split by copies in the owner table, which is rough. The
 per-object figures are exact.
@@ -61,7 +61,7 @@ fixed), replay 10,019 (5/5), cheat 5,488 (3/0), Frontend 5,313 (4/0), Sprite 5,2
 1,162, ColSphere 1,147, Camera 1,095 (11/0), MemoryMgr 1,011 (6/0). The other 58 objects have under 1 KB each. The full
 table is `byobj.txt` in the kit.
 
-**What #4332's Streaming.h move freed** (gng's measure and cen9's offsets):
+**What sa_modern#4332's Streaming.h move freed** (gng's measure and cen9's offsets):
 - IplStore 19 → 11, pathfind 7 → 4, script7 2 → 1, CustomCarEnvMapPipeline 2 → 0.
 - AnimManager's held GetAnimation is the `const char *` overload now. That hold is gone in the `.pch` (GetHashKey -1,783
   below its key), which own19 is landing.
@@ -92,7 +92,7 @@ table is `byobj.txt` in the kit.
 
 ## The three work packages
 
-Each package has disjoint files. They're all outside own19's, rch's and ehs2's claims and #4331's two lines.
+Each package has disjoint files. They're all outside own19's, rch's and ehs2's claims and gtasa-windows-matching#22's two lines.
 
 ### WP1: the precompiled header's bounds (maintainer's files)
 

@@ -1,4 +1,4 @@
-# 2026-11-19: hd64, VehicleModelInfo's frame lists from source (#2746)
+# 2026-11-19: hd64, VehicleModelInfo's frame lists from source (sa_modern#2746)
 
 **Done:**
 - **VehicleModelInfo.cpp** defines Android's twelve `RwObjectNameIdAssocation` lists (`carIds` ... `trailerIds`) and

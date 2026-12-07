@@ -1,4 +1,4 @@
-# 2026-11-24: fin, fluff.cpp's twelve unread bytes (#3736)
+# 2026-11-24: fin, fluff.cpp's twelve unread bytes (sa_modern#3736)
 
 **Job:** the 8 `.bss` bytes at c6e980 that LINK 7.0 left out (lnk8,
 [2026-11-24-0310](2026-11-24-0310-lnk8-link7-matching-mode-and-libcmts-two-bytes.md)): fluff.cpp's

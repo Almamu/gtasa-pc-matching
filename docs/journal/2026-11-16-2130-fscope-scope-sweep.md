@@ -1,7 +1,7 @@
 # 2026-11-16: the function-scope sweep (fscope)
 
 **Done**
-- Swept the game drafts for #2896's rule (cl 13 gives a function-scope local's loads every later store through a pointer
+- Swept the game drafts for sa_modern#2896's rule (cl 13 gives a function-scope local's loads every later store through a pointer
   as a successor, a block-scope one's none): each block-scope local of 4c4570, 4c8e60, 42de80, 457410, 4dfe30, 575130,
   5d9900, 5dad00, 5f1fa0, 60dc50, 6513a0, 6e1a60 and 745920 declared at the function's top one at a time (multiple
   declarators split), and each function-scope local declared once in the innermost block holding its uses. None moved
@@ -9,8 +9,8 @@
 - Compared every local's scope with libGTASA's DWARF lexical blocks in the functions with FAKEMATCH tags (164) and in
   the matched functions with CVector-like locals (1331). Tags it settles: none come off (the DWARF's scope is already
   ours wherever a tag stands in for an order). Two untagged scopes that contradict the DWARF are now tagged:
-  `CPedStuckChecker::TestPedStuck`'s function-scope pEntity (#1067, 6 masked off in the DWARF's else block) and
-  `CVehicle::DoSunGlare`'s CenterCoors (#2933, 242 bytes off with Coors).
+  `CPedStuckChecker::TestPedStuck`'s function-scope pEntity (sa_modern#1067, 6 masked off in the DWARF's else block) and
+  `CVehicle::DoSunGlare`'s CenterCoors (sa_modern#2933, 242 bytes off with Coors).
 - Kit: build/fscope/ in the worktree (scope.py compares scopes, vary.py moves declarations and scores each variant,
   scanall.py runs scope.py in parallel); the sites are in nearmiss/fscope.txt.
 

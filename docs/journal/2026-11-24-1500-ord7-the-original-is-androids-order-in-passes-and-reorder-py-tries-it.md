@@ -1,11 +1,11 @@
-# 2026-11-24: #3750 (ord7) the original is Android's order in passes, and reorder.py tries it
+# 2026-11-24: sa_modern#3750 (ord7) the original is Android's order in passes, and reorder.py tries it
 
 **Asked:** the questions ord6 left (journal 2026-11-24-1200-ord6-*). Find why the original holds Events.cpp's
 ProcessDamage, ComputeResponseTaskType and the functions after them, though they call nothing that waits. Then what the
 held functions of Camera.cpp, TaskAttack.cpp, Ped.cpp, PedIntelligence.cpp and Vehicle.cpp wait for, and the rest of
 ord6's census of inlines calling later inlines.
 
-**Baseline:** #4082's tree (1165a769d, then 34980f7a1 with #4083), `matches`, `link7.py --compare` 387 of 11810 in 114
+**Baseline:** sa_modern#4082's tree (1165a769d, then 34980f7a1 with sa_modern#4083), `matches`, `link7.py --compare` 387 of 11810 in 114
 objects; a scratch `sweep.py` over the game's cl 13 units gives 374.
 
 ## Notes as I go
@@ -34,7 +34,7 @@ objects; a scratch `sweep.py` over the game's cl 13 units gives 374.
 ## Done
 
 `reorder.py --rounds 2 --time 90` with the Android candidate, over every unit with anything out of place, twice (the
-second after the overload fix). Then Events.cpp, PedIntelligence.cpp and the units #4083 changed again on main. No guard
+second after the overload fix). Then Events.cpp, PedIntelligence.cpp and the units sa_modern#4083 changed again on main. No guard
 renames.
 
 | unit | before | now |

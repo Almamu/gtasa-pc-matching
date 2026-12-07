@@ -1,4 +1,4 @@
-# 2026-11-21: datD, three files' `.rdata`, font.cpp's `foreign_table` and CollisionPlugin.cpp's EH table placed (#2746)
+# 2026-11-21: datD, three files' `.rdata`, font.cpp's `foreign_table` and CollisionPlugin.cpp's EH table placed (sa_modern#2746)
 
 **Done:** five sections are the original's and placed, with no header symbol added:
 
@@ -28,13 +28,13 @@ doesn't have:
 - font.cpp: data-map's `count` for 8d5bd8 was a table its own code reads through `foreign_table[a - 128]` (the
   relocation is 0x100 before the table, so the readers' pass missed it).
 
-**Left (released on #2746):**
+**Left (released on sa_modern#2746):**
 - Automobile.cpp and Bike.cpp: their own constants are Android's definition order, but the original has
   `GAME_AIR_RESISTANCE_MASS` (1000.0f) ahead of Automobile.h's `BILLS_EXTENSION_LIMIT`, i.e. in handlingMgr.h as Android
   has it (handlingMgr.h:13), which every handlingMgr.h reader pays for. Automobile's also has Android's
   `TOWTRUCK_OFFSET_Z` (1.0f) between `TOWTRUCK_OFFSET_Y` and `TRACTOR_OFFSET_Y`.
 - Planes.cpp: NO_PLANE_ZONE's twelve values are `__real@` constants in the original (871a78-871aac; fluff.cpp shares two),
-  Android's literals. As literals, AreWeInNoBigPlaneZone (FAKEMATCH #3464) squares y before x in its first test (the
+  Android's literals. As literals, AreWeInNoBigPlaneZone (FAKEMATCH sa_modern#3464) squares y before x in its first test (the
   `__real` symbols number differently from the statics), so the named statics stay.
 - Ped.cpp: the original emits `PED_SLOPE_PITCH_RATE_SLOW` (86c27c), which nothing reads, and has
   `BIKE_RIDING_SKILL_LIMIT` last (86c2a4, Android's line 3393, after its reader).

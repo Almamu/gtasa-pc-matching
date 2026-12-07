@@ -11,7 +11,7 @@ count). "Instr." is the larger of the two sides' differing instructions; R = in 
 | 1 | 2 | 5fc4a0 | `CPedGroupIntelligence::Process` | R |
 | 1 | 5 | 748710 | `WinMain` | **matches here** |
 | 1 | 6 | 501960 | `CAEVehicleAudioEntity::ProcessDummyJet` | audio |
-| 1 | 25 | 6cf1a0 | `CTrailer::SetupSuspensionLines` | #281 |
+| 1 | 25 | 6cf1a0 | `CTrailer::SetupSuspensionLines` | sa_modern#281 |
 | 2 | 2 | 5ea220 | `CPedAttractorManager::IsApproachable` | zsrv's mtx |
 | 2 | 393 | 627600 | `CTaskSimpleGangDriveBy::LookForTarget` | ch19 |
 | 2 | 5 | 45d060 | `sub_45d060` (replay.cpp) | read, not changed (below) |
@@ -51,9 +51,9 @@ Two matched:
 - `CPed::MakeTyresMuddySectorList` (6ae0d0, 8 bytes): `pNode` initialised at its declaration, ahead of pCar and
   pBike's NULLs, with a `while` for Android's `for (pNode = list.GetHeadPtr(); pNode;)`, turned the bike loop's two
   reloads round; `pVehicle->m_baseVehicleType` for one of the two `GetBaseVehicleType()` calls gave the symbol count
-  ch18 had worked out for the products (FAKEMATCH #2251).
+  ch18 had worked out for the products (FAKEMATCH sa_modern#2251).
 - `WinMain` (748710, 5 bytes): the title movies' skip test written once under `case 2:` and once under `case 4:`
-  (FAKEMATCH #2252). Its `nullsub_58()` is `CMemoryMgr::Shutdown()`, matched since: the call and the declaration are
+  (FAKEMATCH sa_modern#2252). Its `nullsub_58()` is `CMemoryMgr::Shutdown()`, matched since: the call and the declaration are
   changed, as the compare said the reference went there.
 
 **Learned.**

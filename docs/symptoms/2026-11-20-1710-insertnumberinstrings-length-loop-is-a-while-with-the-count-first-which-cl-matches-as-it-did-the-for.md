@@ -7,7 +7,7 @@ Family: loops
 a `while` and a body statement that isn't the pointer's step.
 
 **Try:** the `while`, with the count first in its body. In `CMessages::InsertNumberInString` (69de90, messages.cpp)
-row 700:9 is the load after `while (` and 702:23 is the count's increment, a line inside the body. lhd2 (#3607)
+row 700:9 is the load after `while (` and 702:23 is the count's increment, a line inside the body. lhd2 (sa_modern#3607)
 landed it, same bytes:
 
 ```cpp

@@ -2,7 +2,7 @@
 
 ## Done
 
-Continued #3108 on fresh branch `codex2-3108-weapon-audio-names` from upstream main `89a2f6d42`, after submitting the frontend/engine batch. The file was claimed before its Android/DWARF audit and scratch preparation.
+Continued sa_modern#3108 on fresh branch `codex2-3108-weapon-audio-names` from upstream main `89a2f6d42`, after submitting the frontend/engine batch. The file was claimed before its Android/DWARF audit and scratch preparation.
 
 Named the weapon, vehicle, collision and chainsaw bank/slot bindings; direct sound IDs, the gun-layer arguments, reload selections and public weapon audio events. Removed the redundant local `AREA_MAIN_MAP` and `VEHICLE_TYPE_PLANE` macros so those references use the confirmed enums already included from their owning headers. Existing private sound categories, state enums, environment masks and `-1` sentinels retain their forms.
 

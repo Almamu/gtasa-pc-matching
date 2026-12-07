@@ -1,6 +1,6 @@
-# 2026-12-06: object brains past the 96 scripts crash the game (GTA_FIXES, soakE, #4427)
+# 2026-12-06: object brains past the 96 scripts crash the game (GTA_FIXES, soakE, sa_modern#4427)
 
-A crash in PC's own code, found by a soak run of the Linux port (#4427, soakE). The matching builds don't define
+A crash in PC's own code, found by a soak run of the Linux port (sa_modern#4427, soakE). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakE's minigame run puts the player by each placement of the object-brain minigames in turn (the casinos'

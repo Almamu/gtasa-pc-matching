@@ -1,7 +1,7 @@
-# 2026-11-27: #3750 (f21) text.cpp's four twins named in cl's emission order
+# 2026-11-27: sa_modern#3750 (f21) text.cpp's four twins named in cl's emission order
 
 **Asked:** census link7's 21 own functions out of place and land what an allowed change places (maintainer's goal for
-2026-11-27: LINK 7.0 as the IDE's Matching link, #3736).
+2026-11-27: LINK 7.0 as the IDE's Matching link, sa_modern#3736).
 
 **Answer:** text.cpp goes from 2 to 0, so `link7.py --compare` gives **19 of 11736** (13 objects) on its own, with the
 same bytes. It's a change to config/matched/Game/Text/text.csv only: four rows swap their symbols. cen2, l7r and doc59

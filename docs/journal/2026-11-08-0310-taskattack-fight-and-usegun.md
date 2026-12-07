@@ -1,10 +1,10 @@
 # 2026-11-08: TaskAttack.cpp part 5, CTaskSimpleFight and CTaskSimpleUseGun
 
-**Done:** 46 functions of `Game/Task/TaskAttack.cpp` (#254) match: 20 of `CTaskSimpleFight`'s 24 (constructor,
+**Done:** 46 functions of `Game/Task/TaskAttack.cpp` (sa_modern#254) match: 20 of `CTaskSimpleFight`'s 24 (constructor,
 destructor and its deleting form, `GetTaskType`, `Clone`, `MakeAbortable`, `ControlFight`, `GetRange`,
 `BeHitWhileBlocking`, `GetStrikeDamage`, `GetAvailableComboSet`, `SetPlayerMoveAnim`, `FightHitPed`, `FightHitObj`,
 `FightSetUpCol`, `FindTargetOnGround`, `FinishMeleeAnimCB`, `GetComboType`, `StartAnim`, `ChooseAttackAI`), 19 of
-`CTaskSimpleUseGun`'s 22 (all but `AimGun`, `ProcessPed` and the draft `SetMoveAnim`; `StartCountDown` from #1047 is
+`CTaskSimpleUseGun`'s 22 (all but `AimGun`, `ProcessPed` and the draft `SetMoveAnim`; `StartCountDown` from sa_modern#1047 is
 accepted at last), the five `CEventVehicleDamageWeapon` inline copies that `FightHitCar` emits and `CTaskSimpleDuck`'s
 `StopAimGun` and `StopFireGun` copies that `CTaskSimpleUseGun::StartAnim` emits. Four are drafts:
 `CTaskSimpleFight::FightHitCar` (left compiled, as it emits the inline copies), `ChooseAttackPlayer`, `FightStrike` and

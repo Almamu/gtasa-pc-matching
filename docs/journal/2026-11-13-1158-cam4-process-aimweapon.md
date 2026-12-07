@@ -2,7 +2,7 @@
 
 **Done.** `CCam::Process_AimWeapon` (521500, 6 bytes off) matches and is accepted (#26), in a pull request of its own,
 as its accept needs `CWeapon::ms_fExtinguisherAimAngle` declared in Weapon.h for the matching build too, and that flips
-the Stats.cpp (#1259) and PedGroup.cpp (#1602) pads.
+the Stats.cpp (sa_modern#1259) and PedGroup.cpp (sa_modern#1602) pads.
 
 **Learned.**
 - The join's `fstp fAimAngleAlpha` behind the `test` of ResetStatics was Android's `DEGTORAD` in the melee arm, which the
@@ -14,7 +14,7 @@ the Stats.cpp (#1259) and PedGroup.cpp (#1602) pads.
   after ACQUIRED_FREEAIM_STATIC_LIM_B is where the original and Android define fTestShiftHeliCamTarget,
   CAR_FOV_START_SPEED and CAR_FOV_FADE_MULT (docs/symptoms/2026-11-13-1158-data-that-differs-past-*).
 
-**Decided.** `float StickAlphaOffset = 0.0f;` is tagged FAKEMATCH (#2216): nothing in the asm shows the zero, and
+**Decided.** `float StickAlphaOffset = 0.0f;` is tagged FAKEMATCH (sa_modern#2216): nothing in the asm shows the zero, and
 without it AlphaSpeed's blend has its terms the other way (14 bytes). Tried in its place: the mouse arm writing through
 the Stick*Offset locals, the two declarations swapped, the blend's terms and factors in every order, the two copies
 after the blends swapped, Android's uninitialised `nAimType` with its ternary. The pads aren't touched: with Stats.cpp's

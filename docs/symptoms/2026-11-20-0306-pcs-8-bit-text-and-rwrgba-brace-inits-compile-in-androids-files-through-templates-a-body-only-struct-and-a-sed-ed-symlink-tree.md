@@ -30,8 +30,8 @@ prelude-wide struct make Android's own later code ambiguous or change it.
   CSkidmarks::Render, VolumetricCloudsRender). Where an SDK macro takes the colour's address (CreateSkinnedClump's
   `RpMaterialSetColor(..., &white)`), a plain `PC_RwRGBA` struct and a redefinition of the macro with a cast, between
   `#pragma push_macro("RpMaterialSetColor")` and the postlude's `pop_macro`, gives Android's macro back after our body.
-- **8-bit text function bodies** (dwt3, #3530): a symlink tree of the worktree (`config`, `tools` and the rest
+- **8-bit text function bodies** (dwt3, sa_modern#3530): a symlink tree of the worktree (`config`, `tools` and the rest
   linked) whose `src/Game/Renderer/font.cpp` and `src/Game/Text/messages.cpp` are real copies with `char` sed'ed to
   `GxtChar`, and the sweeps run from it. It needs no prelude change, and it took the comparable functions there from
-  31 to 42. ClearThisBigPrint (69ebe0) was compared that way, and its locals now equal libGTASA's (#3530);
+  31 to 42. ClearThisBigPrint (69ebe0) was compared that way, and its locals now equal libGTASA's (sa_modern#3530);
   ClearThisPrint still didn't compile there (a call one argument short of Android's nine).

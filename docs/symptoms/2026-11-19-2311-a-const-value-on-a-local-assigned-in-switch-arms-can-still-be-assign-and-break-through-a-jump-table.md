@@ -7,7 +7,7 @@ Family: locals
 Android's assign it in every case of a switch and return it after. `CDamageManager::GetCarNodeIndexFromPanel` and
 `GetCarNodeIndexFromDoor`: the DWARF's `CarNodeIndex` has const -1.
 
-**Try:** splice the assign-and-break form into Android's file before changing it (loc, #3492). r15c reproduced the
+**Try:** splice the assign-and-break form into Android's file before changing it (loc, sa_modern#3492). r15c reproduced the
 const -1 with it, 44 of 44 bytes: when a switch becomes a table clang drops the arms' debug values, so only the
 initialiser's constant is left. Only the name changed, same bytes:
 
@@ -25,7 +25,7 @@ The same pass read the first compare's column to tell an if chain from a switch,
 clang turns if chains into tables too: `CAEDoorAudioEntity::UpdateParameters`'s 155:6 is a `\t\tif(` condition, so its
 `AudioEvent` local went for two `pSound->GetAudioEvent() == ...` tests (same bytes).
 
-**Outside a jump table, the splice can show the `const_value` contradicts our text (lds9, #3723).**
+**Outside a jump table, the splice can show the `const_value` contradicts our text (lds9, sa_modern#3723).**
 `CQuadTreeNode::FindSector(const CRect &)` (5525a0) assigned `ChildIndex` a value in each arm of its if chain and
 returned it. libGTASA's DWARF gives `ChildIndex` const -1 (Android's QuadTree.cpp:250), and a splice of our form gives
 it a location list (in r0) instead. So the original never assigned it another value: the arms

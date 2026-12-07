@@ -8,7 +8,7 @@
   `src->y * 255.0f` (a probe bracket, kept in the draft and labelled as such). UBYTE4N's remainder is then the SDK
   object's; D3DCOLOR's still subtracts dst[0] before dst[1] (symptom 2026-11-13-2240).
 - `D3D9AtomicDefaultInstanceCallback` (7578c0): the managed buffer's creation first, as in the SDK object, with the
-  stream's kind worked out into a `managed` flag and tested again (#2294's form): 264 -> 253 lines, 103 -> 90 masked,
+  stream's kind worked out into a `managed` flag and tested again (sa_modern#2294's form): 264 -> 253 lines, 103 -> 90 masked,
   call list now the SDK object's. Every single-test form keeps the dynamic arm first.
 - Notes only, code unchanged: 7f8640 (5 lines, the first Reset's zero register), 75eed0 (the esi/edi swap; the cache
   miss handled inside the search's if is worse), 7c8060 (two states by which of rle/n VC6 numbers first),

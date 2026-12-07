@@ -1,7 +1,7 @@
-# 2026-12-05: (numD) the shadows' numbers named, second pass (#4452)
+# 2026-12-05: (numD) the shadows' numbers named, second pass (gtasa-windows-matching#32)
 
 Shadows.h already names the arrays, the shadow textures, the vehicle shadows' distances and the oil's times (the
-earlier passes), and num6's #5104 put an int note under num1's float note. This pass names the three things that note
+earlier passes), and num6's sa_modern#5104 put an int note under num1's float note. This pass names the three things that note
 pointed at or left as plain numbers.
 
 ## Done

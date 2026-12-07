@@ -1,6 +1,6 @@
-# 2026-12-05: a monster truck's wheels push and damage a car under them the same at every frame rate (GTA_FIXES, fpsK, #4956)
+# 2026-12-05: a monster truck's wheels push and damage a car under them the same at every frame rate (GTA_FIXES, fpsK, sa_modern#4956)
 
-Part of #4427 and #4956: item J4 of fpsJ's static audit (the list is on #4956). The reference for these fixes is
+Part of sa_modern#4427 and sa_modern#4956: item J4 of fpsJ's static audit (the list is on sa_modern#4956). The reference for these fixes is
 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): on LS airport's south runway (1500, -2593.5)
@@ -38,4 +38,4 @@ more damage it takes.
 `MONSTER_TRUCK_WHEEL_FORCE_PER_TIME_STEP` (0.5, PC's push a 25 fps frame of 2.0 of time step). The damage isn't
 scaled: `VehicleDamage` ignores a damage under its threshold (25), so a smaller one each frame
 would never count at high rates. It keeps PC's size and is dealt only on a frame that starts a new 40 ms (25 fps's
-frame), as #5000's area weapons fire. At 25 fps nothing changes.
+frame), as sa_modern#5000's area weapons fire. At 25 fps nothing changes.

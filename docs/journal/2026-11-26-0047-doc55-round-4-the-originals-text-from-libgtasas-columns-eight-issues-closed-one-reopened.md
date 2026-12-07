@@ -19,15 +19,15 @@ and updates to four:
   [macros](../symptoms/2026-11-26-0033-a-whole-clean-up-on-one-libgtasa-row-at-its-statement-start-is-a-macro-and-one-used-at-every-exit-carries-null-checks-that-fold.md));
   CStreaming's txd pair at a DWARF gap, with aud66's copy order
   ([gap](../symptoms/2026-11-26-0033-a-run-of-declaration-less-lines-in-a-classs-dwarf-in-its-groups-order-is-where-mobile-dropped-members-and-pcs-copy-order-confirms-it.md));
-  #4010's text being Android's
+  gtasa-windows-matching#17's text being Android's
   ([rdata](../symptoms/2026-11-26-0033-a-column-fit-can-prove-androids-text-is-the-originals-so-an-rdata-order-that-needs-another-read-is-the-precompiled-headers-not-the-sources.md));
-  aud64's exhaustive check of #4155's cast
+  aud64's exhaustive check of sa_modern#4155's cast
   ([cast](../symptoms/2026-11-26-0033-check-a-cast-moved-to-fit-libgtasas-columns-by-running-every-operand-value-through-both-forms.md));
   r4e's first-pair grouping, which replaced two volatile tags with plain brackets
   ([grouping](../symptoms/2026-11-26-0033-vc6-grouping-a-sums-first-two-terms-in-the-statement-that-makes-an-address-temporary-renumbers-it-so-a-plain-bracket-can-replace-a-volatile-rank-read.md)).
   r4d's two findings were already in the folder (11-25-2255, 11-25-2256).
 - **Updated:** 11-25-2232 (CameraSync's brackets) has aud65's correction, since its counts aren't column-backed.
-  11-25-2234 (#4155's cast) replaces its "y lines' `&`" sentence with aud64's reading: it is the same two-column shift
+  11-25-2234 (sa_modern#4155's cast) replaces its "y lines' `&`" sentence with aud64's reading: it is the same two-column shift
   as the x lines. 11-25-1407 (only volatile gives a rank) notes r4e's plain bracket. 11-23-0709 (copies in declaration
   order) adds aud66's use of it as evidence of class membership.
 
@@ -39,20 +39,20 @@ to 26 (checked with gh at 00:47Z).
 
 | PR | agent | issue | result |
 |---|---|---|---|
-| #4155 | r4b | #2730 closed | UpdateCarOnRails' cast is on the index, not the sum (`+` 49 columns before `&`); the 27-line dead block goes |
-| #4156 | r4f | #2291 closed, then reopened | CameraSync's builders use the SDK's macros and `-RwV3dDotProduct`; the nested bracket counts were VC6's (aud65) |
-| #4157 | r4g | #3258 closed; #4010 stays | the txd pair are CStreaming members at libGTASA's DWARF gap; #4010's text is Android's, and the PCH differs |
-| #4158 | r4c | #3175 closed; #2303 reshaped | the flag set in both arms (libGTASA's line-0 stores); #2303's operands fit the rows, but what they were is unknown |
-| #4159 | r4a | #2671 closed | three macros shown by single rows; the 39-float pad goes |
-| #4160 | r4d | #2356, #2751 closed | `&&` operand lengths name requiredMotionGroup; `OurMat.tx +=` members (14 columns before GetTranslate's) |
-| #4161 | aud65 | #2291 reopened | columns pin bracket positions, not counts; tag back on the counts, comments only |
-| #4162 | r4e | #2715, #2762 closed; #2799 down to 8 | VC6 first-pair grouping in the statement that makes the temporary; no libGTASA D3D9 rows, so the evidence is VC6's |
+| sa_modern#4155 | r4b | sa_modern#2730 closed | UpdateCarOnRails' cast is on the index, not the sum (`+` 49 columns before `&`); the 27-line dead block goes |
+| sa_modern#4156 | r4f | sa_modern#2291 closed, then reopened | CameraSync's builders use the SDK's macros and `-RwV3dDotProduct`; the nested bracket counts were VC6's (aud65) |
+| sa_modern#4157 | r4g | sa_modern#3258 closed; gtasa-windows-matching#17 stays | the txd pair are CStreaming members at libGTASA's DWARF gap; gtasa-windows-matching#17's text is Android's, and the PCH differs |
+| sa_modern#4158 | r4c | sa_modern#3175 closed; gtasa-windows-matching#2 reshaped | the flag set in both arms (libGTASA's line-0 stores); gtasa-windows-matching#2's operands fit the rows, but what they were is unknown |
+| sa_modern#4159 | r4a | sa_modern#2671 closed | three macros shown by single rows; the 39-float pad goes |
+| sa_modern#4160 | r4d | sa_modern#2356, sa_modern#2751 closed | `&&` operand lengths name requiredMotionGroup; `OurMat.tx +=` members (14 columns before GetTranslate's) |
+| sa_modern#4161 | aud65 | sa_modern#2291 reopened | columns pin bracket positions, not counts; tag back on the counts, comments only |
+| sa_modern#4162 | r4e | sa_modern#2715, sa_modern#2762 closed; sa_modern#2799 down to 8 | VC6 first-pair grouping in the statement that makes the temporary; no libGTASA D3D9 rows, so the evidence is VC6's |
 
-Audits without a PR: aud64 (#4155 sound, with an exhaustive value check), aud66 (#4157 sound, the copy order adds
-membership evidence), aud67 (#4158 sound; #2820's `true &&` is still class L steering), aud68 (#4159 stands; the
+Audits without a PR: aud64 (sa_modern#4155 sound, with an exhaustive value check), aud66 (sa_modern#4157 sound, the copy order adds
+membership evidence), aud67 (sa_modern#4158 sound; gtasa-windows-matching#10's `true &&` is still class L steering), aud68 (sa_modern#4159 stands; the
 `do { } while (0)` and member brackets are readable, class UB). Unchanged, with new evidence posted on each issue:
-#2881, #2970, #2721 (r4b); #2864, #3039, #2167, #2462, #2726, #2892 (r4f, no shared SDK counterpart in libGTASA);
-#2101, #2104, #2735 (r4a); #2672, #2686 (r4d; #2781 is PC-only); #2820, #2739, #2740, #2748 (r4c); #2668, #3024 (r4e).
+gtasa-windows-matching#12, gtasa-windows-matching#14, gtasa-windows-matching#6 (r4b); gtasa-windows-matching#11, sa_modern#3039, sa_modern#2167, gtasa-windows-matching#3, sa_modern#2726, gtasa-windows-matching#13 (r4f, no shared SDK counterpart in libGTASA);
+sa_modern#2101, gtasa-windows-matching#1, sa_modern#2735 (r4a); gtasa-windows-matching#4, gtasa-windows-matching#5 (r4d; gtasa-windows-matching#9 is PC-only); gtasa-windows-matching#10, sa_modern#2739, gtasa-windows-matching#7, gtasa-windows-matching#8 (r4c); sa_modern#2668, gtasa-windows-matching#15 (r4e).
 
 **Learned.** Columns give characters, so they back a spelling, an operand's length, a member against a local, a macro
 or a statement order, and never a bracket count. Fit a one-pair, whitespace-padded form before calling a count backed.
@@ -64,6 +64,6 @@ their switch.
 by their line alone before landing anything as column-backed. colfit stays in the cache. tools/ is outside this
 campaign's remit, so whether it belongs in the repo is the maintainer's call.
 
-**Next.** Run r4c's `l0.py` over the remaining class-T/V tags' functions. Apply the #2730 lesson (fit the
-wrong-order expression's own columns) to #2721 via ProcessSphereTriangle's columns. Run r4e's targeted search on the
-statements that make #2799's three remaining temporaries. #4010 waits on #3750's per-unit precompiled-header question.
+**Next.** Run r4c's `l0.py` over the remaining class-T/V tags' functions. Apply the sa_modern#2730 lesson (fit the
+wrong-order expression's own columns) to gtasa-windows-matching#6 via ProcessSphereTriangle's columns. Run r4e's targeted search on the
+statements that make sa_modern#2799's three remaining temporaries. gtasa-windows-matching#17 waits on sa_modern#3750's per-unit precompiled-header question.

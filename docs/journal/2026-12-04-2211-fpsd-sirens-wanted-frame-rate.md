@@ -1,6 +1,6 @@
-# 2026-12-04: sirens and the HUD's flashes go as at 25 fps at every frame rate (GTA_FIXES, fpsD, #4956)
+# 2026-12-04: sirens and the HUD's flashes go as at 25 fps at every frame rate (GTA_FIXES, fpsD, sa_modern#4956)
 
-Part of #4427, item 28 of #4956's list: a player reports that above PC's limit the "police sirens sound and look odd"
+Part of sa_modern#4427, item 28 of sa_modern#4956's list: a player reports that above PC's limit the "police sirens sound and look odd"
 and "the wanted stars under your health bar flash extremely quickly when your wanted level changes". The reference for
 these fixes is 25 fps.
 

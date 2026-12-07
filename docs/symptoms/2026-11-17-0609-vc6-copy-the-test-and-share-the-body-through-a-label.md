@@ -13,6 +13,6 @@ merge pass leaves them.
 `case BUMPMAP: if (desc->numTexCoords <= 0) break; goto texcoord0;`, the same for ENVMAP, and the rest of the group
 with `if (desc->numTexCoords > 0) { texcoord0: print; } break;`. VC6 colours with the two extra test blocks (desc's
 piece from the prelit test to the switch goes from weight -2 to 2 and keeps eax), then merges the identical tests into
-the exe's single one. The function matches (FAKEMATCH #3010), where two tagged volatile reads had left 2 instructions.
+the exe's single one. The function matches (FAKEMATCH sa_modern#3010), where two tagged volatile reads had left 2 instructions.
 The test's spelling matters: `if (n > 0) goto texcoord0; break;` comes out as `test; ja; jmp` and one copy stays
 (3 instructions). One extra arm isn't enough (370 off), and two are.

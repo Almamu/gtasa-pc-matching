@@ -8,7 +8,7 @@ reader" reasoning gives nothing, as there's no reader.
 
 **Try:** list libGTASA's initialised globals (`DW_OP_addr` variables) whose `decl_file` is one of the two neighbouring
 units, and compare their values with the bytes. Android's file usually has them too, as plain definitions that PC's
-code doesn't use. If one fits, define it in that unit where the exe puts it. datJ (#3702) and datK (#3707) placed
+code doesn't use. If one fits, define it in that unit where the exe puts it. datJ (sa_modern#3702) and datK (sa_modern#3707) placed
 five runs this way, each with the same bytes:
 
 - **Shadows.cpp .data 8d5220 (0x20):** Android's `UInt32 Colours[8]` (Android Shadows.cpp:31, named `Colours` in
@@ -28,11 +28,11 @@ five runs this way, each with the same bytes:
   ahead of the file's header constants (ours at bridge.cpp:8-17). Nothing on PC reads them, so without definitions
   cl emitted nothing for them.
 
-protCheck's run only became placeable after crV (#3704) moved the six header constants that had straddled it to
+protCheck's run only became placeable after crV (sa_modern#3704) moved the six header constants that had straddled it to
 event.cpp. So after any change that moves rows between owners, run data-map again: a block that was owned twice can
 now have one owner.
 
-**Search all of libGTASA's globals, not only the neighbours' (datL, #3715).** Slide each unread run's 8-byte windows
+**Search all of libGTASA's globals, not only the neighbours' (datL, sa_modern#3715).** Slide each unread run's 8-byte windows
 over every initialised global in libGTASA's `.data`/`.rodata` (`~/.cache/gtasa-pc/fm/datL/bin/sweep.py`, over
 `lgvars.py`'s variables by unit) and name the DWARF variable each hit belongs to. datJ had listed these runs as "in no
 Android file", and the search found their owners, each placed with the same bytes:

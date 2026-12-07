@@ -1,4 +1,4 @@
-# 2026-12-01: the loading screen's splash overrun fixed under a new GTA_FIXES switch (lx26, #4676)
+# 2026-12-01: the loading screen's splash overrun fixed under a new GTA_FIXES switch (lx26, sa_modern#4676)
 
 **Done:**
 
@@ -14,8 +14,8 @@
   --fixes` and `link7.py --nonmatching --fixes` add `/DGTA_FIXES` to the non-matching build's compiles
   (`build.nonmatching_defines()`, also in the precompiled header's key), and `--fixes` without `--nonmatching` is
   refused, so no matching build (nor a draft compiled into one) ever has it; `modern.py --fixes` adds `-DGTA_FIXES`.
-- docs/decompiling.md has a "Fixes (GTA_FIXES)" section listing each fix with its issue: this one and #4677's bank
-  loader race (mx6, #4690), which moves from `GTA_PORT` to `GTA_FIXES` in its own pull request.
+- docs/decompiling.md has a "Fixes (GTA_FIXES)" section listing each fix with its issue: this one and sa_modern#4677's bank
+  loader race (mx6, sa_modern#4690), which moves from `GTA_PORT` to `GTA_FIXES` in its own pull request.
 - Verified on the i386 Linux build (SDL's offscreen driver on the real GPU, sandboxed, null sound) with an artificially
   slow load: an uncommitted 700 ms sleep in each `NewChunkLoaded` (a delay in the CD stream's reads only stretched one
   stage of the load, so the splash moved past only a few times). The load took 98 s; with `GTASA_FIXES` on, the splash

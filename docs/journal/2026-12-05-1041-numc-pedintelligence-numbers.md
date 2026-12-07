@@ -1,6 +1,6 @@
-# 2026-12-05: (numC) PedIntelligence.cpp's numbers named (#4452)
+# 2026-12-05: (numC) PedIntelligence.cpp's numbers named (gtasa-windows-matching#32)
 
-num4's #5011 named the interesting entities, the acquaintance types and the mission decision makers, and left the
+num4's sa_modern#5011 named the interesting entities, the acquaintance types and the mission decision makers, and left the
 event tables, the decision file's indices and the tuning. This names what is left that has a meaning of its own.
 
 ## Done

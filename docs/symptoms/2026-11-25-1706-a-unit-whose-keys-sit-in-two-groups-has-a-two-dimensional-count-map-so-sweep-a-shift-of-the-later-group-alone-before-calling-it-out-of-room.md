@@ -16,7 +16,7 @@ A header read between the two groups moves only the later one, which
 already says makes cwpredict answer UNKNOWN. Camera.cpp's three windows were mapped jointly the same way
 ([11-14-2140](2026-11-14-2140-camera-cpps-three-windows-mapped-jointly-arrestcamone-on-thetext-and-busted-helichasecam-on-ghcm-and-ghandshaker.md)).
 
-**Try:** sweep both axes. wid (#4144, 2026-11-25; `~/.cache/gtasa-pc/fm/wid/k/`) did it with `sw2.py`. U is a uniform
+**Try:** sweep both axes. wid (sa_modern#4144, 2026-11-25; `~/.cache/gtasa-pc/fm/wid/k/`) did it with `sw2.py`. U is a uniform
 pad force-included ahead of the precompiled header. L is a pad include placed after a given line of the unit, so it
 moves only the keys after it. The L shifts run one at a time and the U shifts in parallel.
 
@@ -50,9 +50,9 @@ reads after it, so only its order against FileMgr.h, localisation.h, WeaponInfo.
 aud61 counted 84 order inversions against Android's include list where there were 88. An include order is readable
 either way.
 
-The rooms on 690b6c7ab (#4144 merged; aud61's cwprobe `--full`, identical to wid's) are in
+The rooms on 690b6c7ab (sa_modern#4144 merged; aud61's cwprobe `--full`, identical to wid's) are in
 [11-24-1647 (rooms)](2026-11-24-1647-after-4095-four-fragile-units-have-no-upward-room-and-camera-has-two-symbols-downward-so-a-change-to-a-shared-header-has-to-be-measured-on-every-unit.md).
 
-**Issues:** #3750 and #4061 (enabling work: Stats and ControllerConfig had no room on one side). Camera's 51a740 was
+**Issues:** sa_modern#3750 and sa_modern#4061 (enabling work: Stats and ControllerConfig had no room on one side). Camera's 51a740 was
 not reached: no backed lever from outside Camera.cpp adds symbols ahead of gHCM (see
 [11-25-1543 (stand-in)](2026-11-25-1543-a-stand-ins-signature-is-read-from-the-exes-call-sites-so-fix-the-home-declaration-and-price-the-dropped-parameters-in-the-fragile-units.md)).

@@ -1,6 +1,6 @@
 # CAEStreamThread::Service matches
 
-The last named function of AEStreamThread.cpp (#133), from Android's `Service` with PC's changes, which the asm shows:
+The last named function of AEStreamThread.cpp (sa_modern#133), from Android's `Service` with PC's changes, which the asm shows:
 the mutex is only taken once there's something to service, each decoder is either the user track player's
 (`userTracksStuff`'s 4f35f0, a placeholder) or a `new CAEVorbisDecoder(stream, false)` where Android has `CAEMP3Decoder`,
 the user track can be null so `Initialise` is tested behind a null check, and there's no `IsSmallStream` stop.

@@ -1,10 +1,10 @@
-# 2026-12-05: two frame-rate fixes' fade steps stop at 0 when the game clock goes back (GTA_FIXES, sanB, #4427)
+# 2026-12-05: two frame-rate fixes' fade steps stop at 0 when the game clock goes back (GTA_FIXES, sanB, sa_modern#4427)
 
-Found by sanB's sanitizer run of the port (x86-64 and i386 alike; #4421's comment has the run). The matching builds
+Found by sanB's sanitizer run of the port (x86-64 and i386 alike; sa_modern#4421's comment has the run). The matching builds
 don't define `GTA_FIXES`, so their bytes are unchanged.
 
-**Done.** Two #4956 fixes count their steps from the game clock: `CEntity::PreRender`'s model fade-in (#5321) takes
-one `MI_ALPHA_FADE_IN_STEP` per 40 ms the frame starts, and `CRegisteredCorona::Update`'s fade (#5210) takes the
+**Done.** Two sa_modern#4956 fixes count their steps from the game clock: `CEntity::PreRender`'s model fade-in (sa_modern#5321) takes
+one `MI_ALPHA_FADE_IN_STEP` per 40 ms the frame starts, and `CRegisteredCorona::Update`'s fade (sa_modern#5210) takes the
 frame's change in `FadeSpeed` times the clock's time steps. Both assume the clock only moves forward. A replay's start
 sets it back to the recording's first frame, and the count went negative there. The model's alpha went below 0 (-737)
 and a corona's `FadedIntensity` past 255 (1877, 2132), and the conversions of those to their bytes are undefined. UBSan

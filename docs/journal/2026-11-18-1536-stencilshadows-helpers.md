@@ -1,4 +1,4 @@
-# 2026-11-18: StencilShadows.cpp's invented helpers dropped (#3054)
+# 2026-11-18: StencilShadows.cpp's invented helpers dropped (sa_modern#3054)
 
 **Done:** `HasExploded`, `HasBeenShattered`, `IsInvisible` and `HasShadowTriangles` are gone. sub_70F950 reads the
 three flags into bool locals and returns their `||`; ListEntities's two sites write HasShadowTriangles's test out with
@@ -13,4 +13,4 @@ loop). The whole file, `try-func.py --all` and the build match.
 - tag2's "grows past its slot" for HasShadowTriangles written out no longer holds: written out at both sites with a
   pointer local, ListEntities's bytes are the original's.
 
-**Next:** nothing tagged #3054 is left.
+**Next:** nothing tagged sa_modern#3054 is left.

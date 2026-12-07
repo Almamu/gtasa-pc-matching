@@ -4,12 +4,12 @@ Family: locals
 
 **Symptom:** a cl 13 function has the original's instructions with two callee-saved registers swapped, because a
 local loaded from a global has a colour priority a few points too high. The plain forms move nothing, and the match
-needs a `volatile`, a repeated store or some other probe. D3D9RasterClearGeneric (4caea0, #2726) needed a volatile
+needs a `volatile`, a repeated store or some other probe. D3D9RasterClearGeneric (4caea0, sa_modern#2726) needed a volatile
 read of `pixels` at the unlock
 ([11-25-1543](2026-11-25-1543-a-volatile-read-at-a-call-can-buy-a-register-permutation-by-taking-a-long-ranges-reference-out-of-a-block-which-lowers-another-ranges-priority.md)).
 
-**Try:** write each read through the symbol whose range should pay for it. rgc (#4210, 2026-11-26, which closed
-#2726) re-measured the priority pass with block hooks in a logging C2.DLL (kit in zsrv's scratch `fm/rgc/kit`:
+**Try:** write each read through the symbol whose range should pay for it. rgc (sa_modern#4210, 2026-11-26, which closed
+sa_modern#2726) re-measured the priority pass with block hooks in a logging C2.DLL (kit in zsrv's scratch `fm/rgc/kit`:
 `hp.py` adds the hooks, `bk.py` prints each block's share of a range's priority, `vr.py` runs variants). Its chk.py
 recomputed all 580 first-pass priorities of d3d9raster.c from the block lines.
 
@@ -46,16 +46,16 @@ in 1.0. All three tests are needed: through raster in all three is 353 bytes off
 The audit (aud89) passed it as readable: every other read of the target in that case goes through the global
 (cType, parent, cFormat, nOffsetX/Y, the lock's argument), as do the camera cases' own `->depth != 32` tests
 (main's d3d9raster.c:1234 and :1438). raster passes the readable-local test (used for the strides, the 8-bit walk and the
-unlock, names the locked target, and carries every fill). It's the weakest of the precedents (#4178's inNormal,
-#4183's h), as the tests come right after the assignment, and the comment says the asymmetry is forced.
+unlock, names the locked target, and carries every fill). It's the weakest of the precedents (sa_modern#4178's inNormal,
+sa_modern#4183's h), as the tests come right after the assignment, and the comment says the asymmetry is forced.
 
-**Where it doesn't reach:** rwD3D9RasterCopyQuad (4caae0, #2892, main's d3d9raster.c:1002-1024) needs the global's
+**Where it doesn't reach:** rwD3D9RasterCopyQuad (4caae0, gtasa-windows-matching#13, main's d3d9raster.c:1002-1024) needs the global's
 value under a local name that copy propagation keeps for the walk's guard and first step and still folds into the
 global. Only an inlined helper's parameter does that, and cl 13 writes every inline a unit calls out, while the
 original has no copy of one. rgc measured the alternatives in normalised listing lines against 1.0 (plain is 25): the
 walk as a `do` inside the arm 0 (the same two stores, so the same tag), `dst = G; if (G->parent != G) { dst = G; do
 ... }` 67 (the arm reloads G: fetches in different blocks aren't shared), no arm store 24, the store in an else arm 70,
-`dst = targetRaster` ahead of the guard 25. #2892 stays open.
+`dst = targetRaster` ahead of the guard 25. gtasa-windows-matching#13 stays open.
 
 **Lead:** on other cl 13 register-permutation tags, where a local copied from a global looks too high, read the
 global directly at the uses ahead of the first kill.

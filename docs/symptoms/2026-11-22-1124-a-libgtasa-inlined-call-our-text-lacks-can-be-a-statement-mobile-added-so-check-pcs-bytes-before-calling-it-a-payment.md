@@ -4,7 +4,7 @@ Family: game
 
 **Symptom:** counting libGTASA's `DW_TAG_inlined_subroutine` records per callee against our text, to find an original
 statement a draft dropped (a pad's backed replacement, a count payment), turns up a record with no call in ours.
-pad (2026-11-22) did this for the 15 pad tags. In `CRunningScript::ProcessCommands1200To1299` (48b590, #2351) the DWARF
+pad (2026-11-22) did this for the 15 pad tags. In `CRunningScript::ProcessCommands1200To1299` (48b590, sa_modern#2351) the DWARF
 has a `GetPosition` inlined at script7.cpp's line 2065, in COMMAND_CREATE_SWAT_ROPE, where ours has no call.
 
 **Try:** find the statement in Android's text and check PC's code for it before treating it as missing. Android's case

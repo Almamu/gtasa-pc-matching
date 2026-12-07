@@ -1,27 +1,27 @@
-# 2026-12-01: Linux port: #4427's open sub-issues audited, the last forms seen side by side (lxa)
+# 2026-12-01: Linux port: sa_modern#4427's open sub-issues audited, the last forms seen side by side (lxa)
 
-The user wanted the Linux port finished first: audit #4427's open sub-issues (#4451, #4453, #4464, #4580, #4602,
-#4615, #4624, #4625, #4651), close what's done, finish what isn't, and put what needs a real Windows machine in one
-issue (#4735).
+The user wanted the Linux port finished first: audit sa_modern#4427's open sub-issues (sa_modern#4451, sa_modern#4453, sa_modern#4464, sa_modern#4580, sa_modern#4602,
+sa_modern#4615, sa_modern#4624, sa_modern#4625, sa_modern#4651), close what's done, finish what isn't, and put what needs a real Windows machine in one
+issue (sa_modern#4735).
 
 **What each had left**, from the issues, their PRs and journals:
 
-- #4451: every unit it names decided (#4628 pipelines, #4639 StencilShadows, #4700 gamma ramp; d3d9raster/texdic and
-  TexturePool kept as stand-ins with reasons). Left: the Windows side-by-side, done in #4710.
-- #4453: post effects and shader items 1-9 done (#4656, #4692); the colour filter matched in #4710's scenes. Left: the
-  other effects against a D3D9 driver (#4735; lx25 checked each one draws).
-- #4580: render states done (#4656), desktop caps (#4692), fog settled (#4711). Left: the front end and HUD against
+- sa_modern#4451: every unit it names decided (sa_modern#4628 pipelines, sa_modern#4639 StencilShadows, sa_modern#4700 gamma ramp; d3d9raster/texdic and
+  TexturePool kept as stand-ins with reasons). Left: the Windows side-by-side, done in sa_modern#4710.
+- sa_modern#4453: post effects and shader items 1-9 done (sa_modern#4656, sa_modern#4692); the colour filter matched in sa_modern#4710's scenes. Left: the
+  other effects against a D3D9 driver (sa_modern#4735; lx25 checked each one draws).
+- sa_modern#4580: render states done (sa_modern#4656), desktop caps (sa_modern#4692), fog settled (sa_modern#4711). Left: the front end and HUD against
   the Windows build: done here (menu, grove-hud).
-- #4602, #4625: done in #4656; matched in #4710's scenes (lighting, car-close's specular).
-- #4615: the four effects in PC's forms (#4694, #4707). Left: frames. The restaurant's dual pass and the Four
+- sa_modern#4602, sa_modern#4625: done in sa_modern#4656; matched in sa_modern#4710's scenes (lighting, car-close's specular).
+- sa_modern#4615: the four effects in PC's forms (sa_modern#4694, sa_modern#4707). Left: frames. The restaurant's dual pass and the Four
   Dragons' env map are compared here. The bump map and a dual pass without a base texture aren't reachable in PC's
   data (lx30's scan), and `dwBumpEnvMapPixelShader`'s one pass is drawn as two (no third texture in the emulator);
   no surface shows either.
-- #4624: car env map 1 and the building env maps never compared: done here (copcar-envmap, casino-envmap,
+- sa_modern#4624: car env map 1 and the building env maps never compared: done here (copcar-envmap, casino-envmap,
   flamingo-envmap). lx30's MatFX scan (scratch) found the building-pipeline atomics with env maps: `casroyale01-04_lvs`
   and `flamingo04/05_lvs` (pipeline 0x53f2009c), `flamingo01_lvs` and others with night colours.
-- #4464: harness, six scenes and saves done (#4710). Left: a real Windows machine.
-- #4651: needs a Windows machine only.
+- sa_modern#4464: harness, six scenes and saves done (sa_modern#4710). Left: a real Windows machine.
+- sa_modern#4651: needs a Windows machine only.
 
 **The scene hook** (`port/linux/tools/scene-hook.patch`, never in `src/`): `$GTASA_SCENE` takes two optional values,
 the area (an interior's: the restaurant FDREST1 is 1, the Four Dragons 10; it was always 0) and 1 to keep the HUD.
@@ -44,4 +44,4 @@ the cop car's reflections, the restaurant's dual-pass walls, the HUD and the men
 - The Four Dragons' Buddha (radius 4.7 at 1956, 993.4, 993.9) is behind a curved wall seen from the south: the
   scene's camera is north of it.
 
-**Next:** #4735 on a Windows machine.
+**Next:** sa_modern#4735 on a Windows machine.

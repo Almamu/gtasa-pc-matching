@@ -1,6 +1,6 @@
 # 2026-11-18: hd35, 759790: the drops and the priorities forced (notes only)
 
-**Done:** `_TriStripStripTris` (759790, #346) is still a draft at 88 / 36. I built hooks for VC6's allocator in a
+**Done:** `_TriStripStripTris` (759790, sa_modern#346) is still a draft at 88 / 36. I built hooks for VC6's allocator in a
 scratch copy of the logging VC6 C2:
 - a hook on the sorted insert (10708a6e) that forces a range's priority, by its number and by which insert of it
   it is;

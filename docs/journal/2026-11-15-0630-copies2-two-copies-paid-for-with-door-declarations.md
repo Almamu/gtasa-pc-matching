@@ -2,12 +2,12 @@
 
 **Done**
 - Re-ran the inline-copy rescan (`helpers/chunkopen/bodyall2.py`) over `nearmiss/open-chunk-asm.txt` after a full build
-  on main 274d00418 (#2587 in). Nothing new comes back in its own unit: every hit is another unit's object. 509860,
+  on main 274d00418 (sa_modern#2587 in). Nothing new comes back in its own unit: every hit is another unit's object. 509860,
   509880 and 509890 are still not emitted by Camera.obj (their users are still drafts).
 - 4c5930 `CModelInfo::PrintModelInfoStoreUsage()`: Android's declaration after `AddPedModel` and its empty body after
   `Initialise`.
-- 6a0590 `CDoor::RetAxes()`: Android's body-less declaration in door.h, the body behind it in Automobile.cpp (#1304's
-  form, FAKEMATCH #2103), and Automobile.cpp's five `orien[...]` writes read the axis through it.
+- 6a0590 `CDoor::RetAxes()`: Android's body-less declaration in door.h, the body behind it in Automobile.cpp (sa_modern#1304's
+  form, FAKEMATCH sa_modern#2103), and Automobile.cpp's five `orien[...]` writes read the axis through it.
 - Paid for with DWARF-backed changes only: copped.h's alignment-only `_pad7c1` goes (-1 in Camera, PedGroup and train;
   the DWARF has nothing after `m_bIAmDriver`), and door.h gets Android's other two body-less CDoor declarations,
   `RetDoorAngVel()` (after `Open`) and `RetDoorState()` (after `RetAxes`), both in the DWARF. Net symbol change: Camera

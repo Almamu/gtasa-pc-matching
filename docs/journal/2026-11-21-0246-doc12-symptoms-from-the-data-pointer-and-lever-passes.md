@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the data, pointer-path and lever passes (doc12)
 
-**Done:** went through the rules written down since doc11 (#3649): datC #3645 (open), datU #3646, ptr #3650, datD
-#3651, lev #3652 and datE #3654. datU, datD and datE wrote journal entries with their sections' details, so
+**Done:** went through the rules written down since doc11 (sa_modern#3649): datC sa_modern#3645 (open), datU sa_modern#3646, ptr sa_modern#3650, datD
+sa_modern#3651, lev sa_modern#3652 and datE sa_modern#3654. datU, datD and datE wrote journal entries with their sections' details, so
 those are cited, not repeated, and datE's re-check of protCheck.cpp stays in its own edit of
 [11-21-0057](../symptoms/2026-11-21-0057-protchecks-header-constants-come-out-in-the-originals-order-only-without-the-precompiled-header.md).
 

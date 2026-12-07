@@ -1,6 +1,6 @@
 # 2026-11-07: TaskGoTo.cpp's route-following and wander tasks
 
-**Done:** part 2 of #52, building on #978: `CTaskComplexFollowPointRoute`, `CTaskComplexFollowNodeRoute` (vtable `8700a8`)
+**Done:** part 2 of #52, building on sa_modern#978: `CTaskComplexFollowPointRoute`, `CTaskComplexFollowNodeRoute` (vtable `8700a8`)
 with `CNodeRoute`'s deleting destructor, `CTaskComplexWander` and `CTaskComplexWanderGang`'s two out-of-line functions, in
 `src/Game/Task/TaskGoTo.cpp`. 50 of the 57 functions claimed match; seven are drafts.
 
@@ -17,7 +17,7 @@ push, a uint8 sum before a modulo, the float test of `if (r >= 0) ... else ...`)
 **Decided:** `nTime` was renamed to `_ZN21CTaskSimpleStandStill18ms_iStandStillTimeE` and the
 `CTaskComplexMoveFollowPointRoute__*` labels (a class name Android doesn't have) to their Itanium names across `asm/`, so
 the name check can follow them. Headers that open pull requests also change were copied from them line for line:
-`TaskGangs.h` (#968, with `BaseRatio` added), `pathfind.h` (`chunk-25-pathfind-zsrv`, with `ComputeRoute`,
+`TaskGangs.h` (sa_modern#968, with `BaseRatio` added), `pathfind.h` (`chunk-25-pathfind-zsrv`, with `ComputeRoute`,
 `FindNextNodeWandering`, `TakeWidthIntoAccountForWandering`, `GetCoors(CVector &)` and `EmptyNodeAddress` added),
 `Route.h`'s `CPointRoute` lines (`chunk-31-taskcar-zsrv`), `CPedScanner` (`chunk-239-taskbasic-part2-zsrv`) and
 `GlobalSpeechContexts.h` (`chunk-254-taskattack-zsrv`).

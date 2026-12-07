@@ -10,7 +10,7 @@ way.
 
 **Try:** declare the name again in the block, where the inner DIE's row has `T x = ` columns. A second DWARF local
 declared on the line before, carrying the inlined calls' `call_line`, is an argument the original computed into a
-local of its own first. flt (#3982) landed two, splicing the exact landed text (cro4's prelude kit, tab-indented, in
+local of its own first. flt (sa_modern#3982) landed two, splicing the exact landed text (cro4's prelude kit, tab-indented, in
 `~/.cache/gtasa-pc/fm/flt/kit/`), all with the same bytes. Each list was re-read:
 
 - `CPopulation::AddPedAtAttractor` (614210) has `pPed` 4828 at function scope with no location, which is the search
@@ -31,7 +31,7 @@ local of its own first. flt (#3982) landed two, splicing the exact landed text (
   scope on `vNewTarget`'s line, with no location (`vNewTarget` 396 has ranges). One is 437, in a block, which is our
   block's `CVector vDiff = m_vTarget - vNewTarget;` (TaskCarAccessories.cpp:325). The third is 566, in the
   GO_TO_POINT else arm, where mobile computes a difference that PC's arm doesn't, so it was left. Android has `CVector
-  vNewTarget, vDiff;` from its own drafting (b7fa1ca, #700), not a PC-forms wave. Here ours had the inner declaration
+  vNewTarget, vDiff;` from its own drafting (b7fa1ca, sa_modern#700), not a PC-forms wave. Here ours had the inner declaration
   and lacked the outer one. The splice gives the function-scope DIE on `vNewTarget`'s line, so the function's
   declaration is now `CVector vNewTarget, vDiff;` (TaskCarAccessories.cpp:299).
   CVector's inline constructor costs cl 13 nothing.

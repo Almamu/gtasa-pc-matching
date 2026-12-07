@@ -1,4 +1,4 @@
-# 2026-12-04: a Vulkan render target's depth image can be cleared by a transfer (vk1, #4719)
+# 2026-12-04: a Vulkan render target's depth image can be cleared by a transfer (vk1, sa_modern#4719)
 
 **Found** with the Khronos validation layer on the user's laptop (the clang exe, x64, GTX 1050 and HD 630):
 `VUID-vkCmdClearDepthStencilImage-pRanges-02659`/`-02660` and `VUID-VkImageMemoryBarrier-oldLayout-01213`.

@@ -17,5 +17,5 @@ last case but one) does it. With `break;` the block list before colouring ("orde
 function gets a separate return block at its closing brace. After the three constants take ebx, a weight-5 piece of the
 zero (prio -34), cut away from their cases, takes ebx: the original's code byte for byte. `return;` in every case (231
 lines off), in every case but the three (233), in the other two constant cases alone (unchanged), or a `goto end;` for
-every `break` (unchanged) don't. Android has `break;`, so the return is tagged (FAKEMATCH #2830). VC10 compiles both
+every `break` (unchanged) don't. Android has `break;`, so the return is tagged (FAKEMATCH sa_modern#2830). VC10 compiles both
 texts to the same code, so Steam doesn't choose.

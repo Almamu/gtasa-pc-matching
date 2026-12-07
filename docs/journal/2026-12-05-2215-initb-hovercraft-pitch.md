@@ -1,6 +1,6 @@
-# 2026-12-05: the Vortex's engine pitch doesn't take its steering from an unset local (GTA_FIXES, initB, #4427)
+# 2026-12-05: the Vortex's engine pitch doesn't take its steering from an unset local (GTA_FIXES, initB, sa_modern#4427)
 
-An uninitialised stack read in PC's own code, found by a stack-init differential of the Linux port (#4427, initB). The
+An uninitialised stack read in PC's own code, found by a stack-init differential of the Linux port (sa_modern#4427, initB). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** The i386 headless null-renderer port was built twice, with clang's `-ftrivial-auto-var-init=zero` and

@@ -1,4 +1,4 @@
-# 2026-11-20: placecouple: where cl 13's inline cap lives, and why only `__forceinline` gets past it (#2536)
+# 2026-11-20: placecouple: where cl 13's inline cap lives, and why only `__forceinline` gets past it (sa_modern#2536)
 
 **Done.** The maintainer asked whether anything other than `__forceinline` gets cl 13.00.9466 to inline
 `CPopulation::PlaceCouple` into `AddToPopulation`. Nothing does. The proof is from C2.DLL's code and the logging
@@ -24,5 +24,5 @@ keyword and its FAKEMATCH tag stay.
 - Scratch (not committed): scratchpad/placecouple/ (`c2dis.py`, `t/gen.py` and `t/run.sh` for the scratch callees,
   `swap.py` for Android's body, `gl/gltest.py`).
 
-**Next:** nothing for #2536. It stays open as the tag's cleanup issue, with no natural form possible under this
+**Next:** nothing for sa_modern#2536. It stays open as the tag's cleanup issue, with no natural form possible under this
 compiler.

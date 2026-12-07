@@ -1,4 +1,4 @@
-# 2026-11-18: FAKEMATCH #2740, UpdateVirtualChannels' second flag block is now a dead store
+# 2026-11-18: FAKEMATCH gtasa-windows-matching#7, UpdateVirtualChannels' second flag block is now a dead store
 
 **Done**: `CAEBankLoader::UpdateVirtualChannels` (4e0450) still matches, with the second dead flag block (`bool bDebugLoop
 = false; if (bDebugLoop) pSoundLengths[0] = LoopStartOffset;`) replaced by one statement after the if/else,

@@ -1,4 +1,4 @@
-# 2026-12-03: the skin pipeline's reinstance keeps a 4-weight geometry's skin bytes (#4848, lx58)
+# 2026-12-03: the skin pipeline's reinstance keeps a 4-weight geometry's skin bytes (sa_modern#4848, lx58)
 
 **Bug, confirmed in the code.** `openglSkinAllInOneAtomicInstanceCB` (port/linux/renderer/RWMBR/SDK/plugin/skin2/mbr/
 skinmbr.cpp, Android's text, which matches libGTASA) has a reinstance branch that never sets `skin4Weights` and writes
@@ -40,5 +40,5 @@ the layout fault shows as bytes. Unfixed, both 4-weight runs fail at bytes 16..1
 
 Android: filed as Almamu/gtasa-android-matching#2906 (original libGTASA bug, latent there too).
 
-**Next:** #4848's half-drawn new peds and Ryder's fade remain unexplained: they need the user's screenshot or
+**Next:** sa_modern#4848's half-drawn new peds and Ryder's fade remain unexplained: they need the user's screenshot or
 recording and a GL-or-Vulkan check, as the issue says.

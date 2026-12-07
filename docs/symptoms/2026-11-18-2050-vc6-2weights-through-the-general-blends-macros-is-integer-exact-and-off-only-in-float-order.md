@@ -2,7 +2,7 @@
 
 Family: floats
 
-**Symptom:** `_rpD3D9SkinGenericMatrixBlend2Weights` (7ca410, FAKEMATCH #2799) matches only with about 40 bracket
+**Symptom:** `_rpD3D9SkinGenericMatrixBlend2Weights` (7ca410, FAKEMATCH sa_modern#2799) matches only with about 40 bracket
 pairs and 9 volatile reads written into its 18 sums. With the sums bare, as Android's x86matbl.cpp writes them, it is
 185 bytes off from +49, all of them in float operand and term order. The bytes compared are the exe's, which are
 rpskin.lib's `skind3d9generic.obj`.
@@ -31,6 +31,6 @@ first at +c2, at the one-bone normal x). Other results, each from `try-func.py -
 In the 123-byte form, VC6's commute log (`tools/logging-cl.py --vc6`) has every remaining product as two `[tv<n>+0]`
 reads, ordered by `n` mod 4 as [11-13-1501](2026-11-13-1501-vc6-bracket-pairs-renumber-address-temporaries-mod-4.md)
 says. The lines still off start at the normals. Those are the lines where the general blend needed volatile reads too
-(#2762: no bracket form there loads originalNormals' operand first). So the original may well have used one set of
-macros for both functions. If #2762's macros are ever replaced by a natural text, try that text here first, with
+(sa_modern#2762: no bracket form there loads originalNormals' operand first). So the original may well have used one set of
+macros for both functions. If sa_modern#2762's macros are ever replaced by a natural text, try that text here first, with
 `matrixWeights`. **Unconfirmed**: no form tried here matches.

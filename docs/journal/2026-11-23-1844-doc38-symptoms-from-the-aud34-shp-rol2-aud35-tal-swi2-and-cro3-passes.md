@@ -1,7 +1,7 @@
 # 2026-11-23: symptoms from the aud34, shp, rol2, aud35, tal, swi2 and cro3 passes (doc38)
 
-**Done:** I wrote up the rules from aud34 #3959, shp #3960, rol2 #3961, aud35 #3963, tal #3964, swi2 #3965 and cro3
-#3966, the seven passes doc37 left. All seven are merged. I re-read every libGTASA row I cite with `tools/lines.py
+**Done:** I wrote up the rules from aud34 sa_modern#3959, shp sa_modern#3960, rol2 sa_modern#3961, aud35 sa_modern#3963, tal sa_modern#3964, swi2 sa_modern#3965 and cro3
+sa_modern#3966, the seven passes doc37 left. All seven are merged. I re-read every libGTASA row I cite with `tools/lines.py
 --cols` in ../gtasa-android:
 
 - DoTailLightEffect 10806/10811 (aud34);
@@ -34,13 +34,13 @@ New files:
   (flow) holds tal's sweep, its `if (A || B) x = k;` split, and the rule to check lexical blocks before moving a
   declaration out of an arm.
 - [11-23-1817, a file-local body for a header inline](../symptoms/2026-11-23-1817-a-file-local-body-for-a-header-inline-is-backed-only-while-that-file-is-its-only-user-so-a-second-user-tags-the-copies-and-keeps-the-reads.md)
-  (calls) holds aud35's #3962 rule and the accessor rule for PC-only sites.
+  (calls) holds aud35's sa_modern#3962 rule and the accessor rule for PC-only sites.
 
 Extended:
 
 - 11-23-1635 (same-typed locals) got rol2's rules: a float in `D<n>` is `s<2n>`, script switches reuse locals case by
   case, and in `X = f(...)` the call's column moves with X. It also got the six renames and the leads left.
-- 11-23-1635 (switch keyword's column, which aud36's #3969 renamed while I worked) got swi2's leading-`||` rule, the
+- 11-23-1635 (switch keyword's column, which aud36's sa_modern#3969 renamed while I worked) got swi2's leading-`||` rule, the
   six switches, the qualifier column, and R*'s case indentation. Its earlier reading of Explode as a two-case switch is
   marked wrong. aud36's darkel correction and my addition merged without conflict.
 - 11-23-1432 (constant initialisers) got cro3's round: line-diff `--keep` shifts range starts, the word-for-word
@@ -67,11 +67,11 @@ it out. shp's `AffectsPed` columns :9/:117 hold only for the collision one, and 
 - tal gets its own file and links lbl's, because lbl's is about labels.
 - aud35's rule is about where an inline body may live, so it goes under calls, next to the inline-copy rows.
 
-- tal's two leads (Create, ProcessNitro) landed in tal2 #3971 while I worked. The tal file says so in one sentence
+- tal's two leads (Create, ProcessNitro) landed in tal2 sa_modern#3971 while I worked. The tal file says so in one sentence
   and leaves the details to the next pass. aud36's confirmation of shp's "no row on D" check went into the shp file.
 
-**Next:** for the next docs pass, aud36 #3969 (darkel's braced if/else is already in the swi file, but not its other
-confirmations), rol3 #3970 (the fixed checker run tree-wide, ImproveNearClip, and a new #3818 tag) and tal2 #3971
+**Next:** for the next docs pass, aud36 sa_modern#3969 (darkel's braced if/else is already in the swi file, but not its other
+confirmations), rol3 sa_modern#3970 (the fixed checker run tree-wide, ImproveNearClip, and a new sa_modern#3818 tag) and tal2 sa_modern#3971
 (Create's guard arms, ProcessNitro's arm copies, DrawControllerSetupScreen's store order). The leads stay in each
 pass's result file: shp's 31 splits, swi2's EXECUTIVE/POORFAMILY switch, and cro3's 128 functions that don't compile in
 Android's file.

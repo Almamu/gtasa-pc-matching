@@ -1,6 +1,6 @@
 # 2026-11-07: TaskAttack.cpp, CTaskComplexRoadRage to CTaskComplexSeekCoverUntilTargetDead
 
-**Done:** part of #254, the seven classes whose constructors sit at 6220a0–622d50: `CTaskComplexRoadRage`,
+**Done:** part of sa_modern#254, the seven classes whose constructors sit at 6220a0–622d50: `CTaskComplexRoadRage`,
 `CTaskComplexKillAllThreats`, `CTaskComplexKillPedGroupOnFoot`, `CTaskSimpleStealthKill`, `CTaskComplexKillPedFromBoat`,
 `CTaskSimpleSetCharIgnoreWeaponRangeFlag::ProcessPed` and `CTaskComplexSeekCoverUntilTargetDead`. 56 of their 58 functions
 match, vtables included. `CTaskComplexRoadRage::ControlSubTask` and `CTaskSimpleStealthKill::ProcessPed` are drafts.
@@ -24,5 +24,5 @@ match, vtables included. `CTaskComplexRoadRage::ControlSubTask` and `CTaskSimple
   `?process@CEntitySeekPosCalculatorRadiusAngleOffset@@...` (its `ComputeEntitySeekPos`) failed the name check and were
   renamed to their Itanium names.
 
-**Next:** the rest of #254 is free: `CTaskSimpleFight` through `CTaskComplexDestroyCarArmed`. The two drafts' comments say
+**Next:** the rest of sa_modern#254 is free: `CTaskSimpleFight` through `CTaskComplexDestroyCarArmed`. The two drafts' comments say
 what was tried.

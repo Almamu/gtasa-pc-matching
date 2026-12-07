@@ -12,7 +12,7 @@
 #include "../Maths/matrix.h"
 #include "../Core/ModelIds.h"
 
-// The numbers left bare in this file (#4452), Android's literals too: the door's share of gravity (0.2f) and a popped
+// The numbers left bare in this file (gtasa-windows-matching#32), Android's literals too: the door's share of gravity (0.2f) and a popped
 // door's random 0.75 to 1.5 of POP_OPEN_DOOR_ACCEL_LIMIT
 
 float CDoor::DOOR_SPEED_MAX_CAPPED = 0.5f;
@@ -97,7 +97,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     if (m_nDirn & DOOR_FLAG_SPRING)
     {
-        // Android's test and arms, with each product bracketed (#586): the brackets renumber C2's temporary for
+        // Android's test and arms, with each product bracketed (sa_modern#586): the brackets renumber C2's temporary for
         // &m_fAngVel (tv596 -> tv597 in the commute log), so the angle's sum below loads m_fAngVel first, as the
         // original does; the second arm's alone renumbers it too but moves the arms' own code
         if (TheCamera.m_WideScreenOn ||
@@ -144,7 +144,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     else if (m_fAngVel < -fCapSpeed)
         m_fAngVel = -fCapSpeed;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2396).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2396).
     // fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
     // the original keeps the new angle on the x87 stack for the comparisons, as cl does only for a named float local
     float fAngle = m_fAngle + m_fAngVel;

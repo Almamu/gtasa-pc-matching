@@ -1,4 +1,4 @@
-# 2026-11-23: col, the COLMISSION colours: no PC-plausible payment fits (#2746)
+# 2026-11-23: col, the COLMISSION colours: no PC-plausible payment fits (sa_modern#2746)
 
 **Asked:** asm/rdata's 859f2c, 85a32c, 866968 and 872680 (the unread colour copies in script4.cpp, script9.cpp,
 Radar.cpp and Shadows.cpp, symptom 2026-11-21-0826) from source. That means specialfx.h's COLMISSION\* as Android has
@@ -6,11 +6,11 @@ them, the reads as Android's text has them, and the +4 in the precompiled header
 specialfx.h (fmc's 2026-11-23-0600).
 
 **Outcome:** no code change. The colours and a 64-symbol payment matched with every gate, but the maintainer's
-ruling (on #3903) is that mobile-only declarations don't count as a backed payment. Without them the pool can't reach 64
+ruling (on sa_modern#3903) is that mobile-only declarations don't count as a backed payment. Without them the pool can't reach 64
 where the payment has to be, so the colours and the payment were reverted. The PR keeps these notes, the symptom and
 data-left.md's row.
 
-**What works, for the record** (first push of #3903, all gates passed, count-windows.py --shifts 0:0 kept all 19
+**What works, for the record** (first push of sa_modern#3903, all gates passed, count-windows.py --shifts 0:0 kept all 19
 fragile functions):
 - specialfx.h: `static const RwRGBA` COLMISSIONMARKER, ARROW, TUBE and TORUS (Android's specialfx.h:165-168, the DWARF's
   :176-179; PC's tube alpha 32). script4.cpp (DrawScriptSpheres, COMMAND_DRAW_SPHERE), Radar.cpp (Draw3dMarkers) and

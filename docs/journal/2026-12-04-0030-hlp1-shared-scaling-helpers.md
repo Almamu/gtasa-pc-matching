@@ -1,4 +1,4 @@
-# 2026-12-03: screen and HUD scaling through the shared helpers (#4892, hlp1)
+# 2026-12-03: screen and HUD scaling through the shared helpers (sa_modern#4892, hlp1)
 
 The second of the shared-helper PRs adds the scaling section to Core/dma.h, the same as Android's
 (Almamu/gtasa-android-matching#2909). DEFAULT_SCREEN_WIDTH/HEIGHT now means what the report says: 640 x 480,

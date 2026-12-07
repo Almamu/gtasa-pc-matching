@@ -1,7 +1,7 @@
-# 2026-11-27: #3750/#3751 (std) the `<std>` copies are misnamed identical copies, and six units' held functions at Android's places
+# 2026-11-27: sa_modern#3750/#3751 (std) the `<std>` copies are misnamed identical copies, and six units' held functions at Android's places
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone, so every
-inline copy has to come out in the original's order under LINK 7.0. Take two causes of cpo's census (#3750
+inline copy has to come out in the original's order under LINK 7.0. Take two causes of cpo's census (sa_modern#3750
 7216644711): the `<std>` copies (AEUserRadioTrackManager.obj above all: the original has `allocator<tUserTrackInfo *>`
 ahead of `allocator<char>`), and the implicit members (43): where each comes out against the original, and which
 backed change moves it.
@@ -43,7 +43,7 @@ backed change moves it.
 | `.bss` (symbol order per object) | | 0 objects differ |
 
 Per object: AEUserRadioTrackManager 34 → 1, TimeCycle 4 → 2, handlingMgr 3 → 0, ColModel 3 → 1, AEAudioChannel,
-EmergencyPed and AnimBlendHierarchy 1 → 0; none worse. On f5373deff (before #4256) the source moves alone took the
+EmergencyPed and AnimBlendHierarchy 1 → 0; none worse. On f5373deff (before sa_modern#4256) the source moves alone took the
 census from 1,041 to 1,011 and gave the whole image difference (446,483 → 442,546); the renaming took it to 998 and
 left the image as it was. No header changed, so no count window moves.
 

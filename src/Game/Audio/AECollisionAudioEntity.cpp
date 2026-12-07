@@ -25,7 +25,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Core/ModelIds.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, sa_modern#383)
 
 enum
 {
@@ -238,7 +238,7 @@ int gCollisionLookup[195][4] = {
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AECollisionAudioEntity.cpp has 52 of their 52 values as literals too,
-// and no name is known for them, so they stay numbers (#4452).
+// and no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CAECollisionAudioEntity::InitialisePostLoading()
 {
@@ -937,7 +937,7 @@ void CAECollisionAudioEntity::ReportCollision(CEntity *pEntityA, CEntity *pEntit
                 DotProduct(*pvNormal, pVehicle->GetMatrix().GetUp()) > 0.6f &&
                 pVehicle->GetVehicleType() != VEHICLE_TYPE_BMX)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3547).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3547).
                 // the original has a dead TRUE store (location list =1), but not here: libGTASA's
                 // rows leave no line between the block's brace (122) and the inner if (123), and its =1 starts at
                 // 0x3938f0 (row 135, after the inner tests), where this place starts it at the block's top under r15c.

@@ -14,4 +14,4 @@ k2 = 5. With k2 = 4, 6 or 7 it still failed. Only how many nodes sit in each reg
 placement tried matched. Brackets past the last cut (the fourth quarter) change nothing. Brackets round a bare
 `RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f)` prefix added no node, because it's a shared temp. From the sched log, read
 which quarter's nodes fall in which region before you choose the places. Tag the brackets unless something backs them
-(#2776).
+(sa_modern#2776).

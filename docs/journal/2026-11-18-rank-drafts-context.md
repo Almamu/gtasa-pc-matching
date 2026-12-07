@@ -5,11 +5,11 @@ compare equal. Context stops at the next difference and uses the same masks
 as the hunk itself. The score and default output stay the same.
 
 I ran `tools/rank-drafts.py 6513a0 759790 --show 2 --context 30` against the
-compact reference. For #256, the first hunk is at `6519a8`. The expanded view
+compact reference. For sa_modern#256, the first hunk is at `6519a8`. The expanded view
 shows the test on `eax`, the conditional branch and the stack slot's later
 floating-point load. The draft stores `eax` on the null path, while the
 reference encodes an immediate zero. This is outside the recorded rewrite
-at `651888–65188d`. For #346, both hunks still show separately and the output
+at `651888–65188d`. For sa_modern#346, both hunks still show separately and the output
 reports the remaining 59 hunks.
 
 In a standalone VC7 test with the project's optimization flags, a three-word

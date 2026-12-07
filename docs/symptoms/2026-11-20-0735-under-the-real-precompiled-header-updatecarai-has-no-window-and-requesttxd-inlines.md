@@ -7,23 +7,23 @@ in nine functions. Seven of them are count windows, but two don't move with any 
 - `CCarAI::UpdateCarAI` (41da30): two GetPosition() pointers swap slots (`[esp+14]`/`[esp+1c]` at 41ebc3/41ebcc).
 - `CStreaming::RequestModel` (4087e0): cl inlines `RequestTxd`, where the original calls its copy (407100).
 
-Measured with realpch's scratch tools, on 6ee9c8519 plus #3556:
+Measured with realpch's scratch tools, on 6ee9c8519 plus sa_modern#3556:
 
 - **The header list.** This was the list (`GTASA_PCH_FILE`), in this order, each in a `#ifdef __cplusplus`:
   Timer.h, Clock.h, FileMgr.h, Draw.h, TxdStore.h, Streaming.h, AnimManager.h, CutsceneMgr.h, Renderer.h, specialfx.h,
   pointlights.h, weather.h, PC_PlantsMgr.h, CustomCarEnvMapPipeline.h, shopping.h, tag.h, entryexits.h, ColStore.h,
   stuntjump.h and loadingscreen.h.
-  - It is pchbss's 19 headers plus ColStore.h. ColStore.h's case is the same as theirs: #3382 moved
+  - It is pchbss's 19 headers plus ColStore.h. ColStore.h's case is the same as theirs: sa_modern#3382 moved
     `CColStore::IsValidSlot`, `GetFirstModel` and `GetLastModel` out of it because the original has `ms_pColPool`
     before `m_onlyBB`.
   - With ColStore.h precompiled and Android's three bodies back in the class, ColStore.cpp's `.bss` is still the
     original's, and ColStore.cpp and FileLoader.cpp match.
-  - The list leaves out GenericGameStorage.h, whose windows.h breaks most units (#3556), and Camera.h, handlingMgr.h
+  - The list leaves out GenericGameStorage.h, whose windows.h breaks most units (sa_modern#3556), and Camera.h, handlingMgr.h
     and anything that includes Camera.h (pchbss).
   - Under it, `bss-order.py` gives Clock.cpp and FileMgr.cpp the original's whole order, and streaming.cpp 42 of 55
     in order where the empty header gives 39.
 - **4087e0 is inlining, not a count.** No shift of -32..+31 gives its bytes. The cause is `RequestTxd`, an inline free
-  function (#3258's placeholder) whose only callers are in streaming.cpp:
+  function (sa_modern#3258's placeholder) whose only callers are in streaming.cpp:
   - Under the empty header cl calls RequestTxd's copy from RequestModel, as the original does.
   - Once Streaming.h is precompiled, cl inlines it there.
   - Defined in streaming.cpp instead, ahead of the statics, it isn't inlined. Every function of streaming.cpp then
@@ -43,9 +43,9 @@ Measured with realpch's scratch tools, on 6ee9c8519 plus #3556:
   - Removing 88-208, 208-328, 148-208, 208-268, 178-238 or less doesn't.
 
   Our Streaming.h already has every one of Android's CStreaming members. So nothing backed can be removed, and
-  nothing can be added that helps. Removing #2674's KeepIt probes, in any of the 31 subsets, doesn't help either, and neither does adding one more
+  nothing can be added that helps. Removing sa_modern#2674's KeepIt probes, in any of the 31 subsets, doesn't help either, and neither does adding one more
   around any one of the 51 other `pVehicle->AutoPilot.pTargetEntity` loads in the function.
-  UpdateCarAI's two GetPosition() pointers are ranked by their C2 temporaries' numbers mod 4 (#2674's notes), and
+  UpdateCarAI's two GetPosition() pointers are ranked by their C2 temporaries' numbers mod 4 (sa_modern#2674's notes), and
   under the real header those numbers follow what's precompiled, not the unit's count.
 - **The other seven are windows.** These are the shifts ahead of the unit that keep every function of each unit, out
   of -32..+31 (`count-windows.py` with 41da30, 4087e0 and 710d50 added to its list):
@@ -79,5 +79,5 @@ Measured with realpch's scratch tools, on 6ee9c8519 plus #3556:
   - CAnimBlendAssocGroup::GetGroupId.
 
 **Try:** nothing lands yet. The switch to the real precompiled header is blocked on UpdateCarAI (41da30), which no
-backed declaration moves: its form under #2674 has to be found again for the real header first. RequestModel only
+backed declaration moves: its form under sa_modern#2674 has to be found again for the real header first. RequestModel only
 needs RequestTxd defined in streaming.cpp, and the seven windowed units can be paid as the table says.

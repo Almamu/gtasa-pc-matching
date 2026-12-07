@@ -1,6 +1,6 @@
 # 2026-11-18: hd44, 759790: Android's bestOffset = 0 read against the exe (notes only)
 
-**Done:** `_TriStripStripTris` (759790, #346) is still a draft at 88 / 36. I started from Android's `bestOffset = 0;`
+**Done:** `_TriStripStripTris` (759790, sa_modern#346) is still a draft at 88 / 36. I started from Android's `bestOffset = 0;`
 at the pass top, the form hd42 found gives the liveness the exe needs. I diffed it against the exe, logged its drops
 with hd42's hooked VC6, ran hd32's permuter on it, and tried other spellings of the chain.
 

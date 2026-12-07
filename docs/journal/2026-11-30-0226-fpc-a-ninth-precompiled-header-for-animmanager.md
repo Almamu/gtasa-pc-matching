@@ -1,17 +1,17 @@
-# 2026-11-30: #3751 (fpc) a ninth precompiled header for AnimManager
+# 2026-11-30: sa_modern#3751 (fpc) a ninth precompiled header for AnimManager
 
-**Asked (maintainer, #3751):** package B's unattempted objects after #4431 (fpc's seventh and eighth headers, journal
-2026-11-30-0119-fpc-*), backed forms first, else the smallest tagged one, for LINK 7 linking from sources alone (#4308).
+**Asked (maintainer, sa_modern#3751):** package B's unattempted objects after sa_modern#4431 (fpc's seventh and eighth headers, journal
+2026-11-30-0119-fpc-*), backed forms first, else the smallest tagged one, for LINK 7 linking from sources alone (sa_modern#4308).
 
 **Done:** AnimManager's 5 copies in place, same bytes and `.bss`:
 
 | object | form | copies out |
 |-|-|-|
-| AnimManager | **ninth header** `precompiled_anim.h` (short's with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of AnimManager.h; standing approval (2)); AtomicModelInfo.h first (FAKEMATCH #4435) | 5 → 0 |
+| AnimManager | **ninth header** `precompiled_anim.h` (short's with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of AnimManager.h; standing approval (2)); AtomicModelInfo.h first (FAKEMATCH sa_modern#4435) | 5 → 0 |
 
 ## Measured
 
-On #4431's branch merged with main 94947346d (what b9529eff7 has, but its LICENSE) against this change on it, as #4431 was measured (seq2, `build.py --link-only --link7`,
+On sa_modern#4431's branch merged with main 94947346d (what b9529eff7 has, but its LICENSE) against this change on it, as sa_modern#4431 was measured (seq2, `build.py --link-only --link7`,
 bssdump, units first scored alone with fpb's u2.py):
 
 | | main | this branch |
@@ -43,14 +43,14 @@ bssdump, units first scored alone with fpb's u2.py):
   place (3 → 0, only pathfind.obj copies them), but every unit reading pathfind.h gets 6 more symbols ahead of its keys
   (parameter names in the declarations don't count): Stats 55a780 and PedGroup 5f8180 differ in the link, and against
   the compact exe they match at -6/-5 and -8..-5. Stats could pay it from eStatsCountPayment; PedGroup.cpp would need a
-  58-symbol invented payment, so it's not landed (#4436, closed). Against a failing build count-windows compares with
+  58-symbol invented payment, so it's not landed (sa_modern#4436, closed). Against a failing build count-windows compares with
   that build: copy deps/compact/gta_sa_compact.exe over build/gta_sa_original.exe to see the shift.
 - **Not landed:** MemoryMgr's CStack<int, 16> members don't move for an explicit instantiation of the three after
-  freeAlignPC (#4351's area). phones' four CAnimBlendAssociation copies come with phones.h, which reads
+  freeAlignPC (sa_modern#4351's area). phones' four CAnimBlendAssociation copies come with phones.h, which reads
   AnimBlendAssociation.h ahead of nullsub_234; neither precompiled_anim.h nor its Quaternion.h move changes phones or
   replay. Entity's CRect::Add: Rect.h at the head of precompiled_vtimer.h pushes Timer.h's records past Entity's window.
   Radar's operator+ (Vector2D.h's own order, a shared header read by every unit). CustomBuildingDNPipeline,
-  carai, Building, AEDataStream as in #4431's journal.
+  carai, Building, AEDataStream as in sa_modern#4431's journal.
 
 ## Gates
 

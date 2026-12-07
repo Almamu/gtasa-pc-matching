@@ -3,7 +3,7 @@
 Family: calls
 
 **Symptom:** the original has a big same-file function's body in place in its caller (here `CPopulation::PlaceCouple`,
-613d60, in `AddToPopulation`, 614720, #2536), the logging compiler gives the call `go=0 ... early=-1 weighted=-1`
+613d60, in `AddToPopulation`, 614720, sa_modern#2536), the logging compiler gives the call `go=0 ... early=-1 weighted=-1`
 with a `cost78` over about 460, and it looks as if some flag, pragma, `-d2` switch or rewrite of the callee could
 get the inliner to take it without `__forceinline`.
 
@@ -60,5 +60,5 @@ compiler):
 **Try:** for a callee over 450 after argument bonuses that the original expands, stop looking for a flag, pragma,
 `-d2` switch, linkage, order or call-site shape. Nothing reaches the cap. A rewrite of the callee would change its own
 out-of-line copy before it could get under 450. The original had `__forceinline` or the body written in place.
-Keep `__forceinline` tagged where no source backs it (#2536). This adds the C2 addresses and the switch list to
+Keep `__forceinline` tagged where no source backs it (sa_modern#2536). This adds the C2 addresses and the switch list to
 [11-20-0138](2026-11-20-0138-cl13-scores-no-callee-over-about-450-and-the-inline-keyword-changes-nothing-at-o2.md).

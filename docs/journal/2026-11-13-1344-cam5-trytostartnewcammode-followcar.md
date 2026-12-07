@@ -29,7 +29,7 @@
   against a limit of 20), and that goes back to the constant 0's register
   (docs/symptoms/2026-11-13-1344-the-layout-pass-copies-a-join-*). Not solved.
 
-**Decided.** The two `if`s are tagged FAKEMATCH (#2246): Android has one test joined by `||`, the code is the same
+**Decided.** The two `if`s are tagged FAKEMATCH (sa_modern#2246): Android has one test joined by `||`, the code is the same
 either way, and only the merge order says which the original had. `DEGTORAD` and `MIN` aren't tagged: the first is
 the data's own bytes (Android's decimals are off by one bit, for the maintainer to report on the Android project),
 the second is a form Android's source uses throughout and the only one that gives the original's x87 code.

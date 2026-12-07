@@ -1,7 +1,7 @@
 # 2026-11-16: SinTabel/CosTabel in radians: the cosine's bracket is backed, 6e6ef0 is one C2 temporary short (dec5)
 
 **Done:** nothing landed. fxEmitter.cpp's copies 4a1340/4a1360 (`CMaths::SinTabel`/`CosTabel` in radians) stay in
-asm. This follows dec4's notes (2026-11-16-2248, #2959) and narrows the second block down to one count.
+asm. This follows dec4's notes (2026-11-16-2248, sa_modern#2959) and narrows the second block down to one count.
 
 **The cosine's bracket has evidence.** libGTASA's rows put both bodies' code on Maths.h lines 88 (SinTabel) and 93
 (CosTabel), and their columns line up but for one place: the conversion is at column 31 in both, while the product's

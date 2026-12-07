@@ -1,4 +1,4 @@
-# 2026-11-28: #3751 (gng) the Streaming.h contradiction is Gangs.cpp's and ClothesBuilder.cpp's own IL, and nothing backs what they parsed
+# 2026-11-28: sa_modern#3751 (gng) the Streaming.h contradiction is Gangs.cpp's and ClothesBuilder.cpp's own IL, and nothing backs what they parsed
 
 **Asked (maintainer, 2026-11-28):** IplStore, pathfind and streaming want Streaming.h later in the precompiled header,
 but CGangs::ChooseGangPedModel (ex 0x6dde) has only 0x206 of room before Streaming.h's precompiled HasModelLoaded

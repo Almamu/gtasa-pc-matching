@@ -17,6 +17,6 @@ StartCoors`, `StartCoors + TargetCoors`) is numbered much later, in the order of
 first there, so it has the lower number and comes second in the add. Moving the sum ahead of the difference turned the
 z add round, which is how the rule was checked, but the original computes the sum after the tests. One direct mention
 of `StartCoors.z` anywhere in the function gives it an early number and the original's order. Android declares a
-`CVector NodeCoors` there and never uses it, so `NodeCoors.z = StartCoors.z;` (a dead store, FAKEMATCH #2182) is where
+`CVector NodeCoors` there and never uses it, so `NodeCoors.z = StartCoors.z;` (a dead store, FAKEMATCH sa_modern#2182) is where
 it went: the three members copied one by one match too, a whole `NodeCoors = StartCoors;` doesn't. So when one
 component of a vector expression is off, look for an unused Android local that could have named that member.

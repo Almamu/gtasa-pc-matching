@@ -1,6 +1,6 @@
-# 2026-12-03: #4821 (lk13) VS2005's Matching runs the original tools as VCBuild custom build steps
+# 2026-12-03: sa_modern#4821 (lk13) VS2005's Matching runs the original tools as VCBuild custom build steps
 
-**Asked:** make ide/vs2005's Matching build like vs2002 now does (#4879): gen-ide.py's `matching_steps` as per-file
+**Asked:** make ide/vs2005's Matching build like vs2002 now does (sa_modern#4879): gen-ide.py's `matching_steps` as per-file
 custom build steps (cl 13, VC6, ML, RC from deps/, with the per-unit precompiled headers), LIB and LINK on link/'s
 response files, then postlink.exe and `securom.py --apply`; Normal unchanged; verify with real VCBuild if possible.
 

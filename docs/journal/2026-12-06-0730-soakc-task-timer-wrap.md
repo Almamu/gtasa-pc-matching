@@ -1,6 +1,6 @@
-# 2026-12-06: task timers past CTimer's 32-bit wrap hang the game (GTA_FIXES, soakC, #4427)
+# 2026-12-06: task timers past CTimer's 32-bit wrap hang the game (GTA_FIXES, soakC, sa_modern#4427)
 
-A hang in PC's own code, found by a soak run of the Linux port (#4427, soakC). The matching builds don't define
+A hang in PC's own code, found by a soak run of the Linux port (sa_modern#4427, soakC). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakC's time runs put `CTimer::m_snTimeInMilliseconds` a few minutes before 2^31 and 2^32 and drove around

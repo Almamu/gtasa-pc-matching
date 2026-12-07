@@ -1,8 +1,8 @@
-# 2026-11-28: #3750/#3751 (pcho) AnimBlendNode.cpp and AEFrontendAudioEntity.cpp without the precompiled header
+# 2026-11-28: sa_modern#3750/#3751 (pcho) AnimBlendNode.cpp and AEFrontendAudioEntity.cpp without the precompiled header
 
 **Asked (maintainer, 2026-11-28):** measure the precompiled header's options for a decision (the options are in pcho's
 other entry, 2026-11-28-*-pcho-the-precompiled-headers-options-*). Open a pull request only for a clear, backed win.
-One option is: more units without the precompiled header, under the npch exception (#3750, maintainer 2026-11-25), each
+One option is: more units without the precompiled header, under the npch exception (sa_modern#3750, maintainer 2026-11-25), each
 with its evidence.
 
 **Answer:** two more units go on build.py's NO_PCH_UNITS. They pass npch's test: without the header their functions
@@ -24,7 +24,7 @@ all 473 objects, the same order as main) are as on main.
   CompressedFloat.h), and the unit's own IL is short of their offsets. InitSlerp, CompressQuaternion and
   DecompressQuaternion stay out, as with the header. Its own functions are in place either way.
 - **AEFrontendAudioEntity.cpp:** its own functions come out 1 → 0. CAEFrontendAudioEntity::AddAudioEvent comes out at
-  its place, ahead of UpdateParameters. It's one of aeh's three (#4288), which waited for the unit's CAESound() copy.
+  its place, ahead of UpdateParameters. It's one of aeh's three (sa_modern#4288), which waited for the unit's CAESound() copy.
 
 ## How they were found
 

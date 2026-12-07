@@ -1,4 +1,4 @@
-# 2026-11-18: hd45, check-relocation.py and pointers past their base section (#3169)
+# 2026-11-18: hd45, check-relocation.py and pointers past their base section (sa_modern#3169)
 
 **Done:** `check-relocation.py` explains a pointer that runs past the section of the symbol it was built from by that
 symbol's shift: the one the address is in or one within 0x100 bytes of it, or 0x1000 for an indexed memory operand's
@@ -14,4 +14,4 @@ didn't move are the same 108 as before.
   `CGangWars::GangRatingStrength` (96ab2c), and `[ecx*2 + b724de]` (744109, 7445e7) from `CPad::TempKeyState`
   (b72cb0): an index with a constant taken off it, up to 0x7d2 bytes before its array.
 
-**Next:** nothing for this check; `.bss`'s order key (#2746).
+**Next:** nothing for this check; `.bss`'s order key (sa_modern#2746).

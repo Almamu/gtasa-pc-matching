@@ -1,6 +1,6 @@
 # 2026-11-11: BoneNode_c::QuatToEuler from Android's form, and notes on four drafts
 
-**Done:** `BoneNode_c::QuatToEuler` (617080, #246) matches. The draft had been written from scratch to get its frame
+**Done:** `BoneNode_c::QuatToEuler` (617080, sa_modern#246) matches. The draft had been written from scratch to get its frame
 right; Android's body, taken as it is, gave the original's matrix half and frame at once, and what was left was the
 radian conversions of the x and z angles, which PC does in single precision (`fmul dword` by 180.0f and 1 / PI) where
 Android's `atan2(...) * 180.0f / PI` is double. Float locals `xr` and `zr`, as Android already has `yr` for the y angle,

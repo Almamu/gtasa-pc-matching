@@ -1,4 +1,4 @@
-# 2026-11-21: dat14, build.py names the functions a failing build differs in (#2746)
+# 2026-11-21: dat14, build.py names the functions a failing build differs in (sa_modern#2746)
 
 **The caveat dat13 left:** for a count shift, try-func said "matches" for 55a210 and 5f7800, and only the full link
 showed a flip. It isn't try-func. build.py prints a failing build's differences as file offsets, and `.text`'s offset

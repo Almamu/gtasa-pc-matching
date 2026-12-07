@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a copy of a precompiled inline comes out at another place among a unit's copies than the original's
-(cpo's "precompiled copies merged at another place", 101 + 37 on #3750), and you want to know where the original's
+(cpo's "precompiled copies merged at another place", 101 + 37 on sa_modern#3750), and you want to know where the original's
 precompiled.h had its header.
 
 **Try:** turn each such copy into bounds on its `.pch` offset, then intersect them across units.

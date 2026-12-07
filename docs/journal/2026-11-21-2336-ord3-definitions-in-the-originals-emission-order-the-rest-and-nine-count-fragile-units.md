@@ -1,4 +1,4 @@
-# 2026-11-21: #3750 (ord3) definitions in the original's emission order, the rest that come out closer, nine count-fragile units among them
+# 2026-11-21: sa_modern#3750 (ord3) definitions in the original's emission order, the rest that come out closer, nine count-fragile units among them
 
 **Done:** moved function definitions (whole, with the comments right above them, nothing else changed) in 44 files,
 which puts 292 of their 678 out-of-place functions in place (386 left; per file in the pull request). No byte of
@@ -9,4 +9,4 @@ that isn't ready yet, which no definition order fixes
 ([symptom](../symptoms/2026-11-21-2244-cl-13-emits-a-function-after-the-files-others-when-it-waits-for-a-callee-or-an-inline.md),
 in ord1's pull request).
 
-**Next:** what's left of #3750 is listed on the issue.
+**Next:** what's left of sa_modern#3750 is listed on the issue.

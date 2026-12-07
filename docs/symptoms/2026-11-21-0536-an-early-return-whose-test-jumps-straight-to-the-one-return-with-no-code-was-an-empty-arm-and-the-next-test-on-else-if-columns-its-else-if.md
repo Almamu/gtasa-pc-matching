@@ -9,7 +9,7 @@ goes straight there with no code of its own. `CCustomRoadsignMgr::RenderRoadsign
 depth, is at 1160:5/13.
 
 **Try:** an empty arm and an `else if`. Five columns further on is `else ` before the `if(`, so the near test is
-the far test's `else if`, and the far arm has nothing in it. uar (#3666) spliced this form into Android's file: r15c
+the far test's `else if`, and the far arm has nothing in it. uar (sa_modern#3666) spliced this form into Android's file: r15c
 gives the same code, those columns and the epilogue on the return row, where ours and Android's put it on the brace,
 and cl gives the same bytes:
 

@@ -1,6 +1,6 @@
 # 2026-11-10: three inline copies TaskBasic.cpp emits
 
-**Done:** 3 inline copies on #254's list match, compiled from files that already emit them, with no source change:
+**Done:** 3 inline copies on sa_modern#254's list match, compiled from files that already emit them, with no source change:
 
 - 62ec40: `??0CScriptedBrainTaskStoreEntry@@QAE@XZ`, from TaskBasic.cpp
 - 62ec50: `??1CScriptedBrainTaskStoreEntry@@QAE@XZ`, from TaskBasic.cpp

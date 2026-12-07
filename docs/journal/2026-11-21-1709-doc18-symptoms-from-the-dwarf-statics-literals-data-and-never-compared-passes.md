@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the DWARF-statics, literals, data and never-compared passes (doc18)
 
-**Done:** went through the rules found since doc17 (#3710): aud16 #3708, lds8 #3709, inv #3711, spl2 #3712, rvn #3713
-and its follow-up, nol5 #3714, datL #3715, rvn2 #3716, aud17 #3717, and hlp #3718 (open while this was written; its
+**Done:** went through the rules found since doc17 (sa_modern#3710): aud16 sa_modern#3708, lds8 sa_modern#3709, inv sa_modern#3711, spl2 sa_modern#3712, rvn sa_modern#3713
+and its follow-up, nol5 sa_modern#3714, datL sa_modern#3715, rvn2 sa_modern#3716, aud17 sa_modern#3717, and hlp sa_modern#3718 (open while this was written; its
 lines are cited from its branch). Each claim was checked against main at 54613fc2a: source lines, config rows, the
 original exe's code for CalcColoursForPoint (5611d1-56124d), the odd-address `.data` rows, and `git log -L` in
 Android's QuadTree.cpp.

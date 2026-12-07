@@ -1,4 +1,4 @@
-# 2026-11-16: lib11, the C runtime's last rows, DirectInput8Create and dinput8.lib's data (#2745)
+# 2026-11-16: lib11, the C runtime's last rows, DirectInput8Create and dinput8.lib's data (sa_modern#2745)
 
 **Done:** what lib1 and lib5 left in asm/ of the C runtime and the import thunks is placed. `report.py --summary`:
 C runtime 799 of 799 (it was 733 of 741, and the split adds 58 thunk rows), import thunks 160 of 160, and a new

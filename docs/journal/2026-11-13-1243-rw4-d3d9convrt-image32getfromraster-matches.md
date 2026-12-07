@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, d3d9convrt.c: D3D9Image32GetFromRaster matches; the other two leftovers read
 
-Task: rw3's leftovers in d3d9convrt.c. Claimed on #341.
+Task: rw3's leftovers in d3d9convrt.c. Claimed on sa_modern#341.
 
 **Done**
 - `D3D9Image32GetFromRaster` (7ff450, 1136 bytes) matches and is accepted. No FAKEMATCH. Two changes: the 32-bit

@@ -77,7 +77,7 @@ inline CompressedFloat CompressNormalFloat(const float f)
 }
 
 // The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
-// the original's scheduling through CColTrianglePlane::GetNormal (#2213, #2214)
+// the original's scheduling through CColTrianglePlane::GetNormal (sa_modern#2213, sa_modern#2214)
 inline float DecompressNormalFloat(const CompressedFloat i)
 {
     return (i / COMPRESSED_NORMAL_SCALE);
@@ -107,7 +107,7 @@ inline CompressedFloat8 CompressTranslationFloat8(const float f)
     return f * COMPRESSED_TRANSLATION8_SCALE;
 }
 
-// The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (#1706): re-tested 2026-11-13, it's 33
+// The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (sa_modern#1706): re-tested 2026-11-13, it's 33
 // instructions off with them and 41 without, and no matched function needs either form
 inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 {

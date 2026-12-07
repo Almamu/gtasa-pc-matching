@@ -1,7 +1,7 @@
 # 2026-11-13: rw3, d3d9convrt.c: three of the six drafts match; every RenderWare draft sorted by kind of difference
 
-Task: RenderWare's largest drafts. After effectPipesD3D9.c (#2208), d3d9vertexshader.c and d3d9dxttex.c were read
-and left (allocation, not flow), and d3d9convrt.c taken. Claimed on #341.
+Task: RenderWare's largest drafts. After effectPipesD3D9.c (sa_modern#2208), d3d9vertexshader.c and d3d9dxttex.c were read
+and left (allocation, not flow), and d3d9convrt.c taken. Claimed on sa_modern#341.
 
 **Done**
 - `D3D9RasterPalletizedSetFromImage` (800c80, 1808 bytes), `D3D9Raster24_32LinearSetFromImage` (801390, 1504) and

@@ -1,4 +1,4 @@
-# 2026-11-18: CReplay::ProcessLookAroundCam's FAKEMATCHes (#2748), notes only
+# 2026-11-18: CReplay::ProcessLookAroundCam's FAKEMATCHes (gtasa-windows-matching#8), notes only
 
 **Done:** looked again for natural forms of the two invented parts of `CReplay::ProcessLookAroundCam` (45d760): asm8's
 dead read of `CamPos.y` and `.z`, and Forward, Up and Right declared at the top of the block with `Dir *= 0.25f`. About 20

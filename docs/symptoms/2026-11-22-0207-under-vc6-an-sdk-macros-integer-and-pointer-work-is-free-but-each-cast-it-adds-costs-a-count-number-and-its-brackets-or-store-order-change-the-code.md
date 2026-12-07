@@ -5,7 +5,7 @@ Family: calls
 **Symptom:** our RenderWare C writes out what an RW 3.6 SDK macro does (`deps/rw36`'s rwcore.h, rwplcore.h, rpworld.h),
 and putting the macro back changes VC6's code in some places but not in others.
 
-**Try:** sort the macro by what it adds. rws (#3771) swept src/RenderWare against the SDK headers and measured each
+**Try:** sort the macro by what it adds. rws (sa_modern#3771) swept src/RenderWare against the SDK headers and measured each
 site with whole-file try-func, then the gates:
 
 - **Integer and pointer work is free.** These are brackets and casts round the same read or store:

@@ -12,7 +12,7 @@ or it's in `.data` among the file's function statics, in the order of their func
 **Try:** make it a static of the function that uses it. cl 13 gives each function static a COMDAT section of its
 own, laid out after the file's own sections
 ([11-20-1706](2026-11-20-1706-a-file-scope-global-moved-into-its-function-as-a-static-keeps-cl-13s-bytes-but-needs-its-own-data-row.md)).
-datG (#3679) placed three of these, all the same bytes:
+datG (sa_modern#3679) placed three of these, all the same bytes:
 
 - TaskPlayer.cpp's PC-only `fStandUpBlendDelta` (8d2ff0) comes after ProcessPlayerWeapon's and PlayIdleAnimations'
   statics (8d2fe8, 8d2fec) and before ProcessControlAI's (8d2ff4), not with the CTaskSimpleSwim statics at
@@ -44,7 +44,7 @@ datG (#3679) placed three of these, all the same bytes:
 Where in the function such a static is declared isn't shown by the layout. It renames the static's scope number,
 which only the data and alias rows see.
 
-datH (#3687) audited `envMatrixBuilding` and left it a function static by analogy only: cl 13 8-aligns a 64-byte array
+datH (sa_modern#3687) audited `envMatrixBuilding` and left it a function static by analogy only: cl 13 8-aligns a 64-byte array
 in a file's plain `.bss` too (section alignment 2**3), so a file-scope definition ahead of ObjPipeline gives the same
 layout at c02c70, and an 8-aligned place alone doesn't show a function static (CustomBuildingPipeline.cpp:369-374).
 The `.data` case does decide: TimeCycle.cpp's `TUNNEL_EXTRA_COLOUR` is a const local in Android (TimeCycle.cpp:600), but

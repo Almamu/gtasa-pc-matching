@@ -1,6 +1,6 @@
 # 2026-11-08: CAEVehicleAudioEntity's per-vehicle processing
 
-**Done:** a third part of #137, built on #990 and #1014: all 29 functions from `ProcessDummyStateTransition` (`004FCA10`)
+**Done:** a third part of sa_modern#137, built on sa_modern#990 and sa_modern#1014: all 29 functions from `ProcessDummyStateTransition` (`004FCA10`)
 to `Service` (`00502280`) are in `src/Game/Audio/AEVehicleAudioEntity.cpp`, 26 matching and 3 drafts (`ProcessDummyJet`,
 `ProcessPlayerJet` and `ProcessAIHeli`, 6, 14 and 26 bytes of scheduling). `sub_4ff900` is Android's `ProcessGenericJet`:
 both jets call it with that signature, and it sits after `ProcessDummySeaPlane` as in Android's file. The label of
@@ -15,7 +15,7 @@ initialised data. `CancelVehicleEngineSound` is inlined with a constant sound by
 uninitialised locals (Gas, Brake, FreqAdd), where Android starts them at 0. Two symptom files: factoring of float sums
 and parenthesised products moving the x87 scheduling.
 
-**Decided:** three no-op statements are a FAKEMATCH (#1058): duplicated `if`/`else` arms in `ProcessSpecialVehicle`, an
+**Decided:** three no-op statements are a FAKEMATCH (sa_modern#1058): duplicated `if`/`else` arms in `ProcessSpecialVehicle`, an
 empty `AE_BMX` arm in `JustGotOutOfVehicleAsDriver` and a redundant `return` in `ProcessDummyStateTransition`.
 
 **Next:** the three drafts, `ProcessPlayerVehicleEngine`, `AddAudioEvent(int, float)` and the Vorbis/WMA functions at the

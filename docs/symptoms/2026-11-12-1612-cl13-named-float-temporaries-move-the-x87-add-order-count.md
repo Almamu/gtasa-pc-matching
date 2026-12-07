@@ -21,6 +21,6 @@ the original shares between x's add and `Normalise`, so the count changes more t
 
 **Try:** when a function has this symptom, sweep subsets of single-use locals over values the code already computes
 (distances, squared sizes, limits), as one batch, with the add statements in Android's form. A match found that way is a
-FAKEMATCH (#2038 for Update), as nothing says the original had those locals, but it does turn the draft into a match
+FAKEMATCH (sa_modern#2038 for Update), as nothing says the original had those locals, but it does turn the draft into a match
 with Android's form for the adds. It did nothing for `CMenuManager::AdditionalOptionInput` (5773d0): see
 2026-11-12-1612-cl13-additionaloptioninput-add-order-is-not-a-period-4-count.

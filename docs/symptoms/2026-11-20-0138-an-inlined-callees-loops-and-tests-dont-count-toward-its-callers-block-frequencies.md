@@ -23,7 +23,7 @@ the caller's own text, before anything is expanded into it:
   volatile read of a location read anyway costs nothing. It never refuses inlining (cl 13 or VC6, where the cast is +1
   node). So `volatile` acts on the allocator and scheduler, not on the inliner.
 
-`CStencilShadows__ListEntities` (711760, #1525): its object walk ahead of the vehicle loop was
+`CStencilShadows__ListEntities` (711760, sa_modern#1525): its object walk ahead of the vehicle loop was
 `for (...; pObject; pObject = pNext)`, an increment `for` whose leak put the vehicle loop's `FindStencilShadowObject`
 call at 0.195 (weighted 61, inlined; only `#pragma auto_inline(off)` kept it a call). As
 `while (pObject) { pNext = ...; ...; pObject = pNext; }`, the original's form for a walk that saves the next node

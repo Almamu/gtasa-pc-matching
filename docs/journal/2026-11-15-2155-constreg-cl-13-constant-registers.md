@@ -10,11 +10,11 @@ node) on eight tiny cases (build/cr/t in the worktree, copied to the kit): every
 and the code followed the `<= 2` line in all of them.
 
 **Learned:**
-- It is VC6's rule (#2677): a constant's weight is its memory-operand uses less its loads, times the loop factor; at
+- It is VC6's rule (sa_modern#2677): a constant's weight is its memory-operand uses less its loads, times the loop factor; at
   its turn it's coloured only with weight > 0, or at weight 0 when its preferred register is free.
 - A dropped constant is split like a variable, not turned into immediates at once (11-14-1114 said otherwise).
 - New: a callee-saved register holding only constants is given back unless their score is 3 or more; that is the
-  "weight >= 3 to keep a register of its own" seen in #2451's tiny cases. It's per register, so two constants sharing
+  "weight >= 3 to keep a register of its own" seen in sa_modern#2451's tiny cases. It's per register, so two constants sharing
   one add up, and a register that also holds a variable is never given back (symptom 2145).
 - CamControl (527fa0): every constant is dropped in the first pass. The original's `mov ebp, 12h; mov ebx, 2;
   mov edi, 6` are three split pieces; ours cuts the same uses into other pieces (2's near the start has weight -4, 3's

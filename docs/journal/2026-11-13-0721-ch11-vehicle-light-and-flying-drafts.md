@@ -3,7 +3,7 @@
 **Done** (#22, Game/Vehicles/Vehicle.cpp):
 
 - `CVehicle::DoHeadLightBeam` (6e0e20) matches. The vertex loop takes its alpha from a local set ahead of the macro
-  (FAKEMATCH #2165: Android has a `?:` in the macro's argument); the five vertices written out match too.
+  (FAKEMATCH sa_modern#2165: Android has a `?:` in the macro's argument); the five vertices written out match too.
 - `CVehicle::DoVehicleLights` (6e1a60), still a draft: 2531 to 1585 bytes off, 223 to 108 aligned lines, now the
   original's size. The lights-off arm's tail lights take `bForcedOff || !bUseRR` like the other arm's, and the 16 and
   32 flags clear the left light first.

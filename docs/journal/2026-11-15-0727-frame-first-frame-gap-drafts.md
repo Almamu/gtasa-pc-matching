@@ -10,7 +10,7 @@ first difference is an operand order, not a slot.
   brackets. RenderBoatWakes (6ed9a0) still matches.
 - 5d8590 sub_5d8590: the frame now matches (36 to 8 bytes). Each sector fraction is written in both arms of the low-bit
   test. Left: vecMove's x*x/y*y order and the dot product's x term.
-- #2371 CPlane::PreRender: the three fAngle splits can't be this build's text. cl passes a named float through its
+- sa_modern#2371 CPlane::PreRender: the three fAngle splits can't be this build's text. cl passes a named float through its
   slot, as the elevators do, and the original pushes the rudder's and ailerons' angles straight from the x87 stack. The
   three FAKEMATCH comments are now notes. Android's propeller form keeps the frame and is 8 bytes off: the
   hydraulics test's load order, a temporary count. The unused ints and the bracket stay tagged.

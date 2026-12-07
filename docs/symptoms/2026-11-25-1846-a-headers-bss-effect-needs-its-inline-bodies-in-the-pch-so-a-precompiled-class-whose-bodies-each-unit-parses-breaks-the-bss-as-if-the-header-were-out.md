@@ -10,7 +10,7 @@ The same header's inlines are what hold callers elsewhere
 ([11-25-0139 (seventeen units)](2026-11-25-0139-seventeen-units-come-out-in-the-originals-order-only-with-yu-of-an-empty-precompiled-header-so-they-look-built-outside-the-games-header.md)),
 so you try to keep the class precompiled and let each unit parse the inline bodies itself.
 
-**Try:** don't split it. pchx (2026-11-25, #3750 comment 7170774523, main 3557cd16f) precompiled Timer.h's class with
+**Try:** don't split it. pchx (2026-11-25, sa_modern#3750 comment 7170774523, main 3557cd16f) precompiled Timer.h's class with
 its 20 accessors only declared, and had every unit parse their bodies right after the `.pch` (a copy of the tree,
 `~/.cache/gtasa-pc/fm/pchx/srcT/`, results `res-declT.full.txt`). Some waits went, as the bodies were now in each unit's
 own IL: Matrix.cpp went from 9 out of place to 5, handy.cpp and VehicleAnimGroupData.cpp to 0. But the other units

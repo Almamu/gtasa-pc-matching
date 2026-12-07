@@ -1,6 +1,6 @@
-# 2026-12-03: build inputs beside their tools (cfg1, #4886)
+# 2026-12-03: build inputs beside their tools (cfg1, sa_modern#4886)
 
-**Done.** Step (b) of #4886: the files of config/ that a tool reads as its input now live next to that tool.
+**Done.** Step (b) of sa_modern#4886: the files of config/ that a tool reads as its input now live next to that tool.
 - `config/postlink/iat.txt`, `config/postlink/delay-names.txt` and `config/pe-header.bin` → `tools/postlink/`,
   beside postlink.c. The patcher's third argument is now that folder (`tools\postlink`), and it reads `iat.txt`,
   `delay-names.txt` and `pe-header.bin` from it directly. build.py, postlink.py, matching.targets and the VS.NET
@@ -15,4 +15,4 @@
 tools/README.md lists the two new top-level files (deps-zip.sha256, count-windows.csv), as check-build-tools.py wants.
 
 **Next.** The SecuROM inputs (securom.csv, rewritten.csv, crack-nops.csv, steam.csv) into `tools/securom/`, then the
-bookkeeping once #4886's design is ruled on.
+bookkeeping once sa_modern#4886's design is ruled on.

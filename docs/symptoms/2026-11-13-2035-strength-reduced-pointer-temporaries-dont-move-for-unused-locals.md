@@ -8,7 +8,7 @@ Family: floats
 m_aCheckPtArray[i].m_multiSize`) has its operands the other way round from the original, the `commute` line ranks them
 as strength-reduced pointer temporaries (`[tv634$634+0]` against `[tv762$762+0]`, both 2 mod 4, a tie), and the fix of
 docs/symptoms/2026-11-13-1448-* and -1609-* (count the whole function's named locals, probe with initialised dummies)
-doesn't move them. `CCheckpoints::Update` (7229c0, FAKEMATCH #2038): 0 to 8 unused `int zzN = N;` locals at the end, and 1
+doesn't move them. `CCheckpoints::Update` (7229c0, FAKEMATCH sa_modern#2038): 0 to 8 unused `int zzN = N;` locals at the end, and 1
 to 8 unused `float zfN = playerPos.z;` locals at the top or at the end, all leave the same 4 bytes and the same `tv`
 numbers.
 

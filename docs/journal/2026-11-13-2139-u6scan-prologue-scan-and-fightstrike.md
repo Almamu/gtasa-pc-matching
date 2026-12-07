@@ -5,7 +5,7 @@
 - **Prologue and frame scan** of all 125 cl 13 game drafts (and the 53 RenderWare ones for reference), each draft's
   object from `build.py --nonmatching` against the original's bytes: ebp or esp framing, an `and esp, -8` aligned
   frame, the exception frame, the frame size, the saved registers and the order of their pushes. No draft has an aligned
-  frame or ebp framing on one side only, so #2304's lever (U6) has no other target on main. 18 game drafts differ in
+  frame or ebp framing on one side only, so sa_modern#2304's lever (U6) has no other target on main. 18 game drafts differ in
   frame size, 5 in the saved registers and 6 only in where a save is pushed.
 - **CTaskSimpleFight::FightStrike (6240b0) matches.** Its frame was 0x18 bytes short: the sphere loop's vecDelta, which
   it hands to FightHitPed by reference, was computed on the x87 stack and never stored, because FightHitPed (above it

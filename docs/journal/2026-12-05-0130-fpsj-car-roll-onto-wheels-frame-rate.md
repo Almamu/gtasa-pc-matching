@@ -1,7 +1,7 @@
-# 2026-12-05: a car on its side rolls back onto its wheels the same at every frame rate (GTA_FIXES, fpsJ, #4956)
+# 2026-12-05: a car on its side rolls back onto its wheels the same at every frame rate (GTA_FIXES, fpsJ, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsJ's static audit of src/Game for frame-rate dependence nobody had reported (the
-audit's list is on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, from fpsJ's static audit of src/Game for frame-rate dependence nobody had reported (the
+audit's list is on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): an Infernus on LS airport's south runway
 (1500, -2593.5), CJ put in as its driver, then at t 1 s the car laid on its side (rolled 90 degrees, lifted 0.6 m,

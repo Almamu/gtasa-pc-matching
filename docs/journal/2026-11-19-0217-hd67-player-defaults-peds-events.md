@@ -1,4 +1,4 @@
-# 2026-11-19: hd67, Game/Peds', Game/Event's and Game/EventHandler's calls without explicit default arguments (#3358)
+# 2026-11-19: hd67, Game/Peds', Game/Event's and Game/EventHandler's calls without explicit default arguments (sa_modern#3358)
 
 **Done:** the 106 calls of Game/Peds (48), Game/Event (33) and Game/EventHandler (25) passing a default explicitly
 drop it, as `tools/check-defaults.py --check calls` lists them: the FindPlayer helpers' `-1` and FindPlayerVehicle's

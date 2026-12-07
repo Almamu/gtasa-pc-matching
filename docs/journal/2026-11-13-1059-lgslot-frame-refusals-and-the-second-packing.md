@@ -1,6 +1,6 @@
 # 2026-11-13: the frame log's refused slots and second packing (lgslot)
 
-**Done:** on top of sp1's frame log (#2154) and fr1's `tools/frame-model.py` (#2171), what #2170 had beyond them,
+**Done:** on top of sp1's frame log (sa_modern#2154) and fr1's `tools/frame-model.py` (sa_modern#2171), what sa_modern#2170 had beyond them,
 in their line names:
 
 - Each `frame var` line ends with `refused:` and the slots that turned the variable down, in the order tried, as

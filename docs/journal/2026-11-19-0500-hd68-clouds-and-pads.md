@@ -1,4 +1,4 @@
-# 2026-11-19: hd68, clouds.cpp's `.data` from source, and two 4-byte pads (#2746)
+# 2026-11-19: hd68, clouds.cpp's `.data` from source, and two 4-byte pads (sa_modern#2746)
 
 **Done:**
 - **clouds.cpp**: the file's `.data` is in the DWARF's line order, as the original's is (8d5370-8d579c): `BowRed`,

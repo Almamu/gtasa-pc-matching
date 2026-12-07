@@ -1,7 +1,7 @@
 # 2026-11-06: CAnimBlendSequence
 
-**Done:** 17 functions of `src/Game/Animation/AnimBlendSequence.cpp` from source: the 11 of #102 that have a caller, and six
-that `config/functions.csv` gives to `AnimBlendHierarchy.cpp` (#101) though they're this class's or its inlines: 4d0b70 to
+**Done:** 17 functions of `src/Game/Animation/AnimBlendSequence.cpp` from source: the 11 of sa_modern#102 that have a caller, and six
+that `config/functions.csv` gives to `AnimBlendHierarchy.cpp` (sa_modern#101) though they're this class's or its inlines: 4d0b70 to
 4d0bc0 and the constructor.
 
 **Learned:** `RemoveQuaternionFlips` needs the temporaries of `DotProduct(CQuaternion, CQuaternion)`, and `SetNumFrames` two calls

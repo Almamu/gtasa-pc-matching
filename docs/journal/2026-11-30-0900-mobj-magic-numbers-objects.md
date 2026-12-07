@@ -1,10 +1,10 @@
-# 2026-11-30: (mobj) magic numbers: objects (#4525, part of #4452)
+# 2026-11-30: (mobj) magic numbers: objects (sa_modern#4525, part of gtasa-windows-matching#32)
 
 ## Done
 
 - `Objects/Object.h`, all marked `// real name unknown`:
   - `MAX_TEMP_OBJECTS` (150) and `MAX_TEMP_OBJECTS_FOR_TOWELS` (145): CObject::nNoTempObjects' caps, which
-    ProcObjects.cpp uses here and the vehicles', tasks' and water's code can use (#4498 asked for them);
+    ProcObjects.cpp uses here and the vehicles', tasks' and water's code can use (sa_modern#4498 asked for them);
   - `NUM_TEMP_OBJECTS_TO_FREE` (5): what CObject::Create frees when the pool is full;
   - `OBJECT_HEALTH_FULL`, `OBJECT_ANGLE_NOT_SET` (-1001) and `OBJECT_ANGLE_SET_ABOVE` (-1000) for a door's
     m_fOriginalAngle, `OBJECT_FADE_OUT_STEP`, `COVER_OBJECT_MIN/MAX_HEIGHT`;

@@ -1,14 +1,14 @@
-# 2026-11-29: #3751 (fea) Frontend's held copies: GETTIMEINMILLISECONDS ahead of controllerconfig.h, and script12's Timer.h gap
+# 2026-11-29: sa_modern#3751 (fea) Frontend's held copies: GETTIMEINMILLISECONDS ahead of controllerconfig.h, and script12's Timer.h gap
 
-**Asked (the maintainer, #3751):** Frontend.obj's held copies (GETTIMEINMILLISECONDS and CMousePointerStateHelper(),
+**Asked (the maintainer, sa_modern#3751):** Frontend.obj's held copies (GETTIMEINMILLISECONDS and CMousePointerStateHelper(),
 about 5 KB of the LINK 7 image) and script12's (IsCamTrackScriptRunning, IsCamMoveScriptRunning). wp5 bounded them by
 Timer.h's and Pad.h's `.pch` offsets, and Timer.h can't move later in the list (wp1, wp6, pchz). So measure each unit's
 own IL ahead of those copies against what the original's placement implies, find what makes the gap, and fix it with
 backed changes. Land an arbitrary include of the right size only as a FAKEMATCH, if it pays clearly. Also measure
-Frontend.cpp and script12.cpp in EMPTY_PCH_UNITS (#4346), as numbers for the user.
+Frontend.cpp and script12.cpp in EMPTY_PCH_UNITS (sa_modern#4346), as numbers for the user.
 
-**Answer:** Frontend's gap is Frontend.h's own order. It lands with two include lines tagged FAKEMATCH (#4361) and
-#4262's tagged call moved into the constructor. No text of script12's own can close its gap. On main 783f68e7a (after #4359, #4362 and #4363):
+**Answer:** Frontend's gap is Frontend.h's own order. It lands with two include lines tagged FAKEMATCH (sa_modern#4361) and
+gtasa-windows-matching#20's tagged call moved into the constructor. No text of script12's own can close its gap. On main 783f68e7a (after sa_modern#4359, sa_modern#4362 and sa_modern#4363):
 - copies out of order (seq2) **194 → 193**, own functions out of place **4 = 4**;
 - `.text` in place 0x4218fa → **0x422cce** (99.12% → 99.23%);
 - LINK 7 image **47,867 → 42,551** bytes differ (patched **46,322 → 41,006**), -5,316. Frontend.obj's share goes
@@ -16,7 +16,7 @@ Frontend.cpp and script12.cpp in EMPTY_PCH_UNITS (#4346), as numbers for the use
 - `.bss` the same in all 473 objects (bssdump), every function's bytes the same, the build `matches`, SecuROM refusals
   16 = 16.
 
-The same change on 57c29bc18 (before #4359) gave the same -5,316 (63,687 → 58,371), 200 → 199 copies. The trials
+The same change on 57c29bc18 (before sa_modern#4359) gave the same -5,316 (63,687 → 58,371), 200 → 199 copies. The trials
 below were measured there.
 
 ## Frontend: the gap
@@ -36,7 +36,7 @@ below were measured there.
   SetDefaultPreferences, defined later, so it's held too, and the held pass gives GETTIMEINMILLISECONDS, CMenuManager(),
   Initialise, in the original's order. Defined last, as before, it came out in pass 1, ahead of the held copy.
 
-## Frontend: what the fix costs elsewhere (FAKEMATCH #4361)
+## Frontend: what the fix costs elsewhere (FAKEMATCH sa_modern#4361)
 
 Frontend.h's new order also holds GETTIMEINMILLISECONDS in Radar.cpp and Frontend_PC.cpp, and with it the functions
 that inline it: Radar's DrawLegend and DrawYouAreHereSprite, Frontend_PC's DrawContollerScreenExtraText and
@@ -47,7 +47,7 @@ four in place.
   theirs. The original's Radar.cpp and Frontend_PC.cpp had more IL of their own ahead of Frontend.h, and no text says
   what it was.
 - Pad.h, which both files read already, is enough when it's moved ahead of Frontend.h. Right after Frontend.h or after
-  Menus.h isn't enough. Each line is tagged `// FAKEMATCH (#4361)` (Radar.cpp:3-12, Frontend_PC.cpp:1-6). Radar's Pad.h
+  Menus.h isn't enough. Each line is tagged `// FAKEMATCH (sa_modern#4361)` (Radar.cpp:3-12, Frontend_PC.cpp:1-6). Radar's Pad.h
   was already placed by IL, for CalculateCachedSinCos; it now has to go one line earlier.
 
 ## Frontend: CMousePointerStateHelper()
@@ -60,8 +60,8 @@ An empty in-class body is held only by a reference to a body defined after it. B
   the class.
 
 So the original's constructor was held, most likely by a call. Init's copy (572d90) already needs a call that no text
-has: #4262 tags `MousePointerStateHelper.Init();` in SetDefaultPreferences. That call moves into the constructor,
-still tagged #4262 (src/Game/Core/Pad.h:51-55), so the one call explains both copies. It doesn't reach the original's
+has: gtasa-windows-matching#20 tags `MousePointerStateHelper.Init();` in SetDefaultPreferences. That call moves into the constructor,
+still tagged gtasa-windows-matching#20 (src/Game/Core/Pad.h:51-55), so the one call explains both copies. It doesn't reach the original's
 order: Pad.h's class is parsed after Frontend.h's GETTIMEINMILLISECONDS, so the held pass gives GETTIMEINMILLISECONDS,
 then the constructor, the other way round from the original's. That's 32 bytes, against about 5 KB with the
 constructor at the head.
@@ -102,7 +102,7 @@ its single include moves (6,484 variants) was stopped unfinished, past the 20-mi
   bytes. script12: 5 → 5, +1. Not worth a list entry.
 - **E2:** Frontend_PC.cpp under the empty `.pch` gives the same as its Pad.h line (no Timer.h record to wait on). Radar.cpp
   under it changes its `.rdata` order, so the build stops matching. So the empty `.pch` would only replace the Frontend_PC
-  half of #4361, and that needs the user's ruling.
+  half of sa_modern#4361, and that needs the user's ruling.
 
 ## Count room
 

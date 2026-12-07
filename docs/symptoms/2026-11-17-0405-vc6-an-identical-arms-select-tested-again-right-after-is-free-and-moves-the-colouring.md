@@ -8,7 +8,7 @@ order, scope or spelling moves the registers.
 
 **Try:** write the copy as an identical-arms `?:` on the flag the next statement tests:
 `RwUInt32 i = useTexCoords ? numVertices : numVertices;`. VC6 forwards copies through merges, so such a `?:` only
-survives where a test of the same value follows (r75f's limit on #2993's rule): here the following `if (useTexCoords)`
+survives where a test of the same value follows (r75f's limit on sa_modern#2993's rule): here the following `if (useTexCoords)`
 takes the `?:`'s own test, so there is no extra compare, but the IL keeps the select's merge, which changes the
 pieces. In `rxD3D9SubmitNode` (80e270) it took the SDK object's whole colouring (zero in ebx, vertices in memory,
 primCount in esi): 223 -> 73 raw, 57 -> 9 with registers and slots masked. Any condition that isn't tested next

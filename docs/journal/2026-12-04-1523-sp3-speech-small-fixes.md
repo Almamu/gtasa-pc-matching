@@ -1,4 +1,4 @@
-# 2026-12-04: speech: fleeing criminals, CJ's after-sex comment, crash comments, the drugged homie's refusal (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: speech: fleeing criminals, CJ's after-sex comment, crash comments, the drugged homie's refusal (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** Four of SilentPatch's speech fixes, each a line or two of game code, rewritten as plain source under
 `GTA_FIXES` (SilentPatch for GTA SA, MIT, by Silent, used with his permission): "criminals running away from cops will
@@ -29,4 +29,4 @@ includes a failed probability roll, which then gets a second roll for the generi
 **Checked** by reading: the four sites, the context mappings (read from `gSpeechContextLookup` with a script) and the
 original's bytes at the addresses above. Nothing was played or heard (the headless build has no audio).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

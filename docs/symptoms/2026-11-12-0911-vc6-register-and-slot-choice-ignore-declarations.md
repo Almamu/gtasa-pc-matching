@@ -12,7 +12,7 @@ and raster ebp; pixelFormat and stride, and numBlocks and block, were in each ot
 
 **What didn't move them:** swapping the declarations (raster before convert, pixelFormat after stride, numBlocks before
 block), renaming locals, `raster = NULL` at the declaration, and 32 more prototypes ahead of the function. Each gave
-the same bytes, so cl 13's rule that the symbol number mod 64 orders registers (#693) doesn't carry over to VC6.
+the same bytes, so cl 13's rule that the symbol number mod 64 orders registers (sa_modern#693) doesn't carry over to VC6.
 
 **What did:** changes to the code itself. Making a DXT1 block's `bits` a `RwUInt32` (with `(RwUInt8)(bits & 0x3) ==
 0x3`, which gives the original's `and ebx, 3` / `cmp bl, 3` / `shr eax, 2`) put pixelFormat, stride, numBlocks and block

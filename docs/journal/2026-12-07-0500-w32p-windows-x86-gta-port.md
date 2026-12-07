@@ -1,21 +1,21 @@
-# 2026-12-07: the 32-bit Windows release built with GTA_PORT (w32p, #4427)
+# 2026-12-07: the 32-bit Windows release built with GTA_PORT (w32p, sa_modern#4427)
 
 The user's decision (2026-12-07): the 32-bit Windows release is an "everything enabled" build, `GTA_PORT` on as in the
-64-bit Windows release, not only `GTA_FIXES`. The matching exe stays build-it-yourself. #5462 (lang1's language list,
+64-bit Windows release, not only `GTA_FIXES`. The matching exe stays build-it-yourself. sa_modern#5462 (lang1's language list,
 `GTA_PORT`) was the immediate reason: until now the 32-bit release offered PC 1.0's English and Spanish only.
 
 **Change.** `tools/modern.py --port` defines `GTA_PORT` for the x86 build (compile-only into `build/modern-port/`;
 with `--link`, `-port` after the folder's other suffixes). `--x64` is a port build already, so `--port` changes
 nothing there. `release.yml`'s windows-x86 job runs `modern.py --link --opt --fixes --port` and packages
 `build/modern-opt-fixes-port/`; `.github/release/windows-x86.txt` says what's enabled and takes the 64-bit README's
-language paragraph (the "as PC 1.0's US exe" note of #5462 is no longer true). `--link --opt --fixes` without `--port`
+language paragraph (the "as PC 1.0's US exe" note of sa_modern#5462 is no longer true). `--link --opt --fixes` without `--port`
 is unchanged for whoever wants `GTA_FIXES` alone.
 
 **What `GTA_PORT` changes in the 32-bit Windows exe** (every `defined(GTA_PORT)` a Windows build reaches, about 200 in
 79 files; none needed a change to build: 470 files compile, 618 objects link, as without it):
-- Inline asm as intrinsics or C (#4472): osw.cpp's cpuid and rdtsc, RenderWare's `cpuext.c` (portcpu.h). RenderWare's
+- Inline asm as intrinsics or C (sa_modern#4472): osw.cpp's cpuid and rdtsc, RenderWare's `cpuext.c` (portcpu.h). RenderWare's
   SSE and x87 matrix and vector multiplies (ssematml.c, the skin plugin's ssematbl.c and x86matbl.c) are left out:
-  d3d9device.c hands RenderWare its own C multiplies (bamatrix.c's row-safe one, #4927) and the skin node blends with
+  d3d9device.c hands RenderWare its own C multiplies (bamatrix.c's row-safe one, sa_modern#4927) and the skin node blends with
   the generic C. d3d9device.c also leaves out `_rwProcessorInitialize`'s flush-to-zero in MXCSR and the per-camera x87
   single-precision control word: clang's i686 code does its float maths in SSE (its default CPU has SSE2).
 - PC's `__ftol2` results where clang's conversion differs (dma.h's `ClFtol`, about 30 sites: replay packing, car AI
@@ -25,7 +25,7 @@ is unchanged for whoever wants `GTA_FIXES` alone.
 - Pointers through pointer-sized integers (RenderWare's heap alignment, the skin and hanim matrices, DXT blocks,
   render-state values, FileMgr's handles as the FILE pointer shifted right a bit): the same values on x86.
 - The menu: the Antialiasing setting's 8x, 16x and FXAA levels (FXAA is the OpenGL and Vulkan renderers'; on D3D9 it's
-  no multisampling), and #5462's language list.
+  no multisampling), and sa_modern#5462's language list.
 - Pools.h's vehicle slot: unchanged on x86 (its `GTA_PORT` branch is for 64-bit targets only).
 
 **asm/ isn't affected.** The x86 link still assembles HASP4's code and data (`asm/text/00401000_MD5Init.asm`,

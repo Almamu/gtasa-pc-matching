@@ -36,7 +36,7 @@ Weapon.cpp, Collision.cpp and Matrix.cpp change nothing.
 unit in turn. The wait goes away up to the line just before the header that brings in the waiting inline. Then look at
 what the original could have had ahead of it.
 
-**Matrix.cpp is freed by an empty precompiled header (pchm, #3750).** Its waits on Maths.h's `Sin` and `Cos` go
+**Matrix.cpp is freed by an empty precompiled header (pchm, sa_modern#3750).** Its waits on Maths.h's `Sin` and `Cos` go
 with `/Yu` of an empty header (12 to 2 out of place, same bytes), and so do 16 more units' waits. player.cpp,
 TaskAttack.cpp, Weapon.cpp, Collision.cpp, pickups.cpp and carctrl.cpp don't change, as what they wait for now isn't a
 precompiled inline

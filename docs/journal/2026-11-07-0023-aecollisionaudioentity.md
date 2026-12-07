@@ -1,6 +1,6 @@
 # 2026-11-07: Part of CAECollisionAudioEntity
 
-**Done.** Nine functions match (#115): `Reset`, `UpdateParameters`, `GetSurfaceHardnessVolumeOffset`, `GetCollisionSoundStatus`,
+**Done.** Nine functions match (sa_modern#115): `Reset`, `UpdateParameters`, `GetSurfaceHardnessVolumeOffset`, `GetCollisionSoundStatus`,
 `ChooseCollisionSoundID`, `AddCollisionSoundIDToHistory`, `AddCollisionSoundToList`, `PlayBulletHitCollisionSound` and
 `ReportBulletHit`. `UpdateLoopingCollisionSound` (`sub_4da540`), `PlayOneShotCollisionSound` (`sub_4db150`) and
 `PlayLoopingCollisionSound` (`sub_4db450`) were tried once from Android's and are far off, in frame and block layout, so they

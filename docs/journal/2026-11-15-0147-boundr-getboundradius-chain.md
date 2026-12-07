@@ -1,6 +1,6 @@
 # 2026-11-15: CEntity::GetBoundRadius through CModelInfo::GetBoundingBox(i) (boundr)
 
-**Done:** #2548's audit named CEntity::GetBoundRadius as the next shared header difference. libGTASA's DWARF has it
+**Done:** sa_modern#2548's audit named CEntity::GetBoundRadius as the next shared header difference. libGTASA's DWARF has it
 after CEntity's class (Entity.h def 512, its one row at 520:36) and inlines, at every caller, CModelInfo::GetBoundingBox(int)
 -> GetModelInfo + CBaseModelInfo::GetBoundingBox, then CBoundingBox::GetBoundRadius. Column 36 is `m_nModelIndex` in a
 tab-indented `return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();`, which is Android's Entity.h text.
@@ -12,10 +12,10 @@ defining it where it's used, since putting it in Entity.h would cost symbols in 
   so GetBoundRect and ProcessShiftSectorList, which come before the old place, can inline it. Camera.cpp and
   Entity.cpp already had it, so only the body changed there.
 - The full build matches, try-func --all fails 0 (nothing flipped, Camera.cpp's 518500/51a740/51b120 included) and
-  rank-drafts gives the same counts for all 16 drafts in these units before and after. After merging main (#2544),
+  rank-drafts gives the same counts for all 16 drafts in these units before and after. After merging main (sa_modern#2544),
   GenerateOneRandomCar (430050), which calls GetBoundRadius, still matches.
 
-**#454 retried under the chain:** 5f3880 LiesInsideBoundingBox and 5f3970 IsEntityBlockingTarget are still 4 bytes
+**sa_modern#454 retried under the chain:** 5f3880 LiesInsideBoundingBox and 5f3970 IsEntityBlockingTarget are still 4 bytes
 off each (2 instructions: the loop DotProduct's y term loads the normal first where the original loads the
 position first) in Android's text. The chain changes nothing for them: every probe below gives the same result with
 main's GetColModel body.
@@ -32,5 +32,5 @@ main's GetColModel body.
 
 **Next:** the two sites differ by one C2 temp node in each function, and neither is the GetBoundRadius chain.
 Something shared both functions inline the same way (GetPosition, ComputeEntityBoundingBoxPlanes ->
-ComputeEntityBoundingBoxPlanesUncachedAll, DotProduct) is the next suspect. #2548's placement-only differences are
+ComputeEntityBoundingBoxPlanesUncachedAll, DotProduct) is the next suspect. sa_modern#2548's placement-only differences are
 unaffected by this change.

@@ -2,26 +2,26 @@
 
 **Done:** the functions below, none of which had a draft or a row in config/matched (the full list by kind is in
 2026-11-16-2108-dec1). Each is a free function with its placeholder name, appended at the end of its file so no symbol
-moves ahead of anything already there, and tagged FAKEMATCH under one cleanup issue per file, in #2887's form:
+moves ahead of anything already there, and tagged FAKEMATCH under one cleanup issue per file, in sa_modern#2887's form:
 
 | File | Functions | Issue |
 |---|---|---|
-| Frontend.cpp | 572d90, 572e90 (`ret`) | #2915 |
-| Radar.cpp | 585fe0 (`ret`) | #2916 |
-| hud.cpp | 588800 (`int f(int n)`: 1 for 10 to 15, the gift-slot weapon types; `if`/`return 1`/`return 0`), 589260, 58aa40 (`ret`) | #2917 |
-| CivilianPed.cpp | 5ddb60 (`return false`) | #2918 |
-| EmergencyPed.cpp | 5de330 (`ret`) | #2919 |
-| Ped.cpp | 5e0190 (`ret 4`) | #2920 |
-| PedFight.cpp | 5f0050 (`ret 4`) | #2921 |
-| PedIntelligence.cpp | 5feba0 (`return false`, `ret 4`), 5fec80 (`ret`) | #2922 |
-| PlayerPed.cpp | 609f70 (`ret`) | #2887 (commented there) |
-| skeleton.cpp | 6193e0 (`ret`) | #2923 |
-| Heli.cpp | 6c4640 (`ret`) | #2924 |
-| StencilShadows.cpp | 70f9a0 (`ret`) | #2925 |
-| MemoryMgr.cpp | 72f380 (`return CreateSemaphoreA(NULL, 1, 1, NULL)`; `fuckoff` is the IDA database's name), 72f390, 72f3a0 (`ret`) | #2926 |
-| Weapon.cpp | 73b290 (`ret`) | #2927 |
-| WeaponEffects.cpp | 742a80 (`ret`) | #2928 |
-| osw.cpp | 747150 (`*p & ~0x20000000`, a WM_KEY lParam with its context bit cleared) | #2929 |
+| Frontend.cpp | 572d90, 572e90 (`ret`) | sa_modern#2915 |
+| Radar.cpp | 585fe0 (`ret`) | sa_modern#2916 |
+| hud.cpp | 588800 (`int f(int n)`: 1 for 10 to 15, the gift-slot weapon types; `if`/`return 1`/`return 0`), 589260, 58aa40 (`ret`) | sa_modern#2917 |
+| CivilianPed.cpp | 5ddb60 (`return false`) | sa_modern#2918 |
+| EmergencyPed.cpp | 5de330 (`ret`) | sa_modern#2919 |
+| Ped.cpp | 5e0190 (`ret 4`) | sa_modern#2920 |
+| PedFight.cpp | 5f0050 (`ret 4`) | sa_modern#2921 |
+| PedIntelligence.cpp | 5feba0 (`return false`, `ret 4`), 5fec80 (`ret`) | sa_modern#2922 |
+| PlayerPed.cpp | 609f70 (`ret`) | sa_modern#2887 (commented there) |
+| skeleton.cpp | 6193e0 (`ret`) | sa_modern#2923 |
+| Heli.cpp | 6c4640 (`ret`) | sa_modern#2924 |
+| StencilShadows.cpp | 70f9a0 (`ret`) | sa_modern#2925 |
+| MemoryMgr.cpp | 72f380 (`return CreateSemaphoreA(NULL, 1, 1, NULL)`; `fuckoff` is the IDA database's name), 72f390, 72f3a0 (`ret`) | sa_modern#2926 |
+| Weapon.cpp | 73b290 (`ret`) | sa_modern#2927 |
+| WeaponEffects.cpp | 742a80 (`ret`) | sa_modern#2928 |
+| osw.cpp | 747150 (`*p & ~0x20000000`, a WM_KEY lParam with its context bit cleared) | sa_modern#2929 |
 
 MemoryMgr.cpp includes `<windows.h>` just above 72f380, at the end of the file, as nothing else in it uses the Windows
 API; nothing follows it, so nothing else in the file can see the difference.

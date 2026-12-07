@@ -1,7 +1,7 @@
-# 2026-11-19: dec3, #1062: a class for each replay packet type
+# 2026-11-19: dec3, sa_modern#1062: a class for each replay packet type
 
 **Done:** under the maintainer's ruling of 2026-11-19, each packet type this binary's labels don't name now has a class
-of its own in replay.h, named under #3299's rule with "real name unknown" comments:
+of its own in replay.h, named under sa_modern#3299's rule with "real name unknown" comments:
 
 - the vehicle packets: `CPacketBikeUpdate` (2), `CPacketBmxUpdate` (15), `CPacketHeliUpdate` (16),
   `CPacketPlaneUpdate` (17) and `CPacketTrainUpdate` (18). Each is derived from `CPacketVehicleUpdate`, with its own
@@ -13,7 +13,7 @@ of its own in replay.h, named under #3299's rule with "real name unknown" commen
   `CPacketMisc` (12), `CPacketDeletedVehicle` (13) and `CPacketDeletedPed` (14).
 
 All by-offset reads and writes now use members. The only offset reads left are in the `if (bDebug)` probe of
-PlayBackThisFrameInterpolation, which is #2781's. config/matched and config/aliases carry the new decorated names. The bytes are the same:
+PlayBackThisFrameInterpolation, which is gtasa-windows-matching#9's. config/matched and config/aliases carry the new decorated names. The bytes are the same:
 `try-func.py` on replay.cpp gives 0 failed, and so does the full build.
 
 **Learnt:** where the classes go is decided by Camera.cpp's count windows, as replay.h reaches it. With the classes in

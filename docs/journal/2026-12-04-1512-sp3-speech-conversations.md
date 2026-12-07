@@ -1,4 +1,4 @@
-# 2026-12-04: speech: weather conversations and the "where you from" reply (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: speech: weather conversations and the "where you from" reply (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** SilentPatch's "pedestrians can now initiate conversations about the weather, and CJ can respond to their
 comments correctly" and "hostile gangsters now further respond to CJ's positive response to a 'Where are you from'
@@ -37,4 +37,4 @@ with a file-static flag that makes `GetSoundAndBankIDs` take `MOOD_CD`; a yes to
 the original's bytes at the addresses above. No conversation was played (the headless build has no audio, and a
 conversation needs the player's pad).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

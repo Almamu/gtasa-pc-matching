@@ -1,8 +1,8 @@
 # 2026-11-21: symptoms from the include-order, DWARF-locals, data and unspliced passes (doc17)
 
-**Done:** went through the rules found since doc16 (#3699): pay10 #3698, rmt #3701, datJ #3702, nol3 #3703, rsw4
-#3705, nol4 #3706, datK #3707 and spl (no PR), checking each claim against main at cb7024ad1 (source lines, data
-rows, build.py) and lds8's #3709 where it applies one of them. crV (#3704) wrote its own file (`2026-11-21-1223-*`),
+**Done:** went through the rules found since doc16 (sa_modern#3699): pay10 sa_modern#3698, rmt sa_modern#3701, datJ sa_modern#3702, nol3 sa_modern#3703, rsw4
+sa_modern#3705, nol4 sa_modern#3706, datK sa_modern#3707 and spl (no PR), checking each claim against main at cb7024ad1 (source lines, data
+rows, build.py) and lds8's sa_modern#3709 where it applies one of them. crV (sa_modern#3704) wrote its own file (`2026-11-21-1223-*`),
 so it's extended here rather than repeated.
 
 New files:
@@ -35,7 +35,7 @@ documented as the section's when build.py treats it as the slot. rmt found the f
 results, and datK found the second when its build failed by 93078 bytes.
 
 **Decided:** the rules that only restate a measurement of one PR stay in the journal rather than becoming files:
-rmt found no open FAKEMATCH tag blocked by a count alone, and #3622 still needs -3..-11 or about +51 in Camera with
+rmt found no open FAKEMATCH tag blocked by a count alone, and sa_modern#3622 still needs -3..-11 or about +51 in Camera with
 nothing backed.
 
 **Next:** leads left by these passes. nol4: RenderWeaponPedsForPC's DWARF block at 563:17 suggests an early-out arm,

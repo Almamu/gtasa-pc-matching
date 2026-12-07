@@ -9,7 +9,7 @@ only, on the four drafts that were rotation-heavy and not claimed in the six hou
 **Learned:** the drafts where renames are most of the gap are 745920 (22 of 26), 60dc50 (34 of 50), 4dfe30, 4d47f0,
 6ee5a0, 4c8e60, 63e990 and 436540; in 710310, 527fa0, 45f380, 42de80, 426ef0 and 6aab50 renames are under half, with
 frame, loop-shape or colouring differences ahead of them. None of the four looked at has a lone integer move ahead of
-its turn, as 738b20 had (#2578):
+its turn, as 738b20 had (sa_modern#2578):
 - 745920 and 4d47f0 turn at a flag's `& 1`: everything before it is the same, the last scratch register both take is a
   `lea eax` for a call's argument, and the original then takes the next register (ecx / cl) where ours takes al. In
   4d47f0 the instructions are otherwise the same, so it's the register, not the form, that turns.

@@ -8,7 +8,7 @@ where the original has `je` after `fnstsw ax; test ah, 41h`.
 
 **Try:** take the sense that gives PC's branch. Both forms fit the rows, so they can't decide, but cl's x87 compare
 branches differently for `x > k` and `x <= k`. `CGroupEventHandler::ComputeFleePedResponse`
-(5fa130, epi4 #3576): libGTASA has the loop at depth 2, in a block. Both of these put it there, and only the first
+(5fa130, epi4 sa_modern#3576): libGTASA has the loop at depth 2, in a block. Both of these put it there, and only the first
 gives cl's bytes:
 
 ```cpp

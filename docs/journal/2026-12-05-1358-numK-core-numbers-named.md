@@ -1,6 +1,6 @@
-# 2026-12-05: (numK) the core, front end and streaming files' numbers named (#4452)
+# 2026-12-05: (numK) the core, front end and streaming files' numbers named (gtasa-windows-matching#32)
 
-Sixteen small Core, Maths, win, FrontEnd and cdstream files had 3-7 counted literals each and no #4452 note.
+Sixteen small Core, Maths, win, FrontEnd and cdstream files had 3-7 counted literals each and no gtasa-windows-matching#32 note.
 
 ## Done
 
@@ -18,7 +18,7 @@ Sixteen small Core, Maths, win, FrontEnd and cdstream files had 3-7 counted lite
   .dat name and white; zones.h's 10 gangs (PedType.h's NUM_GANGS, not included) and bit-field widths; Entity.h's
   bit-field widths and WindTabel's 16; Debug.h's text buffer and gString2; event.cpp's keys below 255 and
   LastFiveKeyPresses; loadingscreen.h's message sizes; Frontend.h's MAX_PATH; eecdstream_osw.cpp's name size,
-  semaphore count and thread stack. hud.h's existing comments on its 400 and 7 are tagged (#4452).
+  semaphore count and thread stack. hud.h's existing comments on its 400 and 7 are tagged (gtasa-windows-matching#32).
 - `#define`s and existing names only, no new includes. Same bytes.
 
 `tools/bare-literals.py --per-file`: FileMgr.cpp 5 → 0, references.cpp 3 → 0, event.cpp 5 → 3; the others keep

@@ -1,4 +1,4 @@
-# 2026-12-01: a Vulkan backend for RWMBR's render queue, rq/vulkan (rv1, #4687)
+# 2026-12-01: a Vulkan backend for RWMBR's render queue, rq/vulkan (rv1, sa_modern#4687)
 
 **Done:**
 
@@ -9,13 +9,13 @@
   flipped while drawing, depth mapped to 0..w, GL's CCW is Vulkan's CW), the swap's pass turns the back buffer up
   through PC's gamma table, shaders are `RQES2ShaderBuilder.cpp`'s GLSL ES turned into GLSL 4.50 and compiled with
   shaderc (once per source, so per flag set), pipelines cached by shader, vertex layout, topology, blend and depth.
-- The glue is split along the backends (as rv3's #4685 plan wants): `glue/rwmbr_os.cpp` keeps the OS layer, the
+- The glue is split along the backends (as rv3's sa_modern#4685 plan wants): `glue/rwmbr_os.cpp` keeps the OS layer, the
   start-up and what both share (the back buffer's size, the screenshot frames and writer, the gamma table, vsync);
   GL's context, back buffer and swap moved unchanged into `glue/rwmbr_gl.cpp`; `PortRendererCreateContext` and
   `PortRendererMakeCurrent` are each backend's. `RQCaps` and `RQMaxBones` moved from `RQES2Misc.cpp` to
   `rq/RenderQueue.cpp`. The window is made with `SDL_WINDOW_VULKAN` in a Vulkan build (`GTASA_PORT_VULKAN` on
   `window_sdl2.cpp`, with `PortWindowCreateVulkanSurface`).
-- nix/linux-port-shell.nix: vulkan-loader, vulkan-headers and shaderc (the user's OK in #4683), and `VK_DRIVER_FILES`
+- nix/linux-port-shell.nix: vulkan-loader, vulkan-headers and shaderc (the user's OK in sa_modern#4683), and `VK_DRIVER_FILES`
   set to Mesa's lavapipe. No validation layers.
 
 **GL against Vulkan** (lavapipe, LLVM 21, 256 bits; both builds with the scene hook, each run with
@@ -36,7 +36,7 @@ game's rand at a different place in every run (two GL runs of it differ by 7.6 t
 same. The front end frames 2500 also agree (|A-B| 0.0 by region); the frames in the movies and the intro cutscene
 differ in timing only.
 
-**Left** (sub-issues of #4682): #4716 memory sub-allocation and device-local buffers (one allocation per resource
-today), #4717 on-disk SPIR-V and pipeline caches (first-use stalls on lavapipe), #4718 the render check, window
-screenshots and CI, #4719 x86-64/aarch64/macOS (MoltenVK has no triangle fans) and real GPUs. The runtime choice
-between the backends is #4685 (rv3).
+**Left** (sub-issues of sa_modern#4682): sa_modern#4716 memory sub-allocation and device-local buffers (one allocation per resource
+today), sa_modern#4717 on-disk SPIR-V and pipeline caches (first-use stalls on lavapipe), sa_modern#4718 the render check, window
+screenshots and CI, sa_modern#4719 x86-64/aarch64/macOS (MoltenVK has no triangle fans) and real GPUs. The runtime choice
+between the backends is sa_modern#4685 (rv3).

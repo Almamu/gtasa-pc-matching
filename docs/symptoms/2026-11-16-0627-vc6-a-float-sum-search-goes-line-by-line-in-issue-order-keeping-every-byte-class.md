@@ -8,7 +8,7 @@ one line: every form of that line is worse, and so is every form of the line bef
 
 **Try:**
 - **Read why the first differing line is wrong before searching it.** In `_rpD3D9SkinGenericMatrixBlend2Weights`
-  (7ca410) the one-bone arm's point y had its `add esi, 12` a node early. VC6's sched log showed a `#611 paren` node
+  (7ca410) the one-bone arm's point y had its `add esi, 12` a node early. VC6's sched log showed a `sa_modern#611 paren` node
   between the first product's `fld` and `fmul` (the draft had `(matrix0->_21) * originalVertices->x` first), so the
   first `faddp` was ready a cycle late and the free `add` took the gap. The forms with no bracket in the first two
   products issued give the original's order: the bracketed x term written third, `matrix0->_22 * y + matrix0->_23 * z
@@ -30,7 +30,7 @@ one line: every form of that line is worse, and so is every form of the line bef
   order, one volatile came out, and the step order the search had swapped (`originalVertices++` before
   `vertices += stride`) went back too.
 
-7ca410 matched this way, 67 bytes to 0 (FAKEMATCH #2799: about 40 bracket pairs and 9 volatile reads). Background:
+7ca410 matched this way, 67 bytes to 0 (FAKEMATCH sa_modern#2799: about 40 bracket pairs and 9 volatile reads). Background:
 [11-16-0224](2026-11-16-0224-vc6-a-blends-normal-test-on-the-wrong-pointer-and-an-inline-index-swap-its-pointer-registers.md)
 (the integer code first), [VC6's scheduler](../decompiling.md#vc6s-scheduler) and
 [VC6's operand order](../decompiling.md#vc6s-operand-order).

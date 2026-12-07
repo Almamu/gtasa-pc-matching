@@ -1,6 +1,6 @@
-# 2026-12-05: the Vortex's handbrake turn follows the stick at every frame rate (GTA_FIXES, fpsS, #4956)
+# 2026-12-05: the Vortex's handbrake turn follows the stick at every frame rate (GTA_FIXES, fpsS, sa_modern#4956)
 
-Part of #4427 and #4956, item O16 of fpsO's second static audit of src/Game (a multiplier applied once a frame against
+Part of sa_modern#4427 and sa_modern#4956, item O16 of fpsO's second static audit of src/Game (a multiplier applied once a frame against
 a pull per time step). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
@@ -33,8 +33,8 @@ whatever the stick says.
 
 **The change.** With the handbrake on, the Vortex's yaw takes 25 fps's step once every 40 ms of the game clock (PC's
 frame at its 25 fps, `VORTEX_HANDBRAKE_YAW_FRAME_MS`): the pull with a time step of 2.0
-(`VORTEX_HANDBRAKE_YAW_TIME_STEP`), the clamp and the 1.5, on a frame where the clock crosses a 40 ms boundary (#5151's
-and #5167's form). In between the yaw, with its 1.5, is kept as it is, and the steer angle is made from it (so it has
+(`VORTEX_HANDBRAKE_YAW_TIME_STEP`), the clamp and the 1.5, on a frame where the clock crosses a 40 ms boundary (sa_modern#5151's
+and sa_modern#5167's form). In between the yaw, with its 1.5, is kept as it is, and the steer angle is made from it (so it has
 its 1.5 too). Without the handbrake nothing changes. At 25 fps every frame crosses a boundary and has a time step of
 2.0, so nothing changes there either.
 

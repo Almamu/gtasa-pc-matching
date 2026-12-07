@@ -1,4 +1,4 @@
-# f58: CHud::DrawRadar matches (FAKEMATCH #2776)
+# f58: CHud::DrawRadar matches (FAKEMATCH sa_modern#2776)
 
 58a330 went from 12 masked (59 bytes) to a match. Its last difference was scheduling. A logging compile
 (`/d2Fg`, sched lines) showed that the disc block's four quarters form three regions. The second quarter's `CRGBA`
@@ -13,7 +13,7 @@ and seven fail. Brackets in the fourth quarter change nothing. The kept set is t
 ten-bracket set (the half sizes in all four quarters) also matches, but the rule is the smallest pad.
 
 Android's DrawRadar is the touch widget's, so nothing backs the PC disc geometry. The brackets and wl13b's two invented
-forms (the split roll angle and the thumb's y written twice) are tagged under #2776. Scripts are in
+forms (the split roll angle and the thumb's y written twice) are tagged under sa_modern#2776. Scripts are in
 .wt/f58/build/f58/ (gen.py, cands.py, v3.py-v5.py over helpers/w13b/rv.py).
 
 Checks: `build.py` ends in `matches`. try-func over hud.cpp and `--all` both report 0 failed. `--nonmatching` links.

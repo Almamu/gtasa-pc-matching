@@ -12,4 +12,4 @@ slot and references, and every 4-byte slot after it can move.
 x87 candidate in the logging compiler's `x87 colour` lines), so the original's `fstp [esp]` means the argument was the
 expression itself. Check the same function for a site that does go through the local: in CPlane::PreRender (6c94a0)
 both elevators use fAngle (store and reload) and the rudder and ailerons don't, so libGTASA's fAngle lines for those
-three are mobile's text, not this build's (#2371).
+three are mobile's text, not this build's (sa_modern#2371).

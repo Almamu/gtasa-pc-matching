@@ -1,4 +1,4 @@
-# 2026-12-04: the macOS port's Metal renderer (#4680)
+# 2026-12-04: the macOS port's Metal renderer (sa_modern#4680)
 
 **Done.** `rq/metal`, a Metal backend for RWMBR's render queue beside `rq/es2` and `rq/vulkan`, written after the
 Vulkan one (Objective-C++, ARC): device and frames, shaders, state, buffers, textures and targets. Shaders go the
@@ -20,4 +20,4 @@ target is sampled through a swizzled view. ARC needs `__strong` on references to
 is static and its C library needs every backend's library (MSL, HLSL, C++, reflect, GLSL, core). A new shader costs
 50-60 ms the first time; Metal's system cache makes them nearly free on the next start.
 
-**Next.** #4663 (sound, movies, input on the Mac), then #4673 and #4664.
+**Next.** sa_modern#4663 (sound, movies, input on the Mac), then sa_modern#4673 and sa_modern#4664.

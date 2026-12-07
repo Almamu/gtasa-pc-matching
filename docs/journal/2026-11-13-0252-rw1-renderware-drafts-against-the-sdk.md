@@ -109,7 +109,7 @@
   build's storage classes with the SDK's:
   - babintex.c: `countTexturesInDictionary`, `writeNativeTexture` and `destroyTexture` were external because their callers
     were drafts; those all match now, so they're static, and every function in the file still matches.
-  - nodeD3D9AtomicAllInOne.c: `D3D9VertexElementSortCB` (FAKEMATCH #1032's third part) and `D3D9AtomicDefaultInstanceCallback`
+  - nodeD3D9AtomicAllInOne.c: `D3D9VertexElementSortCB` (FAKEMATCH sa_modern#1032's third part) and `D3D9AtomicDefaultInstanceCallback`
     are static; the latter's draft is compiled in the matching build, not linked, and the matched callers reach its asm
     through a new alias row.
   - d3d9dxttex.c: `DecodeAlpha3BitLinear` is static and placed after `_rwD3D9DecompressDXT5`, as in the SDK's object, and
@@ -123,7 +123,7 @@
   `RwD3D9SetRenderState`'s tests, casts and a closing `return;` (Open's and Reset's `RwD3D9SetRenderState` calls stay at
   16 and 17 against the original's 18 and 21; at most two more `RwD3D9SetSamplerState` calls out of line); `/d2inls` and `/d2inlt` on `_rwD3D9RasterSetFromImage`
   and `_rwD3D9RenderStateOpen` (no change); `_rwD3D9LightDirectionalEnable` plain with four forms of its macros' tests (VC6
-  still calls it from `_rwD3D9LightsGlobalEnable`, so #1032's first part stays).
+  still calls it from `_rwD3D9LightsGlobalEnable`, so sa_modern#1032's first part stays).
 
 **Learned**
 - Nearly all of what's left of RenderWare is the SDK's own code, so its source is SDK-equivalent: what differs is form.

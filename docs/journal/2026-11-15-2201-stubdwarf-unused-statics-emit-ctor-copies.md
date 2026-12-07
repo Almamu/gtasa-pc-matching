@@ -4,7 +4,7 @@
 file static `loopTimer` (line 85), both missing from Android's text; defining them emits the constructor's copy and
 nothing else. 574330 is `??0CMousePointerStateHelper@@QAE@XZ`, from Frontend.cpp's definition of
 MousePointerStateHelper (Android's Frontend.cpp:46, ahead of FrontEndMenuManager, as the original's .bss has them). Its
-body sits in Frontend.cpp behind a Pad.h declaration, tagged FAKEMATCH (#2103), because the in-class body Android has flips
+body sits in Frontend.cpp behind a Pad.h declaration, tagged FAKEMATCH (sa_modern#2103), because the in-class body Android has flips
 Stats.cpp's FindCriminalRatingString (55a210, 3 bytes).
 
 **Learned:** an unused static with an inline constructor emits the constructor's copy but no initialiser, though the

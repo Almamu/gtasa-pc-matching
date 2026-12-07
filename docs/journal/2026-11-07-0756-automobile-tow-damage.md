@@ -1,6 +1,6 @@
 # Automobile.cpp's tow, nitrous and damage functions
 
-The second part of #273, 22 functions and four drafts: `OpenDoor`, `BurstTyre`, `Fix`, `SetTotalDamage`, `SetRandomDamage`,
+The second part of sa_modern#273, 22 functions and four drafts: `OpenDoor`, `BurstTyre`, `Fix`, `SetTotalDamage`, `SetRandomDamage`,
 `SetUpWheelColModel`, `ProcessAutoBusDoors`, `BoostJumpControl`, `DoNitroEffect`, `NitrousControl`, `BreakTowLink`,
 `SetTowLink`, `PopBoot`, `CloseBoot`, `SetBumperDamage`, `SetPanelDamage`, `SetupDamageAfterLoad`,
 `AddMovingCollisionSpeed`, `DoBurstAndSoftGroundRatios`, `DoSoftGroundResistance`, `RcbanditCheckHitWheels`,
@@ -21,7 +21,7 @@ Left as drafts: `SetDoorDamage` and `DoHoverSuspensionRatios`, whose registers d
 one `DotProduct`, and `GetTowBarPos`, where the shape
 of the code is right and the block order isn't.
 
-FAKEMATCH: #898, the key time in `NitrousControl`. The `x * c + c` finding is in
+FAKEMATCH: sa_modern#898, the key time in `NitrousControl`. The `x * c + c` finding is in
 [symptoms](../decompiling.md#floats-floats).
 
 Next: `VehicleDamage`, which brings the `CEventVehicleDamageCollision` functions with it, and

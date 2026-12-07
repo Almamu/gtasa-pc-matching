@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) specialfx's numbers named (#4452)
+# 2026-12-04: (num4) specialfx's numbers named (gtasa-windows-matching#32)
 
 specialfx.cpp's literals are checkpoint types, buffer sizes and the immediate-mode geometry of the streaks, traces,
 lights, texts, screens and mirror.

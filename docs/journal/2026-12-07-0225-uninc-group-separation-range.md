@@ -1,7 +1,7 @@
-# 2026-12-07: a new ped group's separation range starts at 60 m, not its slot's last group's (GTA_FIXES, uninC, #4427)
+# 2026-12-07: a new ped group's separation range starts at 60 m, not its slot's last group's (GTA_FIXES, uninC, sa_modern#4427)
 
 An uninitialised read in PC's own code, found by uninC's fill differential of the Linux port over the game's reused
-static arrays (#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+static arrays (sa_modern#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** `CPedGroups::ms_groups` is a static array of eight groups that `AddGroup` hands out again after
 `RemoveGroup`. uninC filled the members `CPedGroup::Flush` leaves alone whenever a group was removed. With the

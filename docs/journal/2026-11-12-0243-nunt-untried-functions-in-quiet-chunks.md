@@ -17,7 +17,7 @@ reference passes try-func's name check, so two same-bytes names need the alias r
 
 **Decided:** left anything that needed an invented shape (`CMatrix::Scale(float, float, float)` at `5a2e60`) or a call
 nothing in the emitting file makes (`CTaskTimer::AddTime`, Android's `Set(now, t)`, at `65b2f0` in TaskFlee.cpp's run).
-Re-tuned the Stats.cpp (#1259) and PedGroup.cpp (#1602) pads for the two new declarations.
+Re-tuned the Stats.cpp (sa_modern#1259) and PedGroup.cpp (sa_modern#1602) pads for the two new declarations.
 
 **Next:** with AESoundManager.cpp free, take the `#ifdef NONMATCHING` off `CAESoundManager::Service` (and
 `GetRelativePlaybackFrequencyWithDoppler`) so the seven getters' copies come out; `5a2e60` needs a natural loop form.

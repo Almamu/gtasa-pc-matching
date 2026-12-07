@@ -1,4 +1,4 @@
-# 2026-11-09: cBuoyancy::AddSplashParticles (#276)
+# 2026-11-09: cBuoyancy::AddSplashParticles (sa_modern#276)
 
 **Done:** `AddSplashParticles` (6c34e0) matches from Android's source, with three PC differences the asm shows: the
 velocity cap is a global after `MellowNormal` (8d3388, 0.1) rather than Android's local `velCap`, so it's a file static

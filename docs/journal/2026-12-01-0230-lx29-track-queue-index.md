@@ -1,4 +1,4 @@
-# 2026-12-01: the MP3 player's start stall is the radio's track queue losing its next track (lx29, #4697)
+# 2026-12-01: the MP3 player's start stall is the radio's track queue losing its next track (lx29, sa_modern#4697)
 
 **Done:**
 
@@ -29,12 +29,12 @@
 - **Fix** (`GTA_FIXES`, original in the `#else`): the concatenation block queues from `TrackIndex` 1 again. The
   request then carries a next track, and the stream thread keeps the playing stream. Listed in docs/decompiling.md's
   fixes table.
-- **Found on the way, #4702** (a separate PR): PC's WAV decoder seeks to a whole sample, not a whole stereo frame.
+- **Found on the way, sa_modern#4702** (a separate PR): PC's WAV decoder seeks to a whole sample, not a whole stereo frame.
   After such a seek, a concatenation inside `PrepareStream` comes back 2 bytes short and is taken for the stream's end,
   so the next track stops after one slot. It made some runs with this fix look like a second prepare. Those runs
   weren't stalls.
 
-**Verified** (the Linux port's headless build from PR #4699's branch, with `GTA_FIXES`; every run in bwrap with its
+**Verified** (the Linux port's headless build from PR sa_modern#4699's branch, with `GTA_FIXES`; every run in bwrap with its
 own `/dev`, an empty `/run/udev`, a private `/tmp`, `--unshare-net`; sound to OpenAL Soft's wave writer; two 9 s
 tracks, `a_440_44k.ogg` and `d_550_44k.wav`, sequential mode; an uncommitted debug toggle for the fix in one binary):
 

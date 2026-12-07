@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: the render queue's thread stops at RenderWare's close; #4601's crash was at the exit (lx12, #4601)
+# 2026-11-30: Linux port: the render queue's thread stops at RenderWare's close; sa_modern#4601's crash was at the exit (lx12, sa_modern#4601)
 
 **Root cause:** not a race in play. The crash came after the window was closed: `xvfb-check.py` sends SIGTERM after
 `--seconds`, and lx10's 90-second runs at about 27 frames a second closed the game at 2,400-2,700 frames, where the
@@ -22,7 +22,7 @@ twice nor any delete of an unknown one, while the crash still came (so not `Impl
   queues after the close (`RwEngineTerm`'s destroys) runs at once on the main thread, which takes the context.
   `PortRendererOpen` after a close keeps that queue. Nothing in `src/`; the null renderer has no `_rwOpenGLClose`.
 - `xvfb-check.py` fails a run whose log has a crash's `signal` line, even if the game then exited 0.
-- docs/linux-port.md's renderer section says how the queue stops; #4601's line there is gone.
+- docs/linux-port.md's renderer section says how the queue stops; sa_modern#4601's line there is gone.
 
 **Verified** on Xvfb (Mesa llvmpipe), windowed 800x600, `GTASA_PORT_PLAY=1`, frames counted by
 `GTASA_PORT_SCREENSHOT` (in play llvmpipe draws only about 5 frames a second here, so 5,000 frames takes about 11
@@ -30,9 +30,9 @@ minutes):
 
 - before: 4 of 6 runs of 200-280 s printed "signal 11 in game state 9" at the close, after `PortWindowDestroy` (two
   with markers: exit 139 and exit 0); the 60-second runs (still in the intro's cutscene) didn't;
-- after: five runs, every one exit 0 with no `signal` line: 25 minutes past frame 9,000 (on main before #4618), three
-  of 15 minutes past frames 6,000, 5,000 and 5,000 (on main with #4618), and one of 16 minutes past frame 6,000 on
-  the PR's head (main with #4628);
+- after: five runs, every one exit 0 with no `signal` line: 25 minutes past frame 9,000 (on main before sa_modern#4618), three
+  of 15 minutes past frames 6,000, 5,000 and 5,000 (on main with sa_modern#4618), and one of 16 minutes past frame 6,000 on
+  the PR's head (main with sa_modern#4628);
 - the `-DGTASA_PORT_RENDERER=null` build still builds; matching gates (nothing in `src/`): build `matches`, both exes
   23343eaae1b8ec10, normal exe equal to config/gta_sa_normal.sha256, try-func `0 failed`, non-matching `built`,
   check-relocation 0 bytes with no pointer, link7 `--check` 0, count-windows `--shifts -2:2 --check` OK, gen-ide

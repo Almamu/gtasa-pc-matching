@@ -29,8 +29,8 @@ The full list, with a verdict for every hunk, is in `~/.cache/gtasa-pc/nearmiss/
 - 171 Android lines don't match on PC. Most change what cl emits on purpose (test order in `||`, operand order, `else if`
   against `if` after a non-returning arm, ternary against if), so PC's bytes say PC's source had our form; several are
   mispaired lines. None was a new untagged workaround: the clear ones (1745's brackets, 3935's `== true`, train's
-  WheelHeight) carry FAKEMATCH #2302, #1691 and #2503 already. PC keeps the precedence bug `x & 0xf == 0` in 662370.
-- `5f3880`/`5f3970`'s brackets are flagged only because the original's products are tight (`fRadius*fRadius`); #2579's
+  WheelHeight) carry FAKEMATCH sa_modern#2302, sa_modern#1691 and sa_modern#2503 already. PC keeps the precedence bug `x & 0xf == 0` in 662370.
+- `5f3880`/`5f3970`'s brackets are flagged only because the original's products are tight (`fRadius*fRadius`); sa_modern#2579's
   audit already shows the bracket is backed.
 - `CPopCycle::Update`'s second arm needs `>= 20`; Android's `> 19` is another compare.
 

@@ -1,6 +1,6 @@
 # 2026-11-08: Camera.cpp, CCam part 3
 
-**Done:** #26, stacked on #1151 (CCam part 2), with origin/main (#1023 among it) merged. Matched: `CCam::ClipBeta`'s
+**Done:** #26, stacked on sa_modern#1151 (CCam part 2), with origin/main (sa_modern#1023 among it) merged. Matched: `CCam::ClipBeta`'s
 out-of-line copy (509c50), `GetBoatLook_L_R_HeightOffset` (509ca0), `GetWeaponFirstPersonOn` (509dc0),
 `KeepTrackOfTheSpeed` (509df0), `FTrunc` (50a0a0), `VecTrunc` (50a120), `ProcessDWBustedCam1` (512ef0),
 `Process_Cam_TwoPlayer_TestLOSs` (513220), `Process_Cam_TwoPlayer_CalcSource` (5132d0), `Get_TwoPlayer_AimVector`
@@ -11,7 +11,7 @@ out-of-line copy (509c50), `GetBoatLook_L_R_HeightOffset` (509ca0), `GetWeaponFi
 cameras call, follow Android's file order and signatures, so they took Android's names. Android's float `FTrunc` with
 `powf`/`modff` matched as it is (`*modff-and-powf-are-math-h-inlines-over-doubles*`). KeepTrackOfTheSpeed's declaration
 in Camera.h broke EventHandler's fragile 4c27d4 until five more CCam declarations went in with it (added to the
-existing symptom). Android's `== true` on Process_WheelCam and GetWaterLevel had to go, as in #105. PedsDeadBaby only
+existing symptom). Android's `== true` on Process_WheelCam and GetWaterLevel had to go, as in sa_modern#105. PedsDeadBaby only
 matched with the source-before-change copy passed as a temporary (`*a-copy-passed-as-a-temporary-frees-its-slot*`) and
 Android's `MIN(fTimeOffset, 1000.0f)` written with the constant first.
 

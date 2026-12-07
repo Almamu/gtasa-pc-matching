@@ -4,7 +4,7 @@
 
 - Matched eight of the twelve drafts: `CalculateColPointInsideBox` (411ec0), `TestSphereBox` (4120c0),
   `TestLineTriangle` (413ac0), `ProcessLineTriangle` (4140f0), `ProcessVerticalLineTriangle` (4147e0), `RayPolyPOP`
-  (415620), `TestLineSphere` (417470, FAKEMATCH #1692) and `SphereCastVsCaches` (4181b0). All but the last by
+  (415620), `TestLineSphere` (417470, FAKEMATCH sa_modern#1692) and `SphereCastVsCaches` (4181b0). All but the last by
   parentheses (see the symptom file of the same time); `DecompressTranslationVector` in CompressedFloat.h now has them.
 - `SphereCastVsCaches`: testing `pT->pEnt` before copying it to `pNewEntity` (Android copies, then tests) moves cl's
   loop pointer from `&pTest[i].boxId` to `&pTest[i].pEnt`, as the original has.

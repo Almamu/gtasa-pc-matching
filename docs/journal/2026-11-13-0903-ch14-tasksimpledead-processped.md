@@ -1,6 +1,6 @@
 # 2026-11-13: CTaskSimpleDead::ProcessPed matches (ch14)
 
-**Done** (#239, Game/Task/TaskBasic.cpp): `CTaskSimpleDead::ProcessPed` (630600, 2336 bytes) matches. It was 92
+**Done** (sa_modern#239, Game/Task/TaskBasic.cpp): `CTaskSimpleDead::ProcessPed` (630600, 2336 bytes) matches. It was 92
 bytes off, all register allocation: `this`, a zero, the mask of `SetUsesCollision(false)` and the shadows' 200 held
 by other registers than the original's.
 

@@ -5,7 +5,7 @@
 `CTaskComplexEnterCarAsDriverTimed` and `CTaskComplexEnterCarAsPassengerTimed`. 58 functions match, plus
 `CTaskUtilityLineUpPedWithCar`'s scalar deleting destructor (`63a2e0`), which TaskCar.cpp emits. Six are drafts:
 `CreateNextSubTask` (68 bytes off at the same size), `GetCameraAvoidVehicle` (block order) and the timed tasks'
-`MakeAbortable` and `StopTimer` (CTaskTimer::Stop's subtraction). Builds on #970 and #987.
+`MakeAbortable` and `StopTimer` (CTaskTimer::Stop's subtraction). Builds on sa_modern#970 and sa_modern#987.
 
 **Learned:** the `CTask_86E720`..`CTask_86E74C` and `CTask_86EAAC`..`CTask_86EB6C` labels are the two timed tasks and the five
 enter-car subclasses (by constructor arguments, sizes and task types); `sub_63a300`, `sub_63a690`, `dummy_63AB70`,
@@ -23,8 +23,8 @@ Android where the asm shows it: `GetCameraStickModifier` has no `CLOSE_DOOR_FROM
 `CreateNextSubTask_AfterSimpleCarAlign` does. Six findings are in `docs/symptoms/` (separate identical case bodies, an explicit
 NULL, case order and registers, `*= -1.0f`, `<=` and `jnp`, and the timer subtraction).
 
-**Decided:** declarations shared with open PRs are copied: #979/part 2's door tasks and `CTaskSimpleCarGetIn` in
-`TaskCarAccessories.h`, #1007's `CTaskSimpleCarSlowDragPedOut` and `CTaskSimpleCarSetPedOut`, #963's `GetTaskDuck` and
+**Decided:** declarations shared with open PRs are copied: sa_modern#979/part 2's door tasks and `CTaskSimpleCarGetIn` in
+`TaskCarAccessories.h`, sa_modern#1007's `CTaskSimpleCarSlowDragPedOut` and `CTaskSimpleCarSetPedOut`, sa_modern#963's `GetTaskDuck` and
 `AddTaskPrimaryMaybeInGroup`, the taskattack branch's `HIGHIMPACT` anims and `CTaskComplexFallAndGetUp` constructor, and Android's
 `CGameLogic` skip states. `sub_63DF80` (an unreferenced copy of `CPointRoute`'s copy constructor or `operator=`) stays in asm.
 

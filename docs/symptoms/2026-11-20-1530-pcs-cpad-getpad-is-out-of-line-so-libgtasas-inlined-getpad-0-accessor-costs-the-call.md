@@ -7,8 +7,8 @@ the original wrote `CPad::GetPad(0)->GetKeyJustDown(i)`, and ours reads CPad's s
 (`CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i]`).
 
 **Try:** keep the direct reads where PC's code has no GetPad call. On PC `CPad::GetPad` is an out-of-line function, so
-cl keeps the call where clang inlined it, and GetKeyJustDown's `char` index adds a `movzx`. mac (#3599), whole-file
-try-func, both listed as cl-needs-ours on #3403:
+cl keeps the call where clang inlined it, and GetKeyJustDown's `char` index adds a `movzx`. mac (sa_modern#3599), whole-file
+try-func, both listed as cl-needs-ours on sa_modern#3403:
 
 - `CCheat::DoCheats` (439af0): `if (CPad::GetPad(0)->GetKeyJustDown(i))` (inlined at 823, column 7) is 37 bytes off
   from +0.

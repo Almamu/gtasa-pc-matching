@@ -1,7 +1,7 @@
-# 2026-11-23: #3750 (nam) savegame_overlay.cpp in Android's order, LoadDataFromWorkBuffer not a template
+# 2026-11-23: sa_modern#3750 (nam) savegame_overlay.cpp in Android's order, LoadDataFromWorkBuffer not a template
 
 **Asked:** why savegame_overlay.cpp keeps 27 of its 77 functions out of place with no better order from reorder.py
-(ovl, #3876), and a fix with evidence.
+(ovl, sa_modern#3876), and a fix with evidence.
 
 **Found** ([symptom](../symptoms/2026-11-23-0404-a-template-inlines-callers-come-out-after-the-units-other-functions-where-a-plain-inlines-dont.md)):
 compiled with `/Zd` (scratch copies in build/nam, the file's folder on the include path), the object put every

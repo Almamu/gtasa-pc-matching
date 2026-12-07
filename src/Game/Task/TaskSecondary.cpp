@@ -52,7 +52,7 @@ const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 static const float DUCK_MIN_MOVE_SPEED = 0.6f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's TaskSecondary.cpp has 30 of their 30 values as literals too, and no
-// name is known for them, so they stay numbers (#4452).
+// name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CTaskSimpleShakeFist::CTaskSimpleShakeFist()
     : CTaskSimple(),
@@ -147,7 +147,7 @@ bool CTaskSimpleFacial::ProcessPed(CPed *pPed)
 
         if (pAnim)
         {
-            // RV (#3296): libGTASA's inlined calls put SetFlag (338) before SetBlendDelta (339); PC stores the blend delta
+            // RV (gtasa-windows-matching#16): libGTASA's inlined calls put SetFlag (338) before SetBlendDelta (339); PC stores the blend delta
             // first, and cl keeps these two stores in source order (the swap gives other bytes)
             pAnim->SetBlendDelta(-4.0f);
             pAnim->SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
@@ -362,7 +362,7 @@ bool CTaskSimpleAffectSecondaryBehaviour::ProcessPed(CPed *pPed)
         if (pTask)
         {
             pTask->MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
-            // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
+            // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#1751).
             // The redundant store keeps the original's bl for the urgent abort's false and the constant
             // for this one (3 bytes at +37 without it). The single return is the original's: libGTASA's return row is
             // 702:2, a return one tab in, where Android's four returns give the closing brace's row

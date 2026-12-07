@@ -1,6 +1,6 @@
 # 2026-11-24: rwD3D9RasterGetTopRaster left, and why: the global's colour priority (cp6)
 
-**Done:** nothing in src/; #2892, the last inline copy the original lacks under LINK 7.0: d3d9raster.c's `rwD3D9RasterGetTopRaster`
+**Done:** nothing in src/; gtasa-windows-matching#13, the last inline copy the original lacks under LINK 7.0: d3d9raster.c's `rwD3D9RasterGetTopRaster`
 (4cd360), which rwD3D9RasterCopyQuad (4caae0) inlines at both of its walks, is left: the helper stays. This records what
 was checked and the mechanism, so the next pass can start from it.
 
@@ -54,5 +54,5 @@ copy). Nothing changed, so there is no after.
 
 ## Next
 
-- 4cd360 rwD3D9RasterGetTopRaster (#2892). What a form needs is two more references of the global's range in the walk's
+- 4cd360 rwD3D9RasterGetTopRaster (gtasa-windows-matching#13). What a form needs is two more references of the global's range in the walk's
   entry block that don't come off the loop variable, or anything else that ends colouring round 2 before tv331.

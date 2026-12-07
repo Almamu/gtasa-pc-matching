@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: the side-by-side scenes on real Windows, GTX 1050 and HD 630 (win1, #4735)
+# 2026-12-01: Linux port: the side-by-side scenes on real Windows, GTX 1050 and HD 630 (win1, sa_modern#4735)
 
 **Done:** docs/linux-port.md "Real Windows results" has the details.
 
@@ -21,7 +21,7 @@
   under `GTASA_SCENE`, `GTASA_SCENE_SHOT`, `GTASA_SCENE_BRIGHTNESS`, `GTASA_SCENE_NOINTRO`, `GTASA_SCENE_RENDERER`,
   `GTASA_NO_MOVINGFOG` (lx33's toggle, now in the patch) and `GTASA_SCENE_FX`.
 
-**Not done / open:** DirectSound's levels (#4651's measurement: needs a loopback recorder on the laptop, ffmpeg not
+**Not done / open:** DirectSound's levels (sa_modern#4651's measurement: needs a loopback recorder on the laptop, ffmpeg not
 approved yet). The gamma ramp can't be read back: GDI's ramp stays identity while D3D9's is set, so it must be
 judged by eye. Night vision, infrared, heat haze and speed blur forced from `CGame::Process` are reset before
 `Render`, so only the colour and darkness filters were compared. No underwater scene was run.

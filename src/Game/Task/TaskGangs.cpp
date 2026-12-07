@@ -97,7 +97,7 @@ const int CTaskComplexProstituteSolicit::ms_iShagFreqFast = 120;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's TaskGangs.cpp has 55 of their 55 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup *pPedGroup)
     : CTaskComplex()
@@ -3056,7 +3056,7 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
 }
 
 // From Android's, with three forms the asm shows: the original calls CPedIntelligence::GetNearbyPeds out of line before
-// the scan loop (#1045's form, the index inside the loop), and CMaths::Min and Max for the shake's force (404330,
+// the scan loop (sa_modern#1045's form, the index inside the loop), and CMaths::Min and Max for the shake's force (404330,
 // 420800); the force's product is multiplied at its push; and the audio test is `and ebp, 0FFFFh; cmp ebp, 0FFh`,
 // `(iRand & 0xffff) < 255` and not a 16-bit compare.
 CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
@@ -3286,7 +3286,7 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
                         CMaths::Max(CMaths::Min(PROSTITUTE_BOUNCE_MAX_FORCE, fVehicleMass / PROSTITUTE_BOUNCE_MASS_DIV),
                                     fPunterMass);
 
-                    // each arm subtracts, where Android selects the vector (#2754): libGTASA's offset loads and
+                    // each arm subtracts, where Android selects the vector (sa_modern#2754): libGTASA's offset loads and
                     // subtractions (51c264-51c274) have no rows of their own, as r15c gives this form (clang sinks the
                     // two arms' copies into one with a merged location); Android's select gives each its own row. The
                     // columns agree: the product at 5291:13 and the test at 5293:7 put `fRand * fForceVal` and the

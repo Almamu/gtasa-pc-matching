@@ -10,7 +10,7 @@ its structure. `SetIfIplIsRequiredReducedBB` (404690, IplStore.cpp) and `SetIfCo
 ColStore.cpp) both have their area test at :5 (the `entityAreaCode` load) and :37 (the `cbz` of the `&&`) on the
 continuation line (870 and 331). IplStore's text fits it at two tabs: `((` at 3-4, `entityAreaCode` at 5, the `&&` at
 37 after a 13-character `AREA_MAIN_MAP`. ColStore's `(entityAreaCode != 0 && ...` put the name at 4 and the `&&` at
-24, so aud8 (#3609) wrote ColStore's as IplStore's, same bytes (`AREA_MAIN_MAP` is 0):
+24, so aud8 (sa_modern#3609) wrote ColStore's as IplStore's, same bytes (`AREA_MAIN_MAP` is 0):
 
 ```cpp
     if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
@@ -20,10 +20,10 @@ continuation line (870 and 331). IplStore's text fits it at two tabs: `((` at 3-
 ```
 
 The structure (one `if`, the call line and the continuation adjacent) had already been read as the same in both by nst
-(#3602); only the columns showed the spelling. A sister function's `if (` column also settled the indentation in
+(sa_modern#3602); only the columns showed the spelling. A sister function's `if (` column also settled the indentation in
 [11-20-0136](2026-11-20-0136-two-if-rows-at-one-column-and-a-ret-at-the-brace-are-returning-ifs.md).
 
-**A sister's plain assignment tells `x = ...` from `float x = ...` (scp, #3746).** A declaration with an initialiser
+**A sister's plain assignment tells `x = ...` from `float x = ...` (scp, sa_modern#3746).** A declaration with an initialiser
 puts the `=` and the value further right than a plain assignment by the type's width, so where the DWARF declares a
 local on an earlier line than the row that assigns it, compare that row's columns with a sister function's plain
 assignment. `CAEScriptAudioEntity::PlayResidentSoundEvent` (4ec550) has `fEventVolume` declared on 1392 and its

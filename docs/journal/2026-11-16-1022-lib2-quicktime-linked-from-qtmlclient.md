@@ -1,4 +1,4 @@
-# 2026-11-16: lib2, QuickTime linked from the QuickTime 6 SDK's qtmlClient.lib (#2745)
+# 2026-11-16: lib2, QuickTime linked from the QuickTime 6 SDK's qtmlClient.lib (sa_modern#2745)
 
 **Done:** all 241 of `Libraries/QuickTime`'s functions (8180d0-81e400) left asm/. They're linked from the user's own
 `deps/qt6sdk/.../Libraries/qtmlClient.lib`, the first library done the way lib1's design says.

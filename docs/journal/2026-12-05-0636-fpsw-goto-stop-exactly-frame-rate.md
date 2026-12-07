@@ -1,6 +1,6 @@
-# 2026-12-05: peds told to stop exactly at a point stop there at every frame rate (GTA_FIXES, fpsW, #4956)
+# 2026-12-05: peds told to stop exactly at a point stop there at every frame rate (GTA_FIXES, fpsW, sa_modern#4956)
 
-Part of #4427 and #4956: the residual fpsR left after #5212 (O5 of fpsO's second static audit): with the partner walk's
+Part of sa_modern#4427 and sa_modern#4956: the residual fpsR left after sa_modern#5212 (O5 of fpsO's second static audit): with the partner walk's
 timeout fixed, two greeting peds still stopped 1.8 m apart at 300 fps and uncapped, not 1.0, and greeted 1.4 s later.
 
 **Measured.** Scratch test blocks on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -41,7 +41,7 @@ from about 400) every ped stopped 0.4 m short (0.7 m running). The partner tasks
 it, and their fine tuning then closed the 0.8 m at 0.02 m a step. The blend rate itself is per time step already.
 
 **The change.** `GOTO_STOP_MIN_EXTRACTED_SPEED_PER_TIME_STEP` (0.005): the floor is 0.005 a time step, PC's 0.01 a frame
-at its 25 fps (#5137's rule for a threshold worth a frame). At 25 fps nothing changes. Besides the partner tasks (deals,
+at its 25 fps (sa_modern#5137's rule for a threshold worth a frame). At 25 fps nothing changes. Besides the partner tasks (deals,
 greets, chats, shoves) the stop is used by the scripts' `TASK_GO_STRAIGHT_TO_COORD`, a ped walking to pick something up
 and a ped walking to lean on a wall.
 

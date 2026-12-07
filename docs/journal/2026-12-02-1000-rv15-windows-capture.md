@@ -1,4 +1,4 @@
-# 2026-12-02: the clang Windows exe's GL and Vulkan full screen, visible to screen capture (rv15, #4766)
+# 2026-12-02: the clang Windows exe's GL and Vulkan full screen, visible to screen capture (rv15, sa_modern#4766)
 
 On the user's laptop (Windows 11, GTX 1050 + HD 630, 1920x1080), the clang exe's full-screen Vulkan, and OpenGL on
 the HD 630, couldn't be captured. GDI's `CopyFromScreen` gave white boxes or a stale frame. The user's own Win+PrtScn,
@@ -6,7 +6,7 @@ taken in play with Vulkan, saved the intro's "Rockstar Games Presents" frame. Po
 (`port/windows/renderer/window_win32.cpp`, RWMBR's Vulkan device, `tools/modernrender.py`'s renderer selection);
 nothing the matching builds compile changed.
 
-**Cause (inferred; there is no DWM under wine to watch it).** Since #4725/#4768 the full-screen window is a borderless
+**Cause (inferred; there is no DWM under wine to watch it).** Since sa_modern#4725/#4768 the full-screen window is a borderless
 popup of exactly the monitor's size. NVIDIA's and Intel's GL and Vulkan drivers on Windows take such a window for a
 full-screen one and flip its frames straight to the display, past DWM (PresentMon calls this "Hardware: Legacy Flip").
 DWM's copy of the window then keeps the last thing drawn through it: the intro movie's frame, which DirectShow draws

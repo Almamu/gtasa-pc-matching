@@ -1,6 +1,6 @@
 # 2026-11-12: Render2dStuff matches (na7)
 
-**Done:** `Render2dStuff` (53e230, Main.cpp, #161) matches. na1 had it at 27 bytes off, all in the three
+**Done:** `Render2dStuff` (53e230, Main.cpp, sa_modern#161) matches. na1 had it at 27 bytes off, all in the three
 `screen / 2 + distance * scale` sums, whose `fiadd` cl put after the first argument's push. A scratch file with the four
 `DrawRect` calls reproduced that, and showed that neither the target (`/G3` to `/G7`, `/GB`) nor the order of the call's
 parameters moves it: what does is brackets round the product, which the scale macros hud.cpp and darkel.cpp already have

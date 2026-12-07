@@ -1,4 +1,4 @@
-# 2026-11-19: dat5, RenderWare's `.bss` placed by VC6's hash (#2746)
+# 2026-11-19: dat5, RenderWare's `.bss` placed by VC6's hash (sa_modern#2746)
 
 **Done:** VC6's C1 orders a file's `.bss` by a hash of the names, now worked out (symptom 2026-11-19-2241), and 21
 RenderWare files' sections are defined so that it gives the original's, and placed by `data-rows.py bss`. 0x446c bytes

@@ -5,7 +5,7 @@ Family: order
 **Symptom:** libGTASA's rows put a statement, an arm or a block in another place or at another depth than ours, and
 you need to know whether cl 13 lets the text follow them.
 
-**Try:** these moves gave the same bytes under a whole-file try-func, so the rows choose (unp #3601, nst #3602):
+**Try:** these moves gave the same bytes under a whole-file try-func, so the rows choose (unp sa_modern#3601, nst sa_modern#3602):
 
 - **A switch's `default:` arm moved up.** `CStats::UpdateSexAppealStat` (55bf20): the default's row (2365) comes
   before the 0.3/0.1 arms (2371, 2378), so it went before them:
@@ -29,7 +29,7 @@ you need to know whether cl 13 lets the text follow them.
   doors' rows (95-117) come before the front right's (125-133), so `if (BIKE || tandem) { back doors } else { front
   right }` replaced `if (!= BIKE && !tandem) { front right } else { back doors }`. This one isn't always free:
   `CTaskComplexEnterBoatAsDriver::CreateNextSubTask` (640e60) is 5 bytes off with the test without `!` and its arms
-  swapped (lhd #3594).
+  swapped (lhd sa_modern#3594).
 - **`if (c) X; else continue;`** against nesting the rest of the loop body under `if (c)`:
   `IKChain_c::MoveBonesToTarget` (6178b0), twice.
 - **`else if (...)` against `else { if (...) {...} }`**: `CAutomobile::FireTruckControl` (729b60). An early return

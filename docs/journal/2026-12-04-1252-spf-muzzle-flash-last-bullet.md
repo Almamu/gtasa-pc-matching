@@ -1,4 +1,4 @@
-# 2026-12-04: a clip's last bullet has a muzzle flash (GTA_FIXES, from SilentPatch, spF, #5007)
+# 2026-12-04: a clip's last bullet has a muzzle flash (GTA_FIXES, from SilentPatch, spF, sa_modern#5007)
 
 **Done.** SilentPatch's "a muzzle flash will now show up when firing the last bullet from the clip" (SilentPatch for GTA
 SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -12,4 +12,4 @@ flash. SilentPatch replaces the state test (`61ECDC`, the 1.0 US exe's) with a t
 **The change.** Under `#if defined(GTA_FIXES)` `FireGun` keeps `Fire`'s result and shows the flash when it is true; the
 original state test is in the `#else`.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

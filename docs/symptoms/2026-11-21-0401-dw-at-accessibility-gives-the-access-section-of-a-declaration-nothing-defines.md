@@ -5,15 +5,15 @@ Family: classes
 **Symptom:** a member function that's only declared (a payment for a count window, or a declaration Android's header
 has and no unit defines) sits under `public:` or `protected:`, and nothing shows which: an undefined declaration emits
 no symbol, so the mangled names' difference (`SAXXZ` public, `KAXXZ` protected) links nothing.
-`CCheat::GenerateCheatHashKeys` was under `public:` (#3646, a payment, #3499, for Stats.cpp's window at 55a780).
+`CCheat::GenerateCheatHashKeys` was under `public:` (sa_modern#3646, a payment, sa_modern#3499, for Stats.cpp's window at 55a780).
 
 **Try:** read the declaration's `DW_AT_accessibility` in libGTASA's DWARF: `DW_ACCESS_protected` at cheat.h:324 for
 this one, and Android's header has it after `protected:` too (cheat.h:129-130, with `DoDebugCheats`, then `public:`).
-aud11 (#3655) moved it there, same bytes:
+aud11 (sa_modern#3655) moved it there, same bytes:
 
 ```cpp
     // libGTASA's DWARF declares this (cheat.h:324, protected), as Android's header does (its cheat.h:129-130); no
-    // libGTASA unit defines it, nor does PC: a payment (#3499) for Stats.cpp's count window (55a780), ...
+    // libGTASA unit defines it, nor does PC: a payment (sa_modern#3499) for Stats.cpp's count window (55a780), ...
     static void GenerateCheatHashKeys();
 
 public:
@@ -22,7 +22,7 @@ public:
 An access specifier adds no symbol and no count, so moving a declaration between sections is free; the DWARF says
 where it goes.
 
-**No attribute means the class's default (nmx #3754, aud19 #3761).** In a `DW_TAG_class_type`, a member with no
+**No attribute means the class's default (nmx sa_modern#3754, aud19 sa_modern#3761).** In a `DW_TAG_class_type`, a member with no
 `DW_AT_accessibility` is private. That's DWARF's default for a class. A `DW_TAG_structure_type`'s default is public.
 Only the members that differ from the default carry the attribute. libGTASA's `CCustomBuildingDNPipeline` has
 `m_fDNBalanceParam` with none, so it's private, and `GetDNBalanceParam` with `DW_ACCESS_public`. The same goes for
@@ -33,19 +33,19 @@ and PopCycle.cpp's local classes private, and PopCycle reads through `GetDNBalan
 `?ms_weaponPedsForPC@CVisibilityPlugins@@0V...` and PopCycle.obj's `?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA`
 are now the names VisibilityPlugins.obj and CustomBuildingDNPipeline.obj define, and both alias rows went.
 
-**A member that libGTASA declares protected or private wasn't read from another class (gvm, #3933).** The attribute also
+**A member that libGTASA declares protected or private wasn't read from another class (gvm, sa_modern#3933).** The attribute also
 says which reads the original could compile. libGTASA has `CPed::m_pPedIntelligence` as `DW_ACCESS_protected`
 (Ped.h:670, `llvm-dwarfdump --name=m_pPedIntelligence`). So a task that reads it directly isn't the original's text,
 unless the task is a friend. The original read it through `GetPedIntelligence()`.
 `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530) reads it from outside CPed, and libGTASA has
 `GetPedIntelligence` inlined-call records at 1022 and 1219. Our headers make the member public, and with the getter at
-1022 cl 13 is 1131 bytes off from +20, so the two reads stay members, tagged #3818 (TaskPlayer.cpp:891 and 1051 (at
+1022 cl 13 is 1131 bytes off from +20, so the two reads stay members, tagged sa_modern#3818 (TaskPlayer.cpp:891 and 1051 (at
 4ffae0bf3)). `m_pEntLockOnTarget` is public (Ped.h:770), so the function's four `GetWeaponLockOnTarget` sites rest on
 their records alone. Check the attribute before landing a member spelling of a getter site from another class. An r15c
 splice of a member spelling into Android's file needs `-fno-access-control`, because Android's headers keep the sections
 (gvm's `kit/acc.sh`).
 
-**The access level picks the sites, not the spelling (acc, #3950).** acc checked every direct member access in our cl
+**The access level picks the sites, not the spelling (acc, sa_modern#3950).** acc checked every direct member access in our cl
 13 code against libGTASA's levels, using a clang AST (`~/.cache/gtasa-pc/fm/acc/accscan.py`, with the DWARF's class
 table from `dwclasses.py`). gvm's sites all hold. Each of those members is public in the DWARF, or, for
 `CTaskSimpleHoldEntity::m_pHoldEntity` (protected), is read from a member of its own class. A forbidden access still
@@ -56,7 +56,7 @@ accesses in six files, all with the same bytes. The column evidence is in
 [11-23-1635](2026-11-23-1635-a-reference-accessor-of-a-global-object-leaves-no-inlined-record-so-only-the-columns-shift-shows-it.md).
 The two PC-only sites have no libGTASA copy, so acc rested them on the access level and on the class having only one
 accessor for the member: `_IsLocTriVisible`'s `GetInverseMatrix()`/`GetMirrorInverseMatrix()` (PC_PlantsMgr.cpp:218,
-224) and `LoadSettings`' `CRenderer::SetLodDistanceScale` (Frontend_PC.cpp:314). aud35 (#3963) found more for both.
+224) and `LoadSettings`' `CRenderer::SetLodDistanceScale` (Frontend_PC.cpp:314). aud35 (sa_modern#3963) found more for both.
 libGTASA's own CMenuManager writes `ms_lodDistScale` through the setter, with inlined `SetLodDistanceScale` records at
 Frontend.cpp:2203 and 2637. The two-test idiom in `_IsLocTriVisible` is the one in the `CCamera::IsSphereVisible(posn,
 radius)` inline of Android's Camera.h. That inline (Android's Camera.h:932, 935) passes `&GetInverseMatrix()` and
@@ -73,7 +73,7 @@ attribute in libGTASA's `DW_TAG_class_type` CPed (Ped.h:679, at 0x450), so it is
 gone through the setter (the existing comments at phones.cpp:66 and PlayerPed.cpp:839 say so). acc also listed 282
 members that our headers declare at another level than the DWARF (`final-hdr.tsv`) and changed none of them.
 
-**The labels themselves (acc2, #3994).** acc2 put 257 of acc's 282 members at the DWARF's level (239 public to
+**The labels themselves (acc2, sa_modern#3994).** acc2 put 257 of acc's 282 members at the DWARF's level (239 public to
 private or protected, and all 18 of `CGangWarsSaveStructure`'s private ones to public), changing only access labels:
 a label right above a run is rewritten or dropped, otherwise a new label goes above the member and its comment lines.
 No member moves, so the layout can't change, and `build.py` still matches. Three things came with it:

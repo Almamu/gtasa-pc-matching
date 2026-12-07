@@ -1,9 +1,9 @@
 # 2026-11-11: AddWakePoint, and what moves a commutative load order
 
 **Done:** went through the game drafts at `draft_scores` 0.93 and up that the last pass hadn't tried (a batch diff of
-190, then a closer look at the few-byte ones). `CBoat::AddWakePoint` (6f2550, #283) matches: `i > 0` for the shift
+190, then a closer look at the few-byte ones). `CBoat::AddWakePoint` (6f2550, sa_modern#283) matches: `i > 0` for the shift
 loop's test gives the original's `jbe`, and a float local for the speed pairs the distance's two inlined
-`GetPosition().x` copies the original's way (FAKEMATCH #1590). `CustomPipeRenderCB` (5d9900, #225), the only caller of
+`GetPosition().x` copies the original's way (FAKEMATCH sa_modern#1590). `CustomPipeRenderCB` (5d9900, sa_modern#225), the only caller of
 `D3D9GetTransScaleVector`, stays a draft: its comment now says what differs besides the frame (two callees cl inlines
 that the original calls, a colour copied byte by byte).
 

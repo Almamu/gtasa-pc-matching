@@ -21,7 +21,7 @@ The original agrees wherever a file's globals are named: ColStore.cpp (`ms_pQuad
 **So** a plain global right after a block in `.bss` isn't that block's file's: QuadTree.cpp's `ms_pQuadTreeNodePool`
 (b745bc) follows the block at b745a4, so that block (`84e3e0`-`84e480`) is PtrList.cpp's, not QuadTree.cpp's.
 PtrList.cpp includes `Pools.h`, as Route.cpp, Dummy.cpp, EntryInfoList.cpp and Task.cpp do, and all four have a block;
-QuadTree.cpp includes only its own header. (#165 holds PtrList.cpp, so it stays in asm for now.)
+QuadTree.cpp includes only its own header. (sa_modern#165 holds PtrList.cpp, so it stays in asm for now.)
 
 And `numMatrices` (Placeable.cpp's plain `int`) after the block at b7421c says that block isn't Placeable.cpp's: its
 constants at 863b4c come right before Physical.cpp's own `BILLS_EXTENSION_LIMIT` (863b58) in `.rdata`, so the six

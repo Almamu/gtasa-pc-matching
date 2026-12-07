@@ -13,7 +13,7 @@ show it.
 
 **Try:** look the value up among libGTASA's DWARF const variables for the same file. Collision.cpp:2759-2760 declares
 `DISK_MOVEMENT_HIT` (the 0.35, which we had as an invented `WHEEL_LIFT_LIMIT`) and `DISK_NORM_DOTPROD_LIM` in that
-order, so the 0.77 is the file's fifth named constant, never a pooled literal (#3395). Declared together ahead of
+order, so the 0.77 is the file's fifth named constant, never a pooled literal (sa_modern#3395). Declared together ahead of
 `ProcessDiscCollision`, its first user:
 
 ```cpp

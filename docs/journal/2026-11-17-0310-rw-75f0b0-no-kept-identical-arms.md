@@ -1,10 +1,10 @@
-# 2026-11-17: _rpD3D9GenerateVertexShader and #2993's identical-arms `?:` (r75f)
+# 2026-11-17: _rpD3D9GenerateVertexShader and sa_modern#2993's identical-arms `?:` (r75f)
 
 **Done:** notes only. `_rpD3D9GenerateVertexShader` (75f0b0) is still a draft at 63 masked (cut copy 33), its two
 tagged volatile reads of desc unchanged.
 
 **Learned:**
-- #2993's lever (VC6 doesn't forward the merged value of an identical-arms `?:`) needs the `?:` to SURVIVE to the
+- sa_modern#2993's lever (VC6 doesn't forward the merged value of an identical-arms `?:`) needs the `?:` to SURVIVE to the
   colour pass, and on desc it never does here. With the reads taken out (cut copy 59 masked), every `?:` on desc
   compiles to the same code as no reads, and desc's piece from the prelit test to the switch keeps prio 1, weight -2:
   `desc = c ? desc : desc` with c = desc, useNormals, useTangents, effect, pText, numWeights, fogMode;
@@ -15,7 +15,7 @@ tagged volatile reads of desc unchanged.
   three prints (so it is never live across a call) is forwarded into every read, also through `(RwUInt32)` casts and
   `^ 0`. Identical if/else arms on desc and `useTangents && desc` / `else if (useTangents)` fold before colouring.
 - A `?:` whose arms differ at IL time (`useTangents ? desc : (const ... *)(RwUInt32)desc`) is kept, but as code.
-- In #2993 the `?:` sat right before `if (uvAnim != NULL)`, a test of the same value, which likely takes the `?:`'s own test.
+- In sa_modern#2993 the `?:` sat right before `if (uvAnim != NULL)`, a test of the same value, which likely takes the `?:`'s own test.
   This stretch has no test of desc, so a kept `?:` on desc would have to add a test the exe doesn't have.
 
 **Next:** the requirement is unchanged (two code-free references to desc in the stretch's call-free blocks, weight

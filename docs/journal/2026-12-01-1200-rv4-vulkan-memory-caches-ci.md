@@ -1,9 +1,9 @@
-# 2026-12-01: the Vulkan backend's memory, caches on disk, render check, window screenshots and CI (rv4, #4716, #4717, #4718)
+# 2026-12-01: the Vulkan backend's memory, caches on disk, render check, window screenshots and CI (rv4, sa_modern#4716, sa_modern#4717, sa_modern#4718)
 
-Part of the renderer options (#4682), rv1's #4687 follow-ups. Port code only (rq/vulkan, the platform layer's cache
+Part of the renderer options (sa_modern#4682), rv1's sa_modern#4687 follow-ups. Port code only (rq/vulkan, the platform layer's cache
 folder and render check, render-check.sh, linux-port.yml): nothing in `src/`, the matching builds unchanged.
 
-**#4716, memory and uploads** (`rq/vulkan/RQVKMemory.cpp`, `RQVKDevice.cpp`):
+**sa_modern#4716, memory and uploads** (`rq/vulkan/RQVKMemory.cpp`, `RQVKDevice.cpp`):
 
 - A sub-allocator of our own (no VMA): 64 MiB blocks (or an eighth of a smaller heap) per memory type, buffers and
   images in separate pools (so `bufferImageGranularity` never matters), a first-fit free list joined on free, a block
@@ -20,14 +20,14 @@ folder and render check, render-check.sh, linux-port.yml): nothing in `src/`, th
   read-backs each have their own; drawing to a target that was sampled waits for those reads (an execution
   dependency rv1's version lacked); read-backs get the transfer-to-host barrier.
 
-**#4717, caches** (`rq/vulkan/RQVKCache.cpp`, `platform/paths.cpp`'s new `PortCacheDirectory`):
+**sa_modern#4717, caches** (`rq/vulkan/RQVKCache.cpp`, `platform/paths.cpp`'s new `PortCacheDirectory`):
 `$XDG_CACHE_HOME/gtasa-pc` (else `~/.cache/gtasa-pc`, macOS `~/Library/Caches/gtasa-pc`; `$GTASA_USER_DIR/cache` when
 that's set, so test runs stay apart), `vulkan/spirv/<fnv64>.spv` keyed by the GLSL source, stage and a version string,
 and `vulkan/pipelines-<vendor>-<device>-<pipelineCacheUUID>.bin` (header checked against the device before use, saved
 at most every 300 frames while pipelines are being made). Files written to a temporary name and renamed.
 `$GTASA_PORT_VULKAN_CACHE=0` turns both off.
 
-**#4718, test tools and CI**: `$GTASA_PORT_RENDER_CHECK` with `$GTASA_RENDERER=vulkan` runs
+**sa_modern#4718, test tools and CI**: `$GTASA_PORT_RENDER_CHECK` with `$GTASA_RENDERER=vulkan` runs
 `platform/render_check_vulkan.cpp` (instance on the window's extensions, the device the backend would pick, a FIFO
 swapchain, one frame cleared by a dynamic rendering and presented); on SDL's offscreen driver (sdl2-compat on SDL3 in
 the nix shell) it gets a headless surface, so no Xvfb is needed. `$GTASA_PORT_SCREENSHOT_WINDOW` copies the presented
@@ -62,14 +62,14 @@ first-use stalls on lavapipe are not in `vkCreateGraphicsPipelines` (33 pipeline
 llvmpipe's JIT at the first draw of each state (frames of 80-130 ms around frames 18-30 of a cold run), which Mesa's
 own disk cache (`$XDG_CACHE_HOME/mesa_shader_cache`) already removes on a second run; ours removes shaderc's compiles
 (48 modules, about 170 ms per start) and `VkPipelineCache` holds nothing on lavapipe (its data is a bare header). On a
-desktop GPU, where pipeline creation is the cost, the pipeline cache is what matters: not measured here (#4719).
+desktop GPU, where pipeline creation is the cost, the pipeline cache is what matters: not measured here (sa_modern#4719).
 
 Correctness: the grove frame against rv1's build is |A-B| 0.3-0.8 (peds walk elsewhere each run, as rv1 found), with
 staging forced 0.3; the window screenshot against rv1's back buffer through PC's ramp 0.6. On main with rv3's start-up
 choice, `side-by-side.py renderers` (new: the port once per backend, `GTASA_RENDERER` and `GTASA_PORT_SELECT=skip`,
 then compare) gives GL against Vulkan for grove-noon |A-B| 1.1, >24 levels 1%, PSNR 31.3 (rv1's table: 0.9, 1%, 33.0).
-`side-by-side.py`'s Linux runs now skip the selection window, which #4686 opens on every start.
+`side-by-side.py`'s Linux runs now skip the selection window, which sa_modern#4686 opens on every start.
 
-**Left**: real-GPU runs (#4719: allocation count, staging and the pipeline cache's effect); a pipeline warm list (the
+**Left**: real-GPU runs (sa_modern#4719: allocation count, staging and the pipeline cache's effect); a pipeline warm list (the
 pipelines seen, made at start through the cache) once a real GPU shows creation stalls; `VK_EXT_vertex_input_dynamic_state`
 to cut vertex-layout variants.

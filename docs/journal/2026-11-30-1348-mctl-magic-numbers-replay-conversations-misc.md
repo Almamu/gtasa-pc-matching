@@ -1,4 +1,4 @@
-# 2026-11-30: (mctl) magic numbers: replay, recordings and the smaller Control units (#4545, part of #4452)
+# 2026-11-30: (mctl) magic numbers: replay, recordings and the smaller Control units (sa_modern#4545, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -15,7 +15,7 @@
 
 All new defines are invented and marked `// real name unknown`: Android has only literals there, and its names were
 already in PC's headers. `ENTRYEXIT_TITLE_LENGTH` and `ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME` (mren's names for the title's
-8 and an all-day entry exit's `shutTime = 24`) are also in Renderer/2DEffect.h (#4584), identically.
+8 and an all-day entry exit's `shutTime = 24`) are also in Renderer/2DEffect.h (sa_modern#4584), identically.
 
 ## Decided
 

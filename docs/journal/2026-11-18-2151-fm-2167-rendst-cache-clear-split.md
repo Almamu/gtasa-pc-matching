@@ -1,4 +1,4 @@
-# 2026-11-18: #2167, the cache-clearing helper of _rwD3D9RenderStateOpen/Reset (notes only)
+# 2026-11-18: sa_modern#2167, the cache-clearing helper of _rwD3D9RenderStateOpen/Reset (notes only)
 
 **Done.** Looked for a natural form of `inlined_7fcac0` and of the two `if (stage != 0)` in d3d9rendst.c. The tag stays as it was.
 Tried 14 variants with `try-func.py` (7fcac0 Open, 7fd100 Reset) and the VC6 logging compiler (`logging-cl.py --vc6`).

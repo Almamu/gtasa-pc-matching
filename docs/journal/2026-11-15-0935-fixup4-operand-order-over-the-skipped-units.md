@@ -34,7 +34,7 @@
 
 **Not changed**
 - Sector and angle conversions (`x / 50.0f + 60.0f`, `* 180.0f / PI`, the DiCo lines): the macro agent's line of work
-  (#2613 landed while this ran). Collision's `/ 128.0f` vertex loads sit at one column too (an inline or macro), left.
+  (sa_modern#2613 landed while this ran). Collision's `/ 128.0f` vertex loads sit at one column too (an inline or macro), left.
 - Columns that no spelling of ours fits: ProcessBoatControl's ApplyMoveForce product and wave-hit product, the Va2
   restitution lines (`*` four columns before the `-`), DoHeadLightEffect/DoTailLightEffect's PC-only lightSizeMult
   product, ApplyCollision's ReportCollision argument and the ambient-light product (both at one column),

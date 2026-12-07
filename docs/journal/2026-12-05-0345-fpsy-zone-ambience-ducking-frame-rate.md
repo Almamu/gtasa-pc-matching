@@ -1,6 +1,6 @@
-# 2026-12-05: zone ambience, the radio's ducking and the global ducking fade as fast at every frame rate (GTA_FIXES, fpsY, #4956)
+# 2026-12-05: zone ambience, the radio's ducking and the global ducking fade as fast at every frame rate (GTA_FIXES, fpsY, sa_modern#4956)
 
-Part of #4427 and #4956, items X10, X11, X12 and half of X22 of fpsX's audit of the audio code (the list is on #4956).
+Part of sa_modern#4427 and sa_modern#4956, items X10, X11, X12 and half of X22 of fpsX's audit of the audio code (the list is on sa_modern#4956).
 The reference for these fixes is 25 fps.
 
 **The sounds.** `CAEAmbienceTrackManager::UpdateAmbienceTrackAndVolume`, once a frame: a zone's ambience track (a

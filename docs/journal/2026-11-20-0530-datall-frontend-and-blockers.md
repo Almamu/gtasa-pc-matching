@@ -1,4 +1,4 @@
-# 2026-11-20: datall, the `.bss` of Frontend and WaterLevel, and the blockers of what's left (#2746)
+# 2026-11-20: datall, the `.bss` of Frontend and WaterLevel, and the blockers of what's left (sa_modern#2746)
 
 **Done:**
 - **Frontend.cpp** (ba6728-ba8268): Camera.h is included before what brings in handlingMgr.h, and Android's
@@ -10,7 +10,7 @@
 - **WaterLevel.cpp** (c1f950-c278e0, 0x7f90 bytes): the file's `.bss` was in five places, three of them `extern "C"`
   blocks. It's now one block before `WaterLevelInitialise`, defined last to first by the original's addresses.
   - `TEXTURE_ADDWAKEU`/`V` were declared `extern` and left to the asm. They're defined in the block now.
-  - Two unread runs are placeholders under #3299: c228c0-c228d3 and c228e0. Both are in the file's own section, and
+  - Two unread runs are placeholders under sa_modern#3299: c228c0-c228d3 and c228e0. Both are in the file's own section, and
     no other file's code refers to them.
   - `m_aVertices` and `VecForWaterNormalCalculation` stay where they were. They're dynamically initialised, and come
     after the header constants in the order they're met.
@@ -19,7 +19,7 @@
 WaterLevel.cpp was by hand: reorder.py doesn't see definitions inside `extern "C"` blocks.
 
 **What blocks the rest:**
-- **Header inlines (#3382).** A name an inline in the class's header reads comes last of the plain globals:
+- **Header inlines (sa_modern#3382).** A name an inline in the class's header reads comes last of the plain globals:
   - PC_PlantsMgr.cpp: `m_scanCode`, read by `AdvanceCurrentScanCode` and `GetCurrentScanCode`;
   - PointLights.cpp: `NumLights`, read by `InitForFrame`;
   - tag.cpp: `GetNumTags` and `GetNumTagged`;

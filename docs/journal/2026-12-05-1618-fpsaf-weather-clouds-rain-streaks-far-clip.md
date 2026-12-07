@@ -1,6 +1,6 @@
-# 2026-12-05: low clouds, San Fierro's fog, rain streaks and the far clip's ramp move as fast at every frame rate (GTA_FIXES, fpsAF, #4956)
+# 2026-12-05: low clouds, San Fierro's fog, rain streaks and the far clip's ramp move as fast at every frame rate (GTA_FIXES, fpsAF, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D13, D14 and D15 in its list on #4956): three small weather effects
+Part of sa_modern#4956, from fpsAD's third static audit (D13, D14 and D15 in its list on sa_modern#4956): three small weather effects
 stepped once a frame, together as they're all in the weather's per-frame code and two of them feed the rain streaks. The
 reference for these fixes is 25 fps.
 
@@ -40,10 +40,10 @@ the real clock's frames aren't even; it still falls at 25 fps's speed.
 **Fix.**
 
 - Clouds and fog: the per-frame move is times `CLOUD_DRIFT_PER_TIME_STEP (0.5) * CTimer::GetTimeStep()` (clouds.h), as
-  #5137's rule for an amount a frame.
+  sa_modern#5137's rule for an amount a frame.
 - Rain streaks: the strength's step and each streak's fall and fade are taken `RAIN_FRAMES_PER_TIME_STEP` (0.5,
-  AddRain's, #4799) times a time step, the fraction carried to the next frame: once a frame at 25 fps, 0, 1 or more
-  times a frame at other rates. The streaks are still drawn every frame. (#4799 left the streaks as they were because it
+  AddRain's, sa_modern#4799) times a time step, the fraction carried to the next frame: once a frame at 25 fps, 0, 1 or more
+  times a frame at other rates. The streaks are still drawn every frame. (sa_modern#4799 left the streaks as they were because it
   was after their number, which is fixed; this is their motion.)
 - Far clip: `m_FogReduction` steps `FOG_REDUCTION_FRAMES_PER_TIME_STEP` (0.5) times a time step, the fraction carried.
 

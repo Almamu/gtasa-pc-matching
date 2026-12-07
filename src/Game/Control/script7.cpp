@@ -47,7 +47,7 @@
 #include "../Renderer/Coronas.h"
 // CutsceneMgr.h next to Streaming.h, after Ped.h: the unit parses both itself (build.SHORT_PCH_UNITS), and the
 // original's copy run has Physical.h's SetUsesCollisionRecords (48b540) ahead of CCutsceneMgr::WasCutsceneSkipped and
-// CStreaming::SetMissionDoesntRequireAnimations (48b560, 48b570) (an include fitted to the original's layout, #3751 fpa)
+// CStreaming::SetMissionDoesntRequireAnimations (48b560, 48b570) (an include fitted to the original's layout, sa_modern#3751 fpa)
 #include "../Animation/CutsceneMgr.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
@@ -74,7 +74,7 @@
 // (9 to 14 unused valued ints all match, 8 doesn't). Android's declarations are all here; CMaths::Sqrt(MagnitudeSqr()),
 // a float for the result, the sum written out, 1289 without vecDiff2D, getter swaps and declaration order don't move it.
 //
-// The numbers left bare in this file (#4452), Android's literals too: the local text buffers' sizes (the lengths
+// The numbers left bare in this file (gtasa-windows-matching#32), Android's literals too: the local text buffers' sizes (the lengths
 // beside them say what they hold), SET_CAR_FORWARD_SPEED's speed over 60 and a heli rotor's full speed (0.22f), the
 // heli heading's quarter turn (90 degrees), the weapon shop corona's full alpha and 0.2f pull towards the camera, BURST_CAR_TYRE's
 // rear wheels (2 and 3) folded onto a bike's two, and FIRE_HUNTER_GUN's 150 ms between shots, its ammo and shells
@@ -109,7 +109,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     CAnimBlock *pAnimBlock;
     int32 AnimBlockIndex;
     float fMinHeightAboveTerrain, fLowestFlightHeight;
-    // Named constants (fmb, 2026-11-24; was FAKEMATCH #2351's eight unused locals): eight more symbols here turn 1289's
+    // Named constants (fmb, 2026-11-24; was FAKEMATCH sa_modern#2351's eight unused locals): eight more symbols here turn 1289's
     // two squares round (y's first, as in the original); 8 to 10 match. There were nine until case 1208 set and read
     // AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
     const float NoGroundZ = SCRIPT_FIND_GROUND_Z;

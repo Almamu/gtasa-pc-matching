@@ -2,11 +2,11 @@
 
 ## Done
 
-- 62b490 `CTaskComplexKillPedOnFoot::CreateFirstSubTask` (TaskAttack.cpp, #254) matches: a second `pPlayerPed &&`,
+- 62b490 `CTaskComplexKillPedOnFoot::CreateFirstSubTask` (TaskAttack.cpp, sa_modern#254) matches: a second `pPlayerPed &&`,
   CreateNextSubTask's form of that term, keeps `CPedType::IsGangType` a call (weighted 71 to 125 against inlT 74).
-  FAKEMATCH #1731.
-- 692e80 `CTaskSimpleFacial::ProcessPed` (TaskSecondary.cpp, #266) matches with the last `pAnim` test turned round and
-  everything after the talking branch in an `else`. FAKEMATCH #1736.
+  FAKEMATCH sa_modern#1731.
+- 692e80 `CTaskSimpleFacial::ProcessPed` (TaskSecondary.cpp, sa_modern#266) matches with the last `pAnim` test turned round and
+  everything after the talking branch in an `else`. FAKEMATCH sa_modern#1736.
 
 ## Learned
 

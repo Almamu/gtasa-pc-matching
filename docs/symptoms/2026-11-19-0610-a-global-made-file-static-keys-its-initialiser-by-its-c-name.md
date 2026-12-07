@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a global with a dynamic initialiser becomes a file `static`, and its `_$E` row no longer names anything in
-the file. In #3398 TimeCycle.cpp's two globals
+the file. In sa_modern#3398 TimeCycle.cpp's two globals
 
 ```cpp
 Int16 CurrentOldWeatherType = CWeather::OldWeatherType;

@@ -6,9 +6,9 @@ Family: flow
 cl 13 folds every goto-free spelling of the test (`if (result) return TRUE; return FALSE;`, `return result;`) into a
 `setne`. So the draft keeps a goto to the other exit, tagged as a shaping goto. In D3D9RasterClearGeneric (4caea0,
 Game/RwStuff/d3d9raster.c) the normal/texture case had an early `return FALSE` for a failed lock and
-`if (result) goto done;` to the zbuffer case's TRUE exit (#2726).
+`if (result) goto done;` to the zbuffer case's TRUE exit (sa_modern#2726).
 
-**Try:** let another path reach the test with the flag already known. rwv (#4089) set `result = FALSE;` ahead of the
+**Try:** let another path reach the test with the flag already known. rwv (sa_modern#4089) set `result = FALSE;` ahead of the
 lock and put the locked work inside the lock's success block, followed by the plain test (d3d9raster.c:1301-1415):
 
 ```c

@@ -124,7 +124,7 @@ static RwImVertexIndex MirrorIndex[MIRROR_NUM_INDICES] = {0, 1, 2, 0, 2, 3};
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's specialfx.cpp has 125 of their 126 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints are Android's literals too: colour channels with full or half alpha, the video camera's and snapshot's
 // overlays (explained where they're drawn), the shooting trace's 300 ms and 70 alpha and AddTrace's shorter lives past
 // 5 and 10 traces in use, the temp buffers' headroom (40, 64) and a shiny text's 6 indices and 4 vertices, the markers'
@@ -238,7 +238,7 @@ RpAtomic *C3dMarkers::User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData)
 }
 
 // Ahead of DirectionArrowsInit, as Android defines it (its specialfx.cpp:194): its implicit constructor's copy then
-// comes out between User3dMarkerAtomicCB's and DirectionArrowsInit's, at 7210f0 as the original's (#3750)
+// comes out between User3dMarkerAtomicCB's and DirectionArrowsInit's, at 7210f0 as the original's (sa_modern#3750)
 C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[MAX_NUM_DIRECTION_ARROWS];
 
 void C3dMarkers::DirectionArrowsInit()
@@ -706,9 +706,9 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
 // (fm-2733, 2026-11-18) Matches with the camera rows read through TheCamera.GetMatrix() (CCamera's inline getter of
 // m_cameraMatrix, which Android's Camera.h has and ten of its units call as TheCamera.GetMatrix()) and no dead blocks:
 // the getter's inlined level is what moved the rows' numbers the notes below measure, so the two dead debug blocks
-// (FAKEMATCH #2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
+// (FAKEMATCH sa_modern#2733) went. Android's AddTrace names m_cameraMatrix, but its rows are y forward and z up where this
 // one's are y up and z forward, so the PC text was written differently here anyway.
-// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH #2733), folded away with no code. The commute log
+// (asm8, 2026-11-15) Matched with two dead debug blocks (FAKEMATCH sa_modern#2733), folded away with no code. The commute log
 // shows what they do: reading the right row's z then y in the first one numbers right.y $46 against z's $44 (it was $54
 // against $55), which gives Point2's x sum y, z, x; its six statements, copied 16 times by the unroller, each open one
 // pool of late temporaries ahead of the up and forward rows' overflow pool (rows 677 -> 837, the $T members unmoved);
@@ -717,7 +717,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, C
 // It was a draft outside #ifdef NONMATCHING, as the other AddTrace (sub_726af0) only matches with its body in the file.
 // (asm3, 2026-11-15) A pad of 50 to 350 `float fDummyN = 0.0f; fDummyN++;` locals ahead of the camera-space points
 // leaves 36-39 bytes: locals don't open the globals' overflow pool, as ch22's requirement needs.
-// (wl11, 2026-11-15) Not a late-temp (#2579/#2589) case: by #2513's pool rule none of the six dot products' operands
+// (wl11, 2026-11-15) Not a late-temp (sa_modern#2579/#2589) case: by sa_modern#2513's pool rule none of the six dot products' operands
 // is a tv. They are the camera rows (globals class: right $40/$54/$55 in the first pool, up and forward $674-$682 in
 // the overflow pool, the 22nd) and each DotProduct's `*pStart - pos` $T members (locals class, x $272-$428, y/z
 // $418-$526), so tvhook has nothing to count. ch22's requirement still holds, shifted: the overflow pool has to open
@@ -1199,10 +1199,10 @@ void CBrightLights::Render()
                 // Size first in both, where Android has it last: libGTASA's 2035 has the multiply at 23, Vertex's
                 // conversion at 37 and the angle's multiply at 44 (`\tfloat X = Size * CMaths::Sin(Vertex * (PI /`
                 // at the loop body's depth, 7 tabs), and 2036 its one row at 23.
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2206).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2206).
                 // the bracket round X's Sin call, which puts those two columns one further on. Its
                 // paren node is one more of C2's late temporaries, which the big light's member pointers above are
-                // ranked by (number mod 4), so they load Up or Side first as the original does (#2579); without it
+                // ranked by (number mod 4), so they load Up or Side first as the original does (sa_modern#2579); without it
                 // (and with Size first) the function differs
                 float X = Size * (CMaths::Sin(Vertex * (PI / 4.0f)));
                 float Z = Size * CMaths::Cos(Vertex * (PI / 4.0f));
@@ -2284,7 +2284,7 @@ void CCheckpoints::SetHeading(uint32 nIdentifier, float fHeading)
 }
 
 // The brackets round both sides of the type 7 and 8 distance tests and round `playerPos.z - 0.75f` are libGTASA's
-// (#2038): on 4158 the compare starts at :8 with the multiplies at :10/:14 and the add at :12, i.e. `((x*x+y*y)`, and
+// (sa_modern#2038): on 4158 the compare starts at :8 with the multiplies at :10/:14 and the add at :12, i.e. `((x*x+y*y)`, and
 // m_fSize's load at :41 puts a `(` after ` <= `; 4182 is the same with `>` (one column less); on 4188 playerPos.z is
 // at :48 and the add at :49, i.e. `(playerPos.z-0.75f)`. cl needs them: Android's unbracketed form gives the type 5
 // adds of pointDir.y and .z their operands the other way round (their order follows the function's temporaries).

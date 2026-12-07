@@ -8,7 +8,7 @@ Family: floats
 x87 stack, comes out in one of two forms. The original's, in source order, keeps y until after the root:
 `fld [x]; fmul [x]; fld st(1); fmul st(2); faddp; fsqrt; fstp st(1)`. The other squares y first and pops it:
 `fld st(0); fmulp st(1); fld [x]; fmul [x]; faddp; fsqrt`, 4 bytes shorter. In `CTrain::DoTrainGenerationAndRemoval`
-(6f7900, #284) the main track's loop and the SF block's first distance have the first form, as in the original, and
+(6f7900, sa_modern#284) the main track's loop and the SF block's first distance have the first form, as in the original, and
 the SF block's loop has the second, 76 bytes off with the short `jnp` it makes.
 
 **Seen:** in a scratch copy of train.cpp compiled with the logging cl, giving each fsqrt site K (keeps y) or P (pops

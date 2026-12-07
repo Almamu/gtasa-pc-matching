@@ -1,6 +1,6 @@
 # 2026-11-13: RenderWare drafts read with VC6's block-layout log (rwblk)
 
-**Done:** with #2277's `blocks` lines, read the layout drafts it had looked at and the RenderWare drafts whose notes
+**Done:** with sa_modern#2277's `blocks` lines, read the layout drafts it had looked at and the RenderWare drafts whose notes
 say layout, epilogue or branch.
 
 - `_rwD3D9Im2DRenderOpen` (7fb480), 9 bytes -> match. The log showed the success arm's `jmp` getting the return's copy
@@ -11,7 +11,7 @@ say layout, epilogue or branch.
   second test matters (`if (result) {...} else Close();` stays at 9).
 - `_rwD3D9Im3DRenderOpen` (80e020), 425 bytes -> match, the same form: its notes' "two values of result in two
   registers" was the known TRUE in the threaded success arm.
-- `RwD3D9SetLight` (#1915): the empty-arm FAKEMATCH replaced by `equal` set in the else and tested once
+- `RwD3D9SetLight` (sa_modern#1915): the empty-arm FAKEMATCH replaced by `equal` set in the else and tested once
   (`if (!equal) { copy } return TRUE;`); `if (equal) return TRUE;` after the if/else stays at 168.
 - `_NodeCreate` (806de0), 132 bytes -> match. The allocator log showed why `if (result) { ... } return result;`
   sends result to memory: it's live through the work's five blocks with no reference (prio 2 against nodespec's 3).
@@ -21,7 +21,7 @@ say layout, epilogue or branch.
   the no-frame arm's end; the blocks are the original's, so it's that block's scheduling (note added).
 
 **Not taken:** 7ffff0, 74b420 (claimed by the maintainer's agents in the last hours), CameraBuildParallelViewMatrix
-(bacamera.c is in our open #2280), and the drafts whose "branch" notes are about the allocator (7f5b10, 7f8640,
+(bacamera.c is in our open sa_modern#2280), and the drafts whose "branch" notes are about the allocator (7f5b10, 7f8640,
 80bf20, 7c78a0).
 
 **Helpers:** `.wt/rwblk/build/x/` (gitignored): `lg.sh <source> <function>` runs the VC6 logging compiler on a unit,

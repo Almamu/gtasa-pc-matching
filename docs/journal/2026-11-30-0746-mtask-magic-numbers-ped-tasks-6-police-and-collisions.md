@@ -1,4 +1,4 @@
-# 2026-11-30: (mtask) magic numbers: the ped tasks, part 6: TaskPolice, TaskCollisionResponse and TaskSecondary (#4501, part of #4452)
+# 2026-11-30: (mtask) magic numbers: the ped tasks, part 6: TaskPolice, TaskCollisionResponse and TaskSecondary (sa_modern#4501, part of gtasa-windows-matching#32)
 
 ## Done
 

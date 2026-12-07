@@ -7,17 +7,17 @@ on the maintainer.
 
 | Pass | PR | Issues | Outcome |
 |---|---|---|---|
-| mem | #4166 (merged) | #2881; #2101 #2104 #2735 #2739 unchanged | FlyingControl's damping scale is `*=` through CVector's operator, as libGTASA's inline list shows. The dead statement went from 9 products to 8, and the tag stays |
-| d3d | #4167 (merged) | #3039; #2167 #2462 #2892 unchanged | the join goto is gone, and the cube arms use one MACRO_START/MACRO_STOP macro. The two label sites stay tagged |
-| ol0 | #4168 (merged) | #3750 | 86 to 84 out of place: World.cpp in libGTASA's definition order, Population.cpp's IsFemale written out. ClearActualBlip's rename is left to the maintainer |
-| v6r | none | #2799 #2668 #3024 #2291 | the class model, a statement-0 term-order lead, and the scorer's relocation fix |
-| b2w | none | #2799 | natural order reaches 4 lines off at best. Two forms with the normals' y-product last match with no volatile, posted for a ruling |
-| l0s | none | #2303 #2820 #2672 #2686 #2864 #2970 #2721 #4010; #3750 | reverse and epilogue line-0 rows. Nothing near a tagged site, and four #3750 leads |
-| aud69 | #4164 (merged) | #2356 #2751 (audit of #4160) | #4160 stands. Its decompiling.md correction was claimed but never made, and #4164 made it |
-| aud70 | none | #2715 #2762 (audit of #4162) | #4162 stands: every bracket is needed and plain |
-| aud71 | none | #3039 (audit of #4167) | #4167 stands. Only the X8R8G8B8 arm's wrapper decides the bytes. Whether an invented `#define` is an invented helper is left to the maintainer |
+| mem | sa_modern#4166 (merged) | gtasa-windows-matching#12; sa_modern#2101 gtasa-windows-matching#1 sa_modern#2735 sa_modern#2739 unchanged | FlyingControl's damping scale is `*=` through CVector's operator, as libGTASA's inline list shows. The dead statement went from 9 products to 8, and the tag stays |
+| d3d | sa_modern#4167 (merged) | sa_modern#3039; sa_modern#2167 gtasa-windows-matching#3 gtasa-windows-matching#13 unchanged | the join goto is gone, and the cube arms use one MACRO_START/MACRO_STOP macro. The two label sites stay tagged |
+| ol0 | sa_modern#4168 (merged) | sa_modern#3750 | 86 to 84 out of place: World.cpp in libGTASA's definition order, Population.cpp's IsFemale written out. ClearActualBlip's rename is left to the maintainer |
+| v6r | none | sa_modern#2799 sa_modern#2668 gtasa-windows-matching#15 sa_modern#2291 | the class model, a statement-0 term-order lead, and the scorer's relocation fix |
+| b2w | none | sa_modern#2799 | natural order reaches 4 lines off at best. Two forms with the normals' y-product last match with no volatile, posted for a ruling |
+| l0s | none | gtasa-windows-matching#2 gtasa-windows-matching#10 gtasa-windows-matching#4 gtasa-windows-matching#5 gtasa-windows-matching#11 gtasa-windows-matching#14 gtasa-windows-matching#6 gtasa-windows-matching#17; sa_modern#3750 | reverse and epilogue line-0 rows. Nothing near a tagged site, and four sa_modern#3750 leads |
+| aud69 | sa_modern#4164 (merged) | sa_modern#2356 sa_modern#2751 (audit of sa_modern#4160) | sa_modern#4160 stands. Its decompiling.md correction was claimed but never made, and sa_modern#4164 made it |
+| aud70 | none | sa_modern#2715 sa_modern#2762 (audit of sa_modern#4162) | sa_modern#4162 stands: every bracket is needed and plain |
+| aud71 | none | sa_modern#3039 (audit of sa_modern#4167) | sa_modern#4167 stands. Only the X8R8G8B8 arm's wrapper decides the bytes. Whether an invented `#define` is an invented helper is left to the maintainer |
 
-Open issues: 32, as at doc55's count (gh, 03:10Z). #2881, #3039, #2799 and #2291 are open, and #3750 stays open.
+Open issues: 32, as at doc55's count (gh, 03:10Z). gtasa-windows-matching#12, sa_modern#3039, sa_modern#2799 and sa_modern#2291 are open, and sa_modern#3750 stays open.
 
 **Learned.** One file per finding in docs/symptoms, all 2026-11-26-0320:
 
@@ -40,19 +40,19 @@ Open issues: 32, as at doc55's count (gh, 03:10Z). #2881, #3039, #2799 and #2291
   only that arm's wrapper matters. Also the inliner's node costs.
 - *Docs corrections are checked* (aud69). A PR that claims to correct decompiling.md has to change it.
 
-Updated: 11-26-0033's rank file (#2799's "8" wasn't readable; b2w's state), counts file (pointer to the standard) and
+Updated: 11-26-0033's rank file (sa_modern#2799's "8" wasn't readable; b2w's state), counts file (pointer to the standard) and
 clean-up file (aud68's verbatim dot-product text), 11-26-0159 (aud71's narrowing), and 11-20-1528 (the final return
-after the `else` matches, from #4168).
+after the `else` matches, from sa_modern#4168).
 
 **Decided.** Nothing new was tagged or untagged here. The bracket standard is what the three audits applied, now
 written as one test.
 
 **Next.**
 
-- #2799: the maintainer's ruling on b2w's Form A and Form B (term order x, z, y in the normals).
-- #3039: whether D3D9CUBEFORMATSET, an invented `#define`, counts as an invented helper. Its skip path's copy written as
+- sa_modern#2799: the maintainer's ruling on b2w's Form A and Form B (term order x, z, y in the normals).
+- sa_modern#3039: whether D3D9CUBEFORMATSET, an invented `#define`, counts as an invented helper. Its skip path's copy written as
   code is 28 bytes off, on an eax and edx choice.
-- #3750: ClearActualBlip needs nullsub_343 renamed CRadar::SetRadarMarkerState in config (the maintainer's), and
+- sa_modern#3750: ClearActualBlip needs nullsub_343 renamed CRadar::SetRadarMarkerState in config (the maintainer's), and
   PedMICanBeCreatedAtThisAttractor's other line-0 epilogues are unexplained.
-- #2167: whether the SDK's `static __inline` style is accepted for one clearer.
-- #2739: CRope's copy-initialised CMatrix (705 and 707) is untried under cl 13.
+- sa_modern#2167: whether the SDK's `static __inline` style is accepted for one clearer.
+- sa_modern#2739: CRope's copy-initialised CMatrix (705 and 707) is untried under cl 13.

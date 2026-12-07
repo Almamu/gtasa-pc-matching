@@ -1,7 +1,7 @@
-# 2026-12-06: the "harmless" undefined reads read what PC reads, by name (GTA_FIXES, ubF, #4427)
+# 2026-12-06: the "harmless" undefined reads read what PC reads, by name (GTA_FIXES, ubF, sa_modern#4427)
 
-Earlier sanitizer and soak runs (#4427: sanA, ubB, ubC, ubE, soakC) left some of PC's undefined reads alone as
-harmless: PC reads a neighbour that is always there. #5338 and #5349 showed such a read can turn into a crash once clang
+Earlier sanitizer and soak runs (sa_modern#4427: sanA, ubB, ubC, ubE, soakC) left some of PC's undefined reads alone as
+harmless: PC reads a neighbour that is always there. sa_modern#5338 and sa_modern#5349 showed such a read can turn into a crash once clang
 22 or 23 uses the undefined behaviour, so each one was checked with the newer compilers and then made defined. The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 

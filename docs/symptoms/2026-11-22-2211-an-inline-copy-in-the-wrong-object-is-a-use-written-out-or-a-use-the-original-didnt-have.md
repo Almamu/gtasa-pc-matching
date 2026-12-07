@@ -2,8 +2,8 @@
 
 Family: tools
 
-**Symptom:** after #3834, `link7.py --compare` still had 19 .text COMDATs that LINK 7.0 would take from another object
-than the one whose run holds them in the original (#3751). Each is a header inline's copy. cl 13 emits the copy in every
+**Symptom:** after sa_modern#3834, `link7.py --compare` still had 19 .text COMDATs that LINK 7.0 would take from another object
+than the one whose run holds them in the original (sa_modern#3751). Each is a header inline's copy. cl 13 emits the copy in every
 object that uses the inline, even when every use is expanded: PlayerPed.cpp's copies of CWeaponInfo::GetWeaponAmmo,
 GetAccuracy and GetMeleeCombo (608ee0-608f40) have no callers anywhere in the exe. So the copy's place says which
 objects used the inline and which didn't, whatever the code they compiled to.
@@ -22,11 +22,11 @@ There are two directions:
   - Android's text has none of these three: Almamu/gtasa-android-matching#2709.
 - *An expansion in the home object's text*: streaming.cpp's RemoveLeastUsedModel, Physical.cpp's two
   `bWasPostponed = false`, script11.cpp's turn speed read, and TaskAttack.cpp's reload flag test as `GetReloadAnim()`.
-  The last one also removed FAKEMATCH #2814 there: with it, the `GetWeaponState()` getter matches.
+  The last one also removed FAKEMATCH sa_modern#2814 there: with it, the `GetWeaponState()` getter matches.
 - *A same-bytes alternative in the earlier object*:
   - CustomCarEnvMapPipeline.cpp's MagnitudeSqr, which its comment already listed as giving the same bytes.
   - World.cpp's 2D sum written out. With Diff at function level, as libGTASA's DWARF declares it, the sum matches too,
-    which removed two FAKEMATCH #2933 tags.
+    which removed two FAKEMATCH sa_modern#2933 tags.
   - BaseModelInfo.cpp's flag set, replay.cpp's GetTextureKeyArray, and streaming.cpp's forward read.
 - *A declaration*: Android's `~CAEMP3BankLoader()`. Without it, the implicit destructor was a copy in
   AEAudioHardwarePC.cpp.

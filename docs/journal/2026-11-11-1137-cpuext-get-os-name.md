@@ -2,7 +2,7 @@
 
 ## Done
 
-- `_rwCPUGetOSName` (80dd90, #380) is a draft in `src/RenderWare/driver/common/cpuext.c`. Android's cpuext has no such
+- `_rwCPUGetOSName` (80dd90, sa_modern#380) is a draft in `src/RenderWare/driver/common/cpuext.c`. Android's cpuext has no such
   function and the SDK object names it. It's reversed from the asm: `GetVersionEx` with an `OSVERSIONINFOEX`, retried with
   an `OSVERSIONINFO`, then the name, version and service pack written with `rwsprintf`. All twelve strings get their
   alias rows. Everything but the frame is the original's: cl aligns it to 8 bytes.
@@ -15,4 +15,4 @@
 
 ## Left
 
-- `_rwCPUGetCPUName` (80d680, 0x560 bytes of inline `cpuid`) is free in #380, not started.
+- `_rwCPUGetCPUName` (80d680, 0x560 bytes of inline `cpuid`) is free in sa_modern#380, not started.

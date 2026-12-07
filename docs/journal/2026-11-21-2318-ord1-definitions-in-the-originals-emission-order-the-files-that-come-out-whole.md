@@ -1,4 +1,4 @@
-# 2026-11-21: #3750 (ord1) definitions in the original's emission order, the files that come out whole
+# 2026-11-21: sa_modern#3750 (ord1) definitions in the original's emission order, the files that come out whole
 
 **Done:** moved function definitions (whole, with the comments right above them, nothing else changed) in the 40 files
 whose functions now come out of cl in exactly the original's address order: 71 functions that were out of place there

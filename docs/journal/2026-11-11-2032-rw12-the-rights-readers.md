@@ -1,6 +1,6 @@
 # rw12: the four rights readers go from 23 bytes to 2
 
-The pointer-or-NULL lever (2026-11-11-2007, in #1816) applied to RenderWare drafts whose diffs have a `neg` / `sbb`
+The pointer-or-NULL lever (2026-11-11-2007, in sa_modern#1816) applied to RenderWare drafts whose diffs have a `neg` / `sbb`
 that the original doesn't. A scan of every RenderWare draft's diff found few: the d3d9convrt.c alpha tests, `D3D9System`,
 `_rwD3D9ImageFindFormat`, `SortVertsByMaterialCB` (cl's own `sbb` for the `-1`), and the StreamWrite functions, whose
 last `return NULL` cl makes branchless.

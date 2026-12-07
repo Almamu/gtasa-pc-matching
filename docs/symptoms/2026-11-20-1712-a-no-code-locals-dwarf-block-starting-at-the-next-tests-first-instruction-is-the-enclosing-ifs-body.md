@@ -8,10 +8,10 @@ starts at the first instruction of a test two lines below its declaration, so by
 reading the block looks like that test's body, with the local inside it.
 
 **Try:** the block is the enclosing `if`'s body, with the declaration first and the inner `if` after it: a declaration
-with no code can't start a range, so the body's range starts at the next statement with code. lds3 (#3604) did this in
+with no code can't start a range, so the body's range starts at the next statement with code. lds3 (sa_modern#3604) did this in
 `FindReplacementUpgradeCB` (6d3490, Vehicle.cpp): the DWARF has `pAtomic` (8058) in a block and `pAssoc` (8061) in a
 nested block that starts at the 8063 test, and the rows 8056, 8059:6/8, 8063:7 and 8065:21 are three separate ifs at
-depths 1, 2 and 3 with the store at depth 4. Same bytes, and aud8 (#3609) found every piece backed:
+depths 1, 2 and 3 with the store at depth 4. Same bytes, and aud8 (sa_modern#3609) found every piece backed:
 
 ```cpp
 RwObject *FindReplacementUpgradeCB(RwObject *pObject, void *data)

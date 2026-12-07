@@ -17,4 +17,4 @@ then passed to a COM macro. `IDirect3DVertexBuffer9_Lock(p, ...)` expands to `(p
 pointer twice. Passing the expression itself (`IDirect3DVertexBuffer9_Lock(Manager[Current], ...)` in each arm) adds the
 global's references in the arms' blocks, and VC6's priority (refs x ranges x loop weight per block) puts the global's web
 ahead. The VC6 CSE still loads the pointer once, so the code is the same, but the registers are the original's.
-`RwD3D9DynamicVertexBufferLock` (7f5b10) went from 90 lines off its SDK object to 0 (#341).
+`RwD3D9DynamicVertexBufferLock` (7f5b10) went from 90 lines off its SDK object to 0 (sa_modern#341).

@@ -10,7 +10,7 @@ which one is the macro's.
 **Try:** read the columns one operation at a time. Every operation that a macro expands to gets the macro name's column
 ([11-15-0912](2026-11-15-0912-sector-conversions-and-angle-conversions-are-macros-in-the-columns.md)). An operator
 written outside the macro keeps its own operator's column. So the outside operator's column, left or right of the macro,
-gives the operand order that the instruction order hides. deg (#3869) landed it in `CCamera::AvoidTheGeometry` (514030).
+gives the operand order that the instruction order hides. deg (sa_modern#3869) landed it in `CCamera::AvoidTheGeometry` (514030).
 libGTASA's row 8873 has the `vmul` by PI (3d57aa) and the `vdiv` by 180 (3d57b2) at column 35, and the multiply by 0.5
 (3d57b6) at 34, one column left, where the `*` just left of the macro is. deg checked each form with an r15c splice:
 

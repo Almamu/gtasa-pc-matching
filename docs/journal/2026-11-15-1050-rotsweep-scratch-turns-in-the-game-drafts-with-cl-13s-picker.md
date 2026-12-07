@@ -1,7 +1,7 @@
 # 2026-11-15: the game drafts' scratch-register renames, lined up with cl 13's picker (rotsweep)
 
 **Done:** a fresh `try-func --draft --diff` scan of the 73 game drafts (scan in `~/.cache/gtasa-pc/helpers/rotsweep/`),
-then, with #2612's rothook, our picks logged and lined up against the original's registers for the rename-heavy
+then, with sa_modern#2612's rothook, our picks logged and lined up against the original's registers for the rename-heavy
 drafts not claimed in the six hours before: `CTaskComplexEnterCar::CreateNextSubTask` (63e990),
 `CAEBankLoader::UpdateVirtualChannels` (4e0450) and `CStreaming::ConvertBufferToObject` (40c6b0). Notes only; no code
 changed. 745920, 4dfe30, 4c8e60, 60dc50, 42de80 and 6e1a60 were held (claimed in the last six hours); 436540's renames

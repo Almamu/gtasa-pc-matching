@@ -1,6 +1,6 @@
 # 2026-11-08: D3D9 material effects pipelines, the Im3D submit node, DDS textures and three misfiled core objects
 
-**Done:** part 6 of #341 (built on #956, #971, #996, #1033 and #1046), each SDK object in its own file:
+**Done:** part 6 of sa_modern#341 (built on sa_modern#956, sa_modern#971, sa_modern#996, sa_modern#1033 and sa_modern#1046), each SDK object in its own file:
 - `src/RenderWare/src/os/win/osintf.c` (new): `_rwpathisabsolute` and `_rwgetcurrenttime`, both matching, from Android.
 - `src/RenderWare/src/pipe/p2/p2renderstate.c` (new): all five functions match from Android's source; PC's
   `RxRenderStateVectorLoadDriverState` reads the U and V address modes on their own when `rwRENDERSTATETEXTUREADDRESS` fails.
@@ -10,7 +10,7 @@
   `_rwD3D9Im3DRenderOpen` and `rxD3D9SubmitNode` are drafts.
 - `src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c` (new): 10 of 21 match (pipelines create/destroy/setup, the instance
   callbacks, `RpMatFXGetD3D9Pipeline`, the black render, `_rwD3D9MaterialMatFXHasBumpMap`); the default render, the render
-  callback and `_rpMatFXSetupBumpMapTexture` are drafts. `_rpMatFXPipelinesCreate` is a FAKEMATCH (#1055).
+  callback and `_rpMatFXSetupBumpMapTexture` are drafts. `_rpMatFXPipelinesCreate` is a FAKEMATCH (sa_modern#1055).
 - `src/RenderWare/driver/d3d9/d3d9dxttex.c` (new): `RwD3D9RasterIsCompressed` matches; `RwD3D9DDSTextureRead` is a draft.
 
 **Learned:** every object here is the 9044 compiler's, and the drafts are its usual differences: callee-saved pushes on

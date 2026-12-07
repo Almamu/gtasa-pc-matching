@@ -1,4 +1,4 @@
-# 2026-12-04: Pay 'n Spray cleans the car behind closed doors, and stored cars keep their paint jobs (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: Pay 'n Spray cleans the car behind closed doors, and stored cars keep their paint jobs (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** Two of SilentPatch's garage fixes, rewritten as plain source under `GTA_FIXES` (SilentPatch for GTA SA, MIT,
 by Silent, used with his permission): "Pay 'n Spray will no longer clean the car BEFORE the garage doors close" and
@@ -26,4 +26,4 @@ uses `m_newRemapTxdIndex` when `m_remapTxdIndex` is -1.
 - The early clean by reading only: the two `SetBodyDirtLevel` calls and the original's bytes at 44acc0-44ace2. A
   respray wasn't played.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

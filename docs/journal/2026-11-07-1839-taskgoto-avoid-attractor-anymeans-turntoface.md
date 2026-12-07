@@ -1,6 +1,6 @@
 # 2026-11-07: TaskGoTo.cpp's avoid, attractor, any-means and turn-to-face tasks
 
-**Done:** part 3 of #52, building on #978 and #1001: `CTaskComplexAvoidOtherPedWhileWandering` (the asm's
+**Done:** part 3 of #52, building on sa_modern#978 and sa_modern#1001: `CTaskComplexAvoidOtherPedWhileWandering` (the asm's
 `CTaskComplexMoveAvoidOtherPedWhileWandering`), `CTaskComplexAvoidEntity`, `CTaskComplexGoToAttractor`,
 `CTaskComplexGoToPointAnyMeans` and `CTaskComplexTurnToFaceEntityOrCoord`, 61 functions in `src/Game/Task/TaskGoTo.cpp`. 60
 match; `CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere` (`672080`) is a draft.
@@ -24,4 +24,4 @@ scanners only for their avoid distances.
 
 **Next:** `ComputeAvoidSphere`'s loop (the draft says what was tried). The rest of the chunk is free: the wander subclasses,
 `CTaskComplexFollowPatrolRoute`, `CTaskComplexGotoDoorAndOpen`, `CTaskSimpleSlideToCoord`, `CTask_870010`/`87004C`, the
-events and interior tasks at the end, the head-of-file inline copies and the drafts of #978 and #1001.
+events and interior tasks at the end, the head-of-file inline copies and the drafts of sa_modern#978 and sa_modern#1001.

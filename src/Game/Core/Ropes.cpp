@@ -36,7 +36,7 @@ RwImVertexIndex RopeIndices[64] = {
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Ropes.cpp has 62 of their 62 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CRopes::Init()
 {
@@ -102,7 +102,7 @@ bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
 // Not libGTASA's form: its DWARF (DoControlsApply at 474) lists only `this`, and its rows (476-479) are the if/return
 // true/return false form with no local. The crane-test local and `? true : false` are a readable form for Update's
 // inlined copies: with one return the inline gives Update a C2 temporary, not a return local, which DotPr's site needs
-// (rd3 #4226, #2739; aud100 7210954473; the note before Update). cl 13 types `||` as int: without `?:`, eax out of line
+// (rd3 sa_modern#4226, sa_modern#2739; aud100 7210954473; the note before Update). cl 13 types `||` as int: without `?:`, eax out of line
 bool CRope::DoControlsApply()
 {
     bool bCraneControlled = (RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||
@@ -469,17 +469,17 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
     return false;
 }
 
-// (rd3, 2026-11-27) MATCHES with libGTASA's statements and no probe (closes #2739). DotPr's site needs WeightSpeed's
+// (rd3, 2026-11-27) MATCHES with libGTASA's statements and no probe (closes sa_modern#2739). DotPr's site needs WeightSpeed's
 // and Diff's split members numbered in other C2 pool slots: 3 to 14 never-freed C2 temporaries more ahead of
 // `WeightSpeed -= RopeBaseSpeed` and no more local symbols. DoControlsApply's crane-test local adds them in its inlined
 // copy in the controls block. A local symbol fewer fixes DotPr too, but moves the ped search's
-// (PickUpCoors - EndOfRopeCoors).x into the previous pool (13 bytes at +110c). The other forms tried are on #2739.
+// (PickUpCoors - EndOfRopeCoors).x into the previous pool (13 bytes at +110c). The other forms tried are on sa_modern#2739.
 // (rope557, 2026-11-15) MATCHES. The blend's lea: the scheduler cuts regions at 81 nodes, and the original's second
-// region starts at the Forward.z faddp, which needs 12 more nodes ahead of it: the #615 nodes of bracketed products,
-// which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (RV, was FAKEMATCH #2739).
+// region starts at the Forward.z faddp, which needs 12 more nodes ahead of it: the sa_modern#615 nodes of bracketed products,
+// which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (RV, was FAKEMATCH sa_modern#2739).
 // (wl12a, 2026-11-15) 10 -> 2 masked instructions with two dead flag blocks (invented: they would need a FAKEMATCH
 // tag). The first, after Diff.Normalise(), reads WeightSpeed.y, .x, Diff.y, WeightSpeed.z, Diff.z: split members are
-// numbered at their first read (#2643), so Diff.z/y and WeightSpeed.z/y now come below DotPr and Diff.x above it, which
+// numbered at their first read (sa_modern#2643), so Diff.z/y and WeightSpeed.z/y now come below DotPr and Diff.x above it, which
 // gives `DotPr * Diff`'s loads and keeps the DotPr sum's z, x, y order (the mul rank is 2*first + 4*second operand,
 // in units of 16). The second, eight dead SetMoveSpeed calls just before the `Remove()` test, raises RopeBaseSpeed.y/z's
 // late numbers past the 2048 wrap ($2441 -> $2473: they must be at least 2048 + WeightSpeed.y/z + 1) while the
@@ -487,7 +487,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 // or of `WeightSpeed += RopeBaseSpeed`, break that or the DotPr sum). Left: the blend's `lea ecx, [esp + 0xa4]` one
 // line early (dead calls or reads inside the blend at any of its ten lines don't move it) and GapZ's slot (esp+2ch,
 // WeightSpeed.z's, in the original; 70h here), a frame-packing question. Variants: build/w12/rope*.py.
-// (wl11, 2026-11-15) Not #2579's rank rule: the commute lines of `WeightSpeed -= DotPr * Diff` (and of
+// (wl11, 2026-11-15) Not sa_modern#2579's rank rule: the commute lines of `WeightSpeed -= DotPr * Diff` (and of
 // `WeightSpeed += RopeBaseSpeed`) have no `[tvN+0]` address temporary, only front-end symbols (DotPr $396, Diff's
 // split members y $400, x $402, z $406), so no late-temp shift turns one component; the gap stays the split members'
 // numbering (Diff.y and Diff.z below DotPr's rank, Diff.x above it).
@@ -503,7 +503,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 // expression, so symbol numbering, not a source order. Nothing in this file's text left for VC10 to point at.
 // (clangcol, 2026-11-14) The original's DWARF and columns leave Diff's construction no other shape: line 690 is
 // `CVector Diff = pWeightPhys->GetPosition() - aCoors[0];` (operator- inlined there with v1 the position and v2
-// aCoors[0], Normalise at 691), so its members' numbering comes from elsewhere. They also settle #454's form: DotPr at
+// aCoors[0], Normalise at 691), so its members' numbering comes from elsewhere. They also settle sa_modern#454's form: DotPr at
 // 692 is `DotProduct(Diff, WeightSpeed)` (the inline's v1 has a location, r0 = &Diff at sp+276, and Diff's loads sit at
 // v1's columns 77/91/105), and 695 is `WeightSpeed -= DotPr * Diff;` (operator*(float, const CVector &) inlined). That
 // call is 74 bytes off here (either order), the written-out sum 58.
@@ -679,7 +679,7 @@ void CRope::Update()
                     CVector Diff = pWeightPhys->GetPosition() - aCoors[0];
                     Diff.Normalise();
                     // libGTASA's DotPr (692, the inline's v1 is Diff). Update matches with it and no probe since
-                    // DoControlsApply's crane-test local (rd3, #2739)
+                    // DoControlsApply's crane-test local (rd3, sa_modern#2739)
                     float DotPr = DotProduct(Diff, WeightSpeed);
                     if (DotPr > 0.0f)
                         WeightSpeed -= DotPr * Diff;
@@ -856,8 +856,8 @@ void CRope::Update()
                                         CVector(0.0f, 0.0f, CRopes::FindPickUpHeight(pPed)));
                                     m_pWinchHookObject->SetUsesCollision(false);
                                     // original bug: GapZ reads a vector that nothing sets on this path.
-                                    // Accepted as the original's: class RV, maintainer 2026-11-20 on #3296 (was FAKEMATCH
-                                    // #2739). RoofCoors in place of Android's CarriedObjectCoors: PC's frame excludes
+                                    // Accepted as the original's: class RV, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH
+                                    // sa_modern#2739). RoofCoors in place of Android's CarriedObjectCoors: PC's frame excludes
                                     // Android's form, as the read is at RoofCoors's slot (esp+2ch), and an unset
                                     // CarriedObjectCoors (one reference, no live range) is packed into the newest slot of
                                     // its size; reaching RoofCoors's would take 16+ references, which move the frame

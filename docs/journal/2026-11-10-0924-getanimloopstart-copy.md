@@ -1,6 +1,6 @@
 # 2026-11-10: CWeaponInfo::GetAnimLoopStart, TaskAttack.cpp's copy
 
-**Done:** 1 inline copies on #242's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#242's list match, compiled from files that already emit them, with no source change:
 
 - 608f00: `?GetAnimLoopStart@CWeaponInfo@@QAEM_N@Z`, from TaskAttack.cpp
 

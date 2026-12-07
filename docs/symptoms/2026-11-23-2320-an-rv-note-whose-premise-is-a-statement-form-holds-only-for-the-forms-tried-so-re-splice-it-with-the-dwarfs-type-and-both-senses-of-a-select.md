@@ -2,14 +2,14 @@
 
 Family: flow
 
-**Symptom:** a site carries an RV note (accepted on #3296: PC's own code rules out mobile's form, so libGTASA
+**Symptom:** a site carries an RV note (accepted on gtasa-windows-matching#16: PC's own code rules out mobile's form, so libGTASA
 describes another revision). The reason it gives is a statement or control-flow shape, such as "only a switch gives
 this compare's column" or "the if/else gives other bytes". So the note rests on the forms someone tried, and forms
 found since may give both libGTASA's rows and PC's bytes.
 
 **Try:** re-test the note with the form rules that came later, splicing our exact text into Android's file (r15c) and
 running cl 13 on the whole file. The rules are the braced arm's closing brace (aud36), leading `||` and `&&` lines
-(swi2), split stores (tal) and the location-list shapes (vlt). rvs (#3980) did this for every RV note whose premise was
+(swi2), split stores (tal) and the location-list shapes (vlt). rvs (sa_modern#3980) did this for every RV note whose premise was
 a form, and five fell, all with the same bytes. Its kit is `~/.cache/gtasa-pc/fm/rvs/kit/rvx.py`. Each row and list
 below was re-read:
 
@@ -25,7 +25,7 @@ below was re-read:
   `time` as `UInt32`. The DWARF's `time` (decl_line 419) is a `uint64`, and with that type the shape gives PC's bytes
   (Timer.cpp:167-183). So check the DWARF's type before you declare a backed local
   ([11-21-0532](2026-11-21-0532-a-dwarf-locals-type-of-another-underlying-type-must-be-compiled-bool8-for-bool-goes-either-way-and-int32-for-a-16-bit-compare-doesnt-fit.md)).
-- **`CWeather::Update` (72b850), `bPlayerInAir`.** This note was accepted on #3296 (aud7's; it was #3489). libGTASA has
+- **`CWeather::Update` (72b850), `bPlayerInAir`.** This note was accepted on gtasa-windows-matching#16 (aud7's; it was sa_modern#3489). libGTASA has
   the first test's call at 857:5, a `cbz` at 858:2 (a leading `&&` one tab in), and at 858:82 `movs r1, #0x0; cmp r0,
   #0xfe; it ne; movne r1, #0x1`, with `movs r1, #0x1` on line 0 for the `cbz` path. r1 is 1 when the task isn't CLIMB
   (0xfe), so the select's register holds the opposite of the local. `bPlayerInAir`'s list is const 0 over
@@ -56,7 +56,7 @@ sites, and libGTASA's single copy has real rows (not line 0). In `World.cpp`'s t
 (inline copies, statics, CRGBA constructors, PC-only stores, CSE'd locals PC reads again) were left word for word. The
 table is `~/.cache/gtasa-pc/fm/rvs-result.txt`.
 
-aud38 (#3993) re-spliced `CWeather::Update` in both senses with the same shape. In every form that gives libGTASA's
+aud38 (sa_modern#3993) re-spliced `CWeather::Update` in both senses with the same shape. In every form that gives libGTASA's
 code, the select's register holds the negation, so the register can't show the sense. PC's sense (`= false;`, then `=
 true;` in the `if`) gives libGTASA's code and its list, const 0 over [+0xc74,+0xca8) then const 1. The negated sense
 in the same shape (`= true; ... = false;`, with `!b` or `b == false` where it's read) gives the same code with the

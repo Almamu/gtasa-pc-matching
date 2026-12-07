@@ -1,6 +1,6 @@
 # 2026-12-06: RESTART's load bounds the hospital and police restarts' counts (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CRestart::Load` reads `NumberOfHospitalRestarts` and `NumberOfPoliceRestarts` and loads that many points into arrays of `MAX_RESTART_POINTS` (10) with no test.
 

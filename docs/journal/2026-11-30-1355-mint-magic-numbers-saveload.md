@@ -1,4 +1,4 @@
-# 2026-11-30: (mint) magic numbers: save and load (#4544, part of #4452)
+# 2026-11-30: (mint) magic numbers: save and load (sa_modern#4544, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -24,7 +24,7 @@ About 260 literals.
 ## Decided
 
 - `sizeof` in a work-buffer call gives the same constant: a variable whose size wasn't the literal's would have
-  changed the build, and it matched. The ports read and write PC's format (#4421), and none of these variables is
+  changed the build, and it matched. The ports read and write PC's format (sa_modern#4421), and none of these variables is
   pointer-sized.
 - pcsave.h keeps `DefaultPCSaveFileName[260]`: it includes only dma.h, so `MAX_PATH` may not be there.
 

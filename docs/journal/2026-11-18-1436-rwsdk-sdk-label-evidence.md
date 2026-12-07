@@ -3,7 +3,7 @@
 **Done:** compared the `$L` labels of the RW SDK objects with ours for the files with tagged sites. d3d9dxttex.c:
 DXT1's three-colour loop is now an inlined helper, defined ahead of DecodeColorBlock, which the SDK object's label
 numbers back (every `$L` of the file is the object's, offset by one constant); the copy of the texel pointer tagged
-FAKEMATCH #2547 is gone. nodeD3D9SubmitNoLight.c: IM3DPRIMCOUNT's strip and fan are separate cases, as the object's
+FAKEMATCH sa_modern#2547 is gone. nodeD3D9SubmitNoLight.c: IM3DPRIMCOUNT's strip and fan are separate cases, as the object's
 labels have them.
 
 **Learned:** an inlined callee's switch is numbered by the back end and the caller's own by the front end

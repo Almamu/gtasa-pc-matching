@@ -19,7 +19,7 @@
   `DrawBackground`, `ChooseDJBanterIndex`, `ProcessMissionAudioEvent`, `SplitWaterTriangleAlongYLine`,
   `MainWndProc`), so the sequence diff is the useful view.
 - cl 13 inlines a callee defined further down the file (it compiles the callee first), so moving a definition below
-  its caller doesn't stop an inline (see also #1895).
+  its caller doesn't stop an inline (see also sa_modern#1895).
 - cl 13's inline cost rises once a caller has grown a lot
   ([symptom](../decompiling.md#calls-and-inlining-calls)).
 

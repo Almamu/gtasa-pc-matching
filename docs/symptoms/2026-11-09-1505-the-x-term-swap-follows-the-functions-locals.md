@@ -25,10 +25,10 @@ Android's unused `CarToTarget` (the `GetATanOfXY` call stays as a bare statement
 `CVector(OffsetX, OffsetY, 0.0f)` again. The other two needed exactly two more valued locals (dummy probes: +2 and +6
 matched, +1/3/4/5/7 didn't), and no Android local could go. `FindPercDependingOnDistToLink` (422620) matched with `DistSqr` and
 `Perc` locals, and `GetAIHeliToAttackPlayer` (42f3c0) with `DistSqr` and a `CAutoPilot &AutoPilot` reference. Both are
-marked FAKEMATCH (#1328). Removing `pHeli` counts -1 and `DistSqr` +1. A fast way to find the count a function wants is to add
+marked FAKEMATCH (sa_modern#1328). Removing `pHeli` counts -1 and `DistSqr` +1. A fast way to find the count a function wants is to add
 `int ddN = 0; ddN++;` lines one at a time with `try-func --flags /DNONMATCHING`. Each try takes about 2 s.
 
-**More (#6, #59, #174, #245, #305):** the same count decides whether `pos.x + radius` loads the position or the radius
+**More (#6, #59, sa_modern#174, sa_modern#245, sa_modern#305):** the same count decides whether `pos.x + radius` loads the position or the radius
 first (`FindMissionEntitiesIntersectingCubeSectorList` 565300, `TestSafeForRealObject` 6123a0), and the scheduling of
 unrelated x87 code far from any `GetPosition()` (`CPhysical::ProcessCollisionSectorList` 54ba60: a reciprocal's copy
 and two products). Five of the seven if/return drafts now match without touching `Placeable.h`:
@@ -39,5 +39,5 @@ bounding-box reads did it: an extra inline level counts like a local. What count
 `CGlass::FindWindowSectorList` (71afc0): locals that get a value (`int32 a = 0;`, even if never read), modulo 4 there
 (3 and 7 match, 1, 2, 4, 5 and 6 don't); declared-only locals, unused `CVector`s, `sqrtf` for `CMaths::Sqrt` and static
 getters for globals count for nothing. Nothing natural was found for 71afc0, which matched with three dead locals
-(FAKEMATCH #1270). 54ba60 also needs its two callee drafts, `ApplyCollision(CPhysical *)` and
+(FAKEMATCH sa_modern#1270). 54ba60 also needs its two callee drafts, `ApplyCollision(CPhysical *)` and
 `ApplySoftCollision(CPhysical *)`, compiled above it (outside `NONMATCHING`): `/DNONMATCHING` hides that difference.

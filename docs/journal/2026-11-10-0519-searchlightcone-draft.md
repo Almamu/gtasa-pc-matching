@@ -1,6 +1,6 @@
 # 2026-11-10: CHeli::SearchLightCone as a draft
 
-**Done:** `CHeli::SearchLightCone` (6c58e0, #277) from Android's source, as a NONMATCHING draft 35 bytes off, the same
+**Done:** `CHeli::SearchLightCone` (6c58e0, sa_modern#277) from Android's source, as a NONMATCHING draft 35 bytes off, the same
 size as the original. PC's differences: the corona is registered at `position` itself (Android's is 15 towards the
 camera, and PC doesn't compute that point), the cone's alpha reads `CCustomBuildingDNPipeline`'s balance, and the
 corner vertices are an `if` chain (cl drops the stores to 0 and 1, as nothing reads them, and keeps the compares).

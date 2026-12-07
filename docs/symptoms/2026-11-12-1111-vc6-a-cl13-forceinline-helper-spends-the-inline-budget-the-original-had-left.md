@@ -20,7 +20,7 @@ out of room where the original did:
 - `RpTriStripMeshTunnel` (75b780, bameshop.c): `_rpTriStripTunnelFind` plain took it from 0x42c bytes to 0x3a5; one
   `_rpTriStripTunnelEdges` call is still inlined where the original calls it.
 - `RxHeapRealloc` (809d10, p2heap.c): its three helpers and `HeapGrow` plain took it from 0x309 to 0x20e, and then
-  matched with two more changes: `RxHeapAlloc` a statement bigger (FAKEMATCH #1967, see 2026-11-12-0018-*) so VC6
+  matched with two more changes: `RxHeapAlloc` a statement bigger (FAKEMATCH sa_modern#1967, see 2026-11-12-0018-*) so VC6
   calls it, and the shrink written as the original computes it.
 
 Two code forms from `RxHeapRealloc`, worth trying where registers or a value's arithmetic differ:

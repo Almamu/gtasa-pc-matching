@@ -1,13 +1,13 @@
 # 2026-11-06: GenericGameStorage from source
 
-**Done:** 11 of the 14 functions under `Game/SaveLoad/GenericGameStorage.cpp` (#248) match, each at the first try with
+**Done:** 11 of the 14 functions under `Game/SaveLoad/GenericGameStorage.cpp` (sa_modern#248) match, each at the first try with
 Android's source: `GetSavedGameDateAndTime`, `CDate`'s constructor, `>`, `<`, `==` and `PopulateDateFields`, and
 `CGenericGameStorage`'s `InitRadioStationPositionList`, `GetSavedRadioStationPosition`, `DoGameSpecificStuffBeforeSave`,
 `InitNewSettingsAfterLoad` and `RestoreForStartLoad`. New partial headers: `SaveLoad/GenericGameStorage.h`,
 `Core/Game.h`, `Core/ropes.h`, `Control/pickups.h`, `Control/gangwars.h` and `Control/gamelogic.h`. `CPlayerInfo` (0x190
 bytes, `CWorld::Players[2]` reaching `ms_aSectors`) went into `player.h` with `pPed`, `TimeLastEaten` (0x144) and
 `MaxHealth` (0x14f), `CWorld` got `Players` and `PlayerInFocus`, `CPed` `m_nHealth` at 0x540, `CPlayerPed`
-`ResetSprintEnergy` and `SetWantedLevel`, and `Stats.h` Android's integer stat indices up to `TIMES_SAVED` (136). `Ped.h` and `player.h` are copied from #493
+`ResetSprintEnergy` and `SetWantedLevel`, and `Stats.h` Android's integer stat indices up to `TIMES_SAVED` (136). `Ped.h` and `player.h` are copied from sa_modern#493
 (`chunk-231-copped`), which has `m_nHealth` at 0x540 as well, so the two stay identical where they overlap.
 
 **Learned:** PC's save slots are 8 rows of one-byte characters ([symptom](../decompiling.md#what-the-code-does-game)).

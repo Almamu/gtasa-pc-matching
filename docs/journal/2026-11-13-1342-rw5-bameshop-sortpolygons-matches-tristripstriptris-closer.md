@@ -1,6 +1,6 @@
 # 2026-11-13: rw5, bameshop.c: SortPolygons matches; TriStripStripTris from 63 instructions off (masked) to 52
 
-Task: what rw4 didn't reach in bameshop.c. Claimed on #346 (these two only).
+Task: what rw4 didn't reach in bameshop.c. Claimed on sa_modern#346 (these two only).
 
 **Done**
 - `SortPolygons` (759640, 336 bytes) matches and is accepted, after several passes as a draft with two registers

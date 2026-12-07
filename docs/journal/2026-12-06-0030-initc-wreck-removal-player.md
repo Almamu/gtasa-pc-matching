@@ -1,6 +1,6 @@
-# 2026-12-06: a wrecked police or news heli is removed as other wrecks are (GTA_FIXES, initC, #4427)
+# 2026-12-06: a wrecked police or news heli is removed as other wrecks are (GTA_FIXES, initC, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a stack-init differential of the Linux port (#4427, initC). The
+An uninitialised read in PC's own code, found by a stack-init differential of the Linux port (sa_modern#4427, initC). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** initC ran initB's zero-against-pattern stack differential over new areas (interiors, races, the casino, the

@@ -1,8 +1,8 @@
-# 2026-12-05: Collision reads TaskCar.h ahead of ColModel.h instead of the IL-only 2DEffect.h (#4958, pchA)
+# 2026-12-05: Collision reads TaskCar.h ahead of ColModel.h instead of the IL-only 2DEffect.h (sa_modern#4958, pchA)
 
 **Done:** Collision.cpp reads TaskCar.h, a header it uses (`CTaskComplexEnterCar` in the camera collision code), between
 ColBox.h and ColModel.h, and no longer reads 2DEffect.h, which it doesn't use. Same bytes and `.bss`. ColLine.h stays
-right after Camera.h (pch2's refit for #4980), an include order of a header the unit uses, so the FAKEMATCH of #4958
+right after Camera.h (pch2's refit for sa_modern#4980), an include order of a header the unit uses, so the FAKEMATCH of sa_modern#4958
 goes.
 
 **Why there:** the original's run has `CColLine()` (4119c0) between the precompiled `CVector()` and
@@ -20,6 +20,6 @@ copies LINK keeps from Collision.obj): each of the unit's 27 other include lines
 Which header gave the original that IL isn't known; TaskCar.h is one of the unit's own list (Android's Collision.cpp
 includes it too), so the form is an include order.
 
-**Gates** (on origin/main ec965ef8b, together with the TaskAttack change of #4957): build `matches`; try-func --all 0
+**Gates** (on origin/main ec965ef8b, together with the TaskAttack change of sa_modern#4957): build `matches`; try-func --all 0
 failed; `--nonmatching --link-only` and `--nonmatching --fixes --link-only` link; check-relocation passes; securom
 --check-tool byte for byte; count-windows --shifts -2:2 --check passes.

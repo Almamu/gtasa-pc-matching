@@ -1,6 +1,6 @@
 # 2026-11-10: CustomEnvMapPipeMaterialData's accessor copies
 
-**Done:** 11 `sub_` copies, accepted with no source change (#221, #224):
+**Done:** 11 `sub_` copies, accepted with no source change (sa_modern#221, sa_modern#224):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

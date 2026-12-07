@@ -1,7 +1,7 @@
-# 2026-12-05: aircraft guns fire as fast at every frame rate (GTA_FIXES, fpsO, #4956)
+# 2026-12-05: aircraft guns fire as fast at every frame rate (GTA_FIXES, fpsO, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsO's second static audit of src/Game (shapes the first audit missed; this one is
-#5164's, a time between shots shorter than or close to a 25 fps frame). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, from fpsO's second static audit of src/Game (shapes the first audit missed; this one is
+sa_modern#5164's, a time between shots shorter than or close to a 25 fps frame). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
 renderer, game data from a retail install). The aircraft parked on LS airport's south runway with CJ put in

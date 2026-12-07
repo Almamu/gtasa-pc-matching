@@ -17,7 +17,7 @@
   ([#93's journal](2026-11-09-0710-weaponmodelinfo-rest.md)), not `src/RenderWare/driver/d3d9`.
 - Matched `RwD3D9ChangeMultiSamplingLevels` (7f8a90), from rw9's lead: `RwD3D9EngineSetMultiSamplingLevels`
   `__forceinline`, and `oldPresent` declared ahead of the two saved levels (after them, cl gives the two levels each
-  other's registers). Both are FAKEMATCH #1755.
+  other's registers). Both are FAKEMATCH sa_modern#1755.
 
 ## Next
 

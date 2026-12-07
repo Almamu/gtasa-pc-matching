@@ -1,14 +1,14 @@
 # 2026-11-15: natural forms for the RW FAKEMATCH tags (rwnat)
 
-**Done.** #2677's no-register rule (weight decides, Rule 4 drops a neighbour that loses its last register) and the
+**Done.** sa_modern#2677's no-register rule (weight decides, Rule 4 drops a neighbour that loses its last register) and the
 spill hook (ida/vc6spill/kit/sphook.py) were used to read what each tagged artifact does, then natural forms were
 compiled against the SDK objects.
 
-- 7ffff0 _rwD3D9ImageFindFormat: FAKEMATCH #2667 REMOVED. The true-colour arm reads `height = image->height;` first
+- 7ffff0 _rwD3D9ImageFindFormat: FAKEMATCH sa_modern#2667 REMOVED. The true-colour arm reads `height = image->height;` first
   (before width, pixels and `alphaBits = 0`) and its row loop runs to `y < height`; the palette arm keeps reading
   height and passing it to the helper. height is then the third symbol VC6 numbers (after image and depth), which is
   what `(void)height;` gave, with code only: 0 against rwcore.lib's d3d9convrt.obj. alphaBits initialised where
-  declared, or width read before height, leave the 2-line swap. The helper itself keeps #2547.
+  declared, or width read before height, leave the 2-line swap. The helper itself keeps sa_modern#2547.
 - 752320 _rpD3D9VertexDeclarationInstWeights: UBYTE4N's volatile read is not needed (0 without it, as long as
   D3DCOLOR's two stay). D3DCOLOR's are still needed (36 lines without them): the SDK object loads dst[1] and dst[0]
   into al, where VC6 folds each plain load into `sub bl, [mem]`. No cast, constant spelling, bracketing or `-=` form

@@ -1,6 +1,6 @@
 # 2026-11-07: CCustomCarPlateMgr from source
 
-**Done:** #292. All 16 functions of `CustomCarPlateMgr.cpp` match, from Android's source with the PC differences the asm
+**Done:** sa_modern#292. All 16 functions of `CustomCarPlateMgr.cpp` match, from Android's source with the PC differences the asm
 shows: `CreatePlateTexture` picks the region's design itself and makes a 24-bit raster (`0x604`), `drawPlateTextEE` has no
 palette and doesn't set `rwRASTERDECALZ`, `getCharPXPY` returns the cell where Android returns byte offsets, `SetCurrentTxd`
 takes one argument, and both material callbacks test the texture's name for NULL. `sub_6fd7c0` is `getCharPXPY` (a `static`

@@ -1,4 +1,4 @@
-# 2026-11-30: (mlfb) magic numbers: RenderWare's DXT blocks and vertex shader constants (#4550, part of #4452)
+# 2026-11-30: (mlfb) magic numbers: RenderWare's DXT blocks and vertex shader constants (sa_modern#4550, part of gtasa-windows-matching#32)
 
 ## Done
 

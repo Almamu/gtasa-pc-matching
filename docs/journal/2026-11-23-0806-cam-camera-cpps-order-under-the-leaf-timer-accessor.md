@@ -1,6 +1,6 @@
-# 2026-11-23: #3750 (cam) Camera.cpp's order under the leaf Timer.h accessor
+# 2026-11-23: sa_modern#3750 (cam) Camera.cpp's order under the leaf Timer.h accessor
 
-**Job:** #3916 (cpy) wrote Timer.h's NonClipped elapsed accessor as the member read, the original's form. That changed
+**Job:** sa_modern#3916 (cpy) wrote Timer.h's NonClipped elapsed accessor as the member read, the original's form. That changed
 which of Camera.cpp's functions wait for a precompiled inline (docs/symptoms/2026-11-23-0222-a-precompiled-*), and the
 file went from 68 to 82 functions out of place. Find the best order under the new timing.
 

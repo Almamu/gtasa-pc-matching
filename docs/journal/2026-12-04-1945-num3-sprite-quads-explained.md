@@ -1,4 +1,4 @@
-# 2026-12-04: (num3) the sprites' quad corners explained (#4452)
+# 2026-12-04: (num3) the sprites' quad corners explained (gtasa-windows-matching#32)
 
 Sprite.cpp has 161 constant subscripts, the most of any file in the inventory: every one is a quad's corner, x, y,
 u, v and the vertices [0] to [3].

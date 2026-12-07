@@ -1,4 +1,4 @@
-# 2026-11-20: datall, a reorder sweep over the `.bss` that data-map.py marks `order` (#2746)
+# 2026-11-20: datall, a reorder sweep over the `.bss` that data-map.py marks `order` (sa_modern#2746)
 
 **Done:** fifteen sections of `.bss`, nine of `.rdata` and nine of `.data` are placed by data-rows.py, from fifteen
 files. Thirty-two asm files are gone.
@@ -22,7 +22,7 @@ and their `.CRT$XCU` entries.
   they're first met.
 - **Collision.cpp** (965590-965960): the file's globals were spread over the file. They're now one block after
   `loopTimer`, defined last to first. `loopTimer` is dynamically initialised, and the original has it ahead of
-  `ms_colModelCache` (965600). The unread word at 9655e0 is `collisionUnreferencedWord`, under #3299.
+  `ms_colModelCache` (965600). The unread word at 9655e0 is `collisionUnreferencedWord`, under sa_modern#3299.
 - **clouds.cpp** (c6aa58-c6e978): these were in asm and are now defined, in Android's order: `gpCloudTex`,
   `gpMoonMask`, `CloudRotation`, `IndividualRotation`, `ms_horizonZ`, `ms_cameraRoll`, `ms_HorizonTilt`,
   `m_FrothCoors`, `m_VolumetricCloudsUsedNum` and `m_fVolumetricCloudMaxDistance`.
@@ -40,12 +40,12 @@ draft that's only code then doesn't block its file's data. rpmatfx.c's free-list
 **data-map.py:**
 - the verdict uses the file's own section, the one with the most symbols, as some files list a function's static
   first;
-- a `.bss` that a header inline touches says so (`header inlines touch X first (#3382)`);
+- a `.bss` that a header inline touches says so (`header inlines touch X first (sa_modern#3382)`);
 - a C common found on the bytes isn't counted as placeable, as it has no section.
 
 **Found and left:**
 - **Header inlines block these:** PointLights.cpp (`InitForFrame` reads `NumLights`), tag.cpp (`GetNumTags` and
-  `GetNumTagged`) and Renderer.cpp (`SetIsLoadingPriority`/`IsLoadingPriority`). They are the #3382 kind.
+  `GetNumTagged`) and Renderer.cpp (`SetIsLoadingPriority`/`IsLoadingPriority`). They are the sa_modern#3382 kind.
 - **PC_GrassRenderer.cpp:** its plain globals come out in order, but the original has 8 more bytes before
   `PPTriPlantBuffer` (c02de0-c02de7).
 - **IplStore.cpp and gangwars.cpp** come out in order, with gaps where the original has unread globals. Those are
@@ -55,8 +55,8 @@ draft that's only code then doesn't block its file's data. rpmatfx.c's free-list
 
 **Gates:** see the pull request. data-coverage.py on cc69d3052 and after: `.bss` 0xe3af7 bytes in 94 files to 0xd92f3 in 82, `.rdata` 0x175e in 79 to 0x16b6 in 70, `.data` 0x1e87 in 60 to 0x1db3 in 51.
 
-**docs/data-map.md** is generated again on this tree, rebased on c086a52bc, so it includes #3519, #3533 and this
+**docs/data-map.md** is generated again on this tree, rebased on c086a52bc, so it includes sa_modern#3519, sa_modern#3533 and this
 change. From the new tool it adds:
-- the header inlines that touch each `order` file's names first, which is the #3382 blocker. streaming.cpp,
+- the header inlines that touch each `order` file's names first, which is the sa_modern#3382 blocker. streaming.cpp,
   AnimManager.cpp, PC_PlantsMgr.cpp, specialfx.cpp, shopping.cpp and Renderer.cpp are among them;
 - bss-order's verdict on the file's own section.

@@ -1,6 +1,6 @@
 # 2026-11-08: carctrl.cpp's slow-down and weave helpers, road joining and script cars (#27, part 3)
 
-**Done:** on top of #966 and #1034, 32 more functions of carctrl.cpp: `ChooseModel`, the slow-down helpers
+**Done:** on top of sa_modern#966 and sa_modern#1034, 32 more functions of carctrl.cpp: `ChooseModel`, the slow-down helpers
 (`FindMaximumSpeedForThisCarInTraffic`, `ScanForPedDanger`, `SlowCarOnRailsDownForTrafficAndLights`, the peds', cars' and
 objects' sector lists and the per-entity tests, the two moving-rectangle tests), the weave helpers
 (`FindAngleToWeaveThroughTraffic`, the three sector lists and the three `WeaveFor*`), the road joining
@@ -9,7 +9,7 @@ objects' sector lists and the per-entity tests, the two moving-rectangle tests),
 `CreateCarForScript`, `SetCoordsOfScriptCar` and `PossiblyRemoveVehicle`. 23 match, 9 are drafts. The placeholders took
 Android's names by their callers (each sector list is called only by its driver, the drivers by the steering functions,
 `ScanForPedDanger` by the vehicles' `ProcessControl`, `ReconsiderRoute` by `CAutomobile::ProcessAI`). `pathfind.h` is
-#1056's (part 3 of #25) with `CNodeAddress::operator<` added; `StreamFireEngineAndFireman`'s label is renamed to its
+sa_modern#1056's (part 3 of #25) with `CNodeAddress::operator<` added; `StreamFireEngineAndFireman`'s label is renamed to its
 Itanium name for the name check.
 
 **Learned:** see the symptoms of this time. Android's `WeaveFor*` are inline but PC has them out of line; PC's code stores

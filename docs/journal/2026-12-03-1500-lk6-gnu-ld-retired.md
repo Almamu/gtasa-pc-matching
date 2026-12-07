@@ -1,6 +1,6 @@
-# 2026-12-03: GNU ld retired (#4478, third of three)
+# 2026-12-03: GNU ld retired (sa_modern#4478, third of three)
 
-**Done:** with securom.py's trial (#4866) and check-relocation.py's moved link (#4867) on LINK, nothing linked by ld
+**Done:** with securom.py's trial (sa_modern#4866) and check-relocation.py's moved link (sa_modern#4867) on LINK, nothing linked by ld
 but `build.py --ld` and the comparison of `link7.py --nonmatching --check`. Both went, and with them:
 - `tools/build.py`: no `--ld` (it says it's gone), `LINKER`, `LINK_FLAGS`, `LINK7`/`LINK7_BY_DEFAULT`, ld's non-matching
   link and its import libraries, `NONMATCHING_OUTPUT` (build/gta_sa_nonmatching.exe), nor the binutils prerequisite.
@@ -14,7 +14,7 @@ but `build.py --ld` and the comparison of `link7.py --nonmatching --check`. Both
   `LINKER_WRITTEN` gives each its room in the script, so build/obj/gta_sa.map is the same but for their four rows, and
   build/gta_sa.symbols.txt loses only `aC_1`, IDA's name for the padding.
 - `tools/postlink.py`: reads LINK's map only; `--normal`, `check_normal`, `securom_slots` and `is_link_map` went (the
-  normal exe is LINK's own link since #4822's ruling). `tools/securom.py`: `apply(path, table, functions, sizes, ...)`,
+  normal exe is LINK's own link since sa_modern#4822's ruling). `tools/securom.py`: `apply(path, table, functions, sizes, ...)`,
   no ld map reader. `tools/link7.py`: `check_nonmatching` and its helpers (`section_anchors`, `ld_rooms`,
   `input_key`, inputs.txt, unexplained.txt) went; `--check` now says to use `--check-response`.
 - binutils: out of devenv.nix, nix/ci-shell.nix, the toolchain action's version line and README's toolchain (Linux
@@ -23,7 +23,7 @@ but `build.py --ld` and the comparison of `link7.py --nonmatching --check`. Both
 - **Kept, measured not to be ld-only:** thunks.py's thunk object and imports.py's table objects are in the script, and
   write_layout reads their names into build/obj/gta_sa.map: the compact exe's symbols file has the thunks from there
   (`CreateFileA` at 81e45a, `timeGetTime` at 8174f6), and link7.py's object order skips them by name. They go when the
-  tools read LINK's own /MAP instead of the layout map (#4869).
+  tools read LINK's own /MAP instead of the layout map (sa_modern#4869).
 
 **Gates from now on** (docs/workflow.md): `build.py` ends in `matches`; `build/gta_sa.exe` and
 `build/gta_sa_original.exe` start 23343eaae1b8ec10; `try-func.py --all` 0 failed; `build.py --nonmatching

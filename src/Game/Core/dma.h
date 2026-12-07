@@ -29,7 +29,7 @@ typedef uint32 Bool;
 typedef Char16 GxtChar;
 
 // An integer as wide as a pointer, for the game's integers that hold one (an id made from an address, a file handle):
-// Android's arch64define.h's u_native and s_native, which the 64-bit port needs (#4421). The matching builds see
+// Android's arch64define.h's u_native and s_native, which the 64-bit port needs (sa_modern#4421). The matching builds see
 // macros, not typedefs: a typedef is one more symbol for cl 13 to number, and would move the count-fragile functions
 // (docs/decompiling.md#count-fragile-functions). The macros give cl the types the game had, so the same bytes and names
 #define u_native UInt32
@@ -38,7 +38,7 @@ typedef Char16 GxtChar;
 
 // ---- Shared helpers ----
 // Named forms for code the game writes out at many sites: entity references, screen and HUD scaling, frame timing and
-// the PC HUD's player-info layout (Almamu/gtasa-pc-matching#4892, Almamu/gtasa-android-matching#2909). The names are a
+// the PC HUD's player-info layout (sa_modern#4892, Almamu/gtasa-android-matching#2909). The names are a
 // community member's, written for that report: the original's are unknown. Both projects have this same section, with
 // the same definitions, in Core/dma.h: change both together. They're here, not in a header of their own, because every
 // unit already includes dma.h and a newly included file is one more symbol for PC's cl 13 to number, which moves the

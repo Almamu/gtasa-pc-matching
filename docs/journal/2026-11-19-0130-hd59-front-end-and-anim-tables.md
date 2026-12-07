@@ -1,4 +1,4 @@
-# 2026-11-19: hd59, the front end's and the animation groups' tables of `.data` from source (#2746)
+# 2026-11-19: hd59, the front end's and the animation groups' tables of `.data` from source (sa_modern#2746)
 
 **Done:**
 - **Units with only data:** `build.data_sources()` links a unit that has a file in `config/data/` (only its header

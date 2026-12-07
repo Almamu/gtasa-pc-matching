@@ -1,7 +1,7 @@
 # 2026-11-14: Camera.h's members as the original's DWARF declares them; Camera.cpp's last pad goes (solo79)
 
-For #2103 (Camera.cpp's 30 `CameraPadN` ahead of `gHCM`, for `CCam::Process_DW_HeliChaseCam`, 51a740) after solo78
-measured our Camera.h ~134 member symbols short of the original's (#2497).
+For sa_modern#2103 (Camera.cpp's 30 `CameraPadN` ahead of `gHCM`, for `CCam::Process_DW_HeliChaseCam`, 51a740) after solo78
+measured our Camera.h ~134 member symbols short of the original's (sa_modern#2497).
 
 **Read:** the Camera.cpp compile unit of libGTASA.so (`llvm-dwarfdump --debug-info=0x009154f2`): Camera.h declares,
 in this order, anonymous enums (48-66), `CarZoomLevel` (61), `CCamPathSplines` (69), `CCam` (96, its modes enum at 101
@@ -14,7 +14,7 @@ were in Camera.cpp. Mobile only: `SetToSphereMap` and `m_sphereMapRadius` (PC's 
 by `m_cameraMatrix` at 0x974), and `ResetKeyboardStatics` (PC's Init sets Rotating at 0xb).
 
 **Done, measured one step at a time** (full build, and `tools/il-dump.py` for gHCM):
-- A, CCamera's pads as the DWARF's fields, the alignment pads dropped: gHCM +1; only PedGroup's pad (#1602) flips.
+- A, CCamera's pads as the DWARF's fields, the alignment pads dropped: gHCM +1; only PedGroup's pad (sa_modern#1602) flips.
 - B, the method declarations: +133. EventHandler's 4c27d4 and ControllerConfig's `GetControllerSettingTextKeyBoard`
   (52fe10) flip.
 - C, the whole enum, `SCamColVars` and `CHandShaker` in Camera.h after CCamera: +31; 4c27d4 and 52fe10 match again,
@@ -30,9 +30,9 @@ by `m_cameraMatrix` at 0x974), and `ResetKeyboardStatics` (PC's Init sets Rotati
 room for one more symbol ahead of gHCM, and D's nine DWARF-shown symbols can only come in with gHandShaker's `extern`
 moved too. The /DNONMATCHING result (all three match with no pad) still says the drafts' bodies are the rest.
 
-**On top of #2498** (asmonly's inline-copy accessors, open at the time; merged locally and not pushed): its inline
+**On top of sa_modern#2498** (asmonly's inline-copy accessors, open at the time; merged locally and not pushed): its inline
 `GetOldMatrix` replaces this change's declaration of it, and the pad's window becomes 34-39 (with none, HeliChaseCam is
-off by 4 bytes and ProcessArrestCamOne by 5). With 36 the whole build matches, PedGroup's pad included at #2498's count.
-So the pad comes back once #2498 is in: the header symbols it adds are more than this change's last one of room.
+off by 4 bytes and ProcessArrestCamOne by 5). With 36 the whole build matches, PedGroup's pad included at sa_modern#2498's count.
+So the pad comes back once sa_modern#2498 is in: the header symbols it adds are more than this change's last one of room.
 
 **Next:** PedGroup's pad needs 26 (one fewer) on this tree. D waits for a reason to place gHandShaker elsewhere.

@@ -11,12 +11,12 @@ melee and non-melee arms, ahead of `if (ResetStatics)`.
 
 **Try:** read the join's `sched node` lines. In the draft the join started with the `fstp` alone (`merge sunk n=1` in the
 block log), ready in cycle 0 with the flag's load. The non-melee arm ends in `CMaths::ATan(...)`, whose result leaves a
-`#615` pseudo-instruction ahead of its `fstp`; the melee arm ended in `fAimAngleAlpha = fAimAngleAlpha * (PI /
+`sa_modern#615` pseudo-instruction ahead of its `fstp`; the melee arm ended in `fAimAngleAlpha = fAimAngleAlpha * (PI /
 180.0f);`, which leaves none, so only the `fstp` was common to both. With Android's `DEGTORAD(fAimAngleAlpha)` there
-(the macro is `((x) * PI / 180.0f)`, and its outer brackets are a `#615`) both arms end in `#615`, `fstp`, both nodes
+(the macro is `((x) * PI / 180.0f)`, and its outer brackets are a `sa_modern#615`) both arms end in `sa_modern#615`, `fstp`, both nodes
 sink into the join, and the log has
 
-    n=1 prio=4096 #615   n=2 prio=3073 fstp _fAimAngleAlpha$   n=3 prio=38912 mov al, [esi+10]   n=4 test al, al
+    n=1 prio=4096 sa_modern#615   n=2 prio=3073 fstp _fAimAngleAlpha$   n=3 prio=38912 mov al, [esi+10]   n=4 test al, al
     cycle=0 -> 3   cycle=1 -> 4   cycle=2 -> 1 2
 
 the `fstp` waits for the pseudo-instruction, which loses to the load and the test. Brackets round only alpha's product

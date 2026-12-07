@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) the scripts' numbers named (#4452)
+# 2026-12-04: (num4) the scripts' numbers named (gtasa-windows-matching#32)
 
 The script*.cpp files' counted literals were mostly the commands' argument counts (`CollectParameters(n)`,
 `StoreParameters(n)`, 425 of them) and the text labels' lengths.

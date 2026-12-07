@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#the-originals-debug-info on 2026-11-15.
 
 Family: tools
 
-**Symptom:** a count-fragile function (#1602: `??0CTaskComplexSequence@@QAE@XZ` must be 7 mod 64 for
+**Symptom:** a count-fragile function (sa_modern#1602: `??0CTaskComplexSequence@@QAE@XZ` must be 7 mod 64 for
 `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks`, 5f8180) is decided by every symbol in the 96 game headers ahead of it,
 so the gap between our headers and the original's has to be measured for all of them at once, not header by header.
 

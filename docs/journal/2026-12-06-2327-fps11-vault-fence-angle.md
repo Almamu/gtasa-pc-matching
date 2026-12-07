@@ -1,6 +1,6 @@
-# 2026-12-06: CJ vaults low fences at an angle (GTA_FIXES, fps11, #4956)
+# 2026-12-06: CJ vaults low fences at an angle (GTA_FIXES, fps11, sa_modern#4956)
 
-Part of #4427 and #4956 (row 47). The user's report (2026-12-05, high frame rates): "if I hit a fence on an angle CJ
+Part of sa_modern#4427 and sa_modern#4956 (row 47). The user's report (2026-12-05, high frame rates): "if I hit a fence on an angle CJ
 doesn't vault but just gets on top". **This change is a deliberate change to PC's behaviour, made at the user's request
 (ruling of 2026-12-07): it also changes 25 fps where PC itself stands on top.** It isn't a "same as 25 fps" fix.
 

@@ -1,6 +1,6 @@
-# 2026-12-05: (numH) the water creatures', quad bike's, vehicle anim groups' and skidmarks' numbers named (#4452)
+# 2026-12-05: (numH) the water creatures', quad bike's, vehicle anim groups' and skidmarks' numbers named (gtasa-windows-matching#32)
 
-WaterCreatures.cpp, QuadBike.cpp, VehicleAnimGroupData.cpp and skidmarks.cpp, with no #4452 note yet (earlier passes
+WaterCreatures.cpp, QuadBike.cpp, VehicleAnimGroupData.cpp and skidmarks.cpp, with no gtasa-windows-matching#32 note yet (earlier passes
 named their timers, chances and sizes; this one extends them).
 
 ## Done

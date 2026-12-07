@@ -3,8 +3,8 @@
 **Done:** listed the 81 game drafts (config/matched's `nonmatching` rows under Game; no file in src/Game has an
 `#ifdef NONMATCHING` block without one) and dated each by `git blame` over its definition and comment. Sixteen were last
 touched on 2026-11-13 or before. Dropped: the audio ones (zyqvolt: FillBuffer, UpdateVirtualChannels, readAudioStreams),
-WaterLevel's RenderHighDetailWaterRectangle_OneLayer (#287) and StencilShadows' two (Sprite.cpp, #300), all zyqvolt's,
-and DrawBlips and FindWeaponLockOnTarget (solo94's). That left eight, claimed on #93, #89, #299, #226 and #10:
+WaterLevel's RenderHighDetailWaterRectangle_OneLayer (sa_modern#287) and StencilShadows' two (Sprite.cpp, sa_modern#300), all zyqvolt's,
+and DrawBlips and FindWeaponLockOnTarget (solo94's). That left eight, claimed on #93, #89, sa_modern#299, sa_modern#226 and #10:
 
 - `D3D9RasterClearGeneric` (4caea0): 105 -> 39 masked instructions. Each case declares its own locals (the original's
   three `d3dColor` slots), which gives the 0x50 frame; the texture case's ColorFill path leaves by a `break` to a

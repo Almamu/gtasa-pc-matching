@@ -1,6 +1,6 @@
-# 2026-11-30: CVehicleModelInfo::CustomCarPlatingAvailable ahead of SetCustomCarPlateDesign (#4475)
+# 2026-11-30: CVehicleModelInfo::CustomCarPlatingAvailable ahead of SetCustomCarPlateDesign (sa_modern#4475)
 
-**Done:** script10.obj's CVehicleModelInfo::CustomCarPlatingAvailable copy (46a540, one of #4475's rows) is in place.
+**Done:** script10.obj's CVehicleModelInfo::CustomCarPlatingAvailable copy (46a540, one of sa_modern#4475's rows) is in place.
 VehicleModelInfo.h defines it in the class right ahead of SetCustomCarPlateDesign instead of after
 SetWheelUpgradeClass. Measured on main a488f03a8:
 
@@ -20,7 +20,7 @@ SetWheelUpgradeClass. Measured on main a488f03a8:
   CustomCarPlatingAvailable :299, so the original's place isn't the DWARF's: a fitted order.
 - VehicleModelInfo.h is in no precompiled header, and the move stays in the class: no symbol, and no other object's
   rows change.
-- #4500 (mscr's magic numbers for the script files) is closed, so the script rows of cen11's census are no longer held.
+- sa_modern#4500 (mscr's magic numbers for the script files) is closed, so the script rows of cen11's census are no longer held.
   script11's CAnimBlendHierarchy::GetTotalTime doesn't move for any place of AnimBlendAssociation.h's include line
   (swept over the first 70 lines: 1 or 2 out everywhere).
 

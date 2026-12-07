@@ -1,6 +1,6 @@
-# 2026-11-18: MainWndProc's WM_CLOSE return by case order, not a goto (#2660)
+# 2026-11-18: MainWndProc's WM_CLOSE return by case order, not a goto (sa_modern#2660)
 
-**Done:** removed the FAKEMATCH (#2660) `goto Return0` in `MainWndProc` (747eb0, src/Game/win/osw.cpp). The function
+**Done:** removed the FAKEMATCH (sa_modern#2660) `goto Return0` in `MainWndProc` (747eb0, src/Game/win/osw.cpp). The function
 now ends its switch with WM_DESTROY/WM_CLOSE (plain `return 0;`), WM_KILLFOCUS and WM_SETFOCUS, and matches. All four
 gates pass (build `matches`, `try-func.py --all` 0 failed, `--nonmatching` builds, `report.py --summary` unchanged).
 

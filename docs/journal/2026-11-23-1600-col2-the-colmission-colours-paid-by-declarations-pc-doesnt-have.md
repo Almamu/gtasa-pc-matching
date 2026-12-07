@@ -1,12 +1,12 @@
-# 2026-11-23: col2, three COLMISSION colours from source, paid by declarations PC doesn't have (#2746)
+# 2026-11-23: col2, three COLMISSION colours from source, paid by declarations PC doesn't have (sa_modern#2746)
 
 **Asked:** asm/rdata's 859f2c, 866968 and 872680 (script4, Radar and Shadows' copies of COLMISSIONMARKER) from source,
 as col did (journal 2026-11-23-0640-col), but paid by removing 4 symbols of rmd's reserve of declarations PC doesn't
-have (journal 2026-11-23-1420-rmd, #3949), next to the move.
+have (journal 2026-11-23-1420-rmd, sa_modern#3949), next to the move.
 
 ## Notes as I go
 
-- Built on rmd's #3949 branch (ef8bdfc13, one commit on main 83e58e9fe) while it waits to merge: `matches`.
+- Built on rmd's sa_modern#3949 branch (ef8bdfc13, one commit on main 83e58e9fe) while it waits to merge: `matches`.
 - The colours as col had them: specialfx.h's four `static const RwRGBA` (Android's specialfx.h:165-168, PC's tube alpha
   32) and the reads in script4.cpp (×2), Radar.cpp and Shadows.cpp; rows 859f20, 86695c and 872674 grow from 12 to 16.
 - The payment, as close to specialfx.h as the reserve allows: specialfx.h's CBrightLight::Render, CShinyText::Render and
@@ -29,7 +29,7 @@ have (journal 2026-11-23-1420-rmd, #3949), next to the move.
 - Gates on rmd's branch with the change: try-func --all 0 failed, `--nonmatching --link-only` built, check-relocation 0
   bytes differ with no pointer to explain them, link7.py --nonmatching --check exit 0, gen-ide.py --check exit 0,
   check-build-tools 0 problems. script9.cpp gets col's comment on why its pair stays (comment only).
-- Rebased on main cf8b8c84a (#3949 merged, then #3951 and #3953) and every gate run again on that tree: build.py `matches`
+- Rebased on main cf8b8c84a (sa_modern#3949 merged, then sa_modern#3951 and sa_modern#3953) and every gate run again on that tree: build.py `matches`
   (23343eaae1b8ec10, the patched exe's sha256 equal), count-windows.py --shifts 0:0 19 of 19, try-func --all 0 failed,
   `--nonmatching --link-only` built, check-relocation 0 unexplained, link7.py --nonmatching --check exit 0, gen-ide.py
   --check exit 0, check-build-tools 0 problems.

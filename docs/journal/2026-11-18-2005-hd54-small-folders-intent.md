@@ -1,6 +1,6 @@
-# 2026-11-18: the smaller Game folders state their intent (#3106)
+# 2026-11-18: the smaller Game folders state their intent (sa_modern#3106)
 
-**Done:** the bare numbers Android names in the smaller Game folders became the names (#3106, part of #3105):
+**Done:** the bare numbers Android names in the smaller Game folders became the names (sa_modern#3106, part of sa_modern#3105):
 - win/osw.cpp: `gGameState`'s values, from a new win/GameState.h with Android's (the DWARF's anonymous enum,
   GameState.h:26).
 - Clothes: OctTree.h gets Android's `OCTTREE_NUM_CHILDREN` and `OCTTREE_COLOUR_BITS` for OctTree.cpp's loops and shifts;

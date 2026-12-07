@@ -1,19 +1,19 @@
-# 2026-11-24: #3750 (ord5) include order in the units ord4 didn't search, and carctrl.cpp past its count-fragile function
+# 2026-11-24: sa_modern#3750 (ord5) include order in the units ord4 didn't search, and carctrl.cpp past its count-fragile function
 
-**Asked:** carry on with ord4's method (#4066) in the units it didn't search: Init_overlay.cpp, Physical.cpp,
+**Asked:** carry on with ord4's method (sa_modern#4066) in the units it didn't search: Init_overlay.cpp, Physical.cpp,
 QuadTree.cpp, VehicleModelInfo.cpp, CustomBuildingPipeline.cpp, BoneNode.cpp, font.cpp, text.cpp and the units with 1
 out of place. Then go back to the ones no include move helped (Camera.cpp, Events.cpp, Vehicle.cpp, Matrix.cpp,
 Automobile.cpp, World.cpp, specialfx.cpp, Object.cpp, Population.cpp, TaskPlayer.cpp, the AnimBlend*.cpp files) with
 any other allowed lever.
 
-**Baseline:** a91d44008 (#4066 and #4073 in), `matches`, `link7.py --compare` 423 of 11810 functions out of place in 125
+**Baseline:** a91d44008 (sa_modern#4066 and sa_modern#4073 in), `matches`, `link7.py --compare` 423 of 11810 functions out of place in 125
 objects.
 
 ## Notes as I go
 
 - *Search.* ord4's scratch `incsearch.py`, with every candidate's `.bss` symbol names required in main's order, then
   `try-func.py` on the unit and `reorder.py` (ord4's `batch2.sh`), over the 55 units of the game that are out of place,
-  not in #4066 and not in ord4's logs. Init_overlay.cpp was in ord4's log already (unchanged at 2). Five units came
+  not in sa_modern#4066 and not in ord4's logs. Init_overlay.cpp was in ord4's log already (unchanged at 2). Five units came
   out better and 50 didn't move:
   - Physical.cpp: ColPoint.h first, 2 to 1;
   - script3.cpp: Camera.h last, 1 to 0;

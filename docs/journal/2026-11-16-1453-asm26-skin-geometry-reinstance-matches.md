@@ -4,7 +4,7 @@
 Read with registers and slots masked, its gap was four statements: the tangents' lock mask (VERTICES |
 TEXCOORDSALL, `0FF2h`), a counter of its own for the texture coordinates loop, the remap clamp written through skin
 with the loop's pointer read after it, and a memset for lockedVertexBuffer. A sweep of the prelight setup's statement
-orders and a colour pointer local did the rest; those two forms are tagged FAKEMATCH (#2854).
+orders and a colour pointer local did the rest; those two forms are tagged FAKEMATCH (sa_modern#2854).
 `_rpD3D9SkinAtomicCreateVertexBuffer` (7c9680) gets the same mask fix (its tangents' stream test is DYNAMICPOSITIONS |
 DYNAMICTEXCOORDSALL, as in D3D9AtomicDefaultInstanceCallback) and stays a draft.
 

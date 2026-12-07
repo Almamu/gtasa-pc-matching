@@ -1,6 +1,6 @@
-# 2026-12-05: the AI traffic's driving at high frame rates; on-rails cars get ahead of their speed (GTA_FIXES, fps7, #4956)
+# 2026-12-05: the AI traffic's driving at high frame rates; on-rails cars get ahead of their speed (GTA_FIXES, fps7, sa_modern#4956)
 
-Part of #4427 and #4956. The user asked (2026-12-05): "could npc cars speed also be affected by fps?". The reference
+Part of sa_modern#4427 and sa_modern#4956. The user asked (2026-12-05): "could npc cars speed also be affected by fps?". The reference
 for these checks is 25 fps.
 
 **Setup.** Headless on the null-renderer i386 port at origin/main 31ad301: the scene hook
@@ -27,10 +27,10 @@ Las Venturas' Strip (x 2051) is 650 m straight from y 1480 to 834, then turns we
 | arrived (within 3 m), main | 28.7 s | 28.2 | 28.8 | 28.1 | 28.1 |
 | 0-20 m/s, PC (`GTASA_FIXES=OFF`) | 2.92 s | 2.40 | 2.20 | 2.00 | 2.40 |
 | arrived, PC | 27.9 s | 26.8 | 26.4 | 25.0 | 26.6 |
-| 0-20 m/s, main without #5152 | 2.92 s | 2.50 | 2.30 | 2.20 | 2.30 |
+| 0-20 m/s, main without sa_modern#5152 | 2.92 s | 2.50 | 2.30 | 2.20 | 2.30 |
 
 So under PC's code AI cars sped up 25-30% faster at high frame rates, and that was the engine inertia fpsA fixed in
-#5152 (it's `CTransmission::CalculateDriveAcceleration`, the same for AI and player cars). The arrival times' spread on
+sa_modern#5152 (it's `CTransmission::CalculateDriveAcceleration`, the same for AI and player cars). The arrival times' spread on
 main (0.7 s) is a junction's slowdown and lane changes, not the rate. The same on main:
 - a PCJ-600 and a Yankee: 0-20 m/s 1.90-2.00 s and 13.1-13.5 s (one 60 fps Yankee run 16.0, a junction slowdown);
 - **braking** behind a stopped Admiral (`STOPFORCARS`): from cruise 12 it stops 6.54-6.55 m (centres) behind at every
@@ -89,4 +89,4 @@ where one stops in a light's stopping window by a metre or so, with no trend (it
 cornering difference above (the integration step). The drawn steering of on-rails cars is a separate fix (this
 session's other journal entry).
 
-Nothing here is main.scm's, so there's nothing for #5055.
+Nothing here is main.scm's, so there's nothing for sa_modern#5055.

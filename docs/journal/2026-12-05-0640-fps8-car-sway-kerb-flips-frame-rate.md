@@ -1,6 +1,6 @@
-# 2026-12-05: car body sway and kerb flips at high frame rates, measured (fps8, #4956, no fix)
+# 2026-12-05: car body sway and kerb flips at high frame rates, measured (fps8, sa_modern#4956, no fix)
 
-Part of #4427 and #4956. The user's two reports (2026-12-05), playing at high frame rates: "the car sway when moving,
+Part of sa_modern#4427 and sa_modern#4956. The user's two reports (2026-12-05), playing at high frame rates: "the car sway when moving,
 some cars have it and on high fps it looks ridiculous", and "a car is easy to flip on certain places just by touching
 a sidewalk". The reference for these fixes is 25 fps.
 
@@ -29,7 +29,7 @@ run switch for trial changes. Cars: Infernus, Voodoo, Savanna, Blade, Admiral an
 
 The roll after a kick dies away the same at every rate (the springs and dampers in `ApplySpringCollisionAlt` and
 `ApplySpringDampening` are per time step; `DAMPING_LIMIT_IN_FRAME` only clamps 25 fps's frame, which makes 25 fps
-the *less* damped one for stiffly damped cars), and the turn speed's damping is per time step since #4965. A few
+the *less* damped one for stiffly damped cars), and the turn speed's damping is per time step since sa_modern#4965. A few
 slalom and lane-change runs at the airport went over at some rates; each of those hit a runway light (a health drop
 and a heading jump at the same x), so they are left out. Driving feel on the Strip is the same: speed after 6 s
 31.84 / 31.68 / 31.65 / 31.79 / 31.82 m/s (Infernus), 26.85 / 26.83 / 26.89 / 26.89 / 26.84 (Savanna).
@@ -82,4 +82,4 @@ The soft-collision terms barely act at all from 60 fps on (the Savanna's runs ha
 **No fix.** The difference comes from how far the car moves between two collision tests, not from a constant applied
 once a frame, so there is no time-step scaling that gives 25 fps's kerbs at other rates. Getting 25 fps's behaviour
 would mean testing collisions on 25 fps's steps (a fixed physics step), which changes far more than kerbs; left for
-the maintainer to decide. Nothing here is main.scm's, so there's nothing for #5055.
+the maintainer to decide. Nothing here is main.scm's, so there's nothing for sa_modern#5055.

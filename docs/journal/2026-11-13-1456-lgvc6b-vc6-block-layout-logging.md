@@ -1,10 +1,10 @@
 # 2026-11-13: VC6's logging compiler logs the block layout (lgvc6b)
 
-**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's block layout hooks (#2110) and logged them, in a
-section of its own (`.c2blk`, after #2254's `.c2ord`; `build_blocks_vc6`/`patch_blocks_vc6` in `tools/patch-c2.py`),
+**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's block layout hooks (sa_modern#2110) and logged them, in a
+section of its own (`.c2blk`, after sa_modern#2254's `.c2ord`; `build_blocks_vc6`/`patch_blocks_vc6` in `tools/patch-c2.py`),
 with cl 13's line formats. cl 13's patched DLL is byte for byte what it was (sha256 b26d3eae...).
 
-How the addresses were found: #2254's candidate `10713cbe` turned out to be a later pass (copy propagation and a
+How the addresses were found: sa_modern#2254's candidate `10713cbe` turned out to be a later pass (copy propagation and a
 jcc-over-jmp rule, `10713d7a`), not the layout. The driver `1076e010` runs, after register allocation (`1072e2f0`),
 `1070cdb9`, `1070ea02`, `1070eb58`, `1070ec03`, `1070ec81` and `10713cbe`, then `10716e01` -> `10717027` writes the
 function out. `1070ea02` and `1070ec81` both call `1070a5c3`, a loop of up to 17 passes of `1070a5fe` with a cross-jump
@@ -23,12 +23,12 @@ function-ending block costed by `10710628` against `neg; sbb; and 12h; add 2` (c
 and symbol by symbol (`same6.sh` + `coffcmp.py`, below). `order final` matched the listing's labels, in order, for all
 256 functions of bamatrix, baclump, d3d9device, rpmatfx and bageomet (`ordchk.py`).
 
-**Validated:** `_NodeCreate` (806de0), the draft #2241 put down to block layout: its early `return FALSE` gets a copy of
+**Validated:** `_NodeCreate` (806de0), the draft sa_modern#2241 put down to block layout: its early `return FALSE` gets a copy of
 the epilogue (`copy ... for jmp@432 cost=8`); with the body under `if (result)` the test branches to the shared return
 as the original's does, leaving the allocator's difference the draft's comment describes. `_rwD3D9Im2DRenderOpen`
 (7fb480, "block layout, which VC6's log doesn't cover"): the copy goes to the success arm's `jmp@112`, where the
 original's goes to the close arm, which by these rules needs that arm to end in a jump of its own to the return (not
-found; turning the test round or a return in the else don't give it). `RwD3D9SetLight`'s FAKEMATCH (#1915): the natural
+found; turning the test round or a return in the else don't give it). `RwD3D9SetLight`'s FAKEMATCH (sa_modern#1915): the natural
 form makes the copy's block one nothing falls into, so it's pulled after the growing loop. Symptom of the same time.
 
 **Not done:** `move` came up once in 36 files, so it's barely tested; `10713d7a`'s other rules, `1070eb58` and

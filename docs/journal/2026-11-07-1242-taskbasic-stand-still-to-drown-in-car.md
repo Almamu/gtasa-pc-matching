@@ -1,6 +1,6 @@
 # 2026-11-07: TaskBasic.cpp, CTaskSimpleStandStill to CTaskSimpleDrownInCar
 
-**Done:** part of #239 (`Game/Task/TaskBasic.cpp`, 507 functions), taken as a contiguous run of whole classes:
+**Done:** part of sa_modern#239 (`Game/Task/TaskBasic.cpp`, 507 functions), taken as a contiguous run of whole classes:
 `CTaskSimpleStandStill`, `CTaskSimpleOnEscalator::ProcessPed`, `CTaskSimpleSetStayInSamePlace`,
 `CTaskSimpleSetKindaStayInSamePlace`, `CTaskSimpleDuckToggle`, `CTaskComplexBeStill`, `CTaskSimpleDie`,
 `CTaskSimpleDieInCar`, `CTaskComplexDieInCar`, `CTaskSimpleDrown` and `CTaskSimpleDrownInCar` (`62f310`..`62ff70`, with
@@ -18,9 +18,9 @@ of the ped flags), `CTaskSimpleSetKindaStayInSamePlace` (276), `CTaskSimpleDieIn
   `CTaskSimpleDie__clone`, `__getId`) were renamed across `asm/` to Itanium names, as the name check reads them as names.
   `?makeAbortable@CTaskSimpleStandStill` is `4b8690`, in Events.cpp's range, and its asm was touched only for the label.
 - The deleting destructors of `CTaskSimpleStandStill`, `CTaskSimpleSetStayInSamePlace` and `...KindaStayInSamePlace`
-  (`637480`..`6374c0`) are TaskBasic.cpp's, but `config/functions.csv` files them under `savegame_overlay.cpp` (#219),
+  (`637480`..`6374c0`) are TaskBasic.cpp's, but `config/functions.csv` files them under `savegame_overlay.cpp` (sa_modern#219),
   which is claimed, so they stay in asm. `CTaskComplexBeStill`'s inline copies (`5f6680`..`5f6700`) are another file's.
-- `TaskSecondary.h` is #924's whole file (its `CTaskSimpleDuck` was needed), and #924's lines in `TaskTypes.h`,
+- `TaskSecondary.h` is sa_modern#924's whole file (its `CTaskSimpleDuck` was needed), and sa_modern#924's lines in `TaskTypes.h`,
   `AnimManager.h`, `TaskAttack.h`, `Ped.h` and `PedIntelligence.h` are copied as they are, so the two merge cleanly.
   `PedIK.h` has Android's flag enum, and `PedIK.cpp`'s guessed one went (same values, same code).
 

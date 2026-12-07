@@ -1,6 +1,6 @@
-# 2026-12-05: (numH) the audio zones', smooth fades', audio utility's and QuickTime decoder's numbers named (#4452)
+# 2026-12-05: (numH) the audio zones', smooth fades', audio utility's and QuickTime decoder's numbers named (gtasa-windows-matching#32)
 
-audiozones.h, AESmoothFadeThread.cpp, AEAudioUtility.cpp and AudioFileQT.cpp, with no #4452 note yet.
+audiozones.h, AESmoothFadeThread.cpp, AEAudioUtility.cpp and AudioFileQT.cpp, with no gtasa-windows-matching#32 note yet.
 
 ## Done
 

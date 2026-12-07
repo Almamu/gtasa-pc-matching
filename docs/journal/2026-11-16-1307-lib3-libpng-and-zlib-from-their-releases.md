@@ -1,4 +1,4 @@
-# 2026-11-16: lib3, libpng and zlib compiled from their original releases (#2745)
+# 2026-11-16: lib3, libpng and zlib compiled from their original releases (sa_modern#2745)
 
 **Done:** 332 of `Libraries/libpng and zlib`'s 341 functions (7cfe00-7eb5c0) left asm/. They're compiled from zlib
 1.1.3's and libpng 1.0.12's original release archives at each link, not linked from RenderWare's rtpng.lib (the user's
@@ -14,7 +14,7 @@ decision).
   rtpng.lib's members are stamped with the same compiler (`@comp.id` 48 build 9044). libpng also needs
   `PNG_USER_MEM_SUPPORTED`, `PNG_NO_STDIO`, `PNG_NO_PROGRESSIVE_READ` and `PNG_NO_WRITE_tIME`. zlib needs no defines.
   Without `/Ob2`, 91 sections differ, and with `/G6` 249 do. `/GX` and `/MT` change nothing.
-- **Build.** They're built by lib4's `tools/libsource.py` (#2838), the same path as libjpeg's, merged into one. On
+- **Build.** They're built by lib4's `tools/libsource.py` (sa_modern#2838), the same path as libjpeg's, merged into one. On
   top of that, `config/libraries.csv` has a `toolchain` column next to `flags`: `vc7` for libjpeg (cl 13) and `vc6`
   for libpng and zlib. A flag `{zlib}` in libpng's row puts zlib's headers next to libpng's files. The members are
   the objects (`png.obj` of `png.c`), readied as qtmlClient.lib's are.

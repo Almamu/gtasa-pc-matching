@@ -1,8 +1,8 @@
-# 2026-11-30: (mlfa) magic numbers, Core: Camera's default field of view, hit spheres and cutscene splines (#4543, part of #4452)
+# 2026-11-30: (mlfa) magic numbers, Core: Camera's default field of view, hit spheres and cutscene splines (sa_modern#4543, part of gtasa-windows-matching#32)
 
 ## Done
 
-A careful pass over Camera.cpp's literals (Camera.cpp/.h are free: #3751 and #4456 are closed, #4475's Camera.h
+A careful pass over Camera.cpp's literals (Camera.cpp/.h are free: sa_modern#3751 and sa_modern#4456 are closed, sa_modern#4475's Camera.h
 claim released), naming only values that are clearly one quantity, plus cutscenecamera.cpp:
 
 - Draw.h's `DEFAULT_FOV` (70.0f) for the 45 `70.0f`s that are the default field of view: the cameras' `FOV = 70.0f`

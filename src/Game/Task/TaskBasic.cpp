@@ -94,7 +94,7 @@ const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's TaskBasic.cpp has 49 of their 49 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
                                              float fIdleBlendDelta)
@@ -645,7 +645,7 @@ CTask *CTaskComplexDie::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_DROWN_IN_CAR:
         pPed->m_nPedFlags.bKilledByStealth = true;
         // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
-        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
+        // failed new's), not the initialiser's register, so it stored NULL here (sa_modern#2097's rule)
         pNextSubTask = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
@@ -1845,7 +1845,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
             if (eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PED ||
                 eventType == CEventTypes::EVENT_PED_COLLISION_WITH_PLAYER)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3473).
                 // contradicted: libGTASA's DWARF has CVector::FromSubtract inlined here (3059), no
                 // operator-; `vDiff.FromSubtract(pPed->GetPosition(), vAttractPos);` is 4 bytes off (+a4)
                 CVector vDiff = pPed->GetPosition() - vAttractPos;
@@ -2126,7 +2126,7 @@ CTask *CTaskComplexWaitForBus::CreateNextSubTask(CPed *pPed)
         if (pPlayerPed && m_pBus->IsPassenger(pPlayerPed) || m_pBus->IsDriver(pPlayerPed))
             pPlayerPed->CollectBusFare();
         // Android only breaks. The original returns this case's NULL with its own `xor eax, eax` (shared with the
-        // failed new's), not the initialiser's register, so it stored NULL here (#2097's rule)
+        // failed new's), not the initialiser's register, so it stored NULL here (sa_modern#2097's rule)
         pNextSubTask = NULL;
         break;
     }
@@ -2238,8 +2238,8 @@ CTask *CTaskComplexSequence::CreateNextSubTask(CPed *pPed, int &iProgress, int &
 {
     // libGTASA has one return (its epilogue on 3704's return row) and the local pNextSubTask (3652), with Android's
     // `= NULL` initialiser. The two `else pNextSubTask = NULL;` arms have no row: an r15c splice gives libGTASA's code
-    // and location lists with them and without them, so libGTASA can't tell; cl needs them (class U, as the #3296
-    // ruling on #3418's arms). The repeat count's test with its NULL arm first is what cl needs too, where Android
+    // and location lists with them and without them, so libGTASA can't tell; cl needs them (class U, as the gtasa-windows-matching#16
+    // ruling on sa_modern#3418's arms). The repeat count's test with its NULL arm first is what cl needs too, where Android
     // has `!=` with the Clone first (the splice is the same either way, so the evidence can't choose)
     CTask *pNextSubTask = NULL;
     iProgress++;
@@ -2745,7 +2745,7 @@ CTask *CTaskComplexUsePairedAttractor::CreateSubTask(const int iSubTaskType, CPe
     }
     case CTaskTypes::TASK_FINISHED:
         GetPedAttractorManager()->BroadcastDeparture(pPed, m_pPedAttractor);
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #1751).
+        // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#1751).
         // Android only breaks; the store keeps the NULL in eax from before the switch (the DWARF's
         // pPartnerTaskWaitForAttractorPartner locals, restored above, don't take it away)
         pSubTask = NULL;
@@ -3646,7 +3646,7 @@ void CTaskComplexUseMobilePhone::RemovePhoneModel(CPed *pPed)
 
 bool CTaskComplexUseMobilePhone::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
-    // libGTASA's form, which Android's text doesn't quite have (fmt, 2026-11-23; was FAKEMATCH #3818): rt at function
+    // libGTASA's form, which Android's text doesn't quite have (fmt, 2026-11-23; was FAKEMATCH sa_modern#3818): rt at function
     // scope (5947), `rt = ...MakeAbortable(...)` (5950:20) and the immediate block's own `return rt;`, as the pause
     // test is a plain `if` at depth 1 (5961:5, the keyword's column, where an `else if` puts it five on). The pause
     // block returns true itself: rt's DIE is DW_AT_const_value 0, which an r15c compile of this text gives too, where

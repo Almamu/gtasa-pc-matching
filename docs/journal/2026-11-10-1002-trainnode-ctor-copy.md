@@ -1,6 +1,6 @@
 # 2026-11-10: CTrainNode's constructor, train.cpp's copy
 
-**Done:** 1 inline copies on #290's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#290's list match, compiled from files that already emit them, with no source change:
 
 - 6f5370: `??0CTrainNode@@QAE@XZ`, from train.cpp
 

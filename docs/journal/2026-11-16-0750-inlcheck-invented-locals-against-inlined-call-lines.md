@@ -1,6 +1,6 @@
 # 2026-11-16: inlcheck, invented locals checked against libGTASA's inlined-call lines
 
-**Done:** ran #2804's check over every matched game function with a libGTASA copy (outside Automobile.cpp, Camera.cpp and
+**Done:** ran sa_modern#2804's check over every matched game function with a libGTASA copy (outside Automobile.cpp, Camera.cpp and
 carctrl.cpp). The check: when a named local of ours holds an inlined call's result and neither Android's text nor the
 DWARF has it, the call's `DW_AT_call_line` says where the original wrote the expression. On the user's line, it was
 passed straight. On a line of its own, the original had a local there too, usually one the DWARF names differently.
@@ -21,7 +21,7 @@ and each still matches:
 - `CVehicle::SetRemap` (6d0c00): pModelInfo became Android's txdName. `CVehicle::UpdateTrailerLink` (6dfc50): fDistSq
   and fTimeStep are gone. Magnitude (not MagnitudeSqr) and Max are inlined on the `if`'s line (8836).
 
-**Tagged (#2808):** DoTankDoomAiming's vecShot. The DWARF has only ShotLength, and Android's form is 1042 bytes off.
+**Tagged (sa_modern#2808):** DoTankDoomAiming's vecShot. The DWARF has only ShotLength, and Android's form is 1042 bytes off.
 Also Horizon's ViewTan: libGTASA takes the tangent in ViewWindow's initialiser, before CalculateAspectRatio. PC takes it
 after the call, so Android's form is 7 bytes off.
 

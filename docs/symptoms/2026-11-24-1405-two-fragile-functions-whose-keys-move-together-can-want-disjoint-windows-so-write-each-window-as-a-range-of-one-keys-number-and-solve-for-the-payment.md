@@ -4,12 +4,12 @@ Family: tools
 
 **Symptom:** a header inline's body should go home under the 2026-11-24 ruling, but the home is a header a
 count-fragile unit reads. Paid with a top-of-file shift, one fragile function keeps and another breaks, whatever the
-payment's size. In Camera.cpp, `CWeaponInfo::IsThrowWeapon`'s body in WeaponInfo.h (+2) and the other #4061 bodies
+payment's size. In Camera.cpp, `CWeaponInfo::IsThrowWeapon`'s body in WeaponInfo.h (+2) and the other sa_modern#4061 bodies
 (frustum getters +8, `GetMsWheel*` +4, PedIntelligence.h's getters +8) each broke Process_DW_HeliChaseCam (51a740)
 or Process_DW_BirdyCam (51b850).
 
 **Try:** write each function's window as a condition on one key's symbol number mod 64, then work out which payments
-satisfy all of them. c51 (#4076) found Camera.cpp's three by sweeping pads before gHandShaker (a) and before gHCM (r)
+satisfy all of them. c51 (sa_modern#4076) found Camera.cpp's three by sweeping pads before gHandShaker (a) and before gHCM (r)
 and running try-func on the file (`~/.cache/gtasa-pc/fm/c51/k/sweepAC*.txt`, `sweepC.txt`). On its base gHCM was at
 18 and gHandShaker at 41:
 
@@ -31,8 +31,8 @@ c51's payments, each backed:
   `CAM_2PLAYER_COLSWING_*` at 7705-7706; ours Camera.cpp:397-402), +3 ahead of gHCM. An integral `static const` is
   folded and leaves no data, so its definition can move to the DWARF's line without touching the data layout.
 - **ProcessDWBustedCam1's `bustedDWFOV2target`** static (Camera.cpp:2689), +2. Its DIE (7044) comes before the
-  formals with no location, so it's a function-local static clang removed (#3549), and Android has it (line 5634).
-- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6581). c51 added it as unused, and aud46 (#4079) found the DWARF
+  formals with no location, so it's a function-local static clang removed (sa_modern#3549), and Android has it (line 5634).
+- **SetCameraUpForMirror's `pMat`**, +1 (Camera.cpp:6581). c51 added it as unused, and aud46 (sa_modern#4079) found the DWARF
   local has a location and made it used; see
   [11-24-1405 (read the location)](2026-11-24-1405-read-a-dwarf-locals-location-before-calling-it-unused-one-with-a-range-is-used-and-the-rows-give-its-uses.md).
 - **No `WellBufferMe` prototype**, -7: Android defines it (its line 753) with no prototype, and no call came
@@ -44,9 +44,9 @@ move (StatsDisplayList.h after PlayerPed.h, TaskBasic.h right after PedIntellige
 
 So when two windows can't both hold, a top-of-file payment can't help, as it moves both keys alike. Only a payment
 *between* the two keys' declarations separates them. On main 21cc504d0 both of Camera's edges were tight: gHCM at 19,
-the top of 51a740's 7..19, and persistantLampPostPosBirdy equal to gHandShaker (43). So xpr (#4086) found no room
+the top of 51a740's 7..19, and persistantLampPostPosBirdy equal to gHandShaker (43). So xpr (sa_modern#4086) found no room
 for any new symbol in a header Camera.cpp reads (Globals.h in place of Camera.cpp's one extern is +1, and 51a740
-differs) and tagged 49 such copies `FAKEMATCH (#4061)` (e.g. Camera.cpp:425-428). xpr also found that an `extern` in
+differs) and tagged 49 such copies `FAKEMATCH (sa_modern#4061)` (e.g. Camera.cpp:425-428). xpr also found that an `extern` in
 a home header, for a global the unit defines itself, leaves the keys after the definition alone (the extern and the
 definition together cost one symbol, as the definition did) but moves each key between the two by one: Camera.h's
 externs moved gHandShaker +6 and gHCM 0. To read the keys, run `il-dump.py

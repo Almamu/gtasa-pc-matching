@@ -8,14 +8,14 @@ whole right-hand side), and you want to know what the bracket really does before
 **What a bracket does** (crL, black-box: logging cl 13 with the game's flags and the build's precompiled header, toy
 units in `~/.cache/gtasa-pc/research/crL/t/`, `nm*.cpp`, `p1.cpp`):
 
-- Round float arithmetic, a bracket is one `paren` IL node. It shows in three places and nowhere else: one more `#615`
+- Round float arithmetic, a bracket is one `paren` IL node. It shows in three places and nowhere else: one more `sa_modern#615`
   node in the block's scheduler region; `(paren ...)` in the `commute` lines, where it weighs one level more (an operand
   is ranked as a sub-tree, not as a leaf); and one more number for every C2 `tv` temporary numbered after it, anywhere
   in the function (`g1 = (k * g2) * g1;`: tv355 -> tv356 for a loop's pointer temporary written after it). Brackets
   round a leaf, an integer or a pointer leave nothing.
-- These forms give exactly the same (`#615` +1, tv +1), measured side by side:
+- These forms give exactly the same (`sa_modern#615` +1, tv +1), measured side by side:
 
-  | Form | `#615` | tv |
+  | Form | `sa_modern#615` | tv |
   |---|---|---|
   | `g1 = k * g2 * g1;` (plain) | 0 | +0 |
   | `g1 = (k * g2) * g1;` | 1 | +1 |
@@ -41,6 +41,6 @@ units in `~/.cache/gtasa-pc/research/crL/t/`, `nm*.cpp`, `p1.cpp`):
 **Try:** to replace a tagged bracket, the natural form has to come from the list above and be backed: a local the
 DWARF declares with a location and that our text writes inline (one use: it is the bracket), a macro the file has, or an
 inline with a `const &` parameter that libGTASA's DWARF shows. Anything else changes the count by another amount: look
-for the needed `#615`/tv delta with `cmp.py` (crL's kit: `bin/lcg.sh` logging compile of a copy, `bin/fn.py` one
+for the needed `sa_modern#615`/tv delta with `cmp.py` (crL's kit: `bin/lcg.sh` logging compile of a copy, `bin/fn.py` one
 function's lines, `bin/cmp.py` the delta between two compiles) and then for a backed form with that delta. A dead
 declaration can pay a local-number difference but never a tv one.

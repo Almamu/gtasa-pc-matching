@@ -1,6 +1,6 @@
 # 2026-11-18: hd37, 6513a0: what a block's ranges are (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I added each
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I added each
 referred range's name to hd35's cl 13 block hook and matched the `tv0` ranges with the function's `constants` lines,
 to work out what the three missing priorities (water 9 -> 13, gravity 12 -> 13, pAnim 30 -> 31) could come from. Then
 I swept source forms with the other two priorities forced, so that a right fix alone would give 0.

@@ -1,4 +1,4 @@
-# 2026-12-02: carai's GetTimeElapsedInMilliseconds copy in place: libGTASA's order plus a tagged cast (#4475, #4823)
+# 2026-12-02: carai's GetTimeElapsedInMilliseconds copy in place: libGTASA's order plus a tagged cast (sa_modern#4475, sa_modern#4823)
 
 **Done:** Timer.h follows libGTASA's DWARF:
 - GetTimeElapsedInMilliseconds (Timer.h:83) reads `ms_fTimeStep` and comes ahead of GetTimeStep. GetTimeStep moves to
@@ -8,8 +8,8 @@
   (41bd50).
 - Copies out of order (seq2) go 7 -> 6, with own 0. LINK 7's `.text` diff goes 0xce -> 0xa7 bytes.
 
-**FAKEMATCH #4823: the explicit `(uint32)` cast.**
-- This is zsrv's `op` rule T512 (#4475, 7331039275). ProcessPed (625270) orders its MagnitudeSqr by a count of its
+**FAKEMATCH sa_modern#4823: the explicit `(uint32)` cast.**
+- This is zsrv's `op` rule T512 (sa_modern#4475, 7331039275). ProcessPed (625270) orders its MagnitudeSqr by a count of its
   compiler temporaries, mod 512. Main's nested `GetTimeStep()` gave it one temporary. Without that, the operands come
   out x,y,z (6 bytes off).
 - The cast gives the temporary back.
@@ -22,7 +22,7 @@
 - CStats::ConstructStatLine (55a780) went 3 bytes off: the register swap at 0x15a40f/415/433 that
   docs/decompiling.md describes.
 - It's paid by leaving out FileLoader.h's `LoadMLO`. libGTASA declares it, but no libGTASA unit defines it and PC has
-  none, so it's the same kind of removal as wid's LoadMLOInstance. It was #3499's payment for Stats.
+  none, so it's the same kind of removal as wid's LoadMLOInstance. It was sa_modern#3499's payment for Stats.
 - With that, the build `matches`, but three windows (`count-windows --shifts -2:2`) narrow by one:
   - 5f8180 goes from -2..+2 to -2..+1 (its full window is -4..+1 at -8:8).
   - 4e6f60 goes from -2..+2 to -2..+1 (-8..+1).

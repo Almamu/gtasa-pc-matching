@@ -9,7 +9,7 @@ needs a plain form that gives the same order. msc tried two such tags with cl 13
 
 **Try:** read the commute and numbering lines before writing variants. There are two facts to check first.
 
-**A call's result stays first however the sum is written** (#2356, CPlayerPed::ProcessAnimGroups 6098f0). This
+**A call's result stays first however the sum is written** (sa_modern#2356, CPlayerPed::ProcessAnimGroups 6098f0). This
 extends [11-14-0147](2026-11-14-0147-a-call-result-forwarded-into-a-sum-always-sorts-first.md). Written as Android
 does, with the call's result in a local in the same block as the sum, the log has two commute passes on line 361:
 
@@ -26,7 +26,7 @@ libGTASA's columns back `nGroupChoice + motionGroup - ANIM_PLAYER_PED` with a ca
 operand. Android's order gives a gap of 15. msc tried 12 forms (casts, brackets, the offset first, a `const`, enum or
 `uint32` motionGroup, nGroupChoice or requiredMotionGroup as the destination), and each is still 1 byte off at +152.
 
-**A float local initialised from a sum is numbered before its operands** (#2739's first site, CRope::Update 557530).
+**A float local initialised from a sum is numbered before its operands** (sa_modern#2739's first site, CRope::Update 557530).
 A split member is numbered at its first read
 ([11-15-2350](2026-11-15-2350-a-dead-flag-block-renumbers-split-members-and-late-temps.md)). But in
 `float DotPr = Diff.x * WeightSpeed.x + ...;` (Ropes.cpp:682) the destination is numbered first. Without the tag's

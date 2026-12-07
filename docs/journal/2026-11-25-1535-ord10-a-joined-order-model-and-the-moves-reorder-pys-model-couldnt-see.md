@@ -1,4 +1,4 @@
-# 2026-11-25: #3750 (ord10) a joined order model, and the moves reorder.py's model couldn't see
+# 2026-11-25: sa_modern#3750 (ord10) a joined order model, and the moves reorder.py's model couldn't see
 
 **Asked:** join pch5's precompiled-header rule (`waits.py`) with reorder.py's model of holds on a unit's own later
 functions into one predictor of each unit's emission order, check it against the units already in place, classify
@@ -44,7 +44,7 @@ On the baseline, 93 in my units. With the model and Android's text:
   EmptyPathFindFunction, CPathFind::CheckGrid, CAEPedSpeechAudioEntity::GetSexForSpecialPed, CWeapon::CanBeUsedFor2Player()
   (16 bytes each), CPools::CheckBuildingAtomics (done). They come out after the unit's held functions in the original,
   so the original's bodies reached something that waits, and folded away. Android's bodies are as empty, or a
-  stand-in (CheckGrid's #697 there), so there's nothing backed to write.
+  stand-in (CheckGrid's sa_modern#697 there), so there's nothing backed to write.
 - **Held on a precompiled inline in ours, not in the original:** the original had more of its own IL ahead.
   AnimManager.cpp's GetAnimation(uint, CAnimBlock *) is 1,342 bytes short (CAnimBlendHierarchy::GetHashKey),
   cutscenecamera.cpp's FindSplinePathPositionVector 1,409 (CVector::operator+=; 195 with Android's definition order,

@@ -4,8 +4,8 @@ Family: locals
 
 **Symptom:** `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) matched at one symbol count in 64 (its
 `CTaskComplexSequence` constructor at 7 mod 64), so any declaration added ahead of TaskBasic.h in PedGroup.cpp's unit
-broke it (#2889/#2890's two CPlayerPed members, dec7's `IsThrowWeapon`). Its locals were declared counters first
-(`pedSlots`, `iNoOfPeds`, `i`, then `membership`, `pGroupIntelligence`), since #1601, where libGTASA's DWARF has
+broke it (sa_modern#2889/#2890's two CPlayerPed members, dec7's `IsThrowWeapon`). Its locals were declared counters first
+(`pedSlots`, `iNoOfPeds`, `i`, then `membership`, `pGroupIntelligence`), since sa_modern#1601, where libGTASA's DWARF has
 `membership` at PedGroup.cpp:541, `pGroupIntelligence` 542, `pedSlots` 545, `iNoOfPeds` 546, `i` 547, as Android's text
 does.
 

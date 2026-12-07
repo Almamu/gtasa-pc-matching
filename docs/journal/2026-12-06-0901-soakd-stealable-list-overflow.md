@@ -1,6 +1,6 @@
-# 2026-12-06: the stealable objects' list overflows into the interior manager's entry exit (GTA_FIXES, soakD, #4427)
+# 2026-12-06: the stealable objects' list overflows into the interior manager's entry exit (GTA_FIXES, soakD, sa_modern#4427)
 
-A memory overwrite in PC's own code, found by a soak run of the Linux port (#4427, soakD). The matching builds don't
+A memory overwrite in PC's own code, found by a soak run of the Linux port (sa_modern#4427, soakD). The matching builds don't
 define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** soakD's interior run (the player taken in and out of interiors by script, `SET_AREA_VISIBLE`, `LOAD_SCENE`

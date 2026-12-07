@@ -19,5 +19,5 @@ function to the next:
 | `CPlane::PreRender` | 6c94a0 | 8 or 16 | 17 -> 7 normalised instructions |
 
 Over 85 drafts (2 failed to parse), 11 moved and the rest didn't move at all. A match this way needs a FAKEMATCH
-issue (#2099, #2101). The window says how many more symbols the original's function has, so look for the locals or
+issue (sa_modern#2099, sa_modern#2101). The window says how many more symbols the original's function has, so look for the locals or
 temporaries it really had.

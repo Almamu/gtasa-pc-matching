@@ -1,6 +1,6 @@
 # 2026-11-10: CBoat::ProcessControl
 
-**Done:** `CBoat::ProcessControl` (6f1770, #283) matches, from Android's source with PC's differences: no
+**Done:** `CBoat::ProcessControl` (6f1770, sa_modern#283) matches, from Android's source with PC's differences: no
 `ReduceVehicleDamage`, the player's boat takes half the impulse once `CStats::GetPercentageProgress()` reaches 100, and the
 fire's offsets are Android's less 1 in z, with 1 added after the switch. `FLYINGFISH_CHEAT` is 35 here (the byte the asm
 reads is `m_aCheatsActive + 0x23`), added to cheat.h's enum; the full build still matched with it. Android's

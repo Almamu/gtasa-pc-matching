@@ -1,4 +1,4 @@
-# 2026-12-04: the Good Citizen Bonus (GTA_FIXES, from SilentPatch, spG, #5007)
+# 2026-12-04: the Good Citizen Bonus (GTA_FIXES, from SilentPatch, spG, sa_modern#5007)
 
 **Done.** SilentPatch's "'Good Citizen Bonus' has been re-enabled, alongside a previously unused voice line of cops
 thanking CJ for his help" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source
@@ -23,4 +23,4 @@ flag isn't set yet and the ped isn't dying or dead: the flag is set, the cop say
 for, is never reported as a crime, as before. The original case is in the `#else`; the extra headers are under
 `GTA_FIXES` too.
 
-**Next.** spG's items on #5007 are done.
+**Next.** spG's items on sa_modern#5007 are done.

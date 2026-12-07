@@ -1,4 +1,4 @@
-# 2026-11-30: (mfu) magic numbers, follow-ups: script, control, core and renderer (#4537, part of #4452)
+# 2026-11-30: (mfu) magic numbers, follow-ups: script, control, core and renderer (sa_modern#4537, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -6,17 +6,17 @@ The subsystem PRs named these values in their own headers and left other subsyst
 were in main. These are the script's, the other Control files', Core's, the renderer's and the save game's call sites,
 switched to the merged names:
 
-- Fire.h (#4526): `MAX_NUM_FIRES` in the scripts' `ActualIndex < 60` (script3 twice, script9, script12);
+- Fire.h (sa_modern#4526): `MAX_NUM_FIRES` in the scripts' `ActualIndex < 60` (script3 twice, script9, script12);
   `FIRE_DEFAULT_SIZE` in StartScriptFire's 0.8f (script3, script4 twice) and World.cpp's three StartFire calls;
   `FIRE_ENTITY_BURN_TIME` in World.cpp's two entity StartFires; `FIRE_DEFAULT_GENERATIONS` in World.cpp's two 100s.
-- fxSystem.h (#4527): `FX_NO_ZROT`, `FX_LIGHT_MULT_FULL` and `FX_LIGHT_MULT_LIMIT` in the AddParticle calls of
+- fxSystem.h (sa_modern#4527): `FX_NO_ZROT`, `FX_LIGHT_MULT_FULL` and `FX_LIGHT_MULT_LIMIT` in the AddParticle calls of
   Fire.cpp (its steam), watercannon, weather, garages and script12 (12 calls).
-- DamageMgr.h (#4510): `DT_ENGINE_ON_FIRE` for the engine status 225 in Fire.cpp twice, script6 and player.cpp.
-- Ped.h (#4528): `NUM_WEAPON_SLOTS` in the `< 13` loops over m_WeaponSlots (script2, script6 twice, gamelogic).
-- Vehicle.h (#4504): `MAX_PASSENGERS` in the passenger loops of gangwars, carctrl (twice) and savegame_overlay.
-- ColPoint.h (#4534): `MAX_COLLISION_POINTS` for the `[32]` col point arrays in script5, World.cpp (CWorld's
+- DamageMgr.h (sa_modern#4510): `DT_ENGINE_ON_FIRE` for the engine status 225 in Fire.cpp twice, script6 and player.cpp.
+- Ped.h (sa_modern#4528): `NUM_WEAPON_SLOTS` in the `< 13` loops over m_WeaponSlots (script2, script6 twice, gamelogic).
+- Vehicle.h (sa_modern#4504): `MAX_PASSENGERS` in the passenger loops of gangwars, carctrl (twice) and savegame_overlay.
+- ColPoint.h (sa_modern#4534): `MAX_COLLISION_POINTS` for the `[32]` col point arrays in script5, World.cpp (CWorld's
   m_aTempColPts and gaTempSphereColPoints) and Physical.cpp (three), and World.cpp's `FilledColPointIndex < 32`.
-- Frontend.h (#4535): `CONTROL_METHOD_MOUSE_KEYBOARD` and `CONTROL_METHOD_JOYPAD` for m_ControlMethod's 0 and 1 in
+- Frontend.h (sa_modern#4535): `CONTROL_METHOD_MOUSE_KEYBOARD` and `CONTROL_METHOD_JOYPAD` for m_ControlMethod's 0 and 1 in
   ControllerConfig.cpp (nine) and osw.cpp (one).
 
 About 75 literals. No new define and no new `#include`: every file already reached the header through its own

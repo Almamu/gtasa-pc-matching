@@ -1,4 +1,4 @@
-# 2026-11-19: hd69, osw.cpp's, IKChain.cpp's and TempColModels.cpp's `.bss` placed (#2746)
+# 2026-11-19: hd69, osw.cpp's, IKChain.cpp's and TempColModels.cpp's `.bss` placed (sa_modern#2746)
 
 **Done:**
 - **osw.cpp** (c8cf68-c92164, then its statics to c92474): its 43 plain globals, which were externs with asm labels, are
@@ -19,7 +19,7 @@
   c15430 with `g_ikChainMan` 8-aligned at +0x18, as cl gives it. So the original's IKChain section was 8-aligned after
   all, and 2026-11-19-0130's 4-aligned `g_ikChainMan` was the static's 4 bytes.
 - **TempColModels.cpp** (9689fc-969000): `ms_colModelCutObj` is declared `__declspec(align(4))` in TempColModels.h,
-  tagged FAKEMATCH (#3377). The file's section does start at 9689fc, with its own `MIN_HORIZONTAL_ACCEL` (set by its
+  tagged FAKEMATCH (sa_modern#3377). The file's section does start at 9689fc, with its own `MIN_HORIZONTAL_ACCEL` (set by its
   849450) first, so the array really is at +0x34.
 - `data-rows.py bss` placed 9 sections in 3 runs, 0x6644 bytes of `asm/bss`.
 
@@ -27,7 +27,7 @@
 - **`__declspec(align(4))` on the definition doesn't 4-align a dynamically initialised static member. On its in-class
   declaration it does.** It does work on the definition of a plain global or a POD array. Nothing else tried gives the
   4-aligned array: the element type incomplete at the declaration, `[]` in the class, a typedef'd array,
-  `#pragma pack` round the class, the types in the precompiled header (#3377).
+  `#pragma pack` round the class, the types in the precompiled header (sa_modern#3377).
 - An inline member defined out of the class and after the `.cpp`'s definitions doesn't touch the statics it reads
   first. Before them it does, the same as one in the class.
 - protCheck.cpp's section (c8cdcc-c8cee8) has its header constants ahead of `trapDisplay`/`triggerDisplay`, with 0x80

@@ -2,7 +2,7 @@
 
 ## Done
 
-`CProjectileInfo::Update` (738b20, #2820) still matches, and one tagged part is smaller: `vecTestPos` is now
+`CProjectileInfo::Update` (738b20, gtasa-windows-matching#10) still matches, and one tagged part is smaller: `vecTestPos` is now
 `pProj->GetPosition()`, line 819's DWARF-backed inlined GetPosition, where it had no value at all. Only the sum's
 `+ m_vecMoveSpeed` (column 56) is still dropped. The other two parts are unchanged, and the function comment now records
 what was tried (each variant was scored with `tools/rank-drafts.py --status matching 738b20`, masked lines off):

@@ -1,7 +1,7 @@
-# 2026-12-05: an RC heli's rotor spins up in the same time at every frame rate (GTA_FIXES, fpsH, #4956)
+# 2026-12-05: an RC heli's rotor spins up in the same time at every frame rate (GTA_FIXES, fpsH, sa_modern#4956)
 
-Part of #4956 (sub-issue of #4427), item 38 of fpsH's audit of systems nobody had reported (RC vehicles), and the line
-#5157 left: an RC heli's rotor spins up by so much a frame.
+Part of sa_modern#4956 (sub-issue of sa_modern#4427), item 38 of fpsH's audit of systems nobody had reported (RC vehicles), and the line
+sa_modern#5157 left: an RC heli's rotor spins up by so much a frame.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
 game data from a retail install). For a fixed rate every frame is exactly 1000/fps ms of game time (a scratch line in
@@ -27,14 +27,14 @@ difference is the wait.
 The other RC vehicles don't change with the rate: the RC Bandit's throttle gave 0-15 m/s in 2.93-2.98 s and 166-167 m in
 5 s at every rate, and the RC Baron's speed hands-off was 11.8-12.1 m/s after 5 s at every rate (its slow nose-up drift
 shrinks with a shorter step, integration error rather than a per-frame term). "Supply Lines"' fuel is main.scm's
-`SUB_TIMED_VAL_FROM_FLOAT_LVAR` (390 s of throttle, by the time step), so nothing goes on #5055.
+`SUB_TIMED_VAL_FROM_FLOAT_LVAR` (390 s of throttle, by the time step), so nothing goes on sa_modern#5055.
 
 **Cause.** `CHeli::ProcessFlyingCarStuff` spins an RC heli's (RC Raider's, RC Goblin's) rotor up by
 `HELI_RC_ROTOR_SPIN_UP` (0.003) every frame while it's being flown, and a heli flies only once its rotor passes 0.15: 50
 frames, 2 s at PC's 25 fps, 0.36 s at 140, at once uncapped. The full-size helis' line below it was the same, fixed by
-#5157.
+sa_modern#5157.
 
-**The change.** #5157's form: the spin-up is `HELI_RC_ROTOR_SPIN_UP_PER_TIME_STEP` (0.0015) times the time step, PC's
-0.003 a 25 fps frame of 2.0 of time step (#5137's convention). At 25 fps nothing changes.
+**The change.** sa_modern#5157's form: the spin-up is `HELI_RC_ROTOR_SPIN_UP_PER_TIME_STEP` (0.0015) times the time step, PC's
+0.003 a 25 fps frame of 2.0 of time step (sa_modern#5137's convention). At 25 fps nothing changes.
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

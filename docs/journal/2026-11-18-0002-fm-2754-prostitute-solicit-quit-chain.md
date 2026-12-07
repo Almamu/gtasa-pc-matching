@@ -1,6 +1,6 @@
 # 2026-11-18: fm-2754, CTaskComplexProstituteSolicit::ControlSubTask (6669d0): the quit chain without the nested pad test
 
-**Done:** for #2754, replaced the quit path's nested `if (bPadQuitPressed) { if (...) ... else = 8000; }` with a flat
+**Done:** for sa_modern#2754, replaced the quit path's nested `if (bPadQuitPressed) { if (...) ... else = 8000; }` with a flat
 chain: `if (bPadQuitPressed && (iRand < RAND_MAX / 4 || m_iShagTimeLeft < 3000)) {...PROS_09...} else if
 (bPadQuitPressed) = 8000; else if (m_iShagTimeLeft < 3000) {...} else {...PROS_01...; = 8000}`. It is Android's chain
 with its last arm (`else if (!bPadQuitPressed) {...} else = 8000`) moved ahead of the 3000 test, and it matches. That

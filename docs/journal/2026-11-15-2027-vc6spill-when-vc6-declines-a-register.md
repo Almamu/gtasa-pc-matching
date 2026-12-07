@@ -22,4 +22,4 @@ Checks with the logging VC6 and a new hook (ida/vc6spill/kit/sphook.py: npw/spli
 - 761170: lighting (one range over both arms, prio -58, weight 38) is dropped in pass 4 when curLight (prio -28) takes
   ebx, its last free register. Requirement recorded.
 
-No draft matched. 7c90d0 was claimed but not reached. 74ca90 was held elsewhere (#2669): see the lead in the PR body.
+No draft matched. 7c90d0 was claimed but not reached. 74ca90 was held elsewhere (sa_modern#2669): see the lead in the PR body.

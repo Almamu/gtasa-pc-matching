@@ -1,6 +1,6 @@
 # 2026-11-08: CRadar::DrawBlips and CRadar::DrawEntityBlip, as drafts
 
-**Done:** `CRadar::DrawBlips` (588050, #184) and `CRadar::DrawEntityBlip` (587000) are drafts in `src/Game/FrontEnd/Radar.cpp`: 24 and 81 bytes off out of 1968 and 3088. DrawEntityBlip is declared in `Radar.h`, without Android's widget alpha and circle size, like DrawCoordBlip. The drafts' floats and DrawEntityBlip's statics have their rows, and `build.py --nonmatching` links.
+**Done:** `CRadar::DrawBlips` (588050, sa_modern#184) and `CRadar::DrawEntityBlip` (587000) are drafts in `src/Game/FrontEnd/Radar.cpp`: 24 and 81 bytes off out of 1968 and 3088. DrawEntityBlip is declared in `Radar.h`, without Android's widget alpha and circle size, like DrawCoordBlip. The drafts' floats and DrawEntityBlip's statics have their rows, and `build.py --nonmatching` links.
 
 **Learned:**
 - PC's DrawBlips isn't Android's. It draws the map's cursor lines (`CPad::GetPad(0)->GetLeftMouseButtonOn()`, `MousePosX`/`MousePosY` against `HUD_X(60.0f)`/`HUD_Y(60.0f)` margins, `DisplayTheMouse`, `m_field78`, `HudColour.GetRGBA(6)`). It passes the layer `c` to DisplayThisBlip as `force`, and there's no contact list. The waypoint pass passes 2.
@@ -11,4 +11,4 @@
 - The airstrip case calls TransformRealWorldPointToRadarSpace once before moving the point along the runway, and calls LimitRadarPoint at the end. Android has a discarded `ConvertTo2D` in the first place.
 - PC checks `m_field45[2]` (the legend's arrow group) before drawing any arrow on the map. The searchlight's rings use `HUD_X(94.0f)` where Android has the radar widget's width.
 
-**Next:** DrawLegend (5828a0) is still free in #184. Both drafts' notes say what was tried.
+**Next:** DrawLegend (5828a0) is still free in sa_modern#184. Both drafts' notes say what was tried.

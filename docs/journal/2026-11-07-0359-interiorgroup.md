@@ -1,6 +1,6 @@
 # 2026-11-07: InteriorGroup_c from source
 
-**Done:** 26 of the 28 functions left in #191 match. `SetupPaths` and `ContainsInteriorType` are drafts. `sub_596930` in the issue's
+**Done:** 26 of the 28 functions left in sa_modern#191 match. `SetupPaths` and `ContainsInteriorType` are drafts. `sub_596930` in the issue's
 list is `Interior_c::Kitchen_FurnishEdges`, which was already matched in `InteriorKitchen.cpp`.
 
 **Learned:** this binary differs from Android in small ways: `ReferenceAnims`, `DereferenceAnims` and `UpdatePeds` are `if` chains and

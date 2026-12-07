@@ -4,7 +4,7 @@
 - Ran `tools/line-diff-fixup.py` over every `matching` function of 40 bytes or more in the Peds, Vehicles, Control and Core
   files solo82 and solo84 hadn't scanned (Camera.cpp and Placeable.cpp left out): 1,973 functions, 1,419 compiled, about 100
   with hunks of ours alone once mobile rewrites, spacing, folded lines, tagged sites and lines Android's own text gets
-  wrong are dropped. Read all but those in held chunks: carctrl (#27), gangwars (#42), Automobile (#273), Trailer (#281)
+  wrong are dropped. Read all but those in held chunks: carctrl (#27), gangwars (#42), Automobile (sa_modern#273), Trailer (sa_modern#281)
   and cargen (#62, taken by mistake and released untouched, its finding left on the issue), and the pad files Stats.cpp,
   PedGroup.cpp and Init_overlay.cpp.
 - Switched to the original's form (each matches alone, and the full build does):
@@ -24,11 +24,11 @@
     the flag set false and then true in an `if`.
   - `SurfaceInfos_c::GetAdhesiveLimit` (55eb50): `groupTypeA` before `groupTypeB` (979).
 - Tagged:
-  - #2515: `FindPlayerVehicle` (56e0d0). The rows (1516, 1518) are Android's nested `if (pPed) { if (!bInVehicle) return
+  - sa_modern#2515: `FindPlayerVehicle` (56e0d0). The rows (1516, 1518) are Android's nested `if (pPed) { if (!bInVehicle) return
     NULL; ...}`, which matches 56e0d0 itself, but the copies inlined later in player.cpp grow and the link fails.
-  - #2514: `CRope::UpdateWeightInRope` (5561b0), the DWARF's three `DistBetweenLinks` (329, 347, 361); its note already
+  - sa_modern#2514: `CRope::UpdateWeightInRope` (5561b0), the DWARF's three `DistBetweenLinks` (329, 347, 361); its note already
     said Android's form was off, without a tag.
-  - #2524 (new, a CVector operator the DWARF inlines written out member by member): `CVehicle::DoSunGlare` (6dd6f0),
+  - sa_modern#2524 (new, a CVector operator the DWARF inlines written out member by member): `CVehicle::DoSunGlare` (6dd6f0),
     `CenterCoors + Length * ToSunVector` (5696) is 1736 bytes off.
 
 **Learned**

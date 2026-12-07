@@ -1,6 +1,6 @@
-# 2026-11-30: every saved structure checked against PC's 32-bit layout (#4468, x6d)
+# 2026-11-30: every saved structure checked against PC's 32-bit layout (sa_modern#4468, x6d)
 
-**Done:** #4437 put the five structures whose layout a 64-bit build changes (CRunningScript, CPickup, sRadarTrace,
+**Done:** sa_modern#4437 put the five structures whose layout a 64-bit build changes (CRunningScript, CPickup, sRadarTrace,
 CWeapon in CPedSaveStructure, CMatrix in CVehicleSaveStructure) through PC-layout serialise structures. This checks
 everything else a save or gta_sa.set holds, and finishes the leftovers:
 - CTheScripts::Save's PC and stack offsets (savegame_overlay.cpp) are cast to `Int32`, the pointer difference's own
@@ -25,11 +25,11 @@ literal size was probed on the same targets: none changes. The settings file's o
 size is wrong. The matching builds see none of it.
 
 **Learned:**
-- Outside the five #4437 handled, nothing PC saves whole holds a pointer, a `size_t` or a `long`; the saved types are
+- Outside the five sa_modern#4437 handled, nothing PC saves whole holds a pointer, a `size_t` or a `long`; the saved types are
   all `dma.h`'s fixed-width ones (`Int32` is `int`, and RenderWare's `RwInt32` is `int` too), so LP64 Linux needs
   nothing more than x64 Windows does.
 - The files the game writes besides saves keep their layouts as well: the user tracks' `tUserTrackInfo`, the
   collision cache's `CColAccelItem`/`CColDefAccelItem`/`CIplAccelItem`/`IplDef`, and the replay's packets.
 
 **Not tested at run time:** no port links yet, so no save has been written by a 64-bit build. Writing one from each
-side and loading it on the other is what's left of #4468 once a port runs.
+side and loading it on the other is what's left of sa_modern#4468 once a port runs.

@@ -1,6 +1,6 @@
 # 2026-11-10: CPtrListDoubleLink's constructor and destructor, World.cpp's copies
 
-**Done:** 2 inline copies on #173's list match, compiled from files that already emit them, with no source change:
+**Done:** 2 inline copies on sa_modern#173's list match, compiled from files that already emit them, with no source change:
 
 - 563180: `??0CPtrListDoubleLink@@QAE@XZ`, from World.cpp
 - 5630f0: `??1CPtrListDoubleLink@@QAE@XZ`, from World.cpp

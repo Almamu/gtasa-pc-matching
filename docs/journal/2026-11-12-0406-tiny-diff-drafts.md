@@ -2,9 +2,9 @@
 
 A pass over drafts left 1 to 5 bytes off after several searches, trying to find out why cl made the one choice that differs.
 
-- `RwTextureCreate` (7f37c0) already matched in the form #1898 left: its row is accepted.
+- `RwTextureCreate` (7f37c0) already matched in the form sa_modern#1898 left: its row is accepted.
 - `DecodeAlpha3BitLinear` (81f0c0, VC6) matches with the row step in the last loop's `for` statement
-  (`j++, pImPos += width - 4`): as a statement after the inner loop VC6 reloads the stride into ebx, not edx (#1861's
+  (`j++, pImPos += width - 4`): as a statement after the inner loop VC6 reloads the stride into ebx, not edx (sa_modern#1861's
   "pointer steps in the for statement's increment").
 - `CCam::Process_Cam_TwoPlayer_Separate_Cars_TopDown` (513be0) matches with the minimum height as a literal instead of
   Android's `const float MINHEIGHT` local (the valued-locals count). Compiled in the matching build, its function static

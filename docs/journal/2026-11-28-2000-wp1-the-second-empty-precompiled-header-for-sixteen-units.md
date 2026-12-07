@@ -1,4 +1,4 @@
-# 2026-11-28: #3751 (wp1) the second, empty precompiled header for sixteen units
+# 2026-11-28: sa_modern#3751 (wp1) the second, empty precompiled header for sixteen units
 
 **Asked (user, through the maintainer, 2026-11-28):** "Accept, listed with evidence". That's the second precompiled
 header measured in docs/journal/2026-11-28-1925-wp1-*, as an extension of the no-PCH exception. Land it in the same
@@ -12,7 +12,7 @@ files. Keep it minimal and explained for hand review.
 - LINK 7 image **114,782 → 90,516** bytes differ (patched **112,774 → 87,613**), -24,266;
 - `.bss` the same in all 473 objects (bssdump.py), `.rdata` in place the same (0x47af3), `.data` 100%;
 - every function's bytes the same, and every gate passes.
-- after merging main 1f3636dfd (#4345, none of these units): copies **234**, own **9**, `.text` 0x418371 in place, and the
+- after merging main 1f3636dfd (sa_modern#4345, none of these units): copies **234**, own **9**, `.text` 0x418371 in place, and the
   image **89,953** bytes differ (patched **87,049**). `.bss` is the same, and every gate passes again.
 
 ## What changed
@@ -62,7 +62,7 @@ Every unit has the same bytes and the same `.bss` order as with main's `.pch`. W
 (pchx: WeaponInfo 3 `.bss` symbols out, fluff 4, Physical 2, IplStore 6), so `/Yu` of something is what they were built
 with.
 
-**Frontend.cpp, pchx's 17th, isn't listed.** Its copies are 4 out of order either way on today's main (#4344 changed
+**Frontend.cpp, pchx's 17th, isn't listed.** Its copies are 4 out of order either way on today's main (sa_modern#4344 changed
 its neighbours), and only their order among themselves changes. A unit goes in only with evidence, and it's WP3's
 unit.
 

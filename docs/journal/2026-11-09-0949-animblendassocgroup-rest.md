@@ -4,7 +4,7 @@
 `GetAnimationId`, the destructor and all four `CreateAssociations` overloads (sub_4CE5C0 is the one taking a clump,
 sub_4ce6e0 the one taking a clump and a list of names). All from Android's source.
 
-**Learned:** two overloads only match with a statement copied into both branches (FAKEMATCH #1212, symptom file of the
+**Learned:** two overloads only match with a statement copied into both branches (FAKEMATCH sa_modern#1212, symptom file of the
 same time). The overload taking anim and model names tests `m_aAssociationArray` before calling `DestroyAssociations`,
 which isn't inlined there, while the other three inline it with no extra test: written as
 `if (m_aAssociationArray) DestroyAssociations();` it matched at once.

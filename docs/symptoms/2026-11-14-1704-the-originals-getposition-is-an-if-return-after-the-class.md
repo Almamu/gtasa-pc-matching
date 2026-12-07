@@ -17,7 +17,7 @@ HasFullTransform are in the class).
 
 **Under cl 13**, the switch from Android's in-class ternary moves the valued-locals count (docs/symptoms/2026-11-09-1505-*)
 of every function that reads a position: 24 matched functions flip (table in docs/journal/2026-11-14-1704-*), and the
-workarounds that had compensated for the ternary go: the FAKEMATCH counts of #831, #1270, #1790, #2099, #1684, #2251,
-422620's #1328 locals, and Android's own locals that had been dropped (SqrDistToTarget, CarToTarget, Distance, DistSqr,
+workarounds that had compensated for the ternary go: the FAKEMATCH counts of sa_modern#831, sa_modern#1270, sa_modern#1790, sa_modern#2099, sa_modern#1684, sa_modern#2251,
+422620's sa_modern#1328 locals, and Android's own locals that had been dropped (SqrDistToTarget, CarToTarget, Distance, DistSqr,
 MINHEIGHT, bVisibleForCamera, NewVal, bShine) all come back. The `else` form is worse (it also flips the Stats and
 PedGroup pads), and moving the class's other inlines after it as well flips the pads and 4c2610 without fixing anything.

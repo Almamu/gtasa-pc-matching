@@ -1,7 +1,7 @@
-# 2026-12-05: (numE) Sprite.cpp's numbers named (#4452)
+# 2026-12-05: (numE) Sprite.cpp's numbers named (gtasa-windows-matching#32)
 
-num3's #4997 explained Sprite.cpp's 161 corner subscripts in one comment and left them; Sprite.h already had
-`MAX_SPRITES_IN_BUFFER`, whose comment gives a quad's 4 vertices and 6 indices. The file had no #4452 note yet.
+num3's sa_modern#4997 explained Sprite.cpp's 161 corner subscripts in one comment and left them; Sprite.h already had
+`MAX_SPRITES_IN_BUFFER`, whose comment gives a quad's 4 vertices and 6 indices. The file had no gtasa-windows-matching#32 note yet.
 
 ## Done
 

@@ -1,4 +1,4 @@
-# 2026-11-19: dat2, `.bss` of fifteen game files in the original's order (#2746)
+# 2026-11-19: dat2, `.bss` of fifteen game files in the original's order (sa_modern#2746)
 
 **Done:** `data-rows.py bss` placed 17 sections in 10 runs, 0x10da0 bytes of `asm/bss` (0x1f3807 to 0x1e2a67), and seven
 asm files went. What each file needed:
@@ -10,7 +10,7 @@ asm files went. What each file needed:
 - **Function statics.** Planes.cpp's `bSlidingDoors` and Bmx.cpp's `bMoveWheels` are after their file's header
   constants in the original (c1cafc, c1c83c), each in a section of its own. They're now `OpenDoor`'s and `PreRender`'s
   statics, which is where Android has `bMoveWheels`, as a local. Their alias rows follow the new names.
-- **Placeholders** for 4 bytes nothing refers to, named under #3299 as garages.cpp's was:
+- **Placeholders** for 4 bytes nothing refers to, named under sa_modern#3299 as garages.cpp's was:
   - at the end of the plain globals: gridref.cpp's `gridrefUnreferencedWord` (c73c30) and mblur.cpp's
     `mblurUnreferencedWord` (c73c5c);
   - at the start of a section with no plain globals: handlingMgr.cpp's `handlingMgrUnreferencedWord` (c2b9a8) and
@@ -32,7 +32,7 @@ asm files went. What each file needed:
   header constants come first, at c8cdcc, in the order `GAME_ACCELERATION_CONST`, `MIN_HORIZONTAL_ACCEL`, ...
   `G_fGravity`, and there are 16 bytes nothing reads at c8cdbc. No definition order or initialiser tried gives that, so
   protCheck.cpp is left as it was.
-- **Header inlines block more of the differing files** (the same cause as #3382):
+- **Header inlines block more of the differing files** (the same cause as sa_modern#3382):
   - Pools.h's getters;
   - stuntjump.h's `GetNumStuntJumps`;
   - shopping.h's three getters;

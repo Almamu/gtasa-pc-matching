@@ -1,7 +1,7 @@
-# 2026-12-06: a new bike tests its rider's collision before counting it (GTA_FIXES, uninB, #4427)
+# 2026-12-06: a new bike tests its rider's collision before counting it (GTA_FIXES, uninB, sa_modern#4427)
 
 An uninitialised read in PC's own code, found by uninB's fill differential of the Linux port over every mission and
-bitA's free-roam and save runs (#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+bitA's free-roam and save runs (sa_modern#4427). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** Each new pool slot, `malloc` block and RenderWare free-list entry was filled with one byte before its
 constructor ran, and each run was made with 0x00, 0xFF and 0xA5. fpsF's save GTASAsf10.b, ridden from where it was saved

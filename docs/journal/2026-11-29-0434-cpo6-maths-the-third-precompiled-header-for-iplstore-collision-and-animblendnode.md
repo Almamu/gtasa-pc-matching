@@ -1,7 +1,7 @@
-# 2026-11-29: #3751 (cpo6) the third precompiled header, maths only, for IplStore, Collision and AnimBlendNode
+# 2026-11-29: sa_modern#3751 (cpo6) the third precompiled header, maths only, for IplStore, Collision and AnimBlendNode
 
-**Asked:** the user accepted wp6's lever 3 ("Accept, listed with evidence"; the maintainer, #3751). Land it the way
-#4346 landed the second header: a third precompiled header holding only Maths.h, Vector.h, Vector2D.h and matrix.h,
+**Asked:** the user accepted wp6's lever 3 ("Accept, listed with evidence"; the maintainer, sa_modern#3751). Land it the way
+sa_modern#4346 landed the second header: a third precompiled header holding only Maths.h, Vector.h, Vector2D.h and matrix.h,
 and a MATHS_PCH_UNITS list in tools/build.py for IplStore.cpp, Collision.cpp and AnimBlendNode.cpp, each with its
 evidence.
 
@@ -22,7 +22,7 @@ evidence.
   (`build.second_pch_header`). ide/ is regenerated: the new unit, the three files' settings, and the header in every
   project's file list.
 
-## Numbers (main d488e073d, after #4359)
+## Numbers (main d488e073d, after sa_modern#4359)
 
 | | copies | own | LINK 7 image | patched | `.bss` |
 |-|-|-|-|-|-|

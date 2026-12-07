@@ -1,11 +1,11 @@
-# 2026-11-13: copies that were blocked on the symbol count, after #2109's reserve (rsv)
+# 2026-11-13: copies that were blocked on the symbol count, after sa_modern#2109's reserve (rsv)
 
 **Done.** `CEntity::SetTypeObject` (59f020) matches. Entity.h has it as Android does, in-class
 (`{ m_info.nType = ENTITY_TYPE_OBJECT; }`), and `CObject::Init` calls it as Android does instead of
 `SetType(ENTITY_TYPE_OBJECT)` (same bytes). Object.cpp emits the copy. The in-class inline costs 3 symbols in every unit
 that includes Entity.h.
 
-**Reserve used: 2 of #2109's 18 getters**, each swapped for the form Android writes at its call site (both were already
+**Reserve used: 2 of sa_modern#2109's 18 getters**, each swapped for the form Android writes at its call site (both were already
 known to match, and still do):
 - `CAnimBlendAssociation::IsUnknown800` -> `IsFlagSet(0x800)` (TaskCarAccessories.cpp). This one pays for SetTypeObject.
 - `CPedIntelligence::GetEventGroup` -> `RemoveInvalidEvents(true)` / `ReorganiseEvents()` (TaskAnims.cpp). This one
@@ -29,8 +29,8 @@ measured on main a78b0af25 (for "main": this branch's changed sources checked ou
 | 4c2610 CEventHandler::ComputePotentialPedCollideResponse | 27 / 27 | 30 / 24 |
 | 6f8170 CTrain::AddNearbyPedAsRandomPassenger | 16 / 46 | 19 / 43 |
 
-**Learned.** Main moved under this branch five times while it was being measured (#2118 Pad.h, #2125 and #2140
-PedIntelligence.h/Ped.h/pathfind.h, #2146 WeaponInfo.h): Camera.cpp's upward room went 10 -> 0 -> 6 -> 1 with no help
+**Learned.** Main moved under this branch five times while it was being measured (sa_modern#2118 Pad.h, sa_modern#2125 and sa_modern#2140
+PedIntelligence.h/Ped.h/pathfind.h, sa_modern#2146 WeaponInfo.h): Camera.cpp's upward room went 10 -> 0 -> 6 -> 1 with no help
 from here. At one point three getters were dropped to keep Camera.cpp at 6 / 6, and one merge later the same three left
 51a740 at 12 / 0. So the reserve is best spent at landing time against the main it lands on, one getter per 3 symbols,
 and re-measured after every merge. Getters in PedIntelligence.h move Camera.cpp, PedGroup, EventHandler, train and
@@ -38,11 +38,11 @@ Init_overlay but not Stats.cpp or shopping.cpp (neither includes it), so they ar
 Camera.cpp needs room.
 
 **Left:**
-- 608f20 `CWeaponInfo::GetAnimLoopEnd`: matched on main meanwhile by #2146 (ProcessPed 62a380 matches, so its copy is
+- 608f20 `CWeaponInfo::GetAnimLoopEnd`: matched on main meanwhile by sa_modern#2146 (ProcessPed 62a380 matches, so its copy is
   emitted).
 - 5feca0: no Android name, left.
 - The other count-blocked leads in the brief (441420, 49d210, 4ce880/4ce8a0, 479d10, 609dd0, 61c250, 5f6420, 4b8600)
-  are on main already, and the release comments on #36, #43, #73, #98 and #124 name no others.
+  are on main already, and the release comments on #36, #43, #73, #98 and sa_modern#124 name no others.
 
 **Next:** 16 reserve getters remain (13 minus IsUnknown800 in AnimBlendAssociation.h, 4 in WeaponInfo.h). The
 WeaponInfo.h ones need TaskPlayer.cpp, which had an active claim. Helpers in this worktree: `build/rsv/sweepall.sh`

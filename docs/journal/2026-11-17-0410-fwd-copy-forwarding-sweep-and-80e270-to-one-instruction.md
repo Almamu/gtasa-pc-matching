@@ -1,6 +1,6 @@
 # 2026-11-17: copy forwarding sweep over four RW drafts; rxD3D9SubmitNode to one instruction (fwd)
 
-**Question:** #2993 found that VC6 forwards plain copies but not an identical-arms `?:`'s merged value. Do the
+**Question:** sa_modern#2993 found that VC6 forwards plain copies but not an identical-arms `?:`'s merged value. Do the
 drafts whose gap is register colouring have copies the SDK keeps in their own registers? Targets: 80e270, 754e20,
 759790, 81f360. Results in `~/.cache/gtasa-pc/nearmiss/fwd.txt`.
 

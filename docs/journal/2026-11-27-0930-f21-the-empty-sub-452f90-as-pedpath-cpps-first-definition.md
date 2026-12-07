@@ -1,11 +1,11 @@
-# 2026-11-27: #3750 (f21) the empty sub_452F90 as pedpath.cpp's first definition
+# 2026-11-27: sa_modern#3750 (f21) the empty sub_452F90 as pedpath.cpp's first definition
 
-**Asked:** census link7's 21 own functions out of place and land what an allowed change places (#3736's switch).
+**Asked:** census link7's 21 own functions out of place and land what an allowed change places (sa_modern#3736's switch).
 
 **Answer:** pathfind.cpp goes from 1 to 0, so `link7.py --compare` gives **20 of 11736** (13 objects) on its own, with
 the same bytes, and LINK's `.text` bytes in place go from 89.83% to 90.26%. The empty function at 452f90 (`ret`, 16
 bytes with its fill) moves from the end of pathfind.cpp's config to the start of pedpath.cpp's, and its definition
-moves with it: `EmptyPedPathFunction`, as pedpath.cpp's first definition. h0 (#4211) and l7r (#3736) left it as a
+moves with it: `EmptyPedPathFunction`, as pedpath.cpp's first definition. h0 (sa_modern#4211) and l7r (sa_modern#3736) left it as a
 config question for the maintainer, so this pull request is that question, ready to take or close.
 
 ## Why pedpath.cpp
@@ -26,7 +26,7 @@ config question for the maintainer, so this pull request is that question, ready
   `.text` bytes LINK places at the original's addresses go up by 0x4942 (89.83% → 90.26%).
 
 It isn't proof: it's the reading that needs no hold. The other reading (pathfind.cpp's, held by dead code) is the
-class K question #4216 asks.
+class K question gtasa-windows-matching#18 asks.
 
 ## Changed
 
@@ -34,7 +34,7 @@ class K question #4216 asks.
 - config/matched: the row goes from pathfind.csv to pedpath.csv as `?EmptyPedPathFunction@@YAXXZ`.
 - config/labels: `_sub_452F90` goes from pathfind.csv to pedpath.csv.
 - src: the definition leaves pathfind.cpp (where it was `EmptyPathFindFunction`) and is pedpath.cpp's first, with its
-  comment (#2902's history kept).
+  comment (sa_modern#2902's history kept).
 
 **Measured:** build.py `matches` (23343eaae1b8ec10); `link7.py --compare` 21 → 20 own functions out of place, 14 →
 13 objects. Gates: see the pull request.

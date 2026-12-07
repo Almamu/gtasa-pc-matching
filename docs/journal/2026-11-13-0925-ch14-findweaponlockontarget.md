@@ -1,8 +1,8 @@
 # 2026-11-13: CPlayerPed::FindWeaponLockOnTarget read again, still a draft (ch14)
 
-**Done** (#243, Game/Peds/PlayerPed.cpp): `CPlayerPed::FindWeaponLockOnTarget` (60dc50) is unchanged in code, 129
+**Done** (sa_modern#243, Game/Peds/PlayerPed.cpp): `CPlayerPed::FindWeaponLockOnTarget` (60dc50) is unchanged in code, 129
 bytes off; its comment gains what was measured. This was the third draft of the job: the other two matched
-(`CTaskSimpleDead::ProcessPed`, #2200, and `CPointLights::RenderFogEffect`, #2201).
+(`CTaskSimpleDead::ProcessPed`, sa_modern#2200, and `CPointLights::RenderFogEffect`, sa_modern#2201).
 
 **Learned:**
 - ch10's next step, a probe store of an integer zero round the pad's type tests

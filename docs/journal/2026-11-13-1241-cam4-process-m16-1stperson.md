@@ -1,7 +1,7 @@
 # 2026-11-13: cam4: Process_M16_1stPerson's draft 3673 bytes off to 147
 
 **Done.** `CCam::Process_M16_1stPerson` (5105c0) is the original's length with its frame, 147 bytes off in three
-places (#26). Still a draft. Process_AimWeapon (#2218, merged) and Process_Editor (#2222) went ahead of it.
+places (#26). Still a draft. Process_AimWeapon (sa_modern#2218, merged) and Process_Editor (sa_modern#2222) went ahead of it.
 
 **How.** The byte count said nothing while the lengths differed (the draft was 0x28 longer, so every later line
 counted). A sequence diff of the two instruction streams with targets and addresses normalised

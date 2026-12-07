@@ -1,6 +1,6 @@
 # 2026-11-14: the headers PedGroup.cpp reads ahead of TaskBasic.h, measured against the DWARF (solo78)
 
-From main at f475d22bc, for #1602 (PedGroup.cpp's 27-declaration pad for
+From main at f475d22bc, for sa_modern#1602 (PedGroup.cpp's 27-declaration pad for
 `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks`, 5f8180, which needs `??0CTaskComplexSequence@@QAE@XZ` at 7
 mod 64).
 
@@ -26,8 +26,8 @@ mod 64).
 **Learned:** the window is one value out of 64 and sits behind about 34,000 symbols, of which our headers are some
 hundreds short in ways the DWARF shows and more it can't (unused enums, free declarations, inline bodies, and which
 headers the original PedGroup.cpp named). A subset of DWARF-backed declarations that happened to land on 7 would be
-a pad by another name. The pad stays a FAKEMATCH and #1602 stays open.
+a pad by another name. The pad stays a FAKEMATCH and sa_modern#1602 stays open.
 
 **Next:** the pad can only go once the headers ahead of TaskBasic.h are complete; the list above says where the
 biggest gaps are (Camera.h, PedIntelligence.h's decision makers, pathfind.h). Each of those is shared and moves the
-Stats, train and Camera pads, so it's a header-completion job, not a #1602 one.
+Stats, train and Camera pads, so it's a header-completion job, not a sa_modern#1602 one.

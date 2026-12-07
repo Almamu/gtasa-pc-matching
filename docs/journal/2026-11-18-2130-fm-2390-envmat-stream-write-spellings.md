@@ -1,4 +1,4 @@
-# 2026-11-18: pluginEnvMatStreamWriteCB's NULL path (#2390), notes only
+# 2026-11-18: pluginEnvMatStreamWriteCB's NULL path (sa_modern#2390), notes only
 
 **Done.** I tried 13 forms of `CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB` (5d8cd0) with
 `try-func.py --diff`. The source is unchanged, and the FAKEMATCH tag stays.
@@ -27,4 +27,4 @@ one is out. See symptoms/2026-11-18-2130-a-push-of-a-pointer-or-zero-before-one-
 says that. I didn't narrow it, because the guess is the same size whichever form is used.
 
 **Next.** Nothing from the bytes. Only another build's line table or a symbol-level source could decide this. A later
-pass should close #2390 as undecidable instead of trying more forms.
+pass should close sa_modern#2390 as undecidable instead of trying more forms.

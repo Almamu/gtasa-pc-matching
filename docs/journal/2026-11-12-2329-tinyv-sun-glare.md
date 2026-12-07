@@ -1,6 +1,6 @@
 # 2026-11-12: tinyV, CVehicle::DoSunGlare landed
 
-**Done:** `CVehicle::DoSunGlare` (6dd6f0), whose draft from #2084 already matched, is accepted. Its declaration in
+**Done:** `CVehicle::DoSunGlare` (6dd6f0), whose draft from sa_modern#2084 already matched, is accepted. Its declaration in
 Vehicle.h and TimeCycle.h's include in Vehicle.cpp are out of `#ifdef NONMATCHING`. The coordinator's commit moves Camera.cpp's
 CHandShaker block ahead of `CEntity::GetBoundRadius`, which leaves one symbol fewer ahead of `gHandShaker`, so
 Process_DW_CamManCam (51b120) keeps matching with the new declaration.

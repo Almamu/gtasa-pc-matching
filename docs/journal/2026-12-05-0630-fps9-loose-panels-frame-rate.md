@@ -1,6 +1,6 @@
-# 2026-12-05: loose bumpers and bonnets swing as much at every frame rate (GTA_FIXES, fps9, #4956)
+# 2026-12-05: loose bumpers and bonnets swing as much at every frame rate (GTA_FIXES, fps9, sa_modern#4956)
 
-Part of #4956. The user, at high frame rates: "having a car with hydraulics and using them while a bumper is broken makes
+Part of sa_modern#4956. The user, at high frame rates: "having a car with hydraulics and using them while a bumper is broken makes
 the bumper sway waaaaay too much". The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on the scene hook (fps8's harness, not committed): a Savanna on LS airport's south
@@ -50,4 +50,4 @@ change of the velocity about the car's position (old against new, alike) and the
 minus that velocity), and the term is added half a time step's worth a time step (`SWING_COM_TERM_PER_TIME_STEP`, all
 of it in a 25 fps frame). At 25 fps the push is PC's.
 
-Nothing here is main.scm's, so there's nothing for #5055.
+Nothing here is main.scm's, so there's nothing for sa_modern#5055.

@@ -4,7 +4,7 @@ Family: locals
 
 **Symptom:** a local that ours and Android's text declare inside an `if` block is at function scope in libGTASA's
 abstract (inline-only, `DW_INL_inlined`) subprogram, and the difference gets put down to the abstract DIE rather than
-the source. dwl (#3788, its PR body's "Triaged, not changed") read `particleProduceFootSplash` that way: libGTASA's
+the source. dwl (sa_modern#3788, its PR body's "Triaged, not changed") read `particleProduceFootSplash` that way: libGTASA's
 abstract DIE (0x00cff875, Ped.cpp:4514) has `SPLASH_RADIUS` (4531), `fxMults` (4534) and `vec` (4521) directly under the
 subprogram, then `i` (4536) in a block and `pos`/`zeroVec`/`speed` one block deeper. Ours (Ped.cpp:2115-2141 (at
 5d0a41a20)) and Android's (Ped.cpp:2349-2374) put the first three inside `if (ThePed->GetIsOnScreen()) { ... }`.
@@ -19,7 +19,7 @@ libGTASA unit, 8 have trees that differ between units, and each of those is anot
 same depths), so nothing there shows a level lost either. Constructors and destructors are the exception that does hold
 ([11-22-1124](2026-11-22-1124-clang-puts-a-constructors-or-destructors-body-in-a-lexical-block-of-its-own-so-a-local-in-that-block-was-declared-at-function-scope.md)).
 
-**Its inlined calls' lines place a split initialiser (abs, #3827).** An inline-only function has no rows of its own.
+**Its inlined calls' lines place a split initialiser (abs, sa_modern#3827).** An inline-only function has no rows of its own.
 Its abstract origin's inlined children still carry the original's `DW_AT_call_line`, though, and that line places
 an assignment the way a concrete function's does
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)).

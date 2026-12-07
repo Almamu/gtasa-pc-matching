@@ -3,7 +3,7 @@
 Family: locals
 
 **Symptom:** a helper written out in its caller swaps two registers between locals whose priorities tie. In
-_rwD3D9DecompressDXT1 (81e720, #2547), writing `sub_81e720_inline` out with a `threeColours` flag leaves col_2 and
+_rwD3D9DecompressDXT1 (81e720, sa_modern#2547), writing `sub_81e720_inline` out with a `threeColours` flag leaves col_2 and
 col_3 in each other's registers (ebx and ebp) for DecodeColorBlock's loads. VC6's `colour` log (`tools/logging-cl.py
 --vc6`) shows both at prio -248, with the tie decided by `order`. With the helper, col_3 has order 230 and col_2 229.
 Written out, it's the other way round. The call `sub_81e720_inline(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd)`

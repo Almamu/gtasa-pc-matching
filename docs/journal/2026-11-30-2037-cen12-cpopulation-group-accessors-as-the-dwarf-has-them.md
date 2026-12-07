@@ -1,4 +1,4 @@
-# 2026-11-30: CPopulation's group accessors where libGTASA's DWARF declares them (#4475)
+# 2026-11-30: CPopulation's group accessors where libGTASA's DWARF declares them (sa_modern#4475)
 
 **Done:** streaming.obj's last two CPopulation copies out of order, GetPedGroupPed (406e80) and GetNumPedsInGroup
 (406f20), are in place. The thirteen group accessors (GetPedGroupPed to IsCarInCarGroup) are now declared where
@@ -30,7 +30,7 @@ shift as their neighbours. Main had them scattered between -0x40 and +0xd0. The 
 +0x10 comes from the rows still out ahead of it (math.h's three and GetBoundRadius).
 
 **Learned:**
-- carctrl's GenerateOneRandomCar (430050), the count-fragile function that stopped #4553's all-in-class form, depends
+- carctrl's GenerateOneRandomCar (430050), the count-fragile function that stopped sa_modern#4553's all-in-class form, depends
   on where GetNumPedsInGroup is *declared* in the class, not on where its body is. Measured with scratch compiles of
   carctrl.cpp, comparing per-function bytes with main's object:
   - Main's form with only GetNumPedsInGroup's declaration moved into the accessor block (its body still after the
@@ -48,4 +48,4 @@ shift as their neighbours. Main had them scattered between -0x40 and +0xd0. The 
 **Decided:** the DWARF's declaration place and order, untagged. The in-class/out-of-class split is fitted to keep the
 count, as the header's comment says.
 
-**Next:** streaming's other ten rows wait on its precompiled header's content (lc3's search, #4475).
+**Next:** streaming's other ten rows wait on its precompiled header's content (lc3's search, sa_modern#4475).

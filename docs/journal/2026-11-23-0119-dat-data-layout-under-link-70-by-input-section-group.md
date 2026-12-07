@@ -1,4 +1,4 @@
-# 2026-11-23: dat, the data's layout under LINK 7.0 by input section group; the bone-name functions in AnimManagerData.cpp (#3736)
+# 2026-11-23: dat, the data's layout under LINK 7.0 by input section group; the bone-name functions in AnimManagerData.cpp (sa_modern#3736)
 
 **Done:**
 - `link7.py --compare` counts the data by LINK's input section group as well as by output section. LINK groups the

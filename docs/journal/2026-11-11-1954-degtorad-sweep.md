@@ -1,6 +1,6 @@
 # 2026-11-11: DEGTORAD/RADTODEG sweep over the drafts left
 
-**Done:** `DoRWStuffStartOfFrame_Horizon` (53d7a0, #161) matches: its `ViewWindow` initialiser bracketed whole. The
+**Done:** `DoRWStuffStartOfFrame_Horizon` (53d7a0, sa_modern#161) matches: its `ViewWindow` initialiser bracketed whole. The
 other drafts that write an angle conversion inline outside the areas other agents had (`CPlayerPed::ProcessAnimGroups`
 6098f0 and `FindWeaponLockOnTarget` 60dc50, `CTaskSimpleSwim::ProcessControlInput` 688a90, `FireOneInstantHitRound`
 73af00, `CWeaponEffects::Render` 742cf0, `CPed::PreRenderAfterTest` 5e65a0) don't move with DEGTORAD/RADTODEG's brackets.

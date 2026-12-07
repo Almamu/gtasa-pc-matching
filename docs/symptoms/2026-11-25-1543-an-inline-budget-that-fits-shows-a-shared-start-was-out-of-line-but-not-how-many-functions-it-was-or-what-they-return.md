@@ -3,13 +3,13 @@
 Family: calls
 
 **Symptom:** a VC6 caller's expansion verdicts are solved exactly by a split of its shared start into N plain statics
-with given return types, and the split is landed untagged as the original's. In d3d9rendst.c (#2167, vch's #4126),
+with given return types, and the split is landed untagged as the original's. In d3d9rendst.c (sa_modern#2167, vch's sa_modern#4126),
 `_rwD3D9RenderStateOpen` (7fcac0) and `_rwD3D9RenderStateReset` (7fd100) share a cache-clearing start. vch wrote it as
 four statics returning `RwBool` (`D3D9ClearCacheRenderStates` and three more, d3d9rendst.c:448 on), whose sizes
 100, 100, 24 and 58 leave Open's budget at 1290, inside the 1287 to 1291 its sixteen `RwD3D9SetRenderState`
 expansions need.
 
-**Try:** ask what the budget actually fixes, and look for other evidence for the rest. aud58 (#4133, 2026-11-25) found:
+**Try:** ask what the budget actually fixes, and look for other evidence for the rest. aud58 (sa_modern#4133, 2026-11-25) found:
 
 - **The budget fixes a total, not a shape.** Each `return TRUE;` costs 3 nodes (2 plus the constant) and a closing
   `return;` 1, so other mixes reach the same budget. Only the render-state and texture-stage clearers returning TRUE,
@@ -22,13 +22,13 @@ expansions need.
   whatever is left in `eax`).
 
 So the start being a function is shown: written out in both callers it doesn't fit the budget. But how many functions
-it was and what they return is chosen by the budget (the one `__inline` it was before #4126 fit too), and that is
+it was and what they return is chosen by the budget (the one `__inline` it was before sa_modern#4126 fit too), and that is
 steering. The split stays as the most
-readable fit, with `FAKEMATCH (#2167)` back on it (comment-only, same bytes). Compare the four signs that do show a
+readable fit, with `FAKEMATCH (sa_modern#2167)` back on it (comment-only, same bytes). Compare the four signs that do show a
 function ([11-25-1543](2026-11-25-1543-vc6-pushes-callee-saved-registers-after-an-early-return-in-written-out-code-too-so-only-labels-argument-order-t-parameters-and-frame-regions-show-an-expanded-copy.md)):
-#2547's helpers have them, and #2167's split has none.
+sa_modern#2547's helpers have them, and sa_modern#2167's split has none.
 
 aud58 also confirmed vch's offer thresholds independently: a static referred to once is offered at 374 nodes; one
 referred to more than once is offered at 174 and refused at 175 and 176; `__inline` is offered at 374 with two callers.
 
-**Issues:** #2167 reopened (proved budget-chosen; stays tagged until something shows the count or the returns).
+**Issues:** sa_modern#2167 reopened (proved budget-chosen; stays tagged until something shows the count or the returns).

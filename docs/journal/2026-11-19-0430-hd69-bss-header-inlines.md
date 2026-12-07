@@ -1,7 +1,7 @@
-# 2026-11-19: hd69, the `.bss` of three files whose headers' inlines touched their statics first (#2746)
+# 2026-11-19: hd69, the `.bss` of three files whose headers' inlines touched their statics first (sa_modern#2746)
 
 **Done:** three files' `.bss` in the original's order. Two of them needed a header inline's body out of the header,
-tagged FAKEMATCH (#3382).
+tagged FAKEMATCH (sa_modern#3382).
 - **ColStore.cpp** (965554-965594):
   - `IsValidSlot`'s body moved to ColStore.cpp, after its statics.
   - `GetFirstModel`'s and `GetLastModel`'s bodies moved to FileLoader.cpp.
@@ -31,7 +31,7 @@ tagged FAKEMATCH (#3382).
   defined first and the two `animationStyleCount` externs read as the member. Its section then comes out as the
   original's, b4ea28-b5eb2c.
   - On e78cd338d every count-fragile function still matched with it.
-  - Since #3388 (hd70's ped header inlines), it breaks Camera.cpp's 51a740 and PedGroup.cpp's 5f8180. AnimManager.h is
+  - Since sa_modern#3388 (hd70's ped header inlines), it breaks Camera.cpp's 51a740 and PedGroup.cpp's 5f8180. AnimManager.h is
     in Ped.h and Vehicle.h, and the build then differs by 13 bytes there.
   - try-func.py doesn't see it: it gives 0 failed on both files. Only build.py's link does.
 - ColStore.h and GenericGameStorage.h are in neither of those two files, and every count-fragile function matches.
@@ -40,6 +40,6 @@ tagged FAKEMATCH (#3382).
   - Clock.h's `GetGameClockHours` has 16 and the other getters 1 to 6, 33 files in all.
 
   Moving those bodies into each caller isn't a sensible fix. The way to undo this would be what the original did,
-  per docs/decompiling.md: building with the headers in the precompiled header (#3382).
+  per docs/decompiling.md: building with the headers in the precompiled header (sa_modern#3382).
 
 **Gates:** see the pull request.

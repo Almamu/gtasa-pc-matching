@@ -1,8 +1,8 @@
-# 2026-12-02: Frontend_PC.cpp on the empty precompiled header, Pad.h at Android's place (FAKEMATCH #4361 retired)
+# 2026-12-02: Frontend_PC.cpp on the empty precompiled header, Pad.h at Android's place (FAKEMATCH sa_modern#4361 retired)
 
 **Done:** Frontend_PC.cpp no longer reads Pad.h ahead of Frontend.h for its IL. Pad.h goes back to Android's place,
-after fx.h, and the unit moves to EMPTY_PCH_UNITS, the existing header that holds nothing. The `FAKEMATCH (#4361)` line
-goes, and this was the tag's last site: rdx's #4383 already took Radar.cpp's away.
+after fx.h, and the unit moves to EMPTY_PCH_UNITS, the existing header that holds nothing. The `FAKEMATCH (sa_modern#4361)` line
+goes, and this was the tag's last site: rdx's sa_modern#4383 already took Radar.cpp's away.
 
 **Why it works:** cl 13 holds an inline whose precompiled callee starts past the inline's own place in the unit's IL
 (docs/symptoms/2026-11-25-1428-*).
@@ -23,7 +23,7 @@ goes, and this was the tag's last site: rdx's #4383 already took Radar.cpp's awa
 The only other edit is a comment line in Frontend.h, which named the tag.
 
 
-**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (#4361, #4331, #4415, #4416, #4405), on
+**Gates.** I ran the full set once on all five of incB's `.pch` PRs together (sa_modern#4361, gtasa-windows-matching#22, gtasa-windows-matching#31, sa_modern#4416, gtasa-windows-matching#30), on
 main 86f655aaa, as run `c1` against base run `b0`. Each change touches only its own units' lists and text, so their
 objects are the same alone as together. This branch was then built alone too (below).
 - build.py: `matches` twice, sha 23343eaae1b8ec10, and the normal exe matches.

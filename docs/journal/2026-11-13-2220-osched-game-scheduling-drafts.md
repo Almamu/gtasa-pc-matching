@@ -21,7 +21,7 @@
 
 - When an instruction pair's order is already fixed in the block (the `sched node` order), look at the block layout
   log before the scheduler: a `merge sunk` can reorder the copy it keeps.
-- A `#615` node can sit between two x87 instructions of one expression: a bracketed cast puts one after the `fild`.
+- A `sa_modern#615` node can sit between two x87 instructions of one expression: a bracketed cast puts one after the `fild`.
 
 **Helpers** (in the worktree's `build/osched/`): `lc.sh` (logging compile), `regs.py` (helpers/rgn's, plus `--occ N`
 for a function's Nth sched block and `--cyc` for the cycle lines), `map.py` (lines the original's instructions up with

@@ -6,9 +6,9 @@ Family: order
 assignment's targets, two stores), clang's code is the same either way, and Android's order is 1-2 bytes off under cl.
 
 **Try:** keep PC's order. cl 13 doesn't reorder these, so the bytes fix the order and the rows can't; each of these
-was measured with a whole-file try-func and is listed as cl-needs-ours on #3403 where libGTASA's order differs:
+was measured with a whole-file try-func and is listed as cl-needs-ours on sa_modern#3403 where libGTASA's order differs:
 
-- **`a != X && a != Y` and `a == X || a == Y` on one value** (lhd #3594, nst #3602): the compares come in source
+- **`a != X && a != Y` and `a == X || a == Y` on one value** (lhd sa_modern#3594, nst sa_modern#3602): the compares come in source
   order. Android's `!= STATUS_SIMPLE && != STATUS_PHYSICS` in `CIplStore::LoadIpls` (405170), `!= PED_DIE &&
   != PED_DEAD` in `CGangWars::AttackWaveOvercome` (445b30) and `== QUADBIKE || == BIKE` in
   `CVehicle::AddSingleWheelParticles` (6de880) are 2 bytes each against ours, the other way round. In
@@ -19,11 +19,11 @@ was measured with a whole-file try-func and is listed as cl-needs-ours on #3403 
 - **Chained assignments** (lhd): the store order follows the chain. `CTaskSimpleJetPack`'s constructor (67b4e0) has
   `m_nThrustFwd = m_nThrustStop = 0;` and `m_pFxSysR = m_pFxSysL = NULL;`; libGTASA's `=` columns (15 and 12
   characters earlier) put the shorter name first, which is 2 bytes each at +77. `CHeli::CHeli` (6c4190) likewise.
-  That reading was wrong: those columns are line starts, and both originals had one store a line. rct2 (#3829) landed
+  That reading was wrong: those columns are line starts, and both originals had one store a line. rct2 (sa_modern#3829) landed
   that form with the same bytes
   ([11-22-2018](2026-11-22-2018-a-merged-chained-stores-row-column-sits-on-one-members-equals-so-the-rows-tell-a-chain-from-one-store-a-line.md)).
   A chain's own order still follows the stores.
-- **Constant stores to locals** (unp #3601): `Interior_c::Lounge_AddTV` (597240), wallId 1's arm,
+- **Constant stores to locals** (unp sa_modern#3601): `Interior_c::Lounge_AddTV` (597240), wallId 1's arm,
   `posX = 0.5f; posXVid = 0.5f; posY = 0.5f; posYVid = 1.5f;` (ours) against Android's posY before posXVid swaps
   the `[esp+18]`/`[esp+24]` stores.
 - **A copy's x87 store**: in the same function's wallId 3 arm, moving `posXVid = posX;` changes the x87 sequence.

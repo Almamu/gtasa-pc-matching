@@ -1,6 +1,6 @@
-# 2026-12-02: the selection window's flow across starts, the same in the clang Windows exe and the Linux port (rv16, #4686)
+# 2026-12-02: the selection window's flow across starts, the same in the clang Windows exe and the Linux port (rv16, sa_modern#4686)
 
-Part of #4682 (renderer options), rv14's leftover from #4732: does the start-up selection window remember and offer
+Part of sa_modern#4682 (renderer options), rv14's leftover from sa_modern#4732: does the start-up selection window remember and offer
 the last renderer and mode, what does it do with a renderer that failed last time, and do the clang Windows exe and
 the Linux port behave the same. Non-matching code only: osw.cpp's renderer choice is under `NONMATCHING`, the
 dialog's extra control is in gta_sa.rc's `NONMATCHING` copy of resource 104, and the rest is port code
@@ -9,12 +9,12 @@ dialog's extra control is in gta_sa.rc's `NONMATCHING` copy of resource 104, and
 **What each did before.**
 - Both remembered the renderer (registry / settings.ini `Renderer`), the adapter or display, and the mode (the
   menu's resolution in gta_sa.set), and offered them at the next start.
-- The port, after #4749 and the user's ruling (no other renderer in the place of one that can't start): a failed
+- The port, after sa_modern#4749 and the user's ruling (no other renderer in the place of one that can't start): a failed
   renderer is said in a message box, stays chosen, and the next window shows the reason under the lists
   (`RendererNote`).
-- The clang exe still did #4726's: a renderer failing in RwEngineOpen switched the saved renderer to D3D9 with a
+- The clang exe still did sa_modern#4726's: a renderer failing in RwEngineOpen switched the saved renderer to D3D9 with a
   message; a failure later (RwEngineSetVideoMode, RwEngineStart) said nothing; the next dialog said nothing either.
-- Neither noticed a start that crashed while its renderer was starting (the user's report in #4745 was a crash with
+- Neither noticed a start that crashed while its renderer was starting (the user's report in sa_modern#4745 was a crash with
   Vulkan).
 
 **Changes.**

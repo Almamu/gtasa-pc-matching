@@ -73,7 +73,7 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script13.cpp has 3 of their 3 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints left are the local text buffers' sizes and the custom plate's 8 characters (commented where they're read).
 
 Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
@@ -121,7 +121,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         Char *pString = TheText.Get(TextLabel);
 
-        // ME (#3296): libGTASA's pWidgetHelpText is mobile's help-widget queue test here (Android's text); PC compares
+        // ME (gtasa-windows-matching#16): libGTASA's pWidgetHelpText is mobile's help-widget queue test here (Android's text); PC compares
         // the text with CHud's help message (rvn2, 2026-11-21)
         LatestCmpFlagResult = FALSE;
         if (CHud::HelpMessageShown())
@@ -288,7 +288,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
 
             CVector vecTemp = vec;
             vecTemp -= vec2;
-            // RV (#3296): libGTASA adds vec2 into vec (its vadd order; Android's `vec += vec2`) and bounds the search
+            // RV (gtasa-windows-matching#16): libGTASA adds vec2 into vec (its vadd order; Android's `vec += vec2`) and bounds the search
             // with vec; that form gives other bytes here (15 at +5bc; rvn2, lds9, 2026-11-21)
             vec2 += vec;
 
@@ -419,7 +419,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
         static int32 nDebugInt32;
         nDebugInt32++;
         return 0;
-    // ME (#3296): libGTASA's ScriptDebugLog, currentMissionSlot, WidgetPos, TempString, MenuIndex, ItemIndex and the
+    // ME (gtasa-windows-matching#16): libGTASA's ScriptDebugLog, currentMissionSlot, WidgetPos, TempString, MenuIndex, ItemIndex and the
     // other locals of its later lines belong to mobile's own commands from IS_WIDGET_PRESSED on (widgets, logs, shops,
     // checkpoints; Android's text), which PC's switch doesn't have (rvn2, 2026-11-21)
     }
@@ -683,7 +683,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_CAR_GENERATOR_WITH_PLATE:
     {
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3818).
         // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
         // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
         Char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator

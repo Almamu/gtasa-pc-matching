@@ -9,7 +9,7 @@ unit (here Camera.cpp's 518500/51a740 and Init_overlay.cpp's 5bd830) by a few sy
 
 **Try:** measure each candidate with `il-dump.py` (the fragile unit's key symbols, one header swapped at a time), and
 find, for each unit, which headers come before its key symbol in include order (PedGroup.cpp's is TaskBasic.h:691, so
-a header that comes after it there costs PedGroup nothing). Costs measured on #2544: an in-class inline 3; a body-less
+a header that comes after it there costs PedGroup nothing). Costs measured on sa_modern#2544: an in-class inline 3; a body-less
 member declaration with one unnamed parameter 2 (VehicleModelInfo.h's SetFlag/ClearFlag); an extern or an enum
 constant 1; an alignment-only `_pad` member 1 (CMenuManager's nine: the next member's alignment keeps the layout); and
 a derived class's own copy of its base's inline 4 in the units that call it (CVehicleModelInfo::GetClump, which Android

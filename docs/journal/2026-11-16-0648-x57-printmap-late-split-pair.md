@@ -17,5 +17,5 @@ afterwards). It doesn't match. The draft gets an `(x57)` note; the code is uncha
 
 **Next:** the other route is one early pool less (about 70 fewer early temporaries anywhere in the function, so that
 19-22 brackets fit after it). It needs a reference-local or similar form that removes IL nodes without changing the
-code (#2783 dropped a pool that way). Kit: build/x57/ in the x57 worktree (lv.py prints all eight products' tv/`$T`
+code (sa_modern#2783 dropped a pool that way). Kit: build/x57/ in the x57 worktree (lv.py prints all eight products' tv/`$T`
 numbers per variant, plus the try-func score with -t), also copied to ~/.cache/gtasa-pc/helpers/x57/.

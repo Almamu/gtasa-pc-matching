@@ -1,12 +1,12 @@
-# 2026-11-29: #3751 (cpo6) census by owner, wp6's lever 3 after wp4, and TaskAttack's full include sweep
+# 2026-11-29: sa_modern#3751 (cpo6) census by owner, wp6's lever 3 after wp4, and TaskAttack's full include sweep
 
 **Asked (maintainer):** for the final build from sources and the original tools only (LINK 7.0, no emulation):
 (1) a census of main by cause and owner with LINK 7 image bytes; (2) wp6's lever 3 (a maths-only precompiled header for
-IplStore, Collision and AnimBlendNode) measured again after wp4's #4354, numbers only, for a ruling; (3) the small
+IplStore, Collision and AnimBlendNode) measured again after wp4's sa_modern#4354, numbers only, for a ruling; (3) the small
 backed rows outside the claimed files (TaskAttack's include sweep, Collision's and IplStore's leftovers, pickups, Heli,
 script7, Stats, script10, phones, taskallocator).
 
-Nothing in src/ changed. This entry is docs only. On #3751: the census
+Nothing in src/ changed. This entry is docs only. On sa_modern#3751: the census
 [7250367533](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7250367533) and lever 3
 [7250486139](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7250486139).
 
@@ -42,8 +42,8 @@ The per-cause table is in the census comment.
 Since cpo5's census on 976d19b1c:
 - copies 230 → 200;
 - image 88,842 → 63,687;
-- streaming 19,885 → 836 bytes (#4356);
-- MemoryMgr ≈3,000 → 61 (#4353);
+- streaming 19,885 → 836 bytes (sa_modern#4356);
+- MemoryMgr ≈3,000 → 61 (sa_modern#4353);
 - the SecuROM pass's refusals 36 → 29 functions. Their bytes now fall mostly in the refusing unit's own shifted run:
   replay 1,079, pathfind 826.
 
@@ -57,7 +57,7 @@ matrix.h) and a full measure.
 | main 57c29bc18 | 200 | 9 | 63,687 | 62,150 | |
 | + maths header for the 3 | 196 | 9 | 63,257 | 61,720 | same |
 
-That's **-4 copies and -430 bytes** (wp6 measured -571 before #4354).
+That's **-4 copies and -430 bytes** (wp6 measured -571 before sa_modern#4354).
 - AnimBlendNode goes 1 → 0 (InitSlerp).
 - IplStore goes 4 → 2: Min, CVector() and CVector2D come in, CPlaceable::GetPosition goes out, and
   CSimpleTransform::GetTranslate stays out.
@@ -89,7 +89,7 @@ That's **-4 copies and -430 bytes** (wp6 measured -571 before #4354).
 
 ## Next
 
-- Lever 3 needs the user's ruling: a third precompiled header, a per-unit list like #4346's.
+- Lever 3 needs the user's ruling: a third precompiled header, a per-unit list like sa_modern#4346's.
 - The rest of the unclaimed 7.7 KB is spread over 55 objects, and most of it is `.pch` content (pch/x-hdr rows). It
   takes `.pch`-level rulings, not include lines.
 

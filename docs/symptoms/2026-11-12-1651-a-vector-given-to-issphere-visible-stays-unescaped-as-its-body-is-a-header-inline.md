@@ -19,8 +19,8 @@ With its body moved into the class, Android's FRUSTUM enum moved into CCamera (t
 just before the TRANS one), `#include "../Renderer/Draw.h"` in Camera.h (Android's has it), Game.cpp's own CDraw
 declaration dropped, and the three rows moved to carctrl.cpp: 44e790 is 2 bytes off, 465680 matches, and
 `CRunningScript::ProcessCommands100To199` (466de0) goes from 1918 to 1846. The other 60 drafts in files that use
-IsSphereVisible don't move. The full build then differs in three functions only: the pads `CStats::ConstructStatLine` (#1259) and
-`CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (#1602), and `CCam::ProcessArrestCamOne` (518500), which has
+IsSphereVisible don't move. The full build then differs in three functions only: the pads `CStats::ConstructStatLine` (sa_modern#1259) and
+`CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTask` (sa_modern#1602), and `CCam::ProcessArrestCamOne` (518500), which has
 none: it swaps `mov eax, nUsingWhichCamera` and `mov esi, [esp + 1Ch]` at its loop's latch. Its constant temporaries
 show why: the inline's parameters and local and the enum put 15 more symbols ahead of `TheText`, which goes from
 bucket 54 to 5 and is let go ahead of TheCamera, 5000, 8 and 0.3f instead of after them. Shifting the BUSTED string

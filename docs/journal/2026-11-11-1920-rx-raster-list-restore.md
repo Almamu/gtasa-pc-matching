@@ -3,7 +3,7 @@
 ## Done
 
 - `_rxD3D9VideoMemoryRasterListRestore` (4cc970, #93) is a draft in d3d9raster.c: cfg2's body, committed now its
-  relabel (#1787) has merged.
+  relabel (sa_modern#1787) has merged.
 
 ## Learned
 

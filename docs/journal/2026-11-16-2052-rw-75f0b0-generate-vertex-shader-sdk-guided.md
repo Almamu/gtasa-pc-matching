@@ -10,10 +10,10 @@ fog constant and "dp4 oFog"), which the exe lacks, and in a few registers. Maske
 | start | 605 |
 | the jcc patch (`numTexCoords > 0` x3, skinning loops' mad arm first, light loops inside their count's test with the 4-first clamp) | 438 |
 | effect switch: ENVMAP's arm ahead of BUMPENVMAP's and BUMPMAP's, as the object lays them out | 356 |
-| directional constant from `base * 2` (FAKEMATCH #2898) | 354 |
+| directional constant from `base * 2` (FAKEMATCH sa_modern#2898) | 354 |
 | the -1 offsets initialised at their declarations, ahead of the descriptor's fields | 348 |
-| `numConstantsEffect` local (FAKEMATCH #2898): the scratch rotor back in step | 294 |
-| `function` local for GetBufferPointer (FAKEMATCH #2898) | 290 |
+| `numConstantsEffect` local (FAKEMATCH sa_modern#2898): the scratch rotor back in step | 294 |
+| `function` local for GetBufferPointer (FAKEMATCH sa_modern#2898) | 290 |
 
 **Left (all colouring):** the prologue (the object has desc in ebx and modulateMaterial in esi; ours desc in esi and
 the constant 1 in ebx); desc kept in eax from the prelit test into the texture coordinate switch, without which our

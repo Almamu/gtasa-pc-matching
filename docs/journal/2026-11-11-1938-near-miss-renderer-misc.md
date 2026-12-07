@@ -8,7 +8,7 @@
   `CMaths::Sqrt(((x * x) + (y * y)))`, give the centre copy's scheduling at the far end of the function.
 - `Interior_c::PlaceFurniture` (592aa0) and `PlaceObject` (5934e0): `(-m_box->m_width * 0.5f) + x` keeps the `neg`
   (symptom 2026-11-11-1938); PlaceFurniture also wants parentheses round `trans`'s two arguments. `GetTileCentre` drops
-  #759's float locals for the same parentheses.
+  sa_modern#759's float locals for the same parentheses.
 - `CShadows::StoreRealTimeShadow` (707ca0): the angles in RADTODEG's brackets, `((x) * 180.0f / PI)`, then the dummy
   local could go once the scale was a literal 1.5f instead of a `const float` local.
 - Closer: `CEscalator::AddThisOne` (41 to 37, Android's length locals), `CPlantMgr::_ColEntityCache_Update` (506 to 88,

@@ -21,5 +21,5 @@ same for `w.Magnitude()` or a dot product of a temporary difference three more; 
 results, removed, one fewer; locals for calls that aren't inlined, ternaries assigned to an existing variable, `if`
 chains for nested ternaries and Android's against the draft's operand order in a sum, none. A named float also counts as
 a valued local, so it moves both counts at once: the function matched with `fDir` in one of its two twin loops and two
-named `int`s for calls that aren't inlined (FAKEMATCH #2151, as nothing says which locals the original had). A valued
+named `int`s for calls that aren't inlined (FAKEMATCH sa_modern#2151, as nothing says which locals the original had). A valued
 local inside a same-file inline that the function expands three times counted three.

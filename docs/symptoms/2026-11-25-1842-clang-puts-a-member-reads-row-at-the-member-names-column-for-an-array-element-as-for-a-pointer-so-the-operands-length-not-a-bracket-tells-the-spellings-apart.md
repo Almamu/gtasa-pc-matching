@@ -5,10 +5,10 @@ Family: tools
 **Symptom:** a libGTASA row for a member read sits a few columns into an expression, where an array element's `[`
 would be, so the original seems to have read the member by index (`aSkidmarks[C].Type`) where ours reads it through a
 pointer (`pSkidmark->Type`). unr2 read `CSkidmarks::Render`'s rows that way (libGTASA's skidmarks.cpp 452:23, 446:17,
-449:18, 492:34) and called the switch it landed in #4148 a readable departure from libGTASA.
+449:18, 492:34) and called the switch it landed in sa_modern#4148 a readable departure from libGTASA.
 
 **Try:** count to the member's name. clang puts a member load at the member name's column
-([11-20-0048](2026-11-20-0048-a-products-member-load-columns-give-its-operand-order.md)), and aud62 (#4150, 2026-11-25)
+([11-20-0048](2026-11-20-0048-a-products-member-load-columns-give-its-operand-order.md)), and aud62 (sa_modern#4150, 2026-11-25)
 showed that holds for an array element too: with Android's r15c clang and acc.sh's flags (tiny cases in
 `~/.cache/gtasa-pc/fm/aud62/col/`), a member read, its address arithmetic included, gets the column of the member's
 name for `a[i].m` and for `p->m` alike, never the column of the `[`. At a depth of four tabs:
@@ -39,6 +39,6 @@ carries the compare of its left operand, at the operator's column
 `Point == 0 || (Point == pSkidmark->NumPoints && ...` at depth 4 puts the `&&` at 54, as libGTASA's 501:54 does, where
 `aSkidmarks[C].NumPoints` gives 57.
 
-**Issues:** #2732 (closed by #4148): aud62 corrected the comment above `CSkidmarks::Render` (skidmarks.cpp:122-126) and
+**Issues:** sa_modern#2732 (closed by sa_modern#4148): aud62 corrected the comment above `CSkidmarks::Render` (skidmarks.cpp:122-126) and
 [11-25-1722](2026-11-25-1722-a-float-loop-with-as-many-indirect-loads-as-stores-stays-rolled-so-a-bound-read-through-the-pointer-can-replace-an-indexed-constant-store.md),
 which had called the switch a departure from libGTASA.

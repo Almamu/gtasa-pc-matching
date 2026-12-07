@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a backed move inside a .cpp takes symbols from some of a file's count keys and not others, and the
 fragile functions that read two of them together flip. A declaration added to a header the unit reads doesn't help,
-however many symbols it has. cam2 met it in Camera.cpp (#3750
+however many symbols it has. cam2 met it in Camera.cpp (sa_modern#3750
 [7240486293](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7240486293)). The original has the
 implicit constructors `??0CCam`, `??0CHandShaker` and `??0CIdleCam` (517730, 517740, 517760) right after
 CCam::Process_SpecialFixedForSyphon (517500). Moving Process_SpecialFixedForSyphon to libGTASA's place (Camera.cpp:19261,

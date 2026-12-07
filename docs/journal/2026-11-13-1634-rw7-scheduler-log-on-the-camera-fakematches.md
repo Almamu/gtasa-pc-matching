@@ -1,8 +1,8 @@
 # 2026-11-13: VC6's scheduler log on rw6's camera and matrix FAKEMATCHes (rw7)
 
-**Done:** with the scheduler lines of PR #2296, read what the extra nodes are in `CameraSync`'s inlined
-`CameraBuildPerspViewMatrix` (7ee5a0, #2291), and looked at `MatrixMultiply` (7f12f0, #2275). `RwMatrixRotateOneMinusCosineSine`
-(#2287) and `_rwMatrixIdentityError` (#2274) were claimed by zsrv's t5 minutes before, so they were left alone (a note
+**Done:** with the scheduler lines of PR sa_modern#2296, read what the extra nodes are in `CameraSync`'s inlined
+`CameraBuildPerspViewMatrix` (7ee5a0, sa_modern#2291), and looked at `MatrixMultiply` (7f12f0, sa_modern#2275). `RwMatrixRotateOneMinusCosineSine`
+(sa_modern#2287) and `_rwMatrixIdentityError` (sa_modern#2274) were claimed by zsrv's t5 minutes before, so they were left alone (a note
 on each says the log exists). No code changed: CameraSync's FAKEMATCH comment now says what the log shows.
 
 **Learned:**

@@ -1,6 +1,6 @@
-# 2026-12-07: the beat minigames re-centred and widened, at the user's request (GTA_FIXES and sa_scm_sources, low1, #4956)
+# 2026-12-07: the beat minigames re-centred and widened, at the user's request (GTA_FIXES and sa_scm_sources, low1, sa_modern#4956)
 
-Part of #4956 (row 26) and #5055. The precision of "Cesar Vialpando"'s lowrider minigame was measured earlier
+Part of sa_modern#4956 (row 26) and sa_modern#5055. The precision of "Cesar Vialpando"'s lowrider minigame was measured earlier
 (2026-12-07-0002-low1-lowrider-minigame-arrows) and left for the user. Their ruling: **"re-centre and widen slightly"**.
 This is a deliberate change to how the game feels, not a bug fix.
 

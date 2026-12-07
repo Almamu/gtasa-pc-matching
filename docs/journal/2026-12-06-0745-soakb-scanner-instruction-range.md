@@ -1,6 +1,6 @@
-# 2026-12-06: the police scanner's opening line is picked from the three it has (GTA_FIXES, soakB, #4427)
+# 2026-12-06: the police scanner's opening line is picked from the three it has (GTA_FIXES, soakB, sa_modern#4427)
 
-A read past an array in PC's own code, found by soakA's long soak runs of the Linux port (#4427; UBSan reported
+A read past an array in PC's own code, found by soakA's long soak runs of the Linux port (sa_modern#4427; UBSan reported
 `AEPoliceScannerAudioEntity.cpp: index 3 out of bounds for type 'short[3]'`). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 

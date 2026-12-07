@@ -6,7 +6,7 @@ Family: order
 (`GetHeadPtr()`, `GetSize()`), and its step after the body's calls, where ours has a `for` head. Or two inline setters
 come in the other order from ours, and it isn't clear whether moving them risks PC's bytes.
 
-**Try:** move them; cl 13 gives the same bytes for these (icl2, #3852, each with a whole-file try-func):
+**Try:** move them; cl 13 gives the same bytes for these (icl2, sa_modern#3852, each with a whole-file try-func):
 
 - `for (p = list.GetHeadPtr(); p; p = p->GetNextPtr()) body` and `CPtrNode *p = list.GetHeadPtr(); while (p) { body; p
   = p->GetNextPtr(); }`: CQuadTreeNode::GetAll, GetAllMatching(CRect), ForAllMatching(CRect) and both DeleteItems

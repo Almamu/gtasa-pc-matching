@@ -79,7 +79,7 @@ float fReloadAnimSampleFraction[5] = {0.5f, 0.7f, 0.75f, 0.75f, 0.7f};
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Weapon.cpp has 188 of their 188 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
@@ -1364,7 +1364,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
     }
     else
     {
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2403).
+        // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2403).
         // An inline constructor's call is needed (see above), its arguments are a guess
         CVector VecTarget(0.0f, 0.0f, 0.0f);
         CBulletTraces::AddTrace(pShotOrigin, pShotTarget, m_eWeaponType, pEntity);
@@ -1715,8 +1715,8 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     }
 
     vecShotVelocity.Normalise();
-    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH #2269),
-    // accepted on class K's footing (#3296, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
+    // A stand-in for code the PC binary proves was there and neither binary's text recovers (was FAKEMATCH sa_modern#2269),
+    // accepted on class K's footing (gtasa-windows-matching#16, 2026-11-20); libGTASA's 2431-2440 are code-less and its bFiredByPlayer is
     // const 0, so mobile compiled the reader out: the same scale in both arms. The original keeps bFiredByPlayer in bl
     // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
     // that it's this statement is a guess (the player's bullet speed and everyone else's)
@@ -1792,7 +1792,7 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         pPed = pool.GetSlot(i);
         if (pPed)
         {
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1164).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#1164).
             // Android's (ped - camera).Magnitude() sums y*y first here
             CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
             Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
@@ -1838,7 +1838,7 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
         if (pObject)
         {
             ObjectCoors = pObject->GetPosition();
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3489).
             // libGTASA's DWARF has no vecObjectCoors (Android's `CVector(ObjectCoors) - ...` is a
             // temporary). The original copies the coordinates before it reads the camera's position: cl evaluates
             // operator-'s arguments right to left, so Android's temporary is copied after it (the code differs from
@@ -2165,7 +2165,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     float ShotDist, TargetDist, TargetZ;
     float HorizontalDist, VerticalDist;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2011).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2011).
     // the fRange local and the brackets round its lone Magnitude() call. The DWARF has no such
     // local, and libGTASA's operator- and Magnitude are inlined at 2964, FindObjectsInRange's line, so the original
     // passes the length straight. Passed straight, with or without the brackets, cl 13 computes HorizontalDist's ty
@@ -2248,7 +2248,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     FlatTarget = *pShotTarget;
     FlatTarget.z = 0.0f;
 
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2808).
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2808).
     // the DWARF has no vecShot, only ShotLength (Magnitude inlined once, at its own line)
     CVector vecShot = *pShotTarget - *pShotOrigin;
 
@@ -2640,7 +2640,7 @@ bool CWeapon::CanBeUsedFor2Player(eWeaponType WeaponType)
     }
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2927; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2927; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_478 is written as a free function with its placeholder name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void nullsub_478()

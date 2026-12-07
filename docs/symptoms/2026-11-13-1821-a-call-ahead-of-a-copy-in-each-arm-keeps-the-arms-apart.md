@@ -14,6 +14,6 @@ writes the vector first.
 (`fFinalDistance = (centre - vec1).Magnitude(); vecFinalPoint = vec1;`). The copies then end each arm, they differ
 from arm to arm, and nothing merges. `CCollision::ProcessSphereTriangle` (416ba0) went from 177 sequence-diff
 instructions to 2 with that in all eight arms (case 3's `fabs` copy ahead of its vector too); the last two were a
-scheduling place that needed one `#615` node fewer ahead of it, which was a header bracket kept for another draft
+scheduling place that needed one `sa_modern#615` node fewer ahead of it, which was a header bracket kept for another draft
 (Vector.h's `float oof = (1.0f / f);`), and it matched without it. Brackets round the calls (a FAKEMATCH) had only
 taken it from 211 to 132.

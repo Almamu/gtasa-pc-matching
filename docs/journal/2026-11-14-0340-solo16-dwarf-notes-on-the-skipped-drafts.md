@@ -1,6 +1,6 @@
 # 2026-11-14: DWARF notes on the drafts skipped as zyqvolt's (solo16)
 
-**Done:** after #2381 (GetPositionRelativeToCamera), read the original's DWARF and line table for the rest of the
+**Done:** after sa_modern#2381 (GetPositionRelativeToCamera), read the original's DWARF and line table for the rest of the
 Audio, WaterLevel, Sprite, Events and script drafts, ranked by the masked diff. None matched. These drafts get notes:
 - `CWaterLevel::SplitWaterTriangleAlongYLine`: SplitPointX and I written as the original's columns give them
   (`X2 + ((X1 - X2) * ...) / ...`, `float(SplitY - Y1) / (Y3 - Y1)`), checked against r15c clang. They compile the same.
@@ -12,7 +12,7 @@ Audio, WaterLevel, Sprite, Events and script drafts, ranked by the masked diff. 
 - `CAEPedSpeechAudioEntity::AddSayEvent`: no CurrentContext local in the DWARF, but Android's ternary is worse.
 - `CSprite::Set4Vertices2D` (70e1c0): `const float` locals compile the same.
 - `CWaterLevel::RenderWakeSegment`: the Floor calls are a statement of their own. That compiles the same.
-- Comments on #1118 and #1273 with what the location lists show (docs/symptoms/2026-11-14-0340-*).
+- Comments on sa_modern#1118 and sa_modern#1273 with what the location lists show (docs/symptoms/2026-11-14-0340-*).
 
 **Learned:** location lists identify the variable in merged code. For drafts whose PC code has no Android
 counterpart (StencilShadows.cpp's three, AEBankLoader's two, AEWMADecoder, AudioFileQT's GetMovieMedia), this method

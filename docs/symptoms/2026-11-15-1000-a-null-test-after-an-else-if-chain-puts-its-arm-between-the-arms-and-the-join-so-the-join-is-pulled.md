@@ -10,7 +10,7 @@ into the first arm's copy. Ours keeps source order, with the last arm falling in
 `blocks ... pull` puts the join behind the first arm's jump.
 
 **Why:** the late layout pass (C2 `10761e35`, docs/symptoms/2026-11-15-0711-*) pulls a jump's target up only when
-nothing falls into it. At order regs (#2564's reverse postorder) the else-if chain's arms come in source order and
+nothing falls into it. At order regs (sa_modern#2564's reverse postorder) the else-if chain's arms come in source order and
 the last arm runs straight into the join. The join's tail merge then keeps the copy that falls into the label
 (`merge sunk`), and nothing can be pulled. Writing the chain's own `else` as a test of the value the arms set, after
 the chain:
@@ -28,7 +28,7 @@ and the late pass pulls it and the join behind the first arm's `jmp`.
 Shown on `CPickups::RenderPickUpText` (455000). Order regs went from `A | B ins M | H ... | C` to `A | B ins | C | H`,
 with `pull L50904@1203 after jmp@1205` in the log and every byte of the original's layout. It needs the NULL test's
 arm to hold code: with its dead store dropped, the arm is only a `continue`, its jump is threaded too, and the join is
-fallen into again. That is why the store is kept with `volatile` there (FAKEMATCH #2610).
+fallen into again. That is why the store is kept with `volatile` there (FAKEMATCH sa_modern#2610).
 
 **Try:** when the original's arms are laid out after the first arm's `jmp` and jump back into a copy of a shared
 statement, look for a statement that tests what the arms computed, after the chain, with an arm that does something.

@@ -1,4 +1,4 @@
-# 2026-12-04: dirty cars get clean (GTA_FIXES, from SilentPatch, spE, #5007)
+# 2026-12-04: dirty cars get clean (GTA_FIXES, from SilentPatch, spE, sa_modern#5007)
 
 **Done.** SilentPatch's "dirty cars are now able to get clean (like in the 1.01 patch)" (SilentPatch for GTA SA, MIT, by
 Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -20,4 +20,4 @@ is needed. The model info's layout doesn't change.
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

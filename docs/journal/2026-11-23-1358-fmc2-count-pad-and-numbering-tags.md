@@ -1,7 +1,7 @@
 # 2026-11-23: fmc2, the FAKEMATCH tags about counts, pads and temporary numbering
 
 **Done**
-- #3856 (baclump.c): DestroyClumpLight and DestroyClumpCamera are back at Android's place (after ClumpDeInitLightExt),
+- sa_modern#3856 (baclump.c): DestroyClumpLight and DestroyClumpCamera are back at Android's place (after ClumpDeInitLightExt),
   paid by Android's own includes. Android's baclump.cpp includes 21 headers; this tree has 10 of them that baclump.c
   didn't include (world/balight.h, world/baworobj.h, src/bacamera.h, plcore's babinary.h, baerr.h, bamatrix.h, bamemory.h,
   bastream.h, batkreg.h, bavector.h), and baframe.h now comes ahead of bapipe.h as in Android's list. Every one only
@@ -18,13 +18,13 @@
   different layout). Without baerr.h the includes are 141, 13 mod 64, outside the window; with it, 31 is mid-window
   (10 room below, 13 above). The missing eight of Android's includes, once they exist, will move it again.
 
-- The other count, pad and numbering tags. The function-local ones (C2's temporaries: #2345, #2371, #2671, #3014,
-  #1153, #2216, #2518 and the dead-block and bracket probes) don't follow the unit's serial (fmpch, 2026-11-20). So a
+- The other count, pad and numbering tags. The function-local ones (C2's temporaries: sa_modern#2345, sa_modern#2371, sa_modern#2671, sa_modern#3014,
+  sa_modern#1153, sa_modern#2216, sa_modern#2518 and the dead-block and bracket probes) don't follow the unit's serial (fmpch, 2026-11-20). So a
   backed payment for them has to be local, a DWARF local ours lacks. A scan of libGTASA's DWARF locals against our
   bodies (every non-inlined local's name searched for in our function) finds none missing in CBike::ProcessControl,
   CPlane::PreRender, CCustomRoadsignMgr::CreateRoadsignAtomicA, CCarCtrl::PickNextNodeRandomly or
   CPhysical::ApplyCollision(CEntity *). Each pad stays, as each issue says.
-- #3258's KeyFramesInBlock was landed by rmd (#3949) while this ran. One lead I measured nothing for: Android's
+- sa_modern#3258's KeyFramesInBlock was landed by rmd (sa_modern#3949) while this ran. One lead I measured nothing for: Android's
   Renderer.h defines SetIsLoadingPriority and IsLoadingPriority out of the class, where ours has in-class bodies.
   header-pool.py costs an in-class body at 3 more than a bare declaration, so that form is a backed change of count
   ahead of weather.h, size to be measured with il-dump.

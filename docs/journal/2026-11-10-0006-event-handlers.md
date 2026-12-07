@@ -1,4 +1,4 @@
-# win/event.cpp's KeyboardHandler and PadHandler (#331)
+# win/event.cpp's KeyboardHandler and PadHandler (sa_modern#331)
 
 **Done:** `KeyboardHandler` (744880) and `PadHandler` (7449f0) match in win/event.cpp, as `static` functions, which is
 where Android has `PadHandler` (functions.csv files them under WeaponInfo.cpp). `KeyboardHandler` is PC's: a switch on

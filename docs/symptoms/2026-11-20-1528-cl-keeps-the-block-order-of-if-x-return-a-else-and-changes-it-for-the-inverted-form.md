@@ -9,7 +9,7 @@ under cl.
 
 **Try:** keep the early return's test and put the block in an `else`. cl 13 lays the then-arm first
 ([11-14-1140](2026-11-14-1140-both-exes-lay-out-the-then-arm-first.md)), so the test's sense decides the block order,
-and the `else` gives the rows' depth without changing it. nst (#3602) landed three depth-only blocks, and each matched
+and the `else` gives the rows' depth without changing it. nst (sa_modern#3602) landed three depth-only blocks, and each matched
 only in this form:
 
 - `CTaskSimpleInAir::MakeAbortable` (678dc0): brace epilogue (1067:1), but only 1058:4 is at depth 3. 1060:11 is
@@ -51,7 +51,7 @@ picks `jp` or `je`
 `CHeli::SearchLightCone` 6c58e0 here too). A bare block after the early return is the same `else`
 ([11-20-1048](2026-11-20-1048-a-bare-block-after-an-early-returning-if-was-the-ifs-else.md)).
 
-**A DWARF block local (cnr, #3660):** the block can show in the DWARF instead of the rows. `CWanted::CanCopJoinPursuit`
+**A DWARF block local (cnr, sa_modern#3660):** the block can show in the DWARF instead of the rows. `CWanted::CanCopJoinPursuit`
 (562f60, static) has `pCopToBeDisplaced` in a lexical block (1011), so its statements were in braces after the early
 return. The `else` form landed, same bytes:
 
@@ -71,7 +71,7 @@ order. Without a block, no `else` is backed: `CPedGroupIntelligence::AddEvent` (
 `CConversationForPed::IsPlayerInPositionForConversation` (43ac40) are flat in libGTASA, and cl keeps the original's
 first return copy only with an `else`, which their rows don't show; cnr found no other form, and they're unchanged.
 
-**Swept (erf, #3805).** erf's `fm/erf/scan.py` finds this without compiling: it compares each uniquely named local's
+**Swept (erf, sa_modern#3805).** erf's `fm/erf/scan.py` finds this without compiling: it compares each uniquely named local's
 block depth in libGTASA's variable trees (dwl's map, variable-less blocks pruned, abstract-origin trees skipped) with
 our text's, and lists the functions where the DWARF is deeper and ours has an early `return`/`continue`/`break` at the
 declaration's indentation before it (25 of 155 mismatches). Four landed in this form, each with the DWARF block, the
@@ -86,24 +86,24 @@ body rows one tab deeper in libGTASA, and the test kept as ours, same bytes:
 - `CTaskComplexUseScriptedBrain::CreateNextSubTask` (6359c0): `pTask` (6667) in a block after the FINISH_BRAIN test.
   Its last return, 6676:11, is at depth 3, so the inner `if (pTask) return pTask->Clone();` takes an `else` as well.
 
-cl gave the early return and the `else` the same bytes in all four. erf2 (#3811) did the same for a `break`:
+cl gave the early return and the `else` the same bytes in all four. erf2 (sa_modern#3811) did the same for a `break`:
 `CEntryExit::WarpGangWithPlayer` (43f1f0), `vDir` and `fDesiredHeading` in a block from 1717, is now `if (!bCanWarp)
 break; else { ... }`. Check the rows before trusting the scan: a function whose offsets differ across the whole body
-(mixed whitespace, #3454) or a mobile body (CPostEffects::SpeedFX's aspectAdjust block) can't say, and doc23's
+(mixed whitespace, sa_modern#3454) or a mobile body (CPostEffects::SpeedFX's aspectAdjust block) can't say, and doc23's
 [11-22-1124](2026-11-22-1124-a-dwarf-block-under-an-if-doesnt-brace-pcs-body-when-the-exe-has-the-early-return-layout.md)
 case (FollowLeaderAnyMeans, 548:22 at neither depth) stays undetermined.
 
-**Not always free (abs #3827, rct2 #3829).** `CWorld::CameraToIgnoreThisObject` (563f40, World.cpp:1105-1130) has the
+**Not always free (abs sa_modern#3827, rct2 sa_modern#3829).** `CWorld::CameraToIgnoreThisObject` (563f40, World.cpp:1105-1130) has the
 DWARF block and the rows. Android's `if (IsModelIndexADoor(...)) { return false; } else { flagCollide, bPedMode, switch
 }` gives an exact r15c splice, with block 5708/5710 and the rows one tab deeper. But in PC's 563f40 the `return false`
 arm comes after the switch's code. Under cl 13 the braced `else` form lays the return arm first and is 39 bytes off from
 +14. `if (...) return false; else { ... }` is off as well (Android's whole text: 43). Our early return, with the locals
 at function scope, matches. The test's sense is the same in every form, unlike the inverted forms above, so the `else`
 is what moves the block. In erf's four functions the same `else` was free. So try it, and keep it only if the bytes do.
-rct2 tagged the site `FAKEMATCH (#3818)` (World.cpp:604-605 (at 739c0a5c1)), since the rows contradict ours and PC's
+rct2 tagged the site `FAKEMATCH (sa_modern#3818)` (World.cpp:604-605 (at 739c0a5c1)), since the rows contradict ours and PC's
 bytes don't rule Android's form out.
 
-**The final return after the `else` (l0s, ol0's #4168).** One braced `else` form does give PC's bytes: the switch inside
+**The final return after the `else` (l0s, ol0's sa_modern#4168).** One braced `else` form does give PC's bytes: the switch inside
 the `else` and the final `return true;` after it, at function level (main's World.cpp:813). That is also the form
 libGTASA's two line-0 epilogues give exactly (r15c), and colfit fits 9 of its 10 rows. The 39-byte form above has the
 final return inside the `else`, as Android's does

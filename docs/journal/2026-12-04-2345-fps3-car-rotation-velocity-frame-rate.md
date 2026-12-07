@@ -1,6 +1,6 @@
-# 2026-12-04: SET_CAR_ROTATION_VELOCITY spins a car as fast at every frame rate (GTA_FIXES, fps3, #4956)
+# 2026-12-04: SET_CAR_ROTATION_VELOCITY spins a car as fast at every frame rate (GTA_FIXES, fps3, sa_modern#4956)
 
-Part of #4427 and #4956. pool1 (#5138) found that `SET_CAR_ROTATION_VELOCITY` (script11.cpp) scales a one-off speed by
+Part of sa_modern#4427 and sa_modern#4956. pool1 (sa_modern#5138) found that `SET_CAR_ROTATION_VELOCITY` (script11.cpp) scales a one-off speed by
 the frame's time step, like the two object commands fixed there. The reference for these fixes is 25 fps.
 
 **Measured.** A scratch hook (fps2's scene hook, not committed) makes an Infernus at Grove Street, lifts it 30 m with
@@ -30,8 +30,8 @@ state's block that moves the state on, so each runs once, as the car is let go o
 | FINALEC | 10 | (3.5, 7.4, 8.1) | once each |
 
 So a fixed 2.0 gives every one 25 fps's spin. `ADD_TO_CAR_ROTATION_VELOCITY` isn't scaled by the time step; its one
-user (LA1FIN2) calls it every frame for 800 ms, so its turn grows with the frame rate: main.scm's own (#5055).
+user (LA1FIN2) calls it every frame for 800 ms, so its turn grows with the frame rate: main.scm's own (sa_modern#5055).
 
 **The change.** Under `#if defined(GTA_FIXES)`: the asked speed is scaled by `SCRIPT_ONE_OFF_TIME_STEP` (2.0, PC's
-25 fps frame in time steps, the name #5138 uses in script8.cpp) in place of `CTimer::GetTimeStep()`; at 25 fps
+25 fps frame in time steps, the name sa_modern#5138 uses in script8.cpp) in place of `CTimer::GetTimeStep()`; at 25 fps
 nothing changes.

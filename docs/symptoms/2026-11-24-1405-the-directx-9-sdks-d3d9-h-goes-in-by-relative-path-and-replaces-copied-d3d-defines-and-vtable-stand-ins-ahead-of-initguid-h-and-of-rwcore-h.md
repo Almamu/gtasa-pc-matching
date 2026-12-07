@@ -11,8 +11,8 @@ outside their home.
 **Try:** include `deps/dx90bsdk/sdk/Include/d3d9.h` (the DirectX 9.0b SDK's) by its relative path, as d3d9dxttex.c:2
 already did. It gives the same bytes under both compilers:
 
-- VC6 RenderWare: native.c:2 (mac, #4071) and rpanisot.c:12, which had a `D3DCAPS9` stand-in (sti, #4078).
-- cl 13: osw.cpp:12 and CustomCarEnvMapPipeline.cpp:9 (aud45, #4074).
+- VC6 RenderWare: native.c:2 (mac, sa_modern#4071) and rpanisot.c:12, which had a `D3DCAPS9` stand-in (sti, sa_modern#4078).
+- cl 13: osw.cpp:12 and CustomCarEnvMapPipeline.cpp:9 (aud45, sa_modern#4074).
 
 What changes with it:
 
@@ -26,11 +26,11 @@ What changes with it:
   (osw.cpp:11-12 and 49). The file's GUID `.rdata` run comes out as before.
 - **rwcore.h.** The SDK's d3d9 rwcore.h declares `_RwD3DDevice` only `#ifdef _D3D9_H_` (rwcore.h:3376-3378), so
   d3d9.h has to come before rwcore.h. A unit that gets rwcore.h from the precompiled header has already parsed it
-  without d3d9.h, so TexturePool.cpp keeps its own `extern "C"` copy, tagged `FAKEMATCH (#4061)`
+  without d3d9.h, so TexturePool.cpp keeps its own `extern "C"` copy, tagged `FAKEMATCH (sa_modern#4061)`
   (TexturePool.cpp:8-11 (at 9dc06b1e8)).
 
 Before trusting a copy's comment that the SDK lacks a declaration, grep the SDK's headers.
 CustomCarEnvMapPipeline.cpp's `extern "C"` `RwD3D9SetLight` and `RwD3D9EnableLight` said "not in the SDK's headers",
-but rwcore.h:3706 and 3709 declare both, and aud47 (#4081) dropped them. hom (#4083) dropped osw.cpp's copies of
-`RwD3D9DeviceSupportsDXTTexture`, `RwD3D9GetCurrentD3DDevice` and `RwD3D9ChangeVideoMode`, and xpr (#4086)
+but rwcore.h:3706 and 3709 declare both, and aud47 (sa_modern#4081) dropped them. hom (sa_modern#4083) dropped osw.cpp's copies of
+`RwD3D9DeviceSupportsDXTTexture`, `RwD3D9GetCurrentD3DDevice` and `RwD3D9ChangeVideoMode`, and xpr (sa_modern#4086)
 CustomPipelinesCommon.cpp's `RwD3D9SetMaterial` and four `_rwD3D9*` copies, for the same reason.

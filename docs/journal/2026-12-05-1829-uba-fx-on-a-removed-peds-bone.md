@@ -1,6 +1,6 @@
-# 2026-12-05: effects on a removed ped's bone don't read its freed matrices (GTA_FIXES, ubA, #4427)
+# 2026-12-05: effects on a removed ped's bone don't read its freed matrices (GTA_FIXES, ubA, sa_modern#4427)
 
-A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (#4427, comment 7442154497, (b) 2).
+A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (sa_modern#4427, comment 7442154497, (b) 2).
 The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Done.** `FxSystem_c::AttachToBone` points a system's parent matrix into the clump's HAnim matrix array. The gang

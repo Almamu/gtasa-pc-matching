@@ -11,7 +11,7 @@ LINK 7's image, the largest "no form" object in
 [vtx's group rule](2026-11-29-0628-the-first-function-that-stores-a-vtable-anchors-its-group-of-inline-virtuals-in-definition-order-and-each-member-waits-by-its-own-key.md)
 has nothing that holds them.
 
-**Try:** nof's rules (#3750 [7253436349](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7253436349);
+**Try:** nof's rules (sa_modern#3750 [7253436349](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7253436349);
 zsrv's scratch `fm/nof/t`, 22 real cl 13 black boxes, `/O2 /Gy /GX /MT /J`, a real `/Yc` + `/Yu` `.pch`, README.txt
 there). The model is Bmx's: a base with in-class `{}` and `{ return false; }` virtuals, a middle class with all four
 out of line, and the unit's class with an out-of-line constructor first (the anchor) and one function that waits.

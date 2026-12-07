@@ -1,6 +1,6 @@
 # 2026-11-12: CRope::Update, ScanWorld, GenericSave and Resolutions unchanged (na13)
 
-The rest of na13's six after RestoreWithJumpCut (#2042) and Process_DW_PlaneCam1. None of them matches; their comments
+The rest of na13's six after RestoreWithJumpCut (sa_modern#2042) and Process_DW_PlaneCam1. None of them matches; their comments
 gain what was tried.
 
 - `CRope::Update` (557530, 70 bytes): one or two stores to distinct globals after the loop leave all four spots alone,

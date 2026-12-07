@@ -6,7 +6,7 @@ Family: locals
 gMedicList[CTheZones::GetLevelPlayerIsIn()];`, and libGTASA's DWARF has a located local of a plain name on the line
 before the one that uses it, and our text has no local of that name. Android's text names the result.
 
-**Try:** name it as the DWARF does, on its own line, and use the name. nol6 (#3814) did that in streaming.cpp's five
+**Try:** name it as the DWARF does, on its own line, and use the name. nol6 (sa_modern#3814) did that in streaming.cpp's five
 `CStreaming::GetDefault*Model` functions (Cop, Medic, Ambulance, Fireman and FireEngine; streaming.cpp:2801, 2894,
 2900, 2906 and 2927):
 
@@ -24,7 +24,7 @@ nol6's located missing items whose name Android declares and uses once
 ([11-22-1543](2026-11-22-1543-a-dwarf-local-with-a-constant-that-our-text-lacks-entirely-is-byte-neutral-almost-always-so-sort-a-scans-hits-by-androids-use-count.md)),
 and check every one with its rows and try-func.
 
-**What a named copy costs (nol7, #3823).** nol7 took nol6's located missing items whose name Android
+**What a named copy costs (nol7, sa_modern#3823).** nol7 took nol6's located missing items whose name Android
 declares and uses at most three times, outside the count-fragile units and mobile-only code (143 of 219), and kept a
 local only when whole-file try-func was identical and libGTASA backed it: the located DIE at that line and scope, plus a
 row at the declaration line or a use row whose columns fit the name. 20 landed in 17 functions, all the same bytes. A
@@ -32,7 +32,7 @@ named copy of a call's result or a load folds away under cl 13, in tiny function
 CPools::GetEventPool().New(); return mem;`, Events.cpp:114-115, DWARF 73, `return mem;` on its own row 74:2;
 HasRecordingFileBeenLoaded's `Index`, record.cpp:596-597, whose `!=` is at row 1298:47) and in a big one
 (DoPathSearch's four, iRegionIndex, pNodeAddress, iNeighbourIndex and pLinkAddress, DWARF 1841-1861). Three kinds of
-backed declaration changed the bytes, at every position the DWARF scope allows, and were tagged `FAKEMATCH (#3818)`:
+backed declaration changed the bytes, at every position the DWARF scope allows, and were tagged `FAKEMATCH (sa_modern#3818)`:
 
 - **a float copy takes a stack slot.** CEntity::SetupLighting's `float LightMult` (553dc0, DWARF 1028, rows 1028:24 and
   1029:3) is 56 bytes off from +0 with `push ecx` for the slot, also written as a declaration then an assignment
@@ -48,7 +48,7 @@ backed declaration changed the bytes, at every position the DWARF scope allows, 
 
 The opposite case is a DWARF local with no location: DoPathSearch's `CandidateLink` (1714) has none. Android's form
 without it is 522 bytes off from +1d8, so our copy stays, tagged (pathfind.cpp:2302). A missing location doesn't
-mean the local was never set: `CandidateNode` (1713) has none either and is assigned on row 1850:19 (aud25, #3837). What
+mean the local was never set: `CandidateNode` (1713) has none either and is assigned on row 1850:19 (aud25, sa_modern#3837). What
 backs the tag is the rows. The index's load sits on the if's row 1863:11 (IsRegionLoaded inlined at 1863,
 FindLinkPointer at 1865), and no row marks an assignment of `CandidateLink`.
 Six unused CRGBA constants nol7 found aren't named copies. PC's bytes rule them out
@@ -56,7 +56,7 @@ Six unused CRGBA constants nol7 found aren't named copies. PC's bytes rule them 
 nol7's leads (PreRenderAfterTest's pTaskLeaveCar/pTaskDragPedFromCar, PlantsMgr's pAtomicModelInfo, TaskGoTo's two
 `gtp`, the 110 no-location items) are in `~/.cache/gtasa-pc/fm/nol7-result.txt`.
 
-**A fourth kind, and more of nol7's leads (nol9, #3830).** nol9 kept nol7's rule: a row at the declaration line, or an
+**A fourth kind, and more of nol7's leads (nol9, sa_modern#3830).** nol9 kept nol7's rule: a row at the declaration line, or an
 inlined call whose call line is that line
 ([11-20-0710](2026-11-20-0710-an-inlined-calls-call-line-places-an-assignment-and-locals-on-one-declaration-line-are-one-declaration.md)),
 and whole-file try-func identical. It added four, same bytes: `CVehicle::Render`'s `pModelInfo` (6d0e60, DWARF 880,
@@ -64,7 +64,7 @@ row 880:79; Android declares it ahead of mobile's FX-quality test, and PC's Rema
 FindUpgradeCB's `upgrade`, GetSpareHasslePosId's `testBits`/`res` (Vehicle.cpp:5271-5272, rows 8470:21; `res` has no
 location, folded into `if (!res)`), and SetEnvMapCoeffCB's `(RwReal)coeff / 1000.0f` (VehicleModelInfo.cpp:1758, row
 2697:58/64; without the cast `coeff` would be at 50, and aud25 notes `(float) coeff` fits as well). Three more changed
-the bytes and were tagged `FAKEMATCH (#3818)`:
+the bytes and were tagged `FAKEMATCH (sa_modern#3818)`:
 
 - **one named pointer copy changes an earlier x87 sequence's registers.** CPed::PreRenderAfterTest (5e65a0) with
   `pTaskLeaveCar` (7173) and `pTaskDragPedFromCar` (7180, in the else block, rows one tab deeper) is 2 bytes off at
@@ -75,7 +75,7 @@ the bytes and were tagged `FAKEMATCH (#3818)`:
   at +25a;
 - **a flag loop:** FxManager_c::FreeUpParticle's `bool8 done` (4a9400, DWARF 944, location list 0 then 1) as Android's
   `while (!done) { ...; if (!m_mustCreatePrts) done = ...; }` (rows 946:2, 953:7, 955:16) is 44 bytes off at +0, where
-  `push ebx/esi` replaces `esi/edi`. rck (#3935) later landed the flag with `if (...FreePrtFromSystem(pFxSys)) done =
+  `push ebx/esi` replaces `esi/edi`. rck (sa_modern#3935) later landed the flag with `if (...FreePrtFromSystem(pFxSys)) done =
   true;`, which the location list backs and cl 13 gives PC's bytes for
   ([11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)).
 

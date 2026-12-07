@@ -22,5 +22,5 @@ Automobile, Ped, Weapon, World, Heli, Bike), compiled with logging on, were the 
 **Learned:** see the symptom file of the same time. The node layout and the formula are in decompiling.md.
 
 **Next:** what `107a6041` checks before keeping a value on the stack; where in `107686ba`/`107355ee` the IL operands of a
-commutative operation get ordered (#2054's rule), which would make the operand-order question loggable too; the
+commutative operation get ordered (sa_modern#2054's rule), which would make the operand-order question loggable too; the
 scheduler's unit model (`dword_1089565c`, `1089567c`) behind cycles where a ready instruction isn't issued.

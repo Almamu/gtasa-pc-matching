@@ -1,6 +1,6 @@
-# 2026-12-04: going off the map no longer writes outside the visited-areas grid (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: going off the map no longer writes outside the visited-areas grid (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
-**Done.** The first of the SilentPatch fixes on #5007's list (SilentPatch for GTA SA, MIT, by Silent, used with his
+**Done.** The first of the SilentPatch fixes on sa_modern#5007's list (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission): its "territories fix", rewritten as plain source under `GTA_FIXES` in
 `CTheZones::GetCurrentZoneLockedOrUnlocked` (zones.cpp).
 
@@ -28,4 +28,4 @@ grid and the 2.5 KB after it (the reach of a byte index), then puts everything b
 | -3700, 0; -9000, -9000; 20000, 100 | a byte written past the grid | nothing written |
 | 0, -3700 | written some 200 bytes before the grid (outside what the probe compares), `ZonesRevealed` +1 | nothing written |
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

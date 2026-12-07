@@ -2,14 +2,14 @@
 
 Family: calls
 
-**Symptom:** a header change passes every usual gate and still breaks the link. #4221 (k16) made Debug.h's two
+**Symptom:** a header change passes every usual gate and still breaks the link. sa_modern#4221 (k16) made Debug.h's two
 `CDebug::DebugLine3D` overloads empty inlines, `static void DebugLine3D(const CVector &, const CVector &, UInt32,
 UInt32) {}`, like `DebugLog` (main's Debug.h:17), so that five code-less stand-ins (CRange2D/CRange3D::DebugShowRange,
 CPathFind::CheckGrid and Shutdown, CGlass::Update) could call them with no `if (0)`. build.py matched, try-func --all
 had 0 failed, cwprobe --full had every fragile function at shift 0, and `link7.py --compare` still gave 21 functions out
 of place in 14 objects. But on 648156ce9 link7 also gave (aud96, `fm/aud96/m1-compare.txt`):
 
-| link7 --compare | before, 41226c256 (doc61) | #4221, 648156ce9 | #4228, e7ada0d62 |
+| link7 --compare | before, 41226c256 (doc61) | sa_modern#4221, 648156ce9 | sa_modern#4228, e7ada0d62 |
 |-|-|-|-|
 | `.text` bytes in place | 89.82% | **19.75%** (0xd2bde of 0x42afd9) | 89.82% |
 | LINK's 0001 objects laid out as the original's | not measured | 716 of 883 | 716 of 883 |
@@ -29,7 +29,7 @@ in the exe calls DebugLine3D.
   right where the exe has the copy. DebugLog's is there: carctrl.cpp's call (main's carctrl.cpp:1964) leaves its copy
   at 4207d0, a lone `c3` that config/functions.csv lists as carctrl.cpp's `nullsub_222`. DebugLine3D had neither an
   out-of-line body (its calls would show) nor an inline one (cl 13 would have left the copy), so on PC its calls were
-  compiled out, and main has the stand-ins behind `if (0)` again with the overloads as declarations (#4228, aud96;
+  compiled out, and main has the stand-ins behind `if (0)` again with the overloads as declarations (sa_modern#4228, aud96;
   main's Debug.h:23-29, Range2D.cpp:50-53, Range3D.cpp:47-50, pathfind.cpp:2306-2315, glass.cpp:293-299).
 - **Why libGTASA's DebugLog says nothing here.** libGTASA's `_ZN6CDebug8DebugLogEPKcz` is a weak symbol only because
   it's variadic, which clang doesn't inline. A non-variadic empty inline leaves no symbol in libGTASA, and r15c drops
@@ -51,4 +51,4 @@ CheckGrid didn't keep k16's text either. Its walk over each node's links gives `
 and libGTASA's DWARF has no value for it. The count with the drawing behind `if (0)` (main's pathfind.cpp:650-655, `if
 (NumberAdjNodes == 0) { IsolatedNodes++; if (0) CDebug::DebugLine3D(...); }`) gives libGTASA's two kept loops and all
 three of libGTASA's DWARF facts (IsolatedNodes and bAssertAtEnd constant 0, Neighbours with no value), and it holds on
-PC. All seven #4216 tags stay. Kit: zsrv's scratch `fm/aud96/` (gates.sh, t/cg*.cpp, m1/f1/f2 logs).
+PC. All seven gtasa-windows-matching#18 tags stay. Kit: zsrv's scratch `fm/aud96/` (gates.sh, t/cg*.cpp, m1/f1/f2 logs).

@@ -1,6 +1,6 @@
 # 2026-11-10: CPed::KillPedWithCar's draft from 0x10c8 bytes to 0xfc4
 
-**Done:** reworked the draft of `CPed::KillPedWithCar` (`5f0360`, #237). It's now 0xfc4 bytes against the original's
+**Done:** reworked the draft of `CPed::KillPedWithCar` (`5f0360`, sa_modern#237). It's now 0xfc4 bytes against the original's
 0xfc0: the same instructions and blocks, but for one more stack slot (`sub esp, 0xcc`), which moves most `[esp+N]`, and
 one spot of scheduling in `ApplyForce`'s arguments.
 

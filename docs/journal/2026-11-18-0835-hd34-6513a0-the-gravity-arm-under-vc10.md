@@ -1,6 +1,6 @@
 # 2026-11-18: hd34, 6513a0: the gravity arm under VC10 (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. Following
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. Following
 hd33, I compiled the gravity block's else arm with VC10 in about twenty spellings and compared each with Steam's
 677940, stack offsets masked. Then I built the most Steam-backed text: Android's plain water getter, Steam's case
 order, one PULLOUT/CLOSE_OUTSIDE arm. I ranked it under cl 13 with each gravity form and logged its priorities. The

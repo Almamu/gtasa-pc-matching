@@ -1,4 +1,4 @@
-# 2026-11-16: lib7, RenderWare's float casts in libpng as a patch (#2745)
+# 2026-11-16: lib7, RenderWare's float casts in libpng as a patch (sa_modern#2745)
 
 **Done:** the last 9 libpng 1.0.12 functions left asm/: `png_set_filter_heuristics` (7d0df0), `png_set_cHRM` (7d1870),
 `png_set_gAMA` (7d1be0), `png_set_sRGB_gAMA_and_cHRM` (7d2220), `png_set_rgb_to_gray` (7d6030),

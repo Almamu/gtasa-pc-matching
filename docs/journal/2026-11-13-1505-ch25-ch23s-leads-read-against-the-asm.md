@@ -7,13 +7,13 @@ drafts get the forms the asm shows and a verdict on each generated variant.
 
 | draft | ch23's variant | is it what the asm shows? | kept |
 |---|---|---|---|
-| `CProjectileInfo::Update` (738b20, #329) | particle `for` as a `while`, 204 to 180 | no: the loop compiles the same; the count fell because the flare's `SetPosition` stopped inlining, and the original has it inline | pProjInfo assigned ahead of the active test (the original stores it before the `je`) |
+| `CProjectileInfo::Update` (738b20, sa_modern#329) | particle `for` as a `while`, 204 to 180 | no: the loop compiles the same; the count fell because the flare's `SetPosition` stopped inlining, and the original has it inline | pProjInfo assigned ahead of the active test (the original stores it before the `je`) |
 | `CCarCtrl::PickNextNodeRandomly` (42de80, #27) | `MAX(0, LanesToChooseFrom - 1)` as an assignment and an `if`, 461 to 449 | no: the original has the MAX's branchless form | the lane change as an if/else (`inc al` / `dec al` arms in the original), 358 to 343 |
 | `CVehicleModelInfo::PreprocessHierarchy` (4c8e60, #96) | the wheel block's arms swapped, 80 to 79 | yes: the original jumps on the bit set and falls into the clone | the swap, and `(flags & 0x200000) && pParentCloneAtomic` in that order |
-| `CustomPipeRenderCB` (5d9900, #225) | `transScale.y` stored ahead of `.x`, 154 to 153 | no: the original stores x, then y, in both blocks | nothing |
-| `CPlayerPed::FindWeaponLockOnTarget` (60dc50, #243) | vecForward member by member, 60 to 36 | no (ch23's own verdict) | pPad's NULL as an `else` after the two type tests: the pad's `cmp eax, esi; push esi`, 47 to 45 |
+| `CustomPipeRenderCB` (5d9900, sa_modern#225) | `transScale.y` stored ahead of `.x`, 154 to 153 | no: the original stores x, then y, in both blocks | nothing |
+| `CPlayerPed::FindWeaponLockOnTarget` (60dc50, sa_modern#243) | vecForward member by member, 60 to 36 | no (ch23's own verdict) | pPad's NULL as an `else` after the two type tests: the pad's `cmp eax, esi; push esi`, 47 to 45 |
 
-- `CWorld::TestForBuildingsOnTopOfEachOther` (563950, #174): the empty variadic `CDebug::DebugLog` with `&posn`
+- `CWorld::TestForBuildingsOnTopOfEachOther` (563950, sa_modern#174): the empty variadic `CDebug::DebugLog` with `&posn`
   keeps the vector's stores, but with an address handed on cl reloads `pNode->GetNextPtr()` after the inner loop
   and the original doesn't, so it isn't the form. In its comment.
 - Counts are differing instructions of this session's sequence diff (cam4's `sd.py` with relocated displacements

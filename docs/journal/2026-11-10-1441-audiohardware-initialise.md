@@ -1,6 +1,6 @@
 # CAEAudioHardware::Initialise matches
 
-From Android's `Initialise` (#113), with DirectSound in OpenAL's place: `EAXDirectSoundCreate8`, `GetCaps` into a `DSCAPS`
+From Android's `Initialise` (sa_modern#113), with DirectSound in OpenAL's place: `EAXDirectSoundCreate8`, `GetCaps` into a `DSCAPS`
 at 0xdac, `SetCooperativeLevel` on the window, the primary buffer's format (`sub_4d9640`, a placeholder) and
 `GetSpeakerConfig` into 0xda4. The channel count comes from the caps' free 3D buffers (`dwFreeHw3DAllBuffers`): 24 or
 more give up to 64, 7 of them for smooth fades, and fewer give 48 software channels. If the menu's

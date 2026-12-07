@@ -1,6 +1,6 @@
-# 2026-12-02: Windows Vulkan's SPIR-V for every flag set the renderer can ask for, packed (rv13, #4728)
+# 2026-12-02: Windows Vulkan's SPIR-V for every flag set the renderer can ask for, packed (rv13, sa_modern#4728)
 
-Follow-up of rv7's #4724/#4729 (the clang-built Windows exe's Vulkan, SPIR-V compiled on the host, the user's ruling
+Follow-up of rv7's sa_modern#4724/#4729 (the clang-built Windows exe's Vulkan, SPIR-V compiled on the host, the user's ruling
 of 2026-12-01). Its table was made from 80 flag sets recorded over a few runs, widened by `expand()` to 464 sets
 (713 modules, 3,712 KiB): a set no run had met got no shader.
 
@@ -38,10 +38,10 @@ of 2026-12-01). Its table was made from 80 flag sets recorded over a few runs, w
 **Verified** (the clang exe from `modern.py --link` with the scene hook applied, under wine 11 on lavapipe through
 `VK_DRIVER_FILES`, the registry's `Renderer` at `vulkan`, side-by-side.py's windows recipe with `$GTASA_PORT_LOG`):
 
-- every scene of side-by-side.py, lx43's new ones too (#4785): the grove ones (noon, evening, night, fog, rain, HUD),
+- every scene of side-by-side.py, lx43's new ones too (sa_modern#4785): the grove ones (noon, evening, night, fog, rain, HUD),
   car-close, skyline, the three shadow scenes, the menu, the env map scenes (cop car, casino, Flamingo), the
   restaurant's dual pass, the Four Dragons, underwater and the ten fx-* post effects, plus a free run (playtest.py's new game with the intro: the dialog, the menus, the intro cutscene, then walking and riding the bike through the streets with traffic and peds, a tunnel);
   `no precompiled SPIR-V` was never logged.
 
-**Left:** real GPUs and Windows itself (#4689/#4732); missions' effects beyond the scenes' are covered by the model
+**Left:** real GPUs and Windows itself (sa_modern#4689/#4732); missions' effects beyond the scenes' are covered by the model
 rather than by a run.

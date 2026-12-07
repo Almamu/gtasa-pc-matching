@@ -1,7 +1,7 @@
-# 2026-12-05: planes and helis damp their turning as at 25 fps at every frame rate (GTA_FIXES, fpsP, #4956)
+# 2026-12-05: planes and helis damp their turning as at 25 fps at every frame rate (GTA_FIXES, fpsP, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsAud's audit: the Skimmer climbs less after take-off at 140 fps (19 m against 24 at
-25 fps, with #5150/#5156).
+Part of sa_modern#4427 and sa_modern#4956, from fpsAud's audit: the Skimmer climbs less after take-off at 140 fps (19 m against 24 at
+25 fps, with sa_modern#5150/#5156).
 
 **The cause.** `CVehicle::FlyingControl` damps an aircraft's turn speed in its own axes. With a speed resistance on an
 axis (`vecSpeedRes`, which every plane's and heli's handling.cfg line has on most axes), the turn speed is multiplied

@@ -1,6 +1,6 @@
-# 2026-12-05: the handbrake rear steer turns in and straightens the same at every frame rate (GTA_FIXES, fpsK, #4956)
+# 2026-12-05: the handbrake rear steer turns in and straightens the same at every frame rate (GTA_FIXES, fpsK, sa_modern#4956)
 
-Part of #4427 and #4956: item J7 of fpsJ's static audit (the list is on #4956). The reference for these fixes is
+Part of sa_modern#4427 and sa_modern#4956: item J7 of fpsJ's static audit (the list is on sa_modern#4956). The reference for these fixes is
 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): a Monster on LS airport's south runway
@@ -31,5 +31,5 @@ while the handbrake is held, keeping `HB_REARSTEER_TURN_FRAC` (0.9) of their ang
 it, keeping `HB_REARSTEER_RETURN_FRAC` (0.9) a frame. Both are a frame's, not a time step's.
 
 **The change.** Under `#if defined(GTA_FIXES)`: the rear wheels keep `HB_REARSTEER_FRAC_PER_TIME_STEP` (0.9486833,
-the square root of 0.9) of their angle a time step, raised to the time step, as #4965's turn damping and #5152's
+the square root of 0.9) of their angle a time step, raised to the time step, as sa_modern#4965's turn damping and sa_modern#5152's
 smoother do, so at 25 fps nothing changes.

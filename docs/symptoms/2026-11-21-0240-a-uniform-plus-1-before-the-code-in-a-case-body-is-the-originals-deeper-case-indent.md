@@ -6,7 +6,7 @@ Family: tools
 characters before the code)`, and it reads like a base pointer one character longer than ours (`pHeli` for `pVeh`,
 [11-20-2353](2026-11-20-2353-a-member-loads-column-shows-which-pointer-it-was-read-through.md)).
 
-**Try:** check a statement in the same case that reads through no pointer first (ptr, #3650). The original indents a
+**Try:** check a statement in the same case that reads through no pointer first (ptr, sa_modern#3650). The original indents a
 case body one tab deeper than our text, a column in the rows, so every line of the body is +1 whatever it reads through,
 and a statement with no pointer has the same +1. In CCarCtrl::GetAIHeliToAttackPlayer (42f3c0) the +1 on the case
 bodies' `pVeh->AutoPilot.Mission = ...` stores was that, and they stay `pVeh`; only the FlightDirection lines and the
@@ -26,7 +26,7 @@ A read through a longer pointer at the start of a statement also gives +1 from i
 tell the two apart: when a pointer-free statement of the same case has the +1 too, take +1 as the case's indent and
 read only what's beyond it, growing along the line, as the pointer.
 
-**Braces round a case show the same way, and only a mixed switch tells (stc, #3762; brc, #3775).** A case body in
+**Braces round a case show the same way, and only a mixed switch tells (stc, sa_modern#3762; brc, sa_modern#3775).** A case body in
 braces, with the `{` one tab past the `case` label, also puts every statement of the body one tab deeper, and the
 DWARF can't show the braces: r15c lists a block's function statics at function level, and a case with no locals has no
 lexical block. So the columns are the only evidence. In `CStats::GetFatAndMuscleModifier` (559af0) they decide it. A

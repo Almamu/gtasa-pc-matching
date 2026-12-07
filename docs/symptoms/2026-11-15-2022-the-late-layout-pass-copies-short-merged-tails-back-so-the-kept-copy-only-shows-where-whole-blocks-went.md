@@ -11,8 +11,8 @@ the merge you'd predict would have removed it. The question is which copy cl kee
 the one nothing falls into, or the one after a `jmp`.
 
 **Try:** the order is fixed. The jump optimiser runs to its fixpoint first, and the late layout pass (`10761e35`) runs
-after it, in the same driver (`10756ee4`, read by #2602). Every copy the late pass made in these tests is still in the
-final code. Measured with the logging compiler plus the #2539 jump-list hook, on 15 small
+after it, in the same driver (`10756ee4`, read by sa_modern#2602). Every copy the late pass made in these tests is still in the
+final code. Measured with the logging compiler plus the sa_modern#2539 jump-list hook, on 15 small
 functions (`/home/owner/.cache/gtasa-pc/ida/tailm/kit/t1.cpp`-`t5.cpp`, notes in `ida/tailm/NOTES.md`):
 
 1. **`merge sunk` (tried at each `jmp`, in instruction order) always keeps the copy that falls into the jump's label.**
@@ -31,7 +31,7 @@ functions (`/home/owner/.cache/gtasa-pc/ida/tailm/kit/t1.cpp`-`t5.cpp`, notes in
    add esp, 8; ret` (18) was copied into both other arms, and so were a `__stdcall` tail (8) and an epilogue (1).
    Three calls (21, with the sum stopping at the third call) and a two-call tail under an EH frame (22) were not
    copied. The `call=` field of the `copy` line stayed 0 in every case tried, so "the copy refuses calls" (2026-11-15-0711,
-   #2231) is wrong for plain, `__stdcall`, pointer and EH-frame calls.
+   sa_modern#2231) is wrong for plain, `__stdcall`, pointer and EH-frame calls.
 
 So for a short tail, a `merge sunk` or a fallen-into `merge tail` that leaves a `jmp` behind is undone. Every arm ends
 up with its own copy, and the only trace of the merge is the order of the instructions inside each copy: sunk sinks
@@ -46,7 +46,7 @@ How to use it: for a short shared tail, look at where the arms' jcc's and table 
 the copy you want to keep the last-attached jump (written last, or threaded out of an inner `if`) or put it last
 before the join. A short tail the original has in every arm needs no work. For 627600 (FIXED_RHS's own
 `mov al, 3; jmp` after the table jump), the late copy can't bring it back, because the case's table entry goes into
-the kept copy and leaves no `jmp`. So the requirement stays as #2539 found it: FIXED_RHS's jump must be P at the
+the kept copy and leaves no `jmp`. So the requirement stays as sa_modern#2539 found it: FIXED_RHS's jump must be P at the
 switch's end label against both other `mov al, 3` copies. 6ee5a0's call tails are 92 instructions long, so the late
 copy doesn't apply, and its remaining difference is the registers of the sunk region. 68dc60's difference is where
 its store block is laid out (it falls into the shared `return NULL`), not which copy is kept.

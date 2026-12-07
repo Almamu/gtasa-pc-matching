@@ -1,7 +1,7 @@
 # 2026-11-15: fold1, the rest of 2026-11-07 to 2026-11-12's long files folded by hand
 
 **Done:** the other 63 long write-ups of 2026-11-07 to 2026-11-12 folded into decompiling.md as short points linking
-their files, which keep a `Folded into` line. With #2724 this folds every symptom file that was on main when fold1
+their files, which keep a `Folded into` line. With sa_modern#2724 this folds every symptom file that was on main when fold1
 started; only the three that other agents added since (2026-11-15-2241, 2254, 2259) are left, for the next fold.
 
 - **The logging compiler's sections**: what orders a commutative x87 op's operands as first measured from outside

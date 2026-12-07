@@ -1,4 +1,4 @@
-# 2026-11-21: lib12, the C runtime's commons placed by rows (#2745)
+# 2026-11-21: lib12, the C runtime's commons placed by rows (sa_modern#2745)
 
 **Done:** the C runtime's 37 common symbols at the end of `.bss` (c9c080-c9e000) leave asm/. `asm/bss/00c9c080_unk_c9c080.asm`
 (0x1f80 bytes) is gone; its `config/link.txt` entry stays, as the script places the rows from there.

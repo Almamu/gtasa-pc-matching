@@ -2,8 +2,8 @@
 
 **Done:** checked every accepted copy whose bytes another slot shares, for a name on the wrong one of the two. Three
 signals: which objects emit the symbol (`SELECT_ANY` COMDATs in `build/src/*.obj`) and whether one earlier in link order
-has a free slot with the same bytes (first definer, #1943); the order each object emits its functions in, against the
-order of its slots (#2020); and callers, as a reference from compiled code would already have made `build.py` fail on a
+has a free slot with the same bytes (first definer, sa_modern#1943); the order each object emits its functions in, against the
+order of its slots (sa_modern#2020); and callers, as a reference from compiled code would already have made `build.py` fail on a
 wrong name. Seven rows change; the build matches with all of them.
 
 | Address | Was | Now | Evidence |
@@ -15,7 +15,7 @@ wrong name. Seven rows change; the build matches with all of them.
 | 53c4e0 | asm (`sub_53C4E0`) | `std::_Ptr_cat<const CTask *const, const CTask *>`, Game.cpp | Game.cpp's `CPedAttractor::Shutdown` (`ms_tasks.clear()`, 53c8c0) instantiates it, and its object emits `deallocate` (53c4d0), `_Ptr_cat`, `_Destroy` in a row; Game.cpp links before PedAttractor.cpp |
 | 5e9f10 | the same `_Ptr_cat`, PedAttractor.cpp | asm (`sub_5E9F10`) | dropped for the same reason; see below for what it may be |
 | 61a130 / 61a2c0 | `~CPlayerRelationshipRecorder` / `Flush` | `Flush` / `~CPlayerRelationshipRecorder` | byte-identical (the destructor inlines `Flush`). cl writes a function after any callee defined below it, so `Flush` (Android defines it after the constructor and destructor, which call it) comes first, before `ClearRelationshipWithPlayer` at 61a150, and the destructor after the constructor (61a2a0), as our object has them |
-| 404820 / 404890 | `CPool<CDummy>` / `CPool<CBuilding>::GetJustIndex` | swapped | byte-identical (both classes are 0x38 bytes). IplStore.cpp's copies come class by class (#2020): `CBuilding`'s `GetJustIndex` then `GetSlot` (404850), `CObject`'s `GetSlot` (404870), `CDummy`'s `GetJustIndex` then `GetSlot` (4048c0) |
+| 404820 / 404890 | `CPool<CDummy>` / `CPool<CBuilding>::GetJustIndex` | swapped | byte-identical (both classes are 0x38 bytes). IplStore.cpp's copies come class by class (sa_modern#2020): `CBuilding`'s `GetJustIndex` then `GetSlot` (404850), `CObject`'s `GetSlot` (404870), `CDummy`'s `GetJustIndex` then `GetSlot` (4048c0) |
 
 **Scan results** (scripts below):
 - No decorated symbol is accepted at two addresses. The only repeated names are file-local statics
@@ -47,14 +47,14 @@ wrong name. Seven rows change; the build matches with all of them.
 - 4abc90 (Events.cpp, bare `ret`, free) between `CPedDamageResponse()` and `HasKilledPed`: an empty inline Events.cpp
   uses that our object doesn't emit (`~CPointRoute`, accepted in EventHandler.cpp at 4b8af0, is one candidate).
 - 4119c0 `CColBox()` vs 411b70 `CColPoint::GetPosition` (Collision.cpp, byte-identical, object order inverted): Collision.cpp
-  is held by an open pull request (#2019), so not looked at.
+  is held by an open pull request (sa_modern#2019), so not looked at.
 - Virtual functions referenced only from asm vtables (e.g. 43e2c0 `CEventAreaCodes::GetEventPriority` and 4b8320
   `CEventLeaderExitedCarAsDriver::GetEventType`) aren't checked by the build either, as the vtables are asm. Their names
   came from vtable slots when they were accepted, so they're left.
 
 **Learned:** a wrong name on a byte-identical copy survives only where nothing compiled refers to it: a call or a data
 reference from src/ would have made the link put the call on the wrong copy. So the audit only needs the unreferenced
-copies. Object order alone flags many inversions that aren't misnames (our objects emit some copies elsewhere, #1943):
+copies. Object order alone flags many inversions that aren't misnames (our objects emit some copies elsewhere, sa_modern#1943):
 a swap is only worth making where it makes both slots fit their neighbours, as at 61a130 and 404820.
 
 **Next:** 572eb0 confirms Android's by-value `GetSlot`. The maintainer may want functions.csv to move 572eb0 to Frontend.cpp and

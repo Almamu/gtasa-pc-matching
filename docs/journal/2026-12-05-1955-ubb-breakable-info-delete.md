@@ -1,6 +1,6 @@
-# 2026-12-05: a breakable model's info is freed as the char array it was made as (GTA_FIXES, ubB, #4427)
+# 2026-12-05: a breakable model's info is freed as the char array it was made as (GTA_FIXES, ubB, sa_modern#4427)
 
-A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (#4427, comment 7442154497,
+A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (sa_modern#4427, comment 7442154497,
 (b) 5). The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Done.** `BreakableStreamRead` (Objects/BreakObject.cpp) reads a breakable geometry's plugin data into one block made

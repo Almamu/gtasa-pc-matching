@@ -1,4 +1,4 @@
-# 2026-12-04: CJ's shooting lines on mouse and keyboard (GTA_FIXES, from SilentPatch, spG, #5007)
+# 2026-12-04: CJ's shooting lines on mouse and keyboard (GTA_FIXES, from SilentPatch, spG, sa_modern#5007)
 
 **Done.** SilentPatch's "CJ's shooting dialogue lines now play also when using the keyboard and mouse, not only when
 using the gamepad auto-aim" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain
@@ -14,4 +14,4 @@ at `7427EF` (1.0 US) to save `pTargetEnt` and wraps the `Say` at `74281A` to fal
 `m_pMouseLockOnRecruitPed`, and the `SHOOT` line plays when that is a ped (the silenced pistol still says nothing). The
 original test is in the `#else`.
 
-**Next.** #5007's list: the passengers' comments on running peds over.
+**Next.** sa_modern#5007's list: the passengers' comments on running peds over.

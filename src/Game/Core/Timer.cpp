@@ -1,6 +1,6 @@
-// FAKEMATCH (#4918): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
+// FAKEMATCH (gtasa-windows-matching#35): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
 // own ahead of its functions than ours, so the one precompiled header's inlines its functions use were ready for
-// them (their copies and the functions come out in the original's order); which header gave it isn't known (#4885)
+// them (their copies and the functions come out in the original's order); which header gave it isn't known (gtasa-windows-matching#34)
 #include "../../Game/Audio/AEUserRadioTrackManager.h"
 #include "Timer.h"
 #include <windows.h>
@@ -8,7 +8,7 @@
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 
-// The numbers left bare in this file (#4452) are the milliseconds a second (the performance counter's ticks a
+// The numbers left bare in this file (gtasa-windows-matching#32) are the milliseconds a second (the performance counter's ticks a
 // millisecond, the frame rate, GTA_FIXES' elapsed milliseconds), as Android has them
 
 struct TimerDefinition

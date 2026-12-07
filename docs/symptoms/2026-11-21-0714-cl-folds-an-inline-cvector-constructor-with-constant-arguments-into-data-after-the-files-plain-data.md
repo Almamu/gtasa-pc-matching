@@ -7,7 +7,7 @@ defines later in the text.
 
 **Try:** define it as Android does, a `CVector` built with constant arguments, anywhere in the file. cl 13 folds the
 inline constructor into a value, puts the object in `.data`, and writes the file's folded objects after its plain
-`.data`, whatever the definition order. datG (#3679) placed two runs this way (#2746):
+`.data`, whatever the definition order. datG (sa_modern#3679) placed two runs this way (sa_modern#2746):
 
 ```cpp
 // Heli.cpp: Android's, here (its Heli.cpp:59). ... a file's folded objects come after its plain .data:

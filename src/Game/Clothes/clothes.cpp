@@ -18,10 +18,10 @@
 #include "../Task/Task.h"
 #include <stdlib.h>
 #include <string.h>
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (84fe70-84ff10, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 
-// The numbers left bare in this file (#4452): the rule file's keywords' lengths ("rule" 4, "end" 3) and the tattoos'
+// The numbers left bare in this file (gtasa-windows-matching#32): the rule file's keywords' lengths ("rule" 4, "end" 3) and the tattoos'
 // numbers 1 to 8
 
 // stat indices (their names aren't in the DWARF)
@@ -138,7 +138,7 @@ void CClothes::LoadClothesFile()
     };
     ClothesLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
-    // RV (#3296): libGTASA's whitespace is a function-local static (DW_OP_addr, 259), but PC builds it on the stack,
+    // RV (gtasa-windows-matching#16): libGTASA's whitespace is a function-local static (DW_OP_addr, 259), but PC builds it on the stack,
     // and `static const char[]` gives other bytes (sta, rvn, 2026-11-21)
     const char whitespace[] = " \t,";
     s_native fd;

@@ -1,9 +1,9 @@
-# 2026-12-01: Entity.obj's CRect::Add in place, loadingscreen.h out of the eighth `.pch` (#4475)
+# 2026-12-01: Entity.obj's CRect::Add in place, loadingscreen.h out of the eighth `.pch` (sa_modern#4475)
 
 **Done:** Entity.obj's last copy out of order, CRect::Add (5327f0), is in place, with the same bytes and `.bss`. The
 lever is the `.pch` list (the user's go-ahead of 2026-12-01 for measured `.pch`-list changes, as standing approval (2)
 has it for the maintainer's agents) plus two copies-only include lines (12:43Z ruling). The proposal is `rw1`'s
-(#4475 7290975304); this lands it on main 679c12c5f with the full gates.
+(sa_modern#4475 7290975304); this lands it on main 679c12c5f with the full gates.
 
 - `src/Game/precompiled_vtimer.h` (VTIMER_PCH_UNITS: AEUserRadioTrackManager, Entity, Frontend, PostEffects):
   - loadingscreen.h out. It brought sprite2d.h and so Rect.h into the `.pch`, so CRect::Add's copy came out at Rect.h's
@@ -42,4 +42,4 @@ count-fragile function); `gen-ide.py --check` 0.
 objcmp: the four VTIMER objects differ only in cl's numbered labels (`$L`/`$T` EH funclets and unwind tables). Every
 function in them has the same bytes and relocations at the same offsets (Entity 194, AEUserRadioTrackManager 109,
 Frontend 78, PostEffects 100); Frontend and PostEffects only reorder unselected copies, and Frontend's one row
-(CMousePointerStateHelper(), FAKEMATCH #4262) is unchanged.
+(CMousePointerStateHelper(), FAKEMATCH gtasa-windows-matching#20) is unchanged.

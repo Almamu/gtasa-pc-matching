@@ -1,10 +1,10 @@
 # 2026-11-17: s1f, 6513a0's two picks are fixed by code that already matches
 
 **Done:** CTaskUtilityLineUpPedWithCar::ProcessPed (6513a0) is unchanged (54 in the `try-func --diff` sequence count),
-notes only. Checked #3034's requirement: the water block's GetPosition() pointer has to be picked before the byte
+notes only. Checked sa_modern#3034's requirement: the water block's GetPosition() pointer has to be picked before the byte
 constant that takes ebx, or that constant's priority has to fall to 9 or below.
 
-**Learned:** with s1's per-block priority hook (#2451's rule), both priorities come from blocks whose code is already
+**Learned:** with s1's per-block priority hook (sa_modern#2451's rule), both priorities come from blocks whose code is already
 the original's:
 - the byte constant is the exception state 4 (`mov ebx, 4` ahead of matCar's first call, `mov [state], bl` after
   matNew's destructor). Its prio is 13 = 7 + 7 - 1: one store in each of two blocks that reference 7 ranges, minus
@@ -17,7 +17,7 @@ more likely made z live across the bike block's pointer, as the integer probe do
 constant's pick. With Android's `= vecOffset` and the probe, the copies differ only in stack offsets.
 
 For the coordinator's two questions: the function is over 100 blocks, since x and y's 5-range drop takes the group
-path and the per-range hooks see only z, bIsUpsideDown and one later range. #3038's goto form adds no block here. A
+path and the per-range hooks see only z, bIsUpsideDown and one later range. sa_modern#3038's goto form adds no block here. A
 label with one predecessor merges into it, and a label that both arms reach is the join itself. The GetPosition arm
 (B80) reaches the copy block first in every form, so the call arm (B81) keeps its end kill (1074fc36).
 

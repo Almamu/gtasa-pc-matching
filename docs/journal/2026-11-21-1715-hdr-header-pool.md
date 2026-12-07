@@ -7,7 +7,7 @@
   (Android's `defsites.py --all`, cached in build/header-pool). It extends pay's `pool.txt` and cnt's `dwdiff.py`
   (Camera.cpp's and Stats.cpp's units only) to all 139 headers. Mobile-only names are filtered out, and so are
   removals of what PC's code or data defines, moves between headers and scope-only differences (`--all` shows them).
-- `tools/count-windows.py` sweeps the four functions crU's sweep (#3697) and the order breaks added to the list:
+- `tools/count-windows.py` sweeps the four functions crU's sweep (sa_modern#3697) and the order breaks added to the list:
   StencilShadows.cpp's 710d50, carai's 41da30, carctrl's 42f3c0 and streaming's 4087e0.
 
 **Learned:** the windows on d86537224, top-of-file shifts -12..+12 (`#` keeps):

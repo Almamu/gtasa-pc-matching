@@ -10,14 +10,14 @@
   counter for the RLE loop (the original copies numRLE into the counter inside the if). Left: meshRLECount's and the bone
   offset's scratch registers swapped.
 - `_rwD3D9RasterSetFromImage` (8001e0): 79 -> 37 lines (30 -> 9 masked). The compressed flag read through
-  RASTEREXTFROMRASTER(raster) makes VC6 keep rasExt itself in edi, as the original does (#1950's macro effect); image
+  RASTEREXTFROMRASTER(raster) makes VC6 keep rasExt itself in edi, as the original does (sa_modern#1950's macro effect); image
   set after that test; the lock flags initialised first; `raster != raster->parent`.
 
 **Left as they were**
 - `RpSkinCreate` (7c75b0): the add order follows the size's register (spilled in the original); no form of the sums
   moves it. `_rpWorldPipelineOpen` (75e310) and `_rwD3D9DecompressDXT3` (81ea70) are allocator cases, not operand
   order. `CameraBuildPerspClipPlanes` (7ee740): reordering its corner loop makes VC6 stop with no object and no
-  message (note in its comment). 7ef1f0 and 7ed670 are scheduler cases (#2296), and 7c90d0, 81e720 and 761170 differ
+  message (note in its comment). 7ef1f0 and 7ed670 are scheduler cases (sa_modern#2296), and 7c90d0, 81e720 and 761170 differ
   by far more than an operand order: not taken.
 
 **Learned**

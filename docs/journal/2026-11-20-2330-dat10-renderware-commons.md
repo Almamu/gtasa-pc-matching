@@ -1,4 +1,4 @@
-# 2026-11-20: dat10, RenderWare's commons placed by rows (#2746)
+# 2026-11-20: dat10, RenderWare's commons placed by rows (sa_modern#2746)
 
 **Done:** build.py and data-rows.py place C commons (symptom 2026-11-20-2330-a-c-common-*). Eight commons of six
 RenderWare files are placed in the linker's commons area:

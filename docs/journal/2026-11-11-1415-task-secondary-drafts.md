@@ -1,6 +1,6 @@
 # 2026-11-11: TaskSecondary.cpp's drafts worked against the asm
 
-**Done:** twelve of TaskSecondary.cpp's sixteen drafts (#266) match: `CTaskSimplePutDownEntity`'s default constructor
+**Done:** twelve of TaskSecondary.cpp's sixteen drafts (sa_modern#266) match: `CTaskSimplePutDownEntity`'s default constructor
 (691990), `CTaskComplexGoPickUpEntity`'s `CreateNextSubTask`, `ControlSubTask` and `CreateFirstSubTask` (691ae0, 691d50,
 693610), `CTaskSimpleDuck`'s `MakeAbortable`, `ControlDuckMove`, `SetMoveAnim` and `ProcessPed` (692100, 6923f0, 6939f0,
 694390), and `CTaskSimpleHoldEntity`'s `StartAnim`, `DropEntity`, `ChoosePutDownHeight` and `ProcessPed` (692ff0, 6930f0,

@@ -8,7 +8,7 @@ lines, or a control head and its body on one line, which is layout. A few are an
 can't tell which.
 
 **Try:** read where each kind of row sits. clang puts a store's row at its `=`, a compare and branch at the
-condition's first character, and an increment or decrement at its operator. sjc (#4050) sorted rsw12's 3673
+condition's first character, and an increment or decrement at its operator. sjc (sa_modern#4050) sorted rsw12's 3673
 split/joined residuals that way: 2660 are one wrapped statement and 311 a head and body on one line (layout). It landed
 39 statements in 16 functions, each checked by an exact r15c splice of the landed text, with the same bytes.
 Each row below was re-read:

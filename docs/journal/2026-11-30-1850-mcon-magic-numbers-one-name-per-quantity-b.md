@@ -1,8 +1,8 @@
-# 2026-11-30: (mcon) magic numbers: one name per quantity, part B (#4621, part of #4452)
+# 2026-11-30: (mcon) magic numbers: one name per quantity, part B (sa_modern#4621, part of gtasa-windows-matching#32)
 
 ## Done
 
-Part A (#4622) explains the method. In short, it starts from a scan of the numeric `#define`s that the #4452 commits
+Part A (sa_modern#4622) explains the method. In short, it starts from a scan of the numeric `#define`s that the gtasa-windows-matching#32 commits
 added, grouped by value. Names merge only where their uses show the same quantity. Each use switches to the owning
 header's name where its file already reaches that header. An alias left with no users is dropped. No `#include` is
 added.

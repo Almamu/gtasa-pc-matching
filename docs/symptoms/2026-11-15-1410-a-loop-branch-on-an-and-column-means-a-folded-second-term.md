@@ -14,5 +14,5 @@ keyword's column for one test, and for `&& true`, `|| false` and `|| flag` too. 
 when the `&&`'s right-hand term is one LLVM folds away later: a local `bool f = true;`, a GNU statement expression, or
 the same test repeated (`*p != '\0' && *p`). So the original's condition has a second term. cl 13 folds a constant
 flag before it makes any code, so on PC the term must be a real second read. `while (*pNewStringChars != '\0' &&
-*pNewStringChars)` matched 71a220 (FAKEMATCH #2647, as the term's text isn't known). An `if (*p)` round the loop
+*pNewStringChars)` matched 71a220 (FAKEMATCH sa_modern#2647, as the term's text isn't known). An `if (*p)` round the loop
 doesn't work instead: cl gives it and the loop's test one shared load.

@@ -7,7 +7,7 @@ near the top of its block. Android's text has `T x = k;`, and ours declares the 
 never assigns that constant at all.
 
 **Try:** add the initialiser, after the two checks below, and keep it only where whole-file try-func is identical. cro
-(#3944) scanned every local with a constant location entry in a matched function: 3,482 locals in 1,668 functions. It
+(sa_modern#3944) scanned every local with a constant location entry in a matched function: 3,482 locals in 1,668 functions. It
 compiled all 269 of Android's units with r15c and compared each local's constant entries with libGTASA's. Android's
 text gives the same entries for 2,832 of them and different ones for 817. cro added `= k` in 14 functions, all with
 the same bytes. These include `CAESoundManager::Service`'s `ContenderSoundVolume` (AESoundManager.cpp:565),
@@ -47,7 +47,7 @@ whose entries Android's own text doesn't reproduce. For 285 of them, Android's c
 for example `GetDefaultCopCarModel`'s `desiredCopCar`, 0x20b from +0x18. Each of those is a constant assignment that
 both texts lack or place somewhere else.
 
-**The second round (cro2, #3957).** cro2 sorted cro's 817 locals by where libGTASA's first constant range starts. It
+**The second round (cro2, sa_modern#3957).** cro2 sorted cro's 817 locals by where libGTASA's first constant range starts. It
 starts at the declaration's own program point when the instruction before the range belongs to a line above `decl_line`
 and the one at its start to a line at or after it. There were 66 such locals with no initialiser in ours and 173 that
 ours already initialises. For the other 509 the range starts later (`~/.cache/gtasa-pc/fm/cro2/tri1.txt`). For the 66,
@@ -56,11 +56,11 @@ locals in 22 functions that way, each with the same bytes. Fifteen are audio loc
 0`). One is `CRenderer::ScanSectorList`'s `i` (Renderer.cpp:1054), which is 5 over [+0x14,+0x172) and then 4. Ours set
 `i = 5;` just before the loop, and a splice of that gives no such range, so it is now `int32 i = 5;`.
 
-Two more locals are tagged #3818, because the backed form changes bytes that PC's bytes don't rule out:
+Two more locals are tagged sa_modern#3818, because the backed form changes bytes that PC's bytes don't rule out:
 
 - `CAEVehicleAudioEntity::ProcessPlayerTrainBrakes`' `fLinearSpeed` (DIE 9543) is 0 over [+0x20,+0x42). That is
   Android's `= 0.0f` with no else, and ours sets it in an if/else, which gives no such range. Android's form is 29 bytes
-  off from +0xf (AEVehicleAudioEntity.cpp:6925-6929). aud36 (#3969) re-ran the trial and saw why: cl 13 loads the
+  off from +0xf (AEVehicleAudioEntity.cpp:6925-6929). aud36 (sa_modern#3969) re-ran the trial and saw why: cl 13 loads the
   0.0 constant at the top, an `fld` of it after the GetPad call. That is scheduling, not a store PC's bytes leave out,
   so the tag is right and an RV note would not be
   ([11-22-1800](2026-11-22-1800-pcs-bytes-rule-a-dwarf-local-out-only-when-cl-13-would-keep-it-at-every-place-its-scope-allows.md)).
@@ -69,7 +69,7 @@ Two more locals are tagged #3818, because the backed form changes bytes that PC'
 
 One more escaping address got an RV note. `CFont::ProcessCurrentString`'s `PreviousColourTokenUsed` (1526) is 0 from
 +0x3c, and its address goes to `ParseToken`. As an initialiser it is 716 bytes off from +0x11 (font.cpp:1204-1207).
-aud36 (#3969) re-ran that trial: the initialiser's store joins the zero stores at the top, ahead of the colour copy.
+aud36 (sa_modern#3969) re-ran that trial: the initialiser's store joins the zero stores at the top, ahead of the colour copy.
 PC stores `mov byte [esp+0xf], 0` at 71a24c, after the colour copy and FirstWord's `mov bl, 1`, beside
 LastWordEndx's zero. The slot is the same, so what PC's bytes show is the store's place, and the RV note is right. The
 range didn't pick a form there anyway. Under r15c, ours, an assignment after the colour copy, also starts it at
@@ -80,7 +80,7 @@ is the same program point, and cro2 found the same for the streaming `radius` lo
 (`WeaponReload`'s `SoundID`, whose body in libGTASA is mobile's, `IsRespondingToEvent`'s `b` at +0xa against +0x14,
 `PlayIdleAnimations`' `bFoundAnim`), nothing was changed.
 
-**The third round (cro3, #3966): ranges that start later than the declaration.** cro3 took cro2's 509 locals whose
+**The third round (cro3, sa_modern#3966): ranges that start later than the declaration.** cro3 took cro2's 509 locals whose
 constant range starts after the declaration's own program point (416 outside Vehicles/, in about 311 functions). It
 found first that the tool it began with moves the starts. `tools/line-diff.py --keep` compiles our body under `#line`
 directives with joined statements, and its objects put constant range starts a few bytes away from a plain compile's.
@@ -118,7 +118,7 @@ altogether, so which form the original had is unknown. The other leads are in `~
 loops where ours folds the local to a `const_value`, starts a statement apart, extra later constants, and
 `PreprocessClothesDesc`'s `j` and `k`, whose lists are each other's.
 
-**The fourth round (cro4, #3973): the functions that didn't compile, and the statement shapes the ranges show.**
+**The fourth round (cro4, sa_modern#3973): the functions that didn't compile, and the statement shapes the ranges show.**
 cro4 brought in brc's prelude and shim kit (the PC-only names and mobile signatures a function needs in Android's file)
 without moving a line of the function. Its `kit/sx4.py` replaces the nearest blank line above Android's definition
 with an `#include` of the prelude, and puts an `#include` of the postlude on a new line after our body. There are no
@@ -169,12 +169,12 @@ The plain initialisers were `FlyAIPlaneInCertainDirection`'s `HeightDiff = 50.0f
 `fShotHeading = 0.0f` (2198, 0 over [+0x26,+0x2b4)) (carctrl.cpp:1021, roadblocks.cpp:332,
 AEVehicleAudioEntity.cpp:4102-4103, specialfx.cpp:1820, Weapon.cpp:1752). `fMaxVolume`'s last range (-12.0f) starts
 at +0x1ce in libGTASA and 12 bytes later in the splice with or without the change, so that entry stays apart. The
-leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged #3547, and there
+leads are in `~/.cache/gtasa-pc/fm/cro4-result.txt`. `ReportCollision` (4dba10) is tagged sa_modern#3547, and there
 libGTASA's `bBottomedOut` = 1 and `SurfaceB` = 0x43 both start at +0x22c, so a placement that gives both might pay that
 tag. `StreamZoneModels`' `i`, garages' `C` and `NumCarsInGarage`, `DrawFadeState`'s `state` and `timer`,
 `CalculateNewVelocity`'s `fRate` and the CustomBuilding pipelines' `passMask` stay undetermined.
 
-**The fifth round (flt, #3982, and lds20, #3976): mobile bodies matched by instruction.** flt took the constant
+**The fifth round (flt, sa_modern#3982, and lds20, sa_modern#3976): mobile bodies matched by instruction.** flt took the constant
 initialisers the earlier rounds skipped in the fleet's folders (Vehicles, Task, Peds). In a function whose r15c code
 isn't libGTASA's, because mobile edited the body, the range's start offset can't be compared directly. Map it by
 instruction instead. flt's `ctx.py` (`~/.cache/gtasa-pc/fm/flt/kit/`) prints the instructions round a range's start in
@@ -198,7 +198,7 @@ gives no range, the initialiser is backed. Each list and start instruction below
   the first call after the prologue (71:2), and then R6. The splice of `int BytesRead = 0;` gives that list and the
   parent's text doesn't (AudioEngineInit_overlay.cpp:442).
 
-**The sixth round (cro5, #3996): range starts mapped by instruction diff.** cro5 took the 147 locals cro3 and cro4
+**The sixth round (cro5, sa_modern#3996): range starts mapped by instruction diff.** cro5 took the 147 locals cro3 and cro4
 had set aside because the r15c code isn't libGTASA's, and made flt's method automatic. `al.py` and `al2.py`
 (`~/.cache/gtasa-pc/fm/cro5/kit/`) align our splice object with libGTASA by a difflib over funcdiff's two instruction
 listings, with branch targets and pc-relative offsets masked, and map each libGTASA range start to ours. A start that
@@ -227,7 +227,7 @@ with the same bytes, each re-spliced with the exact landed text. Each list below
 cro5's leads are `AddAudioEvent`'s `fFrequency = 1.0f` at the PED_DRIVE_OVER block's top, script8's a/b/c/d line form
 (libGTASA's b and d are 1.0f) and `LoadMissionText`'s `bRead*` stores (`~/.cache/gtasa-pc/fm/cro5-result.txt`).
 
-flt also left a lead on cro4's `FlyAIPlaneInCertainDirection` (423000), and aud38 (#3993) has since landed it.
+flt also left a lead on cro4's `FlyAIPlaneInCertainDirection` (423000), and aud38 (sa_modern#3993) has since landed it.
 `HeightDiff` (10579) is 50.0f over [+0x300,+0x33e), and the first row after the DIE is the `vcmpe` of `Speed <
 TakeOffSpeed` at 10583:7, four lines down. Ours had that test five lines after the declaration, with `HeightDiff =
 50.0f;` again at the top of the take-off arm. A splice with the arm's assignment dropped gives the same list, so the

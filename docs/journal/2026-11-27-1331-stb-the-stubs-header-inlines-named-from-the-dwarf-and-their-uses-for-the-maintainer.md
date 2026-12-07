@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (stb) the stubs' header inlines, named from the DWARF, and their uses for the maintainer
+# 2026-11-27: sa_modern#3751 (stb) the stubs' header inlines, named from the DWARF, and their uses for the maintainer
 
 **Asked (maintainer, 2026-11-27):** take pchc's 16-byte stubs (docs/symptoms/2026-11-27-1141-*). For each one, name
 the header inline it is and find a real use in our sources, then land whole units. List any stub whose only use would

@@ -1,6 +1,6 @@
-# 2026-11-23: #3750 (ord) operator names, mid-file includes and a reorder sweep after hdrstop
+# 2026-11-23: sa_modern#3750 (ord) operator names, mid-file includes and a reorder sweep after hdrstop
 
-**Asked:** the functions still out of place after #3905 (`#pragma hdrstop`), grouped by cause, and the biggest groups
+**Asked:** the functions still out of place after sa_modern#3905 (`#pragma hdrstop`), grouped by cause, and the biggest groups
 fixed by source moves that keep every gate.
 
 **Baseline** (d2eb199e5, built in this worktree, `matches`): `link7.py --compare` 611 of 11810 functions out of place in
@@ -11,7 +11,7 @@ fixed by source moves that keep every gate.
 - *Sweep under hdrstop.* `reorder.py --hoist --keep-sides --time 120` over the 121 units left (cpy2's and the open
   pull requests' files aside: AEPCBankLoader, carai, replay, PedGroup, Frontend, TaskAttack, WaterLevel, Automobile,
   PlayerPed, Shadows, sprite2d, carctrl, pathfind, Camera, Renderer, hud, specialfx, DamageMgr, handlingMgr, and the
-  VC6 files batextur.c and palquant.c). Only AudioEngineInit_overlay.cpp got better (4 to 1): #3905's timing opened
+  VC6 files batextur.c and palquant.c). Only AudioEngineInit_overlay.cpp got better (4 to 1): sa_modern#3905's timing opened
   nothing else.
 - *Mid-file includes block the search.* reorder.py doesn't move a function past an `#include`. Vehicle.cpp had six
   in the middle (Boat.h, Floater.h, WaterLevel.h twice, Bike.h, skidmarks.h, TimeCycle.h); with them moved up to the
@@ -66,9 +66,9 @@ check-build-tools 0 problems. None of the units touched has a count-fragile func
 
 - Not swept, for other work in them: cpy2's files (replay.cpp with its five mid-file includes, Automobile.cpp,
   WaterLevel.cpp, PlayerPed.cpp, TaskAttack.cpp, carai.cpp, PedGroup.cpp, Frontend.cpp, AEPCBankLoader.cpp, Shadows.cpp,
-  sprite2d.cpp) and the files of open pull requests #3985 and #3989 (carctrl.cpp, pathfind.cpp, Camera.cpp,
+  sprite2d.cpp) and the files of open pull requests sa_modern#3985 and sa_modern#3989 (carctrl.cpp, pathfind.cpp, Camera.cpp,
   Renderer.cpp, hud.cpp, specialfx.cpp).
-- After this branch was opened, the same sweep (with both fixes) over the files #3985 and #3989 had held back,
+- After this branch was opened, the same sweep (with both fixes) over the files sa_modern#3985 and sa_modern#3989 had held back,
   now on main: Camera.cpp (31, `--time 300`), carctrl.cpp 17, TaskCollisionResponse.cpp 17, specialfx.cpp 8,
   pathfind.cpp 6, Renderer.cpp 4 and hud.cpp 3 find no better order. A `--dry-run` of cpy2's TaskAttack.cpp (40),
   Automobile.cpp (10), PlayerPed.cpp (6) and WaterLevel.cpp (5) finds none either, nor does replay.cpp (5) with its

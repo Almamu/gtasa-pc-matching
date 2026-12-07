@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** an if/else-if chain whose join needs a float on the x87 stack. The original loads it at the end of each arm
 (no shared load at the join), from its stack home (`fld [esp + N]`) in some arms and as the constant (`fld
 [__real@...]`) in the other. The draft loads the constant once after the join. `cTransmission::CalculateDriveAcceleration`
-(6d05e0, #282): fMult's 1.0f, homed in nFasterCheat's dead slot in the first two gear branches, a constant in the third.
+(6d05e0, sa_modern#282): fMult's 1.0f, homed in nFasterCheat's dead slot in the first two gear branches, a constant in the third.
 
 **Seen:** a `fMult = 1.0f;` written inside an arm is always folded to `fld 1.0f` at that arm's end, and the declaration's
 initialiser is the def that reaches the join through the home. So

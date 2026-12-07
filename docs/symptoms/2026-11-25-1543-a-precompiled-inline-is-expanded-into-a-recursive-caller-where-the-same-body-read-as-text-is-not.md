@@ -6,9 +6,9 @@ Family: calls
 `CStreaming::RequestModel(index + RESOURCE_ID_TXD, flags)`, and RequestModel calls it) is expanded in place where the
 original calls its out-of-line copy (407100). Only when the body sits in a header the unit precompiles: the same text
 in the `.cpp` is left as a call, and so is the header body when the unit is built without the precompiled header.
-Seen in CStreaming::RequestModel (4087e0), FAKEMATCH #3258 (streaming.cpp:153, Streaming.h:319).
+Seen in CStreaming::RequestModel (4087e0), FAKEMATCH sa_modern#3258 (streaming.cpp:153, Streaming.h:319).
 
-**Try:** hdr (#4131, 2026-11-25) measured the three builds:
+**Try:** hdr (sa_modern#4131, 2026-11-25) measured the three builds:
 
 - body in Streaming.h, built `/Yu` (Streaming.h is in precompiled.h): RequestModel differs, RequestTxd expanded;
 - body in Streaming.h, built with `GTASA_PCH=0`: streaming.cpp 0 failed;
@@ -36,7 +36,7 @@ precompiled part. Where C2 skips the recursion check for a precompiled body hasn
 The rule: if a unit's `.bss` order needs a header precompiled, an inline the original called out of line can't have
 lived in that header's precompiled text.
 
-**Issues:** #3258 stays open: its placement half is now backed (pch2, #3258's comment), its names half has no
+**Issues:** sa_modern#3258 stays open: its placement half is now backed (pch2, sa_modern#3258's comment), its names half has no
 evidence either way.
 
 **Update (rtx, 2026-11-26):** there is no recursion check to skip. A precompiled partner in RequestModel's call cycle

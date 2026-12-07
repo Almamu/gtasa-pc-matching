@@ -1,6 +1,6 @@
-# 2026-12-06: the entry-exit stack takes no fifth entry (GTA_FIXES, fixH, #4427)
+# 2026-12-06: the entry-exit stack takes no fifth entry (GTA_FIXES, fixH, sa_modern#4427)
 
-A write past an array in PC's own code that soakE left (#4427, comment 7457638898). The matching builds don't define
+A write past an array in PC's own code that soakE left (sa_modern#4427, comment 7457638898). The matching builds don't define
 `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CEntryExitManager::AddEntryExitToStack` (0x43e410) pops the stack when the player goes back out through the

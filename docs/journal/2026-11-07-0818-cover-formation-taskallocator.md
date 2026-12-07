@@ -1,6 +1,6 @@
 # 2026-11-07: cover.cpp's chunk, with formation and the task allocators
 
-**Done:** #269 covers three of Android's files, so its functions went where Android keeps them: `src/Game/Task/cover.cpp`,
+**Done:** sa_modern#269 covers three of Android's files, so its functions went where Android keeps them: `src/Game/Task/cover.cpp`,
 `src/Game/Task/TaskAllocator/formation.cpp` and `src/Game/Task/TaskAllocator/taskallocator.cpp`. 86 of the 88 match. `CCover::Update`
 (`6997e0`) is a draft, 6 bytes off, and `sub_69BB30` stays in asm.
 
@@ -8,7 +8,7 @@
 and `MAX` macros where Android has `CMaths`, and the original keeping `bDoAnyWay` as a static at `c1a554`. PC's cover direction is
 `ATan2(...) * (256.0f / TWOPI)`, without the wrap Android's has, and `CanAccomodateAnotherPed` keeps Android's second test the way
 round it is, a non-null second ped counting as room. Update reads `floor`, not `floorf`, twice per clamp, and returns at once in
-replay playback. `DoLineCheckWithinObject` needs its dot products as z + (x + y) (#907). `CFormation`'s cover points use
+replay playback. `DoLineCheckWithinObject` needs its dot products as z + (x + y) (sa_modern#907). `CFormation`'s cover points use
 `GetBoundSphere().m_vecCentre` for the box offset, which Android leaves uninitialised in `FindCoverPoints`.
 
 **Decided:** `sub_69BB30` is `mov eax, [ecx]; ret` with no references, so there's no evidence which class's getter it is. It stays

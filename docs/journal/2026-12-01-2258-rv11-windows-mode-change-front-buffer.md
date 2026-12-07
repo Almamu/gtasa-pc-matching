@@ -1,4 +1,4 @@
-# 2026-12-01: the clang Windows exe's colour filter after a resolution change (rv11, #4780)
+# 2026-12-01: the clang Windows exe's colour filter after a resolution change (rv11, sa_modern#4780)
 
 Reported by the user playing the clang Windows exe (win1's `tools/modern.py --link` build, Vulkan on the Intel HD 630,
 1920x1080 desktop): after setting the resolution in the menu, in play "a rectangle is lit up properly and the rest is
@@ -31,23 +31,23 @@ monitor's size). The camera only took the new size at the next frame's `CameraSi
 kept the old mode's size: 1024x1024 from 800x600. The colour filter drew only over that rectangle of a 1920x1080
 frame. From 640x480 (1024x512) it also copied a clipped screen and stretched it. On the way down, the front buffer was
 too large, which shows nothing wrong. The renderer doesn't matter: GL and Vulkan both draw the front buffer as the
-game sizes it. The Linux port already had this fix in its own `CSettings__SetCurrentVideoMode` (osw_linux.cpp, #4637).
+game sizes it. The Linux port already had this fix in its own `CSettings__SetCurrentVideoMode` (osw_linux.cpp, sa_modern#4637).
 The Windows exe compiles PC's osw.cpp, which has no such step.
 
 **Fix.** `PortWindowSetVideoMode` (window_win32.cpp) sends the mode's own `WM_SIZE` last, as D3D9's window of the
 mode's size would.
 
-**With #4778** (rv10's real display mode change, merged while this was under way), checked with its port changes and
+**With sa_modern#4778** (rv10's real display mode change, merged while this was under way), checked with its port changes and
 no fix of mine: when the display really changes, the window covers a monitor of the mode's size, the system's `WM_SIZE` has
 the mode's size, and the camera followed at every change (1024x768, 1280x1024, 640x480). On its borderless path
 (`GTASA_PORT_BORDERLESS=1` here; also a mode of the desktop's own size, or a failed change) the bug is the same as on
 main: 640x480 -> 1280x1024 drew most of the frame darker, and 800x600 -> 1280x1024 left a darker band right of 1024,
-with the trace's camera one mode behind. So the fix is still needed after #4778, whose `PortWindowSetVideoMode` now ends with the `SendMessageA`; after a
-real change the extra `WM_SIZE` changes nothing. (With #4778 the D3D9 list's index 0 is the
+with the trace's camera one mode behind. So the fix is still needed after sa_modern#4778, whose `PortWindowSetVideoMode` now ends with the `SendMessageA`; after a
+real change the extra `WM_SIZE` changes nothing. (With sa_modern#4778 the D3D9 list's index 0 is the
 desktop's windowed mode, and my hook picked it for 1920x1080. The menu offers only full-screen modes, so those
 changes aren't counted.)
 
-**After the fix, on main with #4778** (rebuilt, `GTASA_PORT_BORDERLESS=1`, Vulkan and OpenGL): 640x480, 1280x1024,
+**After the fix, on main with sa_modern#4778** (rebuilt, `GTASA_PORT_BORDERLESS=1`, Vulkan and OpenGL): 640x480, 1280x1024,
 800x600 and 1280x1024 again. The camera is the new mode's size at each change, and the frames are evenly filtered, with
 no band or rectangle. 0 faults in every wine run.
 
@@ -55,7 +55,7 @@ no band or rectangle. 0 faults in every wine run.
 have the camera at the new size at each change (osw_linux.cpp's `rsCAMERASIZE`), with no lit rectangle. It was
 already fixed there and is unchanged.
 
-**#4741 (gray WASTED frames):** no link found. This bug is persistent after a mode change, not intermittent, and the
+**sa_modern#4741 (gray WASTED frames):** no link found. This bug is persistent after a mode change, not intermittent, and the
 front buffer's size has nothing to do with a death.
 
 **Learned:** a front-buffer quad that is too small shows up as a sharp edge at 1024 (or 512/2048) pixels: the next

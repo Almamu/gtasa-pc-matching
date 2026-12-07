@@ -1,7 +1,7 @@
-# 2026-11-22: #3750 (ord3) definitions in the original's emission order in 9 more files, and what holds the rest back
+# 2026-11-22: sa_modern#3750 (ord3) definitions in the original's emission order in 9 more files, and what holds the rest back
 
 **Done:** `reorder.py --dry-run` over the 142 files still out of order on 878f4f3b0 (every one but PlayerPed.cpp and
-TaskAttack.cpp, which inl4 has for #3751), smallest first, and `--rounds 2` on Vehicle.cpp, Camera.cpp,
+TaskAttack.cpp, which inl4 has for sa_modern#3751), smallest first, and `--rounds 2` on Vehicle.cpp, Camera.cpp,
 VehicleModelInfo.cpp, Shadows.cpp and entryexits.cpp. Nine files came out better and their orders are in: Camera.cpp
 71 to 68 (no guard renamed, and every count-fragile function of the unit kept its bytes), TaskEmergencyServices.cpp 4 to
 1, pickups.cpp 12 to 10, train.cpp 4 to 2, TaskGoTo.cpp 14 to 12, Ped.cpp 22 to 21, TaskCollisionResponse.cpp 22 to 21,

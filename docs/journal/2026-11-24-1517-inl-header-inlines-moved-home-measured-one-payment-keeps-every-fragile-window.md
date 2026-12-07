@@ -1,11 +1,11 @@
-# 2026-11-24: #3750 (inl) header inlines moved home, measured: 79 keep their bytes, and one payment keeps every fragile window
+# 2026-11-24: sa_modern#3750 (inl) header inlines moved home, measured: 79 keep their bytes, and one payment keeps every fragile window
 
 **Asked:** measure moving home the functions our `.cpp` files define that Android has as header inlines (ord7's scratch
 `hinl.py`, said to be 386), after the maintainer's rule that inlines outside their own `.h` are most likely wrong and
 move the counts. Check the list, move what keeps the bytes in a scratch branch, measure the order, the count-fragile
 windows and the `.bss`, and say whether one combined payment brings every fragile window back. Land nothing.
 
-**Baseline:** main at d7b56e3c7 (#4086), `matches`. `link7.py --compare`: 295 of 11810 functions out of place in 98
+**Baseline:** main at d7b56e3c7 (sa_modern#4086), `matches`. `link7.py --compare`: 295 of 11810 functions out of place in 98
 objects, 0 of 16173 COMDATs taken from an object whose run of code isn't the original's, `.bss` 240 of 240 objects
 laid out as the original's. ord7's scratch `sweep.py` (raw, before any reorder): 282, `.bss` out of order 0.
 
@@ -39,7 +39,7 @@ hand for the rest), each with our body:
   ~CHudColours, GenPointInTriangle, SpeedFXManualSpeedForThisFrame, CPad's SetMapPadOneToPadTwo and SetDebugCamPC,
   GetDecisionMakerTypes (ord7's);
 - the three a `.cpp` defined `inline` (Game.cpp's CTaskSimpleFight::Shutdown and Main.cpp's
-  CHeli::GetNumberOfHeliSearchLights, both FAKEMATCH #4061, and Vehicle.cpp's CVehicle::GetHeightAboveRoad), and
+  CHeli::GetNumberOfHeliSearchLights, both FAKEMATCH sa_modern#4061, and Vehicle.cpp's CVehicle::GetHeightAboveRoad), and
   TaskGangs.cpp's in-file class CTaskLeanOnVehicle, moved to TaskGangs.h ahead of CTaskComplexPassObject, where Android
   has it.
 
@@ -98,17 +98,17 @@ exits 0, `gen-ide.py --check` 0.
 
 - **All at once**, as measured: the 79 moves, the three removals as the payment, the two `.bss` fixes, and then
   `reorder.py` over the units whose order changed (AEStreamingChannel.cpp, script.cpp and script10.cpp each went 0 to
-  1). Two FAKEMATCH #4061 sites go with it (Game.cpp's Shutdown, Main.cpp's GetNumberOfHeliSearchLights), and so do the
+  1). Two FAKEMATCH sa_modern#4061 sites go with it (Game.cpp's Shutdown, Main.cpp's GetNumberOfHeliSearchLights), and so do the
   stale header comments that say PC has these out of line. In batches, each batch would need its own payment, because
   the windows move with the total. Only this combination has been checked.
 - **Skip:** SetInputOccured and InputHowLongAgo (PC's are out of line), the 9 implicit destructors, Android's
   GetHeightAboveRoad body, and the 37 other-overload rows.
-- The zero initialisers are a form (#3296's class K), not a declaration. They're on main already elsewhere, but say so
+- The zero initialisers are a form (gtasa-windows-matching#16's class K), not a declaration. They're on main already elsewhere, but say so
   in the PR.
 
 ## Left
 
 - The PR itself, if the maintainer wants it (the branch was kept local).
-- Re-measure on the main of the day: #4091 and anything after it can move the windows.
+- Re-measure on the main of the day: sa_modern#4091 and anything after it can move the windows.
 - Scratch: scratchpad/inl/ (`census.py`, `mover.py`, `objscan.py`, `andonly.py`, `keys.sh`, `notes.md`, the sweeps and
   window maps), backed up to ~/.cache/gtasa-maintainer/inl/ with the whole diff as `inl-all.patch`.

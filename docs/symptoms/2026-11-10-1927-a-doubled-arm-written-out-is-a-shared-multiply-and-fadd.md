@@ -8,7 +8,7 @@ Family: floats
 arm then has `test al, 2` / `je` around a lone `fadd st(0), st(0)` before the shared `fsubr [member]; fstp [member]`.
 Ours, with the doubling in a local (`fSub = ts * C; if (cheats) fSub *= 2.0f; x -= fSub;`), has `fld st(0); faddp st(1)`
 and keeps the result on the stack with `fst` where the original stores it and loads it again for the next test. Seen in
-`CBmx::ProcessAI` (6c1470, #275), the AI's pedalling decay, where a bike on car cheats loses it twice as fast.
+`CBmx::ProcessAI` (6c1470, sa_modern#275), the AI's pedalling decay, where a bike on car cheats loses it twice as fast.
 
 **Try:** an `else if` chain with each arm written out, the doubled one as a `* 2.0f` after the constant:
 

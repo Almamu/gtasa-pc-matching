@@ -10,7 +10,7 @@ with dummy statements because VC6's scheduler had no log.
 
 **Try:** `tools/logging-cl.py --vc6 ... /d2Fgout.log file.c` now writes cl 13's `sched`, `sched region`, `sched node` and
 `sched cycle` lines for VC6 too (docs/decompiling.md#vc6s-scheduler). What they show: a region is node 0 and 81 more;
-the nodes that emit nothing are printed `#611 paren` (the front end's bracket, a float cast or a one-use float local's
+the nodes that emit nothing are printed `sa_modern#611 paren` (the front end's bracket, a float cast or a one-use float local's
 value), and each takes an issue slot and delays what depends on it by a cycle (`g = (a[0] * b) + a[1];` issues its
 `fadd` in cycle 6, without the bracket in 5). In `RwMatrixRotateOneMinusCosineSine` (7f1d00) the first region ends at
 `fld ST(2)` after `mRotate.right.y`'s store, with 29 `paren` nodes in it. Not every bracket is one: `(a[1])` as `fadd`'s

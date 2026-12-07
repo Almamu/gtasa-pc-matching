@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
 Family: locals
 
 **Symptom:** one more header symbol ahead of Camera.cpp (`CPad::ResetAverageWeapon`'s declaration out of its `#ifdef`,
-#2195) and `CCam::ProcessArrestCamOne` (518500) swaps its two loads again (5 bytes in try-func, 9 in the linked exe),
+sa_modern#2195) and `CCam::ProcessArrestCamOne` (518500) swaps its two loads again (5 bytes in try-func, 9 in the linked exe),
 though `TheText` was at 28, in the middle of its window. The other symbol it follows, the `BUSTED` string literal, was
 at 0: each Camera.cpp draft accepted since 2026-11-13-0054 had moved it (it counts every declaration ahead of the
 function in the file), and nothing watched it.
@@ -25,6 +25,6 @@ for the numbers and `try-func.py` against a matching build for each count.
 moved ahead of a small CCamera function moves only gHandShaker (6 per function); the `CameraPadN` lines ahead of
 gHCM's `extern` move gHCM and the string; declarations after gHCM's `extern` move only the string. The layout since
 this file: the CHandShaker block ahead of `ProcessVectorTrackLinear(float)` (gHandShaker 56 to 44) and sixteen
-`ArrestPadN` declarations after gHCM's `extern` (the string 0 to 16, FAKEMATCH #2205). HeliChaseCam's window is 13
+`ArrestPadN` declarations after gHCM's `extern` (the string 0 to 16, FAKEMATCH sa_modern#2205). HeliChaseCam's window is 13
 wide, so it can't have more than 6 of room both ways; it's left at 10 (3 fewer, 9 more), as headers mostly grow. After
 any accept in Camera.cpp check all four numbers, the string's too.

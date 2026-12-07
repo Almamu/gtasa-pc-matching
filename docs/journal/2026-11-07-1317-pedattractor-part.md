@@ -1,6 +1,6 @@
-# 2026-11-07: PedAttractor.cpp's attractors, manager registration and vectors (#235, part)
+# 2026-11-07: PedAttractor.cpp's attractors, manager registration and vectors (sa_modern#235, part)
 
-**Done:** took 0x5edcf0 to the end of `Game/Peds/PedAttractor.cpp` (the rest of #235, 0x5e9680 to 0x5edcf0, stays free).
+**Done:** took 0x5edcf0 to the end of `Game/Peds/PedAttractor.cpp` (the rest of sa_modern#235, 0x5e9680 to 0x5edcf0, stays free).
 68 functions match: `CPedAttractor`'s constructor, `SetTaskForPed`, `RegisterPed`, `BroadcastArrival` (`sub_5eef80`) and
 `BroadcastDeparture`; the ten subclasses' constructors, `GetType`s, deleting and base destructors and
 `CPedPizzaAttractor::GetHeadOfQueueWaitTime`, with their vtables; `CPedShelterAttractor::GetDisplacement`,
@@ -18,7 +18,7 @@ and the public one tests `IsPedRegisteredWithEffect` as a bool.
 **Decided:** `CPedTaskPair` stays in `PedGroup.h` (Android has it in `PedAttractor.h`) with Android's constructors added, and
 `PedAttractor.h` includes `PedGroup.h`: moving it would have pulled `<vector>` and `Entity.h` into 18 files. `2DEffect.h`'s
 `#define QT_TRIGGER_SCRIPT 5` became Android's `ePedQueueType`. `ms_tasks` and `ms_displacements` stay declared only, as
-vectors have destructors (PR #548), which leaves the `const CTask *` and `CVector` vector constructors (`5edd10`, `5edd20`)
+vectors have destructors (PR sa_modern#548), which leaves the `const CTask *` and `CVector` vector constructors (`5edd10`, `5edd20`)
 in asm: nothing else in the file uses them.
 
 **Next:** `RestoreStuffFromMem`: find what keeps the original from folding `GetSlot`'s NULL into the flag test. The free

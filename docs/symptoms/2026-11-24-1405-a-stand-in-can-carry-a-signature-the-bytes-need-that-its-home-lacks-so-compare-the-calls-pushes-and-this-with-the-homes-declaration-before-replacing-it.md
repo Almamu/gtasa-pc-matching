@@ -3,14 +3,14 @@
 Family: calls
 
 **Symptom:** a .cpp declares its own class or prototype in place of a header's (a stand-in), and the 2026-11-24 ruling
-counts it as a declaration outside its home. sti (#4078) replaced 66 class stand-ins in Game.cpp, 32 in Main.cpp and
+counts it as a declaration outside its home. sti (sa_modern#4078) replaced 66 class stand-ins in Game.cpp, 32 in Main.cpp and
 dozens more with their home headers, with the same bytes. But with some homes included, the callers' code changes,
 or the call no longer compiles as the exe has it.
 
 **Try:** before replacing a stand-in, check that the home's declaration gives the call the exe makes: the arguments
 pushed, `this` or none, the return type the caller uses. Where they differ, the stand-in carries something the bytes
 need. Its home would have to change, and that renames a matched symbol, so the stand-in stays, tagged. sti's cases,
-all `FAKEMATCH (#4061)` and all re-checked by aud47 (#4081):
+all `FAKEMATCH (sa_modern#4061)` and all re-checked by aud47 (sa_modern#4081):
 
 - **An argument the home has and the call doesn't push.** Main.cpp's `CShadows` (Main.cpp:55-63) declares
   `RenderStaticShadows()` and `RenderStoredShadows()` with no parameter, as PC's calls push none. Shadows.h takes a

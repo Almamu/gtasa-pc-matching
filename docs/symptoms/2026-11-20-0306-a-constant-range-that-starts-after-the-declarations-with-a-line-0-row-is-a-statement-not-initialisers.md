@@ -8,7 +8,7 @@ posZ, normX, normY and normZ are each `=0` from 0x46b354 to the end, after the o
 line-0 row. Initialisers on their declarations (`float posX = 0.0f, ...`) give the same value from 8 bytes earlier
 and no line-0 row.
 
-**Try:** a statement after the declarations. dst (#3535) put three candidates through the splice test (vdep's
+**Try:** a statement after the declarations. dst (sa_modern#3535) put three candidates through the splice test (vdep's
 `var.py`): initialisers, `posX = posY = posZ = 0.0f; normX = normY = normZ = 0.0f;` and six separate stores. One chained
 statement gives the six ranges and the line-0 row, and libGTASA has one more line than Android between `shutTime`
 (2457) and `iNumVals` (2460), so it's one line. Same bytes:
@@ -38,7 +38,7 @@ where a dead store is one symbol off a count-fragile form it can decide one (Rep
 
 A range that starts at the first instruction after a call is the same case without the line-0 row. CWeapon's
 DoTankDoomAiming and DoDriveByAutoAiming have `BestDist` constant from +0x8a and +0xc8, after FindObjectsInRange and the
-`nNum` sum. The assignment there gives those offsets, and Android's initialiser gives +0x16 and +0x22, so two #3818 tags
-became plain notes (aud32, #3932). CVehicle::DoTailLightEffect's `colR` starts right after an inlined Sqrt, and rck
-(#3935) took that tag off the same way
+`nNum` sum. The assignment there gives those offsets, and Android's initialiser gives +0x16 and +0x22, so two sa_modern#3818 tags
+became plain notes (aud32, sa_modern#3932). CVehicle::DoTailLightEffect's `colR` starts right after an inlined Sqrt, and rck
+(sa_modern#3935) took that tag off the same way
 ([11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).

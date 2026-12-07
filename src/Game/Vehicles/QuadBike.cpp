@@ -21,7 +21,7 @@
 
 #include "Bike.h"
 
-// The numbers left bare in this file (#4452) are tuning: the quad's air resistance, the wheelie and stoppie balance,
+// The numbers left bare in this file (gtasa-windows-matching#32) are tuning: the quad's air resistance, the wheelie and stoppie balance,
 // the lean rates and the speed caps are Android's literals too; the stick's dead zone for mouse steering and the
 // mouse's clamp in the air are PC's own
 
@@ -147,7 +147,7 @@ static const float QUAD_MOUSE_STEER_RETURN_LIMIT = 0.35f;
 // real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ae0)
 static const float QUAD_MOUSE_STEER_RETURN_RATE = 0.98f;
 
-// the mouse is read through CPad::GetAmountMouseMoved(), as in CBike's (#1207): reading NewMouseControllerState
+// the mouse is read through CPad::GetAmountMouseMoved(), as in CBike's (sa_modern#1207): reading NewMouseControllerState
 // directly loads the lean's product the other way round
 void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
 {

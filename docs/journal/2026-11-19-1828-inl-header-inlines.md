@@ -1,7 +1,7 @@
-# 2026-11-19: inl, CEntity's, CBaseModelInfo's and CVector2D's inline bodies back in their headers, paid by Android's Rect.h and Vector2D.h members (#3042, #3043, #3052, part of #3051)
+# 2026-11-19: inl, CEntity's, CBaseModelInfo's and CVector2D's inline bodies back in their headers, paid by Android's Rect.h and Vector2D.h members (sa_modern#3042, sa_modern#3043, sa_modern#3052, part of sa_modern#3051)
 
-**Done** (rebased on 0febdb515): following the maintainer's ruling on #3045 (inline bodies live in their class's own .h or .cpp), every body of
-#3042, #3043 and #3052 is where libGTASA's DWARF and Android have it, and the full build matches.
+**Done** (rebased on 0febdb515): following the maintainer's ruling on sa_modern#3045 (inline bodies live in their class's own .h or .cpp), every body of
+sa_modern#3042, sa_modern#3043 and sa_modern#3052 is where libGTASA's DWARF and Android have it, and the full build matches.
 
 - `CBaseModelInfo::GetBoundingBox` (BaseModelInfo.h:122) and `IsVisibleFromDistance` (94) in the class, with Android's
   `#include "../Collision/ColModel.h"` in BaseModelInfo.h; the 27 copies in .cpp files and AtomicModelInfo.cpp's go.
@@ -32,7 +32,7 @@ tree gave PedGroup 20-25 more, Camera 18-20 and 25, AEPedSpeechAudioEntity anyth
   Rect.h units only at 4 more, so 15.
 - Each unit's fragile function then matches (`try-func.py` on all eleven units), and so does the full build.
 
-**Not done: `operator*(const CVector &, const CVector &)` (#3051).** In Vector.h it's 7 more symbols ahead of
+**Not done: `operator*(const CVector &, const CVector &)` (sa_modern#3051).** In Vector.h it's 7 more symbols ahead of
 `AudioEngine` in AEPoliceScannerAudioEntity.cpp's unit. Its FinishedPlayingScannerDialogue (4e6c30) keeps its two loads'
 registers only with -3 to +5 or +34 to +45 there (a top-of-file sweep of that unit; pads just ahead of the
 `AE_PS_*` globals, every fourth count from 0 to 60, move nothing), and FromCross's in-class body already takes 2, so 9 doesn't fit. Paying it
@@ -45,5 +45,5 @@ read was compared with Android's header of the same name for functions ours neve
 those units and not in Stats or the audio units, which is what let the units be paid separately. The police unit only
 follows what comes ahead of AudioEngine.h, so additions to Vector2D.h and Rect.h (after it, or not read) don't reach it.
 
-**Next:** #3051's operator* waits for a backed removal ahead of AudioEngine.h. #3382's ColStore.h and
+**Next:** sa_modern#3051's operator* waits for a backed removal ahead of AudioEngine.h. sa_modern#3382's ColStore.h and
 GenericGameStorage.h bodies aren't touched here (their .bss).

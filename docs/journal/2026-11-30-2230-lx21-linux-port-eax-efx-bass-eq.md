@@ -1,8 +1,8 @@
-# 2026-11-30: Linux port: PC's EAX on OpenAL Soft's EFX, the radio's bass EQ, levels measured (lx21, #4455, #4631)
+# 2026-11-30: Linux port: PC's EAX on OpenAL Soft's EFX, the radio's bass EQ, levels measured (lx21, sa_modern#4455, sa_modern#4631)
 
 **Done** (all in `port/linux/audio/dsound_openal.cpp` and `port/linux/include/prerelease/dsound.h`; nothing in `src/`):
 
-- **EAX as EFX (#4455).** A 3D buffer's `QueryInterface(IID_IKsPropertySet)` now gives a property set that takes the
+- **EAX as EFX (sa_modern#4455).** A 3D buffer's `QueryInterface(IID_IKsPropertySet)` now gives a property set that takes the
   EAX 4.0 properties PC sets: `EAXCONTEXT_PRIMARYFXSLOTID` (FXSlot0, the only slot), FXSlot0's
   `EAXREVERB_ENVIRONMENT` and `EAXREVERB_ROOM`, and the source's `EAXSOURCE_ROOM`. FXSlot0 is one EFX auxiliary slot
   with an `AL_EFFECT_EAXREVERB`; an environment loads Creative's preset for it from OpenAL Soft's `efx-presets.h` (the
@@ -13,7 +13,7 @@
   without EAX. Only `EAXDirectSoundCreate8`'s device has it (not the movies' `DirectSoundCreate8`).
 - **Why not AL_EXT_EAX:** OpenAL Soft 1.24.3 in nix exports no `EAXSet`/`EAXGet` (its EAX emulation is a Windows-only
   build option), so the port maps the four properties PC uses itself.
-- **The radio's bass EQ (#4631).** `SetFX` takes DirectSound ParamEq effects on a `DSBCAPS_CTRLFX` 16-bit buffer
+- **The radio's bass EQ (sa_modern#4631).** `SetFX` takes DirectSound ParamEq effects on a `DSBCAPS_CTRLFX` 16-bit buffer
   while it isn't playing (`DSERR_INVALIDCALL` otherwise, as DirectSound), `GetObjectInPath` hands out an
   `IDirectSoundFXParamEq` per band, and `SetAllParameters` checks the DMO's ranges (so `InitialiseEQ`'s zeroed
   `BASS_EQ_NORMAL` bands are refused and the bands stay at the DMO's flat defaults, as on PC). The bands are cookbook
@@ -58,12 +58,12 @@ bwrap with a private /dev and /run/udev, on a private Xvfb):
   option on), which runs PC's `SetBassEQ` and `InitialiseEQ` on the cutscene's stream (`SetFX` and both bands taken at
   15.15 s). Before it (5-14 s) the two waves' bands are equal to 0.1 dB; after it (16-28 s) the boosted run is
   +4.8 dB at 40 Hz, +4.6 at 80, +3.8 at 125, +3.0 at 180, +2.0 at 250, +0.5 at 500 and 0 from 1 kHz up.
-- Levels and panning (#4631's second part), harness with the game's listener (`InitialisePrimaryBuffer`): a 2D
+- Levels and panning (sa_modern#4631's second part), harness with the game's listener (`InitialisePrimaryBuffer`): a 2D
   buffer at 0 mB is unity; a 3D buffer at 0 mB ahead is -5 dB per channel, 90° right -0.8 dB right / -15.3 dB left,
-  behind -8 dB; `+x` is the right channel. Not compared with Windows: wine's dsound isn't Windows', so that is #4651.
+  behind -8 dB; `+x` is the right channel. Not compared with Windows: wine's dsound isn't Windows', so that is sa_modern#4651.
 
 Matching gates (nothing in `src/` changed): see the PR.
 
-**Left:** #4651 (3D levels and panning against Windows' DirectSound, needs a Windows machine). On PC the reverb was
+**Left:** sa_modern#4651 (3D levels and panning against Windows' DirectSound, needs a Windows machine). On PC the reverb was
 heard only with an EAX card on the hardware 3D path; the port gives it on the software path's 48 channels, as such a
 card would (documented).

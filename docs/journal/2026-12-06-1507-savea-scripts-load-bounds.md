@@ -1,6 +1,6 @@
 # 2026-12-06: SCRIPTS' load bounds the globals' size, the mission flag, the swaps, the scripts and their PCs (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CTheScripts::Load` takes the size of the globals, `OnAMissionFlag` (an offset into them), the building swaps' building indexes and models, the invisibility settings' pool indexes, the anim groups' models, the number of running scripts and each script's index, PC, GOSUB stack, base address and depth from the save with no test. `DoScriptSetupAfterPoolsHaveLoaded` connects LOD pairs from saved object handles and uses what `GetAt` gives. A broken or edited save wrote past `ScriptSpace` and the script arrays, read past the pools and model infos, and started the VM at addresses outside the script space.
 

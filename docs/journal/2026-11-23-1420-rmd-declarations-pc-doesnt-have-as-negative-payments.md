@@ -2,7 +2,7 @@
 
 **Asked:** list the declarations in the precompiled header (and Streaming.h, Pool.h) whose function or data PC doesn't
 have, take them out as a cleanup and as negative count payments, and combine them with the two waiting changes:
-#3258's KeyFramesInBlock (-1, needs a +1 ahead of weather.h) and #3905's hdrstop precompiled header (short after
+sa_modern#3258's KeyFramesInBlock (-1, needs a +1 ahead of weather.h) and sa_modern#3905's hdrstop precompiled header (short after
 weather.h's audio headers).
 
 ## Notes as I go
@@ -12,7 +12,7 @@ weather.h's audio headers).
 - Every PC function is in config/matched (or asm as a funclet or a protected function): all of the precompiled header's
   classes' units (streaming.cpp, Timer, Clock, FileMgr, Draw, TxdStore, AnimBlendAssocGroup, CutsceneMgr, Renderer,
   pointlights, entryexits, ColStore, sprite2d, shopping, AESoundManager) have every function matched, and what's left
-  in functions.csv for them is `eh_unwind_*` funclets. LINK 7.0 runs with /OPT:NOREF (#3736), so the original keeps
+  in functions.csv for them is `eh_unwind_*` funclets. LINK 7.0 runs with /OPT:NOREF (sa_modern#3736), so the original keeps
   every function an object emits, called or not (streaming.cpp's three empty functions nothing calls are there). A
   non-inline function the original's source defined is in the exe; a declaration with no matched row is a function
   PC never defined.
@@ -24,7 +24,7 @@ weather.h's audio headers).
   constructor by 40 more and PedGroup.cpp's key by 112 more than their 19 nominal symbols), and an inline PC may have
   inlined can't be shown absent.
 - libGTASA (Android's tools/defsites.py, via header-pool.py's `defined`): all but GetModelCDName are declared-only there
-  too; most were added here as count payments under #2103, #3499 and carai's precompiled-header payment, which the
+  too; most were added here as count payments under sa_modern#2103, sa_modern#3499 and carai's precompiled-header payment, which the
   maintainer's ruling (PC must have the thing) no longer allows.
 
 ### What PC doesn't have, ahead of weather.h (taken out here, 63 symbols)
@@ -36,16 +36,16 @@ Costs are header-pool.py's; together they measured -63 (il-dump.py, PedGroup.cpp
 | Header | Declaration | Cost | libGTASA | Note |
 |-|-|-|-|-|
 | Clock.h | SetMillisecondsPerGameMinute(uint32), GetMillisecondsPerGameMinute() | 3 | declared only | carai's payment |
-| FileMgr.h | GetRootDirectory() | 1 | declared only | #3499's payment |
+| FileMgr.h | GetRootDirectory() | 1 | declared only | sa_modern#3499's payment |
 | Draw.h | InitialiseFog() | 1 | declared only | carai's payment |
-| TxdStore.h | GetSize(), GetTxdHashKey(int32), GetTxdName(int32) | 5 | declared only | carai's and #2103's payments |
-| AnimBlendAssocGroup.h | SetRequiredAnimations(char **, int32), GetGroupId(), GetIdOffset() | 5 | declared only | #3499's and #2103's payments |
-| Renderer.h | RenderVehiclesButNotBoats(), RenderBoats(), RenderOneFadingObject(Int32), GetFadeDistance(CEntity *, CBaseModelInfo *) | 7 | declared only | #3499's payments |
+| TxdStore.h | GetSize(), GetTxdHashKey(int32), GetTxdName(int32) | 5 | declared only | carai's and sa_modern#2103's payments |
+| AnimBlendAssocGroup.h | SetRequiredAnimations(char **, int32), GetGroupId(), GetIdOffset() | 5 | declared only | sa_modern#3499's and sa_modern#2103's payments |
+| Renderer.h | RenderVehiclesButNotBoats(), RenderBoats(), RenderOneFadingObject(Int32), GetFadeDistance(CEntity *, CBaseModelInfo *) | 7 | declared only | sa_modern#3499's payments |
 | Renderer.h | `extern float FadeDistMult` and the inline GetFadeDistMult() | 3 | Android's Renderer.cpp:87 defines it | mobile: Android's fade-distance setting; PC fades over a fixed distance (VisibilityPlugins.cpp: "PC's has no GetFadeDistMult"), and no PC data row or symbol |
 | pointlights.h | RenderSmogEffect() | 1 | declared only | carai's payment |
 | Streaming.h | IsModelRequested, GetModelSize, GetModelCDName, SetModelFlag, GetObjectName, DeleteVeryFarAwayRwObjects, LoadModel, InstanceBigBuildings, CheckImageSize, AssertImageSize, EnableRequestListPurge, RequestCarRecording, RemoveCarRecording, DeleteRwObjectsInOverlapSectorList, RemoveFromLoadedVehiclesList, CStreamingInfo::GetCdImage, RemoveMotorcycleCopModels | 37 | declared only, but GetModelCDName (Android defines it) | streaming.cpp is matched to its last function; ms_bEnableRequestListPurge (the data) stays: PC has it (FileLoader_overlay.cpp sets it) |
 
-With #3258's edit (fmp's, journal 2026-11-23-1130: `GetAnimSequence(0)->IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM)` in
+With sa_modern#3258's edit (fmp's, journal 2026-11-23-1130: `GetAnimSequence(0)->IsFlagSet(ABS_FLAG_DOESNT_OWN_KEYMEM)` in
 CAnimBlendHierarchy::MoveMemory, the KeyFramesInBlock declaration and body gone) that's -64 at every key: PedGroup.cpp's
 CTaskComplexSequence constructor 47937 to 47873 (mod 1 both), CAESound's constructor 11204 to 11140 (the audio
 headers', so 4e6f60's keys move by 64 too).
@@ -79,7 +79,7 @@ KeyFramesInBlock come to 125, 3 short of 128.
   exe's sha256 equal), try-func --all 0 failed, `--nonmatching --link-only` built, check-relocation 0 unexplained,
   link7.py --nonmatching --check exit 0, gen-ide.py --check exit 0, check-build-tools 0 problems.
 
-### After weather.h's audio headers: #3905 (44 of 45 or 46, held)
+### After weather.h's audio headers: sa_modern#3905 (44 of 45 or 46, held)
 
 What PC doesn't have there (same checks), 44 symbols: sprite2d.h's SetMask(char *) (2), DrawTriangle (4), the two
 DrawRotated (4, 12; libGTASA defines these two and DrawTriangle, PC has none of them: sprite2d.csv's CSprite2d rows),
@@ -96,7 +96,7 @@ statics out (no PC evidence), bLoadingScene kept, and the 44 out:
 - SetHeadroom out too (46): every function matches but 4e6f60 (8 bytes), as SetHeadroom is ahead of its keys. Taking
   GetCdImage and RemoveMotorcycleCopModels back in to keep the keys ahead of the audio headers at -64 puts the units
   back at 2 short. Pool.h's SavePool and LoadPool out (template members) break 4e6f60, 5bd830 and 5f8180.
-- So #3905 can't be paid from what PC lacks: 44 after the audio headers, against 46 with bLoadingScene or 45 without
+- So sa_modern#3905 can't be paid from what PC lacks: 44 after the audio headers, against 46 with bLoadingScene or 45 without
   it. CRect::GetCenter (4) is the only other candidate there and Android's hud.cpp, Radar.cpp and sprite2d.cpp call
   it, so PC may have it inlined. The 44 stay in (they'd break main by themselves); the edit is a list here, not a
   branch.
@@ -105,13 +105,13 @@ statics out (no PC evidence), bLoadingScene kept, and the 44 out:
 
 - A non-inline declaration with no matched row is something PC's source never defined: LINK 7.0's /OPT:NOREF keeps
   every function an object emits, so there's no "unreferenced and stripped". That makes the declarations of the
-  carai, #2103 and #3499 payments (libGTASA declared-only) removable as negative payments.
+  carai, sa_modern#2103 and sa_modern#3499 payments (libGTASA declared-only) removable as negative payments.
 - A template member's declaration is paid once per instance, wherever the instance is made, so its price differs by
   unit; header-pool.py's nominal cost doesn't hold for Pool.h or LinkList.h.
 - A removal inside the audio headers (SetHeadroom) sits among 4e6f60's keys: price it on 4e6f60 alone first.
 
 ## Next
 
-- #3905: one more symbol after the audio headers (with bLoadingScene out) from something PC has, or a change that
+- sa_modern#3905: one more symbol after the audio headers (with bLoadingScene out) from something PC has, or a change that
   costs the units -1 after them. With it, the 44 above pay the rest.
 - col's COLMISSION colours (+4 ahead of weather.h): pay with 4 of the reserve above.

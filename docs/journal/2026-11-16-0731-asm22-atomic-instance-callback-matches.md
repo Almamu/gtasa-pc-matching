@@ -3,7 +3,7 @@
 **Done.** `D3D9AtomicDefaultInstanceCallback` (7578c0) matches rpworld.lib's nodeD3D9AtomicAllInOne.obj (= the exe).
 In the lock loop's unmanaged arm, the SDK object writes `lockedSinceLastInst |= vertexStream->geometryFlags;` to
 lockedSinceLastInst's own slot. Our `usageFlags = lockedSinceLastInst | ...` was wrong. The other three changes are
-tagged FAKEMATCH (#2805): a volatile geometry read for `_rpD3D9AddDynamicGeometry` (rwcol2's requirement),
+tagged FAKEMATCH (sa_modern#2805): a volatile geometry read for `_rpD3D9AddDynamicGeometry` (rwcol2's requirement),
 `startMorphTarget = endMorphTarget = 0;` in the clamp, and the stream count as an `if` guarding a `do`.
 
 **Learned:** zsrv's sphook and frame-hook kits aren't on this machine, so I wrote a greedy search over volatile reads

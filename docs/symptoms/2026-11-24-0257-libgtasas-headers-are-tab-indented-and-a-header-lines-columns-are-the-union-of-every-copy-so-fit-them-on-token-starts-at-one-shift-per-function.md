@@ -9,13 +9,13 @@ compile of ours gives.
 **Try:** compare by column offsets, at one shift per function, and check only that every libGTASA column falls on a
 token start of our line.
 
-- **The shift is the indentation (gnr, #4004).** libGTASA's headers are indented with tabs, ours with spaces, so a
+- **The shift is the indentation (gnr, sa_modern#4004).** libGTASA's headers are indented with tabs, ours with spaces, so a
   splice of our 8-space text gives libGTASA's column plus 7 on every row of a depth-1 line. General.h's int
   `GetRandomNumberInRange` has libGTASA's general.h:145 at :28, :23, :21 and :16 (inlined into
   `CHandShaker::Process`). The landed text at General.h:46, `return (int32)(num * (max - min)) + min;` in 8 spaces,
   gives :35, :30, :28 and :23, which is the same at +7. The details are in
   [11-23-2320](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md).
-- **The column set is a union (hdi, #4018).** libGTASA's rows for a header line come from every inlined instance and
+- **The column set is a union (hdi, sa_modern#4018).** libGTASA's rows for a header line come from every inlined instance and
   every out-of-line copy. So the line holds columns that a single out-of-line compile of ours lacks, and "libGTASA's
   columns are a subset of ours, shifted" fails on correct lines. Test instead that each libGTASA column lands on the
   start of a token of our line.

@@ -10,12 +10,12 @@ later than in the original, each behind the integer instruction the original has
 mov edx, ...`, `push edx; fst green` and `push -1.0f; fstp red` likewise.
 
 **Try:** look at the cycle the call is issued in. The scheduler issues two nodes a cycle at most (of 11126 cycles in
-hud.cpp's log none has three; the pairs are an x87 instruction with an integer one, a call or a `#615`
+hud.cpp's log none has three; the pairs are an x87 instruction with an integer one, a call or a `sa_modern#615`
 pseudo-instruction, and never two x87 ones). Here the log had `cycle=79 ... -> 30 33`: the `fstp vel.z` before the
 call's pushes and the call itself, so the `fst` of the result waited for cycle 80, where `mov edx` (a memory read,
 priority 51200 against the store's 12289) is issued ahead of it, and the other two stores follow the same way. With one
 more node in the fstp's cycle the call goes to the next cycle and takes the `fst` as its pair, and everything after
-is a cycle earlier against the integer instructions. A `#615` is such a node and costs no instruction: brackets round
+is a cycle earlier against the integer instructions. A `sa_modern#615` is such a node and costs no instruction: brackets round
 the whole right-hand side of the statement before the call, `vel.z = (((rand() % 10000) * 0.0001f) * 0.8f + 0.0f);`,
-gave the original's bytes (the brackets are FAKEMATCH #1766). Android's `+ 0.0f` there leaves no node by itself, nor
+gave the original's bytes (the brackets are FAKEMATCH sa_modern#1766). Android's `+ 0.0f` there leaves no node by itself, nor
 does it as `0.0f + ...` or with the zero bracketed; `* 1.0f` on the product leaves one too.

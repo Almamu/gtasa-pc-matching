@@ -5,9 +5,9 @@ Family: order
 **Symptom:** one instruction (often 1 byte) differs inside a loop: `lea ecx, [ebx + esi]` where the original has
 `[esi + ebx]`, or a store `mov [eax + esi + 4eh], bx` against `[esi + eax + 4eh]`. The rest of the function matches, and
 removing a tagged count lever (a bracket, an invented local, a type) is what made it appear. Seen when lev and lev2 took
-off levers in 2026-11-21's runs: CastShadowEntityXY (7086b0, #2735, +129a, any of 1703's four brackets gone but not all
-four), SetBreakInfo (59d7f0, #2012, Android's `int32 triId`), ProcessColModels (4185c0, #2443's k as i with one of
-#2344's brackets gone), and CalcGoToTaskType (66ebe0, #2264, already in
+off levers in 2026-11-21's runs: CastShadowEntityXY (7086b0, sa_modern#2735, +129a, any of 1703's four brackets gone but not all
+four), SetBreakInfo (59d7f0, sa_modern#2012, Android's `int32 triId`), ProcessColModels (4185c0, sa_modern#2443's k as i with one of
+sa_modern#2344's brackets gone), and CalcGoToTaskType (66ebe0, sa_modern#2264, already in
 [11-13-1316](2026-11-13-1316-a-reference-local-for-a-pointer-member-is-the-extra-temporary-an-leas-base-wants.md)).
 
 **Try:** read the address's `commute ... add` line in a logging compile (crN's kit:
@@ -32,7 +32,7 @@ from `$31` (`03e0`) to `$544` (`4400`), above the loop temporary's `tv1071` (`0b
   0 to 256 mod 1024. Together that's +64 to +320, in pool steps, and `uint32` gives +64.
 - 4185c0: `add [tv2395+0] c008 tv3840 c000` at lines 2658-2660 (and 2791, 2792, 2863, 2876): a value read through a
   temporary pointer ranks `(n mod 4) * 4000h + 8`, so the late temporaries need +1 mod 4. In the matching build that
-  comes from k's loop and #2344's two brackets.
+  comes from k's loop and sa_modern#2344's two brackets.
 
 A form is worth a try-func run only if it moves the deciding temporaries into the window. Check that first by comparing
 the `tv` numbers of two logging compiles (seconds each), not by a build. Look for the count in a backed change: a DWARF

@@ -1,6 +1,6 @@
-# 2026-12-05: LA's distant gunfire and SF's fog horn come as often at every frame rate (GTA_FIXES, fpsX, #4956)
+# 2026-12-05: LA's distant gunfire and SF's fog horn come as often at every frame rate (GTA_FIXES, fpsX, sa_modern#4956)
 
-Part of #4427 and #4956, from fpsX's audit of the audio and HUD code (the list is on #4956). The reference for these
+Part of sa_modern#4427 and sa_modern#4956, from fpsX's audit of the audio and HUD code (the list is on sa_modern#4956). The reference for these
 fixes is 25 fps.
 
 **The sounds.** `CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire` runs once a frame from `CAudioEngine::Service`.

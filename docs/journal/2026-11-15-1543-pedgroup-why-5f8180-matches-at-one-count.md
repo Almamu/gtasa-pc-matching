@@ -12,7 +12,7 @@ on main 8de9e9d58 matches the prediction at every shift: shift 0 only.
 - It is ONE tie on ONE symbol: `CTaskComplexSequence`'s constructor (front-end number 42759 on main, bucket 7) must be
   released between the unused constants 6 and 7. Nothing else moves with the count: C2's symbol numbers, pools and
   late temporaries are identical at both counts (the pool hook's sym/free/pool events match line for line), so it is
-  neither a pool boundary (#2513) nor an equal-rank hash (#2605), and tvhook has nothing to show.
+  neither a pool boundary (sa_modern#2513) nor an equal-rank hash (sa_modern#2605), and tvhook has nothing to show.
 - The window's width is the distance between the buckets of constants 6 and 7, and the original's code fixes both
   (they are the unrolled first loop's immediates, and -1 is the exception state). So no source that gives 5f8180's
   bytes can widen it. The DWARF's locals for it are exactly ours, and Android's text adds no constant.
@@ -21,7 +21,7 @@ on main 8de9e9d58 matches the prediction at every shift: shift 0 only.
   after TaskBasic.h, but its first include, Events.h, pulls TaskAnims.h, TaskAttack.h and (through TaskSeekEntity.h)
   TaskBasic.h, so in Android's translation unit both come first. Neither move is backed.
 - PedGroup isn't the only block. Pad.h isn't in PedGroup.cpp's translation unit at all, so Pad.h's body and
-  MAX_NUM_BIG_MESSAGES cost PedGroup nothing. Every item #2620 left blocked shifts Init_overlay's 5bd830 by +2 to +6,
+  MAX_NUM_BIG_MESSAGES cost PedGroup nothing. Every item sa_modern#2620 left blocked shifts Init_overlay's 5bd830 by +2 to +6,
   and its current window is -12..-2, 0, +16..+24, so they would stay blocked even if PedGroup took any count. 5bd830
   works the same way: its unused entries are four string literals (113392 and 113663-113665 on main), so its window is
   where the 63 -> 0 wrap falls among them.

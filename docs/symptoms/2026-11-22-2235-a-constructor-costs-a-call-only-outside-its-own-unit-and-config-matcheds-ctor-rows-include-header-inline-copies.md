@@ -9,8 +9,8 @@ PC's function doesn't make. So you need to know whether this local's constructor
 config/matched has 2315 `??0`/`??1`/`??_G` rows for 832 classes, which reads as if every one of those types costs a
 call.
 
-**Try:** decide from where the constructor is defined, overload by overload and unit by unit (ool, #3846, after
-aud25's #3837):
+**Try:** decide from where the constructor is defined, overload by overload and unit by unit (ool, sa_modern#3846, after
+aud25's sa_modern#3837):
 
 - **The rows include COMDAT copies.** cl 13 writes a copy of a header-inline constructor into some object, and
   config/matched lists that copy like any other function. `CRGBA::CRGBA()` (463360) is in script.cpp's rows,

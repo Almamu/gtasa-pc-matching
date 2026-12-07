@@ -5,7 +5,7 @@ hours (627600, 6f86a0, 7c8060, 8149e0 and 759790 were Almamu's fleet's), measuri
 instruction streams (`build/s24/sd.py`, registers kept, targets and absolute addresses normalised).
 
 - `CTaskComplexFollowNodeRoute::CalcGoToTaskType` (66ebe0) matches with ch21's reference local for the index clamp's
-  two GetSize() reads (S3). Android has no such local: FAKEMATCH #2264.
+  two GetSize() reads (S3). Android has no such local: FAKEMATCH sa_modern#2264.
 - `CTaskComplexWalkAlongsidePed::ControlSubTask` (685170) matches with both clumps read as `m_pRwObject` (S2). One site
   alone is 260/263 bytes, 1-8 valued-local probes with the getters change nothing, so it's the getter's scratch-register
   turn, not a count. Untagged: Android writes `RpAnimBlendClumpGetAssociation(...->m_pRwObject...)` at 192 sites
@@ -17,8 +17,8 @@ instruction streams (`build/s24/sd.py`, registers kept, targets and absolute add
   then the texture-count flag) and tested once lets cl thread the blend failure into the count test's `return FALSE`,
   laid out in place; with the last two tests as separate ifs and the final return in an `else`, the first copy is kept.
   32 if/else/nesting layouts without the flag all stay at 23. Left: `movzx eax, al` before `and eax, 1`.
-- #2193: of the 128 getter/member subsets of PlayerControlFighter's seven reads, two match (all members, and all but the
-  break-fight `->GetPosition()` read), so the bytes don't settle it. #1162: Android's Vehicle.cpp never writes `m_pMat->`,
+- sa_modern#2193: of the 128 getter/member subsets of PlayerControlFighter's seven reads, two match (all members, and all but the
+  break-fight `->GetPosition()` read), so the bytes don't settle it. sa_modern#1162: Android's Vehicle.cpp never writes `m_pMat->`,
   so S2's "Android's own spelling" argument doesn't help there; not touched.
 
 Unchanged, notes added: 6d05e0 (the gap is fMult's three 1.0f loads; no MIN/MAX reaches it), 4e2ee0 (MIN/MAX macro and

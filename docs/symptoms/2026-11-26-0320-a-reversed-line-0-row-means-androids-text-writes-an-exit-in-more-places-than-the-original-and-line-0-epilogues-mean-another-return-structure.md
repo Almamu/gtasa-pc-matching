@@ -20,8 +20,8 @@ epilogues (`ldr r11`, `pop`) are on line 0 where Android's sit on the closing br
 - **Line-0 epilogues.** The original's returns sit in another block structure. In `CWorld::CameraToIgnoreThisObject`
   (563f40), Android's `if (door) { return false; } else { ...; switch {...} return true; }` puts both epilogues on `}`.
   With the switch inside the `else` and the final `return true;` after it, r15c gives libGTASA's line-0 epilogues and
-  the same code. Without the `else` (PC's text before #4168) or with the final return inside it, there are 2
-  mismatches. ol0's #4168 landed that form (main's World.cpp:813), which gives PC's bytes under cl 13
+  the same code. Without the `else` (PC's text before sa_modern#4168) or with the final return inside it, there are 2
+  mismatches. ol0's sa_modern#4168 landed that form (main's World.cpp:813), which gives PC's bytes under cl 13
   ([11-20-1528](2026-11-20-1528-cl-keeps-the-block-order-of-if-x-return-a-else-and-changes-it-for-the-inverted-form.md)).
   It didn't change the function's place in the object, though
   ([11-26-0320 held](2026-11-26-0320-a-call-to-a-later-defined-function-holds-its-caller-even-when-the-callee-compiles-to-nothing-and-libgtasas-definition-order-places-what-the-emission-model-cant.md)).
@@ -41,9 +41,9 @@ rebuilt is a second cause, and it shows up as a reverse row.
 tags' folded steering forms (`do { } while (0)`, `if (1)`, `true &&`, a goto to a break) leave no IR of their own, so
 clang has nothing of theirs to merge or rebuild. l0s swept every remaining tagged function with a libGTASA counterpart:
 
-- #2303, #2672, #2864, #2970 and #4010 have no line-0 mismatches.
-- #2820 and #2686 have one each, far from the tagged sites, and each backs a form PC already has.
-- #2721's libGTASA function is another algorithm. PC's algorithm is ProcessSphereTriangle's, which has none.
+- gtasa-windows-matching#2, gtasa-windows-matching#4, gtasa-windows-matching#11, gtasa-windows-matching#14 and gtasa-windows-matching#17 have no line-0 mismatches.
+- gtasa-windows-matching#10 and gtasa-windows-matching#5 have one each, far from the tagged sites, and each backs a form PC already has.
+- gtasa-windows-matching#6's libGTASA function is another algorithm. PC's algorithm is ProcessSphereTriangle's, which has none.
 
-Nothing was due for a cl 13 test. Of #3750's 75 out-of-place functions with a libGTASA counterpart, 6 have mismatches,
+Nothing was due for a cl 13 test. Of sa_modern#3750's 75 out-of-place functions with a libGTASA counterpart, 6 have mismatches,
 and ol0 followed four of them up (see the held file above).

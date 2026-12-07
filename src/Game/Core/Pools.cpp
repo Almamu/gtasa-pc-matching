@@ -93,7 +93,7 @@ void CPools::ShutDown()
 // Each pool's count is read into a local nothing reads, the idiom of ShutDown's `spaces` line (Android has it too):
 // the release build keeps no check on them, but the original's object still emits every pool's GetNoOfUsedSpaces
 // right after its constructor and destructor (550300-550ef0), and writes this function after the pools' deleting
-// destructors, both of which cl does only when this function uses them (#2018)
+// destructors, both of which cl does only when this function uses them (sa_modern#2018)
 void CPools::CheckPoolsEmpty()
 {
     int32 spaces;

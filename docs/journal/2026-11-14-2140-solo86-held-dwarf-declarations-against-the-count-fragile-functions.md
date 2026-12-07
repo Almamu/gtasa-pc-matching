@@ -1,7 +1,7 @@
 # 2026-11-14: the held DWARF declarations against the seven count-fragile functions (solo86)
 
-For #2103 and #26. This entry measures the DWARF-backed changes that solo79, solo81 and solo83 held back, against every
-count-fragile function. It starts on 5eca68be6 and is re-measured on bb0cf1269 (after #2520's `GetPosition` and #2511's
+For sa_modern#2103 and #26. This entry measures the DWARF-backed changes that solo79, solo81 and solo83 held back, against every
+count-fragile function. It starts on 5eca68be6 and is re-measured on bb0cf1269 (after sa_modern#2520's `GetPosition` and sa_modern#2511's
 ColPoint.h members). The functions are Camera.cpp's ProcessArrestCamOne (518500), Process_DW_HeliChaseCam (51a740) and
 Process_DW_CamManCam (51b120), with LoadHandlingData (5bd830), GetControllerSettingTextKeyBoard (52fe10),
 CShopping::LoadStats (49b6a0) and PedGroup's AllocateDefaultTasks (5f8180). **Nothing landed:** every change flips at
@@ -44,7 +44,7 @@ that one fails 5f8180 and CamMan (S 2).
   only moves gHCM and BUSTED. No held change needs that direction.
 - ControllerConfig's win.h needs one symbol more or fewer. The DWARF has `CJoySticks::ClearJoyInfo` defined in osw.cpp
   (osw.cpp:315), not inline in win.h. Declaring it only, in win.h, doesn't change 52fe10's parity. Its out-of-line copy
-  (744dd0) sits with osw.obj's header copies, so moving the body is #2498's ground, not tried.
+  (744dd0) sits with osw.obj's header copies, so moving the body is sa_modern#2498's ground, not tried.
 
 **Next:** 5f8180 is the narrowest window left (one count in 64). anim14 and the bump statics need a DWARF-backed
 offset between AnimBlendAssociation.h / Camera.h and `CTaskComplexSequence`'s constructor in PedGroup.cpp's headers, of

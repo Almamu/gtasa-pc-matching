@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#inline-copies-and-function-order on 2026-11-14.
 
 Family: calls
 
-**Symptom:** you want to use the binary's function order as evidence of the source order (#2285, symptom
+**Symptom:** you want to use the binary's function order as evidence of the source order (sa_modern#2285, symptom
 2026-11-13-1511), but a file's `static` functions sit in the binary away from where any source order would put them.
 VC6 compiles a non-static function where it's defined, and a static that nothing has referenced yet only after the
 first function that references it. The statics that function references come right after it, in definition order and
@@ -16,8 +16,8 @@ TriStripMeshGenerate is followed by SortPolygons, TriStripJoin, TriStripStripTri
 
 **Try:** compare the order of the object's `ty 20` symbols (helpers/rword/objord.py) with the functions' addresses.
 Where the two agree, VC6 compiles the file's functions in the original's order, so moving definitions can't help through
-#2285's lever. That held for 24 of the 35 RenderWare files with drafts, including the files of the ten drafts whose notes
-(#2232, #2241, #2262, #2280) put the difference in the register allocator. Where they differ, predict the original's definition order from the rule. In palquant.c,
+sa_modern#2285's lever. That held for 24 of the 35 RenderWare files with drafts, including the files of the ten drafts whose notes
+(sa_modern#2232, sa_modern#2241, sa_modern#2262, sa_modern#2280) put the difference in the register allocator. Where they differ, predict the original's definition order from the rule. In palquant.c,
 LeafAddPixel ahead of AllocateToLeaf, RepresentativeColor ahead of assignindex and CountLeafs after CalcNodeWeights put
 the object exactly in the binary's order. Every function kept its bytes (the four drafts too). Only a caller compiled
 after a callee it calls can be affected. An inlined static makes no difference: d3d9rendst.c's five setters as statics

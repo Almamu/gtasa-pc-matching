@@ -1,7 +1,7 @@
-# 2026-12-05: (numE) streaming.cpp's numbers named, third pass (#4452)
+# 2026-12-05: (numE) streaming.cpp's numbers named, third pass (gtasa-windows-matching#32)
 
-num3's #4991 named streaming.cpp's model ids, population groups, levels and array sizes, and num5's #5026 Init's
-sizes and defaults. The file had no #4452 note yet. This pass names the sector arithmetic and the streaming's limits.
+num3's sa_modern#4991 named streaming.cpp's model ids, population groups, levels and array sizes, and num5's sa_modern#5026 Init's
+sizes and defaults. The file had no gtasa-windows-matching#32 note yet. This pass names the sector arithmetic and the streaming's limits.
 
 ## Done
 

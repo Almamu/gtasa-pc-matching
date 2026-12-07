@@ -1,7 +1,7 @@
 # 2026-11-22: symptoms from the tyc, erf2, pay13, nol6 and aud23 passes (doc25)
 
-**Done:** wrote up the rules from tyc #3809, erf2 #3811, pay13 #3812, nol6 #3814 and aud23 #3816 that no symptoms
-file had, on origin/main 65ee6d95f (all five merged, and crX #3810 and crZ #3815, which wrote their own files and are
+**Done:** wrote up the rules from tyc sa_modern#3809, erf2 sa_modern#3811, pay13 sa_modern#3812, nol6 sa_modern#3814 and aud23 sa_modern#3816 that no symptoms
+file had, on origin/main 65ee6d95f (all five merged, and crX sa_modern#3810 and crZ sa_modern#3815, which wrote their own files and are
 left to them). Claims were checked against that tree, the passes' result files and PR bodies, aud23's fork notes,
 and libGTASA's DWARF and rows (nol5's `dw.pickle` and `rows.pickle`, read with doc24's `tree.py`):
 SitInChair::ProcessPed's rows 1167:7/1170:8 and 1207:7/1209:8 and its blocks (pInteriorGroup 1211, 1215-1217 from
@@ -9,7 +9,7 @@ SitInChair::ProcessPed's rows 1167:7/1170:8 and 1207:7/1209:8 and its blocks (pI
 `level` DIEs (5201, 5340, ...) with the inlined zones.h:169 rows; the PC SDK's `Automatically derived from` lines for
 the six RWMBR headers in rwcore.h, rwplcore.h and rpworld.h; and aud23's two r15c getter compiles (`fm/aud23/paren`:
 rows at the member's column, 25 for `return (m_B)` and 22 for `return &m_P`). nol6's count, 59 constant locals in 36
-files, was recounted from #3814's diff (its first commit's message says 52 in 37).
+files, was recounted from sa_modern#3814's diff (its first commit's message says 52 in 37).
 
 New files:
 
@@ -23,7 +23,7 @@ New files:
 Extended rather than duplicated:
 
 - 11-22-1330 (pair by declaration line): tyc's fallback order with its counts, the five ambiguous locals, loc's five
-  wrong order picks, SetBreakInfo's `triId` kept under #2012, and the platform-type and mobile-form differences;
+  wrong order picks, SetBreakInfo's `triId` kept under sa_modern#2012, and the platform-type and mobile-form differences;
 - 11-20-1531 (an if's last test row): erf2's `&&` split into nested ifs, by the second operand's own row one tab
   deeper;
 - 11-20-1531 (locals one block below a tested pointer): `if (p == NULL) return false; rest` against `if (p) { rest }`
@@ -42,7 +42,7 @@ Extended rather than duplicated:
 11-22-1156 (aud23 wrote it there), and only the column test's detail was missing. The braced-body rule needs a
 condition 11-14-0233 doesn't state: it gave the same bytes in SitInChair because both paths reach one `return false`,
 and 11-22-1124 shows it costing bytes where the body returns by itself. aud23 cited the tag for the RWMBR pad
-as "#3418"; #3418 is the closed CreateSubTask-default issue, so the new file asks for a FAKEMATCH tag without naming
+as "sa_modern#3418"; sa_modern#3418 is the closed CreateSubTask-default issue, so the new file asks for a FAKEMATCH tag without naming
 an issue.
 
 **Decided:** pay13's payment and aud23's correction went in one file, so the payment can't be read without its

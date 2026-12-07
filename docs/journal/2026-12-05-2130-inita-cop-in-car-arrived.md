@@ -1,6 +1,6 @@
-# 2026-12-05: a police car's cops don't get out as if already there (GTA_FIXES, initA, #4427)
+# 2026-12-05: a police car's cops don't get out as if already there (GTA_FIXES, initA, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a fill-byte differential of the Linux port (#4427, initA). The
+An uninitialised read in PC's own code, found by a fill-byte differential of the Linux port (sa_modern#4427, initA). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** The same deterministic run, twice, with fresh heap memory and reused pool slots filled with 0 and then with

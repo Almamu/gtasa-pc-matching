@@ -1,4 +1,4 @@
-# 2026-11-30: (mint) magic numbers: Bugstar (#4544, part of #4452)
+# 2026-11-30: (mint) magic numbers: Bugstar (sa_modern#4544, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -7,7 +7,7 @@
 - `Bugstar/BugstarPC.h`: `BUGSTAR_PORT` (3490).
 - All marked `// real name unknown`: Android's Bugstar has the same literals, and the DWARF's enums there are only the
   message and field ids.
-- This waited for x6c's #4548, which changed BugstarInterface.cpp, to merge.
+- This waited for x6c's sa_modern#4548, which changed BugstarInterface.cpp, to merge.
 
 About 15 literals.
 

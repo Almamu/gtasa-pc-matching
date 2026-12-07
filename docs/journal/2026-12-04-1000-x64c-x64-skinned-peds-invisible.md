@@ -1,4 +1,4 @@
-# 2026-12-04: peds and CJ invisible on 64-bit Windows: D3DX9_43's shader flags (x64c, #4982)
+# 2026-12-04: peds and CJ invisible on 64-bit Windows: D3DX9_43's shader flags (x64c, sa_modern#4982)
 
 **The report** (relayed by the user): in "the 64-bit version", characters are missing or invisible. Not said which
 build, so all three were checked with the scene hook (`port/linux/tools/scene-hook.patch`, in a scratch tree only) on
@@ -18,7 +18,7 @@ calls left to `/FORCE:UNRESOLVED`) drew no characters either.
 **Cause:** a scratch log in `_rpD3D9GenerateVertexShader` showed every `D3DXAssembleShader` call returning
 `D3DERR_INVALIDCALL` (0x8876086c) with no error text, in both x64 builds. The call passes
 `D3DXSHADER_SKIPVALIDATION` from DirectX 9.0b's `d3dx9shader.h`, `1 << 2`. 9.0b's D3DX is a static library with no
-x64 build, so x64 links `d3dx9_43.dll` (Microsoft.DXSDK.D3DX, #4844), where the flags moved: `SKIPVALIDATION` is
+x64 build, so x64 links `d3dx9_43.dll` (Microsoft.DXSDK.D3DX, sa_modern#4844), where the flags moved: `SKIPVALIDATION` is
 `1 << 1` and `1 << 2` is `D3DXSHADER_SKIPOPTIMIZATION`, which the assembler refuses. A test program against the same
 DLL: flags 0 and 2 assemble the skin shader, 4 fails with 0x8876086c (FTZ/DAZ make no difference). With no vertex
 shader the D3D9 skin pipeline draws nothing, so the skinned atomics (every ped, CJ, and their real-time shadows, which

@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (pcb) CPools::Save/Load inline: every route for PedGroup.cpp's count, none landed
+# 2026-11-22: sa_modern#3751 (pcb) CPools::Save/Load inline: every route for PedGroup.cpp's count, none landed
 
 **Done:** the four routes the maintainer listed were measured, on main 7da0de65e with inl3's move applied (in-class
 bodies in Pools.h, rows moved to GenericGameStorage_overlap.csv). Nothing was changed.
@@ -12,7 +12,7 @@ or -4..-9, at PedGroup.cpp's key (CTaskComplexSequence's constructor), and 52..5
 1. **Backed removals.** None. The files PedGroup.cpp reads before its key are Android's set plus one, Core/Stats.h,
    which Vehicle.h includes for ReduceVehicleDamage's body. That body is there because Automobile.cpp inlines it, so
    the include stays. header-pool's `drop` rows ahead of the key are bitfields, pads and placeholders (layout), or
-   FAKEMATCH #3258's AnimBlendSequence.h members (needed for bytes). There's no duplicate or invented declaration.
+   FAKEMATCH sa_modern#3258's AnimBlendSequence.h members (needed for bytes). There's no duplicate or invented declaration.
    No enum casts of literals were found in header inlines either.
 2. **Include order.** No help. Android's PedGroup.cpp includes Pools.h directly (line 31), ahead of TaskBasic.h (line
    40), as ours does (28 and 37). The include walk puts Pools.h ahead of TaskBasic.h in both trees: Android 148 and
@@ -33,7 +33,7 @@ or -4..-9, at PedGroup.cpp's key (CTaskComplexSequence's constructor), and 52..5
      PedGroup 58 and Init 58, but StencilShadows 47;
    - with TaskAttack.h in place of Vehicle.h's functions, AEPoliceScannerAudioEntity is at 39.
 
-   The only headers StencilShadows.cpp reads alone are Sprite.h, which open #3792 changes, and ColTriangle.h (3).
+   The only headers StencilShadows.cpp reads alone are Sprite.h, which open sa_modern#3792 changes, and ColTriangle.h (3).
    Solutions do exist in the pool as header-pool prints it. They need ModelIndices.h's `MI_*` names, or the 4-argument
    AddDecisionMaker and LoadDecisionMaker, and those aren't PC's
    ([symptom](../symptoms/2026-11-22-0559-header-pools-adds-include-mobile-arities-and-pc-globals-under-binary-names.md)).
@@ -42,5 +42,5 @@ or -4..-9, at PedGroup.cpp's key (CTaskComplexSequence's constructor), and 52..5
 one unit-specific top-up that nothing backed provides.
 
 **Next:** two things could help. One is a source for StencilShadows.cpp's +5..+29 or AEPoliceScannerAudioEntity.cpp's
-top-up (Sprite.h once #3792 is in, the audio headers). The other is a backed Init_overlay/PedGroup-only group larger
+top-up (Sprite.h once sa_modern#3792 is in, the audio headers). The other is a backed Init_overlay/PedGroup-only group larger
 than Radar.h's 14.

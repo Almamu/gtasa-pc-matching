@@ -1,4 +1,4 @@
-# 2026-12-04: the audio clock keeps its precision with uptime (GTA_FIXES, from SilentPatch, spF, #5007)
+# 2026-12-04: the audio clock keeps its precision with uptime (GTA_FIXES, from SilentPatch, spF, sa_modern#5007)
 
 **Done.** SilentPatch's "dancing minigame timings have been improved, now they do not lose accuracy over time depending
 on the PC's uptime" (SilentPatch for GTA SA, MIT, by Silent, used with his permission; its code note: "not typecasting
@@ -19,4 +19,4 @@ seconds times 1000, plus the remainder's milliseconds (so the product can't over
 `CAEAudioUtility::StaticInitialise` takes from the same function. With a frequency of 0 (asked before
 `StaticInitialise`, or the counter has none) it returns 0 rather than divide by zero. The original is in the `#else`.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

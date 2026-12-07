@@ -1,6 +1,6 @@
-# #304: CFont's buffer rendering
+# sa_modern#304: CFont's buffer rendering
 
-Took what #304's first pull request released. `CFontRenderState`'s generated `operator=` (`718e50`) and the thunk at `71a210` match.
+Took what sa_modern#304's first pull request released. `CFontRenderState`'s generated `operator=` (`718e50`) and the thunk at `71a210` match.
 `RenderFontBuffer` is a draft 4 bytes off and `ParseToken` a draft 10 bytes off, each a scheduling difference at one place.
 
 `ParseToken` differs from Android more than the code suggests: PC has no test for a closing `~` first, no `F` token and no special

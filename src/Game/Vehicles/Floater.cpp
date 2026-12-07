@@ -1,4 +1,4 @@
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (8537c0-853860, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (8537c0-853860, sa_modern#383)
 #include "../Core/Camera.h"
 #include "Floater.h"
 #include "Vehicle.h"
@@ -59,7 +59,7 @@ cBuoyancy mod_Buoyancy;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Floater.cpp has 47 of their 47 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 cBuoyancy::cBuoyancy()
 {

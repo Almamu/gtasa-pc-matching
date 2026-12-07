@@ -35,7 +35,7 @@ Examples (logging compiler, `sched node` order before scheduling):
 | `A *pa = &a[i]; pa->v[0]=; b[i]=; pa->v[1]=` | a, b (pa counts at its definition) |
 | `a[i].v[0]=; b[i]=; a[i].v[1]=` | b, a |
 
-This corrects #2682's "use order doesn't change the step order": it does, through each stride's last address.
+This corrects sa_modern#2682's "use order doesn't change the step order": it does, through each stride's last address.
 
 **Try:** to move a stride's step earlier, make its last address computation come earlier: take a pointer to the
 element before the statements that read the other arrays, and write through that pointer. To move it later, write

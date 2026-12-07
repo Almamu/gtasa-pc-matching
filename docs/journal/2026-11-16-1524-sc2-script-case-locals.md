@@ -1,8 +1,8 @@
 # 2026-11-16: sc2, 47d210's iSeat from libGTASA's DWARF; 481300's temp_swap tagged
 
-**Done.** These are the two script leads #2858 left. `CRunningScript::ProcessCommands400To499` (47d210) now has the
+**Done.** These are the two script leads sa_modern#2858 left. `CRunningScript::ProcessCommands400To499` (47d210) now has the
 DWARF's `const int iSeat = ScriptParams[3]` (line 3832, held in r1) in case 456 (CREATE_CHAR_AS_PASSENGER). It still
-matches. `CRunningScript::ProcessCommands800To899` (481300) keeps its `temp_swap`, which is now tagged FAKEMATCH (#2387).
+matches. `CRunningScript::ProcessCommands800To899` (481300) keeps its `temp_swap`, which is now tagged FAKEMATCH (sa_modern#2387).
 
 **Learned.**
 - **47d210:** Android's `if (iSeat >= 0) ... else iTargetDoor = 0;` makes the function 1 byte longer. The original zeroes

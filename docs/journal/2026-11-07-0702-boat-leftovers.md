@@ -1,6 +1,6 @@
 # CBoat's bigger functions
 
-`#283`. The constructor, `Render`, `PreRender`, `BlowUpCar` and `GetBoatAtomicObjectCB` match, the last being filed under
+`sa_modern#283`. The constructor, `Render`, `PreRender`, `BlowUpCar` and `GetBoatAtomicObjectCB` match, the last being filed under
 WaterLevel.cpp in `config/functions.csv` though Android has it in boat.cpp, next to its only callers.
 
 `Render` matched first time once the colours came before the indices, the cheat index was 27 for Android's 34 and the raster came

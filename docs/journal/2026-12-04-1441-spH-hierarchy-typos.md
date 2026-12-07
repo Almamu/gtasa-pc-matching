@@ -1,4 +1,4 @@
-# 2026-12-04: model frames named with a typo are found (GTA_FIXES, from SilentPatch, spH, #5007)
+# 2026-12-04: model frames named with a typo are found (GTA_FIXES, from SilentPatch, spH, sa_modern#5007)
 
 **Done.** SilentPatch's hierarchy typo fix (SilentPatch for GTA SA, MIT, by Silent, used with his permission): the
 DFT-30's wheel, the Dumper's suspension, the Uranus's tail lights, the Sweeper's brushes, the boats' radars and the
@@ -25,4 +25,4 @@ the extra animated parts PR.
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

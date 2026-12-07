@@ -2,7 +2,7 @@
 
 **Done:** listed the `functions.csv` rows outside `Libraries/` that no `config/matched` file has, that aren't in
 `config/rewritten.csv` and aren't `eh_*` or `nullsub_*`: 338 (16.6 KB). Skipped Camera.cpp, the d3d9 driver, the static
-initialisers (#2072 rekeys them), SalihOPP's eight carai.cpp functions, the audio units and everything zsrv's asm0-asm2
+initialisers (sa_modern#2072 rekeys them), SalihOPP's eight carai.cpp functions, the audio units and everything zsrv's asm0-asm2
 agents claimed while this ran. Took the 403de0-424200 copies and a set of real functions. Matched 25:
 
 - Collision.cpp's run (411580-411e10) and its own code: `CMatrix::GetUp() const` (411a70, between `CMatrix()` and
@@ -40,7 +40,7 @@ request of its own.
 - 420be0-420c30: Camera.cpp's copies (after its `CDraw` ones), Camera.cpp is held.
 - 70f890: `CVector::FromCross`, already known to move PlayLoadedDialogue's registers when declared (StencilShadows.cpp's
   comment); 70f990: no name.
-- 6e52d0: WaterLevel.cpp's `CRenPar::InterpolateAll` (#287's).
+- 6e52d0: WaterLevel.cpp's `CRenPar::InterpolateAll` (sa_modern#287's).
 - 7467d0/746800 (osw.cpp): SecuROM's marker code, inline asm storing code labels and calling `GetCurrentThread` with
   magic values in eax/ecx, not C. 747130-747170: unreferenced helpers with no name.
 - 807c10/807c2b (babinfrm.cpp): the linker's delay-load thunk and import thunk for `Direct3DCreate9`.

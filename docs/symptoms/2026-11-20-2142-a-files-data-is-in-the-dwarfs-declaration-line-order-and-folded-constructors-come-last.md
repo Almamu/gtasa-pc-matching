@@ -20,7 +20,7 @@ vecPedPosTrend and the wheel camera's two ahead of it): rename config/data's and
 cost); a file static can't, so it pulls everything ahead of it in the order up before its own first use
 (`gDuckBugFixLo`, read by ResetDuckingSystem, puts the whole run from `fTestShiftHeliCamTarget` on ahead of it).
 
-**Not reversed like `.bss` (datC, #3645):** under the precompiled header a file's plain `.bss` globals come out in the
+**Not reversed like `.bss` (datC, sa_modern#3645):** under the precompiled header a file's plain `.bss` globals come out in the
 reverse of their definitions
 ([decompiling.md](../decompiling.md#the-original-was-built-with-a-precompiled-header)), but its `.data` is in
 definition order, so when the original's `.data` has two tables the other way round from Android's text, the

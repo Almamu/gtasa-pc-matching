@@ -46,7 +46,7 @@ local change to `tools/vc7.py` that isn't committed. Measured at 8529b0773, whic
   filter.obj, read.obj and wcsxfrm.obj (44 more differ only in their timestamp: the `tcmap`/`almap` objects with
   no machine type). Searching the original exe for each one's `.text` with relocations masked, the RTM's
   read.obj (`_read`, 461 bytes) is at 82b44a and SP1's (463 bytes) is nowhere. filter.obj and wcsxfrm.obj aren't
-  linked. mbtoupr.obj's `.text` is 1-aligned (60101020) in both, so SP1 doesn't explain #3736's 2 bytes either.
+  linked. mbtoupr.obj's `.text` is 1-aligned (60101020) in both, so SP1 doesn't explain sa_modern#3736's 2 bytes either.
 - The original exe has no Rich header (it's a dump), so it can't say which compiler made its objects.
 
 ## Learned

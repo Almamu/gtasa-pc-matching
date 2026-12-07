@@ -33,7 +33,7 @@
 #include <string.h>
 #include "ModelIds.h"
 
-// The numbers left bare in this file (#4452) are tuning, written as literals by Android's Fire.cpp too: chances as
+// The numbers left bare in this file (gtasa-windows-matching#32) are tuning, written as literals by Android's Fire.cpp too: chances as
 // random masks (`& 31) == 0` is 1 in 32, `& 255) - 128` a signed jitter), the effect's offsets and FxPrtMult_c
 // colours, the spread's 0.7/0.3 blend, the glow's shadow and corona sizes and offsets, and full alpha. Each fire's
 // four glow coronas take its address plus 0 to 3 as their ids. Fire.h names the shared ones (FIRE_*)
@@ -45,7 +45,7 @@ CFire::CFire()
     Initialise();
 }
 
-// PC-only stub with no name or use in any source (was FAKEMATCH #2910; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stub with no name or use in any source (was FAKEMATCH sa_modern#2910; closed as unimprovable, maintainer 2026-11-19)
 // ReturnFloatMax is written as a free function with an invented name: nothing in the exe
 // refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 float ReturnFloatMax() // real name unknown: named from what it does; nothing calls it (was sub_538B20)
@@ -977,11 +977,11 @@ void CFireManager::Update()
 
             CVector camToPt = Coors - TheCamera.GetPosition();
             camToPt.Normalise();
-            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+            // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3473).
             // contradicted: libGTASA's DWARF inlines DotProduct and CPlaceable::GetForward here
             // (Fire.cpp:250) and has no Forward local, as Android's DotProduct(camToPt, TheCamera.GetForward()) has
             // it. That text (either argument order) is 6 bytes off on d86537224: the sum loads y, x where the original
-            // loads z, y. The sum written out (#1261): with members read only inside inlines, C2 splits both vectors
+            // loads z, y. The sum written out (sa_modern#1261): with members read only inside inlines, C2 splits both vectors
             // late (symbols $609-$753 in the commute log), z's square wraps the hash and the sum goes y, x, z; read
             // here, they're split first ($18-$27) and the sum goes z, y, x, as the original's does
             CVector Forward = TheCamera.GetForward();

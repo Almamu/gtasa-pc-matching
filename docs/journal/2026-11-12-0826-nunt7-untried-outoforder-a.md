@@ -1,6 +1,6 @@
 # Untried copies, round 6 a (folders before J, out of order)
 
-**Done:** #1943's windowless comparison (every untried slot against every unaccepted function of every `build/src` and
+**Done:** sa_modern#1943's windowless comparison (every untried slot against every unaccepted function of every `build/src` and
 `build/src-nonmatching` object, keeping names whose earliest defining object is a neighbour of the slot) over the folders
 before "J", in units no open PR touches. 36 copies matching: 15 single candidates (script13, script5, script9,
 AnimBlendUpdate, AEFireAudioEntity, AERadioTrackManager, AEScriptAudioEntity, Events, EventHandler), the two
@@ -10,7 +10,7 @@ EventHandler.cpp by elimination (symptom 0826), and hud's `CTaskSimpleUseGun::Ge
 draft `CHud::DrawCrossHairs` outside NONMATCHING (still a draft; every matched function in hud.cpp stays matched).
 
 **Learned:** the pairs of identical slots left after the windowless pass mostly fall to neighbours in the object plus a
-count of candidates against slots. `4bc460` (accepted in #919 as `CEventHandlerHistory::GetStoredActiveEvent`) sits
+count of candidates against slots. `4bc460` (accepted in sa_modern#919 as `CEventHandlerHistory::GetStoredActiveEvent`) sits
 between `CTaskComplexSeekEntity<CEntitySeekPosCalculator>`'s copies, and the object places `GetStoredActiveEvent` between
 `CEventHandlerHistory::GetCurrentEvent` and `CEventHandler::GetCurrentEventType`, the original's `4b8cb0`: the two names
 are probably swapped (same bytes), so `4b8cb0` was left rather than given `GetSeekEntity`.

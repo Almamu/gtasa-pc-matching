@@ -1,8 +1,8 @@
 # 2026-11-21: symptoms from the audit, leads, RW-tag and data passes (doc11)
 
-**Done:** went through the rules written down since doc10 (#3632): aud10 #3634, lds5 #3637, rwx #3639, datA #3640 and
-datB #3642 (with its Stats.cpp fix). crK (#3638) and crL (#3641) wrote their own files, and datB's journal entry in
-#3642 has its sections' details, so those are cited, not repeated.
+**Done:** went through the rules written down since doc10 (sa_modern#3632): aud10 sa_modern#3634, lds5 sa_modern#3637, rwx sa_modern#3639, datA sa_modern#3640 and
+datB sa_modern#3642 (with its Stats.cpp fix). crK (sa_modern#3638) and crL (sa_modern#3641) wrote their own files, and datB's journal entry in
+sa_modern#3642 has its sections' details, so those are cited, not repeated.
 
 New files:
 

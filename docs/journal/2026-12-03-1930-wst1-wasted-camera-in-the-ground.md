@@ -1,4 +1,4 @@
-# 2026-12-03: the WASTED camera stuck in the ground, PC's own bug, fixed under GTA_FIXES (#4741, wst1)
+# 2026-12-03: the WASTED camera stuck in the ground, PC's own bug, fixed under GTA_FIXES (sa_modern#4741, wst1)
 
 **Done.** Reproduced the gray WASTED screen with the original Compact exe (23343eaa) on real Windows and D3D9 (the
 Windows laptop, Intel HD 630, 1280x1024, the user's gta_sa.set), with no hook: the game started as it is, a save loaded

@@ -4,7 +4,7 @@ Family: calls
 
 **Symptom:** a unit's class-template copies (`CPool<...>` members above all) come out in another order than the
 original's, though they're declared in libGTASA's order. Moving a declaration doesn't change anything (cpo's trial E,
-GetSlot's declaration on the DWARF's line, #4249), and in a run of copies for several classes a member comes after
+GetSlot's declaration on the DWARF's line, sa_modern#4249), and in a run of copies for several classes a member comes after
 every class's other members rather than with its own class (Pools.obj's 17 `CPool<...>::Flush` copies, 54fa10-54ff10,
 after every pool's GetIsFree, SetIsFree and SetReference, 54f6d0-54f9f0).
 [11-27-0958](2026-11-27-0958-cl-13-writes-class-template-copies-at-the-units-end-classes-in-the-order-their-complete-type-is-first-needed-members-in-declaration-order.md)'s
@@ -61,7 +61,7 @@ of Pools.cpp's CheckPoolsEmpty: Flush +1, the DWARF's whole layout +30, the sum 
 exactly). Pool.h is in the precompiled header, so that's every cl 13 unit: the whole layout breaks Camera's 51a740
 and 51b850, 55d0e0 and PedGroup's 5f8180, as cpo's trial B did. Flush alone (+1) fits every window.
 
-**Measured** (tpl, #3750, on main 631c4d8fc; seq2 = cpo's census of LINK 7's copies out of order, each in the object
+**Measured** (tpl, sa_modern#3750, on main 631c4d8fc; seq2 = cpo's census of LINK 7's copies out of order, each in the object
 LINK takes it from):
 
 | Pool.h | symbols | build.py | copies out of order (seq2) |

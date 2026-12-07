@@ -14,7 +14,7 @@ its statics come out right. Two measures mislead:
   Heli.obj, not Camera's.
 
 **Try:** score each candidate's statics against their addresses in config/data (Camera.csv for Camera.cpp), as ordc
-did (#4112, #3750; `~/.cache/gtasa-pc/fm/ordc/kit/dordlib.py` and `lay.py`). Two numbers:
+did (sa_modern#4112, sa_modern#3750; `~/.cache/gtasa-pc/fm/ordc/kit/dordlib.py` and `lay.py`). Two numbers:
 
 - **Order:** the statics less the longest run already in the original's address order, per section. It shows whether
   a candidate brings them closer.
@@ -39,19 +39,19 @@ Of the other candidates, a free neighbour search reached 18 and 16 but broke 518
 three or more honest symbols ahead of 518500's keys, none found), and address order gave 33. None was better on the
 statics.
 
-**Found since (aud57, #4115, #3750).** What held FollowPed_SA was `CIdleCam::Process`, which Android's order put
+**Found since (aud57, sa_modern#4115, sa_modern#3750).** What held FollowPed_SA was `CIdleCam::Process`, which Android's order put
 above the `CIdleCam::Run` it calls
 ([11-25-0139 (callee below)](2026-11-25-0139-androids-order-can-define-a-function-above-a-same-file-callee-the-original-had-it-below-so-check-each-android-order-move-for-that-before-blaming-a-header-inline.md)).
 Defined after Process_AimWeapon, with three more moves below the last count-fragile function, Camera.cpp went from 20
 to 16 out of place, its statics from 53 to 38 out of order (22 in `.data`, 16 in `.bss`), and `.data` at the
-original's address from 35 to 69 of 164, more than main's 64 before #4112. aud57's own measure (`statord.py`, a
+original's address from 35 to 69 of 164, more than main's 64 before sa_modern#4112. aud57's own measure (`statord.py`, a
 section-table layout with alignment) gives ordc's numbers exactly. It ranks with all three:
 
 - **functions out of place**, from `link7.py --compare`;
 - **statics out of order**, the count less the longest run in address order: the progress measure, as it counts the
   statics that still have to move;
-- **statics (and `.data` bytes) at the original's address**: the finish line, as LINK 7.0's end state (#3736) needs
+- **statics (and `.data` bytes) at the original's address**: the finish line, as LINK 7.0's end state (sa_modern#3736) needs
   every static at its address, but a prefix measure, since one block out of place shifts what follows until the
-  sizes line up again (#4112's swap cost 29 statics at their address and only 116 bytes in place).
+  sizes line up again (sa_modern#4112's swap cost 29 statics at their address and only 116 bytes in place).
 
 Of aud57's candidates, only the one that landed was better on all three.

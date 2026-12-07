@@ -17,12 +17,12 @@ The 10 come from VC7's XUTILITY, which under `#if CHAR_MAX == UCHAR_MAX` adds a 
 reads it through PedAttractor.h's `<vector>`. `il-dump.py --grep .` with and without `/J` shows every number after
 `??0exception@@QAE@XZ` (30742) moved by 10 and nothing before it. LOCALE.H adds 2 more (`_charmax` and `__dummy`) where
 it's read, and LIMITS.H only macros. Files that read no C++ library header don't move: Camera.cpp's `gHandShaker` (93567,
-63, before #2088), Init_overlay.cpp's `"DATA"` (105277, 61), Stats.cpp, PedGroup.cpp and train.cpp have the same numbers at `/J`, so
+63, before sa_modern#2088), Init_overlay.cpp's `"DATA"` (105277, 61), Stats.cpp, PedGroup.cpp and train.cpp have the same numbers at `/J`, so
 none of the pads moved.
 
 **Try:** Android's EventHandler.cpp includes `../Audio/PC/GlobalSpeechContexts.h` right after `EventHandler.h`, and ours
 didn't (it wrote the contexts as numbers with the names in comments). With that include (375 symbols) the literal is at
-54000, 48 mod 64, and the function had 6 symbols of room up and 48 down (bad at +7 to +15); after #2088's Camera.h
+54000, 48 mod 64, and the function had 6 symbols of room up and 48 down (bad at +7 to +15); after sa_modern#2088's Camera.h
 change it's 54001, 49: 5 up and 49 down. Every other function of the
 file still matches, and the contexts are Android's names now. Measure with a sweep of the whole function's two loads,
 not try-func: try-func compares against the last build while it doesn't match.

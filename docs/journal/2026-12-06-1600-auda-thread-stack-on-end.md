@@ -1,6 +1,6 @@
-# 2026-12-06: a thread's stack goes when it ends, as on Windows (port, audA, #4427)
+# 2026-12-06: a thread's stack goes when it ends, as on Windows (port, audA, sa_modern#4427)
 
-The first soak of the port's real audio backend (#4427: x86-64 headless null renderer with OpenAL Soft on its null
+The first soak of the port's real audio backend (sa_modern#4427: x86-64 headless null renderer with OpenAL Soft on its null
 driver and FFmpeg's user tracks; all earlier soaks ran the null audio build) found one leak in the port's Win32 subset.
 
 **PC.** The user track scan (`CUserTracksStuff::startUtraxThread`, the menu's "Scan user tracks" and the scan at start)

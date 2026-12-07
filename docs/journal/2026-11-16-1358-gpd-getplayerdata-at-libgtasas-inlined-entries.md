@@ -1,6 +1,6 @@
-# 2026-11-16: gpd, #2193's getter sites against libGTASA's inlined entries
+# 2026-11-16: gpd, sa_modern#2193's getter sites against libGTASA's inlined entries
 
-**Done:** mapped every player-data, lock-on and intelligence read in the two #2193 functions to libGTASA's inlined
+**Done:** mapped every player-data, lock-on and intelligence read in the two sa_modern#2193 functions to libGTASA's inlined
 getter entries (`tools/locals.py`, by call line).
 
 - `CTaskSimpleSwim::ProcessControlInput` (688a90): GetPlayerData entries at 1938, 1954, 2060, 2124, 2166, 2173 and
@@ -8,7 +8,7 @@ getter entries (`tools/locals.py`, by call line).
   fall-off test and the final `> 0.5f` test; the other seven reads have no entry (their loads are CSE'd). With our
   `/= 128.0f`, the DWARF's getters at sites 1-3 are 12 bytes off, and only no getter ahead of the 2-player dot product
   is exact. libGTASA's inlined `operator/` at 1944, the declaration line, is Android's `CVector2D(...) / 128.0f`; with
-  it, Android's getters everywhere are exact. The direct reads, the CPed friend line and the #2193 tag are gone.
+  it, Android's getters everywhere are exact. The direct reads, the CPed friend line and the sa_modern#2193 tag are gone.
 - `CTaskSimplePlayerOnFoot::PlayerControlFighter` (687530): each of the six remaining direct reads has a getter entry
   (GetPedIntelligence at 1022 and 1219, GetWeaponLockOnTarget at 1072, 1093, 1118 and 1203), so the original called
   the getters there too. No mask is exact: a getter at either of the first two is 1100+ bytes off, and any getter

@@ -4,10 +4,10 @@
 and Android's `IsDynamic()` test (its nIndex, pInfo and nCollisionSpecial locals go), `GetColModel(nModelIndex)` and the
 DWARF's plain `m_fMass` store in the else block; `CTaskComplexExtinguishFires::CreateNextSubTask` (698110) loses pWeapon:
 GetWeapon is inlined on the if's own line (551), and PC's null test is kept as `pPed->GetWeapon() && ...`. Tagged under
-#2808 (Android's form measured and off): DisplayActualLight's PedLight (49dab0, switch 880 bytes), QuadBike::ProcessAI's
+sa_modern#2808 (Android's form measured and off): DisplayActualLight's PedLight (49dab0, switch 880 bytes), QuadBike::ProcessAI's
 fRotUp/fRotFwd (6ce460, 389/293), AddWheelSpray's count (49fb30, 298). Backed, no change: ScanForBlockedNode's
 fBoundRadius (66f4c0; inlcheck read the other overload's DWARF). PC-only blocks, not decidable: CFireManager::Update's
-ToCam (53af00), RenderWater's Alpha (6ef650). Skipped (#2815's files or fm5's): 62e540, 6d2030, 59f840.
+ToCam (53af00), RenderWater's Alpha (6ef650). Skipped (sa_modern#2815's files or fm5's): 62e540, 6d2030, 59f840.
 
 **Done (reciprocals):** cl 13 compiles `x / k` as `x * __real@(1/k)` for every constant tried (symptom 2026-11-16-0931).
 Android's division now in PlaySound (4d86b0), CAESmoothFadeThread::Service (4eed10), GetFreqForPlayerEngineSound
@@ -16,5 +16,5 @@ Android's division now in PlaySound (4d86b0), CAESmoothFadeThread::Service (4eed
 
 **Not changed:** Process_M16_1stPerson (all four `FOV / 80.0f` turn the bump's product round), Process_AimWeapon
 (held), CPickup::Update (457410, a held draft), and every other `* 0.5f`-like site, whose Android statement divides an
-int, a CVector or not at all. Process_FollowPedWithMouse's `(FOV / 80.0f)` bracket is tagged under #1766: Android's
+int, a CVector or not at all. Process_FollowPedWithMouse's `(FOV / 80.0f)` bracket is tagged under sa_modern#1766: Android's
 unbracketed form folds the constants. Sites: nearmiss/loc16.txt; scanner build/loc16/recscan.py.

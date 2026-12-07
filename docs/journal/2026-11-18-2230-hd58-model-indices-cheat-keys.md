@@ -1,4 +1,4 @@
-# 2026-11-18: hd58, more of `.data` from source: model indices, cheat hash keys (#2746)
+# 2026-11-18: hd58, more of `.data` from source: model indices, cheat hash keys (sa_modern#2746)
 
 **Done:**
 - ModelIndices.cpp defines the model indices (`UInt16 ... = -1`), 164 of them in the original's `.data` order (8cd4f4

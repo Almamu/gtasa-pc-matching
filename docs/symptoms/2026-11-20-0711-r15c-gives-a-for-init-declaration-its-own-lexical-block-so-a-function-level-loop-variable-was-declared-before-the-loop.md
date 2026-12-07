@@ -6,12 +6,12 @@ Family: loops
 lists the variable directly under the `DW_TAG_subprogram`, with a `decl_line` before the loop's header.
 
 **Try:** declare it before the loop. Under r15c a declaration in the `for` header gets a `DW_TAG_lexical_block` of its
-own, with the variable's `decl_line` on the header line (lps2, #3561, splicing both forms into Android's tag.cpp). So a
+own, with the variable's `decl_line` on the header line (lps2, sa_modern#3561, splicing both forms into Android's tag.cpp). So a
 variable libGTASA has at function level on an earlier line wasn't declared in the header. Of 1880 `for` loops with a
 mapped header, 128 had ours declaring in the header against an earlier libGTASA declaration and 8 the reverse
 (`fm/lps2/kit/scope.py`). The clean ones, declared on the line just before the header, all kept cl's bytes:
-EventGroup.cpp x9, PedTaskRecord.cpp x6 and Directory.cpp's two `FindItem`s (lps2, #3561), and RpAnimBlendClump.cpp x4
-(rsw, #3558):
+EventGroup.cpp x9, PedTaskRecord.cpp x6 and Directory.cpp's two `FindItem`s (lps2, sa_modern#3561), and RpAnimBlendClump.cpp x4
+(rsw, sa_modern#3558):
 
 ```cpp
 int i;

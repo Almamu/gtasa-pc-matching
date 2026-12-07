@@ -8,7 +8,7 @@ names a header that would have to be precompiled (or not) in the original, again
 unit.
 
 **Try:** list them as evidence for the `.pch`'s content, and measure the change as a whole build before acting on it.
-The evidence (zsrv's anc and pcb, #3750 [7247300784](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7247300784)
+The evidence (zsrv's anc and pcb, sa_modern#3750 [7247300784](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7247300784)
 and [7247327038](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7247327038); the maintainer's cpo5):
 
 | unit | what the original does | what it needs |
@@ -23,11 +23,11 @@ and [7247327038](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issueco
 cpo5 has the `epch` rows
 ([its journal](../journal/2026-11-29-0045-cpo5-census-after-the-second-pch-three-work-packages-and-the-securom-pass-refusals-knock-on-bytes.md),
 "What nothing explains yet"). pcb's side lead, CompressQuaternion and DecompressQuaternion in CompressedFloat.h
-(libGTASA's CompressedFloat.h:104, :112), landed as wp6's #4352 (src/Game/Collision/CompressedFloat.h:80-90): copies -2.
+(libGTASA's CompressedFloat.h:104, :112), landed as wp6's sa_modern#4352 (src/Game/Collision/CompressedFloat.h:80-90): copies -2.
 
 **Measured as list changes, they don't hold up.** The maintainer's wp6 tried each as a precompiled.h change
 ([its journal](../journal/2026-11-29-0140-wp6-the-quaternion-pair-in-compressedfloat-h-and-the-precompiled-headers-levers-measured-for-a-ruling.md))
-and zsrv's pchz ran them as whole builds with `.bss` (#3751
+and zsrv's pchz ran them as whole builds with `.bss` (sa_modern#3751
 [7249101494](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7249101494); `fm/pchz/`, a control
 that reproduces main exactly):
 
@@ -38,8 +38,8 @@ that reproduces main exactly):
 | handy.h at any of 10 places (wp6, per unit) | 232-236 | 9-29 | | PedGroup 5f8180 and RenderStencilShadowVolumes broken at every place; 2dEffect's run and ModelInfo's DESTROYATOMIC don't move |
 | Timer.h after AnimManager.h (pchz) | 221 | 40 | 200,438 | `.bss` differs in 6 objects |
 | Timer.h later, 4 places (wp6, per unit) | 221-223 | 37-47 | | TaskCar, TaskFlee, TaskGoTo and messages hold 5-8 each |
-| a third, maths-only header (Maths.h, Vector.h, Vector2D.h, matrix.h) for IplStore, Collision and AnimBlendNode only, with #4352 (wp6) | 224 | 9 | 88,191 | same `.bss`; IplStore's three come in, its GetPosition goes out; every other unit loses with every text |
+| a third, maths-only header (Maths.h, Vector.h, Vector2D.h, matrix.h) for IplStore, Collision and AnimBlendNode only, with sa_modern#4352 (wp6) | 224 | 9 | 88,191 | same `.bss`; IplStore's three come in, its GetPosition goes out; every other unit loses with every text |
 
 handy.h, 2DEffect.h and Timer.h later are **no**. Only the third header helps, for three units, and it's a build
-mechanism like #4346's, so it waits on the user's ruling (and on wp4's IplStore, Collision and carctrl lines). So
+mechanism like sa_modern#4346's, so it waits on the user's ruling (and on wp4's IplStore, Collision and carctrl lines). So
 the evidence is per unit: whatever the original's `.pch` held for these units, it wasn't our list in another order.

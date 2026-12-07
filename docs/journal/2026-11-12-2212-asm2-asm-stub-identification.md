@@ -17,7 +17,7 @@ slot, not the unit functions.csv files it under. 23 now match, in four ways:
   getters negated (symptom 2212), IsEmpty as `0 == strcmp` (symptom 2212).
 - New header members are declarations with `inline` definitions in the .cpp that has the copy (asm1's symptom 2152).
 
-**Count-fragile functions.** Even as declarations, every member added moved something: after merging #2075/#2076/#2078
+**Count-fragile functions.** Even as declarations, every member added moved something: after merging sa_modern#2075/#2076/#2078
 this branch flipped 51b120, 5bd830, 49b6a0 and 6f8170 as well as the padded 55a780 and 5f8180. Five declarations had to
 go to bring the unpadded ones back (checked with a variant script over Camera, Init_overlay, shopping and train), so two
 identified copies are left out of this PR: CPed::IsWearingGoggles (479d10, script13.cpp's, Android's Ped.h inline) and
@@ -25,8 +25,8 @@ CPedIntelligence::GetPedDecisionMakerTypeInGroup (5feca0, Android's declaration,
 Both matched before the merge. The Stats and PedGroup pads are re-tuned.
 
 **Learned.** Friend declarations count in the symbol buckets (symptom 2212). Copies that main lands meanwhile can take a
-name first: GetMaxNumPedsInRange (accepted here at 5f1360) went to 4893f0 in #2078, and SpeedFXManualSpeedForThisFrame
-(700be0) and cbrSetDayNightBalanceParam (700c80) to #2076, so they were dropped; check for a symbol accepted twice
+name first: GetMaxNumPedsInRange (accepted here at 5f1360) went to 4893f0 in sa_modern#2078, and SpeedFXManualSpeedForThisFrame
+(700be0) and cbrSetDayNightBalanceParam (700c80) to sa_modern#2076, so they were dropped; check for a symbol accepted twice
 after every merge.
 
 **Next.** Leads left in the release comments: 479d10 and 5feca0 above (need room in the count windows), 609dd0

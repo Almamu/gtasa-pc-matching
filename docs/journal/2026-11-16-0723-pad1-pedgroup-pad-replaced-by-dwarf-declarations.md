@@ -1,6 +1,6 @@
 # 2026-11-16: PedGroup.cpp's pad goes, replaced by declarations Android's text and the DWARF have (pad1)
 
-**Done.** PedGroup.cpp's tagged pad of 15 `struct PedGroupPadN;` declarations (FAKEMATCH #2719) is gone, and with it the
+**Done.** PedGroup.cpp's tagged pad of 15 `struct PedGroupPadN;` declarations (FAKEMATCH sa_modern#2719) is gone, and with it the
 tag. What takes its place, all ahead of TaskBasic.h:691 in PedGroup.cpp's unit:
 - population.h: `FindCollisionZoneForCoors(CVector *, Int32 *, eLevelName *)`, `IsPointInSafeZone(CVector *)` and
   `FindClosestZoneForCoors(CVector *, Int32 *, eLevelName, eLevelName)`, after `MoveCarsAndPedsOutOfAbandonedZones` as
@@ -32,7 +32,7 @@ Only population.h's three with EventTypes.h's two come to 15 as whole groups; th
 an odd subset gives. The rest stay spare for the next PedGroup-visible change.
 
 **Windows** (`/FI` sweeps, shifts -24..+24, mod 64). "Main" for PedGroup and carctrl was swept on eaf53a449; for the
-other three it's #2767's map, as none of their sources or headers has changed since 4279470aa:
+other three it's sa_modern#2767's map, as none of their sources or headers has changed since 4279470aa:
 
 | function | shift here | main | after |
 |---|---|---|---|

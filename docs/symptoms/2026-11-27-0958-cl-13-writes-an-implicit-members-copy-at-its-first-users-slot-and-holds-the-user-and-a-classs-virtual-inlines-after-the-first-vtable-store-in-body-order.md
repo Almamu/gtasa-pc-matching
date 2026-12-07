@@ -8,7 +8,7 @@ kinds (implicit members "right after their first user", virtual inlines "in vtab
 [11-27-0958](2026-11-27-0958-cl-13-writes-an-inlines-copy-where-its-body-is-parsed-so-definition-order-decides-and-every-called-inline-gets-one.md))
 were read off tests where the alternatives gave the same order.
 
-**Try:** cp4's corrected rules (2026-11-27, #4244, open; black-box units on the real cl 13, `/O2 /Gy /GX /MT /J`, no
+**Try:** cp4's corrected rules (2026-11-27, sa_modern#4244, open; black-box units on the real cl 13, `/O2 /Gy /GX /MT /J`, no
 `.pch`, zsrv's scratch `fm/cp4/t/i1-i4` and `v1-v14`, index in `fm/cp4/tests.txt`):
 
 - **An implicit member is written at its first user's slot, and the user waits.** So the copy comes *ahead* of the
@@ -35,7 +35,7 @@ were read off tests where the alternatives gave the same order.
     `??_E`s all come at the end). A derived class with an implicit virtual destructor has `??_G` and `??1` at the end
     of pass 1, ahead of the held functions (v4, v8).
 
-**What it showed in the original, and #4244.** In Events.obj every class's GetEventPriority comes after its other
+**What it showed in the original, and sa_modern#4244.** In Events.obj every class's GetEventPriority comes after its other
 in-class virtual copies (CEventGunShot: GetEventType, GetLifeTime, GetSourceEntity, GetLocalSoundLevel,
 CanBeInterruptedBySameEvent from 4ac6b0, then GetEventPriority at 4ac710), which is v13's out-of-class body. In
 PedIntelligence.obj (inline-constructor anchors) the GetEventPriority copies come after all the classes' groups, at
@@ -44,14 +44,14 @@ HighAnger, HealthLow, LowAnger: libGTASA's decl_lines exactly (libGTASA's Events
 3582-3585), which is v12. libGTASA defines all 70 of PC's in-class GetEventPriority bodies after the classes, at
 libGTASA's Events.h:3532-3612, and Android's Events.h has the same block.
 
-#4244 (cp4, open) moves 64 of them out of their classes to after the classes, in libGTASA's order, same bytes. Each
+sa_modern#4244 (cp4, open) moves 64 of them out of their classes to after the classes, in libGTASA's order, same bytes. Each
 moved body is +1 symbol number for everything after the block (il-dump of PedGroup.cpp: -2 at the class, +3 at the
 definition). All 70 give +6 mod 64 and break PedGroup's 5f7800 by 9 bytes (two loads swapped; room -3..+2); 64 give
 0, so six stay in class, said in the header's comment: CEventSoundLoud and CEventPotentialWalkIntoBuilding (no copy in
 the original, so free) and CEventSexyVehicle, CEventPedToChase, CEventPedToFlee and CEventCarUpsideDown (one
 Events.obj copy each stays out of place).
 
-| on main f273a7c9a | main | #4244 |
+| on main f273a7c9a | main | sa_modern#4244 |
 |-|-|-|
 | copy order (seq3) | 986 | 923 |
 | own functions out of place | 18 | 18 |
@@ -73,11 +73,11 @@ seven Clones, two `??_E`, then FleePoint's CreateFirstSubTask 65d100 and CreateN
 made. Kit: zsrv's scratch `fm/cp4/kit/` (cc13.sh, prio.py, prioplace.py).
 
 **Update (2026-11-27, lp1, aud108, aud105):** the pass-2 queue model is made: each later pass walks the held items in
-definition order, a held Clone at its body's place and a `??_G`/`??_E` at its anchor's place, and #4252 used it on
+definition order, a held Clone at its body's place and a `??_G`/`??_E` at its anchor's place, and sa_modern#4252 used it on
 seven Task units
 ([11-27-1301](2026-11-27-1301-cl-13s-later-passes-walk-held-items-in-definition-order-so-a-later-passs-clone-run-gives-the-headers-class-order-and-a-held-g-gives-its-constructors-place.md)).
-aud105's audit of #4244 (#3750 7216609346) refines v13: when the class's virtual destructor is in the class, the
+aud105's audit of sa_modern#4244 (sa_modern#3750 7216609346) refines v13: when the class's virtual destructor is in the class, the
 out-of-class virtual comes after `??_G` and `??1`, not ahead of `??_G` (test a4; carctrl.obj's original has
-CEventAcquaintancePedHate's GetEventPriority right after its `??_G`). #4251 then moved the six bodies #4244 kept in
+CEventAcquaintancePedHate's GetEventPriority right after its `??_G`). sa_modern#4251 then moved the six bodies sa_modern#4244 kept in
 class, paid by pay4
 ([11-27-1301](2026-11-27-1301-pay-a-count-window-by-giving-back-an-earlier-prs-payment-declarations-first-price-with-il-dump-and-measure-the-room-the-trade-spends.md)).

@@ -3,13 +3,13 @@
 Family: locals
 
 **Symptom:** a statement with no effect (`CModelInfo::GetModelInfo(i);` in CMenuManager::PrintMap, 575130,
-Frontend.cpp:1663-1668, #2970) matches, and with and without it every pool count, the early count (1024), the locals
+Frontend.cpp:1663-1668, gtasa-windows-matching#14) matches, and with and without it every pool count, the early count (1024), the locals
 (336) and every commute `tv` are the same. Without it the CRect's StretchX/Y products come out as `fld tv; fmul st(0),
 st(1)` ... `fstp st(0)`, 3 bytes longer, which looks like a value carried on the x87 stack from the section test.
 c2b read it that way: an earlier version of this finding said the probe moves no number and breaks an x87 carry. That
 was wrong.
 
-**Try:** read the commute lines' `$T` numbers, not only the counts. lds (#4139, 2026-11-25; pool hooks on the logging
+**Try:** read the commute lines' `$T` numbers, not only the counts. lds (sa_modern#4139, 2026-11-25; pool hooks on the logging
 C2, kit `~/.cache/gtasa-pc/fm/lds/kit/`: `tl.py` for a combined symbol timeline, `c0s.py` and `pmrep.py` for PrintMap's
 summary) found:
 
@@ -47,5 +47,5 @@ In general, a probe can move a symbol's number while every pool and `tv` count s
 locals-class symbol, and which class opens a pool first decides it. Compare the `$T` numbers on the commute lines with
 and without the probe before calling it "no numbering".
 
-**Issues:** #2970 proved blocked for the statement-level forms found (closest readable: the guarded do-while, numbers
+**Issues:** gtasa-windows-matching#14 proved blocked for the statement-level forms found (closest readable: the guarded do-while, numbers
 right, loop code different).

@@ -29,7 +29,7 @@ and the tests had left it alone.
 
 **Try:** when a RenderWare draft has a kept sum's loads in the other registers, sweep pads ahead of each global the
 function pushes or reads, one declaration at a time (or `tools/il-dump.py` and the logging VC6's `constant` lines), to find
-whose bucket matters, then move that declaration rather than padding. It's a FAKEMATCH (#2045 for `_rwTextureOpen`), as
+whose bucket matters, then move that declaration rather than padding. It's a FAKEMATCH (sa_modern#2045 for `_rwTextureOpen`), as
 the original's headers numbered everything differently.
 
 **Not this:** `_rwD3D9CameraClear` (7f7730)'s one byte, `[eax + ecx]` for the original's `[ecx + eax]` in the same

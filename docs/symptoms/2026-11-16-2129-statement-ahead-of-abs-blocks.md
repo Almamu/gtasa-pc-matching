@@ -8,7 +8,7 @@ after the whole run. With every block after the first `jp` laid out differently,
 member copies) fall into other places as well, so the diff looks like scheduling all through the tail of the function.
 
 **Try:** write the statement ahead of the ABS sums in the source. cl doesn't move it across the blocks the `jp`s make, so
-the source order is what places it. In `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, #238),
+the source order is what places it. In `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, sa_modern#238),
 `MainVecPerp = CVector(MainVec.y, -MainVec.x, 0.0f);` moved from after Android's `OffsetLength = ABS(...) + ABS(...);
 OffsetWidth = ...;` to before them took the draft from 409 to 181 bytes, and every corner store came out in the
 original's place.

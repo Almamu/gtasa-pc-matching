@@ -1,14 +1,14 @@
-# 2026-12-04: (num1) the HUD's leftover numbers named (#4452)
+# 2026-12-04: (num1) the HUD's leftover numbers named (gtasa-windows-matching#32)
 
-The user asked to look into the bare numbers #4452's 24 sub-issues left. This is the first area.
+The user asked to look into the bare numbers gtasa-windows-matching#32's 24 sub-issues left. This is the first area.
 
 ## Done
 
-- `tools/bare-literals.py` counts the bare literals left in `src/` by #4452's categories (array sizes, loop bounds,
+- `tools/bare-literals.py` counts the bare literals left in `src/` by gtasa-windows-matching#32's categories (array sizes, loop bounds,
   case labels, masks, ids, timers, screen coordinates, colours, file sizes, tuning floats), per directory or file. The
-  inventory it gave on 2355d612c is on #4452: 20,828 in src/Game (791 of them the scripts' positional
+  inventory it gave on 2355d612c is on gtasa-windows-matching#32: 20,828 in src/Game (791 of them the scripts' positional
   `ScriptParams[n]`, which it now leaves out), 1,283 in src/RenderWare.
-- `FrontEnd/hud.h` names what #4491 left in hud.cpp: the message buffers' length, DrawVitalStats' window, the trip skip
+- `FrontEnd/hud.h` names what sa_modern#4491 left in hud.cpp: the message buffers' length, DrawVitalStats' window, the trip skip
   icon, DrawRadar's aviation square, altimeter and disc border, the zone and vehicle names' scale and show time, the
   mission timers and counters, the help box and the stat update's box, the subtitles, the big messages (mission
   complete, wasted, title, odd-job messages and BIG_MESSAGE_6's slide) and the crosshairs' sizes. All invented, marked
@@ -35,7 +35,7 @@ hud.cpp goes from 589 counted literals to 244, and every one left is in a class 
   is a float, and the original adds the int to the byte offset first.
 - hud.h's own declarations keep `[400]` and `[7]` with a comment: MAX_MESSAGE_LENGTH and NUM_BIG_MESSAGE_ROWS are
   messages.h's, which hud.h doesn't include, and a new include moves the counts.
-- A float name assigned to an int timer (`m_ZoneFadeTimer = HUD_FADE_TIME`) converts at compile time, as #4491 found,
+- A float name assigned to an int timer (`m_ZoneFadeTimer = HUD_FADE_TIME`) converts at compile time, as sa_modern#4491 found,
   so the bytes stay the same.
 
 ## Next

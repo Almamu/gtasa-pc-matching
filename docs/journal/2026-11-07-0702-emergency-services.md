@@ -12,6 +12,6 @@ returns NULL, with a `case` for it in each `CreateSubTask`. The `CTask_86F4C8__*
 `CTask_86FE84__m2C` and `__m30` are `CTaskComplexWanderMedic`'s: no vtable at `86FE84` refers to them.
 
 **Decided**: `CTask_86F690__*`, `sub_65B2F0` and `sub_65B310` stay in asm. `86F690` is a wander of type 6, which Android has in
-`TaskFlee.h`, and its `Clone` and scalar destructor are in `TaskFlee.cpp`'s chunk (#258), so they belong there.
+`TaskFlee.h`, and its `Clone` and scalar destructor are in `TaskFlee.cpp`'s chunk (sa_modern#258), so they belong there.
 
-**Next**: nothing here, besides those seven for #258.
+**Next**: nothing here, besides those seven for sa_modern#258.

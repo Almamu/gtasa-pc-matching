@@ -9,30 +9,30 @@ cpo2's seq2, which is on another scale.
 
 | PR | fleet | pass | what | audit |
 |-|-|-|-|-|
-| #4307 | maintainer | | Creative's EAX Unified `eax.lib` in place of config/imports/eax.def, from a new `deps/eax-unified` (docs/third-party.md) | the maintainer's gates. The machine side is the deps file's (below) |
-| #4308 | maintainer | lsw | **draft**: `LINK7_BY_DEFAULT = True` (below) | open |
-| #4309 | zsrv | doc68 | docs, round 15 | docs |
-| #4310 | maintainer | own17 | AEDoorAudioEntity.cpp in libGTASA's definition order, PlayDoorSound last: own 17 → 16 ([its entry](2026-11-28-0530-own17-census-of-the-17-aedoor-in-libgtasas-order-and-the-two-decisions.md)) | the maintainer's gates |
-| #4311 | zsrv | evh4 | comments only: Events.cpp's "brought in neither" says what Events.obj shows, and EventHandler.cpp's 4b7ec0-4b7ed0 run is Placeable.h's. The PedGroup.h tail drop was measured and not landed (`.text` in place -7) | evh4's gates: objects differ only in debug and timestamp bytes |
-| #4312 | maintainer | uil2 | ClothesBuilder.cpp's OctTree.h after handy.h: 391 → 390 ([its entry](2026-11-28-0542-uil2-per-unit-il-gaps-ahead-of-the-precompiled-copies-and-clothesbuilders-octtree-h.md)) | the maintainer's gates |
-| #4313 | maintainer | cpx | Collision's four constructors named in emission order, AudioFileQT's and AEVorbisDecoder's definitions at the original's holds: 391 → 386 ([its entry](2026-11-28-0600-cpx-the-copies-no-rule-explained-collisions-four-constructors-misnamed-audiofileqts-held-pair-and-what-has-no-backed-form.md)) | the maintainer's gates |
-| #4314 | zsrv | evh5 | PedAttractor.h without Pools.h, its operator new/delete in PedAttractor.cpp, PedGroup.h out of Events.h's tail: seq3 332 → 326 | aud124 ([7235962022](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7235962022)): **sound**. PedGroup.cpp's include block is a count-chosen payment, a question for the maintainer |
-| #4315 | zsrv | inc4 | include lines from the units' copy runs in PedIntelligence.cpp, PedAttractor.cpp, Main.cpp and script.cpp: 326 → 318 | aud125 ([7237122122](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7237122122)): **sound**. All 26 cwprobe maps are identical at all 64 shifts |
-| #4316 | zsrv | hld3 | Events.cpp's CEventPotentialWalkIntoFire::AffectsPed at libGTASA's DWARF place: 318 → 317 (326 → 325 on its own base) | aud125: **sound** |
+| sa_modern#4307 | maintainer | | Creative's EAX Unified `eax.lib` in place of config/imports/eax.def, from a new `deps/eax-unified` (docs/third-party.md) | the maintainer's gates. The machine side is the deps file's (below) |
+| sa_modern#4308 | maintainer | lsw | **draft**: `LINK7_BY_DEFAULT = True` (below) | open |
+| sa_modern#4309 | zsrv | doc68 | docs, round 15 | docs |
+| sa_modern#4310 | maintainer | own17 | AEDoorAudioEntity.cpp in libGTASA's definition order, PlayDoorSound last: own 17 → 16 ([its entry](2026-11-28-0530-own17-census-of-the-17-aedoor-in-libgtasas-order-and-the-two-decisions.md)) | the maintainer's gates |
+| sa_modern#4311 | zsrv | evh4 | comments only: Events.cpp's "brought in neither" says what Events.obj shows, and EventHandler.cpp's 4b7ec0-4b7ed0 run is Placeable.h's. The PedGroup.h tail drop was measured and not landed (`.text` in place -7) | evh4's gates: objects differ only in debug and timestamp bytes |
+| sa_modern#4312 | maintainer | uil2 | ClothesBuilder.cpp's OctTree.h after handy.h: 391 → 390 ([its entry](2026-11-28-0542-uil2-per-unit-il-gaps-ahead-of-the-precompiled-copies-and-clothesbuilders-octtree-h.md)) | the maintainer's gates |
+| sa_modern#4313 | maintainer | cpx | Collision's four constructors named in emission order, AudioFileQT's and AEVorbisDecoder's definitions at the original's holds: 391 → 386 ([its entry](2026-11-28-0600-cpx-the-copies-no-rule-explained-collisions-four-constructors-misnamed-audiofileqts-held-pair-and-what-has-no-backed-form.md)) | the maintainer's gates |
+| sa_modern#4314 | zsrv | evh5 | PedAttractor.h without Pools.h, its operator new/delete in PedAttractor.cpp, PedGroup.h out of Events.h's tail: seq3 332 → 326 | aud124 ([7235962022](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7235962022)): **sound**. PedGroup.cpp's include block is a count-chosen payment, a question for the maintainer |
+| sa_modern#4315 | zsrv | inc4 | include lines from the units' copy runs in PedIntelligence.cpp, PedAttractor.cpp, Main.cpp and script.cpp: 326 → 318 | aud125 ([7237122122](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7237122122)): **sound**. All 26 cwprobe maps are identical at all 64 shifts |
+| sa_modern#4316 | zsrv | hld3 | Events.cpp's CEventPotentialWalkIntoFire::AffectsPed at libGTASA's DWARF place: 318 → 317 (326 → 325 on its own base) | aud125: **sound** |
 
 No-PR passes:
 
 - **aud124 and aud125**, the strict audits above.
-- **cen7**, the census on 0427f2780 (#3750 [7236143111](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236143111)).
-- **sum10**, the addendum on #3296 ([7236231094](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7236231094)).
-- **zsrv's coordinator's correction** to hld3's outcome (#3750 [7236727919](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236727919)).
+- **cen7**, the census on 0427f2780 (sa_modern#3750 [7236143111](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236143111)).
+- **sum10**, the addendum on gtasa-windows-matching#16 ([7236231094](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7236231094)).
+- **zsrv's coordinator's correction** to hld3's outcome (sa_modern#3750 [7236727919](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7236727919)).
 
-**Counts** (doc69, fresh on main cd9f04a8d = #4316, 09:25-09:29Z; zsrv's scratch `fm/doc69/m/`):
+**Counts** (doc69, fresh on main cd9f04a8d = sa_modern#4316, 09:25-09:29Z; zsrv's scratch `fm/doc69/m/`):
 
 - **Build:** build.py `matches` (23343eaae1b8ec10), before and after the LINK 7 image check, with `deps/eax40`,
   `deps/eax-unified` and `deps/oggvorbis-win32sdk-1.0.1` linked.
 - **Own functions:** `link7.py --compare` gives **16** of 11746 out of place, in 10 of 473 objects. doc68 had 17 of
-  11744 in 11. #4310 placed AEDoor's AddAudioEvent, and #4314 made the two CPedAttractor operators own functions,
+  11744 in 11. sa_modern#4310 placed AEDoor's AddAudioEvent, and sa_modern#4314 made the two CPedAttractor operators own functions,
   both in place.
 - **seq3:** **317** in 98 of cl's objects (339 in 104 at doc68's), plus 28 in four rpworld library objects.
   - The biggest are streaming 40, IplStore 19, carctrl 17, AnimManager 15, Camera 11, script 10 and replay 10.
@@ -57,10 +57,10 @@ No-PR passes:
   - "LINK's address minus the original's" changes at 591 places (638 at doc68's).
 - **LINK 7 image:** `build.py --link-only --link7` gives **213,863** bytes differing (compact) and **211,820**
   (patched). doc68 had 216,980 and 214,937.
-- **Issues:** **27 open** (gh, 09:24Z): 20 FAKEMATCH issues and #2746, #3296, #3736, #3739, #3740, #3741 and #3750, the
+- **Issues:** **27 open** (gh, 09:24Z): 20 FAKEMATCH issues and sa_modern#2746, gtasa-windows-matching#16, sa_modern#3736, sa_modern#3739, sa_modern#3740, sa_modern#3741 and sa_modern#3750, the
   same as doc68's. `git grep 'FAKEMATCH (#' -- src` gives 32 lines across 20 issues. No PR this round added or
   removed a tag.
-- **Rooms** (cwprobe `--full`, aud125 on cd9f04a8d; #4315 and #4316 change none; aud124 has #4314's):
+- **Rooms** (cwprobe `--full`, aud125 on cd9f04a8d; sa_modern#4315 and sa_modern#4316 change none; aud124 has sa_modern#4314's):
 
   | unit | room | change since doc68 |
   |-|-|-|
@@ -80,10 +80,10 @@ No-PR passes:
   the .cpp, which libGTASA's DWARF backs. It also covers the copies now at 5eafd0/5eafe0 and 4abf70/4abf80, and evh4's
   -7, a chance match that a shift lost.
 - [*An include block placed by a count sweep is honest but not evidence*](../symptoms/2026-11-28-0933-an-include-block-placed-by-a-count-sweep-is-honest-but-not-evidence-of-the-originals-place-so-whether-it-is-steering-is-the-maintainers-call.md)
-  (aud124). It covers PedGroup.cpp's World.h/fxSystem.h/Pools.h/TaskBasic.h block and its precedent in #4063, #4076
-  and #4131, and why it's honest and still not evidence. The maintainer's question is open.
+  (aud124). It covers PedGroup.cpp's World.h/fxSystem.h/Pools.h/TaskBasic.h block and its precedent in sa_modern#4063, sa_modern#4076
+  and sa_modern#4131, and why it's honest and still not evidence. The maintainer's question is open.
 - [*A same-bytes form that only moves a hold is a steering choice*](../symptoms/2026-11-28-0933-a-same-bytes-form-that-only-moves-a-hold-is-a-steering-choice-not-the-case-where-pcs-bytes-accept-only-one-form.md)
-  (hld3, the coordinator's correction). It covers AEAmbienceTrackManager's constructor against #4316's DWARF move, and
+  (hld3, the coordinator's correction). It covers AEAmbienceTrackManager's constructor against sa_modern#4316's DWARF move, and
   hld3's cause for each of the other 27 holds.
 - [*A precompiled copy written at its first user's place backs the include*](../symptoms/2026-11-28-0933-a-precompiled-copy-written-at-its-first-users-place-backs-the-include-that-brings-that-user-and-cwprobe-maps-identical-at-all-64-shifts-show-no-hidden-payment.md)
   (inc4, aud125). It covers Ped.h's place by CVector2D operator- at 5fe9a0, the TaskGoTo.h lead and why Android's lists
@@ -102,20 +102,20 @@ No-PR passes:
   - [the strict file](../symptoms/2026-11-28-0514-a-strict-text-check-compares-each-function-at-its-own-address-byte-for-byte-with-pointers-resolved-by-name-and-catches-identical-getters-of-a-shifted-block-counted-in-place.md):
     cen7's emulated read gave the same counts but 7,198 unverified pointers.
 
-**The maintainer's fleet** (05:00Z on; #3750 and #3751). Ours kept off their files, and each claim named the other
+**The maintainer's fleet** (05:00Z on; sa_modern#3750 and sa_modern#3751). Ours kept off their files, and each claim named the other
 fleet's.
 
-- **own17** (#4310): the 17 own functions, each with its cause and lever, and Wanted's and nullsub_409's decisions
+- **own17** (sa_modern#4310): the 17 own functions, each with its cause and lever, and Wanted's and nullsub_409's decisions
   (D1, D2) built and measured but not landed.
-- **uil2** (#4312): no unit-side cause for the precompiled copies of AnimManager, IplStore, pathfind, streaming or
+- **uil2** (sa_modern#4312): no unit-side cause for the precompiled copies of AnimManager, IplStore, pathfind, streaming or
   carctrl. Each needs the maths headers earlier in the `.pch` and Streaming.h (or Timer.h, FileMgr.h) later, and
   Gangs.cpp pins Streaming.h.
-- **cpx** (#4313): Collision's four `mov eax, ecx; ret` constructors named in cl 13's emission order, plus two rules:
+- **cpx** (sa_modern#4313): Collision's four `mov eax, ecx; ret` constructors named in cl 13's emission order, plus two rules:
   [a waiting `??_G` ends pass 1](../symptoms/2026-11-28-0533-cpx-a-g-that-waits-comes-out-at-the-end-of-pass-1-ahead-of-the-held-functions-so-own-functions-after-it-in-the-original-were-held.md)
   and [Bmx's virtuals and templates used only by held functions](../symptoms/2026-11-28-0533-cpx-a-virtual-inline-after-the-anchors-other-virtuals-in-the-original-had-its-body-after-the-functions-ahead-of-it-and-a-template-used-only-by-held-functions-comes-out-ahead-of-them.md).
-- **#4307** changed docs/third-party.md for `deps/eax-unified`.
+- **sa_modern#4307** changed docs/third-party.md for `deps/eax-unified`.
 
-**The LINK 7 switch, as a draft** (#4308, lsw, opened 05:22Z, not merged). It follows the user's decision of
+**The LINK 7 switch, as a draft** (sa_modern#4308, lsw, opened 05:22Z, not merged). It follows the user's decision of
 2026-11-27/28: the final build is the sources and the original's tools only, LINK 7.0 linking cl 13's, VC6's and
 ML 7's objects and the original libraries, with no order emulation.
 
@@ -136,18 +136,18 @@ ML 7's objects and the original libraries, with no order emulation.
 - **The AEAmbienceTrackManager constructor isn't landed** (zsrv's coordinator, 7236727919). Its written-out form
   gives the same bytes as Android's `Reset();` and only moves the hold, so it isn't the 2026-11-27 ruling's case. The
   patch is a lead for the maintainer.
-- **#4314's PedGroup.cpp block landed untagged**, by #4063, #4076 and #4131's precedent, with its count-chosen place
+- **sa_modern#4314's PedGroup.cpp block landed untagged**, by sa_modern#4063, sa_modern#4076 and sa_modern#4131's precedent, with its count-chosen place
   stated in its comment. It falls with them if the maintainer rules otherwise.
 - **The tail drop waited for the chain break** (evh4). Alone it lost 7 bytes of a chance match. Together they gained
   0x16a.
 - **try-func and builds run one at a time** (the fleet's rule after evh5's caveat).
 
-**Open maintainer questions** (sum10, #3296 [7236231094](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7236231094);
-no answer on #3296 as of 09:24Z):
+**Open maintainer questions** (sum10, gtasa-windows-matching#16 [7236231094](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7236231094);
+no answer on gtasa-windows-matching#16 as of 09:24Z):
 
 - **New:**
   - 1: count-chosen include positions, readable or steering? (aud124)
-  - 2: CTaskComplexSequence::GetTask's in-class body under #3833. Keeping it gives train -1..+32, dropping it
+  - 2: CTaskComplexSequence::GetTask's in-class body under sa_modern#3833. Keeping it gives train -1..+32, dropping it
     -31..+1 (aud120).
   - 3: a strict byte-exact count in `link7.py --compare`, for the rel32 tolerance and the identical getters.
   - 4: pcho's C1 and C2, and own17's D1 and D2 (own 16 → 14, image -7,650).
@@ -155,15 +155,15 @@ no answer on #3296 as of 09:24Z):
   - q6, the removals of members the DWARF declares (load-bearing);
   - C1, precompiled.h naming headers already in its closure;
   - C3, 53ee00's label;
-  - C4, #4281's class-end stand-in;
-  - C5, #4255's and #4262's tags;
+  - C4, sa_modern#4281's class-end stand-in;
+  - C5, gtasa-windows-matching#19's and gtasa-windows-matching#20's tags;
   - GUID_NULL, still hand-written in conversations.cpp;
-  - the LINK 7 flip (#4308);
-  - aud100's `? true : false`, q1(b) class K, q2 #4199, q3 script9's PCH, q4 text.cpp's rename, q5 486840
+  - the LINK 7 flip (sa_modern#4308);
+  - aud100's `? true : false`, q1(b) class K, q2 sa_modern#4199, q3 script9's PCH, q4 text.cpp's rename, q5 486840
     `DrawDebugCube`, q7 Wanted, sum9's B4, and foldsymptoms with `--grow`.
 - **Since sum10:**
   - the AEAmbienceTrackManager lead (7236727919);
-  - uil2's choice between the two `.pch` places (#3751
+  - uil2's choice between the two `.pch` places (sa_modern#3751
     [7234977243](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7234977243)).
 
 **Next.**
@@ -173,7 +173,7 @@ no answer on #3296 as of 09:24Z):
   -1..+4.
 - The 7 holds the original has and ours doesn't, cause unknown: AudioEngine's 5 entity constructors,
   AEVehicleAudioEntity's TwinLoop constructor and cheat's SetOrientation.
-- The unclaimed rows that need no symbol, about 80 since #4315 and #4316: holds, include order (search list
+- The unclaimed rows that need no symbol, about 80 since sa_modern#4315 and sa_modern#4316: holds, include order (search list
   `fm/inc4/search-cpp.txt`), one header's order (pathfind's SetCoors 3, ClearTaskEventResponse), .cpp-local, and
   vtable groups (TaskCollisionResponse 4, PedGroup 3). Each needs a fresh cwprobe.
 - **gangwars has no upward room** (-31..+0), and TaskPolice -20..+32. Any PR that adds a symbol ahead of gangwars'

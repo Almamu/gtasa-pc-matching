@@ -1,6 +1,6 @@
 # 2026-11-07: TaskBasic.cpp, CTaskComplexObserveTrafficLights to CTaskComplexHitByGunResponse
 
-**Done:** the third part of #239 (`Game/Task/TaskBasic.cpp`), built on the first two (#969, #988):
+**Done:** the third part of sa_modern#239 (`Game/Task/TaskBasic.cpp`), built on the first two (sa_modern#969, sa_modern#988):
 `CTaskComplexObserveTrafficLights` (`CTask_86DF98`), `CTaskComplexObserveTrafficLightsAndAchieveHeading`,
 `CTaskComplexCrossRoadLookAndAchieveHeading`, `CTaskSimpleTurn180`, `CTaskComplexHitResponse` and
 `CTaskComplexHitByGunResponse` (`631790`..`631f80`, their clones at `636410`..`6366a0`, the deleting destructors and
@@ -15,7 +15,7 @@ constructors out of line where Android's header says they're inlined, so `TaskAn
 
 **Decided:**
 - `CTaskComplexHitResponse__clone` and `__getId` were renamed across `asm/` to Itanium names, as they failed the name
-  check. The wrong `CTaskSimpleHitByGunFromRear__ctor` label (`62ee70`, really `FromFront`'s) is under #219's file and was
+  check. The wrong `CTaskSimpleHitByGunFromRear__ctor` label (`62ee70`, really `FromFront`'s) is under sa_modern#219's file and was
   left alone.
 - `CPed` gets `m_fHeadingChangeRate` at 0x560, copied from #52/#23, and Android's inline `SetHeadingRate`.
 

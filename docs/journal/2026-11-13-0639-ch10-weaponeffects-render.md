@@ -1,6 +1,6 @@
 # 2026-11-13: CWeaponEffects::Render matches (ch10)
 
-**Done:** `CWeaponEffects::Render` (742cf0, 3888 bytes, #332) went from a draft 871 bytes off to a match, in three steps
+**Done:** `CWeaponEffects::Render` (742cf0, 3888 bytes, sa_modern#332) went from a draft 871 bytes off to a match, in three steps
 read off the asm:
 
 - the co-op arrow's `triPts[0].x += TEST_EXTRA_TRI_SIZE * 0.1 * fTempPedCos;` (the double constant grouped with the size,
@@ -22,5 +22,5 @@ for, with a minus on the first factor being free (2026-11-13-0639-two-weaving-di
 **Decided:** no FAKEMATCH tags: the three forms are each the same in every line they apply to, and two of them are
 Android's own grouping. Where PC's source differs from Android's is in the comment above the function.
 
-**Next:** #332's `CWeaponInfo_ctor`/`_dtor` (743c30, 743c40) are still in asm; they belong to WeaponInfo.cpp's inline
+**Next:** sa_modern#332's `CWeaponInfo_ctor`/`_dtor` (743c30, 743c40) are still in asm; they belong to WeaponInfo.cpp's inline
 copies and weren't looked at.

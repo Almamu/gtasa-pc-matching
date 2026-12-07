@@ -1,6 +1,6 @@
 # 2026-11-10: FileLoader_overlay's setter copies
 
-**Done:** the nineteen `sub_` copies at 5b3240 to 5b35e0 (#213), accepted from `src/Game/Core/FileLoader_overlay.cpp`:
+**Done:** the nineteen `sub_` copies at 5b3240 to 5b35e0 (sa_modern#213), accepted from `src/Game/Core/FileLoader_overlay.cpp`:
 `CBaseModelInfo::SetDrawLast`, `SetDrawAdditive`, `SetDontWriteZBuffer`, `SetDontCastShadowsOn`, `SetIsBackFaceCulled`,
 `CAtomicModelInfo::SetIsCodeGlass`, `SetIsArtistGlass`, `SetIsTag`, `SetIsGarageDoor`, `SetIsTree`, `SetIsPalmTree`,
 `SetIsDisplayInWetOnly`, `SetDoesNotProvideCover`, `CTimeInfo::SetTimes`, `CVehicleModelInfo::SetGameName`, `SetWheels`,

@@ -1,6 +1,6 @@
-# 2026-12-06: sequence task commands drop the task when no sequence is open (GTA_FIXES, soakA, #4427)
+# 2026-12-06: sequence task commands drop the task when no sequence is open (GTA_FIXES, soakA, sa_modern#4427)
 
-An out-of-bounds write in PC's own code, found by a long soak run of the Linux port with UBSan (#4427, soakA). The
+An out-of-bounds write in PC's own code, found by a long soak run of the Linux port with UBSan (sa_modern#4427, soakA). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** In a run through every interior entrance, UBSan reported `index -1 out of bounds for type
@@ -13,7 +13,7 @@ The task commands the script then gives with ped -1 add their tasks to
 `ms_taskSequence` (0xc178f0), so its `m_tasks` lie on `ms_bIsOpened` (0xc17898) flags 40-63, the missions' half. Each
 task pointer written there sets four flags, which stay set, so `GetAvailableSlot` never gives those slots out again,
 and the tasks are never freed. The ambient half runs out because the strip clubs' `strip` script keeps one sequence
-per visit (a main.scm fault, posted on #5055).
+per visit (a main.scm fault, posted on sa_modern#5055).
 
 Android's commands are the same.
 

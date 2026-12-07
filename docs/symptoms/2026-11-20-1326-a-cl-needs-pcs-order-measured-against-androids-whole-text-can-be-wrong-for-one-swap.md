@@ -4,12 +4,12 @@ Family: order
 
 **Symptom:** a comment says cl needs our statement order because Android's differs by N bytes, and libGTASA's rows
 contradict our order. `CCurves::CalcCorrectedDist` (43c880, conversations.cpp): ours set `*pInterPol` first, with
-"PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off)" (#1594). libGTASA has
+"PC sets *pInterPol first (stored before the sine; Android's order is 83 bytes off)" (sa_modern#1594). libGTASA has
 `CorrectedDist += ... Sin(...)` on 492 (492:16, the `+=` at depth 1; Sin's call_line 492) before
 `*pInterPol = ... Cos(...)` on 496 (Cos's call_line 496).
 
 **Try:** measure the one swap the rows ask for, in our text, not Android's whole function. The 83 bytes were measured with
-Android's text for the whole function. aud6 (#3590) swapped just the two statements in ours and got the same
+Android's text for the whole function. aud6 (sa_modern#3590) swapped just the two statements in ours and got the same
 bytes:
 
 ```diff

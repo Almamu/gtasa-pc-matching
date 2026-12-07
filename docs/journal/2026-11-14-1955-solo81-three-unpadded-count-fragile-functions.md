@@ -1,6 +1,6 @@
 # 2026-11-14: the three unpadded count-fragile functions, measured (solo81)
 
-From main at 5eca68be6 (after #2502 and #2508), for the three functions solo80 (#2500) found flipping with header
+From main at 5eca68be6 (after sa_modern#2502 and sa_modern#2508), for the three functions solo80 (sa_modern#2500) found flipping with header
 declarations: `CControllerConfigManager::GetControllerSettingTextKeyBoard` (52fe10), `cHandlingDataMgr::LoadHandlingData`
 (5bd830) and `CShopping::LoadStats` (49b6a0). Windows are in declarations ahead of the function, measured with
 `try-func.py --flags /FI<N declarations>` (shift N + 1) and with N declarations inserted at a line of the file.

@@ -18,6 +18,6 @@ swapping the product's operands swaps the slots, and it reads as a frame differe
 [tv218+0] _CentreX$)) 104.8396`. A value read through a temporary pointer ranks by the temporary's number modulo 4
 (docs/decompiling.md#operand-order), so the count of C2's temporaries ahead of the line decides it, and that moves with
 brackets in an earlier statement (docs/symptoms/2026-11-13-0431-*). `TestDistSqr = (TestDist * TestDist);` gives
-`tv219` and `tv256`, and the function matches (FAKEMATCH #1766: the brackets are a measurement of what the original had
+`tv219` and `tv256`, and the function matches (FAKEMATCH sa_modern#1766: the brackets are a measurement of what the original had
 ahead of that line, not what it wrote). Brackets round `MaxRad + 30.0f` or naming or inlining TestDist gave 257/220 and
 258/221, which don't.

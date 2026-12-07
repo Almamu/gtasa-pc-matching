@@ -1,6 +1,6 @@
 # 2026-12-06: SETPIECES' load bounds the set pieces' count (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CSetPieces::Load` reads `NumSetPieces` into the global and loads that many into `aSetPieces` (210) with no test; `CSetPieces::Update` then walks that many every frame.
 

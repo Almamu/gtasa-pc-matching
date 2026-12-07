@@ -1,8 +1,8 @@
 # 2026-11-20: symptoms from the window, name, local, prelude, retry and audit passes (doc7)
 
-**Done:** went through the rules written down by the passes after doc6 (#3581): afx #3582, pay6 #3584, lnm3 #3585,
-nol #3587, p3e #3588, rtg (no PR) and aud6 #3590. I checked each against docs/decompiling.md and docs/symptoms (crI's
-four #3578 files among them), and wrote up the ones not covered from the result tables, the diffs and the measurements:
+**Done:** went through the rules written down by the passes after doc6 (sa_modern#3581): afx sa_modern#3582, pay6 sa_modern#3584, lnm3 sa_modern#3585,
+nol sa_modern#3587, p3e sa_modern#3588, rtg (no PR) and aud6 sa_modern#3590. I checked each against docs/decompiling.md and docs/symptoms (crI's
+four sa_modern#3578 files among them), and wrote up the ones not covered from the result tables, the diffs and the measurements:
 
 - [Camera.cpp binds under the real precompiled header](../symptoms/2026-11-20-1317-under-the-real-precompiled-header-camera-cpp-is-the-binding-count-fragile-unit-and-a-header-move-it-reads-costs-about-57.md) (pay6's fresh window table);
 - [reordering within a header moved no fragile function](../symptoms/2026-11-20-1317-reordering-declarations-within-a-header-without-changing-the-count-moved-no-fragile-function-under-the-real-precompiled-header.md) (afx);
@@ -20,7 +20,7 @@ four #3578 files among them), and wrote up the ones not covered from the result 
   [a one-entry location list picks the form](../symptoms/2026-11-20-1326-a-one-entry-location-list-picks-between-if-else-init-then-if-and-assign-in-test-forms-with-the-same-rows.md) and
   [re-measure one swap, not Android's whole text](../symptoms/2026-11-20-1326-a-cl-needs-pcs-order-measured-against-androids-whole-text-can-be-wrong-for-one-swap.md) (aud6).
 
-aud6's #3590 already corrects doc6's files (seven claims), so I left them alone, and no other existing claim needed a
+aud6's sa_modern#3590 already corrects doc6's files (seven claims), so I left them alone, and no other existing claim needed a
 correction.
 
 **Learned:** most of tonight's rules are about which evidence decides when the obvious one doesn't. For a swap, an
@@ -34,9 +34,9 @@ about 57.
 
 - nol's Camera.cpp cross-function moves have no cause yet: crJ's research on them hasn't landed, so the file states what
   was seen and asks for a whole-file try-func in Camera.cpp;
-- rtg's reading of ReportCollision's rows (an else-if's final compare on a later line's condition column, #3547) is an
+- rtg's reading of ReportCollision's rows (an else-if's final compare on a later line's condition column, sa_modern#3547) is an
   unmeasured lead in `fm/rtg-result.txt`, not a finding yet;
 - p3e's per-function generated declarations and signature rewrites are kit details (`fm/p3e/README.txt`);
-- crI's four files (#3578) are on main and are cited, not repeated.
+- crI's four files (sa_modern#3578) are on main and are cited, not repeated.
 
 **Next:** the folder has passed ~20 unfolded files again (since doc6's note), so a `foldsymptoms.py` run is due.

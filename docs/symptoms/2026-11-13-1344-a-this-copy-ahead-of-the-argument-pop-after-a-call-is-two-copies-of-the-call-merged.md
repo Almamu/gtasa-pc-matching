@@ -18,7 +18,7 @@ arms end in `FindPlayerPed(-1)->SetCurrentWeapon(...)`) and `CCrime::ReportCrime
 SetWantedLevelNoDrop(1)` and `(2)`); the other 214 places where `GetPad` is followed by a `this` call have the pop
 first. In `WinMain` the skip test of the title movies sat under `case 2: case 4:`; written once under each label, with
 the same text, cross-jumping leaves the one block both table entries point at, the copy is ahead of the pop, and the
-function matches (FAKEMATCH #2252, as nothing says the copies weren't a shared macro or inline). ch20's
+function matches (FAKEMATCH sa_modern#2252, as nothing says the copies weren't a shared macro or inline). ch20's
 generator of such splits (2026-11-13-1303) takes the `#ifdef NONMATCHING` blocks, and this draft was outside one, so
 drafts left outside need it by hand. Splitting the `||` chain into an if/else if at its second or third test left the pop
 first.

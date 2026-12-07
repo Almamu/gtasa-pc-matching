@@ -12,6 +12,6 @@ over several lines in both texts is only a `wrap` hunk (layout), whatever its co
 **Try:** swap the operands to the order the columns give. cl 13 orders a product's operands by their Sethi-Ullman count,
 so a difference against a leaf compiles the same either way round: all ten products of
 `CWaterLevel::TestQuadToGetWaterLevel` (6e5bb0) and `TestTriangleToGetWaterLevel` (6e5e90) still match in the original's
-order. Where the two counts tie, source order decides (#2555), so try-func the whole file. On wrapped
+order. Where the two counts tie, source order decides (sa_modern#2555), so try-func the whole file. On wrapped
 statements read the columns with `../gtasa-android/tools/lines.py ... --cols`; the order inside a column group is
 the order the original evaluated, `(a - b)` first when its `-` sits left of the `*`.

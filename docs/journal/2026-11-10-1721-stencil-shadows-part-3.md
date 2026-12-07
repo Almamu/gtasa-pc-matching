@@ -2,7 +2,7 @@
 
 ## Done
 
-- The two shadow-volume builders in `src/Game/Renderer/StencilShadows.cpp` are drafts, written from the asm (#300):
+- The two shadow-volume builders in `src/Game/Renderer/StencilShadows.cpp` are drafts, written from the asm (sa_modern#300):
   - `sub_70fae0` (a vehicle's shadow, extruded 40 for planes and helis and 5 otherwise, from a bike's lean matrix
     for a bike). It has the original's instructions, 0x83c bytes against 0x830. Its frame is 12 bytes bigger, and
     one `+= 3` uses `edi` where the original uses `eax`.

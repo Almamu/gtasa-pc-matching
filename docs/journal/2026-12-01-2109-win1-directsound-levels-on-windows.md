@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: DirectSound's 3D levels and panning measured on real Windows (win1, #4651, #4735)
+# 2026-12-01: Linux port: DirectSound's 3D levels and panning measured on real Windows (win1, sa_modern#4651, sa_modern#4735)
 
 **Done:**
 
@@ -15,5 +15,5 @@
 **Learned:** lx21's figures (-5 dB ahead, -0.8 / -15.3 at the side) don't reproduce with this like-for-like
 program on the same OpenAL Soft. This table replaces them for the comparison.
 
-**Next (#4735):** give `dsound_openal.cpp`'s 3D sources DirectSound's pan law: -4.8 dB constant power, a sin/cos
+**Next (sa_modern#4735):** give `dsound_openal.cpp`'s 3D sources DirectSound's pan law: -4.8 dB constant power, a sin/cos
 split reaching one channel at 90°, no front/back difference, and narrower inside the minimum distance.

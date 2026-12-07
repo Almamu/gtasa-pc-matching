@@ -2,7 +2,7 @@
 
 **Done:** listed the 35 `nonmatching` rows under config/matched/Game and read each chunk issue's latest comments and the
 open pull requests (none) at 03:53. Live (activity in the last 6 hours, skipped): 45f380 (zsrv 03:33), 58a330, 70a960,
-6ee5a0 and 6e1a60 (zsrv 03:26). Expired holds taken: the audio and script drafts and #300's (zyqvolt's, 2026-11-09 to
+6ee5a0 and 6e1a60 (zsrv 03:26). Expired holds taken: the audio and script drafts and sa_modern#300's (zyqvolt's, 2026-11-09 to
 11-11), the Automobile drafts (zsrv's 2026-11-11 hold; solo60's 11-14 claim released), Camera.cpp's large functions
 (SalihOPP 11-10; 527fa0 released by zsrv's tcam at 03:31) and 6d85f0 (SalihOPP's 2026-11-15 19:20 claim, no comment,
 branch or PR since). Taken and worked: 4e7990, 710d50, 6aab50, 527fa0, 6d85f0 (70e1c0 and 70e2d0 claimed, not compiled).

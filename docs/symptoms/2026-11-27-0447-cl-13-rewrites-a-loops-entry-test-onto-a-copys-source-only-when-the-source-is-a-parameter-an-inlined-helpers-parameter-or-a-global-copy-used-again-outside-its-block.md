@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** a cl 13 walk `t = SRC; while (t->parent != t) t = t->parent;` comes out copy first (`mov t, src` and then
 the test through t), where the original tests through the source's register ahead of the copy (`mov ecx, [src]; cmp
 ecx, src; mov t, src`) and keeps the parent for the loop's first step. rwD3D9RasterCopyQuad's target walk (4caae0,
-#2892, main's d3d9raster.c:1002-1023) is the case: main gets the original's shape only with the tagged guard and
+gtasa-windows-matching#13, main's d3d9raster.c:1002-1023) is the case: main gets the original's shape only with the tagged guard and
 repeated store.
 
 **Try:** know which sources cl 13 rewrites the rotated guard onto. rgx (round 8, 2026-11-27, no PR; zsrv's scratch
@@ -27,7 +27,7 @@ element, `c ? G : G2`, `G + 0`, `&*G`, `(T *)(void *)G` or `(n, G)`. `const` and
 nothing. A later use after a kill (a call) keeps the local in its own callee-saved or spilled range, so the global
 isn't reloaded.
 
-**For #2892** this means the original needs a name for the global's value that survives the early fold (a second
+**For gtasa-windows-matching#13** this means the original needs a name for the global's value that survives the early fold (a second
 block or a later use) and is still folded into the global before colouring. The original reloads
 `_RwD3D9CurrentRasterTarget` twice after the surface calls, which rules out a later use there, and between the walk
 and the first call it reads only through dstTopRaster. Main's form gets the survival from its `if` guard plus the
@@ -47,6 +47,6 @@ The last has the right guard, but targetRaster outlives the surface calls, is sp
 Re-measured on 8b21ece6a, all 22 of rgc's forms give their old counts. In the pick log of `dst = G; if (G->parent !=
 G) do ... while`, the walk is wrong (`cmp [ebx], ebx`, the parent reloaded in the arm) and G's range is 27, as its
 block has n=2 without the parent CSE (the head form has n=3, which gives G +18 there instead of +12). G needs at least
-32 to win the tie with tv331 on order (91 against 75), plus that CSE. #2892 stays open, and it is the only open cl 13
+32 to win the tie with tv331 on order (91 against 75), plus that CSE. gtasa-windows-matching#13 stays open, and it is the only open cl 13
 tag whose mechanism is colouring (rgx's sweep is in the journal's
 [round 8b-9 entry](../journal/2026-11-27-0501-doc61-rounds-8b-9-proofs-the-fakematch-mechanisms-compile-order-inlining-and-wanteds-run.md)).

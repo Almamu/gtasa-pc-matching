@@ -1,6 +1,6 @@
 # 2026-11-09: the header constants' initialisers below 84fc20, 39 more files
 
-**Done:** after #1177's pilot, the `MIN_HORIZONTAL_ACCEL` block (and handlingMgr.h's five where present) of 39 more
+**Done:** after sa_modern#1177's pilot, the `MIN_HORIZONTAL_ACCEL` block (and handlingMgr.h's five where present) of 39 more
 files with `k1 < 84fc20`: 198 initialisers accepted by key. Units were taken only when their own data (their `config/aliases`
 rows, or data that only their asm functions use) sits on both sides of the block's `.bss`, or when the initialisers right
 after the block build their globals (TempColModels.cpp's col models, script.cpp's `CTheScripts` arrays, `g_fxMan`,
@@ -15,7 +15,7 @@ the padding after its 0.005f (docs/symptoms/2026-11-09-0302-data-check-reads-pad
 between them; when A and B both have their block elsewhere (`849ec0`, `84a0a0`, `84c600`, `84d330`/`84d350`), it's a file
 with no data of its own around it, which needs other evidence.
 
-**Next:** besides Camera.cpp's (another agent's) and conversations.cpp's (open PR #980), the 87 blocks left below 84fc20 have no such evidence: runs of identical blocks with no data of their own
+**Next:** besides Camera.cpp's (another agent's) and conversations.cpp's (open PR sa_modern#980), the 87 blocks left below 84fc20 have no such evidence: runs of identical blocks with no data of their own
 (`84a7e0`-`84b0e0` among the script files, `84b670`-`84b970`, `84f380`-`84f5c0`), files not in `src/` yet, or a gap
 between two units. Link order (alphabetical within a folder, e.g. `script10`..`script13`, `script2`..`script9`) could
 place most of them once more files are in `src/`.

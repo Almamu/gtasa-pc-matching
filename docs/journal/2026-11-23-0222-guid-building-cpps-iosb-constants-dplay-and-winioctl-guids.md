@@ -1,4 +1,4 @@
-# 2026-11-23: guid, Building.cpp's `.rdata` run: the _Iosb constants, dplay.h's and WinIoCtl.h's GUIDs (#3736)
+# 2026-11-23: guid, Building.cpp's `.rdata` run: the _Iosb constants, dplay.h's and WinIoCtl.h's GUIDs (sa_modern#3736)
 
 **Done:** Building.cpp, the original's first object, reads `<windows.h>`, `<initguid.h>`, `<winioctl.h>`, the
 DirectX 9.0b SDK's dplay.h and `<ios>` after the game's headers, in place of `<clocale>`. The 63 rows at
@@ -16,22 +16,22 @@ order (it writes the last definition first, so the C++ header was read last and 
 What isn't known:
 - *The C++ header.* `<ios>`, `<istream>`, `<ostream>`, `<iostream>`, `<string>` and `<xiosbase>` all give the same
   70; `<ios>` is the least standard one. It still reads LOCALE.H, whose `__dummy` the first object has, and asks for
-  libcpmt first (#3752's evidence for `<clocale>`).
+  libcpmt first (sa_modern#3752's evidence for `<clocale>`).
 - *How WinIoCtl.h came in.* Under INITGUID, windows.h reads it through WinSCard.h, but also CommDlg.h's
   IID_IPrintDialogServices and IID_IPrintDialogCallback (WINVER 0x0501), which the run lacks. windows.h before
   `<initguid.h>` and WinIoCtl.h after gives the run; a WINVER below 0x0500 for the whole build would as well, and
   nothing tells the two apart.
 - *Whose they are.* These are selectany COMDATs, and LINK keeps the first object's copy, so any later object could
-  have read the same headers under INITGUID (carctrl.cpp does dplay.h's, through dplobby.h, #3877): the first object
+  have read the same headers under INITGUID (carctrl.cpp does dplay.h's, through dplobby.h, sa_modern#3877): the first object
   is the only one the image names. A precompiled header that read them would give the same image; precompiled.h is
   left alone here.
 
-`link7.py --compare`, origin/main 4791757bb / this PR alone on it; and origin/main e08babae1 (with #3875) / this PR:
+`link7.py --compare`, origin/main 4791757bb / this PR alone on it; and origin/main e08babae1 (with sa_modern#3875) / this PR:
 - by input section group: `.rdata` 269 / 271 of 336, and 271 / 273 of 336 (Building.cpp's run is whole, and
   libcpmt's, dxguid's and Uuid's blocks are no longer displaced ahead of it); `.data` 216 of 218 and `.bss` 239 of
   241 throughout;
 - by output section: .rdata (0003) 273 / 274 of 346, and 275 / 276 of 346;
-- with #3877 as well: `.rdata` 274 of 336 and .rdata (0003) 277 of 346, build.py `matches`, and dxguid.lib has no
+- with sa_modern#3877 as well: `.rdata` 274 of 336 and .rdata (0003) 277 of 346, build.py `matches`, and dxguid.lib has no
   rows left.
 
 **Gates:** all seven passed (build.py `matches`, original 23343eaae1b8ec10, patched equal, try-func --all 0 failed, --nonmatching --link-only built, check-relocation 0 unexplained, link7.py --nonmatching --check exit 0).

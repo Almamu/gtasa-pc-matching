@@ -64,7 +64,7 @@ void *StalacMiteAlloc(RwUInt32 size)
 /* lastAddress is taken from newAddress at the top of the loop, as the original does: its back jump lands on that copy
  * (805968, mov ebp, edi), and the first pass copies the NULL newAddress starts with, from the register that also clears
  * the count. Android sets lastAddress to NULL before the loop and copies at the bottom, after the count, which VC6
- * compiles as a copy at the bottom and a separate xor ebp, ebp (72 bytes off, #1838) */
+ * compiles as a copy at the bottom and a separate xor ebp, ebp (72 bytes off, sa_modern#1838) */
 RwUInt32 PipelineCalcNumUniqueClusters(RxPipeline *pipeline)
 {
     RxClusterDefinition *newAddress, *lastAddress;

@@ -6,8 +6,8 @@ Family: calls
 
 **Symptom:** a call after (or inside) a `for (init; cond; inc)` gets the inline weight of a hot block, as symptom
 2026-11-14-1115 explains (C2 takes the loop for an irreducible one, so its exits get half the header's tenfold flow).
-The original's verdicts in `CPedPath::CalcPedRoute` (453690, #2181), `ProcessCommands1100To1199` (48a320, #2448) and
-#1803's functions look like a `while`'s, though Android's line table has `for`s there, while `CalcPedRoute`'s
+The original's verdicts in `CPedPath::CalcPedRoute` (453690, sa_modern#2181), `ProcessCommands1100To1199` (48a320, sa_modern#2448) and
+sa_modern#1803's functions look like a `while`'s, though Android's line table has `for`s there, while `CalcPedRoute`'s
 `AdvanceCurrentScanCode` looks like it needs the node loop's leak. So it looked as if some `for`s leak and some don't.
 
 **Try:** nothing in the loop's text. Read from the compiler (`ida/forleak/C1XX.DLL.i64` and `C2.DLL.i64`):
@@ -38,7 +38,7 @@ The front end's layout, logged with the block-frequency hook (`ida/inl/hook/`), 
 **So:** under cl 13.00.9466 a `for` with an increment always leaks, whatever its form or place. Where the original's
 verdict is a non-leaking loop's, the original's text at that loop wasn't a `for` with an increment, or something else
 in the function makes up the difference. In 48a320 (`operator-` needs a frequency above 0.0323 and the `for` gives
-1.25 x 0.0085) and #2181 (the eight calls need 1.48 or less and the line table's `for`s give 44) no `for` with the
+1.25 x 0.0085) and sa_modern#2181 (the eight calls need 1.48 or less and the line table's `for`s give 44) no `for` with the
 line table's increment can give the original's code, so those FAKEMATCHes stay. `CalcPedRoute`'s node loop is weak
 evidence for a leak: with no loop leaking, `AdvanceCurrentScanCode` (early 33) sits at 0.094 and needs only more than
 0.103 (weighted 78 against 74). So 10% more flow ahead of it would do instead, and every verdict in the function fits

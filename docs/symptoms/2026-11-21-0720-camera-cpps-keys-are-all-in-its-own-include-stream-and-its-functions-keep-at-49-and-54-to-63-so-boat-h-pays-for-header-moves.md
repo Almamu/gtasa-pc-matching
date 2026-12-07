@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a header addition Camera.cpp reads breaks `CCam::ProcessArrestCamOne` (518500), so Camera's room on main
-was -10..0 with nothing upward. pay8 (#3676) wrote that 518500's keys `TheText` and `TheCamera` are declared inside the
+was -10..0 with nothing upward. pay8 (sa_modern#3676) wrote that 518500's keys `TheText` and `TheCamera` are declared inside the
 precompiled header. They aren't. The PCH's text ends where Camera.cpp's own line 1 begins, and both are read later,
 from Camera.cpp's own includes: TheCamera from Camera.h (its first include) and TheText from `../Text/text.h`
 (Camera.cpp:57). So Camera.cpp's include list decides which header additions move TheText as well as "BUSTED". In
@@ -20,7 +20,7 @@ pads (`#ifdef` hooks of N symbols set by `/D`, one compile per value) just befor
   header that's already read costs 0 (#pragma once or a guard), so Android's Stats.h, Entity.h, matrix.h,
   PedModelInfo.h and TaskManager.h add nothing. crO's symcount puts Boat.h at 140, but measure it.
 
-**Try:** this is how #2103's `CDoor::RetAxes` landed (+2 in door.h, which reached only 518500). Boat.h (+39), Android's
+**Try:** this is how sa_modern#2103's `CDoor::RetAxes` landed (+2 in door.h, which reached only 518500). Boat.h (+39), Android's
 top-of-file `extern uint8 gCurCamColVars; extern float gCurDistForCam;` (Android 106-107: +1 for gHandShaker, and
 +1 for the keys ahead of gCurDistForCam's definition, since defining a declared variable then costs 0), and 16
 symbols of DWARF-declared, nowhere-defined declarations in headers Camera reads and only wide-window units also read
@@ -29,26 +29,26 @@ symbols of DWARF-declared, nowhere-defined declarations in headers Camera reads 
 keep at those values. cwprobe on the branch moves Camera's room from -10..0 to **-4..+6**. It costs Stats its +2
 (-3..+2 to -5..0, door.h's own +2), Init_overlay goes from -21..+27 to -31..+9 and EventHandler from -31..+23 to
 -31..+15, and every other unit is unchanged. TaskAttack.h's additions reach Camera, Init_overlay and EventHandler only
-(cwpredict), as TaskAnims.h's also reach PedGroup. The other three #2103 moves still break PedGroup (-5..0), and
+(cwpredict), as TaskAnims.h's also reach PedGroup. The other three sa_modern#2103 moves still break PedGroup (-5..0), and
 GetAnim2FireTime breaks ControllerConfig too. Camera has +6 for them now. Raw: `~/.cache/gtasa-pc/research/crR/order/`,
 `cwprobe-crR.txt` (zsrv's machine).
 
-**Correction (crU, #3697):** not all of them. `CCam::Process_DW_BirdyCam` (51b850) has one key in the precompiled
+**Correction (crU, sa_modern#3697):** not all of them. `CCam::Process_DW_BirdyCam` (51b850) has one key in the precompiled
 header: its constant table (crU's logging compile of Camera.cpp on a03c3a4b8) has `CVector::CVector` at key 8075
 (bucket 11, `refs=0`), next to `gHandShaker` (116959) and its own `persistantLampPostPosBirdy` (122157). The PCH's
 last symbols are loadingscreen.h's (13461), so 8075 is a PCH key. That's why 51b850's window differs by mode: -11..+17
 for a pad ahead of the PCH, -19..+17 for one in Camera.cpp's own stream (crU's `cwprobe --own --full`). 518500, 51a740
-and 51b120 have only own-stream keys. The rooms above are from #3685's tree. After #3693's headers Camera's joint room
-is -9..+1 (pay9), and #3696's removal of the repeated mid-file `extern uint8 gCurCamColVars;` (Camera.cpp's old :975)
-kept it (tid1), as did #3698's Android include order for Camera.cpp (pay10, whose `cwprobe --own --full`
+and 51b120 have only own-stream keys. The rooms above are from sa_modern#3685's tree. After sa_modern#3693's headers Camera's joint room
+is -9..+1 (pay9), and sa_modern#3696's removal of the repeated mid-file `extern uint8 gCurCamColVars;` (Camera.cpp's old :975)
+kept it (tid1), as did sa_modern#3698's Android include order for Camera.cpp (pay10, whose `cwprobe --own --full`
 puts 51b850 at -30..+6).
 
-**Two pricing points from cam3 (#3832).** A second include of a header already read costs 0. Camera.cpp has 11 PC-only
+**Two pricing points from cam3 (sa_modern#3832).** A second include of a header already read costs 0. Camera.cpp has 11 PC-only
 includes of headers it already read earlier (Draw.h, ColPoint.h, ColModel.h, stdio.h, AnimManagerData.h,
 VehicleModelInfo.h, math.h, PedType.h, Rect.h, skeleton.h, HierarchyIds.h). cwbase's key deltas with them removed were
 the same as with them in, so they're no payment either way, whatever symcount charges for an include. And because
 51b850's `CVector::CVector` key is in the PCH, a PCH header change that comes after vector.h moves Camera's own-stream
 keys and leaves that one where it was. That's an own-stream shift, and 51b850 fails at -8 under one, though the
 top-of-file map says it keeps down to -11. So price a Camera payment in a header with `cwprobe --own`, not the
-top-of-file map. That was cam3's reason for not removing Init_overlay.cpp's #3824 declarations: with cam3's header
+top-of-file map. That was cam3's reason for not removing Init_overlay.cpp's sa_modern#3824 declarations: with cam3's header
 items, Camera would go to +6 (51a740 fails) or -8 (51b850 fails on the own-stream -8).

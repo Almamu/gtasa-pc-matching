@@ -8,9 +8,9 @@
   executes (`xor ebx, ebx` on that path) and which reorders the colouring (iTime 17 -> 21, slot 19 -> 17).
 - 5f5a30 `CPedGeometryAnalyser::GetIsLineOfSightClear` MATCHES with Android's text for fDot (no bracket round the
   DotProduct call): its normals' x/z temporaries go to 3 mod 4 and y's to 1, which gives the original's x, y, z sums.
-- 557530 CRope::Update and 4165b0 CCollision::TestSphereTriangle: not #2579's rule, as their commute lines have no
+- 557530 CRope::Update and 4165b0 CCollision::TestSphereTriangle: not sa_modern#2579's rule, as their commute lines have no
   `[tvN+0]` operand (split members and front-end `$T`s only). Notes in both.
-- 723750 CBulletTraces::AddTrace: by #2513's pools, none of the six dot products' operands is a tv (camera rows are
+- 723750 CBulletTraces::AddTrace: by sa_modern#2513's pools, none of the six dot products' operands is a tv (camera rows are
   globals class, the differences' `$T` members locals class), so tvhook has nothing to count. ch22's requirement, now
   16-24 more pools ahead of the camera rows' overflow pool, stands. Note added.
 - 7086b0 CShadows::CastShadowEntityXY: tvhook and a rank model (symptom 0942) show no uniform shift works; every

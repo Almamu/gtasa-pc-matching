@@ -68,7 +68,7 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
 - Run the [checks](workflow.md#before-a-pull-request), and read each result: nothing runs on the pull request, so they're what
   it's trusted on.
 - Commit and push on the branch. New commits, no amend and no force-push.
-- The title starts with the issue number (`#142: ...`), and the body says which functions matched, which were left and why,
+- The title starts with the issue number (`sa_modern#142: ...`), and the body says which functions matched, which were left and why,
   which `cleanup` issues it opened and that the checks passed. `Refs #N` while functions remain and `Closes #N` when the
   chunk is done. GitHub closes an issue for a "close #N" in any sentence, even one saying the opposite, so don't write one.
 - The maintainer squash-merges it and resolves any conflicts with `main` ([how](workflow.md#landing-pull-requests)).

@@ -5,7 +5,7 @@ Family: flow
 **Symptom:** cl 13 lays a function's blocks out as the original only with an always-true local test and a `goto`
 (`bool bTrue = true; if (bTrue) ...`, `goto Script;`). The test leaves no code, but its edge moves a store and a call
 next to the block they follow in the exe. `CRoadBlocks::GenerateRoadBlocks` (4629e0) was matched that way (FAKEMATCH
-#3175). Android's text, with the true store next to the batch and no flag test, gives other bytes.
+sa_modern#3175). Android's text, with the true store next to the batch and no flag test, gives other bytes.
 
 **Try:** compare the line-0 rows instruction by instruction. Compile Android's file with r15c. When the code is the
 same as libGTASA's, list the instructions where one side has a line-0 row and the other a real line (r4c's
@@ -22,7 +22,7 @@ libGTASA's except for literal-pool words, and no line-0 mismatches. The goto for
 store after the loop give none of these line-0 rows, and the last one changes the code too.
 
 cl 13 knows the flag on both paths, so it folds the test (cfa's class T, a test of a value it has just stored), and the
-threaded edge lays the code out as the original. r4c landed it in #4158, and `bTrue` and the goto went. aud67
+threaded edge lays the code out as the original. r4c landed it in sa_modern#4158, and `bTrue` and the goto went. aud67
 re-derived it: Android's text has 7 line-0 mismatches, the landed text 0, and the objects' code is identical. The
 line-0 rows' columns (`0:25` right after `189:25`, `0:3`) are left over from the row before and say nothing. Only the
 line 0 is evidence. The line count agrees too, though it is the weakest evidence: libGTASA has 14 lines from the
@@ -33,11 +33,11 @@ value that the original tests again after the arms join, before calling such a t
 
 **Where a folded operand stays a tag.** A folded leading `&&` operand leaves no row ([11-26-0033
 conventions](2026-11-26-0033-where-r15c-puts-each-constructs-row-the-column-conventions-round-4-calibrated.md)), so the
-rows allow one but can't name it. `CPed::PositionPedOutOfCollision` (5e0820, #2303) now has its two always-true operands
+rows allow one but can't name it. `CPed::PositionPedOutOfCollision` (5e0820, gtasa-windows-matching#2) now has its two always-true operands
 on the one-line comparison that libGTASA's rows show: the condition starts at 1247:8 (libGTASA's Ped.cpp), all five
 inlined calls are on 1247, and the body is at 1249:19. Before, it had an extra nesting level, which put them at 9 and 20
 (the comparison is main's Ped.cpp:479-481). The tag stays, because what the operands were is unrecoverable.
-`CProjectileInfo::Update`'s `if (true && CGeneral::GetRandomNumberInRange(0, 100) < 10)` (738b20, #2820) matches and
+`CProjectileInfo::Update`'s `if (true && CGeneral::GetRandomNumberInRange(0, 100) < 10)` (738b20, gtasa-windows-matching#10) matches and
 fits 849:11 with no level, but only an unnamed constant fits there. A local `const bool` would leave a DIE with a
 `const_value`, and Update has none. So it is still a steering test, and it wasn't landed. Removing a `{ }` level ahead
 of a function-local static also renames the static, because its decorated name carries the block's scope number

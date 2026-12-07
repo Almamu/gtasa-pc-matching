@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a RenderWare `.c` file (or a game file that calls RW driver code) declares an RW function itself, often
-in a block in the middle of the file. That's a declaration outside its home (#4061), but the SDK ships only
+in a block in the middle of the file. That's a declaration outside its home (sa_modern#4061), but the SDK ships only
 rwcore.h, rwplcore.h, rpworld.h and the plugin headers, which hold the public API and not these internals. So there's
 no SDK header to include, and you need a home and a name for it.
 
@@ -18,7 +18,7 @@ rwcore.h has 41 of these lines, rwplcore.h 27 and rpworld.h 22, under
 - `world/baclump.h`, rpworld.h:2460.
 
 So the SDK's sources had one header per module, named after its `.c`. A home with that name, in the module's folder,
-is backed by the SDK. rwd (#4094) moved all 162 src/RenderWare rows and the 32 RW-driver rows in game files into home
+is backed by the SDK. rwd (sa_modern#4094) moved all 162 src/RenderWare rows and the 32 RW-driver rows in game files into home
 headers, 10 of them existing and 26 new (aud49's count; the PR title says 25). Of the new ones, 20 are named in those
 lines. The other 6 are named only after their file, which is a plain form: baprocfp.h, x86matml.h and x86matvc.h for
 `.asm` files, and skind3d9generic.h, ssematbl.h and x86matbl.h for the skin plugin. None of the 86 names declared
@@ -30,7 +30,7 @@ Moving prototypes from mid-file blocks into headers read at the top cost VC6 not
 change. d3d9device.c's interleaved includes don't hold up its own bytes. Only the four count-fragile RW functions
 limit where a home's declarations can go:
 
-| function | home that broke it (on #4094) | tagged copy (gone since #4103) |
+| function | home that broke it (on sa_modern#4094) | tagged copy (gone since sa_modern#4103) |
 |---|---|---|
 | _rwMatrixOpen 7f16c0 (bamatrix.c), RpClumpClone 749f70 (baclump.c) | _rwMatrixOpen/Close in bamatrix.h (+0x96, +0x170) | badevice.c:32-39 (at 0eb8c39fb) |
 | _rwTextureOpen 7f3ea0 (batextur.c) | _rwTextureOpen/Close in batextur.h (+0xd2) | badevice.c:32-39 |
@@ -39,12 +39,12 @@ limit where a home's declarations can go:
 
 One more tag, from the same PR, has nothing to do with VC6: D3D9RenderNotLit/PreLit stay in CustomCarEnvMapPipeline.h
 (CustomCarEnvMapPipeline.h:164), because that header is in the precompiled header and their home isn't. The move
-would be -6 in every unit. The tag's comment blamed Stats' -1..+1 room, which was stale. cmk2 (#4098) measured that
-the unit it breaks is EventHandler, and rwm (#4103) found PedGroup too, and reworded the tag to say so. The three
-VC6 tags in the table went in #4103, each paid in its own unit
+would be -6 in every unit. The tag's comment blamed Stats' -1..+1 room, which was stale. cmk2 (sa_modern#4098) measured that
+the unit it breaks is EventHandler, and rwm (sa_modern#4103) found PedGroup too, and reworded the tag to say so. The three
+VC6 tags in the table went in sa_modern#4103, each paid in its own unit
 ([11-24-2113 (VC6)](2026-11-24-2113-vc6-count-windows-wrap-mod-64-too-so-measure-a-renderware-home-by-a-pad-sweep-at-the-home-header-with-the-move-applied.md)). RW
-rooms after #4094: d3d9convrt -31..+23, bamatrix -31..+2, baclump -22..+1, batextur -22..+8. The lead was
-d3d9rendst.h, which held d3d9device.c's `_RwD3DDevice` and `dgGGlobals`. dcl3 (#4099) moved both to the end of
+rooms after sa_modern#4094: d3d9convrt -31..+23, bamatrix -31..+2, baclump -22..+1, batextur -22..+8. The lead was
+d3d9rendst.h, which held d3d9device.c's `_RwD3DDevice` and `dgGGlobals`. dcl3 (sa_modern#4099) moved both to the end of
 d3d9device.h's `extern "C"` block, and TexturePool.cpp's tagged copy of `_RwD3DDevice` went with them. That block is
 +6 for d3d9convrt's 8001e0, whose room went to -31..+17. The other RW rooms didn't change. How dcl3 chose each home is
 in

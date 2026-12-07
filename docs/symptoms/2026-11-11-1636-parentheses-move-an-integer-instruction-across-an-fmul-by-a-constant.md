@@ -15,10 +15,10 @@ one integer instruction that the original puts between an `fld` and the `fmul` b
 - `CFileLoader::LoadCarGenerator` (537990): `(pFileCarGen->m_r) * 180.0f / PI` puts `mov dl, cl` ahead of the `fmul`.
   So does `((pFileCarGen->m_r) * 180.0f / PI)`, Android's `RADTODEG(x)` macro (TaskJumpFall.cpp, PedIK.cpp) expanded.
   Parentheses round the whole product without the inner pair, or round `m_r * 180.0f`, are 4 to 87 bytes off. FAKEMATCH
-  #1735.
+  sa_modern#1735.
 - `CEntryExit::GenerateAmbientPeds` (43e8b0): only both of `CreateWaitingCoppers((spawn), ((ms_spawnPoint->spawnrot) *
   PI / 180.0f))` put `mov eax, [ecx]` ahead of the `fmul`. Either pair alone and four `DEGTORAD` forms don't. FAKEMATCH
-  #1735.
+  sa_modern#1735.
 
 A local did it in another, with no FAKEMATCH:
 

@@ -16,7 +16,7 @@ out which way the original's edge is before changing anything. Ours started its 
 cycles 0 and 1, so its predecessor, the `fstp` ahead of it, is in the same region. The original's edge is therefore one
 node EARLIER, which means one node MORE ahead of it (the regions are cut from the block's start), not one fewer. The
 node was in the inlined `WaveFunc`: Android's `CMaths::Sin(tBig * PI / 180.0f)` written with the file's macro,
-`CMaths::Sin(DEGTORAD(tBig))`, whose own brackets are one `#615`. `WaveFunc`'s own code (50e260) is the same either
+`CMaths::Sin(DEGTORAD(tBig))`, whose own brackets are one `sa_modern#615`. `WaveFunc`'s own code (50e260) is the same either
 way. `Process_DW_PlaneCam2` (51cc30) inlines the same helper and showed the other half: it was 18 bytes off at its
 region edge BEFORE the helper, with two bracket pairs an earlier pass had added (`right *= (1.0f - t); fwd *= (1.0f -
 2.0f * t);`, 71 to 18 bytes). With the macro's node in, one of those two pairs is one too many, and with either one

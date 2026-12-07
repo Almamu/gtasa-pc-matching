@@ -1,4 +1,4 @@
-# 2026-11-30: (mcore) magic numbers: the world, the entities, the renderer lists, the player, the wanted level and the ropes (#4543, part of #4452)
+# 2026-11-30: (mcore) magic numbers: the world, the entities, the renderer lists, the player, the wanted level and the ropes (sa_modern#4543, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -35,4 +35,4 @@ About 150 literals. Every new name is invented (`// real name unknown`): Android
 
 ## Next
 
-- Init_overlay, FileLoader(_overlay), Stats, TimeCycle, Main/Game and the small units (#4543).
+- Init_overlay, FileLoader(_overlay), Stats, TimeCycle, Main/Game and the small units (sa_modern#4543).

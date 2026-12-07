@@ -1,11 +1,11 @@
-# 2026-11-29: #3751 (inv) the five measured invented forms land as FAKEMATCH: Bmx, handy, Game, 2dEffect, AEAmbienceTrackManager; Vehicle's waits for a payment
+# 2026-11-29: sa_modern#3751 (inv) the five measured invented forms land as FAKEMATCH: Bmx, handy, Game, 2dEffect, AEAmbienceTrackManager; Vehicle's waits for a payment
 
-**Asked (maintainer, cpo8's census #3751 7261370826):** the "ruling, invented form already measured" row: Bmx +
+**Asked (maintainer, cpo8's census sa_modern#3751 7261370826):** the "ruling, invented form already measured" row: Bmx +
 Vehicle, handy, Game, 2dEffect and AEAmbienceTrackManager, about 6,003 bytes and 10 copies on cpo8's tree. The user's standing approval
 (2026-11-29) lets FAKEMATCH forms that put copies in place land tagged, each under its own cleanup issue. So: rebuild
 each form on current main, measure it, and land it.
 
-**Answer:** all five objects' forms land, in one PR, with a cleanup issue each: #4396-#4400. Vehicle's
+**Answer:** all five objects' forms land, in one PR, with a cleanup issue each: gtasa-windows-matching#26-#4400. Vehicle's
 GetHeightAboveRoad, which goes with Bmx in the census row, doesn't: its form works but costs a count symbol (below). Each object's copies come out in the
 original's order. Copies go 170 → 161, own stays 0, and the bytes and `.bss` are unchanged. The LINK 7 image drops
 5,907 bytes (patched 21,607 → 15,700).
@@ -14,20 +14,20 @@ original's order. Copies go 170 → 161, own stays 0, and the bytes and `.bss` a
 
 | object | form | issue | seq2 copies out | from |
 |-|-|-|-|-|
-| Bmx | FindWheelWidth and BlowUpCar declared in class, bodies at the end of Bmx.cpp | #4396 | 2 → 0 | nof (#3750 7253436349), rule R3 |
-| handy | GETANIMHIERARCHYFROMATOMIC declared `inline` in handy.h, its body in handy.cpp after cbsCalcMeanBSphereCenterCB | #4397 | 1 → 0 | hdi's hA (#3750 7259109766) |
-| Game | ShutDownForRestart and InitialiseWhenRestarting at Android's place; Drastic, TidyUpMemory, EmptyGameFunction and the CanSee pair in Android's order; three dead references | #4398 | 4 → 0 | tpl (#3750 7258887293) |
-| 2dEffect | CEffectUserList's constructor declared in class, an `inline` body in 2dEffect.cpp ahead of CScripted2dEffects::Init | #4399 | 1 → 0 | sum14's lead (#3296 7252097236), re-fitted |
-| AEAmbienceTrackManager | the constructor writes Reset's stores out instead of calling it | #4400 | 1 → 0 | sum14's lead (#3296 7252097236) |
+| Bmx | FindWheelWidth and BlowUpCar declared in class, bodies at the end of Bmx.cpp | gtasa-windows-matching#26 | 2 → 0 | nof (sa_modern#3750 7253436349), rule R3 |
+| handy | GETANIMHIERARCHYFROMATOMIC declared `inline` in handy.h, its body in handy.cpp after cbsCalcMeanBSphereCenterCB | sa_modern#4397 | 1 → 0 | hdi's hA (sa_modern#3750 7259109766) |
+| Game | ShutDownForRestart and InitialiseWhenRestarting at Android's place; Drastic, TidyUpMemory, EmptyGameFunction and the CanSee pair in Android's order; three dead references | gtasa-windows-matching#27 | 4 → 0 | tpl (sa_modern#3750 7258887293) |
+| 2dEffect | CEffectUserList's constructor declared in class, an `inline` body in 2dEffect.cpp ahead of CScripted2dEffects::Init | gtasa-windows-matching#28 | 1 → 0 | sum14's lead (gtasa-windows-matching#16 7252097236), re-fitted |
+| AEAmbienceTrackManager | the constructor writes Reset's stores out instead of calling it | sa_modern#4400 | 1 → 0 | sum14's lead (gtasa-windows-matching#16 7252097236) |
 
 **Vehicle, not landed.** GetHeightAboveRoad has Bmx's mechanism: an in-class virtual whose original place (6d63f0,
-the end of CVehicle's vtable group) is an out-of-class parse place (vtx's f1, #3750 7250794051). Declared in class and
+the end of CVehicle's vtable group) is an out-of-class parse place (vtx's f1, sa_modern#3750 7250794051). Declared in class and
 defined `inline` right after the class in Vehicle.h, it comes out in place (seq2 1 → 0, Vehicle.obj's 27 image
 bytes), and the build matches. But it costs one symbol in Vehicle.h's count-fragile readers:
 - carctrl 430050 goes -3..+2 → -3..+1;
 - PedGroup 5f8180 goes -3..+1 → -3..+0, which leaves no room upward.
 
-That's too much for 27 bytes, so it's left out and noted on #4396. It waits for a backed payment.
+That's too much for 27 bytes, so it's left out and noted on gtasa-windows-matching#26. It waits for a backed payment.
 
 Game's three references are the smallest set for tpl's TI4 passes:
 - `if (0) TidyUpMemory(false, false);` in Drastic;
@@ -45,7 +45,7 @@ CEffectUserList (ms_userLists), so nothing else needs the body.
 
 ## Measured
 
-On main 24baa5833 (after #4394 and #4395), with the same kit (seq2, `link7.py --compare`, `build.py --link-only --link7`
+On main 24baa5833 (after sa_modern#4394 and sa_modern#4395), with the same kit (seq2, `link7.py --compare`, `build.py --link-only --link7`
 + imgattr2.py against the patched exe, bssdump):
 
 | | main | this branch |

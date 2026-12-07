@@ -1,6 +1,6 @@
 # 2026-11-11: diPadInit, and inline weights in DoBoatSplashes and the replay
 
-**Done.** `diPadInit` (7485c0, #335) matches: the draft only differed in `initPads` being inlined after the joystick
+**Done.** `diPadInit` (7485c0, sa_modern#335) matches: the draft only differed in `initPads` being inlined after the joystick
 clearing loop, and the loop as a `while` keeps it a call
 (docs/symptoms/2026-11-11-0425-a-while-loop-before-a-call-keeps-it-a-call-where-a-for-inlines-it.md).
 

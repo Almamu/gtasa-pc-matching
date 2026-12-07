@@ -1,6 +1,6 @@
-# 2026-12-06: the pad's on-foot camera swings round behind the player at high frame rates (GTA_FIXES, fpsMax, #4956)
+# 2026-12-06: the pad's on-foot camera swings round behind the player at high frame rates (GTA_FIXES, fpsMax, sa_modern#4956)
 
-Part of #4956. #5434 (fpsMis2) fixed the car camera's swing, which divides by `Max(1, timestep)`, and left
+Part of sa_modern#4956. sa_modern#5434 (fpsMis2) fixed the car camera's swing, which divides by `Max(1, timestep)`, and left
 `Process_FollowPed_SA`'s same line: on PC the on-foot camera is the mouse camera, which doesn't swing. With a pad
 (the menu's joypad controls, `CCamera::m_bUseMouse3rdPerson` off) it does, and so does the camera-behind button.
 
@@ -29,10 +29,10 @@ At 25 and 30 fps every logged value is the same to the bit with and without the 
 the time step × `fDiffBetaSwing` × CJ's speed, or, with the camera-behind button, half the time step's share), then
 makes it a speed a time step, `fCamControlBetaSpeed = (fTargetBeta - Beta) / Max(1, timestep)`. That speed is eased
 and added to `Beta`, times the time step. With frames of 20 ms or more (50 fps or less) that's independent of the frame
-rate. Shorter frames divide by 1, so the speed is only the time step's share of what it should be, as in #5434's car
+rate. Shorter frames divide by 1, so the speed is only the time step's share of what it should be, as in sa_modern#5434's car
 camera.
 
-**Fix (GTA_FIXES).** The division is by the time step itself, at least `TIMER_MIN_TIME_STEP` (0.01), as #5434's. With
+**Fix (GTA_FIXES).** The division is by the time step itself, at least `TIMER_MIN_TIME_STEP` (0.01), as sa_modern#5434's. With
 frames of 20 ms or more `Max(1, timestep)` already was the time step, so PC's 25 and 30 fps don't change. PC's code
 (and its `RV` note) stays in `#else`. The mouse camera is unchanged: it zeroes `BetaSpeed` and turns `Beta` by the
 mouse's counts alone.

@@ -10,7 +10,7 @@ d. Or ours has a `switch`, and libGTASA has the compare and the operand's load t
 [11-20-1052](2026-11-20-1052-a-switchs-compare-chain-takes-the-switch-statements-column-an-if-chains-the-conditions.md))
 is that a `switch` puts its compare at the keyword and the operand's load at the operand, 7 to the right for `switch(`
 or 8 for `switch (`. An `if` puts the load and the compare together at the condition's start, d+4 for `if(` and d+5
-for `if (`. swi (#3956) ran an instruction-column test over every line cov's tables pair with libGTASA: 9,139 `if (..
+for `if (`. swi (sa_modern#3956) ran an instruction-column test over every line cov's tables pair with libGTASA: 9,139 `if (..
 ==/!= ..)` lines and 999 `switch` lines (`~/.cache/gtasa-pc/fm/swi/kit/scan2.py`, then `filt.py`). It found 30 `if`s
 with the compare left of the condition's start, and one `switch` with an `if`'s layout. Seven tests landed in seven
 files, all with the same bytes. A tab-indented r15c splice of each form showed that only the landed one gives libGTASA's
@@ -37,7 +37,7 @@ columns. The sweep added four rules to aud33's:
   gives the same bytes (darkel.cpp:352-361; the else arm's braces have no row either way). So check the operand's load
   and the local's range before reading an if-converted keyword-column compare as a switch. `CDarkel::StartFrenzy`'s
   select at 718:2 is the same shape: the braced if/else splice gives it and `RealWeaponType`'s [+32,+80) exactly, and
-  rvs (#3980) has since landed it in place of its RV note.
+  rvs (sa_modern#3980) has since landed it in place of its RV note.
 - **The case body's row is a second check.** A one-case switch adds `{` and `case k:` lines, so its body's first row
   is three lines below the test, where an `if`'s is two. In `CEventScanner::ScanForEventsNow` (6053d0), the compare is
   on 3711:2 and the timer reset's code starts on 3714:5 (PedIntelligence.cpp:2552-2555). In
@@ -60,7 +60,7 @@ two-value tests at a keyword (`CObject::Explode`'s `orr; cmp; bne` on 1893:2, a 
 keyword that need a `default:`, and `CCarCtrl::GenerateOneRandomCar`'s two tests, which wait because that function is
 count-fragile.
 
-**Round 2 (swi2, #3965): a leading `||` also puts the compare at the keyword's column.** swi2 worked swi's leads,
+**Round 2 (swi2, sa_modern#3965): a leading `||` also puts the compare at the keyword's column.** swi2 worked swi's leads,
 splicing each candidate with the exact text it then landed. When an `||` or `&&` starts a continuation line at the
 `if`'s own column, clang folds the two tests into one compare and gives it the operator's column. The `if(` line above
 then has no row of its own. `CObject::Explode` (5a1340) has `orr r0, r0, #0x2; cmp r0, #0xca; bne` on 1893:2, the `||`.
@@ -69,7 +69,7 @@ Android's one-line `if` gives :53. `if (... \n|| ...)` gives 1893:2 and every ot
 `CPhysical::PositionAttachedEntity` (546ff0) is the same: `movw; cmp; it ne; cmpne.w` on 5810:3, where the one-line `if`
 gives :49 (Physical.cpp:1939-1940). So a compare at the keyword's column is a switch only if the line above has code of
 its own, or if the body's depth or the else layout rules out an `if`. Both sites stay `if`s and only their layout
-changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong. aud36 (#3969) checked swi's six
+changed. swi's lead above, which read Explode's compare as a two-case switch, was wrong. aud36 (sa_modern#3969) checked swi's six
 keyword-column sites against this reading, and it fits none of them. Each has a single equality compare: boat 415:2
 `cmp.w r0, #0x1e4`, SetDownTime 597:2 #0xcf, Dive 2653:2 #0x386, ScanForEventsNow 3711:2 #0, darkel 903:2 #0x34 and fx
 1085:2 #0. There is nothing for a second test to fold into, and no `||` line under an `if(` line: ScanForEventsNow's and
@@ -104,7 +104,7 @@ The three-lines-down body row held at every landed site. One check went the othe
 compare 4 to the left. libGTASA's R* source indents `case` one level inside its `switch`, so its case bodies sit a tab
 deeper than ours (4813:8 against our :7). That's whitespace only, and the repo's case-at-switch-level style stays. The
 leads left are in `~/.cache/gtasa-pc/fm/swi2-result.txt`, among them GenerateOneRandomCar's EXECUTIVE/POORFAMILY test
-inside the new `default:`, which Android writes as a switch. lds20 (#3976) settled it as an if-chain: libGTASA has the
+inside the new `default:`, which Android writes as a switch. lds20 (sa_modern#3976) settled it as an if-chain: libGTASA has the
 operand's load and the first compare together at the condition's column (1211:13), and a switch splits the two. A real
 switch also puts its later compares on line 0, so line 0 doesn't separate them, and only the first compare's place
 against the load does

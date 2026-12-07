@@ -12,7 +12,7 @@ call in the caller's file. There's no `DW_AT_call_column` (clang 5): nol5's dump
 records, all with a call line and none with a call column, and our r15c objects have none either. So compare the
 lines, which is as close as the records get
 ([11-19-2311](2026-11-19-2311-a-pointer-member-call-at-the-statements-column-is-a-macro-at-the-methods-column-a-plain-call.md)
-uses the same fact). icl (#3839) built the comparison for every mapped function, in `~/.cache/gtasa-pc/fm/icl/kit/`
+uses the same fact). icl (sa_modern#3839) built the comparison for every mapped function, in `~/.cache/gtasa-pc/fm/icl/kit/`
 (run it unsandboxed):
 
 - `dwtree.py DUMP|OBJ OUT.json` lists, for each concrete subprogram, the inlined records (call file and line, callee,
@@ -45,7 +45,7 @@ It also landed one split, `CWorld::FindObjectsIntersectingAngledCollisionBox` (5
 locals on one declaration line, assigned on the next four lines.
 
 Most of the other kinds are leads. The `anchor` hits in carai's GetCarToGoToCoors* functions put SetStatus on the
-GetStatus test's line: one-line ifs, which icl2 (#3852) landed there and at 20 more sites
+GetStatus test's line: one-line ifs, which icl2 (sa_modern#3852) landed there and at 20 more sites
 ([11-23-0047](2026-11-23-0047-an-inlined-call-whose-call-line-is-its-ifs-row-line-was-a-one-line-if.md)). The `order` hits are mostly a for-step written as the body's last statement
 ([11-20-0711](2026-11-20-0711-a-for-whose-counter-step-is-a-statement-at-the-bodys-end-in-libgtasa-was-a-while-and-cl-takes-it.md)),
 as in CheckCameraCollisionPeds/Buildings/Vehicles/Objects. The `decl split` and `rowsplit` hits are mostly wrapped
@@ -64,7 +64,7 @@ Nothing differs there. tgrA found it in `CPedGeometryAnalyser::ComputeRouteRound
 `fRadiusBlockage1` and `fRadiusBlockage2` are wrapped on both sides (PedGeometryAnalyser.cpp:1207-1210). Before reading
 a `decl` hit as an initialiser that came later, check whether our own call is on the declaration's next line too.
 
-**The `miss` and `extra` kinds (wro, #3931).** A `miss` or `extra` is a helper call against a written-out body only where
+**The `miss` and `extra` kinds (wro, sa_modern#3931).** A `miss` or `extra` is a helper call against a written-out body only where
 our text and Android's differ at the mapped line. wro's filter left 458 of about 2,000 records to read by hand, and
 icl's scripts default to `.wt/icl`, so pass `WT=<your worktree>`
 ([11-23-1237](2026-11-23-1237-an-icl-miss-or-extra-record-is-a-helper-call-against-a-written-out-body-only-where-the-two-texts-differ-at-the-mapped-line-and-cl-13-gave-both-the-same-bytes-at-eleven-sites.md)).

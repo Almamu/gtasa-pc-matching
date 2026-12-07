@@ -1,4 +1,4 @@
-# 2026-11-14: solo6, the flag scan and CSkidmarks::Render (#310)
+# 2026-11-14: solo6, the flag scan and CSkidmarks::Render (sa_modern#310)
 
 ## Done
 

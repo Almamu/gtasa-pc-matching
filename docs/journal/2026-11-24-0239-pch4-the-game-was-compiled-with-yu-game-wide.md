@@ -1,4 +1,4 @@
-# 2026-11-24: #3750 (pch4) the game was compiled with a precompiled header, game-wide
+# 2026-11-24: sa_modern#3750 (pch4) the game was compiled with a precompiled header, game-wide
 
 **Asked:** the maintainer asked whether the original game was built with a precompiled header at all. The answer has to
 be for the whole game, one setting. Measure the whole game with the current header, with none, and with a smaller list,

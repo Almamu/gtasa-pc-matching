@@ -1,11 +1,11 @@
 # 2026-11-13: near-miss pass on the closest drafts, and a screen of unused-local counts (tiny7)
 
-**Done:** started from nearmiss/abs-gaps2.txt (#2095).
+**Done:** started from nearmiss/abs-gaps2.txt (sa_modern#2095).
 
-- 535fa0 `CEntity::PreRender` MATCHES. Bracketing the flare's Max arithmetic argument (#2044's form) schedules the
-  corona's `push 1` as the original does (17 -> 7 bytes). Four unused locals (FAKEMATCH #2099) fix the tree distance's
+- 535fa0 `CEntity::PreRender` MATCHES. Bracketing the flare's Max arithmetic argument (sa_modern#2044's form) schedules the
+  corona's `push 1` as the original does (17 -> 7 bytes). Four unused locals (FAKEMATCH sa_modern#2099) fix the tree distance's
   x-product factor order. Any 4 or 7 work.
-- 6f7900 `CTrain::DoTrainGenerationAndRemoval` MATCHES with 22 unused locals (FAKEMATCH #2101). Any count from 20 to 24
+- 6f7900 `CTrain::DoTrainGenerationAndRemoval` MATCHES with 22 unused locals (FAKEMATCH sa_modern#2101). Any count from 20 to 24
   works. It's the count family na9 found (docs/symptoms/2026-11-12-1609). Earlier probe sweeps stopped below 20.
 - 5e2530 `CPed::ProcessEntityCollision` 48 -> 41 bytes, all stack slots now. The xor cl/dl swap needed the flags'
   declaration order and their `&&` order changed together (symptom 0111). vecLandSpeed declared and then assigned

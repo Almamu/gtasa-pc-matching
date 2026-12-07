@@ -1,6 +1,6 @@
-# #174 part 3: World.cpp's line of sight, Process, explosions and the accident manager
+# sa_modern#174 part 3: World.cpp's line of sight, Process, explosions and the accident manager
 
-The rest of `World.cpp`'s chunk, on top of #959 and #1018. Matched: `Process`, `TriggerExplosionSectorList`,
+The rest of `World.cpp`'s chunk, on top of sa_modern#959 and sa_modern#1018. Matched: `Process`, `TriggerExplosionSectorList`,
 `ProcessLineOfSightSector` (`sub_56b5e0`, named by Android: `ProcessLineOfSight` calls it per sector), CSector's
 implicit constructor (`dummy_564040`, which `WorldSectors_init` passes to the vector constructor; defining
 `CWorld::ms_aSectors` emits it), `CheckBlockListIntegrity` (`nullsub_337`: Android's only empty `World.cpp` function

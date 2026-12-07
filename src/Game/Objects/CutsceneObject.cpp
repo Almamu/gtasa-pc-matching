@@ -15,10 +15,10 @@
 #include "../Renderer/RealTimeShadow.h"
 #include "../Renderer/Shadows.h"
 #include "../RwStuff/handy.h"
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (850060-850100, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850060-850100, sa_modern#383)
 #include "../Vehicles/handlingMgr.h"
 
-// The numbers left bare in this file (#4452), Android's literals too: the full alpha, the smallest time step (0.01f),
+// The numbers left bare in this file (gtasa-windows-matching#32), Android's literals too: the full alpha, the smallest time step (0.01f),
 // the ground probe's 5 m and the lighting's 0.1f rate
 
 CCutsceneObject::CCutsceneObject()

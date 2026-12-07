@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) the ped intelligence's numbers named (#4452)
+# 2026-12-04: (num4) the ped intelligence's numbers named (gtasa-windows-matching#32)
 
 PedIntelligence.cpp's literals are table sizes, decision maker slots, the decision file's columns and the event
 tables.

@@ -1,4 +1,4 @@
-# 2026-11-29: #3750 (rmw) RemovePathRegion held by a zero-symbol invented reference (FAKEMATCH #4382), replacing #4216's Shutdown block
+# 2026-11-29: sa_modern#3750 (rmw) RemovePathRegion held by a zero-symbol invented reference (FAKEMATCH gtasa-windows-matching#25), replacing gtasa-windows-matching#18's Shutdown block
 
 **Asked (maintainer, with the user's ruling "Yes, FAKEMATCH + payment"):** land the pathfind form from
 [the earlier entry](2026-11-29-1806-rmw-the-remove-wrappers-waits-no-backed-cause-removepathregions-own-il-must-differ-and-removeanimations-wait-is-taskanims-side.md)
@@ -19,8 +19,8 @@ of the edit. So I looked for a spelling with no symbol that still holds the wrap
 | **`0 ? RemoveScript(index) : RemoveModel(index + RESOURCE_ID_DAT);`** | **0** | **yes** (`ReqR RemS f0 f1 f2 RemR Sh Up`) |
 
 The conditional is the form: the dead arm is folded away, so the bytes are the plain call's, and the reference holds the
-wrapper a round. It lands at src/Game/Renderer/Streaming.h:222, tagged `// FAKEMATCH (#4382)`, and #4216's dead block in
-CPathFind::Shutdown is removed (CheckGrid's stays). The cleanup issue #4382 (`cleanup`, `ai`) says what's proven: the
+wrapper a round. It lands at src/Game/Renderer/Streaming.h:222, tagged `// FAKEMATCH (gtasa-windows-matching#25)`, and gtasa-windows-matching#18's dead block in
+CPathFind::Shutdown is removed (CheckGrid's stays). The cleanup issue gtasa-windows-matching#25 (`cleanup`, `ai`) says what's proven: the
 original's wait, that only the wrapper's own IL can hold it, pathfind is its only user, and RemoveScript's copy is kept
 from streaming.obj. It also says what isn't: the reference and its target are invented.
 
@@ -40,9 +40,9 @@ pathfind.obj's copy comes out at 44e4c0's place and Shutdown at 450950 with no d
 (`count-windows.py --shifts -2:2`) are the same as main's for all 19 fragile functions. All 19 match at 0, and the tight ones keep their room: 4e6f60 is
 -2..+0, ControllerConfig 52fe10 -0..+2, PedGroup 5f8180 -0..+2 and carctrl 430050 -2..+2.
 
-After rebasing onto eb9121501 (with #4383 and #4384), the full gates passed again. The figures on that tree are:
+After rebasing onto eb9121501 (with sa_modern#4383 and sa_modern#4384), the full gates passed again. The figures on that tree are:
 - moved copies 175;
 - LINK 7 image 23,471 bytes differ (22,048 patched);
 - the same count-window map.
 
-**Next:** a backed source for the wait would retire #4382. TaskAnims' hold is TaskAnims-side (#4374, own4's form).
+**Next:** a backed source for the wait would retire gtasa-windows-matching#25. TaskAnims' hold is TaskAnims-side (gtasa-windows-matching#24, own4's form).

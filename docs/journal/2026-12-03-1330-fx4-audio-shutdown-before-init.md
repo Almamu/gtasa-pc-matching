@@ -1,4 +1,4 @@
-# 2026-12-03: the exit crash after a WM_CLOSE during the movies is PC's own, fixed under GTA_FIXES (#4910, fx4)
+# 2026-12-03: the exit crash after a WM_CLOSE during the movies is PC's own, fixed under GTA_FIXES (sa_modern#4910, fx4)
 
 **Cause:** WinMain calls `AudioEngine.Shutdown()` at every exit, but `CAudioEngine::Initialise` runs only at
 `GS_INIT_ONCE` (`CGame::InitialiseCoreDataAfterRW`), after the logo and intro movies. A WM_CLOSE 25 s after the

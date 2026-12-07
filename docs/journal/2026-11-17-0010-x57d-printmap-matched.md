@@ -1,12 +1,12 @@
-# 2026-11-17: x57d, CMenuManager::PrintMap matched (FAKEMATCH #2970)
+# 2026-11-17: x57d, CMenuManager::PrintMap matched (FAKEMATCH gtasa-windows-matching#14)
 
-**Claimed:** only 575130 on #181 (x3 released it at 23:07Z). Stacked on #2961 (open), whose branch is merged in.
+**Claimed:** only 575130 on sa_modern#181 (x3 released it at 23:07Z). Stacked on sa_modern#2961 (open), whose branch is merged in.
 
-**Matched:** `CMenuManager::PrintMap` (575130), with every invented part tagged under #2970:
+**Matched:** `CMenuManager::PrintMap` (575130), with every invented part tagged under gtasa-windows-matching#14:
 
 - seven `KeepIt(i);` probes at the top of the section test's block (the test's and the CRect's last `$T`s move to
-  1057/1061, a new c1 pool), which turns #2803's "12-13 fewer late temps" into "7 more" (cvt(j + 1) at tv1553-1554);
-- the section loop back to Android-style `for` loops (+2, #2961's do-whiles are gone) and the zoom's two
+  1057/1061, a new c1 pool), which turns sa_modern#2803's "12-13 fewer late temps" into "7 more" (cvt(j + 1) at tv1553-1554);
+- the section loop back to Android-style `for` loops (+2, sa_modern#2961's do-whiles are gone) and the zoom's two
   `(MAP_OFFSET_ - 140.0f)` brackets back (+2), both tagged since they're load-bearing;
 - three more float brackets ahead of the test (`(NEW_MAP_SCALE / 6.0f)`, `(NEW_MAP_SCALE / 5.0f)`, xxx's argument);
 - the early slots for them: the zone loop as do-whiles (4) and the legend's second loop as a guarded do-while

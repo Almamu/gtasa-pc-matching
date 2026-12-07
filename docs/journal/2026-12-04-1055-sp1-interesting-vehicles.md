@@ -1,4 +1,4 @@
-# 2026-12-04: a deleted vehicle leaves the vehicles of interest, so no random car is impounded (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: a deleted vehicle leaves the vehicles of interest, so no random car is impounded (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a glitch where random cars would end up being impounded to the garage, replacing
 player's vehicles" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under
@@ -21,4 +21,4 @@ scene's ready point the probe makes an Infernus (`CCheat::VehicleCheat`), regist
 deletes Infernuses until one lands in the same pool slot (the 110th). PC: the deleted vehicle's pointer is still
 interesting, and so is the new car in its slot. Fixed: neither is. The impound garage itself wasn't driven to.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

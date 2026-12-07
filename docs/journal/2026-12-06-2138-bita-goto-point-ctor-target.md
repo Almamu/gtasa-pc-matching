@@ -1,6 +1,6 @@
-# 2026-12-06: a new go-to-point task stores its target, not just a target that differs from its slot's (GTA_FIXES, bitA, #4427)
+# 2026-12-06: a new go-to-point task stores its target, not just a target that differs from its slot's (GTA_FIXES, bitA, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (#4427). The
+An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (sa_modern#4427). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** fpsMis's MUSIC1 parted at frame 3283688, at ped 33's tasks (a gang hassle's go-to). The ped's

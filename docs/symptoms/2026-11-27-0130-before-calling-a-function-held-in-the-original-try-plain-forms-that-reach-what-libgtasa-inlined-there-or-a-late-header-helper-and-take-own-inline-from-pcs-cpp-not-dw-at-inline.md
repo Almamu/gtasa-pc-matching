@@ -5,7 +5,7 @@ Family: calls
 **Symptom:** `link7.py --compare` lists a function out of place, it's late in the original, nothing in ours holds it,
 and its pass-mates are defined on both sides of it, so the census calls it "held in the original, no lever"
 ([11-26-1812's census](2026-11-26-1812-a-function-the-original-also-held-with-pass-mates-on-both-sides-in-our-order-and-libgtasas-has-no-definition-order-lever.md)).
-hla (#4215) and hlb (#4219) found plain levers for several of them.
+hla (sa_modern#4215) and hlb (sa_modern#4219) found plain levers for several of them.
 
 **Try:** these, in this order.
 
@@ -33,14 +33,14 @@ hla (#4215) and hlb (#4219) found plain levers for several of them.
    RenderWakeSegment :4723, RenderAndEmptyRenderBuffer :4984, ChangeWaterConfiguration :5019; main's
    WaterLevel.cpp:2626, :2751 and :2860), both come out in place: WaterLevel 2 to 0, a pure reorder (aud93). A census
    that counts "bracketed in both orders" has to count those own inlines.
-4. **A base's implicit members, by the header's class order** (hlb, #4219, merged; audit aud95 pending): see
+4. **A base's implicit members, by the header's class order** (hlb, sa_modern#4219, merged; audit aud95 pending): see
    [11-27-0130's first child](2026-11-27-0130-the-first-child-constructor-a-unit-parses-is-the-first-user-of-the-bases-implicit-destructor-so-the-originals-late-copies-give-the-headers-class-order.md).
 
 **"Own inline" comes from PC's `.cpp`** (aud93's correction to hla's rule). hla's `cuinl.py` flags libGTASA subprograms
 with DW_AT_inline. clang sets that (DW_INL_inlined) on *any* function with inlined instances, not on the `inline`
 keyword: libGTASA's RenderFlatWaterTriangle, GetGroundLevel and HandleBeachToysStuff have it and are GLOBAL. The keyword
 shows as a WEAK (linkonce_odr) copy in libGTASA, or none (FindWaveMultiplierFromDistToCam). RenderAndEmptyRenderBuffer's
-libGTASA copy (0x597cf0) is a strong GLOBAL, so libGTASA's text had no `inline` there. PC's `inline` (since #1086) is
+libGTASA copy (0x597cf0) is a strong GLOBAL, so libGTASA's text had no `inline` there. PC's `inline` (since sa_modern#1086) is
 backed by PC's own copy at 6e7680, as game units build without /Ob2.
 
 **Not every census entry is H** (hlb):
@@ -51,7 +51,7 @@ backed by PC's own copy at 6e7680, as game units build without /Ob2.
   So the original had them compiled before it. It's a counterexample to Magnitude's game-wide hold and an open
   question for template members (perhaps the original's PCH instantiated CPool's).
 - AEWeather's AddAudioEvent, TaskAnims' `~CTaskComplexPlayHandSignalAnim`, replay's five and fxSystem's
-  `~FxSystem_c` stay as they were, with hlb's checks on #3750 (7207252353).
+  `~FxSystem_c` stay as they were, with hlb's checks on sa_modern#3750 (7207252353).
 
 **Update (w7, 2026-11-27):** WorkOutPolicePresence isn't a counterexample. In libGTASA's definition order it is in the
 original's second pass, held by CPool's templates and Magnitude as ours is, and the original's CPool<CPed,CCopPed>

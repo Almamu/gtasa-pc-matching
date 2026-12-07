@@ -1,4 +1,4 @@
-# 2026-11-18: fm-2538, `_rxChaseDependencies`'s cluster reads (FAKEMATCH #2538), notes only
+# 2026-11-18: fm-2538, `_rxChaseDependencies`'s cluster reads (FAKEMATCH sa_modern#2538), notes only
 
 **Tried, tag kept.** `_rxChaseDependencies` (80f0d0, `src/RenderWare/src/pipe/p2/p2dep.c`) matches with the inlined
 propagation's first loop reading `cluster`/`cluster2` through `node->nodeDef->io.` and the duplicate error naming

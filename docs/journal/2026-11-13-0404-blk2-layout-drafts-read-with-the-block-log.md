@@ -1,6 +1,6 @@
 # 2026-11-13: blk2, block-layout drafts read with the block-layout log
 
-**Done:** ran #2110's `blocks` log on the drafts whose remaining difference is block layout, compared our compile with
+**Done:** ran sa_modern#2110's `blocks` log on the drafts whose remaining difference is block layout, compared our compile with
 variants, and looked for the decision that differs.
 
 - `CEventDamage::ComputeDamageAnim` (4b3fc0) **matches**: `merge tail n=1 lines 1799-1799 ... kept jmp@1817` showed the

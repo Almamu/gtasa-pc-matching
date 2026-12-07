@@ -4,7 +4,7 @@
 - Read seven drafts against the original's DWARF (`../gtasa-android/tools/locals.py`) and line table (`tools/line-diff.py`,
   with `tools/line-diff-fixup.py` where Android's file needs a prelude), looking for getters the original called and
   nodes ours lacks. Each draft's comment has the details.
-- Matched `CCover::Update` (6997e0, #269): the DWARF inlines `CMaths::Floor` at the sector scan's four clamps, where the
+- Matched `CCover::Update` (6997e0, sa_modern#269): the DWARF inlines `CMaths::Floor` at the sector scan's four clamps, where the
   draft called the C library's `floor`. Floor's unbracketed return opens the pool of C2 temporaries that every earlier
   count probe stood in for (symptom 2026-11-14-1108).
 - No byte change, but the original's text now: `LookForTarget` (627600) calls `GetHealth()` for the ped's health test,

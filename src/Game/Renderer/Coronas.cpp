@@ -79,7 +79,7 @@ CFlareDefinition HeadLightsFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Coronas.cpp has 65 of their 65 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CCoronas::RenderOutGeometryBufferForReflections()
 {
@@ -359,7 +359,7 @@ void CCoronas::Render()
 
                             if (CSprite::CalcScreenCoors(Coordinates, &ShinyDudeScreen, &ScaleX, &ScaleY, true, true))
                             {
-                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2397).
+                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2397).
                                 // SizeY isn't in the DWARF. Passed straight, as Android has it, cl
                                 // multiplies ScaleY by FogEffect first
                                 float SizeY = aCoronas[Index].Size * ScaleY * FogEffect;

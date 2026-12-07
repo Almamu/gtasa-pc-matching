@@ -13,4 +13,4 @@ and are reached from the same jump table, in the same order. Bodies seem to be l
 that reaches them, in source order within each group. In `MainWndProc` (747eb0) WM_DESTROY/WM_CLOSE alone at the end
 went after WM_KILLFOCUS and WM_SETFOCUS. WM_DESTROY/WM_CLOSE, WM_KILLFOCUS and WM_SETFOCUS at the end, with WM_SIZE and
 WM_ACTIVATE left first, matched. So did all five of that table's cases at the end. This replaced a `goto` to a `return 0;`
-after the last DefWindowProcA (#2660).
+after the last DefWindowProcA (sa_modern#2660).

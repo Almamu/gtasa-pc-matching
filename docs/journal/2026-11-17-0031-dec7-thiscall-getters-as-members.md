@@ -2,7 +2,7 @@
 
 **Done:** nine of the 13 game getters and setters left in asm because each needs a member in its class (scratchpad's
 left.txt; Camera.cpp's 509860-5098e0 are cam6's). Each is a member of the class whose fields its bytes read, with its
-placeholder name, as all are PC only or missing from libGTASA, and nothing in the exe calls them: FAKEMATCH #2977. The
+placeholder name, as all are PC only or missing from libGTASA, and nothing in the exe calls them: FAKEMATCH sa_modern#2977. The
 full build matched after each header change.
 
 | Address | Class, where | How it's emitted |

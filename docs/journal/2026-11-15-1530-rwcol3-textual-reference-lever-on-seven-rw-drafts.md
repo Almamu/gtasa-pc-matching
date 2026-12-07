@@ -1,4 +1,4 @@
-# 2026-11-15: #2648's textual-reference lever on seven RW colouring drafts (rwcol3)
+# 2026-11-15: sa_modern#2648's textual-reference lever on seven RW colouring drafts (rwcol3)
 
 **Tried:** the lever and its converse on 761170, 80e270, 7c90d0, 74ca90, 75e5e0, 7578c0 and 7c9680, against the SDK
 objects with the logging VC6. Nothing matched; no draft's bytes changed.

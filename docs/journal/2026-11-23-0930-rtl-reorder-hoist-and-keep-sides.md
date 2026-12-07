@@ -1,6 +1,6 @@
-# 2026-11-23: #3750 (rtl) reorder.py's --hoist and --keep-sides, from cam's Camera.cpp order
+# 2026-11-23: sa_modern#3750 (rtl) reorder.py's --hoist and --keep-sides, from cam's Camera.cpp order
 
-**Job:** fold the technique of cam's #3921 (Camera.cpp 82 to 31 out of place) into `tools/reorder.py` as options,
+**Job:** fold the technique of cam's sa_modern#3921 (Camera.cpp 82 to 31 out of place) into `tools/reorder.py` as options,
 in place of cam's scratch scripts `hoist.py` and `gen2.py`. Only tools/ and docs change.
 
 **Done:**
@@ -36,14 +36,14 @@ in place of cam's scratch scripts `hoist.py` and `gen2.py`. Only tools/ and docs
 - Shadows.cpp (4 items) and entryexits.cpp (1) stay at 1 each, PedIntelligence.cpp at 16 of 137: no better order.
 - Every gathered text passed try-func with its `.data` and `.bss` in their order: no unit here hit a check.
 
-None of these orders is written: ord4 has the sweep of src/. Camera.cpp's is #3921's.
+None of these orders is written: ord4 has the sweep of src/. Camera.cpp's is sa_modern#3921's.
 
 **Learned:**
 - The gathering is what Vehicle.cpp and VehicleModelInfo.cpp were missing too, not only Camera.cpp: ord3 put both
   down to the model mispredicting, but with the declarations ahead of the functions the search gets 63 to 43 and 5
   to 2. Running `--hoist` over the units the last sweep gave up on is worth it.
 - `--keep-sides` didn't cost Camera.cpp anything against cam's: the full search under it finds 29, two better than
-  #3921's 31, so cam's order is not the constraint's best.
+  sa_modern#3921's 31, so cam's order is not the constraint's best.
 
 **Next:** ord4 (or the next sweep) can run `reorder.py --hoist --keep-sides` over the units still out of place; on a
 count-fragile unit, build.py and the count windows after, as always.

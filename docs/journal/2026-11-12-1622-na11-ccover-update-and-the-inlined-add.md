@@ -1,6 +1,6 @@
 # 2026-11-12: na11, CCover::Update and the inlined CPtrListDoubleLink::Add
 
-**Done:** followed na6's lead on `CCover::Update` (6997e0, #269, 6 bytes: the vehicle loop's Magnitude sums y, z, x).
+**Done:** followed na6's lead on `CCover::Update` (6997e0, sa_modern#269, 6 bytes: the vehicle loop's Magnitude sums y, z, x).
 The lead was that the original inlines `CPtrListDoubleLink::Add`, and an inline's locals would make up the 26 valued
 locals the draft needs. Our PtrList.h already has Android's inline Add, word for word. Android's
 `m_ListOfProcessedBuildings.Add(pBuilding)` stays a call (27 bytes), `__forceinline` too: a callee with a `new` isn't
@@ -14,7 +14,7 @@ order: at 851 and above it's right up to 224 probes, and so is a copy without th
 6 symbols short of the next step. What counts: dead locals anywhere in the body, and in an inline's body. What doesn't:
 an empty inline's parameters, declarations ahead of the function, Android's `Int32 i;` and its single `if`. A class
 local with a destructor brings 4. That matches the maintainer's il2 finding: the allocator is the same either side,
-and only the tv numbers move. PR #2019's bracketed `Magnitude` makes this function worse (13 bytes).
+and only the tv numbers move. PR sa_modern#2019's bracketed `Magnitude` makes this function worse (13 bytes).
 
 Also took `ComputeAvoidSphere` (672080) and gave it back without trying anything, as none of its calls is an inline
 written out by hand.

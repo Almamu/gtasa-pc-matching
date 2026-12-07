@@ -1,6 +1,6 @@
 # 2026-11-08: Camera.cpp, CCam part 2
 
-**Done:** #26, stacked on #1126 (CCam part 1, landed while this was in progress). Matched: `CCam::GetVectorsReadyForRW`
+**Done:** #26, stacked on sa_modern#1126 (CCam part 1, landed while this was in progress). Matched: `CCam::GetVectorsReadyForRW`
 (509ce0), `MakeAngleLessThan180` (509be0), `CCam::CacheLastSettingsDWCineyCam` (50d7a0), `CCam::Finalise_DW_CineyCams`
 (50dd70), `CPlaceable::GetUp`'s out-of-line copy (50e420), `CCam::GetCoreDataForDWCineyCamMode` (517130),
 `CCam::IsTimeToExitThisDWCineyCamMode` (517400), `CCamera::ConeCastCollisionResolve` (51a5d0) and part 1's draft
@@ -11,11 +11,11 @@
 expression (`*constant-multiplies-in-one-expression-fold-into-one*`); the frame was already right. The DW helpers'
 order in the file made no difference to it. `IsTimeToExitThisDWCineyCamMode` keeps Android's unsigned `camId -= 20u` but
 switches on `camId + MOVIECAM20`. Camera.cpp emits CPlaceable::GetUp's copy (50e420) once GetUp is a file-local inline,
-as #1078 did for GetRight. The non-matching build names guard words differently from the matching one
+as sa_modern#1078 did for GetRight. The non-matching build names guard words differently from the matching one
 (`*a-drafts-static-locals-have-other-names-in-the-nonmatching-build*`).
 
 **Decided:** `ConeCastCollisionResolve` and `AvoidTheGeometry` are CCamera's in Android; the first came along as it was
-in the claim. `CCollision::CameraConeCastVsWorldCollision` went into Collision.h with #1019's line. A PC-only 30.0f
+in the claim. `CCollision::CameraConeCastVsWorldCollision` went into Collision.h with sa_modern#1019's line. A PC-only 30.0f
 tweak in PlaneCam1 and two 100.0f ones in PlaneSpotterCam keep their labels as names (`unk_8ccdb8`, `unk_8ccd8c`,
 `unk_8ccd90`), as Android has literals there.
 

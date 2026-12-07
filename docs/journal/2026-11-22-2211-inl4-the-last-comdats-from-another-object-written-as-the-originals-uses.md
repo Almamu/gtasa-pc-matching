@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (inl4) the last COMDATs from another object, written as the original's uses
+# 2026-11-22: sa_modern#3751 (inl4) the last COMDATs from another object, written as the original's uses
 
 **Done:** of the 19 .text COMDATs `link7.py --compare` said LINK 7.0 would take from another object than the original's
 (main 739c0a5c1), 12 now come from the object whose run holds them. No byte changed, and no fragile function moved.
@@ -11,13 +11,13 @@ Each change is backed by the copy's place in the original and one more thing
 | ~CAEMP3BankLoader 4dfb20 | AEPCBankLoader.cpp | Android's `~CAEMP3BankLoader()` declared, joined by config/aliases as the constructor already is (one more weak external, 45) |
 | CPedClothesDesc::GetTexture 474590 | script12.cpp | replay.cpp's StorePlayerClothes reads through GetTextureKeyArray, as RestorePlayerClothes writes |
 | CPhysical::GetTurnSpeed 470030 | script11.cpp | its one turn speed read |
-| CVector::Magnitude2DSqr 61c0f0 | TaskAttack.cpp | World.cpp's two 2D sums written out, with Diff at function level as the DWARF has it (removes two FAKEMATCH #2933 tags); the env map pipeline's move test as MagnitudeSqr (its comment already said same bytes) |
+| CVector::Magnitude2DSqr 61c0f0 | TaskAttack.cpp | World.cpp's two 2D sums written out, with Diff at function level as the DWARF has it (removes two FAKEMATCH sa_modern#2933 tags); the env map pipeline's move test as MagnitudeSqr (its comment already said same bytes) |
 | CEventSoundQuiet::GetTargetPosAtHeardTime 4abd10 | Events.cpp | CEvent::GetSoundLevel through the getter; Android's `friend class CEvent` removed (the DWARF has no friend and private members) |
 | CBaseModelInfo::SetIsBackFaceCulled 5b32c0 | FileLoader_overlay.cpp | BaseModelInfo.cpp's Init sets the flag in place |
 | CEntity::SetWasPostponed 542020 | Physical.cpp | SkipPhysics' and ProcessControl's `bWasPostponed = false` |
 | CMatrix::GetForward 41bd10 | carai.cpp | streaming.cpp's DeleteRwObjectsBehindCamera reads the camera matrix's `xy` and `yy` (libGTASA's DWARF has no GetForward inlined there) |
 | CAnimNameDescriptor::Clear 46a390 | script10.cpp | the default constructor is `{ Clear(); }`, as the DWARF nests it |
-| CWeaponInfo::GetReloadAnim 61c180 | TaskAttack.cpp | CTaskSimpleGunControl::ProcessPed's reload test, which with it takes Android's GetWeaponState() (removes FAKEMATCH #2814 there) |
+| CWeaponInfo::GetReloadAnim 61c180 | TaskAttack.cpp | CTaskSimpleGunControl::ProcessPed's reload test, which with it takes Android's GetWeaponState() (removes FAKEMATCH sa_modern#2814 there) |
 | CWeapon::SetFirstPersonWeaponMode 4411b0 | gamelogic.cpp | CWeapon() calls it, as the DWARF nests it (Weapon.h:84) |
 
 Rows moved with them: config/matched/ and config/labels/ for 40c1a0, 470030, 4abd10, 542020, 46a390, 61c180 and

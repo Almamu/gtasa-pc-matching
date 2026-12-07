@@ -10,5 +10,5 @@ file's run of inline copies, so they were inline in the class, as Android's head
 EventHandler.cpp, which constructs the task and can't see the base class's bodies, emits all five byte for byte. The vtable's
 entries went first (`GetTaskType`, `Clone`), then a build, then the destructor and constructor.
 
-TaskCollisionResponse.cpp no longer emits the `??_G`, so its row (from #1553) moved to EventHandler.cpp's files in
+TaskCollisionResponse.cpp no longer emits the `??_G`, so its row (from sa_modern#1553) moved to EventHandler.cpp's files in
 `config/matched/` and `config/labels/`, as accepting it there would have written.

@@ -1,6 +1,6 @@
-# 2026-12-01: #4475 (pchC) an eleventh precompiled header for carai and shopping
+# 2026-12-01: sa_modern#4475 (pchC) an eleventh precompiled header for carai and shopping
 
-**Done:** `rw3`'s `.pch`-list proposal (#4475 7291351230), landed under the user's 2026-12-01 decision that lets zsrv's
+**Done:** `rw3`'s `.pch`-list proposal (sa_modern#4475 7291351230), landed under the user's 2026-12-01 decision that lets zsrv's
 agents open measured `.pch`-list changes. Two copies come in place, with the same bytes and `.bss`:
 
 | object | form | copies out (seq2) |
@@ -10,7 +10,7 @@ agents open measured `.pch`-list changes. Two copies come in place, with the sam
 
 - `src/Game/precompiled_mtimer.h` is precompiled_tlate.h's 23 headers with two moves: Timer.h right after matrix.h
   (tlate has it after tag.h), and shopping.h ahead of Streaming.h. No header is added or dropped. Same "made and
-  used as EMPTY_PCH_HEADER is" wiring as #4610: `MTIMER_PCH_HEADER`/`MTIMER_PCH_UNITS` and `second_pch_header` in
+  used as EMPTY_PCH_HEADER is" wiring as sa_modern#4610: `MTIMER_PCH_HEADER`/`MTIMER_PCH_UNITS` and `second_pch_header` in
   tools/build.py, and `MTIMER_PCH_THROUGH`/`MTIMER_PCH_UNIT` (`gtasa_mtimer.pch`) in tools/gen-ide.py. ide/ is
   regenerated.
 - The name follows precompiled_vtimer.h's ("Timer.h after Vector.h"): here it's Timer.h after matrix.h.

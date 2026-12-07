@@ -1,6 +1,6 @@
-# 2026-12-03: build.py's linker script and its writers removed (#4869, second of two)
+# 2026-12-03: build.py's linker script and its writers removed (sa_modern#4869, second of two)
 
-**Done:** with every tool on LINK's own map and the order from link/gta_sa.rsp (#4874), nothing read the layout map,
+**Done:** with every tool on LINK's own map and the order from link/gta_sa.rsp (sa_modern#4874), nothing read the layout map,
 so it and everything only the script needed went:
 - `tools/build.py`: no script, no build/obj/gta_sa.map, no readied objects. Gone: `write_script`, `script_lines`,
   `ready_object`, `placement`, `slot_ends`, `quoted`, `contested_aliases`, `section_name`/`funclet_name`/
@@ -15,7 +15,7 @@ so it and everything only the script needed went:
   `object_order`, `permute`, `raw_object`, `compare`, `section_drift`, `drift_points`, `whole_file`, `residue`,
   `copy_order`, `source_order`, `data_layout`...). It measured LINK's link against the script's layout, which was moot
   once LINK's link matched from the sources' order. A build that doesn't match gets `build.moved_rows` instead
-  (#4874). link7.py is `--matching`, `--nonmatching`, `--check-response` and `--write-response`.
+  (sa_modern#4874). link7.py is `--matching`, `--nonmatching`, `--check-response` and `--write-response`.
 - `tools/thunks.py`: only `read()` of config/import-thunks.csv is left, which report.py counts as done (it moved from
   "The build" to "The project's upkeep"). `tools/imports.py`: no table objects (`coff`, `members`); `iat()` and
   `delay_names()` stay for postlink.py's data, and `--check` reads the compact exe itself.
@@ -33,7 +33,7 @@ securom.py, report.py, export-symbols.py's names, the symbols files' first names
 `build.moved_rows`. libraries/ says where library code and data are: try-func.py, report.py, export-symbols.py,
 check-relocation.py's import tables, `--check-response`'s place for libjpeg's objects, and labels() for the names the
 symbols files leave out. aliases/ and labels/ are read only for the names linksymbols.py leaves out of the symbols
-files (#4873, after which they can go) and modernlink.py's `/ALTERNATENAME`s; nothing writes them.
+files (sa_modern#4873, after which they can go) and modernlink.py's `/ALTERNATENAME`s; nothing writes them.
 import-thunks.csv is report.py's, link.txt is report.py's and gen-units.py's, and import-tables.csv and
 libraries/imports-padding.csv are postlink.py's (config/postlink/).
 

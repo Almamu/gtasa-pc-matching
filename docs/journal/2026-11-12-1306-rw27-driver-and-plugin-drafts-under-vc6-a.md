@@ -18,7 +18,7 @@ initialised-declaration form). No draft matched.
   a variable in memory in one stretch and in a register in another (`_rpD3D9SkinAtomicCreateVertexBuffer`'s
   numStreams): both look like its region-based allocation, which no source change tried moved.
 - Brackets round a lone negated operand, `x * (-cosAngle)`, make VC6 negate before the multiply (`fchs; fmul`) where
-  `-cosAngle * x` multiplies first; that is a FAKEMATCH form (#1766's kind), so it isn't kept in 761170.
+  `-cosAngle * x` multiplies first; that is a FAKEMATCH form (sa_modern#1766's kind), so it isn't kept in 761170.
 
 **Left (notes in each comment)**
 - `_rpD3D9SkinAtomicCreateVertexBuffer` (7c9680): a second count for the tail puts numStreams in memory but grows the

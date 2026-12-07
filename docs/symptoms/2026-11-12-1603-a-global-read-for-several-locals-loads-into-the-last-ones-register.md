@@ -7,7 +7,7 @@ Family: locals
 **Symptom:** a loop over a global count has the original's instructions with two callee-saved registers swapped: the
 original keeps the counter in `ebx` and the running total in `edi` (`push ebx; mov ebx, [count]; push edi; xor edi,
 edi; test ebx, ebx`), and yours the other way round (`push ebx; push edi; mov edi, [count]; xor ebx, ebx`). Declaring
-the total or the counter first changes nothing. `GetTexturePoolsMemoryUsed` (730660, #321) was 11 bytes off that way
+the total or the counter first changes nothing. `GetTexturePoolsMemoryUsed` (730660, sa_modern#321) was 11 bytes off that way
 through several passes, written as `RwInt32 i = gNumTexturePools; if (i != 0) { pPool = &gTexturePools[i]; do ...`.
 
 **Cause:** when the global is read for more than one local, cl loads it once and loads it straight into the register of
@@ -43,4 +43,4 @@ shared it takes `ebx`.
 
 **Try:** where a loop's counter and another local have each other's registers and the count comes from a global, look at
 which local the global's load goes to. Initialising the counter from the global last puts the load in its register.
-Reading the global several times instead of once is a FAKEMATCH unless it's how the code reads anyway (#2035).
+Reading the global several times instead of once is a FAKEMATCH unless it's how the code reads anyway (sa_modern#2035).

@@ -1,6 +1,6 @@
-# 2026-12-05: a ped leaves as many bloody footprints at every frame rate (GTA_FIXES, fpsDiff, #4956)
+# 2026-12-05: a ped leaves as many bloody footprints at every frame rate (GTA_FIXES, fpsDiff, sa_modern#4956)
 
-Part of #4956, found by fpsDiff's differential sweep (the same scenarios run at 30 and 140 fps, game quantities logged
+Part of sa_modern#4956, found by fpsDiff's differential sweep (the same scenarios run at 30 and 140 fps, game quantities logged
 against the game clock and compared). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch logger (not committed): headless
@@ -22,5 +22,5 @@ out of it. The bloody footprints are the permanent shadows with `gpBloodPoolTex`
 CJ spends the count on 8 prints and 66 frames; at 140 fps the frames take it in about a second.
 
 **Fix.** Under `GTA_FIXES` the extra step comes once every 40 ms of the game clock (`PED_BLOODY_FOOTPRINT_FRAME_MS`,
-Ped.h), PC's frame at its 25 fps, as #5324 does for the bleeding countdown. At 25 fps nothing changes (four runs, PC
+Ped.h), PC's frame at its 25 fps, as sa_modern#5324 does for the bleeding countdown. At 25 fps nothing changes (four runs, PC
 and fix, give the same log).

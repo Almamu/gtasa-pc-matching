@@ -1,7 +1,7 @@
-# 2026-12-03: #4821 (lk14) VS.NET 2002's LIB and LINK are custom build steps on the response files
+# 2026-12-03: sa_modern#4821 (lk14) VS.NET 2002's LIB and LINK are custom build steps on the response files
 
-**Asked:** lk13 found (#4880) that VCBuild 8 never runs a Utility configuration's project-level custom build step,
-and put vs2005's LIB and LINK as file steps on `link\lib\*.rsp` and `link\gta_sa.rsp`. vs2002 (lk12, #4879) had them
+**Asked:** lk13 found (sa_modern#4880) that VCBuild 8 never runs a Utility configuration's project-level custom build step,
+and put vs2005's LIB and LINK as file steps on `link\lib\*.rsp` and `link\gta_sa.rsp`. vs2002 (lk12, sa_modern#4879) had them
 as the renderware and gtasa projects' own custom build steps, in Utility configurations, which VS.NET 2002's engine,
 VCBuild's ancestor, most likely skips the same way. Give vs2002 vs2005's shape, sharing the helpers.
 

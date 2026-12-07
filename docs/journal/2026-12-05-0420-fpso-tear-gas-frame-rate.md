@@ -1,7 +1,7 @@
-# 2026-12-05: tear gas hurts as fast at every frame rate (GTA_FIXES, fpsO, #4956)
+# 2026-12-05: tear gas hurts as fast at every frame rate (GTA_FIXES, fpsO, sa_modern#4956)
 
-Part of #4427 and #4956, item O2 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
-#5167's, a random chance drawn every frame). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, item O2 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
+sa_modern#5167's, a random chance drawn every frame). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
 renderer, game data from a retail install). At LS airport's south runway a tear gas canister is dropped 3 m from CJ
@@ -29,7 +29,7 @@ damage event of 1 (choking, and 1.1 health at this ped's stats). A chance a fram
 frame rate: 2.5 events a second at 25 fps, 14 at 140, 30 at 300.
 
 **The change.** `PROJECTILE_TEARGAS_FRAME_MS` (40, PC's frame at its 25 fps): the chance is drawn only on a frame where
-the game clock crosses a 40 ms boundary (#5151's and #5167's form), once every 40 ms at any rate. At 25 fps every frame
+the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form), once every 40 ms at any rate. At 25 fps every frame
 crosses one, so nothing changes.
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

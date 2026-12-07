@@ -1,6 +1,6 @@
 # 2026-11-10: three more inline copies PedAttractor.cpp emits
 
-**Done:** 3 inline copies on #136's list match, compiled from files that already emit them, with no source change:
+**Done:** 3 inline copies on sa_modern#136's list match, compiled from files that already emit them, with no source change:
 
 - 4f3d60: `??_Glogic_error@std@@UAEPAXI@Z`, from PedAttractor.cpp
 - 4f3bd0: `?_Grow@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@AAE_NI_N@Z`, from PedAttractor.cpp

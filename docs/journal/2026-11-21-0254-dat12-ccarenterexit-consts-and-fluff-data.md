@@ -1,4 +1,4 @@
-# 2026-11-21: dat12, CCarEnterExit's constants and fluff.cpp's scroll-bar data (#2746)
+# 2026-11-21: dat12, CCarEnterExit's constants and fluff.cpp's scroll-bar data (sa_modern#2746)
 
 **Done:**
 - **TaskCarUtils.cpp:** 86f0f8-86f10c is Android's five `CCarEnterExit` constants (TaskCarUtils.cpp:38-42) in
@@ -9,7 +9,7 @@
 - **fluff.cpp:** 8d5890-8d5b98 is fluff.cpp's `.data` ahead of `TrailIndices`. It holds Android's `ScrollCharSet[295]`
   (fluff.cpp:21, the same bytes), then ten PC-only char arrays of the scroll bars' messages ("MAIN EVENT TONIGHT: CAR
   RACING . . .", the Hyman Memorial Stadium text, "THE TIME IS 12:34", "12:34", ". "). Each is 4-aligned in `.data`
-  and nothing reads any of them, so they're arrays, not literals. Their names are invented from their text (#3299).
+  and nothing reads any of them, so they're arrays, not literals. Their names are invented from their text (sa_modern#3299).
   `data-rows.py --grow` checked all 0x308 bytes in front, the 4 zeros at the end included.
 
 Two asm files are gone.

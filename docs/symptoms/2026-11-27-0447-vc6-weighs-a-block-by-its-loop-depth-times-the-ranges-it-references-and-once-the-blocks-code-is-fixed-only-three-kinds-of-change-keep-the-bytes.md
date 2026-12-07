@@ -4,7 +4,7 @@ Family: locals
 
 **Symptom:** a VC6 function's code is right but two ranges take each other's registers, and the range that should win
 is some points short of priority. Writing the plain text in another order moves nothing. RwD3D9RasterStreamReadDDS's
-DXT1 scan (81f360, #3039, main's d3d9dxttex.c:1373-1403) is the case: raster's range has 128 where it needs 161 or
+DXT1 scan (81f360, sa_modern#3039, main's d3d9dxttex.c:1373-1403) is the case: raster's range has 128 where it needs 161 or
 more against the two size webs (160 each), and a tie goes to the higher order (raster 670 against 859 and 878). Main
 copies the height test into the width<4 arm and reaches its bodies through labels (the tag at d3d9dxttex.c:1380).
 
@@ -37,14 +37,14 @@ blk.py lists the ranges each block uses) measured:
 **The rule.** When a colouring gap needs references in a block whose code is fixed, only three changes keep the bytes:
 a statement written twice that cross-jumping merges after colouring, one statement that VC6 tail-duplicates into its
 predecessors after colouring, and reads that CSE turns into a temporary (charged to the temporary, not the pointer).
-Before sweeping, list the exe's join points and ask which statements there a person would write twice. #3039 stays
+Before sweeping, list the exe's join points and ask which statements there a person would write twice. sa_modern#3039 stays
 open.
 
 Also seen: `RwUInt32 h = raster->height >> (RwUInt8)i;` with `levelHeight = h;` (main has `levelHeight = raster->height
 >> (RwUInt8)i;` at d3d9dxttex.c:1272) is w's twin and gives the same bytes and priorities. It removes no tag, so it
 wasn't landed.
 
-**Update (dx2, #4227, 2026-11-27):** the second kind closed #3039. The exe has one epilogue per final arm of the alpha
+**Update (dx2, sa_modern#4227, 2026-11-27):** the second kind closed sa_modern#3039. The exe has one epilogue per final arm of the alpha
 and format tests, so `return raster;` written in each of the six arms adds a use per block and VC6's tail duplication
 gives the same code: raster 174 against the size webs' 160, with the plain DXT1 scan
 ([11-27-0612](2026-11-27-0612-vc6-copies-the-epilogue-into-each-final-arm-so-returning-a-pointer-in-every-arm-adds-a-colouring-use-per-block-with-the-same-code.md)).

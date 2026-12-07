@@ -19,7 +19,7 @@ fail on accept, and every draft above gHCM that later matches moves it.
 
 Where Android defines it (just ahead of the function) it's 51; after `CHeliCamSettings`'s class 52; after its methods
 it doesn't match either. After `gForceCamBehindPlayer`, ahead of `AvoidTheGeometry`'s statics, it's 14 and the function matches, with room for
-7 fewer and 5 more symbols ahead of it: that's where it is, as FAKEMATCH #2103.
+7 fewer and 5 more symbols ahead of it: that's where it is, as FAKEMATCH sa_modern#2103.
 
 Accepting it and `Process_DW_PlaneSpotterCam` also renumbered the guard variables (`$S<n>`) of the function statics
 after them (PlaneCam3, CameraColDetAndReact, CopyCameraMatrixToRWCam, CalculateGroundHeight, and HeliChaseCam's own in

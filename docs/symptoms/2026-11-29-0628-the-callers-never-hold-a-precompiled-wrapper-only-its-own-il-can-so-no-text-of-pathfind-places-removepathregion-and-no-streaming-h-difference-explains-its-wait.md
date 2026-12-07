@@ -9,7 +9,7 @@ ReInit, about 5.2 KB of LINK 7's image (pcb's anchor B,
 [the image file](2026-11-29-0217-link-7-image-bytes-follow-the-copy-each-objects-shift-starts-from-not-the-count-of-copies-so-rank-by-anchor-and-charge-refused-functions-to-the-callee.md)).
 TaskAnims' `~CTaskComplexPlayHandSignalAnim` (61bdf0) is the same case through `RemoveAnimations` (:224).
 
-**Try:** don't look for it in the callers. pth3 (#3750
+**Try:** don't look for it in the callers. pth3 (sa_modern#3750
 [7249561002](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7249561002); zsrv's scratch
 `fm/pth3/t`, real cl 13 with `/Yc` + `/Yu`) put the wrapper shape in a `.pch`:
 
@@ -31,15 +31,15 @@ struct S {
   (u3: `ReqR Ld RemM RemR Sh`), or a later inline helper in its body, `RemM(Dat(i))` (w4), which also writes
   `Dat`'s copy.
 - **In pathfind itself** (scratch `fm/pth3/s`): moving Shutdown after UpdateStreaming (s1), the removal branch first
-  (s2) or dropping Shutdown's #4216 block (s3) leaves RemovePathRegion where it is. A probe that can't link, s3 plus a
+  (s2) or dropping Shutdown's gtasa-windows-matching#18 block (s3) leaves RemovePathRegion where it is. A probe that can't link, s3 plus a
   `CStreaming::RemoveModel` body at the unit's end (s4), makes it wait: out 4 → 3, own 0, RemovePathRegion after
   Normalise and ahead of ReInit (44e4c0), and Shutdown at the original's 450950 **without** its dead block.
 
-So **#4216's Shutdown tag stands in for this wait** (src/Game/Control/pathfind.cpp:2300): the original's Shutdown is
+So **gtasa-windows-matching#18's Shutdown tag stands in for this wait** (src/Game/Control/pathfind.cpp:2300): the original's Shutdown is
 held because it inlines a waiting RemovePathRegion (S), not by anything in its body. Finding the wrapper's cause
-would retire that tag too. CheckGrid's #4216 block (:634) is unaffected.
+would retire that tag too. CheckGrid's gtasa-windows-matching#18 block (:634) is unaffected.
 
-**Nothing in Streaming.h or the `.pch` explains it either.** stw (#3751
+**Nothing in Streaming.h or the `.pch` explains it either.** stw (sa_modern#3751
 [7251592795](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251592795); zsrv's scratch
 `fm/stw/r8`) checked the causes a header could give:
 
@@ -69,7 +69,7 @@ the unit, pth3's s4 or own4's option A
 which is a unit-side cause no text shows.
 
 **Measured invented options, for the maintainer** (stw, on main 87449dc22, image 47,874): **s3**, RemovePathRegion
-waiting in pathfind only, with #4216's Shutdown block removed: image **-5,157**. **s2**, s3 plus TaskAnims' wait from
-P1b: **-8,813**. #4356's dead reference
+waiting in pathfind only, with gtasa-windows-matching#18's Shutdown block removed: image **-5,157**. **s2**, s3 plus TaskAnims' wait from
+P1b: **-8,813**. sa_modern#4356's dead reference
 ([cl 13 holds the first cycle partner](2026-11-29-0217-cl-13-holds-the-first-precompiled-call-cycle-partner-a-function-references-so-a-held-partners-copy-says-which-reference-came-first-and-requestanimations-needs-an-invented-one.md))
 is still needed under both.

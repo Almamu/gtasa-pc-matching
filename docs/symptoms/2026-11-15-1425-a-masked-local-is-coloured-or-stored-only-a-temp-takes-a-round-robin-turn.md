@@ -6,7 +6,7 @@ Family: locals
 
 **Symptom:** the original computes a flag as a dword in the NEXT scratch register (`mov ecx, [m]; and ecx, 1; test cl,
 cl`) and every scratch register after it is one round-robin turn ahead of yours (`mov al, [m]; test al, 1`, 745920
-`Resolutions`, 4d47f0's lead). Keeping the dword `and` (#2636: block the demanded-bits narrowing with a second use that
+`Resolutions`, 4d47f0's lead). Keeping the dword `and` (sa_modern#2636: block the demanded-bits narrowing with a second use that
 cl folds late) is not enough: where the value lives decides whether the pick turns the pointer.
 
 **Try:** know the three outcomes before trying forms. An int local read through `(RwUInt8)` and kept alive by a

@@ -26,7 +26,7 @@ Ped.h has no copy of its own there. IsGangType's PedType.h could come in alone.
 that first uses it were compiled, and it moved with that header in every trial. So its place in the run is that
 header's place. (How a precompiled inline reaches the back end:
 [11-23-0222](2026-11-23-0222-a-precompiled-inline-reaches-the-back-end-once-the-unit-has-compiled-as-much-as-comes-before-it-in-the-header.md).)
-inc4's #4315 (e2f407973) used operator- that way:
+inc4's sa_modern#4315 (e2f407973) used operator- that way:
 
 - **On main**, TaskBasic.h came first, and its line 13 brought Ped.h in. operator- came out right after TaskTimer.h's
   copies, next to IsGangType (5fe940/5fe960). main's map shows operator- following Ped.h.
@@ -46,7 +46,7 @@ What landed (src/Game/Peds/PedIntelligence.cpp:7-12, under a comment that gives 
 ```
 
 Pools.h moved after PedGroup.h too: GetGroupDecisionMakerType 5ff920, then GetPedIntelligencePool 5ff930.
-PedIntelligence.obj went 7 → 2, and its copies from 5fe8c0 to 5fea10 are all at the original's addresses. #4315 did
+PedIntelligence.obj went 7 → 2, and its copies from 5fe8c0 to 5fea10 are all at the original's addresses. sa_modern#4315 did
 the same in three more units, each backed by its run:
 
 - PedAttractor.cpp: Pools.h after TaskBasic.h, so GetQueueSlot comes at 5e9590 and then GetPedAttractorPool at 5e95a0.
@@ -57,7 +57,7 @@ the same in three more units, each backed by its run:
   comes before SetMaxSeparation (4634b0). 11 → 10.
 
 seq3 went 326 → 318. Strict byte-exact went 16,126 → 16,171 and at-address 18,416 → 18,449, with 0 lost and 0 newly
-differing. Objects at the original's address went 783 → 785, and pairreg fixed 7 and regressed 0 (inc4; aud125, #3750
+differing. Objects at the original's address went 783 → 785, and pairreg fixed 7 and regressed 0 (inc4; aud125, sa_modern#3750
 [7237122122](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7237122122)).
 
 **The weak point** is TaskBasic.h. It has no copy of its own in PedIntelligence.obj, and its line is pinned only by

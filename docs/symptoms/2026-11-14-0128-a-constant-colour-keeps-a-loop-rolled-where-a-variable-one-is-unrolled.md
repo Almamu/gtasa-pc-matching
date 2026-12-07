@@ -14,7 +14,7 @@ RwIm3DVertexSetPos(&v[C], aCoors[C].x, ...)` with `UInt32 Alpha = 128;`.
 cl 13 unrolls the loop. With a constant, it leaves the loop rolled and gives the original's bytes: the literal `128`
 in the macro, `const UInt32 Alpha = 128;`, or no Alpha at all. Here Android's DWARF settled it. Its `Alpha` is a
 `UInt32` declared after `DefinedState()` with `DW_AT_const_value 120`, while every vertex Android writes gets alpha
-128 (`0x80000000`). So the colours were the literal 128 and Alpha was an unused local (FAKEMATCH #788 closed).
+128 (`0x80000000`). So the colours were the literal 128 and Alpha was an unused local (FAKEMATCH sa_modern#788 closed).
 
 Other forms of the loop with the variable colour, all against the original:
 

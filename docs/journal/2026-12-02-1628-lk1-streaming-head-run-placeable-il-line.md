@@ -1,7 +1,7 @@
-# 2026-12-02: streaming's math.h copies ahead of EmptyStreamingFunction0, through a tagged IL-only Placeable.h line (#4475, #4825)
+# 2026-12-02: streaming's math.h copies ahead of EmptyStreamingFunction0, through a tagged IL-only Placeable.h line (sa_modern#4475, sa_modern#4825)
 
 **Done:** streaming.cpp reads `../Core/Placeable.h` right ahead of EmptyStreamingFunction0. This is sh2's Form 1
-(#4475, 7330974105). It lands as FAKEMATCH #4825 (cleanup + ai, sub-issue of #4475), under the maintainer's standing
+(sa_modern#4475, 7330974105). It lands as FAKEMATCH sa_modern#4825 (cleanup + ai, sub-issue of sa_modern#4475), under the maintainer's standing
 approval (2026-11-29) for tagged forms that place copies, and the 14:21Z rule for IL-only lines.
 - math.h's fabsf, floorf and sqrtf copies (406c90-406cc0) now come ahead of the stub (406cd0), as the original's.
 - Copies out of order (seq2) go 7 -> 4 (streaming 4 -> 1). Own stays 0, and LINK 7's `.text` diff goes 0xce -> 0xa5.

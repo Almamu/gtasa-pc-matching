@@ -1,4 +1,4 @@
-# cl2661: ScanWorld's gbCameraStill DotProduct is one global symbol away (#2661)
+# cl2661: ScanWorld's gbCameraStill DotProduct is one global symbol away (sa_modern#2661)
 
 ## Done
 

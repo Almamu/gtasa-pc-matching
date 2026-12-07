@@ -1,6 +1,6 @@
 # 2026-11-07: the object pool's save and load
 
-**Done:** `CPools::SaveObjectPool` (`5d4940`) and `LoadObjectPool` (`5d4a40`) match (#219), from Android's
+**Done:** `CPools::SaveObjectPool` (`5d4940`) and `LoadObjectPool` (`5d4a40`) match (sa_modern#219), from Android's
 `savegame_overlay.cpp`.
 
 **Learned:** PC's are Android's without its later additions:

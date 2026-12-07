@@ -1,4 +1,4 @@
-# gc6: GetTextureCorners (#184)
+# gc6: GetTextureCorners (sa_modern#184)
 
 **Done:** `GetTextureCorners` (584d90) matches. The draft multiplied once (`tx = (x - 6) * 500`) and added 500 for the far
 corners, and cl then converted ty through the y argument's slot where the original puts every conversion through x's.

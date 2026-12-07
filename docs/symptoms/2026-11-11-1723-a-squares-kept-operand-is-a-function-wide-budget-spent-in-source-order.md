@@ -8,7 +8,7 @@ Family: floats
 [2026-11-11-1646](2026-11-11-1646-whether-a-square-pops-its-operand-follows-an-earlier-operator-minus.md): an inlined
 `(CVector(...) - Center).Magnitude2D()` that's stored keeps the y difference to the end (`fld [x]; fmul [x]; fld st(1);
 fmul st(2); faddp; fsqrt; fstp st(1)`) in the original, where cl squares y first and pops it (`fld st(0); fmulp st(1);
-fld [x]; fmul [x]; faddp; fsqrt`), 4 bytes shorter. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284), the
+fld [x]; fmul [x]; faddp; fsqrt`), 4 bytes shorter. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284), the
 SF track's search loop: the last of the function's eight distances.
 
 **Seen:** measured on the draft preprocessed with `/EP` and compiled with the build's flags, one change at a time, by

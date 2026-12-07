@@ -1,10 +1,10 @@
-# 2026-12-06: the car camera swings round behind the car at high frame rates (GTA_FIXES, fpsMis2, #4956)
+# 2026-12-06: the car camera swings round behind the car at high frame rates (GTA_FIXES, fpsMis2, sa_modern#4956)
 
-Part of #4956, from fpsMis2's mission-level runs at 30, 240, 500, 1000 and 2000 fps (fpsF's save, game clock 27.6 h).
-#5426 (jit1) fixed the follow cameras' least speeds and angles. This is a different term in the same function, and it
-is still there with #5426.
+Part of sa_modern#4956, from fpsMis2's mission-level runs at 30, 240, 500, 1000 and 2000 fps (fpsF's save, game clock 27.6 h).
+sa_modern#5426 (jit1) fixed the follow cameras' least speeds and angles. This is a different term in the same function, and it
+is still there with sa_modern#5426.
 
-**How it was found.** A measuring tree of main (with #5426) plus the scene hook, hookA's mission start and fpsMis's
+**How it was found.** A measuring tree of main (with sa_modern#5426) plus the scene hook, hookA's mission start and fpsMis's
 scratch logger and autopilot (not committed): headless **x86-64** Release (`-O3`, clang 21 from the nix shell), null
 renderer and audio, `setarch -R`, every frame exactly 1000/R ms of game time. In DRIV3 the autopilot puts CJ's car
 behind the chase target, and the target sets off only once `IS_CAR_ON_SCREEN` sees it (or CJ comes within 100 m of a
@@ -40,7 +40,7 @@ with the frame rate: about 0.35 of 25 fps's at 144 fps, a tenth at 500. At 2000 
 
 **Fix (GTA_FIXES).** The division is by the time step itself, at least `TIMER_MIN_TIME_STEP` (0.01, the timer's own
 least step outside a pause). With frames of 20 ms or more `Max(1, timestep)` was already the time step, so PC's 25 and
-30 fps don't change (#4956's rule after fpsAud4). PC's code stays in `#else`.
+30 fps don't change (sa_modern#4956's rule after fpsAud4). PC's code stays in `#else`.
 
 **Left.** `Process_FollowPed_SA` and `Process_Cam_TwoPlayer` have the same line. On PC the on-foot camera is the mouse
 camera, and neither the swing nor the force-behind button (`LeftShoulder1`) reached that code in the measuring runs, so

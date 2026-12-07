@@ -1,6 +1,6 @@
 # 2026-11-07: TaskAttack.cpp, CTaskSimpleThrowProjectile to CTaskComplexReactToAttack
 
-**Done:** part 2 of #254, building on #982 (part 1): `CTaskSimpleThrowProjectile`, `CTaskSimpleThrowControl`,
+**Done:** part 2 of sa_modern#254, building on sa_modern#982 (part 1): `CTaskSimpleThrowProjectile`, `CTaskSimpleThrowControl`,
 `CTaskSimpleBeKickedOnGround`, `CTaskSimpleBeHitWhileMoving`, `CTaskSimpleChoking`, `CTaskSimpleBeHit` and
 `CTaskComplexReactToAttack`, all 63 of their functions, vtables included, with no drafts.
 
@@ -23,6 +23,6 @@
 - Header lines other open PRs add (Pad's stick and d-pad getters, `CTaskSimpleFight`, `GetTaskFighting`'s type,
   `GetTaskThrow`, `TASK_SIMPLE_THROW`, `Ped.h`'s 0x734 split) are copied from them exactly.
 
-**Next:** the rest of #254 is free: CEventVehicleDamageWeapon and the functions before `CTaskSimpleFight`,
+**Next:** the rest of sa_modern#254 is free: CEventVehicleDamageWeapon and the functions before `CTaskSimpleFight`,
 `CTaskSimpleFight`, `CTaskSimpleFightingControl`, `CTaskSimpleUseGun`, `CTaskSimpleGunControl`, `CTaskComplexKillPedOnFoot`
 through `CTaskComplexDestroyCarArmed`, `CTaskSimpleGangDriveBy`, and the inline copies at 62eb70–62ec50.

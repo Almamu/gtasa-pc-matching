@@ -1,4 +1,4 @@
-# 2026-11-29: #3751 (spr) Sprite.obj's AddTrilistIndices: the unit is 37,156 bytes of IL short, and the empty `.pch` with two fitted moves measured for a ruling
+# 2026-11-29: sa_modern#3751 (spr) Sprite.obj's AddTrilistIndices: the unit is 37,156 bytes of IL short, and the empty `.pch` with two fitted moves measured for a ruling
 
 **Asked (maintainer, 2026-11-29):** Sprite.obj has ~5.3 KB of LINK 7's image from one copy out of place: the original
 writes sprite2d.h's CSprite2d::AddTrilistIndices (70cde0) at the unit's head, ours writes it at the end of pass 1. wp1

@@ -16,10 +16,10 @@ their home, but the home header is read by units that mustn't include `<windows.
   `struct _D3DGAMMARAMP`, so `long DInput8_GetMouseState(struct _DIMOUSESTATE2 *state);` (osw.h:47) and
   `extern "C" struct _D3DGAMMARAMP savedGamma;` (osw.h:31) need no definition of the struct. The decorated name is
   the tag's in both cases.
-- **A union by its tag.** xpr (#4086) declared `extern union _LARGE_INTEGER Frequency;` in Audio/AEAudioUtility.h
+- **A union by its tag.** xpr (sa_modern#4086) declared `extern union _LARGE_INTEGER Frequency;` in Audio/AEAudioUtility.h
   (AEAudioUtility.h:11).
 
-osw (#4084) gave 17 of osw.cpp's functions and globals this one home in win/osw.h, and two more a home in win/win.h next
+osw (sa_modern#4084) gave 17 of osw.cpp's functions and globals this one home in win/osw.h, and two more a home in win/win.h next
 to their types (PsGlobal beside psGlobalType, AllValidWinJoys beside CJoySticks). It replaced the callers' copies in 15
 units with the same bytes. Keep the linkage of the definition: osw.cpp defines `savedGamma` inside `extern "C" {}`, so
 the home says `extern "C"` too. A header that needs a type from a game header can include that header: osw.h includes

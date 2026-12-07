@@ -1,9 +1,9 @@
-# 2026-12-01: Collision.cpp on a precompiled header of its own, Draw.h and Timer.h ahead of the maths headers (copies 32 -> 31) (#4475)
+# 2026-12-01: Collision.cpp on a precompiled header of its own, Draw.h and Timer.h ahead of the maths headers (copies 32 -> 31) (sa_modern#4475)
 
 **Done:** Collision.obj had one copy out of order, CColLine() (4119c0). The original has it between CMaths::Sqr (4119b0)
 and CVector's operator/ (4119d0), and it has CMatrix's operator*= (411a80) ahead of CCollisionData's accessors (411af0).
 
-The mechanism is from `rw2` (#4475 7291252282). A precompiled inline's copy comes out where the unit's own IL passes the
+The mechanism is from `rw2` (sa_modern#4475 7291252282). A precompiled inline's copy comes out where the unit's own IL passes the
 inline's offset in the `.pch` (docs/symptoms/2026-11-25-1428-*). CColLine() calls CVector() (precompiled), so it is held
 until the unit passes CVector()'s offset (pch5). Under the maths header, the unit reads ColLine.h at offset 18418, but it
 has to be between CVector() (9620) and operator/ (13190). `rw2` found that this "needs 5.2-8.8 KB less unit IL ahead of

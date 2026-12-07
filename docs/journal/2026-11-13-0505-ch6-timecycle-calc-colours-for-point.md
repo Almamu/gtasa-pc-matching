@@ -1,6 +1,6 @@
 # 2026-11-13: TimeCycle.cpp's CalcColoursForPoint (ch6)
 
-**Done** (#171): `CTimeCycle::CalcColoursForPoint` (5603d0, 4,880 bytes) matches and is accepted (FAKEMATCH #2132).
+**Done** (sa_modern#171): `CTimeCycle::CalcColoursForPoint` (5603d0, 4,880 bytes) matches and is accepted (FAKEMATCH sa_modern#2132).
 
 - The draft was 3057 bytes off, all of it around the underwater colours: the original copies twelve members of the
   underwater result onto themselves, which no written-out copy kept. They're products with `DarknessMult`, the

@@ -1,6 +1,6 @@
 # WaterCreature_c and WaterCreatureManager_c's smaller functions
 
-#286, in part. Eleven functions match, in `src/Game/Vehicles/WaterCreatures.cpp`: the constructors and destructors, `Exit`,
+sa_modern#286, in part. Eleven functions match, in `src/Game/Vehicles/WaterCreatures.cpp`: the constructors and destructors, `Exit`,
 the manager's `Init` and `Exit`, `GetRandomWaterCreatureId`, `TryToFreeUpWaterCreatures`, `CanAddWaterCreatureAtPos` and
 `TryToExitGroup`.
 

@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a count payment built from `header-pool.py`'s `add` rows looks easy on paper, but much of the pool isn't
-PC's. Pricing CPools::Save/Load's inline move for #3751 (pcb), these rows ahead of PedGroup.cpp's key failed the check:
+PC's. Pricing CPools::Save/Load's inline move for sa_modern#3751 (pcb), these rows ahead of PedGroup.cpp's key failed the check:
 - ModelIndices.h's 89 `MI_*` adds. Most are globals ours already declares under the binary's labels, with Android's
   name in a comment (`miDocCraneCab0` is MODELID_CRANE_1, `miFish1s` is MI_FISH1S). Adding Android's name would declare
   one PC global twice;

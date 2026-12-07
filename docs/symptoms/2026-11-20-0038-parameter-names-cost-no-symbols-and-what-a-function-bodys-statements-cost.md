@@ -3,7 +3,7 @@
 Family: locals
 
 **Symptom:** two counts disagree on a declaration's cost: 2026-11-19-1947 has "1, plus 1 per parameter, named or not",
-and a later measurement (#3448's notes) "1 plus 1 per named parameter". And a payment for a count-fragile function's key
+and a later measurement (sa_modern#3448's notes) "1 plus 1 per named parameter". And a payment for a count-fragile function's key
 born in its .cpp (a string literal, a static, a file-level global) needs the cost of statements in the functions ahead of
 it, which the declaration tables don't give.
 
@@ -28,7 +28,7 @@ wrote where ours has a ternary (or the reverse), a cast, a literal. For a key de
 CTaskComplexSequence constructor, TheText, TheCamera, AudioEngine), nothing in the .cpp after its includes moves it.
 
 **Header inlines' parameter names are nearly all the original's already, and renaming them costs nothing (hin,
-#3855).** hin compared every formal parameter of the 1,836 inline-only header functions' abstract DIEs with our heads
+sa_modern#3855).** hin compared every formal parameter of the 1,836 inline-only header functions' abstract DIEs with our heads
 (`~/.cache/gtasa-pc/fm/hin/kit/pchk.py`, on cov's `ipan.jsonl`): only 25 names differed. Renaming them changed no
 count (cwprobe kept every fragile function) and no bytes. Among them: `CPed::SetPedType(int32 PedType)` (DWARF 1009,
 ours `nPedType`), `CRect(const CVector2D pos, float size)` (ours `vecCentre`/`fSize`), `CEntity::SetScanCode`'s

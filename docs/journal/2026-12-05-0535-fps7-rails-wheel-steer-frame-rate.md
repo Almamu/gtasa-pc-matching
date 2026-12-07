@@ -1,6 +1,6 @@
-# 2026-12-05: on-rails traffic's front wheels hardly turn in corners at high frame rates (GTA_FIXES, fps7, #4956)
+# 2026-12-05: on-rails traffic's front wheels hardly turn in corners at high frame rates (GTA_FIXES, fps7, sa_modern#4956)
 
-Part of #4427 and #4956. Found while measuring the AI traffic's driving for the user's question "could npc cars speed
+Part of sa_modern#4427 and sa_modern#4956. Found while measuring the AI traffic's driving for the user's question "could npc cars speed
 also be affected by fps?" (the measurements are in this session's other journal entry, the traffic speed one). The
 reference for these fixes is 25 fps.
 
@@ -37,4 +37,4 @@ step, because that's what moves an on-rails car: `UpdateCarOnRails`' `Interp` is
 moved either: that frame keeps the last steering instead of drawing a straight wheel. With a 40 ms frame the factor is
 1, so 25 fps is unchanged. Physics cars aren't affected (their steering is the AI's own, `SteerAICarWithPhysics`).
 
-Nothing here is main.scm's, so there's nothing for #5055.
+Nothing here is main.scm's, so there's nothing for sa_modern#5055.

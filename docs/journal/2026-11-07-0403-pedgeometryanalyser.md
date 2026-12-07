@@ -1,6 +1,6 @@
 # 2026-11-07: CPedGeometryAnalyser from source
 
-**Done:** 25 functions of #238 from Android's PedGeometryAnalyser.cpp, and 12 drafts with what differs on each.
+**Done:** 25 functions of sa_modern#238 from Android's PedGeometryAnalyser.cpp, and 12 drafts with what differs on each.
 
 **Learned:** the order of the file isn't Android's, so addresses went by callees and size, and three first guesses were wrong: 5f3590 is GetNearestPed, 5f3730 ComputeMoveDirToAvoidEntity and 5f3970 IsEntityBlockingTarget. ms_fTargetRange and ms_fClearTargetSearchDistance are read from memory, so squares that Android's source folds stay as products.
 

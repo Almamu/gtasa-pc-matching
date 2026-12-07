@@ -5,7 +5,7 @@
 `CreateTaskUtilityLineUpPedWithCar`), `CTaskComplexLeaveBoat`, `CTaskComplexLeaveCarAndDie`, `CTaskComplexLeaveAnyCar`,
 `CTaskComplexLeaveCarAndWander`, `CTaskComplexLeaveCarAndFlee` and `CTaskComplexScreamInCarThenLeave`, including the copies at
 `4211c0`..`421270` (carctrl.cpp's range) and `62f1a0`..`62f270` (TaskBasic.cpp's range), which TaskCar.cpp emits too. Builds on
-#970 (part 1).
+sa_modern#970 (part 1).
 
 **Learned:** the label `CTaskComplexGetOffBoat` is Android's `CTaskComplexLeaveBoat` (type 716, constructed by
 `CTaskComplexLeaveCar::CreateSubTask`); its labels and the name-like ones of the other classes were renamed to Itanium names.
@@ -19,8 +19,8 @@ ped state without `SetPedState`, `CreateFirstSubTask` printing "CTaskComplexLeav
 inlined four times there but called elsewhere. Three findings are in `docs/symptoms/` (case placement and tail merging, a flag
 threaded through a switch, a NULL case that moves a switch's split).
 
-**Decided:** two FAKEMATCH issues: #983 (`CTaskComplexLeaveCar::CreateNextSubTask`'s door switch and case order) and #984 (two
-`||` split into branches). `CTaskComplexLeaveCarAndDie`'s declaration is #969's, copied exactly, as are its `CTaskSimpleDie`
+**Decided:** two FAKEMATCH issues: sa_modern#983 (`CTaskComplexLeaveCar::CreateNextSubTask`'s door switch and case order) and sa_modern#984 (two
+`||` split into branches). `CTaskComplexLeaveCarAndDie`'s declaration is sa_modern#969's, copied exactly, as are its `CTaskSimpleDie`
 family in `TaskBasic.h` and its `AnimManager.h`. `CPed` names `CTaskComplexLeaveCarAndDie` a friend for its direct store to
 `m_nPedState`. The inline copies at `62f280`..`62f2d0` and `421280`..`4212c0` aren't leave-car code and stay in asm.
 

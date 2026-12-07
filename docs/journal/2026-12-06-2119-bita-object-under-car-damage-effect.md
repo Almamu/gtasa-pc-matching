@@ -1,6 +1,6 @@
-# 2026-12-06: an object under a car is run over by its own damage effect, not by a byte of the car (GTA_FIXES, bitA, #4427)
+# 2026-12-06: an object under a car is run over by its own damage effect, not by a byte of the car (GTA_FIXES, bitA, sa_modern#4427)
 
-A wrong-type read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (#4427). The
+A wrong-type read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (sa_modern#4427). The
 matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** fpsMis's QUARRY parted at frame 3283590: object 5 (model 1303) had 950 health on i386 and 1000 on x86-64.

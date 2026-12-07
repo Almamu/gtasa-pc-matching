@@ -11,7 +11,7 @@ template members.
 
 **Try:** read the passes in libGTASA's definition order before calling a function a counterexample. w7 (round 8,
 2026-11-27, no PR; zsrv's scratch `fm/w7/kit`: reord.py re-sorts a .cpp's definitions by libGTASA's decl_line) found
-that hlb's reading assumed main's order (ord2, #4017), which has no forward calls. With libGTASA's (line numbers
+that hlb's reading assumed main's order (ord2, sa_modern#4017), which has no forward calls. With libGTASA's (line numbers
 libGTASA's Wanted.cpp's), cl 13's rules give the original's whole run:
 
 - **pass 1** (waits on nothing): InitialiseStaticVariables 94, UpdateWantedLevel 286, SetMaximumWantedLevel 534, the
@@ -51,7 +51,7 @@ looked for the holds:
   Wanted's own header IL is about 100 KB ahead of any Wanted function and the whole .pch about 58 KB, so no .pch record
   is past any of them. No implicit member, template, EH or float constant is involved. It sits between NoDrop and
   WorkOut, both pass 2, so in any order where they are pass 2 it must have been held. All that's left are its
-  row-less lines (libGTASA's 524 and 530): dead text that refers to something later, which would be a #4216 stand-in.
+  row-less lines (libGTASA's 524 and 530): dead text that refers to something later, which would be a gtasa-windows-matching#18 stand-in.
 
 A fitted order (main's with four moves and the Placeable.h include, `fm/wnt/Wanted.e2.cpp`) builds matching and takes
 link7 from 21 to 20 (Wanted 0), but it isn't libGTASA's order and the include has no backing: a score fit, left to

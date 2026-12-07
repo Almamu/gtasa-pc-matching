@@ -12,4 +12,4 @@ libGTASA's row 341 of ProcSurfaceInfo_c::IsPtInTriangle2D (5a2f80) each product'
 `\t\tfloat d = -(normal.x*v1.x + normal.y*v1.y + normal.z*v1.z);` with the next line `\t\t*z = (-normal.x*x -
 normal.y*y - d) / normal.z;` gives rows 341-342 column for column (`v1.x*normal.x` doesn't), and under cl
 `-(normal.x * v1.x + normal.y * v1.y + normal.z * v1.z)` matches where `-(v1.x * normal.x + ...)` was 2 bytes off and
-`-DotProduct(v1, normal)` contradicted the DWARF (FAKEMATCH #3473's part removed).
+`-DotProduct(v1, normal)` contradicted the DWARF (FAKEMATCH sa_modern#3473's part removed).

@@ -1,18 +1,18 @@
-# 2026-11-29: #3751 (inv) Vehicle's GetHeightAboveRoad after the class, paid by ClutchDisengaged's declaration
+# 2026-11-29: sa_modern#3751 (inv) Vehicle's GetHeightAboveRoad after the class, paid by ClutchDisengaged's declaration
 
-**Asked (maintainer, after #4406):** land Vehicle's GetHeightAboveRoad form, an `inline` after CVehicle's class, as
+**Asked (maintainer, after sa_modern#4406):** land Vehicle's GetHeightAboveRoad form, an `inline` after CVehicle's class, as
 FAKEMATCH under its own cleanup issue. Pay for it so that carctrl 430050 and PedGroup 5f8180 keep the room main has,
 using backed declarations first. This is under the user's new allowance for tagged invented payments, if needed.
 
-**Answer:** it lands under #4408, with a payment that isn't invented. Every count-fragile window is exactly main's.
+**Answer:** it lands under sa_modern#4408, with a payment that isn't invented. Every count-fragile window is exactly main's.
 
 ## The form and its cost
 
 GetHeightAboveRoad is declared in class, with its body unchanged, defined `inline` right after the class in Vehicle.h.
 Vehicle.obj then writes the copy at the original's place: 6d63f0, after VehicleDamage at the end of CVehicle's vtable
-group (vtx's f1, #3750 7250794051). Bmx's #4396 has the same mechanism.
+group (vtx's f1, sa_modern#3750 7250794051). Bmx's gtasa-windows-matching#26 has the same mechanism.
 
-Measured alone (#4406's run), it moves Vehicle.h's readers as a +1 shift:
+Measured alone (sa_modern#4406's run), it moves Vehicle.h's readers as a +1 shift:
 - carctrl 430050 goes -3..+2 → -3..+1;
 - PedGroup 5f8180 goes -3..+1 → -3..+0.
 
@@ -27,12 +27,12 @@ The payment takes out `bool ClutchDisengaged() const;` from CVehicle, which cost
 - libGTASA only declares it (Android's Vehicle.h:425, DWARF Vehicle.h:370), and no Android unit defines it.
 
 That makes it a negative payment under rmd's rule (2026-11-23-1420): a declaration of something PC doesn't have may be
-taken out to pay for a change. It came in with #2500's DWARF declarations, which were added before the "PC must have the
+taken out to pay for a change. It came in with sa_modern#2500's DWARF declarations, which were added before the "PC must have the
 thing" ruling. It sits in the class ahead of the form, so it reaches the same units' keys.
 
 ## Measured
 
-On main 4f1902a2c (after #4406, #4404 and #4403):
+On main 4f1902a2c (after sa_modern#4406, sa_modern#4404 and sa_modern#4403):
 
 | | main | this branch |
 |-|-|-|

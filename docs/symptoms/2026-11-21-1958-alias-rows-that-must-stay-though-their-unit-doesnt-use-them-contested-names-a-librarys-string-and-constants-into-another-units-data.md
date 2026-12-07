@@ -7,7 +7,7 @@ Family: tools
 finds rows whose own unit's object never names them, or rows that point into another unit's placed data, which the
 owner's definition already covers.
 
-**Try:** keep these kinds (als, #3733); removing them changes the link even where the unit doesn't use them:
+**Try:** keep these kinds (als, sa_modern#3733); removing them changes the link even where the unit doesn't use them:
 
 - **A contested row whose removal would leave its name uncontested.** A name with two or more labels is per unit:
   `ready_object` sends each unit's reference to its own row's label (tools/build.py:920-925), and the script writes no
@@ -23,7 +23,7 @@ owner's definition already covers.
 - **A data or vtable row into the owner's data (4227 and 47).** These are redundant at link time, as the owner
   defines the name. But try-func's `record()` (tools/try-func.py:865) adds a row for every data reference it accepts
   outside a MATCHING function, so the next `--accept` in that unit brings them back. Dropping them needs a tools/
-  change first (#2746's "drop the data aliases" step).
+  change first (sa_modern#2746's "drop the data aliases" step).
 
 Rows into another unit's data that the owner doesn't define (25) carry the reference and stay, but several are a
 name or type mismatch worth a look: clouds' `?specularLight@@3U_D3DLIGHT9@@A` points into

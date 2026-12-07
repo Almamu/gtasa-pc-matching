@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
 Family: locals
 
 **Symptom:** a function keeps its registers or stack slots only while some symbol's number mod 64 is in a window
-(2026-11-12-1240, 2026-11-12-1349, #693), and finding the symbol and the window took sweeps of 0-64 declarations.
+(2026-11-12-1240, 2026-11-12-1349, sa_modern#693), and finding the symbol and the window took sweeps of 0-64 declarations.
 
 **What it is:** C2.DLL (13.00.9466) gives each constant and each global's address or memory operand a function uses a
 temporary before register allocation, in a 64-bucket table at `1086fc4c` (inserted at `1071d787`). A constant's key is its
@@ -29,7 +29,7 @@ Checked against both notes:
   The note's 35 up and 19 down make the window 0-54; try-func matched at 35 pads (54) and differed at 36 (55). The log has
   the constant 1207 in bucket 55 and 1209 in 57: the literal has to go before 1207. It crosses eight other unused constants
   inside the window with no effect, so only some pairs matter.
-- #693's `AudioEngine` (pinned first in its file, 275, bucket 19) shares the table with the constant 48 of the call, as that
+- sa_modern#693's `AudioEngine` (pinned first in its file, 275, bucket 19) shares the table with the constant 48 of the call, as that
   note guessed.
 
 **Try:** `tools/il-dump.py SOURCE --function DECORATED` for the numbers of what a function refers to, and the logging

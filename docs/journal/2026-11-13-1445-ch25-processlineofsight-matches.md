@@ -1,6 +1,6 @@
 # 2026-11-13: CWorld::ProcessLineOfSight matches (ch25)
 
-**Done** (#174, Game/Core/World.cpp)
+**Done** (sa_modern#174, Game/Core/World.cpp)
 
 - `CWorld::ProcessLineOfSight` (56ba00, 5088 bytes) matches. Two changes from ch23's draft (140 differing
   instructions of a sequence diff):
@@ -10,7 +10,7 @@
     then have the original's two argument slots, and nothing differs.
 - Each of the six `if`s over the diagonal's columns was then written the other way alone (`CurrentYTile <
   NextYTile`, `CurrentYTile < LastYTile`): none matches, each over a hundred instructions off. The numerator's second
-  pair of brackets is needed too (2 instructions without it), FAKEMATCH #1766 as in GetIsLineOfSightClear.
+  pair of brackets is needed too (2 instructions without it), FAKEMATCH sa_modern#1766 as in GetIsLineOfSightClear.
 
 **Learned** (docs/symptoms/2026-11-13-1445-*, two files)
 

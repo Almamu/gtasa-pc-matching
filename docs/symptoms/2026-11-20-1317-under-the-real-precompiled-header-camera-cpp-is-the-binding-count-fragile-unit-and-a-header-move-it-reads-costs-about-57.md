@@ -5,10 +5,10 @@ Family: locals
 **Symptom:** a backed header change (an inline body into its class, a declaration where libGTASA's DWARF puts it)
 adds a symbol or two ahead of the count-fragile functions, and try-func shows Camera.cpp's 51a740 or 51b850 differing,
 often with Stats' 55a780 or ControllerConfig's 52fe10. The window tables from before the real precompiled header
-(#3573), such as [11-20-0735](2026-11-20-0735-under-the-real-precompiled-header-updatecarai-has-no-window-and-requesttxd-inlines.md)'s
+(sa_modern#3573), such as [11-20-0735](2026-11-20-0735-under-the-real-precompiled-header-updatecarai-has-no-window-and-requesttxd-inlines.md)'s
 Camera -20..-18, no longer say how much room there is.
 
-**Try:** read pay6's fresh table (#3584, measured on d77c29aaa with `extern int` pads 0-63 at the top of each unit,
+**Try:** read pay6's fresh table (sa_modern#3584, measured on d77c29aaa with `extern int` pads 0-63 at the top of each unit,
 ahead of the precompiled header, through `try-func --flags /FI`; tables in `enum/pay6/windows-*.txt`). Each unit's joint
 window, as room from 0:
 
@@ -43,14 +43,14 @@ So any header move that Camera.cpp reads ahead of its keys costs about 57 symbol
 Outside the precompiled header only about 28 DWARF-only declarations were left that Camera reads (TaskAttack.h 7,
 World.h's IsPointInWorld 3, Frontend.h 3, ModelInfo.h 3, and ones and twos in Weapon.h, Pad.h, PostEffects.h, Entity.h,
 TaskPlayer.h, ColModel.h, Game.h and WeaponInfo.h). A uniform +57 inside the precompiled header would fit every unit's
-window, but those headers are pchplace's (#3382). Before paying, measure again on current main
+window, but those headers are pchplace's (sa_modern#3382). Before paying, measure again on current main
 ([11-20-1052](2026-11-20-1052-re-measure-a-blocked-payments-cost-on-current-main-before-paying-it.md)).
-Since crJ (#3596), Camera.cpp's DWARF-backed unused locals have moved its keys, and a top-of-file shift keeps all four
+Since crJ (sa_modern#3596), Camera.cpp's DWARF-backed unused locals have moved its keys, and a top-of-file shift keeps all four
 fragile functions from 0 to +10
 ([11-20-1313](2026-11-20-1313-an-unused-local-moves-a-later-functions-bytes-through-a-key-its-file-declares-after-it.md));
-this file's Camera window and the 57 are from before that, and #3593 has since changed PostEffects.h's count.
+this file's Camera window and the 57 are from before that, and sa_modern#3593 has since changed PostEffects.h's count.
 
-**Re-measured (pay8, #3676, on 35ede40f5 with crO's cwbase, cwprobe and cwpredict,
+**Re-measured (pay8, sa_modern#3676, on 35ede40f5 with crO's cwbase, cwprobe and cwpredict,
 [11-21-0444](2026-11-21-0444-a-diffs-count-cost-per-fragile-unit-is-predicted-from-one-logging-compile-per-unit-and-a-64-shift-map.md)):**
 the cost still holds, and the binding function is now `ProcessArrestCamOne` (518500). Its keys are the `"BUSTED"`
 literal, `TheText` (text.h:108) and `TheCamera` (camera.h:1073). The last two are declared inside the precompiled
@@ -58,17 +58,17 @@ header's stream, so every header that the four blocked moves edit comes after th
 symbol added there, all four Camera functions keep only at a total of +54..+63 (+49 is UNKNOWN). So
 `GetMovingEntityPtrList` (World.h, +1) needs +53..+62 more, and `GetAnim2FireTime`, `RetAxes` and
 `GetVehicleUpgradeArray` (+2 each) need +52..+61. The DWARF-only declarations Camera reads add up to about 41, which
-isn't enough, so #2103's four moves stay blocked. World.h, WeaponInfo.h and Vehicle.h also break PedGroup's 5f8180.
-Moving the other way doesn't help either: #3622's three Camera.cpp definitions at Android's place (+14 after
+isn't enough, so sa_modern#2103's four moves stay blocked. World.h, WeaponInfo.h and Vehicle.h also break PedGroup's 5f8180.
+Moving the other way doesn't help either: sa_modern#3622's three Camera.cpp definitions at Android's place (+14 after
 `gHandShaker`) leave 51a740 differing for every header payment of 0..57 (pay8's grid in
 `~/.cache/gtasa-pc/enum/pay8/cam3622-grid.txt`).
 
-**Corrected (crR, #3685):** `TheText` and `TheCamera` aren't declared in the precompiled header's stream. Camera.cpp
+**Corrected (crR, sa_modern#3685):** `TheText` and `TheCamera` aren't declared in the precompiled header's stream. Camera.cpp
 reads them from its own includes (Camera.h, its first, and text.h, its line 54 on dcbe32250), and the four functions also keep at
 +49 ([11-21-0720](2026-11-21-0720-camera-cpps-keys-are-all-in-its-own-include-stream-and-its-functions-keep-at-49-and-54-to-63-so-boat-h-pays-for-header-moves.md)).
-#2103's four moves have since landed (#3685, #3693).
+sa_modern#2103's four moves have since landed (sa_modern#3685, sa_modern#3693).
 
-**Frontend.h's member splits (pay13, #3812).** A placeholder split into the DWARF's members costs one symbol a member
+**Frontend.h's member splits (pay13, sa_modern#3812).** A placeholder split into the DWARF's members costs one symbol a member
 in every unit that reads the header ahead of its keys, and for Frontend.h that's Camera.cpp (its own include at :81),
 ControllerConfig.cpp (:9) and Init_overlay.cpp (:16). On 72de218b6 pay13 measured, with cwbase key deltas and
 try-func:
@@ -80,10 +80,10 @@ try-func:
 - the DWARF's `ChangeLanguage(int8)` declaration (its Frontend.h:319): +2 everywhere, and with `_pad9c`
   Camera's +5 fails try-func.
 
-So Camera binds Frontend.h too. After #3812 it has no upward room (-11..+0), ControllerConfig -3..+9 and Init_overlay
+So Camera binds Frontend.h too. After sa_modern#3812 it has no upward room (-11..+0), ControllerConfig -3..+9 and Init_overlay
 -19..+29, and no backed Camera payment for `_pad09` or `ChangeLanguage` was found (Camera.cpp's PC-only includes at
 :80-90 are needed). A split
 in a header Camera doesn't read binds elsewhere: CAutoPilot's `_pad52` as `ConstrainAreaMinX..MaxY` (+3,
-autopilot.h:178 (at fe4814f6f)) breaks PedGroup's 5f8180 and keeps every other fragile unit. Init_overlay's room after #3812 rests
+autopilot.h:178 (at fe4814f6f)) breaks PedGroup's 5f8180 and keeps every other fragile unit. Init_overlay's room after sa_modern#3812 rests
 on a payment that isn't backed for PC
 ([11-22-1527](2026-11-22-1527-androids-rwmbr-renderware-includes-are-mobiles-source-build-so-theyre-no-backed-count-payment-for-pc.md)).

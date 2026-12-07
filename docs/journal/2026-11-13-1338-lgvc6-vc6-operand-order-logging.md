@@ -1,6 +1,6 @@
 # 2026-11-13: VC6's logging compiler logs the operand order (lgvc6)
 
-**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's operand-order hooks (#2115) and logged them, in a
+**Done:** found VC6's `C2.DLL` (13.00.9044) equivalents of cl 13's operand-order hooks (sa_modern#2115) and logged them, in a
 section of its own (`.c2ord`, after `.c2log`; `build_order_vc6`/`patch_order_vc6` in `tools/patch-c2.py`). cl 13's
 operand printer is now `order_strings`/`order_describe`, shared by both with a layout table; cl 13's patched DLL is byte
 for byte what it was (sha256 b26d3eae...). How the addresses were found: the top-level driver `1076e010` (current
@@ -20,7 +20,7 @@ basync, d3d9device, rpmatfx, rphanim, nodeD3D9AtomicAllInOne, p2dep, palquant) c
 equal stock VC6's objects section by section and symbol by symbol (`.debug$S` and timestamps aside). Test files'
 code loaded what the log put first, the lowering's swap included.
 
-**Validated on #2241's drafts:** `RwFreeListForAllUsed` (801e90, "reassociation") and `MatrixInvertGeneric` (7f2160)
+**Validated on sa_modern#2241's drafts:** `RwFreeListForAllUsed` (801e90, "reassociation") and `MatrixInvertGeneric` (7f2160)
 match from what the log said (symptom of the same time). `CameraBuildPerspClipPlanes` (7ee740) and
 `_rpD3D9VertexDeclarationInstV3dMorph` (753b60) are explained but not fixed (decompiling.md). `RwMatrixRotateOneMinusCosineSine`
 (7f1d00) and `CameraSync` (7ee5a0) differ in scheduling, not operand order: their first differences are integer stores

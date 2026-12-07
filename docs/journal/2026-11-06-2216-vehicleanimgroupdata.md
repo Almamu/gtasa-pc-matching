@@ -1,6 +1,6 @@
 # VehicleAnimGroupData
 
-Issue #285, all three functions match: `CVehicleAnimGroup::GetGroup`, and `ComputeCriticalBlendTime` and
+Issue sa_modern#285, all three functions match: `CVehicleAnimGroup::GetGroup`, and `ComputeCriticalBlendTime` and
 `ComputeAnimDoorOffsets`, whose labels were placeholders (`sub_6e3c80`, `sub_6e3d10`).
 
 Differences from Android, all from the asm. `GetGroup` lists the four align animations that Android leaves to its `default`, and

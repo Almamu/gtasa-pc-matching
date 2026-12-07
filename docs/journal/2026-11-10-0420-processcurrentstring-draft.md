@@ -1,4 +1,4 @@
-# CFont::ProcessCurrentString, a draft (#304)
+# CFont::ProcessCurrentString, a draft (sa_modern#304)
 
 **Done:** `CFont::ProcessCurrentString` (`71a220`) is a draft, 0x3c1 bytes against 0x3c0. It's Android's without the
 Japanese text and the punctuation test before a line break, with `char` strings and a 256-byte `NewTempChars`, and a

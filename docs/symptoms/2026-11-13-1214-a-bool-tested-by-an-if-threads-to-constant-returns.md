@@ -6,7 +6,7 @@ Family: flow
 
 **Symptom:** the original ends in two exits, `xor al, al / ... ret` and `mov al, 1 / ... ret`. Android's
 `bool bValid = false; if (...) { ... bValid = true; } return bValid;` gives one exit, with `push ebx / xor bl, bl` and
-`mov al, bl` (`IsDummyPointerValid`, 532730, #613). The block log has no `retarget known` line, and the constant 0's
+`mov al, bl` (`IsDummyPointerValid`, 532730, sa_modern#613). The block log has no `retarget known` line, and the constant 0's
 temporary stays alive (`constant bucket=0 ... refs=2`), so it gets `bl`.
 
 **Try:** test the bool before returning: `if (!bValid) return false; return true;`, or `if (!f()) return false; return

@@ -1,6 +1,6 @@
 # Untried copies by unique bytes in their emitter's run (dc2, second batch)
 
-**Done:** after #1945, compared every still-asm slot of my area with every function COMDAT of every object (relocations
+**Done:** after sa_modern#1945, compared every still-asm slot of my area with every function COMDAT of every object (relocations
 masked) and kept the names one object emits first whose bytes fit exactly one still-asm slot within 0x600 of it, in that
 object's run. 10 match, config rows only:
 

@@ -1,4 +1,4 @@
-# 2026-11-22: #3752 (lib) RenderWare, libpng and zlib as libraries for LINK 7.0
+# 2026-11-22: sa_modern#3752 (lib) RenderWare, libpng and zlib as libraries for LINK 7.0
 
 **Done:** `tools/archives.py` builds RenderWare's libraries with LIB.EXE 7.0 by the new `config/archives.csv`: 13
 archives in the RW 3.6 SDK's split and member order (rpanisot, rpworld with all of d3dx9.lib's members, rphanim,

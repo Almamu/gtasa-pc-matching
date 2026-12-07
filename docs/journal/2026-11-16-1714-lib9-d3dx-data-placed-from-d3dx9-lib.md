@@ -1,4 +1,4 @@
-# 2026-11-16: lib9, D3DX's data placed from d3dx9.lib (#2745)
+# 2026-11-16: lib9, D3DX's data placed from d3dx9.lib (sa_modern#2745)
 
 **Done:** D3DX's data sections are placed from d3dx9.lib's members, as its code is, and left asm/: 1,013 sections,
 95,304 bytes (`.rdata` 55,360, `.data` 30,772, `.bss` 9,172) in 5 runs. `d3dx9-references.csv` went from 1,130 rows

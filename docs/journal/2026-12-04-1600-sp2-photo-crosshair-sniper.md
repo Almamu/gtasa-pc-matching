@@ -1,4 +1,4 @@
-# 2026-12-04: a gang member's photo shows the camera's frame with the sniper rifle out (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: a gang member's photo shows the camera's frame with the sniper rifle out (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed crosshair issues when the sniper rifle is equipped and a photo is taken by a gang
 member" (SilentPatch for GTA SA, MIT, by Silent, used with his permission; that fix by Wesser), rewritten as plain
@@ -16,4 +16,4 @@ player's hand. With the sniper rifle out, the camera's frame got the sniper scop
 
 **Checked** by reading only: the branch and the original's call. It wasn't drawn (the effect is a mission's).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

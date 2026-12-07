@@ -1,4 +1,4 @@
-# 2026-11-20: dat8, CustomCarEnvMapPipeline.cpp's two texture matrices as CustomPipeRenderCB's statics (#2746)
+# 2026-11-20: dat8, CustomCarEnvMapPipeline.cpp's two texture matrices as CustomPipeRenderCB's statics (sa_modern#2746)
 
 **Done:** the 0x80 bytes of `.bss` at c02d38-c02db8 (`matrix2` and `matrix`, two `RwReal[4][4]`) are placed, and
 their asm/bss file is gone.
@@ -11,5 +11,5 @@ each block, cl gives each its own section, `matrix2` (bEnvMap2's) first, as the 
 64 bytes, so 8-aligned. Their config/aliases rows take the `__local_` names of the statics. Android's file has neither:
 they're PC's, and the asm's names are kept.
 
-**Gates:** see the pull request. data-coverage.py before (main, a79b81212, with #3613) and after: `.bss` 0x8934 bytes in 34 files to
+**Gates:** see the pull request. data-coverage.py before (main, a79b81212, with sa_modern#3613) and after: `.bss` 0x8934 bytes in 34 files to
 0x88b4 in 33.

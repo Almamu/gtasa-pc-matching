@@ -10,19 +10,19 @@ unit moves it by N (period 64). But the critical symbol isn't a global: it is a 
 function, so declarations anywhere ahead of that statement (even unused locals earlier in the same function) move it
 and nothing after it does. Measured with `int zzPad<k>;` bisection inside the body; hoisting the literal into a
 declaration near the top of the file made the in-body insertions harmless and moved the bad window, which confirms it.
-- `CEventHandler::ComputePotentialPedCollideResponse` (4c2610, #1157): `"CompPotPedCollResp"` (the
+- `CEventHandler::ComputePotentialPedCollideResponse` (4c2610, sa_modern#1157): `"CompPotPedCollResp"` (the
   `CTaskComplexPartnerShove` line). 9 buckets of 64 swap its two task pointer loads; everything else matches. With the
   28-declaration pad it had 7 symbols of room up and 47 down; with no pad, 35 up and 19 down.
-- `cHandlingDataMgr::LoadHandlingData` (5bd830, Init_overlay.cpp, #1600's pad): `"DATA"` in its first
+- `cHandlingDataMgr::LoadHandlingData` (5bd830, Init_overlay.cpp, sa_modern#1600's pad): `"DATA"` in its first
   `CFileMgr::SetDir("DATA")` (the first `"DATA"` of the file). Bad at +22 and +24..+29 (+23 matched); with the
   33-declaration pad, 21 up and 34 down. Without the pad it would have 1 down, so the pad stays. `CStreaming::ReadIniFile`
   (5bccd0), which the pad was added for, matches at every count now.
-- `CStats::ConstructStatLine` (55a780, #1259's pad): several literals at once, at least `"ST_PR14"` (in its own body)
+- `CStats::ConstructStatLine` (55a780, sa_modern#1259's pad): several literals at once, at least `"ST_PR14"` (in its own body)
   and `"%.2f %s"`/`"ST_MILE"` (in the inlined `BuildStatLine`), plus something ahead of the stat arrays. Only 25 of 64
   counts match, scattered (0-1, 7, 9, 14, 19, 23, 25-26, 28-31, 33-35, 41, 44, 50-53, 56-58), so 1 up and 0 down with the
   2-declaration pad; inserting one declaration right before the function breaks it. `FindCriminalRatingString` (55a210),
-  which #1259 is named after, matches at every count now.
-- `ComputePedCollisionWithPlayerResponse` (4be7d0, #1233) doesn't depend on the count at all (0-64 all match): its
+  which sa_modern#1259 is named after, matches at every count now.
+- `ComputePedCollisionWithPlayerResponse` (4be7d0, sa_modern#1233) doesn't depend on the count at all (0-64 all match): its
   FAKEMATCH is the EH state count, not this.
 
 **Try:** a literal can't be moved to a "natural" place: it is born where the code uses it. So size the pad (or drop it)

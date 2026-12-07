@@ -1,6 +1,6 @@
-# 2026-12-04: boats slam into the water the same at every frame rate (GTA_FIXES, fpsE, #4956)
+# 2026-12-04: boats slam into the water the same at every frame rate (GTA_FIXES, fpsE, sa_modern#4956)
 
-Part of #4427 and #4956, a follow-up to #5150 (fpsB), which left "a boat at rest floats higher at high frame rates (a
+Part of sa_modern#4427 and sa_modern#4956, a follow-up to sa_modern#5150 (fpsB), which left "a boat at rest floats higher at high frame rates (a
 Speeder sits 0.31 m higher uncapped)". The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed): a Speeder on the sea off Santa Maria Beach
@@ -10,7 +10,7 @@ over the water's surface under it.
 
 At rest, averaged over 30 s, there's no 0.31 m: the Speeder sits 0.459 m under the surface at 25 fps, 0.464 at 30,
 0.473 at 60, 0.486 at 140, 0.487 at 300 and 0.486 uncapped (on calm water, waves off: 0.463 to 0.489). So it's 2.7 cm
-*lower* at high rates. That's an order effect, as #5139 found for cars: `CPhysical::ProcessControl` adds the frame's
+*lower* at high rates. That's an order effect, as sa_modern#5139 found for cars: `CPhysical::ProcessControl` adds the frame's
 gravity to the speed before `cBuoyancy::ProcessBuoyancyBoat` reads each point's speed for its damping
 (`1 - fSuspensionDamping * speed`), so at 25 fps the damping sees 2 time steps of gravity as sinking and adds about 5%
 to the buoyancy. Small, and not changed here. fpsB's 0.31 m was one frame, 4 s after the boat was dropped in, while it

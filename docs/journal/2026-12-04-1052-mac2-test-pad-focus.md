@@ -1,4 +1,4 @@
-# 2026-12-04: the test pad's cross on a locked Mac (#4666)
+# 2026-12-04: the test pad's cross on a locked Mac (sa_modern#4666)
 
 **Done.** Looked into why the front end didn't take the virtual pad's south button (cross) as Return in mac1's run on
 the user's Mac, while the test pad's Return keys worked. The mapping is fine. SDL's mapping of the virtual pad on macOS

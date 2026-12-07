@@ -28,4 +28,4 @@ stored register, and `CameraBuildParallelClipPlanes` matched.
 **Symptom 3:** an unsigned inner-loop count tested with `jbe` where the original has `je` (the reverse of
 [2026-11-12-0254](2026-11-12-0254-vc6-small-forms-that-matched-renderware-drafts.md)'s first item). **Try:**
 `n != 0`. With the scan pointer starting one element ahead and moved at the end of the body, `_rxSelectionSort`
-(810630, p2resort.c) matched (FAKEMATCH #1920, as Android cites DWARF for its `n > 0`).
+(810630, p2resort.c) matched (FAKEMATCH sa_modern#1920, as Android cites DWARF for its `n > 0`).

@@ -2,7 +2,7 @@
 
 **Done:** found what orders the two reloads that keep 749f70 `RpClumpClone` and 7ffff0 `_rwD3D9ImageFindFormat` 2
 instructions off, and checked the rule with two logging hooks. The rule is in symptom 2026-11-15-0910. I also
-checked the "one turn" note on 763310 with #2594's hook. Notes only: no function matches with a natural form.
+checked the "one turn" note on 763310 with sa_modern#2594's hook. Notes only: no function matches with a natural form.
 
 - The scheduler (sim6 and the log) gives both reloads priority 81920 (height 2, plus the memory-read bonus) in a region
   of their own, so it keeps them in insertion order. So it isn't a dependence, a latency or the operand order. It's IL
@@ -17,7 +17,7 @@ checked the "one turn" note on 763310 with #2594's hook. Notes only: no function
   and DestroyClumpCamera after the light extension callbacks) gives bucket 37, still 2 off. Nothing was applied: the
   SDK file's real declarations are unknown, so a pad would be a count lever with no evidence behind it.
 - 7ffff0: same pass. Image is the first tracked symbol, and height (the eleventh) gets a new, higher number, so image
-  always loads first. Its helper is already FAKEMATCH #2547.
+  always loads first. Its helper is already FAKEMATCH sa_modern#2547.
 - 763310 `PlaneSectorStreamRead` IS rotation. Arm 1 picks lea eax and flags ecx, and arm 2 lea edx and flags eax. The
   SDK uses eax/edx in both arms, so each arm has one more round-robin turn between its `&version` lea and its flags
   load. An RWERROR in each arm puts its pick after the flags load, because the error block is walked later (77).

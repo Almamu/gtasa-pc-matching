@@ -1,6 +1,6 @@
-# 2026-12-04: (num6) fxLoad.cpp's, Collision.cpp's and Fire.cpp's numbers (#4452)
+# 2026-12-04: (num6) fxLoad.cpp's, Collision.cpp's and Fire.cpp's numbers (gtasa-windows-matching#32)
 
-num3's #4994 named these files' shared values (SECTOR_FROM_COORD, wheel counts, DT_ENGINE_FIRE_OUT) and explained
+num3's sa_modern#4994 named these files' shared values (SECTOR_FROM_COORD, wheel counts, DT_ENGINE_FIRE_OUT) and explained
 effects.fxp's version numbers; the rest had no note.
 
 ## Done

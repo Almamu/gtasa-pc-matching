@@ -1,7 +1,7 @@
-# 2026-11-30: streaming.cpp's Pools.h line ahead of EmptyStreamingFunction1 (#4475)
+# 2026-11-30: streaming.cpp's Pools.h line ahead of EmptyStreamingFunction1 (sa_modern#4475)
 
 **Done:** streaming.obj's CStreaming::RequestAnimations copy (407120) is in place. Under streaming.cpp's own
-precompiled header (#4610) Streaming.h's precompiled CStreamingInfo copies come ahead of RequestTxd's, as the
+precompiled header (sa_modern#4610) Streaming.h's precompiled CStreamingInfo copies come ahead of RequestTxd's, as the
 original's, but RequestAnimations' came after EmptyStreamingFunction1 (407140) and CGeneral's: a precompiled copy comes
 out where the unit's own IL passes its offset in the `.pch` (docs/symptoms/2026-11-25-1428-*), and between RequestTxd
 and the stub the unit had no IL. Pools.h's include line, from the headers with no copy in the run, now sits there: its

@@ -2,13 +2,13 @@
 
 ## Done
 
-- `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284) is a closer draft: 833 bytes off to 76 (54 instructions to 29).
+- `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284) is a closer draft: 833 bytes off to 76 (54 instructions to 29).
   With the station loop as a `while` the logging compiler scores `SetTrainSpeed` at 84, so it's called as in the
   original, and the frame is the original's 0x40. `SearchFreq` set before `CamFromTrackToCreateTrain`, and the train's
   `pTrain` set before `bAllFarAway`, give the original's scheduling there. What's left is the SF track's search loop,
   whose distance cl squares y first in, where the original keeps the y difference on the x87 stack.
 - Comments updated with what was tried on `CWeapon::DoBulletImpact` (73b550, #39) and `CProjectileInfo::Update`
-  (738b20, #329).
+  (738b20, sa_modern#329).
 
 ## Learned
 

@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** reorder.py finds no better order for a unit whose functions are one or two out of place, while moving one
-function, or writing a call the way Android does, puts the object in the original's order (ord10, #3750, on 87975575d:
+function, or writing a call the way Android does, puts the object in the original's order (ord10, sa_modern#3750, on 87975575d:
 Collision.cpp, QuadTree.cpp, VehicleModelInfo.cpp, CustomCarEnvMapPipeline.cpp, TaskGangs.cpp and TaskPolice.cpp to
 0). Its model is fitted to the object and treats a precompiled-header wait as fixed, so it can't see a wait that a
 move starts or ends.

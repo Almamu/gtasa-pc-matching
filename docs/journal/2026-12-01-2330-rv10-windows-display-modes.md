@@ -1,10 +1,10 @@
-# 2026-12-01: the clang Windows exe's full screen, mode list and screen grab (rv10, #4767, #4768, #4769)
+# 2026-12-01: the clang Windows exe's full screen, mode list and screen grab (rv10, sa_modern#4767, sa_modern#4768, sa_modern#4769)
 
 Three bugs win1 found on the user's laptop (docs/linux-port.md "Real Windows results"), in `tools/modern.py --link`'s
 exe. Non-matching port code only (`port/windows/renderer`, RWMBR's `render_null.cpp`, osw.cpp under
 `GTASA_RENDER_SETS`); nothing the matching builds compile changed.
 
-**#4768 and #4769: rv8's paused #4725, finished.** rv8's branch (draft #4730) had the code: a full-screen mode is a
+**sa_modern#4768 and sa_modern#4769: rv8's paused sa_modern#4725, finished.** rv8's branch (draft sa_modern#4730) had the code: a full-screen mode is a
 real `ChangeDisplaySettingsEx` (`CDS_FULLSCREEN`) at `GetRefreshRate`'s rate, the desktop's mode back on
 `WM_ACTIVATEAPP` off (the game minimised), at `WM_DESTROY` and at exit, and `psGrabScreen` reading the camera raster
 when RWMBR renders. It's cherry-picked onto main here and checked with Vulkan, which it hadn't been.
@@ -14,7 +14,7 @@ when RWMBR renders. It's cherry-picked onto main here and checked with Vulkan, w
   keep the last frame after the swap, so a grab between frames (the scene hook's `CGame::Process` and menu points)
   gets the frame just presented, as D3D9's `GetFrontBufferData` does.
 
-**#4767: the cause.** gta_sa.set keeps the menu's resolution as an index into the driver's mode list. The device
+**sa_modern#4767: the cause.** gta_sa.set keeps the menu's resolution as an index into the driver's mode list. The device
 dialog selects the saved index, and the matching exe, cl's exe and the clang exe all share the file. RWMBR's Windows
 list was the display's 32-bit sizes only (640x480, 800x600, ...). D3D9's is the desktop's mode in a window, then
 every R5G6B5 size, then X8R8G8B8, then A2R10G10B10. The OpenGL/Vulkan runs saved 800x600 as index 1, and the D3D9 run
@@ -35,7 +35,7 @@ virtual desktop at 1024x768, an Xvfb of my own from :200, bwrap hiding /dev/inpu
   800x600 menu (it was black on the laptop).
 - Vulkan, first start: the same change, the swapchain remade at 800x600. notepad taking the focus restored 1024x768.
   Activating the game set 800x600 again and the game drew on. Its menu shot is the frame.
-- #4767: OpenGL in 1152x864 saved index 14. D3D9's next start (the dialog's own choice, `GTASA_SCENE_NODIALOG`)
+- sa_modern#4767: OpenGL in 1152x864 saved index 14. D3D9's next start (the dialog's own choice, `GTASA_SCENE_NODIALOG`)
   played at 1152x864, and its shot is 1152x864. Before the fix, an index from RWMBR's list meant another mode there:
   index 1 played at 640x480.
 - 0 faults in every run. Gates on the final tree are in the PR.

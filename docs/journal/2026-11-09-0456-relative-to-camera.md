@@ -1,6 +1,6 @@
 # 2026-11-09: CAEAudioEnvironment::GetPositionRelativeToCamera as a draft
 
-**Done:** `GetPositionRelativeToCamera(CVector *, CVector *)` (`4d80b0`, #112) is a draft, from Android's source. With no
+**Done:** `GetPositionRelativeToCamera(CVector *, CVector *)` (`4d80b0`, sa_modern#112) is a draft, from Android's source. With no
 player, the original loads `AE_MIN_MIKE_DIST_TO_PLAYER` for the distance (`unk_8ac268`, the same global it then subtracts)
 where Android has a literal `0.5f`, so the draft does that. The three mike globals are `unk_8ac264` (boom length),
 `unk_8ac268` (minimum distance) and `unk_8ac26c` (first-person pullback), in declaration order.
@@ -12,4 +12,4 @@ initialised in place, gives the original's frame and its first case byte for byt
 merges the two cases from there on. A member-wise `CVector::operator=` (tried and reverted, as it's in every unit) and
 `MikePosition = pos; MikePosition -= ...` were further off.
 
-**Next:** the other functions listed in #112 look like `CAEAudioHardware`'s, and are left for that chunk.
+**Next:** the other functions listed in sa_modern#112 look like `CAEAudioHardware`'s, and are left for that chunk.

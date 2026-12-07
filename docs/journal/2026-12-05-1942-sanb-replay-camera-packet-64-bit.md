@@ -1,6 +1,6 @@
-# 2026-12-05: the replay's camera packet keeps PC's 0x58 bytes on 64-bit (#4421, sanB)
+# 2026-12-05: the replay's camera packet keeps PC's 0x58 bytes on 64-bit (sa_modern#4421, sanB)
 
-Found by the first sanitizer run of the x86-64 build (sanB; #5333's `GTASA_PORT_SANITIZE`, the headless null
+Found by the first sanitizer run of the x86-64 build (sanB; sa_modern#5333's `GTASA_PORT_SANITIZE`, the headless null
 renderer). The matching builds don't define `GTA_PORT`, so their bytes are unchanged.
 
 **Done.** `CPacketCamera` (replay.h) holds the camera's matrix as a `CMatrix`, whose `RwMatrix` pointer makes it 0x50

@@ -5,7 +5,7 @@ Family: data
 **Symptom:** a type or table is at file scope in our .cpp, and libGTASA's DWARF gives it a `DW_TAG_subprogram`
 parent: it was declared inside that function.
 
-**Try:** move it in. Under cl 13 it kept every byte in each case tried (ld3 #3413, scp #3422):
+**Try:** move it in. Under cl 13 it kept every byte in each case tried (ld3 sa_modern#3413, scp sa_modern#3422):
 
 - `IPLLoadingStatus` into `CIplStore::LoadIpl` and `LoadIplBoundingBox` (IplStore.cpp:283 and 434), one copy each;
 - `FileColSphere`/`FileColBox`/`FileColTriangle` into `CFileLoader::LoadCollisionModel` (FileLoader.cpp:1425-1451);

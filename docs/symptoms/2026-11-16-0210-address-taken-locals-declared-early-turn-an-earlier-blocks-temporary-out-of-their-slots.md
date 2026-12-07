@@ -13,6 +13,6 @@ masked). A reference count that would fix it (Forward +1, Right +2) has no sourc
 block (docs/symptoms/2026-11-13-1426-*), so declaring it at the top of an enclosing block makes it live with that earlier
 block's temporaries, and the packer's newest-slot search skips its slot. `CVector Forward; CVector Up; CVector Right;`
 at the top of the `if (bAllowLookAroundCam)` block (Forward and Right are Normalise's and CrossProduct's arguments) put
-the `$T` into Offset's and Dir's slot and matched 45d760 (FAKEMATCH #2748, as nothing backs the placement). Work it out
+the `$T` into Offset's and Dir's slot and matched 45d760 (FAKEMATCH gtasa-windows-matching#8, as nothing backs the placement). Work it out
 with `frame-model.py show`: find the slot the variable should have been refused by and the local that would be live
 with it if it started earlier.

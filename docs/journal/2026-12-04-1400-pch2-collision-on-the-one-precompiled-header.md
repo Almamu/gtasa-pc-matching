@@ -1,8 +1,8 @@
-# 2026-12-04: Collision on the one precompiled header (#4885, pch2)
+# 2026-12-04: Collision on the one precompiled header (gtasa-windows-matching#34, pch2)
 
 **Done:** Collision.cpp compiles with precompiled.h, and precompiled_collision.h (Draw.h, Timer.h, the maths headers and
 `<new>`), its creator and its project entries go. One include line stands in for it: 2DEffect.h, read between ColLine.h
-and ColModel.h only for its IL, tagged FAKEMATCH #4958 under the user's 2026-12-04 ruling ("anything tagged").
+and ColModel.h only for its IL, tagged FAKEMATCH sa_modern#4958 under the user's 2026-12-04 ruling ("anything tagged").
 
 **Why there:** the original's run puts `CColLine()` (4119c0) between the precompiled `CMaths::Sqr` and
 `operator/(const CVector &, float)`, then the precompiled CVector and CMatrix copies (411a00-411a80), then ColModel.h's

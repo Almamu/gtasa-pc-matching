@@ -2,19 +2,19 @@
 
 **Done:** five ways `try-func.py` wrote `config/aliases/` wrong in the last two days, each reproduced on main and fixed:
 
-- `?Min@CMaths@@SAMMM@Z,max` (#1195, #36): the map shows `_max` (404330) as `max`, and the tool put the underscore back
+- `?Min@CMaths@@SAMMM@Z,max` (sa_modern#1195, #36): the map shows `_max` (404330) as `max`, and the tool put the underscore back
   only for names that aren't an asm label, but `max` is one too, the float `?fBikeBurstForceMult@@3MA` at `8d322c`. The
   call linked there. Labels now go by the asm file the address is in.
 - `??2@YAPAXI@Z,_Znwj` rewritten to `_Znaj` by `--equivalent` on `CPool<ColDef>`'s constructor (ColStore.cpp, 410f80):
   the record overwrote any row for a name its function refers to. Rows are now never changed: a reference that goes
   somewhere else than the file's row is `REFUSED`, with what to look at (`#include <new>` for `??2` and `??3`).
-- Five ModelInfo.csv rows "dropped" in #1318 and #1320 weren't: the file had rows appended out of order by merges, the
+- Five ModelInfo.csv rows "dropped" in sa_modern#1318 and sa_modern#1320 weren't: the file had rows appended out of order by merges, the
   record sorted the whole file, and the diff showed them moving as removed and added. Rows are now inserted where they
   sort and the rest are left where they are, so a record's diff only adds; each added row is printed.
-- `?GetWantedLevel@CPlayerPed@@QAEHXZ,_ZN10CPlayerPed14GetWantedLevelEv` (#1422): 41be60 has two labels and the map
+- `?GetWantedLevel@CPlayerPed@@QAEHXZ,_ZN10CPlayerPed14GetWantedLevelEv` (sa_modern#1422): 41be60 has two labels and the map
   lists that one first. A new row now takes the label the other files' rows give the name if it's at the same address
   (read through the map's assignments too), then one with the name in it, then the first.
-- `+b: _$E25 went to ZN8CIdleCamD2Ev` for gIdleCam's initialiser (84d720, #1404): an `atexit` function's key now has the
+- `+b: _$E25 went to ZN8CIdleCamD2Ev` for gIdleCam's initialiser (84d720, sa_modern#1404): an `atexit` function's key now has the
   global's name and its class as what its label may have in it, and a reference to a function recorded under the same
   name or key passes whatever its label says. 84d720 passes on main now, and can be accepted.
 - `--draft` writes the rows of the draft's `??_C@` and `__real@` constants, from the one address its asm reads that holds

@@ -11,7 +11,7 @@ bytes). The class-template files
 [11-27-1530](2026-11-27-1530-cl-13-writes-a-class-templates-copies-in-rounds-each-rounds-in-class-bodies-ahead-of-its-after-class-bodies-so-where-a-body-is-decides-its-place.md))
 give the order inside the template batch, not how own functions mix into it.
 
-**Try:** read the run with tpl's rules TI1-TI4 (#3750
+**Try:** read the run with tpl's rules TI1-TI4 (sa_modern#3750
 [7258887293](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7258887293); zsrv's scratch
 `fm/tpl/t`, 20 real cl 13 black boxes, `/O2 /Gy /GX /MT /J`, with `-p` a real hdrstop `.pch` made the way build.py
 makes the game's, `kit/bb.sh`):
@@ -80,4 +80,4 @@ current order needs a fourth, so this is the smallest. About Game.obj's 843 imag
 image (Game.cpp is one of WP5's files). It would be FAKEMATCH under its own cleanup issue if the user wants it.
 MemoryMgr's `CStack<int,16>` rows follow the same rule (they're the pass-1 tail; the original's CMemoryHeap
 GetMemorySize/GetBlockSize/GetBlockId come after them because they were held, theirs at libGTASA's MemoryHeap.h:126-129),
-under the existing #4351; QuadTree's `CPool<CQuadTreeNode>` rows follow InSector, which waits on a `.pch` body.
+under the existing sa_modern#4351; QuadTree's `CPool<CQuadTreeNode>` rows follow InSector, which waits on a `.pch` body.

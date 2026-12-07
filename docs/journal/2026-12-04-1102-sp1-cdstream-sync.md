@@ -1,4 +1,4 @@
-# 2026-12-04: CdStreamSync and the stream thread under one lock, so a finished read can't be missed (GTA_FIXES, from SilentPatch, sp1, #5007)
+# 2026-12-04: CdStreamSync and the stream thread under one lock, so a finished read can't be missed (GTA_FIXES, from SilentPatch, sp1, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a streaming-related deadlock, which could occasionally result in the game being stuck on
 a black screen when entering or exiting interiors (this is the issue people used to fix by setting CPU affinity to one
@@ -25,4 +25,4 @@ stream thread waiting at 40657e); `build.py --nonmatching --fixes`'s exe with th
 with no thread in `CdStreamSync` at the end. The race is rare, so this is weak evidence that it's gone: the change is
 mostly checked by reading.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

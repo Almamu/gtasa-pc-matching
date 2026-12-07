@@ -1,6 +1,6 @@
-# #255 part 2: get-in, shuffle, door-wait and set-ped-in tasks
+# sa_modern#255 part 2: get-in, shuffle, door-wait and set-ped-in tasks
 
-Building on #979 (part 1), this matches the next seven classes of `TaskCarAccessories.cpp`, all 61 functions:
+Building on sa_modern#979 (part 1), this matches the next seven classes of `TaskCarAccessories.cpp`, all 61 functions:
 `CTaskSimpleCarGetIn`, `CTaskSimpleCarShuffle`, `CTaskSimpleCarWaitToSlowDown` (`CTask_86ED98`),
 `CTaskSimpleCarWaitForDoorNotToBeInUse` (`CTask_86EDBC`), `CTaskSimpleCarGoToPointNearDoorUntilDoorNotInUse`
 (`CTask_86EDE0`), `CTaskSimpleCarSetPedInAsPassenger` (`CTaskSimpleCarSetPedInVehicle`) and
@@ -17,4 +17,4 @@ Name-like labels that failed the name check were renamed to their Itanium names 
 `__m18` (the class is `CTaskSimpleCarSetPedInAsPassenger`), and `_ZN20CTaskSimpleCarGetOut13MakeAbortable...` at
 `647160`, which is `CTaskSimpleCarSetPedInAsDriver::MakeAbortable` (its vtable's slot 6).
 
-Next: the rest of #255, from `CTaskSimpleCarGetOut` (`6471d0`) on, and `CTaskComplexGoToCarDoorAndStandStill`.
+Next: the rest of sa_modern#255, from `CTaskSimpleCarGetOut` (`6471d0`) on, and `CTaskComplexGoToCarDoorAndStandStill`.

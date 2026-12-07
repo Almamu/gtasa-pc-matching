@@ -8,14 +8,14 @@ Family: tools
 not its line numbers either). No `/Yu` breaks the unit's `.bss`
 ([the /Yu file](2026-11-28-1901-under-yu-a-units-function-order-depends-only-on-what-the-pch-holds-and-yu-itself-decides-the-bss-so-adding-units-to-no-pch-units-loses-their-bss.md)).
 
-**Measured.** pchx (#3751 [7242662775](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7242662775))
+**Measured.** pchx (sa_modern#3751 [7242662775](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7242662775))
 found one setting that frees them and keeps everything else: `/Yu` of a second `.pch` with none of the game's maths
 headers in it, for 17 units. They are WeaponInfo, fluff, Physical, IplStore, AnimBlendUpdate, carctrl, Collision,
 TaskBasic, font, ColModel, script4, script5, script11, FileLoader, FileLoader_overlay, Frontend and
 AEPedSpeechAudioEntity, not the 17 of NO_PCH_UNITS. A `.pch` of matrix.h, color.h and Quaternion.h with Timer.h,
 Clock.h, FileMgr.h and Draw.h (t7) still holds WeaponInfo's CWeaponInfo(), fluff's CEscalator(), Physical's three and
 AnimBlendUpdate's three, so it's Vector.h and matrix.h that decide. pchy priced the options with LINK 7 on main
-e6ddd3028 (#3751 [7243282030](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243282030); zsrv's
+e6ddd3028 (sa_modern#3751 [7243282030](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243282030); zsrv's
 scratch `fm/pchy-result.txt`):
 
 | option (units) | copies (cen6) | own | image bytes differ, compact / patched | `.text` in place | strict byte-exact |
@@ -56,13 +56,13 @@ own 13). Use the same control before trusting any swapped-object image figure.
 
 **Try:** it's the maintainer's decision. It needs a build.py mechanism: per-unit `/FI` and `/Yu` of a second header,
 with its `.pch` made by a `/Yc` compile of its own, and tools/ is the maintainer's. cpo4 made it WP1's first lever
-(#3751 [7243494047](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243494047),
+(sa_modern#3751 [7243494047](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243494047),
 [cpo4's journal](../journal/2026-11-28-1800-cpo4-census-by-image-bytes-three-work-packages-and-init-overlays-weaponmodelinfo-h.md)),
-and sum12 ranked it first of the open decisions (#3296
+and sum12 ranked it first of the open decisions (gtasa-windows-matching#16
 [7243038533](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7243038533)). The maintainer's wp1
 then built A as a real build.py mechanism in a private copy of the tree (a `SECOND_PCH_UNITS` list, its header made
 by `/Yc` of PCH_UNIT, about 30 lines; not landed) and measured it on main 5e7022f14
-([wp1's journal](../journal/2026-11-28-1925-wp1-the-precompiled-headers-bounds-no-list-move-and-the-second-pch-built-and-measured-for-a-ruling.md), #4341): copies (seq2)
+([wp1's journal](../journal/2026-11-28-1925-wp1-the-precompiled-headers-bounds-no-list-move-and-the-second-pch-built-and-measured-for-a-ruling.md), sa_modern#4341): copies (seq2)
 322 → **298**, own 10 → **9**, `.text` in place 97.57% → 98.06%, objects at address 800 → 809, LINK 7 image 123,044
 → **98,852** bytes differ (patched 121,036 → 95,949), `.bss` the same in all 473 objects, and every gate passes.
 Physical gives 10,591 of the 24,192 bytes and font 4,355. Its `count-windows.py` rooms agree with pchy's: carctrl

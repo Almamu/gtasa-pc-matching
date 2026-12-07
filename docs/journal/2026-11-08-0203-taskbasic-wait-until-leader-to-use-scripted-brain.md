@@ -1,6 +1,6 @@
 # 2026-11-08: TaskBasic.cpp, CTaskSimpleWaitUntilLeaderAreaCodesMatch to CTaskComplexUseScriptedBrain
 
-**Done:** the eighth part of #239 (`Game/Task/TaskBasic.cpp`), built on #969, #988, #999, #1012, #1031, #1043 and #1054:
+**Done:** the eighth part of sa_modern#239 (`Game/Task/TaskBasic.cpp`), built on sa_modern#969, sa_modern#988, sa_modern#999, sa_modern#1012, sa_modern#1031, sa_modern#1043 and sa_modern#1054:
 `CTaskSimpleWaitUntilLeaderAreaCodesMatch::MakeAbortable`/`ProcessPed` (`6356a0`, `6356c0`), `CScriptedBrainTaskStore`
 (`SetTask` `635720`, `GetTask` `6357c0`, `Clear(CTask *)` `6357f0`, `Clear(CPed *)` `635850`) and
 `CTaskComplexUseScriptedBrain` (`6358b0`..`635b60`, its `Clone` `6371f0` and deleting destructor `6397c0`). All 15 match,

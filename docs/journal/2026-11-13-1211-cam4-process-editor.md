@@ -13,7 +13,7 @@ from 17 to 6 mod 64, where that function swaps its two loads again (9 bytes at 5
   Alpha's degree.
 
 **Decided.** The member copy isn't tagged: the asm's three direct loads are what a member copy gives and what a vector
-copy doesn't, and the zeros are Android's. Beta's `(XValues * 0.02617994f) / 19.0f` is tagged (#1766), as no macro form
+copy doesn't, and the zeros are Android's. Beta's `(XValues * 0.02617994f) / 19.0f` is tagged (sa_modern#1766), as no macro form
 gives 1.5 degrees as one constant inside a bracket. The draft's two named products (AlphaChange, BetaChange) are gone.
 
 **Pins.** With Process_Editor accepted: TheText 29, gHandShaker 45, gHCM 11 as before; the string 17 to 6 (its number

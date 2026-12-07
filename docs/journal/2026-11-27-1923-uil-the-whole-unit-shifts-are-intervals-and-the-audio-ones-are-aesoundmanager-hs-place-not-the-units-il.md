@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (uil) the whole-unit shifts are intervals, and the audio ones are AESoundManager.h's place, not the units' IL
+# 2026-11-27: sa_modern#3751 (uil) the whole-unit shifts are intervals, and the audio ones are AESoundManager.h's place, not the units' IL
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools only. pch7 found that a
 constant shift of a unit's own IL fits whole units: AESoundManager +0x9a0 (24 of 26), AECollisionAudioEntity +0x1152

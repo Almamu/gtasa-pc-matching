@@ -1,4 +1,4 @@
-# 2026-11-30: (mcore) magic numbers: the time cycle, the stats, the zones and the file loader (#4543, part of #4452)
+# 2026-11-30: (mcore) magic numbers: the time cycle, the stats, the zones and the file loader (sa_modern#4543, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -29,5 +29,5 @@ About 160 literals, all invented names (`// real name unknown`): Android has the
 
 ## Next
 
-- Left in Core (#4543): Init_overlay's and FileLoader(_overlay)'s loaders, Main/Game, LoadMonitor, cutscenecamera,
+- Left in Core (sa_modern#4543): Init_overlay's and FileLoader(_overlay)'s loaders, Main/Game, LoadMonitor, cutscenecamera,
   KeyGen (a CRC table), Clock (time arithmetic) and the small units.

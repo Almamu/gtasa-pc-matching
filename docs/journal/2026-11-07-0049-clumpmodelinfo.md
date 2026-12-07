@@ -12,7 +12,7 @@ call them where Android's do). `CColModel` now derives from a `CBoundingBox` hol
 `GetBoundingBox`'s return.
 
 **Learned**: Android's two-read `RpGeometryGetNum2dEffects` gives the original's registers where the `pData` form didn't,
-which also turns #89's SetAtomic draft into a match. Parentheses decide a float sum's order (FAKEMATCH #628). The eight
+which also turns #89's SetAtomic draft into a match. Parentheses decide a float sum's order (FAKEMATCH sa_modern#628). The eight
 placeholders before `Init` are this file's inlines and `CheckBones`, still under #90.
 
 **Next**: SetAtomic (#89) can be accepted as it is. The eight placeholders at `4c4da0`-`4c4e30` can be compared from this

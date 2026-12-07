@@ -1,4 +1,4 @@
-# 2026-12-07: the first script fixes, one PR each on sa_scm_sources (scm2, #5055)
+# 2026-12-07: the first script fixes, one PR each on sa_scm_sources (scm2, sa_modern#5055)
 
 **Done.** Thirteen fixes are open as PRs on Almamu/sa_scm_sources, one fix per PR. The user squash-merges them.
 
@@ -23,13 +23,13 @@ all of them keep old saves loading. #11 applies to new games only: a started gam
 saved globals.
 
 **Not done, and why.**
-- LA1FIN2's per-frame `ADD_TO_CAR_ROTATION_VELOCITY`: skipped. #5147 scales the handler by the time step, and LA1FIN2
+- LA1FIN2's per-frame `ADD_TO_CAR_ROTATION_VELOCITY`: skipped. sa_modern#5147 scales the handler by the time step, and LA1FIN2
   is its only caller, so a script fix too would correct it twice in the port.
 - Supply Lines/Beefy Baron's van height (700.48 → 10.0, SilentPatch): not done. Its streaming side is in game code
-  since #5088.
+  since sa_modern#5088.
 - POOL2's other per-frame amounts, RYDER3, GUNS1, the gym rumble, gymbench's halving of the wrong variable, the
   BOAT fade, CASINO1: not started.
-- The club beams (#4948/#5161): an IDE flag in `gen_int5.ide`, not a script. They'd need a data-file step beside
+- The club beams (sa_modern#4948/#5161): an IDE flag in `gen_int5.ide`, not a script. They'd need a data-file step beside
   `build-scm.py` and `release.yml` (a patched `data/maps/...` in the archive). That's the user's call.
 
 **Learned.**
@@ -50,6 +50,6 @@ saved globals.
   `settings.ini`'s `FrameLimit` with `GTASA_PORT_FRAMELIMITER=0`. SWEET5 needs the OpenAL audio backend (with the
   null ALSOFT driver), not the null one: its dialogue waits for mission audio to load and finish.
 
-**Next.** Once the user merges them, bump `scm/sources` here (after #5447) to the merged head. The readme rows of
+**Next.** Once the user merges them, bump `scm/sources` here (after sa_modern#5447) to the merged head. The readme rows of
 the PRs all land at the same place, so each later merge conflicts on that table; merging master into a branch
 resolves it without a force-push.

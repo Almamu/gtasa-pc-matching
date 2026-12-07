@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) Init_overlay's numbers named (#4452)
+# 2026-12-04: (num4) Init_overlay's numbers named (gtasa-windows-matching#32)
 
 Init_overlay.cpp was first on num3's list of files with unexplained literals left: ped stats and the data loaders.
 

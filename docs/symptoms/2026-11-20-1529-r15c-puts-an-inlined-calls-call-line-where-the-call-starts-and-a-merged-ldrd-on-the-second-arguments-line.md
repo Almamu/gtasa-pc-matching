@@ -8,7 +8,7 @@ looks like the call was only laid out over two lines (the arguments on one line,
 **Try:** don't read it as a re-laid call. Under r15c an inlined call's `DW_AT_call_line` is the line where the call
 starts, whatever the layout, and when clang merges two member loads into one `ldrd` the row takes the second
 argument's line and column. So no layout of the same call puts an argument load on the line before its call line;
-something else was written there. `CPedIK::PointGunInDirection` (5fdc00; lds2 #3598, #3489's site): libGTASA has the
+something else was written there. `CPedIK::PointGunInDirection` (5fdc00; lds2 sa_modern#3598, sa_modern#3489's site): libGTASA has the
 merged at.x/at.y `ldrd` on 301:87 and the inlined ATan2's call_line on 302. Every layout of Android's
 `fHipYaw = CMaths::ATan2(-pMatrix->at.y, -pMatrix->at.x);` lds2 spliced put the call_line on the call's first line
 and the `ldrd` on at.x's line: one line gave relative column 58, the arguments split over two lines 42, and `ATan2(`

@@ -5,7 +5,7 @@ asserts name the file; `-NoLUR` turns it off), run from the global optimiser (lu
 optimiser. lur_analyse_loops (1078149f) classifies each innermost loop (lur_classify_loop 10781849), lur_factor_counted
 (10796530) counts the body and picks a factor, lur_mark_invariant_store_loops_15 (10796bdc) vetoes loops with a constant
 store through a counter-indexed address, and lur_try_counted (107998cd) does a full, exact or leftover-loop unroll.
-The routine at 1074650f that #2579 named loop_unroll is the loop optimiser's induction-variable rewrite (renamed
+The routine at 1074650f that sa_modern#2579 named loop_unroll is the loop optimiser's induction-variable rewrite (renamed
 loop_iv_rewrite_NOT_unroller). Checked with a five-site logging hook (ida/unroll/kit/unhook.py) on 22 tiny loops (u1-u5)
 and CSkidmarks::Render's variants: every verdict and factor was the predicted one.
 

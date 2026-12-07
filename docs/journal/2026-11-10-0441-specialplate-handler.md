@@ -1,6 +1,6 @@
 # 2026-11-10: boat.cpp's sub_6F2C00 group is cargen's
 
-**Done:** the group of placeholders after `CBoat`'s code (#283) is cargen.h's and cargen.cpp's: `CSpecialPlateHandler::IsEmpty`
+**Done:** the group of placeholders after `CBoat`'s code (sa_modern#283) is cargen.h's and cargen.cpp's: `CSpecialPlateHandler::IsEmpty`
 (6f2c00), `CCarGenerator::GetRot` (6f2c10), `GetX`, `GetY`, `GetZ` (6f2c50, 6f2c70, 6f2c90), `CSpecialPlateHandler::Init`
 (6f2d10) and `Find` (6f2d30). All seven were already in `src/Game/Vehicles/cargen.cpp` and its header, and matched as they
 were: accepted from there.

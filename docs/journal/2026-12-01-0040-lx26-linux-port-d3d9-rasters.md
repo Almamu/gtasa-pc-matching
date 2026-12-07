@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: RWMBR's rasters follow D3D9's semantics (lx26, #4579)
+# 2026-12-01: Linux port: RWMBR's rasters follow D3D9's semantics (lx26, sa_modern#4579)
 
 **Done** (port code only, each place marked `PC:`; docs/linux-port.md, "Rasters are D3D9's"):
 
@@ -10,12 +10,12 @@
   unlock converts the locked level to RGBA 8888 for the upload (`OpenGLRasterPixelsToRGBA`, d3d9convrt.c's pixel
   conversions) and uploads that level; a TXD's kept level 0 is the file's words, kept before the upload's swap.
 - The automatic mipmap loop (lx11's note): Android's made each level in place over the pixels it had just uploaded,
-  which since #4450 are the texture's kept level 0, so every later lock read the smallest mip as the texture. The
+  which since sa_modern#4450 are the texture's kept level 0, so every later lock read the smallest mip as the texture. The
   levels are made from the converted copy into their own buffers now.
 - `RwImageSetFromRaster`, `RwRasterSetFromImage`, `RwRGBAToPixel`, `RwPixelToRGBA` are d3d9convrt.c's
   (`_rwD3D9ImageGetFromRaster`, `_rwD3D9RasterSetFromImage` with its resample and alpha flag, `_rwD3D9RGBToPixel`,
   `_rwD3D9PixelToRGB`); `RwRasterClear`'s value is read as such a pixel. Android's read 888 rasters as packed 24-bit,
-  which the 32-bit 888 of #4449/#4450 broke (the clothes builder's `WriteRaster`, the shadow's alpha map).
+  which the 32-bit 888 of sa_modern#4449/#4450 broke (the clothes builder's `WriteRaster`, the shadow's alpha map).
 - `psGrabScreen` reads the camera raster into an image through RenderWare (it returned NULL: the gallery's
   `JPegCompressScreen` and `RwGrabScreen` dereference it).
 

@@ -16,4 +16,4 @@ cycle, so the `push ecx` was ready a cycle before the `faddp`
 arms written alike; the RED arm is the same either way). Round the whole sum or with the sum's or the product's terms
 the other way round: no change (3 bytes). Round the difference: 6 to 9 bytes. Round `SCREEN_SCALE_Y(28.0f)`, whose macro has
 its own: 19 to 36. A double `0.6`: 4 to 5. The pseudo-instruction has to be the one that's ready with the load of
-the shared `screenHeight / 448.0f`, and only the product's is. The brackets are FAKEMATCH #1766.
+the shared `screenHeight / 448.0f`, and only the product's is. The brackets are FAKEMATCH sa_modern#1766.

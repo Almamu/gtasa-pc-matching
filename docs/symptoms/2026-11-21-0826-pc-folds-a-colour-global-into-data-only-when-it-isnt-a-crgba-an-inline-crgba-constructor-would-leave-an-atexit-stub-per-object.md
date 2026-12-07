@@ -8,7 +8,7 @@ skidmarks.cpp's four `SKID_COLOR_*` (8d5d78-8d5d87). It initialises others at ru
 `CTimeCycle::m_BelowHorizonGrey` (84e7b0) and `CPlantMgr::m_AmbientColor` (850910) push their four bytes and call
 `CRGBA::CRGBA` (7170c0), then `atexit` the bare-`ret` destructor. libGTASA has every one of them as a `CRGBA` in `.bss`
 with a dynamic initialiser. That raised two questions: what decides which way a global goes, and could a constructor
-inline in color.h, with 7170c0 as its COMDAT copy, give both (#3534's lead, #3687's)? crT tested minimal files with
+inline in color.h, with 7170c0 as its COMDAT copy, give both (sa_modern#3534's lead, sa_modern#3687's)? crT tested minimal files with
 cl 13 at the build's flags (`/O2 /Gy /GX /MT`, via `logging-cl.py /FAs`), using an `RwRGBA` base and Android's
 `CRGBA() {}`, `CRGBA(r, g, b, a)` and `~CRGBA() {}`:
 
@@ -39,16 +39,16 @@ backs none of it either: the constructor is defined only out of line (color.cpp:
 **Try:** what decides it is the initialiser's form, not `const` and not `static`. A colour PC keeps as static data with
 no `.CRT$XCU` entry is a destructor-less aggregate in PC's text: write it `RwRGBA x = {r, g, b, a};`. A static member
 is declared `RwRGBA` in its header, with the note WaterLevel.h and PostEffects.h already carry (decompiling.md's
-`m_WaterFogCol` row; #3510). This is PC's own text against mobile's, the RV class of the 2026-11-20 19:15Z ruling
-(#3296), not a new tag. A CRGBA global that calls 7170c0 stays a `CRGBA x(r, g, b, a)`. What it unblocks:
+`m_WaterFogCol` row; sa_modern#3510). This is PC's own text against mobile's, the RV class of the 2026-11-20 19:15Z ruling
+(gtasa-windows-matching#16), not a new tag. A CRGBA global that calls 7170c0 stays a `CRGBA x(r, g, b, a)`. What it unblocks:
 - **m_colDiamond:** `static RwRGBA m_colDiamond;` in specialfx.h, with `RwRGBA C3dMarkers::m_colDiamond = {255, 255,
   255, 255};` defined first among specialfx.cpp's `.data`. Its one reader (`a = m_colDiamond.alpha`, 726d8c) reads
-  the same either way. specialfx.h is in precompiled.h, so that's the maintainer's call (#2746). Defining a static
+  the same either way. specialfx.h is in precompiled.h, so that's the maintainer's call (sa_modern#2746). Defining a static
   member that's already declared costs no symbols (crO).
 - **drunkColor:** `static RwRGBA drunkColor = {128, 128, 128, 255};` in mblur.cpp. It's a file-only change, but the
-  rest of mblur.cpp's `.data` (8d5d50-8d5d5f, and the `01` at 8d5d64) is still unidentified (datH, #3687).
+  rest of mblur.cpp's `.data` (8d5d50-8d5d5f, and the `01` at 8d5d64) is still unidentified (datH, sa_modern#3687).
 - **The RV-noted `RwRGBA` locals and p3c's four CRGBA locals** (CreateSkinnedClump, glass, HeatHazeFX,
-  Skidmarks::Render, #3489/#3534): nothing changes. A color.h with the constructor inline would turn all 257 calls into
+  Skidmarks::Render, sa_modern#3489/#3534): nothing changes. A color.h with the constructor inline would turn all 257 calls into
   stores and would also fold TimeCycle's and PlantsMgr's globals, so it isn't backed and it isn't byte-identical. It was
   never landed, so its count cost wasn't measured. color.h is read by precompiled.h too, through specialfx.h and
   PC_PlantsMgr.h.
@@ -56,7 +56,7 @@ is declared `RwRGBA` in its header, with the note WaterLevel.h and PostEffects.h
 Raw: `~/.cache/gtasa-pc/research/crT/repro/` (t1-t7 and their listings), `xcu.txt` (the initialiser table with each
 entry's unit), `cat.py` (zsrv's machine).
 
-**Landed (datI, #3694):** mblur.cpp's `bool CMBlur::BlurOn = true;` and `static RwRGBA drunkColor = {128, 128, 128,
+**Landed (datI, sa_modern#3694):** mblur.cpp's `bool CMBlur::BlurOn = true;` and `static RwRGBA drunkColor = {128, 128, 128,
 255};` (mblur.cpp:17 and :27, with an RV note) fill 8d5d5c-8d5d63 in definition order, from one data row of 8 bytes
 on `BlurOn`. cl 13 pads the 1-byte bool to 4 ahead of the 4-byte aggregate, so drunkColor lands at 8d5d60 as the exe
 has it. The unread `0, 1, 2, 0, 2, 3` ahead of them (8d5d50) and the `1` after (8d5d64) have no name in libGTASA or

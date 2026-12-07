@@ -6,7 +6,7 @@ the bytes (`fold_compares`). It's folded into one instruction before the compari
 that place is that `cmp` (same 32-bit register and value, no relocation), `r1` and `r2` are different 32-bit
 registers other than `esp`, and every byte of it is rewritten; any address inside it past the `push` maps nowhere, so
 a branch, table entry or self-reference landing there doesn't match. With it,
-`CScriptResourceManager::RemoveFromResourceManager` (470510), which #2306 had brought down to these bytes, is out of
+`CScriptResourceManager::RemoveFromResourceManager` (470510), which sa_modern#2306 had brought down to these bytes, is out of
 its `#ifdef NONMATCHING` and recorded as dual (`dual.py`: cl 13 equivalent, VC10 matches Steam's 475d10, certain).
 
 **Learned:** the cracked exe's `.HOODLUM` copy of 470510 doesn't have the `mov eax, -1`: there it's one of SecuROM's

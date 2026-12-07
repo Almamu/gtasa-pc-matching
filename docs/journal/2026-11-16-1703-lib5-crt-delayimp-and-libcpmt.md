@@ -1,4 +1,4 @@
-# 2026-11-16: lib5, DELAYIMP.LIB and LIBCPMT.LIB linked, and the C runtime done as far as it goes (#2745)
+# 2026-11-16: lib5, DELAYIMP.LIB and LIBCPMT.LIB linked, and the C runtime done as far as it goes (sa_modern#2745)
 
 **Done:** the C runtime's last 36 functions that can be linked from a library leave asm/, and two import thunks. Of
 `Libraries/C runtime`'s 743 rows, 733 are now linked from VS.NET 2002's libraries in `deps/vc7/LIB`: LIBCMT 698,

@@ -3,13 +3,13 @@
 Family: order
 
 **Symptom:** a dead block or probe is there only to move C2's temporaries a whole pool, and you need some 32 to 74
-fewer temporaries ahead of a site, with the code the same. `CCarCtrl::UpdateCarOnRails` (436540, #2730) without its
+fewer temporaries ahead of a site, with the code the same. `CCarCtrl::UpdateCarOnRails` (436540, sa_modern#2730) without its
 dead block has the seed at tv1085 and link2 at tv1098. The original's order needs the seed at 1011-1023 mod 1024,
 62 to 74 fewer.
 
 **Try:** replace inline getters with the reads they wrap. Each getter costs early temporaries of its own, which can
 open a pool of 32
-([11-14-2001](2026-11-14-2001-c2-opens-a-pool-of-32-numbers-when-a-symbol-class-runs-out.md)). c2t (#4092) measured
+([11-14-2001](2026-11-14-2001-c2-opens-a-pool-of-32-numbers-when-a-symbol-class-runs-out.md)). c2t (sa_modern#4092) measured
 two rewrites, each with the code otherwise unchanged (91 bytes at +23f, as without the block):
 
 - `CTimer::m_snTimeInMilliseconds` read directly in place of the five `GetTimeInMilliseconds()` calls;
@@ -17,8 +17,8 @@ two rewrites, each with the code otherwise unchanged (91 bytes at +23f, as witho
 
 Either one drops one early pool, putting the seed at tv1053 and link2 at tv1066 (-32). Both together are still -32, as
 are direct `m_vecMoveSpeed` stores for SetMoveSpeed and a direct `m_vehicleType` read. Here the rewrites didn't add up,
-so expect them to pay one pool, not one each. #2730 needs about two and stays tagged. Link-pointer locals moved it
-further (-96, -356), but the code changed. In `CVehicle::FlyingControl` (#2881) the three `m_fTurnMass` reads written as
+so expect them to pay one pool, not one each. sa_modern#2730 needs about two and stays tagged. Link-pointer locals moved it
+further (-96, -356), but the code changed. In `CVehicle::FlyingControl` (gtasa-windows-matching#12) the three `m_fTurnMass` reads written as
 the inlined `GetTurnMass()` left the numbers as they were and changed the code. So measure each getter. The reads are
 plain code a person would write, so a rewrite that lands needs no tag. Kit: `~/.cache/gtasa-pc/fm/c2t/cc/meas.py` (the
 seed and link2 temporaries from the commute lines).
@@ -45,15 +45,15 @@ change the code:
   carctrl.cpp:786 uses, give -8, with 0x514 bytes off. With FindLinkPointer's body written out, C2 shares the link's
   address and index with the statements round it, which changes code as well as numbers.
 
-Together with one direct read these reach the window (seed tv1021, link2 tv1034), but 976 bytes off, so #2730 stays.
+Together with one direct read these reach the window (seed tv1021, link2 tv1034), but 976 bytes off, so sa_modern#2730 stays.
 Kit: `~/.cache/gtasa-pc/fm/tvn/kit/` (`pv.py` compiles a variant with the pool hooks and prints the slack, `c1t.py`
 gives a class's timeline and `peak.py` the live set at its peak).
 
-The same check covers the other way round. In `CVehicle::FlyingControl` (#2881), using `GetMass()`/`GetTurnMass()`
+The same check covers the other way round. In `CVehicle::FlyingControl` (gtasa-windows-matching#12), using `GetMass()`/`GetTurnMass()`
 in place of the member reads adds early temporaries. 28 of the 36 sites are byte-neutral one at a time with the dead
 statement in. Without it, the last 21-24 neutral sites as getters fix the difference at +163, but 6 bytes stay at
 +73e, where one dot product's two products load the other way round. Android reads the members directly there anyway.
-In `CMenuManager::PrintMap` (#2970), the probe moves no pool count: the early class has no slack either way. (It does
-decide which class opens pool 1024 first, which moves the CRect's `$T`s by 32: lds, #4139,
-[11-25-1543](2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md).) `CCollision::TestSphereTriangle` (#2721)
+In `CMenuManager::PrintMap` (gtasa-windows-matching#14), the probe moves no pool count: the early class has no slack either way. (It does
+decide which class opens pool 1024 first, which moves the CRect's `$T`s by 32: lds, sa_modern#4139,
+[11-25-1543](2026-11-25-1543-printmaps-probe-moves-the-crects-t-numbers-as-its-early-temporary-wins-pool-1024-from-the-locals-so-read-the-t-numbers-before-calling-a-probe-no-numbering.md).) `CCollision::TestSphereTriangle` (gtasa-windows-matching#6)
 reads CColSphere's and CColTriangle's members, which have no getters. All four tags stay.

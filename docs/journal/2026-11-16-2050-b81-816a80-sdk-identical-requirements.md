@@ -5,7 +5,7 @@ form is still rwtag's identical-arms `?:` at 4.
 
 **Checked first:**
 - rpmatfx.lib's effectPipesD3D9.obj is byte-identical to the exe for this function (2160 bytes, 135 relocation fields,
-  no other byte differs). So the object's code is the target, as with 80e270 (#2883).
+  no other byte differs). So the object's code is the target, as with 80e270 (sa_modern#2883).
 - 0 masked against it, with relocation names and condition codes in the compare. So no statement, condition, immediate
   or callee is wrong. It's purely registers.
 
@@ -26,7 +26,7 @@ on a local.
 
 **Also 6:** inline helpers with unused expression parameters in any position; the helper on `&matFXData->...uvAnim`;
 identical-arms `?:` in uvAnim's assignment (eight conditions); the uvAnim test as an empty then-arm, `!(== NULL)`,
-repeated `&&`/`||`, or inline HasUV/IsDualUV tests (#2867's walk order); and `dispatch = dispatchArg` at five places.
+repeated `&&`/`||`, or inline HasUV/IsDualUV tests (sa_modern#2867's walk order); and `dispatch = dispatchArg` at five places.
 With the test after the if/else it's also 6, because the log's `retarget known` threads it at IL time, before
 registers are assigned.
 

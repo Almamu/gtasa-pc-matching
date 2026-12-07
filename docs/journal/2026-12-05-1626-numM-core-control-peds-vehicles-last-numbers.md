@@ -1,6 +1,6 @@
-# 2026-12-05: (numM) the last core, control, ped, vehicle and other files' numbers named (#4452)
+# 2026-12-05: (numM) the last core, control, ped, vehicle and other files' numbers named (gtasa-windows-matching#32)
 
-numL's closing summary left the files with ONE counted literal and no #4452 note. This part takes the core, control,
+numL's closing summary left the files with ONE counted literal and no gtasa-windows-matching#32 note. This part takes the core, control,
 collision, renderer, save, ped, vehicle, object, task and other ones (42 files).
 
 ## Done

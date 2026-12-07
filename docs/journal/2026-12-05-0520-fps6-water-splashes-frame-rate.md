@@ -1,6 +1,6 @@
-# 2026-12-05: water splashes and wakes at the same rate at every frame rate (GTA_FIXES, fps6, #4956)
+# 2026-12-05: water splashes and wakes at the same rate at every frame rate (GTA_FIXES, fps6, sa_modern#4956)
 
-Part of #4427 and #4956, after the user's question about a bike's exhaust at 120 fps.
+Part of sa_modern#4427 and sa_modern#4956, after the user's question about a bike's exhaust at 120 fps.
 
 **The causes.**
 - **Boats' bow splashes go the other way.** `CVehicle::DoBoatSplashes` is passed the buoyancy's push this frame
@@ -15,7 +15,7 @@ Part of #4427 and #4956, after the user's question about a bike's exhaust at 120
 - **Peds.** `CPed::PreRenderAfterTest`: a ped standing in water splashes at the head and upper arms once a frame, and a
   wet player drips once a frame.
 - **Rain on cars.** `CVehicle::AddWaterSplashParticles` adds `1 + Rain * 2` splashes a collision triangle a frame
-  (the rain's own drops are #4799's).
+  (the rain's own drops are sa_modern#4799's).
 
 **Measured** (particles a second; in brackets, particles alive in the shared pool, and those it turned away):
 
@@ -66,7 +66,7 @@ the run's window (2-6 s).
 
 A first try drew a random number against `0.5 * time step` each frame; uncapped (1% chances) an idling bike got 112
 puffs for 150 due, and it drew random numbers PC doesn't, so the clock steps replaced it. It's the "once every 40 ms" form of
-Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (#5168) and fps5's bike stop (#5176) have it.
+Timer.h's frame-rate rule, as fpsH's burning-aircraft fix (sa_modern#5168) and fps5's bike stop (sa_modern#5176) have it.
 
 **Gates.** build.py matches; both exes 23343eaae1b8ec10; try-func 0 failed; `--nonmatching --link-only` and
 `--nonmatching --fixes` built; check-relocation 0 bytes unexplained, 0 misaligned; count windows intact; gen-ide

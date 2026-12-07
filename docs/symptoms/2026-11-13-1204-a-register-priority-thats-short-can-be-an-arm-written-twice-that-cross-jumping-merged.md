@@ -20,5 +20,5 @@ the last fallen into, which is the `||` layout. Nothing but the registers shows 
 else if (!LineOfSightClearForAttack(pPed)) ChangeFiringTask(FTASK_END...);` matches (as do the 1+3 and 2+2 splits; four
 copies and 1+2+1 are 26 lines off). `CTaskSimpleFightingControl::MakeAbortable` (61dd00): the collision block once
 each for the vehicle, object and building events matches, and only that split does (1+2 and 2+1 are 37 bytes off).
-Android has one `||` and one body in both, so both are tagged (#2217, #2219). Try each split: the sweep is a few
+Android has one `||` and one body in both, so both are tagged (sa_modern#2217, sa_modern#2219). Try each split: the sweep is a few
 variants (`fv.py`-style), and where only one matches the bytes have decided it.

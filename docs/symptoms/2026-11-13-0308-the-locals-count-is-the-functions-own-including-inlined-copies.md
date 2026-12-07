@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-14.
 Family: locals
 
 **Symptom:** a draft (or a FAKEMATCH) that only matches with N unused `int32 nUnused = 0;` locals (docs/symptoms/
-2026-11-13-0128-*, -0207-*). Measured on `CCarCtrl::PickNextNodeToFollowPath` (427740, FAKEMATCH #2104) and its two
+2026-11-13-0128-*, -0207-*). Measured on `CCarCtrl::PickNextNodeToFollowPath` (427740, FAKEMATCH gtasa-windows-matching#1) and its two
 siblings PickNextNodeToChaseCar (426ef0) and PickNextNodeRandomly (42de80) in carctrl.cpp:
 
 - The 15 locals match wherever they sit in the body: at the top, after the other declarations, or inside the last

@@ -1,8 +1,8 @@
-# 2026-11-24: dat2, .rdata's last three game files from source, and asm/'s 858380 and 88df44 are a /DEBUG link's records (#3736)
+# 2026-11-24: dat2, .rdata's last three game files from source, and asm/'s 858380 and 88df44 are a /DEBUG link's records (sa_modern#3736)
 
 **Job:** the three asm/ files of `.rdata` that LINK 7.0 put after their object's run (docs/data-left.md), each from
 its object's source at its place, then the 0x6c zeros at 88df44. Under the maintainer's rule of 2026-11-23 (right
-bytes and readable code are enough), each form is tagged under #4010 with what it stands in for.
+bytes and readable code are enough), each form is tagged under gtasa-windows-matching#17 with what it stands in for.
 
 **Done:**
 - *script9.cpp's COLMISSION pair (85a32c).* Under the precompiled header cl emits a unit's copies of header
@@ -33,12 +33,12 @@ bytes and readable code are enough), each form is tagged under #4010 with what i
 `link7.py --emulate-order --compare`, section_drift (origin/main 46fdeca91 / with the three / with link7.py's
 `.rdata$debug` too):
 - .rdata: 30.04%, from 85a32c / 40.22%, from 874c18 (RenderWare's first `.rdata`, 0x6c late from 88df44's object) /
-  65.20%, from 88766c (Uuid.lib's cguid_i.obj, which #4007 drops); rebased on 16d402297 (with #4007): 97.08%, from
+  65.20%, from 88766c (Uuid.lib's cguid_i.obj, which sa_modern#4007 drops); rebased on 16d402297 (with sa_modern#4007): 97.08%, from
   88e498 (TaskCar.cpp's EH table);
 - .data 100% and .text 9.23% (first drift 460630) in the first three.
 
 **Left:** the movie tool's three `.data` tables (header unknown). In `.rdata`, everything up to the EH tables
-(`.xdata$x`, from 88e498) is in place, and those follow the function order (#3750).
+(`.xdata$x`, from 88e498) is in place, and those follow the function order (sa_modern#3750).
 
 **Learned:** cl 13 aligns a global object of 64 bytes or more to 8, a struct of chars included, and smaller ones to 4
 ([symptom](../symptoms/2026-11-24-0125-cl-aligns-an-object-of-64-bytes-or-more-to-8-and-link-70s-debug-records-are-in-rdata.md)).

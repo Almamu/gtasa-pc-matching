@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port, plan and skeleton (lnx, #4427)
+# 2026-11-30: Linux port, plan and skeleton (lnx, sa_modern#4427)
 
 **Done:**
 

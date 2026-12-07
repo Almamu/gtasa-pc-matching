@@ -1,6 +1,6 @@
-# 2026-12-01: OpenGL in the clang Windows exe: a real full-screen mode change, and the GL frame's screenshots (rv8, #4725)
+# 2026-12-01: OpenGL in the clang Windows exe: a real full-screen mode change, and the GL frame's screenshots (rv8, sa_modern#4725)
 
-Part of #4682 (renderer options, non-matching builds only), on rv5's OpenGL in `modern.py --link` (#4726).
+Part of sa_modern#4682 (renderer options, non-matching builds only), on rv5's OpenGL in `modern.py --link` (sa_modern#4726).
 
 **Done:**
 
@@ -18,7 +18,7 @@ Part of #4682 (renderer options, non-matching builds only), on rv5's OpenGL in `
 - **Screenshots**: `psGrabScreen` (osw.cpp, under `GTASA_RENDER_SETS`, which only modern.py --link defines) takes the
   camera raster's pixels when the selected renderer isn't D3D9 (`PortRenderSetSelected`), as the Linux port's does:
   RWMBR's camera lock reads the frame back (`emu_glReadPixels` through the render queue, in D3D9's X8R8G8B8 order,
-  #4579). The stand-in device's front buffer stays black; nothing reads it now.
+  sa_modern#4579). The stand-in device's front buffer stays black; nothing reads it now.
 
 **Verified** (the -O0 clang exe under wine 11 wow64, a fresh prefix under the scratchpad, an Xvfb of its own at :200
 and up with openbox, llvmpipe): in wine's virtual desktop (800x600) with OpenGL chosen and 640x480 full screen, the
@@ -33,7 +33,7 @@ showed the borderless path (desktop size, no change), and its photo was 1024x768
 
 **Not done:**
 
-- A run on real Windows drivers and a real monitor (#4713): wine's virtual desktop resizes a window, not a display.
+- A run on real Windows drivers and a real monitor (sa_modern#4713): wine's virtual desktop resizes a window, not a display.
 - PC's own D3D9 photo was black under wine in these runs (wined3d's `GetFrontBufferData`); not looked into.
 
 **Learned:**
@@ -41,5 +41,5 @@ showed the borderless path (desktop size, no change), and its photo was 1024x768
 - wine's virtual desktop is the way to test display mode changes on Xvfb: wine lists the standard modes up to the
   desktop's and resizes the desktop on a change; without it the mode list is Xvfb's one size.
 
-**State:** paused 2026-12-01 for the Linux port; finished by rv10 (#4768, #4769: Vulkan's runs, the D3D9 mode list,
+**State:** paused 2026-12-01 for the Linux port; finished by rv10 (sa_modern#4768, sa_modern#4769: Vulkan's runs, the D3D9 mode list,
 gates), see docs/journal/2026-12-01-2330-rv10-windows-display-modes.md.

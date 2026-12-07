@@ -32,5 +32,5 @@ can't have such `for`s before them. In `CalcPedRoute` the node-clearing `for` st
 `AdvanceCurrentScanCode` after it), the sector and `aDistList` loops as `while` give the sites 64/74, and `!Done` in
 the inner search loop's condition, `for (p = ...; p && !Done; p = p->pNext)`, gives 74/87: all eight are calls, and
 the function went to 519 bytes, then matched with the other findings of 2026-11-13-0801. The `while` forms are a
-FAKEMATCH (#2181), as Android has `for`s. An earlier pass had found the `while` forms by sweeping loop shapes; the
+FAKEMATCH (sa_modern#2181), as Android has `for`s. An earlier pass had found the `while` forms by sweeping loop shapes; the
 formula says why, and what else to try (an exit test, a level of `if`, a loop form) and by how much.

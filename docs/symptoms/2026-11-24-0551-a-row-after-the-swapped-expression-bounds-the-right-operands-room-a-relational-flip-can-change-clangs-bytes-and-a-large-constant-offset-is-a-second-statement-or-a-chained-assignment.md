@@ -8,7 +8,7 @@ spacing differs (opx's FIT-AMBIG lines), or the swap fits only at a large consta
 gives no inversion to settle it.
 
 **Try:** find a second anchor on the same line or statement, one that rules out every length or spacing story. opx2
-(#4037) landed 26 statements in 18 functions this way, all with the same bytes. The rows below were re-read:
+(sa_modern#4037) landed 26 statements in 18 functions this way, all with the same bytes. The rows below were re-read:
 
 - **Room after the expression.** A row after the swapped expression (the next `&&` or `||`, an operator after a call,
   a `for`'s `C++`) fixes how much text follows the left operand L. If libGTASA's distance from L's row to that row is
@@ -48,6 +48,6 @@ What doesn't fit: of opx's 557 lines whose inversion fits no single rewrite, 150
 `&&`/`||` chains where a later arm's branch row sits at the condition's start (codegen, not operand order), 55 have two
 or more calls, and 209 are other shapes. The one-column FIT-AMBIG swaps that spacing explains stay as they are. The
 leads are in `~/.cache/gtasa-pc/fm/opx2-result.txt`, and the kit (`amb.py`, `rows2.py`, `compound.py`) is
-`~/.cache/gtasa-pc/fm/opx2/kit/`. lds24 (#4051) has since landed six of them (AEGlobalWeaponAudioEntity's `1.25f *
+`~/.cache/gtasa-pc/fm/opx2/kit/`. lds24 (sa_modern#4051) has since landed six of them (AEGlobalWeaponAudioEntity's `1.25f *
 gfRocketFrequencyVariations[...]`, AEWeather's `20.0f *` before its Log10, Ped's `CurrentHeading` return, Wanted's
 `MAX`, PostEffects' `fShiftTweak` and a TaskGoTo zero test).

@@ -2,10 +2,10 @@
 
 Family: tools
 
-**Symptom:** #3750's count says how far the real LINK 7 link is from the original, and it's small: 21 of 11736 own
-functions out of place in 14 of 473 objects on e7ada0d62, 18 in 12 after #4236 and #4237. But `build.py --link7`
+**Symptom:** sa_modern#3750's count says how far the real LINK 7 link is from the original, and it's small: 21 of 11736 own
+functions out of place in 14 of 473 objects on e7ada0d62, 18 in 12 after sa_modern#4236 and sa_modern#4237. But `build.py --link7`
 still doesn't match, and `link7.py --compare` has the first `.text` byte off at 403d60 in Building.obj, an object with
-no own function out of place. l7r (2026-11-27, no PR, #3736
+no own function out of place. l7r (2026-11-27, no PR, sa_modern#3736
 [7211599194](https://github.com/Almamu/gtasa-pc-matching/issues/3736#issuecomment-7211599194)) measured it on
 e7ada0d62:
 
@@ -46,8 +46,8 @@ object's inline copies (COMDATs) in the order cl wrote them, and those are most 
   aud102's `pairreg.py` (scratch `fm/aud102/kit/`) also lists the adjacent copy pairs a change puts out of the
   original's order, which a falling seq3 total can hide.
 
-The count since, in merge order: 1,097 (e7ada0d62) → 1,050 (#4234) → 1,045 (#4236 and #4237) → 1,002 (#4239) →
-1,001 (#4240) → 986 in 159 objects (#4241; main f273a7c9a, measured fresh by doc63). seq3 also lists 28 in 4 objects
+The count since, in merge order: 1,097 (e7ada0d62) → 1,050 (sa_modern#4234) → 1,045 (sa_modern#4236 and sa_modern#4237) → 1,002 (sa_modern#4239) →
+1,001 (sa_modern#4240) → 986 in 159 objects (sa_modern#4241; main f273a7c9a, measured fresh by doc63). seq3 also lists 28 in 4 objects
 that aren't cl's (rpworld's d3dxvec2, amdmath, d3dxvec3 and d3dxfloat16), which the total leaves out. l7r's 21 were 7 the original's own
 holds, 6 precompiled-header gaps, 3 unknown (uk3 has since shown they're the original's holds too), 3 the maintainer's
 and 2 with no code. Kit: zsrv's scratch `fm/l7r/` (both maps, compare outputs, `s/seq3.py`).

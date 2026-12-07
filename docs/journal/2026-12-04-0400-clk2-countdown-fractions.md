@@ -1,13 +1,13 @@
-# 2026-12-04: per-frame countdowns keep their millisecond fractions (#4943, clk2)
+# 2026-12-04: per-frame countdowns keep their millisecond fractions (sa_modern#4943, clk2)
 
 **Done.** Under `GTA_FIXES` (PC's code in the `#else`), `CTimer::UpdateVariables` works out each frame's whole
 milliseconds of the time step once, after `SetTimeStep`, and carries the fraction to the next frame (the same carry
-#4942 gave the clocks). `GetTimeElapsedInMilliseconds` returns that value, and `GetTimeElapsedInMillisecondsNonClipped`
+sa_modern#4942 gave the clocks). `GetTimeElapsedInMilliseconds` returns that value, and `GetTimeElapsedInMillisecondsNonClipped`
 returns the same thing worked out from the unclipped step. `GetTimeElapsedInSeconds` goes through the first one, so it
 follows. That is one central change for the 108 call sites in 24 files: 104 clipped, 4 unclipped. clk1 counted 139,
 which may include the inlined copies in the exe. `CTaskSimpleIKChain::ProcessPed` truncates the time step itself
 (`(int32)(GetTimeStepInSeconds() * 1000.0f)`), so under the fix it calls the inline instead. The user asked for this
-on 2026-12-04, after clk1's #4937.
+on 2026-12-04, after clk1's sa_modern#4937.
 
 **How.** The inline returns the frame's value only while `ms_fTimeStep` is still the step it was worked out for
 (`ms_fTimeStepOfElapsed`). Three things set another step partway through a frame: `CPhysical`'s collision sub-steps,
@@ -38,12 +38,12 @@ under `#if defined(GTA_FIXES)`, and the build still matches, with the count wind
   shake's angle step and the bound of `GetRandomNumberInRange(1, scale * twitchFreq)`. The value now averages right,
   where PC's was low by the dropped fractions, and from frame to frame it moves by 1 ms. Fine.
 - **Modulo, seed or a test for exactly 0:** none.
-- **The scripts' `TIMERA`/`TIMERB`:** script.cpp keeps clk1's own carry from #4942. It no longer calls the unclipped
+- **The scripts' `TIMERA`/`TIMERB`:** script.cpp keeps clk1's own carry from sa_modern#4942. It no longer calls the unclipped
   inline under `GTA_FIXES`.
 
-**The other frame-rate fixes.** None of them reads `GetTimeElapsed*`. Rain (#4799, weather.cpp) and doors (#4850,
-door.cpp, Automobile.cpp) go by `GetTimeStep`. The Doppler fix (#4923) builds its own clock from
-`GetTimeStepNonClipped`. The limiter (#4933) uses the real clock. The clocks (#4942) are untouched, and the logs
+**The other frame-rate fixes.** None of them reads `GetTimeElapsed*`. Rain (sa_modern#4799, weather.cpp) and doors (sa_modern#4850,
+door.cpp, Automobile.cpp) go by `GetTimeStep`. The Doppler fix (sa_modern#4923) builds its own clock from
+`GetTimeStepNonClipped`. The limiter (sa_modern#4933) uses the real clock. The clocks (sa_modern#4942) are untouched, and the logs
 below show the game clock at 1000 ms per real second before and after.
 
 **Measured** headless with a scratch hook (never committed): the scene hook plus a per-frame log. It loads slot 0 of a
@@ -53,7 +53,7 @@ health, so it burns and its blow-up timer runs from 0 to 5000 ms. CJ stands stil
 add (the unclipped sum was the same); the idle camera's `idleTickerFrames` (`CIdleCam::ProcessIdleCamTicker`); the
 burning car's `m_BlowUpTimer` (`CAutomobile::ProcessControl`); and the game clock. The port ran under bwrap with its
 own Xvfb, null audio and Vulkan on lavapipe. The PC exe was `build.py --nonmatching --fixes --link7` under wine. Each
-run was about 40 s, with the frame limit set from #4933's selector. Game milliseconds per real second:
+run was about 40 s, with the frame limit set from sa_modern#4933's selector. Game milliseconds per real second:
 
 | run | fps | before: elapsed sum | before: idle ticker | before: blow-up | after: elapsed sum | after: idle ticker | after: blow-up |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -81,4 +81,4 @@ rates are before / after and vary with the host's load.) About half the wine run
 `LoadScene`, before and after alike. That is PC's own lost wakeup in `CdStreamSync` (docs/decompiling.md, docs/linux-port.md). Those runs were
 repeated.
 
-Gates (after #4914) on the final tree: listed in the PR.
+Gates (after sa_modern#4914) on the final tree: listed in the PR.

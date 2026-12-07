@@ -18,7 +18,7 @@ each object's section order with the slots between its matched anchors (as sympt
 **Learned:** declaring Android's `CRenderer::GetLodDistanceScale` and `CPostEffects::SpeedFXDisableForThisFrame` brings out
 `5099b0` and `5099e0` but moves `Process_DW_CamManCam`'s stack slots (symptom 0805), so both stay in asm.
 `CStats::GetStatID` (`558de0`, Android's body) matches, but its two string literals flip `ConstructStatLine` (`55a780`, 3
-bytes), the #1259 pad's function, so it goes in a pull request of its own that says so.
+bytes), the sa_modern#1259 pad's function, so it goes in a pull request of its own that says so.
 
 **Decided:** left carctrl.cpp's `CNodeAddress`/`CLinkAddress` copies (`420900`, `420910`, `4209b0`, `4209c0`, unique by the
 object's order) as carctrl.cpp is zsrv's; `411a70` (`CMatrix::GetUp`, between other files' copies in Collision.cpp's run);

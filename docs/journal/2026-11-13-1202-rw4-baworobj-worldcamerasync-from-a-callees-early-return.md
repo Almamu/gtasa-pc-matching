@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, baworobj.c: WorldCameraSync matches, from where the error path's block is
 
-Task: carry on rw3's pass over RenderWare's drafts, the ones its triage says differ in order first. Claimed on #344.
+Task: carry on rw3's pass over RenderWare's drafts, the ones its triage says differ in order first. Claimed on sa_modern#344.
 
 **Done**
 - `WorldCameraSync` (750480, 656 bytes) matches and is accepted. No FAKEMATCH.

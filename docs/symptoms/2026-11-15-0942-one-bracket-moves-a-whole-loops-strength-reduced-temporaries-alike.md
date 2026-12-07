@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
 
 Family: floats
 
-**Symptom:** a sum's term order depends on two `[tvN+0]` address temporaries' numbers mod 4 (#2579), and the shift
+**Symptom:** a sum's term order depends on two `[tvN+0]` address temporaries' numbers mod 4 (sa_modern#2579), and the shift
 that turns it round turns its neighbours in the same loop too.
 
 **Try:** measure first; it may not be reachable. In `CShadows::CastShadowEntityXY` (7086b0) tvhook shows each of the
@@ -16,5 +16,5 @@ number of them, does it; none of the function's 76 single whole-right-hand-side 
 rank model (term rank = higher operand + 2 x lower + 30h, `[tvN+0]` = (N mod 4) x 4000h + 8, a plain tv 64 x N, a symbol
 32 x N, all mod 10000h) reproduced the logged orders and gives the requirement.
 `CPedGeometryAnalyser::GetIsLineOfSightClear` (5f5a30) shows the cheap case: its sums need the x/z temporaries at 3 mod
-4 and y's elsewhere, and Android's unbracketed `fDot = DotProduct(normals[i], w)` (dropping the bracket kept for #1988)
+4 and y's elsewhere, and Android's unbracketed `fDot = DotProduct(normals[i], w)` (dropping the bracket kept for sa_modern#1988)
 gives exactly that.

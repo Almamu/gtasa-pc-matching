@@ -5,7 +5,7 @@ and one marked `Superseded by`. With this, every 2026-11-13 to 2026-11-15 file t
 folded, but for those in open PRs.
 
 - **CMaths::Min and Max** (2): Maths.h's DWARF layout and the ternary-era workarounds that went.
-- New **CVector and CPlaceable** (6): how Vector.h's form A (#2473) was reached, what it flipped and what fixed it, and
+- New **CVector and CPlaceable** (6): how Vector.h's form A (sa_modern#2473) was reached, what it flipped and what fixed it, and
   `GetPosition` as an if/return after the class.
 - **Inline copies and function order** (6): unreferenced stubs are never vtable entries, dead locals and unused file
   statics emit constructor copies (and move guard names), implicit constructors of defined arrays, a destructor after

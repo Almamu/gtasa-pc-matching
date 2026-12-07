@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: user tracks through FFmpeg, PC's own player and scan (lx27, #4460)
+# 2026-12-01: Linux port: user tracks through FFmpeg, PC's own player and scan (lx27, sa_modern#4460)
 
 **Done:**
 
@@ -53,5 +53,5 @@ PC's menu does):
   `RADIO_WAITING_TO_PLAY`, before the stream thread has taken the new track. Seen in about half the runs of the forced
   start; not yet checked from a vehicle.
 
-**Left:** the two above (#4696, #4697); the user tracks in a vehicle in a real playthrough; WMA's DRM-protected
+**Left:** the two above (sa_modern#4696, sa_modern#4697); the user tracks in a vehicle in a real playthrough; WMA's DRM-protected
 files (FFmpeg can't read them, nor can anything on Linux).

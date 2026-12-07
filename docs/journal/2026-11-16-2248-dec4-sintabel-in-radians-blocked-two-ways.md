@@ -28,7 +28,7 @@ asm with two blocks written down, and one of them has a way round.
 
 **Mistake caught:** I first took the bracketed body as matching everything, as `try-func.py` said so. It had been
 comparing against my own last build, which didn't match (it says so on stderr). A rebuild of the base, then the sweep
-again, showed 6e6ef0. The FAKEMATCH issue opened for the switch, #2954, is closed unused.
+again, showed 6e6ef0. The FAKEMATCH issue opened for the switch, sa_modern#2954, is closed unused.
 
 **Decided:** left in asm. Landing them needs the switch's FAKEMATCH and a second one (an invented node in
 `RotateVecAboutVec` or in 6e6ef0) to replace the untagged `RADTOTABLE`, for two 32- and 48-byte copies.
@@ -39,11 +39,11 @@ doesn't have; what was there isn't known.
 
 **The drafts on the list, masked (registers and stack slots, `rank-drafts.py --stack --registers`):** none changed.
 Each had a released attempt in the last few hours, and none has a statement difference left that libGTASA backs.
-- `Resolutions` (745920): 3 lines, the flag test (#2876's).
+- `Resolutions` (745920): 3 lines, the flag test (sa_modern#2876's).
 - `CAEBankLoader::readAudioStreams` (4dfe30): 6 lines in 9 hunks, all one block at 4e0077-4e00ab: the same `lea`/`add`
-  and `sub`/`mov` pairs in another order, the eax/ecx tie SalihOPP's #2942 records.
+  and `sub`/`mov` pairs in another order, the eax/ecx tie SalihOPP's sa_modern#2942 records.
 - `CTaskSimpleFight::ProcessPed` (629920): 7 lines, the combo-data compare at 629c4e-629c87 scheduled the other way
-  round (the `cmp ..., 9` and the `movsx` of +24h on each other's side), zsrv's #2930 ranges.
+  round (the `cmp ..., 9` and the `movsx` of +24h on each other's side), zsrv's sa_modern#2930 ranges.
 - `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0): 71 lines, and `CPickup::Update` (457410): 147, both rewritten
   by the crack (R): asm27's and SalihOPP's readings stand (the pAnim/tv1778 colouring tie; 370 and `this`/&pObject's
   homes).

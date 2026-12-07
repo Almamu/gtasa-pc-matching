@@ -1,6 +1,6 @@
-# 2026-12-04: (num5) FrontEnd's numbers (#4452)
+# 2026-12-04: (num5) FrontEnd's numbers (gtasa-windows-matching#32)
 
-Frontend.cpp had no #4452 note yet: its literals are the menus' layout on the 640 x 448 screen, font scales and CRGBA
+Frontend.cpp had no gtasa-windows-matching#32 note yet: its literals are the menus' layout on the 640 x 448 screen, font scales and CRGBA
 components.
 
 ## Done

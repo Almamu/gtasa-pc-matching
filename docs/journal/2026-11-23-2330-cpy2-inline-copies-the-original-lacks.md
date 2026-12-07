@@ -1,4 +1,4 @@
-# 2026-11-23: cpy2, inline copies the original lacks under LINK 7.0 (#3751, #3901, #2968)
+# 2026-11-23: cpy2, inline copies the original lacks under LINK 7.0 (sa_modern#3751, sa_modern#3901, sa_modern#2968)
 
 **Job:** the copies under `link7.py --emulate-order` that move .text after 460630, each an inline (or a library
 function) LINK keeps from our objects that the original has no copy of: write each call site so that no copy is
@@ -6,10 +6,10 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
 
 ## Notes as I go
 
-- *sprite2d.cpp's Sin/CosTabelInTableUnits (#2968).* DrawCircleAtNearClip (727d60) with the table read written out
+- *sprite2d.cpp's Sin/CosTabelInTableUnits (sa_modern#2968).* DrawCircleAtNearClip (727d60) with the table read written out
   at its eight sites, `CMaths::ms_SinTable[(Int32)AngleWeAreAt & 0xff]` and `[(Int32)(AngleWeAreAt +
   SIN_TABLE_SIZE / 4) & 0xff]`, is the same bytes at once. Both helpers and their FAKEMATCH tag go.
-- *WaterLevel.cpp's CosTabelUnbracketed (#2968).* Written out the same way, CalculateWavesForCoordinate (6e6ef0) is 42
+- *WaterLevel.cpp's CosTabelUnbracketed (sa_modern#2968).* Written out the same way, CalculateWavesForCoordinate (6e6ef0) is 42
   bytes off from +c3: the constant factor is loaded first and the table read is multiplied onto it, where the
   original loads the table entry and multiplies the factors onto it, as for an inlined call's result. A bracket
   round the read, `* (CMaths::ms_SinTable[...])`, gives that back: same bytes. The helper and its tag go.
@@ -24,7 +24,7 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
   ComputeMoveDir and KillPedWithCar's ProcessPed, all the same bytes. ProcessHarvester's two need `mat` itself non-const
   (`CMatrix &mat = GetMatrix();`): `m_pMat->GetRight()` or `GetMatrix().GetRight()` there with the const `mat` moves its
   frame (1155 bytes). libGTASA's DWARF has `const CMatrix &` (6618), the one form here against it.
-- *DotProductUnbracketed (#1985).* The roll test written out (three orders, `xx`/`yx`/`zx`, bracketed terms) is 13
+- *DotProductUnbracketed (sa_modern#1985).* The roll test written out (three orders, `xx`/`yx`/`zx`, bracketed terms) is 13
   bytes off at +873; the forward speed written out with the roll test on the header's DotProduct, 918 from +b. Left.
 - *GetAnimLoopStart/End (608f00).* The 2026-11-23-0709 symptom says a member read for one of the minigun
   condition's accessors gives the 10 bytes back, but that was try-func ignoring access. With m_fCurrentTime and
@@ -34,12 +34,12 @@ emitted, keeping the bytes. lnk6's drift list (journal 2026-11-23-2018-lnk6-*) i
   +754 each time (unc's). Even the second, after +754 in the text, moves it, so it's the inline's symbols. libGTASA's
   locals missing from ours are mobile (bTouchInputX/Y, the touch block's static fPedTargetBeta/Alpha), so there's no
   backed declaration to pay with. Left.
-- *Shadows.cpp's H (#2834).* `CMaths::MultNorm(..., 0.5f)` (a by-value inline the original has a copy of, 5530f0),
+- *Shadows.cpp's H (sa_modern#2834).* `CMaths::MultNorm(..., 0.5f)` (a by-value inline the original has a copy of, 5530f0),
   either argument order: 1114 bytes from +a8. Left.
 
 ## Done (PR 1)
 
-- sprite2d.cpp and WaterLevel.cpp read the sine table at their sites; Maths.h's note says so. #2968's three helpers
+- sprite2d.cpp and WaterLevel.cpp read the sine table at their sites; Maths.h's note says so. sa_modern#2968's three helpers
   and their FAKEMATCH tags are gone (ms_SinTable's public tag stays: both files still read it).
 - `CAEDataStream::m_ID` public, read by the three GetStreamID.
 - The six const GetRight sites through the non-const GetRight.
@@ -62,9 +62,9 @@ the running shift, like the LIBCMT rows at 835932-8370d0, not a copy.
 
 ## Left
 
-- 460630 ScaleAllForced (#2781), 474540 GetCurrentTime (the include question: 21 more units would need windows.h
-  first), 4cd360 rwD3D9RasterGetTopRaster (#2892), 52cd90 SetCamDirectlyBehind, 57c330 KeepIt (#2970),
-  608f00/61c0f0 GetAnimLoopStart/End, 6b5750 DotProductUnbracketed (#1985), 70cdd0 H (#2834). The 46a610 pair (two
+- 460630 ScaleAllForced (gtasa-windows-matching#9), 474540 GetCurrentTime (the include question: 21 more units would need windows.h
+  first), 4cd360 rwD3D9RasterGetTopRaster (gtasa-windows-matching#13), 52cd90 SetCamDirectlyBehind, 57c330 KeepIt (gtasa-windows-matching#14),
+  608f00/61c0f0 GetAnimLoopStart/End, 6b5750 DotProductUnbracketed (sa_modern#1985), 70cdd0 H (sa_modern#2834). The 46a610 pair (two
   names at one address in the reference) and the 7bb77c/LIBCMT rows are not copies.
 
 ## Learned

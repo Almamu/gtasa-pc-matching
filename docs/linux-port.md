@@ -9,9 +9,9 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 - **Android's render and audio code** (`../gtasa-android/src`, the only source we may copy from) supplies the GL and
   OpenAL layers. It is ported **as close to the PC original as possible**: Android's visual and behavioural changes are
   left out (see [What not to take from Android](#what-not-to-take-from-android)).
-- **x64 is for later** (#4421 covers the Windows side).
+- **x64 is for later** (sa_modern#4421 covers the Windows side).
 
-Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
+Tracking issue: sa_modern#4427. This page is the plan; `port/linux/` is the skeleton.
 
 The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) page, and the fixes of
 PC's own bugs the ports turn on by default (`GTA_FIXES`) on its [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
@@ -30,18 +30,18 @@ exe. Thirteen fixed scenes (Grove Street by day, evening, night and fog, the sky
 env maps, two Las Venturas buildings' env maps, the restaurant's matfx dual pass and the Four Dragons' matfx env map)
 match the Windows build under wine ([Side by side](#side-by-side-with-the-windows-build-4464)).
 
-**Checked on real Windows** (#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
+**Checked on real Windows** (sa_modern#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
 on a GTX 1050 and an HD 630 agree with the port to 0.2-1.4 levels (8x8 means), closer than wine did. Fog and texture
 filtering match, PC's full-screen exclusive mode and Alt+Tab work, the post effects and underwater match, and saves
-move both ways. The 3D sounds pan with DirectSound's software-3D law (#4771), within 0.2 dB of real DirectSound in all
-28 cases, and the gamma ramp was judged fine by eye by the user on the laptop (2026-12-03). #4735 is closed; every
-other sub-issue of #4427 is done.
+move both ways. The 3D sounds pan with DirectSound's software-3D law (sa_modern#4771), within 0.2 dB of real DirectSound in all
+28 cases, and the gamma ramp was judged fine by eye by the user on the laptop (2026-12-03). sa_modern#4735 is closed; every
+other sub-issue of sa_modern#4427 is done.
 
 ## Troubleshooting
 
 A black window, a message box that says the renderer could not start, or a start that ends at once is almost always a
 missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries, and most systems install only the
-64-bit ones (#4745). What the game does about it, and how to find out:
+64-bit ones (sa_modern#4745). What the game does about it, and how to find out:
 
 - **Every start prints a `diagnostics:` line** on stderr: the build (`i386 (32-bit)` or `x86-64 (64-bit)`), SDL's
   version and video driver, the renderer and what it runs on (GL's version, vendor and renderer, or Vulkan's device,
@@ -114,7 +114,7 @@ driver) and `SDL_VIDEO_X11_FORCE_EGL=1` with it (X11's EGL fails, GLX is taken).
 ### If the game hangs
 
 A game that stops (the picture frozen, the desktop saying "gta_sa is not responding") reports where its threads are
-(#4843). A **hang watchdog** thread watches the main thread's progress, a turn of its loop or a frame shown. When there
+(sa_modern#4843). A **hang watchdog** thread watches the main thread's progress, a turn of its loop or a frame shown. When there
 is none for `GTASA_PORT_HANG_SECONDS` seconds (10 by default; `0` turns the automatic report off), it writes one report
 to stderr and to `hang-<date>-<time>.txt` in the user folder (`~/.local/share/gtasa-pc`). If the game goes on after
 all, it says `the main thread went on after N s` (a long stall, not a hang). The time the main thread waits for the
@@ -147,7 +147,7 @@ listed in `port/linux/platform-units.cmake`, and **links them into `gta_sa`**, a
 
 - `gtasa_game` and `gtasa_renderware`, from `src/`;
 - `gtasa_thirdparty`: libjpeg 6b, zlib 1.1.3 and libpng 1.0.12 from `thirdparty/`, with the game's patches applied: the
-  files the matching build compiles (`thirdparty/prepared/`'s copies for libjpeg and libpng, #4817), which
+  files the matching build compiles (`thirdparty/prepared/`'s copies for libjpeg and libpng, sa_modern#4817), which
   `port/linux/tools/thirdparty.py` writes out with the port's `pngrwreal.h` at configure time;
 - `gtasa_platform`, the port's own code: `port/linux/platform/` (phase 1) and `port/linux/stubs/` (phases 2-5).
 
@@ -158,29 +158,29 @@ when `GTASA_HEADLESS_FRAMES` frames have passed. With `GTASA_PORT_PLAY` set it l
 does: it loads the level (`CGame::Initialise`: the map's IDEs and IPLs, the streaming, the script) and **runs the game's
 own frames** (`GS_PLAYING_GAME`). Measured: 3,000 frames of the front end, and 3,000 frames into a new game, each exit 0.
 
-**With SDL2** (#4448) it links against the nix shell's i686 SDL2 (sdl2-compat 2.32 over SDL3) and runs in a window:
+**With SDL2** (sa_modern#4448) it links against the nix shell's i686 SDL2 (sdl2-compat 2.32 over SDL3) and runs in a window:
 measured on Xvfb (`port/linux/tools/xvfb-check.py`), the window opens, the event loop runs, the video modes come from
 SDL2, the game reaches the front end (a blank window: the renderer is phase 2), keys reach the menu (Return on "Start
 Game", "New Game" starts a game), and closing the window (Alt+F4 through a window manager, or SIGTERM, both SDL's quit
 event) ends it with exit 0. Started from the menu, the game then crashed in its first population update
-(`CPopulation::GeneratePedsAtAttractors`, #4569): glibc's `rand` goes past MSVC's 0x7fff, and
-`CEntity::GetRandom2dEffect` picked past its candidates. The port has MSVC's `rand` now (#4578). `GTASA_PORT_PLAY`
+(`CPopulation::GeneratePedsAtAttractors`, sa_modern#4569): glibc's `rand` goes past MSVC's 0x7fff, and
+`CEntity::GetRandom2dEffect` picked past its candidates. The port has MSVC's `rand` now (sa_modern#4578). `GTASA_PORT_PLAY`
 seemed to start the game without the crash only because it left the menu without ending the menu's user pause: the
 game's clock stood still behind a dark screen. It ends it now, as the menu does.
 
-**With GL ES 2** (#4449) the SDL2 build draws: RWMBR's GL ES 2 driver from Android (`port/linux/renderer/`) is
+**With GL ES 2** (sa_modern#4449) the SDL2 build draws: RWMBR's GL ES 2 driver from Android (`port/linux/renderer/`) is
 RenderWare's device, on PC's RenderWare 3.6 core, and the front end shows as on PC (the splashes, the main menu with
 its fonts and textures from PC's TXDs, the loading screen). Measured on Xvfb with Mesa's llvmpipe (GL ES 3.2): the
 800x600 back buffer windowed, and scaled with its aspect into a 1280x1024 full-screen window; `GTASA_PORT_PLAY` loads
 and runs into the game (state 9) and exits 0.
 
-**The 3D world draws** (#4578): RenderWare's default world-sector and atomic pipelines, lights and Im3D are RWMBR's
+**The 3D world draws** (sa_modern#4578): RenderWare's default world-sector and atomic pipelines, lights and Im3D are RWMBR's
 OpenGL ones, so the map, the vehicles, the sky and the intro's cutscene draw in game. **Skinned models and matfx
-draw** (#4450): the peds and CJ whole, with his arms and the skin the clothes builder blends. **PC's building,
-day/night building and car pipelines** (#4451) are PC's code on RWMBR's node: the day/night colours blended on the
+draw** (sa_modern#4450): the peds and CJ whole, with his arms and the skin the clothes builder blends. **PC's building,
+day/night building and car pipelines** (sa_modern#4451) are PC's code on RWMBR's node: the day/night colours blended on the
 CPU, the env maps and the cars' specular light. See [The renderer](#the-renderer-portlinuxrenderer).
 
-**Sound plays** (#4454): PC's audio device units are compiled as they are, on a DirectSound subset over OpenAL Soft
+**Sound plays** (sa_modern#4454): PC's audio device units are compiled as they are, on a DirectSound subset over OpenAL Soft
 (`port/linux/audio/`). Rendered to a wave file on a `GTASA_PORT_PLAY` run, the intro's cutscenes (PROLOG1's and
 PROLOG3's tracks) play with their speech and music, the stream alone at -17 to -40 dB RMS a second, and the
 sound effects come in after them. See [Audio](#audio-portlinuxaudio).
@@ -190,7 +190,7 @@ sound effects come in after them. See [Audio](#audio-portlinuxaudio).
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
 |---|---|---|---|---|
 | clang 21 | **428 of 428** | 3 of 43 | 431 of 471 | yes |
-| gcc 16 | **422 of 426** (before #4451's StencilShadows.cpp) | 0 of 44 | 422 of 470 | not tried |
+| gcc 16 | **422 of 426** (before sa_modern#4451's StencilShadows.cpp) | 0 of 44 | 422 of 470 | not tried |
 
 The four that gcc refuses come through `TaskSeekEntity.h`, whose templates name `CPedGroups` and `CTaskSimpleStandStill`
 before any header declares them. cl 13 and clang's `-fdelayed-template-parsing` parse a template body at its
@@ -206,19 +206,19 @@ exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the co
 - `Building.cpp`, `carctrl.cpp`, `conversations.cpp`, `gamelogic.cpp`: their DirectX headers are there only for where
   the matching build places the GUIDs, so they're left out under `PLATFORM_LINUX` (`conversations.cpp`'s `GUID_NULL`
   with them);
-- `Core/Main.cpp` takes the port's `<d3d9.h>` stand-in for Terminate3D's gamma ramp (a real one since #4451:
+- `Core/Main.cpp` takes the port's `<d3d9.h>` stand-in for Terminate3D's gamma ramp (a real one since sa_modern#4451:
   [Gamma](#gamma));
 - `RwStuff/RwCam.cpp` reads nothing of its `d3d9.h`;
 - RenderWare's `src/badevice.c` declares `_rwDeviceGetHandle` itself where it read the D3D9 driver's header.
 
-Since then (phase 2): `Renderer/StencilShadows.cpp` (#4451) leaves out its d3d8.h GUIDs the same way, and under
+Since then (phase 2): `Renderer/StencilShadows.cpp` (sa_modern#4451) leaves out its d3d8.h GUIDs the same way, and under
 `GTA_PORT` with gcc or clang takes the address of its inline `AreStencilShadowsEnabled`, so the compiler emits the
-out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0). Phase 3 (#4460): `Audio/AEUserRadioTrackManager.cpp`
+out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0). Phase 3 (sa_modern#4460): `Audio/AEUserRadioTrackManager.cpp`
 leaves out its shell and Windows Media headers and its shortcut reader under `PLATFORM_LINUX`, declares
 `CAudioFileWindowsMedia`'s members for the port's decoder there, and tests its tracks files' `FILE *` for NULL under
 `GTA_PORT` ([User tracks](#user-tracks)); `Audio/AudioFileQT.h` gives `CAudioFileQT` the port decoder's pointer in
 place of QuickTime's members.
-`ModelInfo/ClumpModelInfo.cpp` (#4843) sets a skinned clump's blend frames' rotations back to the identity under
+`ModelInfo/ClumpModelInfo.cpp` (sa_modern#4843) sets a skinned clump's blend frames' rotations back to the identity under
 `GTA_PORT` after `RtAnimInterpolatorSetCurrentAnim`: that writes RenderWare's two key frame pointers at each
 interpolated frame's start, which is `q`'s x and y in the animation blending's header-less frames. PC's low heap
 addresses are tiny floats there; the i386 heap's (0x5d000000 and up, 1e18 to 1e24 as floats) made a new ped's first
@@ -239,9 +239,9 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
-| `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), a thread is a detached pthread whose stack goes when it ends, as Windows', whether or not its handle is closed (#4427: the user track scan never closes its thread's handle, and each scan kept 8 MB mapped), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`); a file call given `INVALID_HANDLE_VALUE`, NULL, a closed handle or another kind of handle fails with `ERROR_INVALID_HANDLE` as Windows does (live handles are listed; #4758: `ReadTrackHeader` reads from a failed open), tested by `ctest --test-dir build/linux` (`tests/win32_handles.cpp`); `GTASA_PORT_TRACE` logs each failed `CreateFileA` |
-| `hang_watchdog.cpp` | (Windows' "not responding" and a debugger) | the [hang watchdog](#if-the-game-hangs): a report of every thread's backtrace and wait when the main thread makes no progress for 10 s, or on SIGQUIT/SIGUSR1 (#4843) |
-| `aliases.cpp` | `config/aliases/` (until #4873) | functions the matching build links to another's code: `CMessages::AddMessage`'s GxtChar overload (`CAEMP3BankLoader`'s constructor and destructor until #4819, `CPed::GetWantedLevel` until #5305) |
+| `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), a thread is a detached pthread whose stack goes when it ends, as Windows', whether or not its handle is closed (sa_modern#4427: the user track scan never closes its thread's handle, and each scan kept 8 MB mapped), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`); a file call given `INVALID_HANDLE_VALUE`, NULL, a closed handle or another kind of handle fails with `ERROR_INVALID_HANDLE` as Windows does (live handles are listed; sa_modern#4758: `ReadTrackHeader` reads from a failed open), tested by `ctest --test-dir build/linux` (`tests/win32_handles.cpp`); `GTASA_PORT_TRACE` logs each failed `CreateFileA` |
+| `hang_watchdog.cpp` | (Windows' "not responding" and a debugger) | the [hang watchdog](#if-the-game-hangs): a report of every thread's backtrace and wait when the main thread makes no progress for 10 s, or on SIGQUIT/SIGUSR1 (sa_modern#4843) |
+| `aliases.cpp` | `config/aliases/` (until sa_modern#4873) | functions the matching build links to another's code: `CMessages::AddMessage`'s GxtChar overload (`CAEMP3BankLoader`'s constructor and destructor until sa_modern#4819, `CPed::GetWantedLevel` until sa_modern#5305) |
 
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
 
@@ -250,13 +250,13 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   size, 32-bit, whose memory is made at their first lock, `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
   modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
   skin2 only without GL ES 2) and the game's D3D9 units (TexturePool; Pipes/MBR and `CClouds::RenderHorizon`, which
-  PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, #4451), and
+  PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, sa_modern#4451), and
   `RwD3D9SetStencilClear` (RWMBR's stencil clear value with GL ES 2, nothing without);
 - `audio_null.cpp`: only without OpenAL (`-DGTASA_PORT_AUDIO=null`, or no i386 OpenAL Soft 1.21 found; else see
   [Audio](#audio-portlinuxaudio)): `CAEAudioHardware` with 48 silent channels, so the audio engine's clients
   initialise as on PC. A track goes through the stream thread's states (ready, its play time, stopped) and each sound
   is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits and play times
-  need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
+  need (sa_modern#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
 - `usertracks_null.cpp`: only without FFmpeg (`-DGTASA_PORT_USERTRACKS=null`, or no i386 FFmpeg found; else see
   [User tracks](#user-tracks)): `CUserTracksStuff` with no tracks, for both audio devices;
 - `movie_null.cpp`: only without FFmpeg or the GL ES 2 renderer (`-DGTASA_PORT_MOVIES=null`, the null renderer, the
@@ -282,21 +282,21 @@ nix-shell nix/linux-port-shell.nix --arg withXvfb true \
 
 It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). The RenderWare 3.6 SDK headers come
 from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: built with the x86-64 glibc headers and
-linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
+linked by hand against the i686 runtimes already in the nix store, headless. Since sa_modern#4448 the shell is the way: it
 fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
 pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
 `SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop, with `ALSOFT_DRIVERS=null` (no sound on the
 speakers) unless `--env` sets it, and inside a `bwrap` sandbox with a `/dev` of its own and an empty `/run/udev`, so the
-game can't see or open the machine's keyboards, mice and pads (#4644; `--no-sandbox` for a test that needs a real
-device; `bwrap` must be on `PATH`) and has no network (#4668). Xvfb itself runs outside the sandbox, always on an
+game can't see or open the machine's keyboards, mice and pads (sa_modern#4644; `--no-sandbox` for a test that needs a real
+device; `bwrap` must be on `PATH`) and has no network (sa_modern#4668). Xvfb itself runs outside the sandbox, always on an
 explicit display from :200 up that has no lock file, no socket file and no abstract socket: never a lower number, never
 `-displayfd`, and never inside a user namespace, where Xvfb can't tell a live lock's owner from a dead one and would take
-over (and unlink the socket of) a desktop's display (#4668: one did, :0); `--wm <a window manager>` for full screen, which needs one to honour
+over (and unlink the socket of) a desktop's display (sa_modern#4668: one did, :0); `--wm <a window manager>` for full screen, which needs one to honour
 `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
 
 ### The renderer (`port/linux/renderer/`)
 
-Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `glesv2` (`GTASA_PORT_RENDERER`: `auto`,
+Android's RWMBR driver (sa_modern#4449), built when pkg-config finds SDL2 and an i386 `glesv2` (`GTASA_PORT_RENDERER`: `auto`,
 `gles2` or `null`):
 
 - `renderer/RWMBR/SDK/driver/mbr`, `rq`, `rq/es2` and `gl2toes2` are copied from `../gtasa-android/src/RWMBR/SDK`
@@ -311,19 +311,19 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `RwPalQuant*`, and `Code/Core/fileMgr.h` to the game's `CFileMgr`.
 - **The public headers stay the SDK's d3d9 ones** for this phase: the game reads D3D9's types from them
   (`RwIm2DVertex` is `RwD3D9Vertex`, the pipelines' instancing structures). What that costs the driver is in the copy,
-  each marked `PC:`. The default 3D pipelines need no port set of `rpworld.h` (#4578, below).
+  each marked `PC:`. The default 3D pipelines need no port set of `rpworld.h` (sa_modern#4578, below).
 - **What was changed in the copies** (each marked `PC:`): the device's mode and subsystem requests go to the port's
   window layer first (`bawines2.cpp`: `PortDeviceSystem` in render_null.cpp); `_rwOpenGLOpen` starts the GL context
   and the render queue, which Android's OS layer does before RenderWare opens; `_rwDeviceGetHandle` and
   `_rwDeviceRegisterPlugin` have C linkage for PC's C core; Im2D draws from a copy of the game's D3D9 vertices with red
   and blue swapped (a D3DCOLOR is blue first in memory); rasters follow D3D9's semantics (below); the texture
   database's detail textures and alpha formats are gone (`barstate.cpp`); the driver's memory macros pass RenderWare
-  3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's vertex. #4580 lists the render states.
-- **Rasters are D3D9's** (#4579, lx26; `PC:` in `baintogl.cpp`, `baconvgl.cpp`, `basprigl.cpp`, `texcreate.cpp`):
+  3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's vertex. sa_modern#4580 lists the render states.
+- **Rasters are D3D9's** (sa_modern#4579, lx26; `PC:` in `baintogl.cpp`, `baconvgl.cpp`, `basprigl.cpp`, `texcreate.cpp`):
   - the formats and depths are `rwD3D9SetRasterFormat`'s: 8888 (A8R8G8B8) and 888 (X8R8G8B8, no alpha) 32 bits, 565,
     555, 1555 and 4444 16, LUM8 8, a palette's indices 8 (PAL4 is made PAL8) with 256 `RwRGBA` entries
     (`RwRasterLockPalette`). Android's took 8888 and 888 only, and tested 888 as a bit mask that 8888, 565, 4444 and
-    LUM8 pass too (so 565 came out 24-bit). #4449/#4450 had made 888 32-bit for the car plates' 4 bytes a pixel;
+    LUM8 pass too (so 565 came out 24-bit). sa_modern#4449/#4450 had made 888 32-bit for the car plates' 4 bytes a pixel;
   - a lock gives D3D9's layout: 8888 and 888 32-bit words, B, G, R, A in memory (Android's were R, G, B, A bytes and a
     packed 24-bit 888), the 16-bit formats D3D9's words (1555 and 4444 with alpha in the top bits), LUM8 a byte. The
     camera's lock turns GL's rows into the back buffer's X8R8G8B8. The unlock converts the locked level to RGBA 8888
@@ -355,14 +355,14 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   current there). RenderWare's close (`_rwOpenGLClose`, `PortRendererClose`) drains the queue and stops the thread;
   what RenderWare queues after that runs on the main thread, which takes the context, as the window layer deletes it
   right after `rsRWTERMINATE` (Android's OS layer kills the queue after `rsTERMINATE` and owns its EGL context beyond
-  that). The thread used to be still deleting the shutdown's buffers in the deleted context: #4601's crash at the
+  that). The thread used to be still deleting the shutdown's buffers in the deleted context: sa_modern#4601's crash at the
   close, which looked like one a minute into play because the test runs closed the game then.
 - **The back buffer** is the video mode's size, PC's D3D9 back buffer: a framebuffer of that size is what RWMBR's
   "back buffer" target binds. The swap scales it into the window with `glBlitFramebuffer` (GL ES 3.0, which Mesa and
   the desktop drivers give an ES 2.0 request), keeping its aspect with black bars, so a full-screen window's size
   never resizes the game's camera. A mode change resizes it at the next swap. Without ES 3.0 the game draws into the
   window's own framebuffer, unscaled.
-- **The camera's copy into a texture is on the GPU** (#4645). `CPostEffects::Render` copies the camera into its front
+- **The camera's copy into a texture is on the GPU** (sa_modern#4645). `CPostEffects::Render` copies the camera into its front
   buffer every frame (`RwRasterRenderFast`), and Android's driver did it on the CPU (`OpenGLLockAndCopyRasters`): the
   camera read back with one `glReadPixels` a row, each between two flushes of the render queue (1,200 flushes a
   frame at 800x600), then the texture uploaded again. It held the game to 7-8 frames a second whatever the GPU (on an
@@ -370,7 +370,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `basprigl.cpp`'s `OpenGLCopyCameraToTexture` (`PC:`) queues the port's `rqTextureFromBackBuffer` instead, which
   blits the back buffer into the texture, rows flipped as the CPU copy made them, with its clip; D3D9's copy is the
   device's too. Without `glBlitFramebuffer` it falls back to the CPU copy.
-- **PC's post effects** (#4453): `CPostEffects::Render` is PC's, compiled as it is: the colour filter (the time
+- **PC's post effects** (sa_modern#4453): `CPostEffects::Render` is PC's, compiled as it is: the colour filter (the time
   cycle's two PostFx colours added over the front buffer), the darkness filter, night and infrared vision with their
   grain, the rain's and the script's grain, the heat haze (the stencil test where its mask mode asks), the underwater
   ripple, the speed blur in a car (`SpeedFX`), CCTV, all Im2D passes over the front buffer. A camera texture's default
@@ -382,18 +382,18 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   colour's) added less there, and a pass with vertex alpha off blended where PC's draws opaque. The CPU copy without
   `glBlitFramebuffer` writes 255 into the X byte. PC's `Radiosity` draws its quads as two-vertex triangle strips, so
   nearly nothing (PC's own, unchanged; `pe_bRadiosity` is off in PC's `stream.ini`).
-- **The render queue's thread sleeps until it has work** (#4654): Android's polled its queue with a 30 us sleep
+- **The render queue's thread sleeps until it has work** (sa_modern#4654): Android's polled its queue with a 30 us sleep
   (`GraphicsThread`); the port's waits on a condition variable (`PortRenderQueueSleep` in `rwmbr_os.cpp`) that the
   main thread signals when it queues a command, flushes, finishes or kills the thread, only while the thread sleeps
-  (one atomic read a command otherwise). The shutdown keeps #4634's order: flush, kill (with a wake), join.
-- **The swap honours the flip's vsync flag** (#4654): PC's `psCameraShowRaster` passes `rwRASTERFLIPWAITVSYNC` with
+  (one atomic read a command otherwise). The shutdown keeps sa_modern#4634's order: flush, kill (with a wake), join.
+- **The swap honours the flip's vsync flag** (sa_modern#4654): PC's `psCameraShowRaster` passes `rwRASTERFLIPWAITVSYNC` with
   the frame limiter on (and on loading screens), and D3D9's `_rwD3D9RasterShowRaster` resets the device with
   `D3DPRESENT_INTERVAL_ONE` for it. The port's `_rwOpenGLRasterShowRaster` hands the flag to the swap, which sets
   `SDL_GL_SetSwapInterval` on the render queue's thread: adaptive (-1) where the driver has it, else 1; 0 without it.
   Under `GTA_FIXES` the flip in play always has it (below, "The flip never tears").
-- **The frame limiter's wait sleeps** (#4654): osw.cpp's loop spins until `1000 / RsGlobal.maxFPS` ms have gone since
+- **The frame limiter's wait sleeps** (sa_modern#4654): osw.cpp's loop spins until `1000 / RsGlobal.maxFPS` ms have gone since
   the timer's last update; the port's (`osw_linux.cpp`) sleeps through all but the last millisecond of it.
-- **Where the frame rate's ceiling is PC's own** (#4654): `Idle` (53e920) waits until `MIN_FRAME_TIME` (14) ms have
+- **Where the frame rate's ceiling is PC's own** (sa_modern#4654): `Idle` (53e920) waits until `MIN_FRAME_TIME` (14) ms have
   gone, counted with `CTimer::GetCurrentTimeInMilleseconds`, the time since the timer's last update, against the last
   frame's value of the same: unsigned, a frame shorter than the last one wraps and doesn't wait, the next waits to
   14 ms past its own start. With the limiter off, frames alternate between the frame's own work (about 1 ms on an RX
@@ -402,9 +402,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   frames of 33 and 47 ms. And `CTimer::UpdateVariables` (5618d0) adds each frame's milliseconds to
   `m_snTimeInMilliseconds` (and the unclipped one) as whole milliseconds, so the clock loses the fraction of each:
   4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here, and both are fixed under `GTA_FIXES`. The
-  clocks (and the scripts' `TIMERA`/`TIMERB`) keep each frame's fraction for the next (#4937): 1000 ms of game clock a
+  clocks (and the scripts' `TIMERA`/`TIMERB`) keep each frame's fraction for the next (sa_modern#4937): 1000 ms of game clock a
   real second at every frame limit, where PC's gave 990 at 30 fps, 960 at 60, 979 at 140, 895 at 300 and 697
-  uncapped (630 fps). The pacing (the ports' default, #4932, the user's choice on 2026-12-03): Display Setup's "Frame Limiter"
+  uncapped (630 fps). The pacing (the ports' default, sa_modern#4932, the user's choice on 2026-12-03): Display Setup's "Frame Limiter"
   picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped) (the entry shows the number, or `FEM_OFF`), and the main loop starts each frame 1000 /
   limit ms after the one before on `CLOCK_MONOTONIC` (a sleep, then a spin through the last millisecond or two);
   uncapped doesn't wait, nor does `Idle`. gta_sa.set keeps PC's on/off byte (on is 30, off any other limit), and the
@@ -413,7 +413,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `CCam::Process_FollowPed_SA`'s camera trails the player by an amount that depends on the time step, so with time
   steps of 0.05 and 0.75 in turn it was 6 cm nearer and farther every frame. `-DGTASA_FIXES=OFF` gives PC's pacing
   back. `GTASA_PORT_FRAMELIMITER` still sets the on/off byte (on: 30; off: settings.ini's limit, else uncapped).
-- **The flip never tears** (`GTA_FIXES`, 2026-12-05): #4932 asked for vsync only on the loading screens, so in play
+- **The flip never tears** (`GTA_FIXES`, 2026-12-05): sa_modern#4932 asked for vsync only on the loading screens, so in play
   Vulkan presented IMMEDIATE and GL swapped with interval 0, and the picture tore (the user's report: RADV, RX 5700 XT;
   `MESA_VK_WSI_PRESENT_MODE=fifo` stopped it). PC's limiter had its vsync from the flip (`D3DPRESENT_INTERVAL_ONE`).
   Now `osw_linux.cpp`'s `PlayFlipFlags` (and osw.cpp's, for the Windows builds) always passes
@@ -428,7 +428,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   | above it, or uncapped | MAILBOX where there, else as above | as above: capped at the refresh | as above: capped at the refresh | as above: capped at the refresh |
   | loading screens | as at or below | as at or below | as at or below | as at or below |
 
-  IMMEDIATE is never chosen in play. #4932's timer pacing is unchanged and still sets each frame's start. With FIFO
+  IMMEDIATE is never chosen in play. sa_modern#4932's timer pacing is unchanged and still sets each frame's start. With FIFO
   at a limit equal to the refresh, the two don't alternate short and long frames. Measured on RADV against an
   emulated 60 Hz FIFO display (Mesa's software WSI on Xvfb never blocks), 99.7% of the time steps at 60 were within
   0.5 ms of 16.67, as with no vsync. Pacing by the vsync alone (uncapped with FIFO) was worse: presents 0.6 and 33 ms
@@ -444,21 +444,21 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
   queue's second (`rq:`): flushes and finishes, the main thread's wait on them, and the queue's thread's drawing, swap
-  and idle time. `GTASA_PORT_FRAMELIMITER=0` or `1` sets the menu's frame limiter for a test run. Since #4681 it
+  and idle time. `GTASA_PORT_FRAMELIMITER=0` or `1` sets the menu's frame limiter for a test run. Since sa_modern#4681 it
   also prints each frame of 100 ms or longer (real time: the time step is 0 in the menu and clipped in play), with
   what the main thread waited on in it: the render queue (flushes, finishes) and the CD stream (`CdStreamSync`, and
   the reads asked for). And time with the window away is said as such (`rate: the window was away 4.5 s`), with the
   second it fell in started again: osw.cpp's loop draws nothing while the window hasn't the focus (WinMain's
-  `Sleep(100)` a turn), and the game opens its menu when it's back (`CGame::InitAfterLostFocus`), so before #4681
+  `Sleep(100)` a turn), and the game opens its menu when it's back (`CGame::InitAfterLostFocus`), so before sa_modern#4681
   that time came out as a "second" of a few frames with the game clock stopped: the user's 7.6, 6.5, 1.6, 33 and
   2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
-  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
+  pad file's `screenshot <file.ppm>` line writes the next frame's (sa_modern#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
   they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
   driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
-  (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
-- <a id="gamma"></a>**PC's gamma ramp** (#4451, lx28). PC's brightness slider is the D3D9 device's gamma ramp:
+  (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (sa_modern#4701).
+- <a id="gamma"></a>**PC's gamma ramp** (sa_modern#4451, lx28). PC's brightness slider is the D3D9 device's gamma ramp:
   `CGamma::setGamma` (osw.cpp, PC's code in `osw_linux.cpp`) fills each channel with `pow((i + 1) / 256, 1.2 - 0.7 *
   brightness / 512)` and calls `SetGammaRamp`, and `Terminate3D` (Main.cpp) puts the ramp it saved back. The adapter
   applies it to what it scans out, so every frame a PC player sees went through it: at the slider's default (256) the
@@ -473,12 +473,12 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   desktop (X11 only with a DirectColor visual, never on Wayland) and would change the whole display's. The null
   renderer has no device, as an adapter without gamma caps: `CGamma::init` turns the ramp off. `GTASA_PORT_PLAY`'s
   menu exit sets the ramp as the menu's own exit does.
-- <a id="antialiasing"></a>**PC's Antialiasing, and the port's 8x, 16x and FXAA** (#4941, aa1). PC's Display Setup >
+- <a id="antialiasing"></a>**PC's Antialiasing, and the port's 8x, 16x and FXAA** (sa_modern#4941, aa1). PC's Display Setup >
   Advanced > Antialiasing is the D3D9 device's multisampling (`d3d9device.c`): a level is a sample count
   (`D3DMULTISAMPLE_2_SAMPLES` to `_16_`), 1 none; the menu (`Frontend_PC.cpp`) cycles 1 to the device's highest, at
   most 4 (`ANTIALIASING_MAX_LEVEL`), shown as the level less one ("1" to "3", 1 `FEM_OFF`); a level the device lacks
   steps down to one it has (`RwD3D9EngineSetMultiSamplingLevels`' loop), and `RwD3D9ChangeMultiSamplingLevels` resets
-  the device with the new back buffer. gta_sa.set keeps the level. Until #4941 the port's `render_null.cpp` said 1, so
+  the device with the new back buffer. gta_sa.set keeps the level. Until sa_modern#4941 the port's `render_null.cpp` said 1, so
   the entry only showed "off". Now:
   - `render_null.cpp`'s `RwD3D9Engine*MultiSamplingLevels` and `RwD3D9ChangeMultiSamplingLevels` are PC's, on the
     sample counts the backend's back buffer can have (`rwmbr_os.cpp`'s `PortRendererSetSampleCounts`, set as the
@@ -515,13 +515,13 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     effects' copies never see it.
   - `GTASA_PORT_MSAA=<samples>` sets the count for a test, over the menu's; the trace prints the counts the backend
     has, each back buffer's (`renderer: back buffer 800x600, 4 samples`) and FXAA's state.
-  - Measured (#4941, car-close at 800x600 with the scene hook, software rendering; the hook's frame rate, two runs
+  - Measured (sa_modern#4941, car-close at 800x600 with the scene hook, software rendering; the hook's frame rate, two runs
     at a time): lavapipe and llvmpipe both have 1, 4 and 8 samples (2 steps down to 1). Vulkan 40.4 fps off, 25.9
     at 4x, 20.4 at 8x, 40.9 with FXAA; GL ES 49.9 off, 25.4 at 4x, 23.9 at 8x, 44.7 with FXAA. The frames' means
     are unchanged (the colour filter), and the heat haze, radiosity and underwater scenes (back-buffer copies) match
     off within noise at 4x. PC's exe under wine (wined3d on llvmpipe) at level 4 is antialiased the same way. The
     journal entry (2026-12-04, aa1) has the crops and the menu's cycle.
-- **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
+- **The world's, the atomics' and Im3D's pipelines and the lights** (sa_modern#4578) are Android's
   `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
   `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,
   `src/pipe/p2/*.h`, `src/plcore/baresour.h`, `rwdbgerr.h`). PC's generic `world/pipe/p2/mbr/wrldpipe.c` and
@@ -535,7 +535,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   buffers are native geometry's); PC's `RpLight` has no `isMainLight`, so lights take the emulator's lights from 0
   in turn; `rwRASTERSKIPRENDER` is 0; and the camera's begin update gives the shaders the camera's position, which
   Android's game sets in its `RenderScene` (without it the fog was measured from the world's origin).
-- **skin2's and matfx's pipelines** (#4450) are Android's `RWMBR/SDK/plugin/skin2/mbr` (`skinmbr`, `x86matbl`) and
+- **skin2's and matfx's pipelines** (sa_modern#4450) are Android's `RWMBR/SDK/plugin/skin2/mbr` (`skinmbr`, `x86matbl`) and
   `plugin/matfx/mbr` (`effectPipesMBR`), copied with their layout. PC's `rpskin.c`, `skind3d9plain.c` and `rpmatfx.c`
   stay and call the platform functions by their names (C linkage), on PC's structures: `plugin/skin2/skin.h` and
   `plugin/matfx/effectPipes.h` are shims to PC's (whose D3D9 platform structs have Android's fields under PC's names),
@@ -545,7 +545,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   pipeline). What changed in the copies (`PC:`): `_rpSkinInitialize` is PC's (the weights sorted, then the used bones;
   no platform `maxWeights`: the instancing reads `vertexMaps.maxWeights`), no native skin; matfx draws its environment
   maps at every setting (Android's only at a mobile effect setting), and not for a shinyness of 0 or a texture with no
-  raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The map is PC's D3D9 stage 1 (#4615): the emulator's texture
+  raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The map is PC's D3D9 stage 1 (sa_modern#4615): the emulator's texture
   stage of PC's custom pipelines (`SHADERFLAG_PCENVMAP`, below) at D3D9's camera-space normal through
   `ApplyEnvMapTextureMatrix`'s transform (with the map's own frame: the inverse of its LTM times the camera's, `right`
   negated, then the half-scale matrix), added times the shinyness (`D3DTOP_MULTIPLYADD` with TFACTOR). Android's
@@ -553,7 +553,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   is PC's `_rwD3D9AtomicMatFXRenderCallback`'s: a material alpha of 0 is drawn, no material colour unlit, unlit and
   not prelit drawn black with no texture or effect; `rpMATFXEFFECTDUALUVTRANSFORM` is the dual pass with the third
   pass's texture over the UV-transformed base (Android's fell to the default render). The rest of
-  `effectPipesD3D9.c`'s forms (#4615, lx30) go through the same stage 1, combined by `emu_PCSetStageOp`
+  `effectPipesD3D9.c`'s forms (sa_modern#4615, lx30) go through the same stage 1, combined by `emu_PCSetStageOp`
   (`EmuPCStageOp`, a uniform's branch in the shader: the shader flags are all taken): an opaque mesh's env map with
   alpha is `dwEnvMapPixelShader`'s sum (the map times its alpha times the coefficient), a translucent mesh's (vertex
   alpha, material alpha under 255, a base texture with alpha) is the base pass then the map blended over it at
@@ -564,9 +564,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   blends); the bump map is `dwBumpMapPixelShader`'s one pass with `CalculatePerturbedUVs`'s coordinates (the triangle
   arm: RWMBR's instance has no tangents) from the atomic's geometry. A bump map's env map is a blended pass of its own,
   as PC's is without `dwBumpEnvMapPixelShader` (a third texture the emulator doesn't have). Cars don't use matfx's pipeline, as on PC:
-  `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since #4451,
+  `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since sa_modern#4451,
   below); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
-- **PC's custom pipelines** (#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
+- **PC's custom pipelines** (sa_modern#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
   `CustomBuildingDNPipeline.cpp` and `CustomCarEnvMapPipeline.cpp` (src/Game/Pipes/MBR's, the game's flags) with what
   was D3D9's going through `renderer/glue/custompipes.h` (`rwmbr_custompipes.cpp`), each such place marked
   `PC D3D9:`. Everything else is PC's: the plugins and their stream data (the night colours, the env map, atomic and
@@ -585,15 +585,15 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   car's second env map); D3D9's specular from one directional light with no local viewer (the material's specular
   times the light's, `N·H` to the material's power, added after the stages), plus that light's own ambient and
   diffuse. The shader source buffer is twice Android's for the longer shaders.
-- **PC's stencil shadows** (#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
+- **PC's stencil shadows** (sa_modern#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
   shadow-meshed objects' volumes, z-fail counted in two culled passes, then a darkening rectangle where the count
   isn't 0). RWMBR's `barstate.cpp` sets and reads RenderWare's stencil states (`PC:`; Android's refused them) and
   queues them as the render queue's own stencil commands (`rqEnableStencil`, `rqStencilFunc`, `rqStencilOp`,
-  `rqStencilWriteMask`, `PC:`, #4633; their GL calls in `rq/es2/RQES2State.cpp`): D3D9's compare functions are the
+  `rqStencilWriteMask`, `PC:`, sa_modern#4633; their GL calls in `rq/es2/RQES2State.cpp`): D3D9's compare functions are the
   depth test's `RQDepthFunc`, its stencil operations `RQStencilOp` (INCR/DECR wrap, the SAT ones clamp). The camera
   clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
   not stencil ones, on PC too.
-- **Camera textures are D3D9's way up** (#4636). A `rwRASTERTYPECAMERATEXTURE` raster is one of RWMBR's render
+- **Camera textures are D3D9's way up** (sa_modern#4636). A `rwRASTERTYPECAMERATEXTURE` raster is one of RWMBR's render
   targets (an `RQRenderTarget`, a framebuffer with a texture); GL's framebuffers start at the bottom row where D3D9's
   start at the top, and PC's game samples every such raster with D3D9's texture coordinates. Im2D already drew into
   one upside down (Android's `baim2dgl.cpp`), so its 2D passes kept D3D9's rows, but the 3D view didn't:
@@ -610,7 +610,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
   real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
   medium PC draws the `shad_ped` blob instead (not checked here).
-- **D3D9's pixel centres** (#4744). D3D9 puts a pixel's centre at whole screen coordinates, GL (and Vulkan) half way
+- **D3D9's pixel centres** (sa_modern#4744). D3D9 puts a pixel's centre at whole screen coordinates, GL (and Vulkan) half way
   between them, and PC's RenderWare passes Im2D's screen coordinates to D3D9 as they are. PC's game counts on it:
   `CShadowCamera`'s resample and blur passes give their quads D3D9's half texel (`TEXELOFFSET`, 0.5; Android's is 0),
   so on D3D9 each pass samples between texels (a 2x2 box) and the four blur passes soften CJ's real-time shadow.
@@ -620,7 +620,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   projection (`baim2dgl.cpp`) now draws a vertex half a pixel right and down, where D3D9 put it, and the 3D view
   (`_rwOpenGLCameraBeginUpdate`) is moved the same half pixel in clip space, so a camera texture holds what PC's
   held where PC's had it. Every 2D and 3D draw moves by that half pixel, as on D3D9.
-- **D3D9's 2D depth** (#4931, lgt1). An Im2D vertex's screen z is D3D9's depth buffer value (0 at the near plane, 1
+- **D3D9's 2D depth** (sa_modern#4931, lgt1). An Im2D vertex's screen z is D3D9's depth buffer value (0 at the near plane, 1
   at the far one: the device's `zBufferNear` and `zBufferFar`), and PC's game computes it as such: `CSprite`'s
   `ZBufferVal` is D3D9's depth of the sprite's distance, for the coronas, the point lights' fog and every other sprite
   drawn with the depth test on. RWMBR passed it on as GL's clip-space z, which runs from -1 to 1, so a sprite landed in
@@ -631,7 +631,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   itself, as glFrustum's 3D depths do. Android's own `GetZVal` gives GL's z instead; PC's code is kept. RQMatrix's
   `Scale3D` multiplies from the left where `Translate3D` (and GL's glScale) multiply from the right: on the identity,
   the scale has to come first.
-- **D3D9 doesn't clip 2D vertices in z** (#4938, hud1). D3D9 draws pretransformed vertices (`D3DFVF_XYZRHW`, every
+- **D3D9 doesn't clip 2D vertices in z** (sa_modern#4938, hud1). D3D9 draws pretransformed vertices (`D3DFVF_XYZRHW`, every
   Im2D primitive) whatever their screen z, where GL clips each primitive at its clip space's -w and w, so Im2D holds a
   vertex's screen z to the depth range, 0 to 1. `CHud::DrawWeaponIcon` draws a weapon's icon through `CSprite` at a
   distance of 1, whose screen z goes below 0 once the camera's near clip is further than that:
@@ -639,7 +639,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   up to 5 in a plane or helicopter, and the camera's collision moves it too. The icon went away there (the user's
   report, 2026-12-03); with the icon's near clip forced to 2 the Windows build draws it on real D3D9 (the laptop's HD
   630) and under wine.
-- **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
+- **D3D9's lighting, material colour, blending, alpha test and fog** (sa_modern#4602, sa_modern#4580, sa_modern#4625, lx22), each place marked
   `PC:`/`PC D3D9:`:
   - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
     (`opengllights.cpp`'s `_rwOpenGLLightsSetMaterialProperties` is its copy): emissive plus ambient (each the
@@ -664,7 +664,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   - fog is D3D9's linear table fog over the depth (`gl_Position.w`), from the camera's fog plane to its far plane,
     set when the fog type is set, in the colour the fog colour state has now, to full fog. Android's measured the
     distance, clamped at 0.90 and took the colour when fog was switched on, before the game set it: the frame's fog
-    was the sky colour `DefinedState` left. What PC asks for (#4580, lx33): `d3d9rendst.c` sets
+    was the sky colour `DefinedState` left. What PC asks for (sa_modern#4580, lx33): `d3d9rendst.c` sets
     `D3DRS_FOGTABLEMODE` (`D3DFOG_LINEAR`, `D3DRS_FOGVERTEXMODE` none) when the device has both
     `D3DPRASTERCAPS_FOGTABLE` and `D3DPRASTERCAPS_WFOG`, else vertex fog; `D3DRS_RANGEFOGENABLE` is never set;
     `FOGSTART`/`FOGEND` are the camera's fog and far planes. `d3d9device.c`'s projection has a fourth column of
@@ -675,12 +675,12 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     as table fog is (the vertex shader hands on the unclamped ratio, which is linear in eye z and so exact when
     interpolated); clamped per vertex, a triangle reaching nearer than the fog plane was fogged across its width.
     wined3d (11.0) does the same: its fixed-function GLSL passes `abs(ec_pos.z)` for table fog with a perspective
-    projection, a shader's `gl_Position.w`, and clamps per fragment. In the side-by-side scenes (#4464) the table fog
+    projection, a shader's `gl_Position.w`, and clamps per fragment. In the side-by-side scenes (sa_modern#4464) the table fog
     matches; FOGGY_SF's remaining difference was the moving fog (`CClouds::MovingFogRender`'s 350 sprites placed
     at random round the camera, each run's own), not the fog state;
   - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
     read with camera-based normals, which PC never sets.
-- **Left to the pipelines' siblings**: for matfx (#4615), the bump and env map pixel shader (`dwBumpEnvMapPixelShader`
+- **Left to the pipelines' siblings**: for matfx (sa_modern#4615), the bump and env map pixel shader (`dwBumpEnvMapPixelShader`
   and its modulated forms: three textures), the dual pass's one-pass forms without a base texture but the modulating
   one, and world sectors' one-pass forms (no second coordinates in their instance; PC's world has no matfx sectors).
   Point and spot lights go through the same light indices but
@@ -688,8 +688,8 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 
 ### Vulkan
 
-A Vulkan backend for RWMBR's render queue (#4687, part of the renderer options #4682), linked beside `rq/es2` when CMake
-finds the Vulkan loader and shaderc, and chosen in the selection window at start-up (#4685/#4686, below;
+A Vulkan backend for RWMBR's render queue (sa_modern#4687, part of the renderer options sa_modern#4682), linked beside `rq/es2` when CMake
+finds the Vulkan loader and shaderc, and chosen in the selection window at start-up (sa_modern#4685/#4686, below;
 `GTASA_RENDERER=vulkan` for a test). It executes the same commands
 (`rq/RQCommands.inl`) on the queue's thread, in `port/linux/renderer/RWMBR/SDK/rq/vulkan/`, the port's own code (not
 Android's):
@@ -703,22 +703,22 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   flight, each a command buffer, a fence and a ring of host-visible buffers for the frame's data (client-side vertices
   and indices, uniform blocks, uploads), and an upload command buffer submitted before the frame's own (below).
   `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number. Every step of the start is checked: a failure says why,
-  in a message box too, and the game ends ([Troubleshooting](#troubleshooting), #4745).
-- **Memory** (`RQVKMemory.cpp`, #4716): a few large `VkDeviceMemory` blocks (64 MiB, or an eighth of a smaller heap) per
+  in a message box too, and the game ends ([Troubleshooting](#troubleshooting), sa_modern#4745).
+- **Memory** (`RQVKMemory.cpp`, sa_modern#4716): a few large `VkDeviceMemory` blocks (64 MiB, or an eighth of a smaller heap) per
   memory type, kept apart for buffers and images, each handed out by a first-fit free list; a request of half a block
   or more gets a block of its own. A grove scene needs 2 allocations where it took 2,800 (real GPUs cap them at
   `maxMemoryAllocationCount`, often 4,096). An empty block is freed when its pool has another empty one.
-- **Uploads** (#4716): static vertex and index buffers are device-local, filled from the frame's ring by the upload
+- **Uploads** (sa_modern#4716): static vertex and index buffers are device-local, filled from the frame's ring by the upload
   command buffer, which runs before the frame's commands (each update makes a new buffer, so a draw recorded before it
   still reads the old one, as on GL); on a device whose memory is the host's (an integrated GPU, lavapipe) they're
   written in place. `$GTASA_PORT_VULKAN_STAGING=1` or `0` forces one or the other. A texture's mips go through the upload
   commands too unless the frame's commands already used its image (then they're copied in place, as before), so
   streaming no longer ends the rendering for each mip.
-- **Barriers** (#4716): each is from the stages and accesses that wrote to those that read (a render target drawn to
+- **Barriers** (sa_modern#4716): each is from the stages and accesses that wrote to those that read (a render target drawn to
   then sampled, a clear then drawn to, the back buffer before the swap's pass and its copies), and a layout change's
   from what its old layout is for to what its new one is; drawing to a target that was sampled waits for those reads.
   No full `ALL_COMMANDS` memory barrier is left.
-- **Caches on disk** (`RQVKCache.cpp`, #4717), in `PortCacheDirectory()`'s `vulkan/` (`$XDG_CACHE_HOME/gtasa-pc`, else
+- **Caches on disk** (`RQVKCache.cpp`, sa_modern#4717), in `PortCacheDirectory()`'s `vulkan/` (`$XDG_CACHE_HOME/gtasa-pc`, else
   `~/.cache/gtasa-pc`; the user folder's `cache/` when `$GTASA_USER_DIR` is set, so a test run keeps its own): each
   shader's SPIR-V (`spirv/<hash>.spv`, keyed by its GLSL source and stage; a second start compiles nothing), and the
   `VkPipelineCache` (`pipelines-<vendor>-<device>-<pipelineCacheUUID>.bin`, loaded if its header is the device's,
@@ -730,21 +730,21 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Row order is GL's.** Nothing is flipped as it's drawn: the vertex shaders keep GL's clip space (only the depth is
   mapped from -w..w to 0..w), so every image's first row is the bottom one, as in a GL framebuffer; viewports and
   scissors take GL's numbers, GL's counter-clockwise front faces are Vulkan's clockwise ones, the camera textures'
-  rows are as on GL (#4646), and `rqReadPixels` and the screenshots read GL's layout. Only the swap's pass turns the
+  rows are as on GL (sa_modern#4646), and `rqReadPixels` and the screenshots read GL's layout. Only the swap's pass turns the
   back buffer the right way up.
 - **Back buffer and swap:** as `glue/rwmbr_gl.cpp`'s, an image at the video mode (RGBA8, D24S8 or D32S8), drawn to the
   swapchain image scaled with its aspect kept, always through PC's gamma ramp table (the identity's when it's the
   identity; `glue/rwmbr_os.cpp` keeps the table for both backends). FIFO with the flip's vsync (FIFO_RELAXED where
   there is one), MAILBOX where there is one when the flip also has `PORT_RASTERFLIPMAILBOX` (a frame limit above the
-  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
+  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. The camera's copy (`rqTextureFromBackBuffer`, sa_modern#4650) is a blit.
 - **Shaders** (`RQVKShader.cpp`): `RQES2ShaderBuilder.cpp` writes the same GLSL ES for the same flags; it's turned into
   GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
   `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to
   SPIR-V with shaderc. Each source is compiled once; shaders of the same flags share their modules and pipelines. A
   constant of another type than its uniform's is dropped, as `glUniform*` drops it. The translation is
   `RQVKGLSL.cpp`'s, which includes nothing of Vulkan, so `tools/vkspirv.py` builds it for the host and compiles the
-  Windows exe's SPIR-V at build time (#4724: the Windows exe has no shaderc) for every flag set the port can ask for
-  (`vkspirv.py`'s `reachable()`, derived from what sets each flag, #4728: 2,288 sets, 2,857 modules, packed into
+  Windows exe's SPIR-V at build time (sa_modern#4724: the Windows exe has no shaderc) for every flag set the port can ask for
+  (`vkspirv.py`'s `reachable()`, derived from what sets each flag, sa_modern#4728: 2,288 sets, 2,857 modules, packed into
   0.75 MiB). `$GTASA_PORT_VULKAN_SHADER_LOG=<file>` appends every shader flag set built to the file, for
   `vkspirv.py --check` (and `--merge`, into `port/windows/renderer/vulkan-shaders.txt`, for a set outside the model).
 - **State** (`RQVKState.cpp`): pipelines are made on first use and cached, keyed by the shader's modules, the vertex
@@ -760,12 +760,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Glue:** `glue/rwmbr_os.cpp` is what both backends share (OS layer, start-up, the back buffer's size, screenshots'
   frames, the gamma table, vsync); `glue/rwmbr_gl.cpp` is GL's context, back buffer and swap; Vulkan's are in
   `RQVKDevice.cpp`. `RQCaps` and `RQMaxBones` are `rq/RenderQueue.cpp`'s, set by each backend's `rqInit`.
-- **Test tools** (#4718): `$GTASA_PORT_RENDER_CHECK` with `$GTASA_RENDERER=vulkan` is
+- **Test tools** (sa_modern#4718): `$GTASA_PORT_RENDER_CHECK` with `$GTASA_RENDERER=vulkan` is
   `platform/render_check_vulkan.cpp`'s: the window's instance, the device the backend would take, a swapchain and one
   frame cleared and presented (on SDL's offscreen driver, a headless surface); `$GTASA_PORT_SCREENSHOT_WINDOW`'s frames
   are the swapchain image as presented, copied out before the present. CI's nix builds run it on lavapipe
   ([CI](#ci)).
-- **On a real GPU** (#4719; AMD RX 5700 XT on Mesa's RADV, i386 and x86-64, SDL's offscreen driver with `/dev/dri`
+- **On a real GPU** (sa_modern#4719; AMD RX 5700 XT on Mesa's RADV, i386 and x86-64, SDL's offscreen driver with `/dev/dri`
   in the sandbox and `VK_DRIVER_FILES` at the shell's `radeon_icd`): the menus, the scenes, play, mode changes in play
   (`mode <n>` on the test pad) and the selection window's pick (`GTASA_PORT_SELECT=ok`, `GTASA_RENDERER=vulkan`) all
   draw as GL's do. RADV is a discrete GPU, so static buffers take the device-local path (the trace says which);
@@ -776,12 +776,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   that frame takes 15.6 ms. Mesa's own cache alone gives 2.6 ms for the pipelines but doesn't save shaderc's compiles. Frame rate with the limiter off: Vulkan 112 / GL 114 fps in grove-noon, 120 / 121
   on the skyline: PC's `Idle` timing caps both, as above; the queue's thread works longer a frame on Vulkan (2.1 ms
   against 1.2) and the main thread waits about 0.7 ms a frame more for it at the swap, with no effect on the rate.
-- **Side by side on the real GPU** (#4719, 2026-12-02): all 28 scenes (the fx-* and underwater ones too) on RADV
+- **Side by side on the real GPU** (sa_modern#4719, 2026-12-02): all 28 scenes (the fx-* and underwater ones too) on RADV
   and radeonsi, i386 and x86-64, against each other and wine's D3D9: the two architectures give the same pictures on
   each renderer (|A-B| 0.0-1.5: peds, fence dots, the neon's blink phase), and Vulkan is no further from D3D9 than
   GL. Two x86-64-only faults were found and fixed on the way (a pad's stick held down, UV animation's parametric
   frames: [x86-64](#x86-64)); the journal has the table and a free play (cutscene, photo, driving, save, cross-loads).
-- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, #4680): its portability subset has no
+- **Not yet** (sa_modern#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, sa_modern#4680): its portability subset has no
   triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
   become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
   frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
@@ -791,7 +791,7 @@ Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVE
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
 on each, then `compare`): see the journal (2026-12-01, rv1).
 
-**A GPU driver, and Xvfb** (#4848's runs, 2026-12-05). Two things the nix-built exe needs that lavapipe hides:
+**A GPU driver, and Xvfb** (sa_modern#4848's runs, 2026-12-05). Two things the nix-built exe needs that lavapipe hides:
 
 - **The shell's own driver.** The nix exe can't load the distribution's 32-bit RADV: the nix glibc's loader doesn't
   search `/usr/lib`, so the driver's own libraries aren't found (`VK_LOADER_DEBUG=driver`: "libLLVM.so.23.1: cannot
@@ -814,15 +814,15 @@ DISPLAY=:<n> SDL_VIDEODRIVER=x11 GTASA_RENDERER=vulkan GTASA_PORT_RENDER_CHECK=1
 `xvfb-check.py` takes both as `--env NAME=VALUE`. Its bwrap sandbox makes a `/dev` of its own, which has no
 `/dev/dri`, so a run on the GPU needs `--no-sandbox` there.
 
-### Renderer options: the backends and the selection window (#4682)
+### Renderer options: the backends and the selection window (sa_modern#4682)
 
-The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) runs one backend's commands,
+The render queue's backend is chosen at start-up (sa_modern#4685): RWMBR's queue (`rq/`) runs one backend's commands,
 factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
 the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
-OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
+OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (sa_modern#4687).
 CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` renames every
 global symbol the set defines with the set's prefix (`objcopy --redefine-syms`, object by object into `rq/<name>/`;
-not through a `-r` link, whose lld 21 output broke the aarch64 build, #4764), so the sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
+not through a `-r` link, whose lld 21 output broke the aarch64 build, sa_modern#4764), so the sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
 the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
 constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
 lacks). `RQCaps` and `RQMaxBones` are shared (`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
@@ -831,7 +831,7 @@ is linked when CMake finds the Vulkan loader and shaderc (`GTASA_PORT_VULKAN`: a
 listed greyed, "(not in this build)". `-DGTASA_PORT_RQ_TEST_BACKEND=ON` links GL ES 2's set a second time as
 "gles2test" (prefix `gles2test_`): two backends of the same names in one executable, with no Vulkan libraries.
 
-The selection window (#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
+The selection window (sa_modern#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
 only with more than one adapter), shown on every start of the non-matching builds, with the renderer as a third
 choice: OpenGL and Vulkan on Linux (no D3D9). `platform/select_dialog_sdl2.cpp` draws it with SDL2 in software (an
 SDL renderer on a streaming texture, the font GNU Unifont's 8x16 ASCII glyphs, `platform/dialog_font.h`), before the
@@ -843,12 +843,12 @@ registry values), and the menu's resolution (gta_sa.set), which the chosen mode 
 no window and takes the saved choices. For tests: `GTASA_PORT_SELECT=ok|exit|skip` (draw once and take that button,
 or no window), `GTASA_PORT_SELECT_SHOT=<file.ppm>` (the window's pixels), `GTASA_PORT_SELECT_OPEN=0|1|2` (that list
 open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first). Under the lists it shows what the last
-start's renderer said (settings.ini's `RendererNote`, #4745): "Vulkan didn't start: \<reason\>" (the renderer stays
+start's renderer said (settings.ini's `RendererNote`, sa_modern#4745): "Vulkan didn't start: \<reason\>" (the renderer stays
 chosen), or that OpenGL ran in software. A start that ended while its renderer was starting (from OK to the renderer
 running: a crash in the driver, a kill) leaves settings.ini's `RendererStarting` naming it, and the next window says
 "Vulkan stopped the game while starting (a crash in its driver?)", with Vulkan still chosen.
 
-**The flow across starts, the same in the clang Windows exe** (#4686, rv16). osw.cpp's dialog (NONMATCHING) keeps
+**The flow across starts, the same in the clang Windows exe** (sa_modern#4686, rv16). osw.cpp's dialog (NONMATCHING) keeps
 its choices in the registry beside PC's values, as the port keeps them in settings.ini: `Renderer`, `Adapter` (the
 port's `Display`), and the mode as the menu's resolution (gta_sa.set). A renderer that fails is said and kept, as on
 Linux (the user's ruling, 2026-12-01: no other renderer is taken in its place): a message box with the reason
@@ -868,7 +868,7 @@ chosen at the next start; OpenGL chosen from there, run, the note gone; and a st
 (the port killed by SIGKILL the moment settings.ini named it; the exe's registry value set by hand), whose next
 dialog said so.
 
-**On real Windows, against D3D9** (#4689, rv17, 2026-12-03). The clang exe (`modern.py --link --opt` at 85081fafd,
+**On real Windows, against D3D9** (sa_modern#4689, rv17, 2026-12-03). The clang exe (`modern.py --link --opt` at 85081fafd,
 with `scene-hook.patch`) on the user's laptop: the GTX 1050 (`gta_sa.exe`) and the HD 630 (another name), each
 renderer chosen by `GTASA_SCENE_RENDERER`, in full screen from a fresh user folder (800x600 at the start). D3D9 here
 is PC's own renderer in the same exe, so the three renderers draw the same scene from the same build. The game's
@@ -922,8 +922,8 @@ pictures show what it is:
 - a police helicopter with a rappelling officer that came into casino-envmap's GL run on the GTX 1050 only.
 
 - **The user's report** (Vulkan on the HD 630: a darker frame with only a rectangle lit, changing with the resolution
-  setting, part of it stretched) **doesn't happen on current main.** That was #4780 (the post effects' front buffer
-  left at the old mode's size), fixed by #4784. At every change, with all three renderers on both GPUs, the camera has
+  setting, part of it stretched) **doesn't happen on current main.** That was sa_modern#4780 (the post effects' front buffer
+  left at the old mode's size), fixed by sa_modern#4784. At every change, with all three renderers on both GPUs, the camera has
   the new mode's size (`mode 2 1280x1024 camera 1280x1024`), the display's mode changes (1920x1080 is the desktop's:
   its borderless window), Vulkan's swapchain is remade at the mode's size, and the frame is evenly filtered, with no
   lit rectangle, dark band or stretch.
@@ -932,7 +932,7 @@ pictures show what it is:
   the lighting at noon, evening and night and in fog; the env maps (car, casino, Flamingo); matfx's dual pass
   (restaurant, Four Dragons); underwater; the HUD and menu; the real-time shadows; and every post effect.
 - **Screen capture** (GDI's, of the panel's frame): GL and Vulkan are a uniform 11.7 levels brighter than D3D9 in every
-  mode on both GPUs. This is PC's gamma ramp at the default brightness, which RWMBR applies at the swap (#4700). D3D9
+  mode on both GPUs. This is PC's gamma ramp at the default brightness, which RWMBR applies at the swap (sa_modern#4700). D3D9
   sets it as the display's hardware ramp, which capture doesn't see: D3D9's capture equals its front buffer (0.3), and
   through the ramp it equals Vulkan's capture (0.7). Whether the panel shows D3D9's ramp on Windows 11 can only be told
   by eye (the menu's brightness slider in full screen with each renderer), as before.
@@ -941,7 +941,7 @@ pictures show what it is:
   Vulkan runs at 0.88-1.18x and GL at 0.82-1.02x; on the HD 630 Vulkan at 0.83-1.05x and GL at 0.81-1.09x. GL is the
   slowest of the three in most scenes. The interiors and underwater, which are lighter scenes, run at 110-140 for
   all three.
-- **The mode list** follows D3D9's on both GPUs (#4767): 1920x1080x32 is index 22 for each renderer. In one HD 630 run,
+- **The mode list** follows D3D9's on both GPUs (sa_modern#4767): 1920x1080x32 is index 22 for each renderer. In one HD 630 run,
   Windows also listed R5G6B5 modes first (1920x1080x32 at index 44), and in the next runs it didn't, with D3D9 or
   Vulkan. Both renderers build their list from the same enumeration, so a saved index means the same mode in both
   in each start. The variation comes from Windows, not from a renderer.
@@ -974,8 +974,8 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`) and the roll-off is 0 (the game
   rolls sounds off itself). Every buffer goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`): a 2D buffer (the
   stream, the silence) unchanged, and a 3D one panned by the port with DirectSound's software-3D law from its
-  position and the listener's (#4771, [Real Windows results](#real-windows-results-4735)), not by OpenAL Soft.
-- **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
+  position and the listener's (sa_modern#4771, [Real Windows results](#real-windows-results-4735)), not by OpenAL Soft.
+- **EAX on EFX** (sa_modern#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
   leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
   (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
   reverb effect: `EAXREVERB_ENVIRONMENT` loads the environment's preset into it (OpenAL Soft's `efx-presets.h`:
@@ -987,9 +987,9 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   the port maps the few properties itself. On PC the reverb was heard only with an EAX card (the hardware 3D path);
   the port gives it on the software path's 48 channels, as such a card would. `GTASA_PORT_EAX=0` plays as a card
   without EAX: no `IKsPropertySet`, `m_nDA8` 2, no reverb.
-- **EAX's levels and width** (#4923, snd2). The send carries the dry path's -4.8 dB and takes back the +3 dB that a
+- **EAX's levels and width** (sa_modern#4923, snd2). The send carries the dry path's -4.8 dB and takes back the +3 dB that a
   stereo source's two channels add in phase in OpenAL Soft's reverb input, so a Room is the reverb's level against the
-  sound's own direct path, as in EAX (until #4923 the reverb was 7.8 dB too loud for a sound ahead, 5.9 dB at 90°).
+  sound's own direct path, as in EAX (until sa_modern#4923 the reverb was 7.8 dB too loud for a sound ahead, 5.9 dB at 90°).
   OpenAL Soft's tails come out decorrelated (L/R correlation 0.5) and a voice's tail swings by up to ±10 dB between
   speakers in 5 ms blocks, which between syllables and footsteps is heard as the sound hopping from side to side (the
   user's A/B: gone with `GTASA_PORT_EAX=0`). Both tails' pans (`AL_EAXREVERB_REFLECTIONS_PAN`, `LATE_REVERB_PAN`, zero
@@ -998,8 +998,8 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   delays and decays are unchanged. `GTASA_PORT_EAX_FOCUS` (0 to 1) sets the focus; 0 is EAX's full width. The game's
   presets have no echo or modulation depth (only UNDERWATER modulates), so neither causes it, and the per-frame
   positions don't either: a still source's tail swings as much as one jittered 20 cm a frame.
-- **Not EAX outdoors, the Doppler shift** (#4923, snd3). The user still heard peds' voices sound wrong outdoors after
-  #4928. EAX can't be it there: PC sets FXSlot0's Room to -10000 mB (`AE_ENVIRONMENT_NOREVERB`, depth -100) wherever
+- **Not EAX outdoors, the Doppler shift** (sa_modern#4923, snd3). The user still heard peds' voices sound wrong outdoors after
+  sa_modern#4928. EAX can't be it there: PC sets FXSlot0's Room to -10000 mB (`AE_ENVIRONMENT_NOREVERB`, depth -100) wherever
   no audio zone is active on the main map, the only other EAX calls are each sound's source Room (0, or -10000 for
   unpausable front-end sounds), and PC sets no obstruction, occlusion or direct filter. A run's per-frame trace of
   every DirectSound and EAX call at Grove Street, with CJ walking a loop and looking round, gave Room -10000
@@ -1010,7 +1010,7 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   on 30% of frames, as `CAESound`'s Doppler speed came from the integer milliseconds between frames 0-2 ms apart.
   Fixed, the steps are 0.6 cents (90th percentile 3.6) with no back-and-forth; at 30 fps they were under 4 cents
   before. The camera in those runs moved smoothly (no back-and-forth steps in 14000 frames at 160 fps).
-- **The radio's bass EQ** (#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
+- **The radio's bass EQ** (sa_modern#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
   stream's, while it isn't playing, as DirectSound requires) and `GetObjectInPath` hands out each band's
   `IDirectSoundFXParamEq`. Each band starts at the DMO's defaults (8000 Hz, 12 semitones, 0 dB: flat) and
   `SetAllParameters` refuses values outside the DMO's ranges and keeps the band, as `InitialiseEQ`'s zeroed
@@ -1020,12 +1020,12 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
 - Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
   stops loading: `ALSOFT_DRIVERS=null` runs it silently.
-- **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
+- **Levels, measured** on the wave writer (sa_modern#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
   panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. That was
   3.3 dB louder ahead and 4.9 dB at the side than Windows' DirectSound, and panned harder (measured on real Windows,
-  [Real Windows results](#real-windows-results-4735)). **Since #4771 the port pans 3D buffers itself with
+  [Real Windows results](#real-windows-results-4735)). **Since sa_modern#4771 the port pans 3D buffers itself with
   DirectSound's software-3D law**, fitted to 28 cases measured on Windows: -4.8 dB constant power, -7.8 dB in each
   channel ahead and behind, one channel only at 90°, narrower within 2.5 m. A mono 2D buffer plays at unity in each
   channel, as on Windows. OpenAL Soft's panning and its listener aren't used.
@@ -1033,7 +1033,7 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
 ### User tracks
 
 PC's user track player, `AEUserRadioTrackManager.cpp`, is compiled **as it is** when pkg-config finds FFmpeg
-(libavformat, libavcodec, libswresample: the system's, `GTASA_PORT_USERTRACKS`: `auto`, `ffmpeg` or `null`, #4460):
+(libavformat, libavcodec, libswresample: the system's, `GTASA_PORT_USERTRACKS`: `auto`, `ffmpeg` or `null`, sa_modern#4460):
 the menu's "Scan user tracks" and the automatic scan at start (`m_PrefsAutoMediaScan`) run its `writeUtraxThread` over
 `User Tracks/` in the [user folder](#folders), writing `sa-ufiles.dat` (the paths) and `sa-utrax.dat` (each track's
 place in it and type) there as on PC; the MP3 player's play modes (radio, random, sequential), the last track, the
@@ -1058,7 +1058,7 @@ other extensions PC's table (`audioFileTypes`) doesn't list are left out of the 
 
 One fix in PC's code for the ports (`GTA_PORT`): `readSaUtraxDat` and `GetTrackPath` test the `FILE *` CFileMgr
 gives as an `s_native` for `<= 0`/`< 0`. On 32-bit Linux a FILE from the stream thread's malloc arena is above 2 GB, so
-the test took it for a failure and every track failed to open; the ports test it for NULL. Since #4849 the ports'
+the test took it for a failure and every track failed to open; the ports test it for NULL. Since sa_modern#4849 the ports'
 CFileMgr hands out every file as its `FILE *` shifted right one bit (FileMgr.cpp's `FILE_HANDLE`/`HANDLE_FILE`), always a
 positive number, so PC's `<= 0` and `> 0` tests on CFileMgr handles hold everywhere (the NULL tests here still do). The
 same test in `CDecisionMakerTypesFileLoader::LoadDecisionMaker` had left every decision maker empty whenever the game's
@@ -1067,9 +1067,9 @@ FILEs came from above 2 GB: the player's group ignored the leader getting into a
 Seen on PC's own code paths, not the decoders' (they happen with PC's WAV and Vorbis decoders too), and left for
 follow-ups: a track at another sample rate than the one before it (a 22050 Hz one after 44100) goes silent, as
 `CAEStreamingChannel::Service`'s switch `Stop(false)`s the buffer through a smooth fade that stops it again after the
-switch's `Play` (#4696); and starting the MP3 player can stall with its first track prepared and never played (the radio
+switch's `Play` (sa_modern#4696); and starting the MP3 player can stall with its first track prepared and never played (the radio
 starts the stream from the last frame's status, `RADIO_WAITING_TO_PLAY`, before the stream thread has taken the new
-track; #4697).
+track; sa_modern#4697).
 
 To hear nothing and check the sound, render it to a file with OpenAL Soft's wave writer, which runs in real time:
 
@@ -1082,7 +1082,7 @@ python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --
 ### Input
 
 PC's input code runs as it is: the keys come from the window's messages, and the mouse and pads from DirectInput 8,
-which `platform/dinput_port.cpp` implements on the window layer (#4461). So the bindings, `gta_sa.set`, the mouse's
+which `platform/dinput_port.cpp` implements on the window layer (sa_modern#4461). So the bindings, `gta_sa.set`, the mouse's
 sensitivity and inversion, the pad's axes and its default buttons, and the menu's "Redefine controls" are PC's.
 
 - **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
@@ -1094,7 +1094,7 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
   relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
   Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
-  The port's play holds the mouse that way too, in a window or full screen (`PortWindowHoldMouse`, #5357): PC keeps
+  The port's play holds the mouse that way too, in a window or full screen (`PortWindowHoldMouse`, sa_modern#5357): PC keeps
   the cursor in by re-centring it each frame (`Idle`'s `RsMouseSetPos`), which a window can't count on under Wayland
   (no client warps there; SDL 3 only turns the warps into relative mode itself when two come within 30 ms, which the
   30 fps limit's frames don't, and not again after a focus change). The menu, and the window losing the focus, free
@@ -1108,7 +1108,7 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `m_NewJoyState` and the sticks each frame. DirectInput names its properties by small integers cast to a GUID
   reference (`MAKEDIPROP(4)` is `DIPROP_RANGE`); the stand-in `dinput.h` makes them objects of their own instead,
   since clang took the device's `&property != &DIPROP_RANGE` against a reference to address 4 as always true on
-  x86-64 and arm64 ([x86-64](#x86-64), #4719). A pad SDL knows as a **game controller** is given as the pad PC's
+  x86-64 and arm64 ([x86-64](#x86-64), sa_modern#4719). A pad SDL knows as a **game controller** is given as the pad PC's
   defaults and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
   buttons): button 1 the east face button (circle), 2 south (cross), 3 west (square), 4 north (triangle), 5 and 6 the
   left and right triggers (L2, R2, held past 0.3), 7 and 8 the shoulders (L1, R1), 9 back (select), 10 and 11 the
@@ -1116,7 +1116,7 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
   right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
   buttons, its first hat as the POV.
-- **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
+- **Only game controllers** (sa_modern#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
   only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
   Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the
   movies). The port offers a joystick only if SDL has a game controller mapping for it (`SDL_IsGameController`) or knows
@@ -1124,13 +1124,13 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   guitar, drum kit); one of unknown type with no mapping is skipped, with a `SDL2: skipped joystick` line on stderr
   saying why. A real joystick SDL knows neither way is skipped too: an `SDL_GAMECONTROLLERCONFIG` mapping for it
   makes it a game controller.
-- **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
+- **Hot-plug** (sa_modern#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
   controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
   (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
   `gta_sa.set` as WinMain's `ControlsManager.LoadSettings` reads them: only the `JOY_STICK` column (the keys and mouse
   stay as they are), and only if the file has at least one joypad binding (one saved while no pad was ever plugged in
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
-- **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
+- **The window's events while PC has no message loop** (sa_modern#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
   vsync), the start's other fades and the loading screens draw with none. A Wayland compositor pings its clients
   (`xdg_wm_base.ping`; Hyprland and GNOME every few seconds) and calls one that doesn't answer for a few seconds not
@@ -1140,7 +1140,7 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `renderer/glue/rwmbr_os.cpp`: a swap that blocks, the backend's pipelines). That only queues them: `MessageLoop`
   hands them to the game as before, as Windows' messages wait for `PeekMessage`. `$GTASA_PORT_TRACE` prints each gap
   of 200 ms or more between two pumps (`SDL2: no event pump for ...`) and the longest at the end.
-- **The clang Windows exe's waits on the render queue answer the window** (#4763): RWMBR's queue thread presents
+- **The clang Windows exe's waits on the render queue answer the window** (sa_modern#4763): RWMBR's queue thread presents
   (`SwapBuffers`, the Vulkan swapchain) to osw.cpp's window, which the main thread owns, while the main thread waits
   for it (`RenderQueue::Flush`/`Finish`, the thread's end). A driver whose present sends the window a message and
   waits for the answer would deadlock a plain `WaitForSingleObject`, so the Win32 `OS_SemaphoreWait` and
@@ -1148,13 +1148,13 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   only sent messages (`PeekMessage(PM_QS_SENDMESSAGE)`); posted input stays for `MessageLoop`. Under wine a test
   `SendMessage(window, WM_NULL)` in the swap hung the old form at the first loading screen
   (`CLoadingScreen::DisplayPCScreen` -> `RwCameraShowRaster` -> `RenderQueue::Finish`) and plays with this one. The
-  suspected cause of OpenGL's hang after "Start Game" on the user's GTX 1050 and Vulkan's start on the HD 630 (#4762's
+  suspected cause of OpenGL's hang after "Start Game" on the user's GTX 1050 and Vulkan's start on the HD 630 (sa_modern#4762's
   real Windows runs), which wine's drivers don't show.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
   `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in
   the name as underscores), for runs with no X server to send keys through, such as SDL's offscreen driver on a GPU
-  (#4681); `mode <n>` changes to the game's video mode `n` in play, as the menu's resolution does (#4719);
+  (sa_modern#4681); `mode <n>` changes to the game's video mode `n` in play, as the menu's resolution does (sa_modern#4719);
   `detach` unplugs it and `attach` plugs it in again; `attach <type>`
   plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
   `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
@@ -1162,12 +1162,12 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   test pads get SDL's background joystick events (`SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`): SDL drops a pad's
   presses while no window of the game's has keyboard focus (as PC's `DISCL_FOREGROUND` pads read nothing in the
   background, which players keep), and a test often has no focus, on a locked Mac screen or a display with no window
-  manager (#4666). Tests run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
+  manager (sa_modern#4666). Tests run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
   never sees or opens a real device (`xvfb-check.py` does by default).
 
 ### Movies (`port/linux/movie/`)
 
-osw.cpp's movie player runs as it is in `osw_linux.cpp` (#4462): `CreateVideoPlayer` builds a DirectShow filter graph
+osw.cpp's movie player runs as it is in `osw_linux.cpp` (sa_modern#4462): `CreateVideoPlayer` builds a DirectShow filter graph
 for `movies\Logo.mpg`, then `movies\GTAtitles.mpg` (`GTAtitlesGER.mpg` for French and German), WinMain's
 `GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a key, Return, space, Alt, Tab, a click or a pad button as PC's do,
 `videoPlayerEvent` moves on at the graph's `EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the
@@ -1265,19 +1265,19 @@ before the post effects size their front buffer from it, as PC's `SetWindowPos` 
 own `CSettings__SetCurrentVideoMode`, so there the window layer (`window_win32.cpp`'s `PortWindowSetVideoMode`) sends
 the mode's `WM_SIZE` itself: its borderless window over the desktop (no display mode change) keeps the monitor's
 size whatever the mode, and without it the front buffer kept the old mode's size, the colour filter lighting only that
-rectangle of a larger mode (#4780). The game's `CameraSize` resizes a
+rectangle of a larger mode (sa_modern#4780). The game's `CameraSize` resizes a
 camera raster by writing its width and height alone, so RWMBR's camera lock takes the stride from the width, and its
-raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637). The
+raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (sa_modern#4637). The
 GPU copy (`OpenGLCopyCameraToTexture`, both backends) takes its columns from the camera's width too, not its stride:
 after a change to a wider mode the stride was the first mode's, and the columns past it kept an old frame (a dark band
-right of 800 at 1024x768, on GL and Vulkan alike, #4719).
+right of 800 at 1024x768, on GL and Vulkan alike, sa_modern#4719).
 
 How a unit gets through:
 
 - `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
   `__forceinline`, calling conventions), the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`), MSVC's
   `rand` (its generator, 0 to `RAND_MAX` 0x7fff, a seed per thread: `CGeneral::GetRandomNumberInRange` scales
-  `rand() & 0xffff` by 1/32768, and glibc's larger numbers indexed past `CEntity::GetRandom2dEffect`'s table, #4569's
+  `rand() & 0xffff` by 1/32768, and glibc's larger numbers indexed past `CEntity::GetRandom2dEffect`'s table, sa_modern#4569's
   crash), and sends
   `fopen`, `chdir` and `mkdir` through the port's path resolution and `getcwd` through its long-path alias.
 - Win32 and DirectX stand-in headers (`windows.h`, `mmsystem.h`, `objbase.h`, `guiddef.h`, `d3d9.h`,
@@ -1290,7 +1290,7 @@ How a unit gets through:
   ([Audio](#audio-portlinuxaudio)); `prerelease/dinput.h` declares the DirectInput 8 subset osw.cpp's input code calls,
   and `platform/dinput_port.cpp` implements it on SDL2 ([Input](#input)).
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
-- Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
+- Defines: `PLATFORM_LINUX` for the OS's code, and sa_modern#4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so the x86-64 build ([x86-64](#x86-64)) needs no other switch.
   `GTA_FIXES` (CMake's `GTASA_FIXES`, on by default) for the fixes of PC's own bugs, which aren't port adaptations
   ([the list](decompiling.md#fixes-gta_fixes)).
@@ -1300,7 +1300,7 @@ How a unit gets through:
   without a return, as `AEVorbisDecoder.cpp`'s `vorbisCloseCB` does; clang took the end as unreachable and ran on into
   `vorbisSeekCB` from libvorbisfile's `ov_clear`).
 
-### Side by side with the Windows build (#4464)
+### Side by side with the Windows build (sa_modern#4464)
 
 `port/linux/tools/side-by-side.py` takes frames of the same scene from the Windows build under wine (D3D9 by
 wined3d, on Mesa's llvmpipe) and from the port, compares them, and moves saves between the two. Both builds need the
@@ -1315,28 +1315,28 @@ python3 tools/build.py --nonmatching --link7     # the Windows exe with the hook
 cmake --build build/linux                        # the port with the hook
 python3 port/linux/tools/side-by-side.py all build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
 python3 port/linux/tools/side-by-side.py saves build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
-python3 port/linux/tools/side-by-side.py renderers build/linux/gta_sa --out <dir>   # GL ES 2 against Vulkan (#4718)
+python3 port/linux/tools/side-by-side.py renderers build/linux/gta_sa --out <dir>   # GL ES 2 against Vulkan (sa_modern#4718)
 python3 port/linux/tools/side-by-side.py matrix build/link7/gta_sa_nonmatching.exe --clang build/modern/gta_sa.exe \
-  --linux build/linux/gta_sa [--gpu] --out <dir> --work <dir>   # every build and renderer against D3D9 (#4689)
+  --linux build/linux/gta_sa [--gpu] --out <dir> --work <dir>   # every build and renderer against D3D9 (sa_modern#4689)
 ```
 
-The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4686); `linux --renderer` and
+The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, sa_modern#4686); `linux --renderer` and
 `renderers` choose the backend with `GTASA_RENDERER` (the Vulkan runs need `VK_DRIVER_FILES`, as the nix shell sets).
 
 - **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
-  new game's intro cutscene has been skipped and cleaned up (before #4735 the scene came first, so the intro cutscene,
+  new game's intro cutscene has been skipped and cleaned up (before sa_modern#4735 the scene came first, so the intro cutscene,
   started under the fixed camera, couldn't be skipped and ran on behind every scene), the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
   starts in an interior's area, 14), the player put down and a car of fixed colours made next to him
   (`CCheat::VehicleCheat`); from then on, every frame, the clock, the weather (`ForceWeatherNow`), the fixed camera
   (`SetCamPositionForFixedMode` and `TakeControlNoEntity`, as the script's commands), no new peds or cars, no HUD, no
-  fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames and 15 s of game time later (#4792).
+  fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames and 15 s of game time later (sa_modern#4792).
   `$GTASA_SAVE_SLOT` saves after that (the new game's mission failed first: a save made on a mission crashes the game
   that loads it, below), `$GTASA_LOAD_SLOT` loads a slot from the main menu as its load screen does, and reports the
   player's position and area, the clock and the money 4 s of game time into the game. The load is asked a frame after the
-  menu opens (#5153), or on its first frame with `GTASA_PORT_PLAY` or `$GTASA_SCENE`, which leave the menu at the end
-  of that frame (before hookA, #4956, such a run never loaded the slot and played a new game; its report said day 1,
+  menu opens (sa_modern#5153), or on its first frame with `GTASA_PORT_PLAY` or `$GTASA_SCENE`, which leave the menu at the end
+  of that frame (before hookA, sa_modern#4956, such a run never loaded the slot and played a new game; its report said day 1,
   money 0).
-- **A mission from a save** (#4956, hookA: the frame-rate agents' mission-level comparisons): `$GTASA_START_MISSION`,
+- **A mission from a save** (sa_modern#4956, hookA: the frame-rate agents' mission-level comparisons): `$GTASA_START_MISSION`,
   with `$GTASA_LOAD_SLOT`, starts a mission as its trigger in main.scm does, once the save is in play (its report made)
   and the trigger's own tests pass: `$ONMISSION` 0 and no mission script running, the player playing and
   `CanPlayerStartMission`, no cutscene. Then, as the trigger: `$ONMISSION` set to 1 (so no trigger of main.scm's starts
@@ -1368,7 +1368,7 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
     RYDER2, SMOKE2, CRASH1 and CESAR1 (in a Savanna) each run 60 s of game time from their start at 30 and at 140 fps
     with no crash, cutscenes skipped. TRUTH1 and SYN1 run too, but their markers are in areas the save hasn't opened:
     four stars, and TRUTH1's CJ is killed (the mission ends, as it would on PC).
-- **Repeatable runs** (#4427, initE): two runs repeat frame for frame only if the building pool sits at the same
+- **Repeatable runs** (sa_modern#4427, initE): two runs repeat frame for frame only if the building pool sits at the same
   address. When the world is made, `CEntity::CreateEffects` seeds `rand()` with `day + this` for each entry-exit that
   closes on a coin toss (`EEFLAG_RANDOMLY_CLOSED`: eight LA houses, models 3589, 3646, 3648 and 3649), and every
   `rand()` number after that follows the seed. This is PC's own design, not a read of unset memory (Android seeds from
@@ -1403,7 +1403,7 @@ its texture filtering and mip selection are Mesa's (no driver's anisotropy or LO
 gamma ramp never reaches the frame (wine sets it on the X screen, after the framebuffer the grab reads). Where the two
 builds agree, both may share a wined3d/Mesa trait; where they differ, either may be off.
 
-**Results** (2026-12-01, lx31; the port at c3e4383e5 with #4700's gamma ramp; 800x600; A Windows, B the port's back
+**Results** (2026-12-01, lx31; the port at c3e4383e5 with sa_modern#4700's gamma ramp; 800x600; A Windows, B the port's back
 buffer; "ramped" is the port's window against the Windows frame through PC's ramp at the default brightness):
 
 | scene | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | ramped: \|A-B\| of means |
@@ -1421,12 +1421,12 @@ difference pictures show:
 | area | what differs | |
 |---|---|---|
 | geometry | the same view and objects, with edges often a pixel off (rasterisation, the alpha-tested foliage's edges): most of the per-pixel difference, gone in the 8x8 means | wined3d and RWMBR draw the same triangles with other state; expected |
-| lighting (#4602) | the buildings' day/night colours, the peds and CJ (skin), the world's directional light at noon, evening and night: within 1-2 levels a region | matches |
-| fog (#4580) | **the port fogs more at middle distance**: the houses across the street and the trees 10-25 levels lighter in FOGGY_SF (r0c0 +25, r1c0/r1c1 +12), the near ground the same; in clear weather the skyline's far towers fade alike | settled (#4711): not the fog state but `CClouds::MovingFogRender`'s random sprites, placed elsewhere by each build; with them off or seeded alike the fog scene agrees as the clear ones do. The port's table fog is now clamped per pixel, as D3D9's and wined3d's |
-| env maps (#4624) | the car's body: the same highlights and reflections in car-close, the door seams a little darker on Windows; no building env map in view | matches as far as seen |
-| specular (#4625) | the car's light 1 highlight on the bonnet and roof: the same place and size | matches |
-| gamma (#4700) | the port's window equals its back buffer through PC's ramp (the ramped column equals the unramped one); wine on Xvfb applies no ramp, so the Windows side can't show it | the ramp itself needs a real machine |
-| post effects (#4453) | the colour filter: the frames' means agree (it's in both back buffers); no grain, heat haze or night vision in these scenes | matches |
+| lighting (sa_modern#4602) | the buildings' day/night colours, the peds and CJ (skin), the world's directional light at noon, evening and night: within 1-2 levels a region | matches |
+| fog (sa_modern#4580) | **the port fogs more at middle distance**: the houses across the street and the trees 10-25 levels lighter in FOGGY_SF (r0c0 +25, r1c0/r1c1 +12), the near ground the same; in clear weather the skyline's far towers fade alike | settled (sa_modern#4711): not the fog state but `CClouds::MovingFogRender`'s random sprites, placed elsewhere by each build; with them off or seeded alike the fog scene agrees as the clear ones do. The port's table fog is now clamped per pixel, as D3D9's and wined3d's |
+| env maps (sa_modern#4624) | the car's body: the same highlights and reflections in car-close, the door seams a little darker on Windows; no building env map in view | matches as far as seen |
+| specular (sa_modern#4625) | the car's light 1 highlight on the bonnet and roof: the same place and size | matches |
+| gamma (sa_modern#4700) | the port's window equals its back buffer through PC's ramp (the ramped column equals the unramped one); wine on Xvfb applies no ramp, so the Windows side can't show it | the ramp itself needs a real machine |
+| post effects (sa_modern#4453) | the colour filter: the frames' means agree (it's in both back buffers); no grain, heat haze or night vision in these scenes | matches |
 | texture filtering | Windows' far grass and road a little sharper (the wrecked car's bonnet, the ground) | wined3d's or Mesa's mip choice; small |
 | coronas | the street lights' coronas at night a little dimmer in the port | small; not followed |
 | not the renderer | the peds placed before the density went to 0 (each run's own), the car's resting pose after its physics settle (a few pixels) | not compared |
@@ -1446,7 +1446,7 @@ differ in 2,052 bytes (the save's date, the peds and their random state). A save
 crashes both builds on loading (a call through `ScriptsArray`), the matching normal exe too: a property of such a save,
 not of the platform; the game itself never saves on a mission.
 
-**More scenes** (2026-12-01, lxa; the port at 679c12c5f): the forms #4624, #4615 and #4580 asked to see. The hook takes
+**More scenes** (2026-12-01, lxa; the port at 679c12c5f): the forms sa_modern#4624, sa_modern#4615 and sa_modern#4580 asked to see. The hook takes
 an area (an interior's) and can keep the HUD, and a `menu` scene grabs the main menu before any game
 (`$GTASA_SCENE_MENU`).
 
@@ -1465,13 +1465,13 @@ window grid), and no area of another shade: the env maps' reflections, the Buddh
 HUD's widgets and the menu's text and background are the same. The cars' and the buildings' env maps differ by no
 more than the scene around them. Not reachable in PC's data, so not in a frame: a matfx bump map on matfx's own
 pipeline (`tikitorch01_lvs`'s bump-env and the other bump materials are on the building pipelines, which draw only
-their env map; lx30's scan, #4707), and a dual pass with no base texture.
+their env map; lx30's scan, sa_modern#4707), and a dual pass with no base texture.
 
 `side-by-side.py`'s picture pairs from these runs were kept with the pull request's notes, not in the repository.
 The same scenes on a real Windows machine, the full-screen mode and the saves through a real Windows install are in
-[Real Windows results](#real-windows-results-4735), with DirectSound's levels and panning (#4651's measurement).
+[Real Windows results](#real-windows-results-4735), with DirectSound's levels and panning (sa_modern#4651's measurement).
 
-### Real Windows results (#4735)
+### Real Windows results (sa_modern#4735)
 
 The same scenes on a real Windows machine (2026-12-01, win1): the user's laptop, Windows 11 Home 26100 (Spanish
 locale), an **NVIDIA GeForce GTX 1050** (driver 32.0.15.8278) and an **Intel HD Graphics 630** (31.0.101.2111) in an
@@ -1490,7 +1490,7 @@ window showed. The patch's Windows switches made the runs unattended:
 - `GTASA_SCENE_BRIGHTNESS` sets the menu's brightness;
 - `GTASA_SCENE_NOINTRO` skips the logos and the movies (the clang exe, which `playtest.skip_intro` can't patch);
 - `GTASA_SCENE_RENDERER` chooses the clang exe's renderer;
-- `GTASA_NO_MOVINGFOG` turns off lx33's moving fog (#4711);
+- `GTASA_NO_MOVINGFOG` turns off lx33's moving fog (sa_modern#4711);
 - `GTASA_SCENE_FX` forces a post effect;
 - `GTASA_SCENE_USERDIR` gives the run a user folder of its own (lx43): no `gta_sa.set` or save of the machine's
   user is read or written;
@@ -1542,24 +1542,24 @@ wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0,
   all the same.
 - **The two GPUs agree with each other** to 0.1-0.6 (peds aside), and each agrees with the port as well as the other
   does. The pass-through runs found nothing that depends on the driver.
-- **Fog** (#4580, #4464): with the moving fog off, grove-fog is the same in every region, at 1.3 on NVIDIA and 1.2 on
+- **Fog** (sa_modern#4580, sa_modern#4464): with the moving fog off, grove-fog is the same in every region, at 1.3 on NVIDIA and 1.2 on
   Intel. A real driver's table fog over w agrees with the port's, as wined3d's did. Underwater: below, under wine.
-- **Texture filtering and mips** (#4464, lx36's grainier ground under wine): neither GPU's ground is grainier or
+- **Texture filtering and mips** (sa_modern#4464, lx36's grainier ground under wine): neither GPU's ground is grainier or
   sharper than the port's. Close crops of the forecourt look the same. The detail measure differs by under 6% in
   each direction (D3D9 a little more on the far ground at noon and in fog, the port a little more in the close
   scenes). wine's is the lowest of the three in two of three scenes. No driver default (LOD bias, anisotropy) shows.
-- **Full-screen exclusive mode** (#4464): the matching renderer's full screen is a real mode change. While the game
+- **Full-screen exclusive mode** (sa_modern#4464): the matching renderer's full screen is a real mode change. While the game
   runs, the desktop's mode is 800x600 at 120 Hz, and it goes back to 1920x1080 when the game ends. Alt+Tab leaves
   the game minimised with the desktop back at 1920x1080. Restoring its window (as clicking its taskbar button does)
   brings 800x600 back, and the game goes on drawing: CPU time grows and the screen shows the scene, with no lost
   device left behind.
-- **The gamma ramp** (#4464, #4700): the brightness was set to the menu's 0, 256 and 384. The front buffer is taken
+- **The gamma ramp** (sa_modern#4464, sa_modern#4700): the brightness was set to the menu's 0, 256 and 384. The front buffer is taken
   before the ramp, so it doesn't show it. GDI's `GetDeviceGammaRamp` of the display reads identity in every run,
   even at 0 and 384. D3D9's `SetGammaRamp` in full screen doesn't reach GDI's ramp on Windows 11, so a program can't
   read whether the panel applies it. It has to be seen by eye: move the menu's brightness slider in full screen on
   the laptop. The port's ramp is still checked only against PC's formula. **Seen by eye** by the user on the laptop
   (2026-12-03): it looks fine.
-- **Post effects** (#4453): the colour filter is in every frame above and matches. The darkness filter, forced, is
+- **Post effects** (sa_modern#4453): the colour filter is in every frame above and matches. The darkness filter, forced, is
   0.5 apart. Night vision, infrared, heat haze and the speed blur set in the hook's frame didn't show in either build
   (both agree, 1.0-1.8). The cause was the intro cutscene left running behind the scene, not a reset; see "Post
   effects and underwater" below.
@@ -1567,12 +1567,12 @@ wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0,
   passed. This is the original's loading-screen stall (CdStreamSync's lost wakeup, as under wine), not the port's.
   The runs now give up 90 s after the expected marker.
 
-**Saves through a real Windows install** (#4464): the port saved grove-noon in slot 0 and the Windows exe loaded it
+**Saves through a real Windows install** (sa_modern#4464): the port saved grove-noon in slot 0 and the Windows exe loaded it
 from the main menu: player 2475.36, -1668.00, 13.32, area 0, 18:04 day 2, $4464. The Windows exe saved it on the
 laptop (code 0, 202,752 bytes) and the port loaded that file: 2475.33, -1668.00, 13.32, area 0, 18:04 day 2, $4464.
 The same as under wine, both ways.
 
-**The clang exe's renderers** (#4713/#4719; `tools/modern.py --link` with the Vulkan headers and SPIR-V table, and
+**The clang exe's renderers** (sa_modern#4713/#4719; `tools/modern.py --link` with the Vulkan headers and SPIR-V table, and
 `scene-hook.patch` for its switches):
 
 | renderer | GTX 1050 | HD 630 |
@@ -1585,12 +1585,12 @@ Two things are wrong in RWMBR's Windows full screen whatever the GPU. It doesn't
 1920x1080), and the game's 800x600 is drawn in the top left of the 1920x1080 screen (OpenGL, Vulkan on NVIDIA's
 menu) or offset to the right (Vulkan's menu), with the rest black. Its `RwGrabScreen` gives a black frame (no D3D9
 front buffer), so these were judged from the GDI screenshots. The OpenGL hang on NVIDIA, the Vulkan start on Intel
-and the full-screen placement are left to the clang exe's issues: #4763 (the hang and the Vulkan start: a suspected
-deadlock between the render queue's thread and the window's, fixed but not yet re-tested there; the #4763 item among
-the window's events above), #4766 (white boxes in the GDI capture on the HD 630), #4767 (D3D9 at
-640x480), #4768 (RWMBR's full screen), #4769 (`RwGrabScreen` black on OpenGL/Vulkan).
+and the full-screen placement are left to the clang exe's issues: sa_modern#4763 (the hang and the Vulkan start: a suspected
+deadlock between the render queue's thread and the window's, fixed but not yet re-tested there; the sa_modern#4763 item among
+the window's events above), sa_modern#4766 (white boxes in the GDI capture on the HD 630), sa_modern#4767 (D3D9 at
+640x480), sa_modern#4768 (RWMBR's full screen), sa_modern#4769 (`RwGrabScreen` black on OpenGL/Vulkan).
 
-**Re-run after #4772** (2026-12-01, win1). I rebuilt the clang exe from #4772's head (366daf5b4, as merged): the main
+**Re-run after sa_modern#4772** (2026-12-01, win1). I rebuilt the clang exe from sa_modern#4772's head (366daf5b4, as merged): the main
 thread's waits on the render queue answer the window. It has Vulkan and the scene hook, with its PDB next to it.
 Each run had a 90 s cap and no retry, and a stack sample was ready to take on a hang. No run hung:
 
@@ -1599,26 +1599,26 @@ Each run had a 90 s cap and no retry, and a stack sample was ready to take on a 
 | OpenGL | menu, then grove-noon ready at frame 303 (20 s); was the hang after Start Game | menu and grove-noon ready; GDI still captures white boxes |
 | Vulkan | menu and grove-noon ready | menu (9 s), then grove-noon ready (19 s); was never reaching the menu |
 
-So #4763's two failures were the deadlock #4772 fixed. `nvidia-smi` lists the `gta_sa.exe` runs as C+G processes on
+So sa_modern#4763's two failures were the deadlock sa_modern#4772 fixed. `nvidia-smi` lists the `gta_sa.exe` runs as C+G processes on
 the GTX 1050, and the other name draws only on the Intel. On NVIDIA the game's frame is now centred and pillarboxed
 in the 1920x1080 screen, at grove-noon with both renderers and at the Vulkan menu. The OpenGL menu's capture is
-still offset to the right. The mode still isn't changed (#4768).
+still offset to the right. The mode still isn't changed (sa_modern#4768).
 
 **Fixed since, under wine only** (rv10, 2026-12-01; to re-check on the laptop): RWMBR's full screen changes the
-display's mode and gives the desktop's back on Alt+Tab and at the end (#4768, rv8's #4725 work), `RwGrabScreen` is
-the frame on OpenGL and Vulkan (#4769: psGrabScreen read the stand-in device's black front buffer), and RWMBR's mode
-list is D3D9's, so a resolution saved by one renderer is the same one in the others (#4767: the 640x480 was the
+display's mode and gives the desktop's back on Alt+Tab and at the end (sa_modern#4768, rv8's sa_modern#4725 work), `RwGrabScreen` is
+the frame on OpenGL and Vulkan (sa_modern#4769: psGrabScreen read the stand-in device's black front buffer), and RWMBR's mode
+list is D3D9's, so a resolution saved by one renderer is the same one in the others (sa_modern#4767: the 640x480 was the
 OpenGL/Vulkan runs' saved 800x600, index 1 of RWMBR's old list, read by D3D9 as its index 1, 640x480x16).
 
-The HD 630's white boxes on black (#4766) now show with **Vulkan too**, at the menu and in grove-noon. So they come
+The HD 630's white boxes on black (sa_modern#4766) now show with **Vulkan too**, at the menu and in grove-noon. So they come
 from how GDI captures the Intel's presented window, or from the Intel present path, not from GL. The game reaches its
 markers and the Intel's 3D engine is busy (22-32%). Whether the panel shows the frame has to be checked by eye.
 
-**Screen capture of the GL and Vulkan full screen** (#4766, rv15, 2026-12-02; under wine only, to re-check on the
+**Screen capture of the GL and Vulkan full screen** (sa_modern#4766, rv15, 2026-12-02; under wine only, to re-check on the
 laptop). The user's own Win+PrtScn, in play with Vulkan, saved the intro's "Rockstar Games Presents" frame, and GDI's
 capture showed white boxes or a stale frame. The panel showed the game, so the capture was reading something the
 panel wasn't. The likely cause is the GPU drivers' full-screen heuristic. A GL or Vulkan window of exactly the
-monitor's size (the borderless full-screen window, #4725/#4768) is taken by NVIDIA's and Intel's drivers for one they
+monitor's size (the borderless full-screen window, sa_modern#4725/#4768) is taken by NVIDIA's and Intel's drivers for one they
 flip straight to the display, past DWM. DWM's copy of the window keeps the last thing drawn through it: the intro
 movie's frame, which DirectShow draws, or the white of a window never painted. Win+PrtScn, the Snipping Tool and GDI
 all read that copy. PC's D3D9 doesn't have this problem because Windows 10 and 11 run a D3D9 exclusive device on
@@ -1665,7 +1665,7 @@ OpenGL and Vulkan, at the desktop's 1920x1080 and at a changed mode (800x600):
 5. If GL on either GPU still captures stale: the driver also treats a window that covers the monitor with a hidden row
    as full screen. In that case, try NVIDIA's "Vulkan/OpenGL present method: Prefer layered on DXGI swapchain".
 
-**Re-checked on the laptop** (2026-12-02, lx43; #4766, #4780). The clang exe is `modern.py --link --opt` (-O2) at
+**Re-checked on the laptop** (2026-12-02, lx43; sa_modern#4766, sa_modern#4780). The clang exe is `modern.py --link --opt` (-O2) at
 d9b0d1c11 with `scene-hook.patch`, in a copy of the game folder: `gta_sa.exe` on the GTX 1050 and another name on the
 HD 630. Each run starts in full screen at 800x600 (the default with a fresh `gta_sa.set`) and plays grove-noon. Once
 the scene is ready, the hook changes the resolution in play as the menu's entry does (`GTASA_SCENE_MODES`): to
@@ -1681,7 +1681,7 @@ The table compares the game's frame, through PC's gamma ramp at the default brig
 | Vulkan, GTX 1050 | 0.5 | 0.2 | 0.4 | 0.5 | 0.4 | 0.5 |
 | Vulkan, HD 630 | 0.3 | 0.4 | 0.3 | 0.3 | 0.4 | 0.5 |
 
-- **Screen capture sees the live frame** (#4766, after #4794) with both renderers on both GPUs, in every mode. No
+- **Screen capture sees the live frame** (sa_modern#4766, after sa_modern#4794) with both renderers on both GPUs, in every mode. No
   intro frame, no stale frame, and no white boxes on the HD 630, where GL and Vulkan both showed them before. Without
   the ramp the difference is a uniform 11.7, which is the ramp itself. So the panel gets the frame through PC's gamma
   ramp at the swap.
@@ -1690,7 +1690,7 @@ The table compares the game's frame, through PC's gamma ramp at the default brig
   is `0,-1 1920x1081 on a 1920x1080 monitor (GL: a row above it, for DWM)`, and likewise `0,-1 800x601`, `1024x769`
   and `1280x1025` at the others. Every change is a real display mode change (`display mode 1024x768 at 120 Hz:
   changed (0)`), and back at 1920x1080 the desktop's mode is restored.
-- **Resolution changes in play** (#4780, after #4784): the camera has the new mode's size at every change (`mode 0
+- **Resolution changes in play** (sa_modern#4780, after sa_modern#4784): the camera has the new mode's size at every change (`mode 0
   1920x1080 camera 1920x1080`, ...). Each frame, scaled to 800x600, is 1.2-1.4 from the start frame (8x8; the
   worst region 1.5), with no lit rectangle, no darker band and no stretch, on all four runs.
 - **Alt+Tab** (all four runs): the game minimises, Explorer takes the foreground, and the display stays at the mode.
@@ -1706,7 +1706,7 @@ every scene, `IsCutsceneRunning()` stayed set and `Render`'s `m_bInCutscene` wit
 infrared vision (and `IsVisionFXActive`'s lights), so win1's frames had no vision effect in either build. The flags
 weren't being reset. The hook now waits for the intro cutscene to be skipped and cleaned up and places the scene 100
 frames later. It also clears the intro mission's help text and the zone name every frame, and stops its flashing radar
-(`CHud::m_ItemToFlash`, #4791): `CHud::DrawRadar` draws a flashing radar on 8 frames of 16 only, so grove-hud's frame
+(`CHud::m_ItemToFlash`, sa_modern#4791): `CHud::DrawRadar` draws a flashing radar on 8 frames of 16 only, so grove-hud's frame
 had a radar or not by the frame it was grabbed at, which went with the build's speed (missing in the -O0 clang exe and
 the port's lavapipe runs, drawn in the faster ones). The moving fog's random
 sprites are off in grove-fog and grove-rain (`movingfog=False`, which sets lx33's `GTASA_NO_MOVINGFOG`). `rand` is
@@ -1727,7 +1727,7 @@ and "worst region" is the largest difference of a 4x3 region's channel mean:
 | fx-darkness | the darkness filter and its radiosity | 0.8 | 1% | 38.7 | 0.3 | 0.3 | 0.2 / 0.3 |
 | fx-grain | `Grain(64)` alone | 9.2 | 10% | 25.8 | 2.7 | 0.7 | 2.6 / 0.8 |
 | fx-water | the underwater ripple and tint above water (`m_waterEnable`) | 4.0 | 5% | 28.1 | 1.1 | 0.8 | 1.4 / 0.9 |
-| fx-radiosity | `Radiosity` ("trails"): nearly nothing, as lx25 found (#4453) | 1.7 | 1% | 32.5 | 0.5 | 0.9 | 0.7 / 1.2 |
+| fx-radiosity | `Radiosity` ("trails"): nearly nothing, as lx25 found (sa_modern#4453) | 1.7 | 1% | 32.5 | 0.5 | 0.9 | 0.7 / 1.2 |
 | fx-cctv | the CCTV lines (**fixed**: 52.8 / 47% / PSNR 9.0 before) | 0.9 | 0% | 36.2 | 0.4 | 0.4 | 0.3 / 0.4 |
 | fx-fog | `CPostEffects::Fog` | 2.1 | 1% | 32.9 | 0.8 | 0.9 | 1.4 / 0.7 |
 | underwater | the sea off Santa Maria Beach, 3 m down, CJ swimming above: the camera's underwaterness turns on the ripple, its tint, the heat haze pass and the water fog | 1.8 | 0% | 39.3 | 0.9 | 0.7 | 0.5 / 0.5 |
@@ -1743,13 +1743,13 @@ and "worst region" is the largest difference of a 4x3 region's channel mean:
   patches. Not a renderer difference.
 - **The CCTV lines were a row low in the port, now fixed.** `CCTV()` draws 2-pixel quads at whole coordinates every
   4 rows. D3D9 covers rows 0-1, 4-5 and so on, and the port covered rows 1-2, 5-6. RWMBR's Im2D projection
-  (`baim2dgl.cpp`) shifts every vertex half a pixel, D3D9's pixel centres onto GL's (#4744). That puts a quad's edges
+  (`baim2dgl.cpp`) shifts every vertex half a pixel, D3D9's pixel centres onto GL's (sa_modern#4744). That puts a quad's edges
   exactly on GL's pixel centres, and GL resolves those ties the other way in a flipped target. The shift is now a 128th
   of a pixel less than half, so no edge falls on a centre and both rules give D3D9's rows. Texture coordinates move by
   under 1% of a texel. shadow-noon (8x8 0.9) and grove-hud (0.7) stayed as they were with the change.
 
 **The same scenes on real D3D9** (2026-12-02, lx43): the laptop's GTX 1050 (`gta_sa.exe`) and HD 630 (another name).
-The exe is `build.py --nonmatching --link7`'s at d9b0d1c11, with `scene-hook.patch` (#4793's radar hold, #4795's 15 s
+The exe is `build.py --nonmatching --link7`'s at d9b0d1c11, with `scene-hook.patch` (sa_modern#4793's radar hold, sa_modern#4795's 15 s
 settle). The port is the same commit's i386 GL build on llvmpipe. A is the D3D9 front buffer (`GTASA_SCENE_SHOT`), B
 the port's back buffer. The columns are as above, plus "NV/Intel", the 8x8 difference between the two GPUs:
 
@@ -1778,7 +1778,7 @@ the port's back buffer. The columns are as above, plus "NV/Intel", the 8x8 diffe
   in soft bright patches, which are the rain's own particles, not a post effect: the moving fog is off, and
   `CPostEffects::Render`'s rain grain is small. It grows with the frame rate (NVIDIA 90 fps, Intel 81, wine and the
   port on llvmpipe much lower), so it looks like the game's own frame-rate dependence and not a renderer
-  difference. It is: the port at the laptop's frame rates is as hazy (lx48, #4799, below).
+  difference. It is: the port at the laptop's frame rates is as hazy (lx48, sa_modern#4799, below).
 - **How the runs were made safe on a machine someone plays on.** The user plays the clang exe on the laptop, so their
   own user folder (and `gta_sa.set`) is there. The hook's new `$GTASA_SCENE_USERDIR` gives each run a user folder of
   its own, so the user's settings are neither read nor written. The harness records the user folder's and the
@@ -1787,7 +1787,7 @@ the port's back buffer. The columns are as above, plus "NV/Intel", the 8x8 diffe
   movies: before `$GTASA_SCENE_USERDIR`, the first attempts read the user's settings (1280x1024) and stalled on the
   intro's NVIDIA logo.
 
-**DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
+**DirectSound's levels and panning** (sa_modern#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
 On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
 no Stereo Mix, no setting changed). On Linux it runs on the port's `dsound_openal.cpp` and `dslevels.py` measures
 OpenAL Soft's wave writer. The setup is the game's: `InitialisePrimaryBuffer`'s listener (front +y, top -z, roll-off
@@ -1795,7 +1795,7 @@ OpenAL Soft's wave writer. The setup is the game's: `InitialisePrimaryBuffer`'s 
 noise at -30 dBFS RMS. The laptop has no free hardware 3D buffers, so software 3D is PC's path there; its speaker
 config is 0x140004 (stereo, wide). Levels are per channel, L / R, in dB against the source:
 
-| case | Windows DirectSound | the port before #4771 (OpenAL Soft, basic stereo) | the port since #4771 |
+| case | Windows DirectSound | the port before sa_modern#4771 (OpenAL Soft, basic stereo) | the port since sa_modern#4771 |
 |---|---|---|---|
 | 2D mono buffer, 0 mB | 0.0 / 0.0 | -4.5 / -4.5 | 0.0 / 0.0 |
 | 3D ahead, 10 m | -7.8 / -7.8 | -4.5 / -4.5 | -7.8 / -7.8 |
@@ -1806,10 +1806,10 @@ config is 0x140004 (stereo, wide). Levels are per channel, L / R, in dB against 
 | 3D 45° right, 10 m | -10.1 / -6.3 | -22.5 / 0.0 | -10.1 / -6.3 |
 | 3D ahead, 100 m | -7.8 / -7.8 | -4.5 / -4.5 | -7.8 / -7.8 |
 
-More cases, measured for #4771 on the same laptop with the same program, give the law its shape ("up" is the
+More cases, measured for sa_modern#4771 on the same laptop with the same program, give the law its shape ("up" is the
 listener's top, -z in the game's coordinates):
 
-| case | Windows DirectSound | the port since #4771 |
+| case | Windows DirectSound | the port since sa_modern#4771 |
 |---|---|---|
 | 3D 22.5° right, 10 m | -8.8 / -7.0 | -8.8 / -7.0 |
 | 3D 67.5° right, 10 m | -12.6 / -5.6 | -12.6 / -5.6 |
@@ -1837,30 +1837,30 @@ listener's top, -z in the game's coordinates):
   gives -4.9 dB in the near channel and nothing in the far one. Behind is the same as ahead (no front/back cue). At
   45° the split is -10.1 / -6.3, a gentle pan. Within the minimum distance (1 m) it pans less. `+x` is the right
   channel on both, and with roll-off 0 distance changes nothing on both.
-- **Before #4771 the port's 3D sounds were louder and panned harder.** They were 3.3 dB louder ahead and 4.9 dB louder at the side.
+- **Before sa_modern#4771 the port's 3D sounds were louder and panned harder.** They were 3.3 dB louder ahead and 4.9 dB louder at the side.
   At 45° the port is already almost fully to one side: -22.5 / 0.0 against Windows' -10.1 / -6.3. Behind is the same
   level (-7.9) on both. So against the 2D streams (the music and the radio, stereo 2D buffers), the port's sound
   effects sit about 3-5 dB louder than on PC, and more to one side.
   (lx21's earlier figures, -5 dB ahead and -0.8 / -15.3 at the side, came from a harness of its own; this table is
   the like-for-like one.)
-- **A mono 2D buffer** plays at unity on Windows and played at -4.5 dB in the port before #4771, which put it on
+- **A mono 2D buffer** plays at unity on Windows and played at -4.5 dB in the port before sa_modern#4771, which put it on
   `AL_DIRECT_CHANNELS_SOFT`, where a mono source is centred at -4.5 dB. The game's own 2D buffers are stereo (the
   streams), which the port plays at unity (Audio, above), so the game wasn't affected.
-- **DirectSound's law, as fitted (#4771):** constant power at -4.8 dB, the right channel taking (1 + t) / 2 of it and
+- **DirectSound's law, as fitted (sa_modern#4771):** constant power at -4.8 dB, the right channel taking (1 + t) / 2 of it and
   the left (1 - t) / 2. In the listener's horizontal plane t is the tangent of half the azimuth, x / (h + |y|) with h
   the horizontal distance (0 ahead and behind, 0.41 at 45°, 1 at 90°). Above or below, |z| adds a little to the
   denominator (0.0183 |z|): at 90° right and 45° up the far channel is at -25.4 dB, not silent. Within 2.5 m
   horizontally t shrinks in proportion (h / 2.5) at any azimuth, so at 0.5, 1, 1.5 and 2 m to the right the
   channels are 1.8, 3.7, 6.0 and 9.5 dB apart. Every 3D case above is within 0.2 dB of the law. The game never sets
   a minimum distance, so the 2.5 m is measured only at DirectSound's default of 1 m.
-- **The port pans as DirectSound since #4771.** `dsound_openal.cpp` gives each mono buffer to OpenAL Soft as stereo
+- **The port pans as DirectSound since sa_modern#4771.** `dsound_openal.cpp` gives each mono buffer to OpenAL Soft as stereo
   floats with its own gain per channel (`AL_DIRECT_CHANNELS_SOFT`, so OpenAL Soft pans nothing): a 3D buffer at
   `PanGains`' law from its position and the listener's (kept by the port, not OpenAL's listener), a 2D one at unity
   (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the send to FXSlot0 takes
-  the same samples, at EAX's level against them (#4923, "EAX's levels and width"). The port's column is
+  the same samples, at EAX's level against them (sa_modern#4923, "EAX's levels and width"). The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
-- **Measured again on main** (2026-12-03, snd1, at 1c264e669, after #4846's changes to `dsound_openal.cpp`):
-  `dslevels.py` gives the "since #4771" column again to 0.1 dB (2D 0.0 / 0.0; ahead -7.8 / -7.8; 90° right 10 m
+- **Measured again on main** (2026-12-03, snd1, at 1c264e669, after sa_modern#4846's changes to `dsound_openal.cpp`):
+  `dslevels.py` gives the "since sa_modern#4771" column again to 0.1 dB (2D 0.0 / 0.0; ahead -7.8 / -7.8; 90° right 10 m
   silent / -4.8; 90° left 10 m -4.8 / silent; behind -7.8 / -7.8; 90° right 1 m -10.0 / -6.4; 45° right -10.1 / -6.3).
 - **A sound that seems to swap speakers** (user, 2026-12-03: now and then, with different sounds). Not reproduced
   in the layer: on the wave writer, 40 short 3D sounds back to back on new buffers (as `CAEStaticChannel` makes one
@@ -1878,15 +1878,15 @@ listener's top, -z in the game's coordinates):
   game set Rooms of -1000 and -1200 mB (environments 2 and 4: a tail about 10 dB lower) and -10000 (none) for the
   rest. `GTASA_PORT_EAX=0` plays as PC
   without an EAX card; if the swapping goes with it, the reverb is the cause. **It did** (the user's A/B, 2026-12-03),
-  and #4923 fixed it (snd2): the reverb was 7.8 dB too loud against the direct sound, and its decorrelated tail swung
+  and sa_modern#4923 fixed it (snd2): the reverb was 7.8 dB too loud against the direct sound, and its decorrelated tail swung
   from speaker to speaker in the gaps between syllables. The send is now at EAX's level and the tails are narrowed
   (Audio, "EAX's levels and width"): a voice 3 m ahead in ROOM at -1000 mB had its gaps 11.8 dB under the direct
   sound with 31 of 89 blocks more than 3 dB to one side and 6 side changes in 1.3 s; now 15.4 dB under, 0 blocks and
   0 changes. The direct path never moved: with 15-20 cm of jitter a frame at the listener, 1 and 3 m ahead or 1 and
   2 m behind, EAX on or off, every 5 ms block of the direct sound stays within 0.5 dB of the middle.
 
-**grove-rain's haze goes with the frame rate, on PC as in the port** (#4799, lx48). On the laptop grove-rain was much
-hazier than the port and wine (#4798): frame means 137 (GTX 1050, 90 fps) and 125 (HD 630, 81 fps) against 96 and 103
+**grove-rain's haze goes with the frame rate, on PC as in the port** (sa_modern#4799, lx48). On the laptop grove-rain was much
+hazier than the port and wine (sa_modern#4798): frame means 137 (GTX 1050, 90 fps) and 125 (HD 630, 81 fps) against 96 and 103
 at 25-38 fps. It is PC's own code. `CWeather::AddRain` (`CWeather::Update`, once a frame) adds a `prt_sand2` haze
 sprite (alpha up to `Rain * 0.2`, life 5 s in effects.fxp) and `Rain * 5` drops of 15 + `Rain * 2` `prt_splash`
 splashes each, all once a frame, not by the time step. The particles live by the time step, so at 90 fps three times
@@ -1910,7 +1910,7 @@ that is the floor. At 30 fps it is 23-34, as far off as lx43's port and wine fra
 to the 30 fps one, so the extra haze is all `AddRain`'s particles. Above about 90 fps it stops growing. Not a renderer
 difference: compare grove-rain only at the same frame rate, and with `GTA_FIXES` off.
 
-**The rain's frame-rate fix** (#4799, lx49; asked for by the user). Under `GTA_FIXES` (the ports' default),
+**The rain's frame-rate fix** (sa_modern#4799, lx49; asked for by the user). Under `GTA_FIXES` (the ports' default),
 `CWeather::AddRain` adds its haze sprite and drops once per 2.0 of time step (1/25 s, the rate PC's default frame
 limiter gives: its 1000/30 ms wait plus the vsync flip land on 25 fps, as the port with the limiter on does) instead of
 once a frame, the fraction carried to the next frame, so the limiter's look is kept at every frame rate. The streaks
@@ -1926,11 +1926,11 @@ at each rate, lightning flashes (mean over 170) left out:
 | 103-108 (no limit) | 95.5 (90.0-120.3) | 131.5 (113.1-144.9) |
 
 With the fix the haze is the same from 25 fps to no limit (medians 95.5-98.1); without it, it grows with the frame
-rate as before. The laptop's D3D9 frames (#4798, 81 and 90 fps) were with PC's exe, so they keep the hazy look.
+rate as before. The laptop's D3D9 frames (sa_modern#4798, 81 and 90 fps) were with PC's exe, so they keep the hazy look.
 
 The gamma ramp, the last item, was judged fine by eye by the user (2026-12-03).
 
-### Every build and renderer against D3D9 (#4689)
+### Every build and renderer against D3D9 (sa_modern#4689)
 
 `side-by-side.py matrix` runs every scene with every build and renderer and compares each frame with the cl 13 exe's
 D3D9 under wine (`cl13-d3d9`: wined3d on llvmpipe, the same reference as above). The labels:
@@ -1938,13 +1938,13 @@ D3D9 under wine (`cl13-d3d9`: wined3d on llvmpipe, the same reference as above).
 - `clang-d3d9`, `clang-opengl`, `clang-vulkan`: the clang exe (`modern.py --link`, -O0) under wine. The hook's
   `$GTASA_SCENE_RENDERER` picks the renderer, `$GTASA_SCENE_NODIALOG` OKs the dialog and `$GTASA_SCENE_NOINTRO` skips
   the intro. Wine's Vulkan runs on lavapipe (`$GTASA_WINE_VK_DRIVER_FILES`, by default NixOS's x86-64 lvp ICD);
-- `clang-o2-*`: the same with `modern.py --link --opt`'s -O2 exe (#4714);
+- `clang-o2-*`: the same with `modern.py --link --opt`'s -O2 exe (sa_modern#4714);
 - `linux-gles2`, `linux-vulkan`: the port on Xvfb (llvmpipe, lavapipe; the sandbox hides `/dev/dri`);
 - `linux-gles2-gpu`, `linux-vulkan-gpu` (`--gpu`): the port on the machine's GPU with SDL's offscreen driver. The
   sandbox binds only `/dev/dri`, and Vulkan uses `$GTASA_GPU_VK_DRIVER_FILES` (here the i686 RADV ICD).
 
 The hook's "ready" line now carries the real frame rate (`GetTickCount`) over the second half of the 200 settling
-frames, with the frame limiter off from "applied" on. Since #4792 "ready" also waits for 15 s of game time after
+frames, with the frame limiter off from "applied" on. Since sa_modern#4792 "ready" also waits for 15 s of game time after
 "applied" (`$GTASA_SCENE_SETTLE_MS`), so a fast run is as settled as a slow one (below). The matrix keeps it beside each frame (`<scene>-<label>.fps`) and
 writes `matrix.md`. Vulkan runs write their shader flag sets (`-shaders.txt`, for `vkspirv.py --merge`). A frame
 already in `--out` is kept: `--again` retakes it, `--only` picks labels and `--table-only` only builds the table. The
@@ -1953,7 +1953,7 @@ it, while wined3d sends its ramp to the X screen, which Xvfb ignores. So they ar
 reference.
 
 **Results** (2026-12-02, rv14; 800x600, the 28 scenes; RX 5700 XT for the GPU runs). The cl 13 exe and `linux-gles2`
-were built at b5e3b39e5 and the rest at be6a2e7a2 (#4787's full SPIR-V table, #4714's -O2). Nothing between the two
+were built at b5e3b39e5 and the rest at be6a2e7a2 (sa_modern#4787's full SPIR-V table, sa_modern#4714's -O2). Nothing between the two
 commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR (dB) of the whole frame against `cl13-d3d9`:
 
 | scene | cl13-d3d9 | clang-d3d9 | clang-opengl | clang-vulkan | clang-o2-d3d9 | clang-o2-opengl | clang-o2-vulkan | linux-gles2 | linux-gles2-gpu | linux-vulkan | linux-vulkan-gpu |
@@ -1994,9 +1994,9 @@ commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR 
 - **The radar is missing** in grove-hud from the -O0 clang exe's Vulkan and the port's Vulkan on lavapipe (2.1-2.2).
   The -O2 clang exe on lavapipe, RADV and GL ES 2 all draw it. It isn't the renderer: the intro mission flashes the
   radar, drawn on 8 frames of 16, and the shot lands on whichever frame the build's speed gives (a -O0 port had no
-  radar on GL ES 2 either). The hook now stops the flashing (#4791), so these runs draw the radar.
+  radar on GL ES 2 either). The hook now stops the flashing (sa_modern#4791), so these runs draw the radar.
 - **The GPU runs were about 2 levels brighter** than the same build on llvmpipe, across the whole frame (1.3-3.4
-  against D3D9), on GL ES 2 and Vulkan alike (#4792). That came from the hook, not the GPU. The colour filter's extra
+  against D3D9), on GL ES 2 and Vulkan alike (sa_modern#4792). That came from the hook, not the GPU. The colour filter's extra
   multiplier (`CPostEffects::Render`'s `extraMultiplierLocal`) follows the player's lighting at 0.0005 per time step.
   The intro leaves it at 0.27 and noon wants the cap, 0.35, which takes 3.2 s of game time. With the frame limiter off,
   the 200 settling frames were 2 s at the GPU's 110 fps and 6 s at llvmpipe's 30-35. So the GPU frames were taken with
@@ -2022,9 +2022,9 @@ commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR 
   frame), underwater and fx-water (0.2-5.4: the ripple's phase), fx-night, infrared and grain (2.3-3.2: random grain)
   and fourdragons-env (0.1-2.1: the signs' lights blink). In each, the frames' channel means agree, and the difference
   pictures show displacement or noise, not a change of shade.
-- **Before #4787** (the first run, built at b5e3b39e5), the clang exe's Vulkan skipped the draws of 8 flag sets that
+- **Before sa_modern#4787** (the first run, built at b5e3b39e5), the clang exe's Vulkan skipped the draws of 8 flag sets that
   had no SPIR-V (`0200042a 02000430 02000431 0800042a 08000430 10000430 8200042b 8800042b`). The casino's and the
-  Flamingo's facades, the restaurant's walls and the Four Dragons' room were missing (12-124). With #4787's table no
+  Flamingo's facades, the restaurant's walls and the Four Dragons' room were missing (12-124). With sa_modern#4787's table no
   scene has a miss, and all of them match.
 
 Frame rates over the last 100 settling frames. They were taken in the sweep, with two or three runs at once on a shared
@@ -2070,7 +2070,7 @@ A quiet pass afterwards (one run at a time, load 2-3), on two scenes:
 
 In software every renderer is bound by the rasteriser. D3D9 (wined3d's GL on llvmpipe) is the fastest, RWMBR's GL
 is 15-30% behind it, and Vulkan on lavapipe is 30-50% behind in the open city but level with GL indoors. -O0 and -O2
-land within the run-to-run spread, as #4714 found. On the RX 5700 XT both of the port's renderers run at 105-134 fps
+land within the run-to-run spread, as sa_modern#4714 found. On the RX 5700 XT both of the port's renderers run at 105-134 fps
 (800x600, the hook's frame limiter off), and neither is ahead of the other.
 
 ## Sanitizers
@@ -2091,7 +2091,7 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
   `-fno-strict-return` is for), and that check can't go on.
 - Most reports are PC's own code doing what PC does: out-of-range enum values loaded from the data (`AssocGroupId`
   128-133), float-to-integer conversions out of range, misaligned reads of the sound banks and the script, reads past a
-  few arrays. #4427 has the first run's list, sorted into those, the port's own bugs (fixed, #5331) and the system
+  few arrays. sa_modern#4427 has the first run's list, sorted into those, the port's own bugs (fixed, sa_modern#5331) and the system
   libraries' noise. PC's are left as they are.
 - With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needs `detect_odr_violation=0`: tools/prefix-backend.py's
   renamed copies of the backends' objects each carry AddressSanitizer's module constructor, so the game's globals are
@@ -2105,12 +2105,12 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
 - Without sanitizers, the GL ES 2 and Vulkan builds grow by some 300-400 MB over the first 10-20 minutes of play and then
   level off (about 1.4 and 1.6 GB of address space). That isn't a leak: the backends' textures, buffers and pipelines
   stay bounded and every destroyed raster frees its texture; the growth is llvmpipe's and lavapipe's compiled shaders
-  and the streaming's working set warming up (#4427, leakA's measurements).
+  and the streaming's working set warming up (sa_modern#4427, leakA's measurements).
 
 ## Modding: the symbols file
 
 Each link of `gta_sa` writes `gta_sa.symbols.txt` next to it (a POST_BUILD step running `tools/linksymbols.py` on the
-ELF, #4750): every FUNC and OBJECT symbol its symbol table defines, one `address name` line each (a readable name
+ELF, sa_modern#4750): every FUNC and OBJECT symbol its symbol table defines, one `address name` line each (a readable name
 after a tab when llvm-cxxfilt is there), under a line naming the build:
 
 ```
@@ -2122,7 +2122,7 @@ after a tab when llvm-cxxfilt is there), under a line naming the build:
 The exe is a PIE, so the addresses are from base 0 and move by its load bias at run time: the main program's
 `dl_iterate_phdr` entry (its first) has it in `dlpi_addr`. The i386 and x86-64 builds have files of their own, with the
 same names (Itanium ones: the port's names are clang's, not the Windows exes'). A mod in a library given to the game
-with `LD_PRELOAD`, checked in both builds (#4750; in the sandbox, it calls `CGeneral::LimitRadianAngle` and reads
+with `LD_PRELOAD`, checked in both builds (sa_modern#4750; in the sandbox, it calls `CGeneral::LimitRadianAngle` and reads
 `CRenderer::ms_lodDistScale` and `gfFireFrequencyVariations` before `main`):
 
 ```c
@@ -2173,7 +2173,7 @@ A failure to write the file fails the build with the reason. The macOS bundle ha
 
 ## x86-64
 
-The macOS port (#4657) has to run 64-bit, so the Linux port builds for x86-64 too (#4659), as its testable first step.
+The macOS port (sa_modern#4657) has to run 64-bit, so the Linux port builds for x86-64 too (sa_modern#4659), as its testable first step.
 Same sources, same switches (`PLATFORM_LINUX`, `GTA_PORT`), its own build folder and its own libraries:
 
 ```sh
@@ -2188,9 +2188,9 @@ nix-shell nix/linux-port-shell.nix --arg x64 true --arg withXvfb true \
 approved packages (SDL2, Mesa/libglvnd, OpenAL Soft, libogg/libvorbis, FFmpeg) from nixpkgs' own x86-64 set in place of
 `pkgsi686Linux`. Elsewhere it's the distribution's ordinary (non-`:i386`) `-dev` packages and no multilib.
 
-What the 64-bit build stands on is #4421's: pointer-wide ids (`u_native`/`s_native`), the pools' slot sizes by pointer
+What the 64-bit build stands on is sa_modern#4421's: pointer-wide ids (`u_native`/`s_native`), the pools' slot sizes by pointer
 width, saves and file formats read and written in PC's 32-bit layouts (with `static_assert`s on each saved structure),
-no assembly. What #4659 added:
+no assembly. What sa_modern#4659 added:
 
 - **Win32's types as Win64's.** Linux is LP64 (`long` is 64-bit), Windows' 64-bit ABI LLP64. The stand-in `windows.h`
   spells `DWORD`, `LONG`, `ULONG` and `HRESULT` with `int` under `__LP64__`, so every structure the game shares with
@@ -2201,7 +2201,7 @@ no assembly. What #4659 added:
 - **RWMBR's `u_native`** (`OSWrapper/arch64define.h`) chose its 64-bit type on `__aarch64__`; it chooses on pointer width
   now, so the render queue's alignment and the render-state values keep whole pointers on x86-64 too.
 - **Pointer-to-int casts that clang refuses** (a cast to a smaller integer is an error in C++, a warning only under
-  MSVC's extensions): the remaining class-B sites of #4421 that its journals listed as harmless (the flicker phases and
+  MSVC's extensions): the remaining class-B sites of sa_modern#4421 that its journals listed as harmless (the flicker phases and
   random seeds from `this`, skidmark, water-cannon, light and sphere ids, `void *` callback data round trips, font
   alignment tests, cargen's index) take Android's forms (`(u_native)this`, `(uint32)(u_native)pData`); two were real:
   `CMemoryHeap::MoveMemory`'s alignment and `AEStaticChannel_PC`'s buffer arithmetic, which made pointers from a
@@ -2210,13 +2210,13 @@ no assembly. What #4659 added:
   the same bytes, counts and both exes.
 - **The car env map plugin's stream data** (`renderer/pipes/CustomCarEnvMapPipeline.cpp`): the DFF's 24 bytes end
   before the texture pointer, which sits at offset 24 with 64-bit pointers, as on arm64; the read sets it to NULL first,
-  as Android's does, or the first car crashed in `IsTextureUsingEnvMap2FX`. The write (#4668) keeps PC's 24 bytes too:
+  as Android's does, or the first car crashed in `IsTextureUsingEnvMap2FX`. The write (sa_modern#4668) keeps PC's 24 bytes too:
   the size callback says 24, and the pointer's low dword goes where PC's 32-bit pointer was (the game never writes a
   DFF; this is for tools). A material written by the x86-64 build has the same 24-byte chunks with the same floats as
   the i386 build's, all 136 of a police car's.
-- **The platform layer**: `osw_linux.cpp` kept gta_sa.set's file id in an `int` (it's a `FILE *` since #4433) and
+- **The platform layer**: `osw_linux.cpp` kept gta_sa.set's file id in an `int` (it's a `FILE *` since sa_modern#4433) and
   declared two `long` functions as `HRESULT`.
-- **A pad's stick held down on its own** (#4719): with any pad attached (a real one, or the tests' virtual pad), CJ ran
+- **A pad's stick held down on its own** (sa_modern#4719): with any pad attached (a real one, or the tests' virtual pad), CJ ran
   off by himself the moment play started, the movies were skipped, and a teleported player didn't stay put. The
   stand-in `dinput.h` spelled `DIPROP_RANGE` as DirectInput does, `*(const GUID *)4`, and `dinput_port.cpp`'s
   `SetProperty` compared the reference's address with it. Binding a reference to address 4 is undefined, and clang
@@ -2225,14 +2225,14 @@ no assembly. What #4659 added:
   scales to 16.4 (more than full travel) on the left stick's both axes. The property ids are real `GUID` objects now
   (`PortDIPropRange` ...), compared by address as before. `guiddef.h`'s `GUID` was 24 bytes under LP64 (`Data1` a
   64-bit `unsigned long`); it is 16 as on Windows, with a `static_assert`.
-- **UV animation's parametric frames** (#4719): the Four Dragons' neon signs (`sign_neondollar&star`, the lights'
+- **UV animation's parametric frames** (sa_modern#4719): the Four Dragons' neon signs (`sign_neondollar&star`, the lights'
   `ab_optilite`) stayed dark and still on x86-64. `RpUVAnimParamKeyFrameApply` (`plugin/uvanim/param.c`) and the
   SDK's `RpUVAnimParamKeyFrameToMatrixMacro` (used by `RpMaterialUVAnimApplyUpdate`) read the interpolated frame
   through `RpUVAnimKeyFrame`, whose data is at the interpolated frame's offset only with 4-byte pointers (8 and 8;
   12 and 16 with 8-byte ones), so each field came one float early (s0 read theta, the translation the skew). Under
   `GTA_PORT` they read `RpUVAnimInterpFrame`'s own data (the macro is given the address that puts its data there);
   the matching builds keep the original text.
-- **The replay's camera packet** (#4421, sanB): `CPacketCamera` holds the camera's `CMatrix`, 0x50 bytes and
+- **The replay's camera packet** (sa_modern#4421, sanB): `CPacketCamera` holds the camera's `CMatrix`, 0x50 bytes and
   8-aligned with 64-bit pointers, so its `m_vecPlayerCoors` sat at 0x58, past the packet's 0x58 bytes
   (`REPLAY_PACKET_CAMERA_SIZE`): the clock and weather packets recorded after it overwrote it. A replay's camera then
   looked at a point made of their bytes, and `TriggerPlayback` loaded the scene around it (`FindFirstFocusCoordinate`):
@@ -2249,7 +2249,7 @@ through the game's own save (`C_PcSave::SaveSlot`), gives two files with the sam
 same offsets; the i386 build loads the x86-64 build's save and the x86-64 build loads the i386 one's, each with the money
 and place as saved, and plays on (see the journal for the runs).
 
-**Saves with mission state** (#4668): the "Ryder" save holds the story's pickups, radar blips, the mission
+**Saves with mission state** (sa_modern#4668): the "Ryder" save holds the story's pickups, radar blips, the mission
 launcher's script locals and handles, garages and stored cars. Loaded and saved straight away by each build, the two
 files differ only in uninitialised padding (the save name's tail, structure padding the game never clears: PC's own
 save has junk there too) and timers, block by block: the scripts, pickups, radar, car generator and zone blocks are
@@ -2257,13 +2257,13 @@ identical, and the garages' differ only in padding. Each build then loaded the o
 second generation from its own save, the only extra differences are the script threads' wake times (the game timer at
 the save), and a run's repeat shows the same noise. A save made after the play test below (13 game hours on, after a
 death) loads in every build. The headless x86-64 build used to hang on it now and then in
-`CAudioEngine::InitialisePostLoading` (#4677): the bank loader's requests share one CD stream channel, and each one
+`CAudioEngine::InitialisePostLoading` (sa_modern#4677): the bank loader's requests share one CD stream channel, and each one
 polls the channel's status on its own, in slot order. So the loading tune's half could finish after the weapons bank
 that replaced it in slot 5, and overwrite it. That is a race PC has too, not a 64-bit issue, and the save only made it
 likelier. Under `GTA_FIXES` (a fix of PC's own bug, on in the ports by default), `readAudioStreams` reads the status once per pass and serves the requests oldest first
 (24 of 24 loads, against 4 hangs in 14 before).
 
-**A long play** (#4668), windowed on SDL's offscreen driver (no X server; llvmpipe), from the "Ryder" save, driven by
+**A long play** (sa_modern#4668), windowed on SDL's offscreen driver (no X server; llvmpipe), from the "Ryder" save, driven by
 an uncommitted debug hook that teleports the player and spawns vehicles (the cheat's `VehicleCheat`, then the warp
 into the driver's seat that `WARP_CHAR_INTO_CAR` uses): 9,300 frames through Grove Street (Infernus), Ganton (Rhino),
 San Fierro (NRG-500), the Las Venturas strip (quad), the LV airport (Hunter, Hydra), Ammu-Nation's interior, Dillimore
@@ -2277,7 +2277,7 @@ hold: not a 64-bit problem.
 
 ## arm64
 
-The macOS port runs on Apple Silicon, so the Linux port cross-compiles for aarch64 too (#4660), as the check that no
+The macOS port runs on Apple Silicon, so the Linux port cross-compiles for aarch64 too (sa_modern#4660), as the check that no
 x86-only code is left in a port build. Same sources and switches as x86-64, its own build folder:
 
 ```sh
@@ -2298,13 +2298,13 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=30
   `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
   linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
   a private requirement.
-- **The render queue backends** (#4685's symbol prefixes, `tools/prefix-backend.py`) are renamed with
+- **The render queue backends** (sa_modern#4685's symbol prefixes, `tools/prefix-backend.py`) are renamed with
   `llvm-nm`/`llvm-objcopy` (the shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the
-  build machine's `nm` and `objcopy` take only x86 objects: the cross build failed there from #4685 until #4719. The
-  sets were linked into one object with `-r` until #4764: LLVM 21.1's lld wrote some of that object's section symbols
-  as undefined, and the executable's link failed on symbols with no name from #4749 on. The shell has the
+  build machine's `nm` and `objcopy` take only x86 objects: the cross build failed there from sa_modern#4685 until sa_modern#4719. The
+  sets were linked into one object with `-r` until sa_modern#4764: LLVM 21.1's lld wrote some of that object's section symbols
+  as undefined, and the executable's link failed on symbols with no name from sa_modern#4749 on. The shell has the
   Vulkan loader, its headers and shaderc in their aarch64 builds too, so the Vulkan backend is linked beside GL ES 2's
-  (#4719). CI builds it (`build (aarch64)`), without starting it.
+  (sa_modern#4719). CI builds it (`build (aarch64)`), without starting it.
 - **`GTASA_PORT_ARCH=aarch64`:** no `-m32`/`-m64` and no `-msse2 -mfpmath=sse` (x86 options), and
   `-ffp-contract=off`, as clang fuses `a * b + c` into one `fmadd` on arm64 (one rounding where x86 has two). The
   compat header accepts `__aarch64__`, refuses a big-endian target (the game reads its files and saves in place), and
@@ -2326,16 +2326,16 @@ The audit (what is x86-only, and what each became):
 | `va_list` | `p2define.c`, `BugstarInterface.cpp` | standard `va_start`/`va_arg`/`vsprintf` only, nothing that takes it for a pointer |
 | `long double` | none | |
 | Fused multiply-add | all float code | `-ffp-contract=off` |
-| Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. So are (#4670) the health added to the stats when health is over the maximum (the health pickup in pickups.cpp, eating in `CStats::IncrementStat`: PC's wrap raises max health at once) and `DRAW_CORONA`'s id west or south of -3000 (script3.cpp). The others are times, sizes and counters that aren't negative, and colours: fxInfo.cpp's come from effects.fxp's keys, all 0 to 255, and Lines.cpp's interpolate between colours |
-| Float to an integer out of range | any | x86 gives 0x80000000 for a 32-bit integer and keeps the low bits of that for a narrower one, arm64 saturates (and NaN gives 0), and every clang (21-23, i386 and x86-64) vectorises some narrowing conversions with saturating packs (`cvttps2dq`, `packssdw`, `packuswb`). cl keeps the low bits of `__ftol2`'s 64-bit integer. Each conversion UBSan saw out of range with a finite value (#4427, ubG) goes through `dma.h`'s `ClFtol` under `GTA_PORT`, which gives PC's bits on every target: the decision makers' chances (500 and 1000 in a byte, saturated to 255 by the vectorised `CDecision::Set`), the compressed quaternions, translations and matrices, the health bytes, timecyc.dat's doubled alphas, cover and car generator headings, sound frequencies and play times, colours, the replay's packing and `TimeToLeaveLink` past 2^31. The NaN and infinity ones are left: they come only from positions that are already wrong (#5379), and narrower types get PC's 0 from x86 anyway |
+| Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. So are (sa_modern#4670) the health added to the stats when health is over the maximum (the health pickup in pickups.cpp, eating in `CStats::IncrementStat`: PC's wrap raises max health at once) and `DRAW_CORONA`'s id west or south of -3000 (script3.cpp). The others are times, sizes and counters that aren't negative, and colours: fxInfo.cpp's come from effects.fxp's keys, all 0 to 255, and Lines.cpp's interpolate between colours |
+| Float to an integer out of range | any | x86 gives 0x80000000 for a 32-bit integer and keeps the low bits of that for a narrower one, arm64 saturates (and NaN gives 0), and every clang (21-23, i386 and x86-64) vectorises some narrowing conversions with saturating packs (`cvttps2dq`, `packssdw`, `packuswb`). cl keeps the low bits of `__ftol2`'s 64-bit integer. Each conversion UBSan saw out of range with a finite value (sa_modern#4427, ubG) goes through `dma.h`'s `ClFtol` under `GTA_PORT`, which gives PC's bits on every target: the decision makers' chances (500 and 1000 in a byte, saturated to 255 by the vectorised `CDecision::Set`), the compressed quaternions, translations and matrices, the health bytes, timecyc.dat's doubled alphas, cover and car generator headings, sound frequencies and play times, colours, the replay's packing and `TimeToLeaveLink` past 2^31. The NaN and infinity ones are left: they come only from positions that are already wrong (sa_modern#5379), and narrower types get PC's 0 from x86 anyway |
 | Flush to zero | RenderWare's D3D9 device sets MXCSR.FTZ | not in the port on any architecture: PC's own float code was x87, which FTZ doesn't touch. arm64's counterpart is FPCR.FZ, for a denormal path that is ever slow on Apple Silicon; nothing measured needs it |
-| `%d` given a float | `Stats.cpp`'s weight in kilograms (`sprintf("%dkgs", inum1 * 0.4536f)`) | i386 passes the double on the stack and `%d` reads its low dword, which PC shows (a large or 0 number); x86-64 and arm64 pass it in a vector register and `%d` reads an unrelated integer register. Under `GTA_PORT` the low dword is passed as an int (#4670), so every target prints PC's number |
-| Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop. The fade thread's requests (`AESmoothFadeThread.cpp`) cross with no lock: a request's fields, then its state, read in that order by the other thread, which x86 keeps and arm64 needn't. Release and acquire fences there under `GTA_PORT` (#4427, armA) |
+| `%d` given a float | `Stats.cpp`'s weight in kilograms (`sprintf("%dkgs", inum1 * 0.4536f)`) | i386 passes the double on the stack and `%d` reads its low dword, which PC shows (a large or 0 number); x86-64 and arm64 pass it in a vector register and `%d` reads an unrelated integer register. Under `GTA_PORT` the low dword is passed as an int (sa_modern#4670), so every target prints PC's number |
+| Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop. The fade thread's requests (`AESmoothFadeThread.cpp`) cross with no lock: a request's fields, then its state, read in that order by the other thread, which x86 keeps and arm64 needn't. Release and acquire fences there under `GTA_PORT` (sa_modern#4427, armA) |
 | `realloc` moving a block | `FxMemoryPool_c::Optimise` | PC's heap shrinks in place; glibc under qemu-user moved the 1 MB pool (macOS's malloc can too) and the blueprints dangled: the ports leave it, as Android's empty Optimise does |
 
 Measured (2026-11-30): every unit compiles for aarch64 with no error and the game links, with SDL2, GL ES 2 (RWMBR),
 OpenAL and FFmpeg; the headless build runs under qemu-aarch64 in the sandbox: 3,000 and 8,000 frames into a new game (state 9),
-exit 0 both times. The windowed build (#4670) runs under qemu-aarch64 with no X server at all, on SDL's offscreen
+exit 0 both times. The windowed build (sa_modern#4670) runs under qemu-aarch64 with no X server at all, on SDL's offscreen
 video driver (EGL with aarch64 Mesa's llvmpipe, found through `__EGL_VENDOR_LIBRARY_FILENAMES`):
 
 ```sh
@@ -2348,9 +2348,9 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib:$M/lib,__EGL_VENDOR_LIBR
 It reports OpenGL ES 3.2 on llvmpipe, plays Logo.mpg and GTAtitles.mpg through FFmpeg with their sound (complete at
 15 s and 89 s), and loads, then crashes in state 8 in `CSprite2d::SetRenderState` under `CLoadingScreen::RenderSplash`
 (a splash sprite's texture pointer is bad), which neither the x86-64 windowed build nor the headless arm64 build does:
-#4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
+sa_modern#4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
 
-The Vulkan backend runs there too (#4719), on aarch64 Mesa's lavapipe: add
+The Vulkan backend runs there too (sa_modern#4719), on aarch64 Mesa's lavapipe: add
 `VK_DRIVER_FILES=$M/share/vulkan/icd.d/lvp_icd.aarch64.json` to `QEMU_SET_ENV` and set `GTASA_RENDERER=vulkan` (the
 game's own variables can be set outside `QEMU_SET_ENV`, which splits at commas: qemu-user passes the environment on).
 Measured (2026-12-01): `GTASA_PORT_RENDER_CHECK` makes the device, a 640x480 swapchain and its frame (`render check:
@@ -2359,7 +2359,7 @@ Grove Street at 1.8 fps (lavapipe under qemu) for 15 minutes with no crash.
 
 ## CI
 
-`.github/workflows/linux-port.yml` (#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
+`.github/workflows/linux-port.yml` (sa_modern#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
 `nix/linux-port-shell.nix` or the workflow, and by hand (`workflow_dispatch`), on `ubuntu-24.04`. It's separate from
 `verify.yml`, whose `gates` stays the one required check. No secrets and no game files: the SDK headers (RenderWare,
 EAX 4.0, DirectX) come from the public toolchain zip, checked against `tools/deps-zip.sha256`.
@@ -2367,10 +2367,10 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `tools/dep
 - `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
   (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
   -DGTASA_PORT_MOVIES=ffmpeg`), so a library that goes missing fails the configure rather than falling back to a null
-  layer, and `-DGTASA_PORT_VULKAN=on` (the Vulkan backend, #4687); `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
+  layer, and `-DGTASA_PORT_VULKAN=on` (the Vulkan backend, sa_modern#4687); `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
   `ubuntu:24.04` container with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
   `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
-  distribution; `build (x86-64, Ubuntu's packages)` (#4719): the same line's ordinary amd64 packages (no `:i386`, no
+  distribution; `build (x86-64, Ubuntu's packages)` (sa_modern#4719): the same line's ordinary amd64 packages (no `:i386`, no
   multilib, no `PKG_CONFIG_LIBDIR`) and `-DGTASA_PORT_ARCH=x86_64`. Both Ubuntu builds have the Vulkan backend
   (`libvulkan-dev libshaderc-dev mesa-vulkan-drivers`, `:i386` for i386; Ubuntu has shaderc in both). A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
   (`libglib2.0-dev:i386` needs an i386 `libglib2.0-dev-bin`, which isn't Multi-Arch: same). The line lacked
@@ -2382,22 +2382,22 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `tools/dep
   must have been made.
 - The SDL2 builds then run the **render check**, `port/linux/tools/render-check.sh`: `$GTASA_PORT_RENDER_CHECK` makes
   the game's window and its GL ES 2.0 context as the renderer does, prints GL's vendor, renderer and version, clears
-  and shows one frame, and exits 0 if GL reported no error (the same check as the macOS port's, #4679). It runs on
+  and shows one frame, and exits 0 if GL reported no error (the same check as the macOS port's, sa_modern#4679). It runs on
   SDL's offscreen video driver, so EGL with no X server, and must report Mesa's llvmpipe. Nix's Mesa isn't where
   libglvnd looks outside NixOS (`/run/opengl-driver`), so EGL is given its vendor file
   (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is. The nix builds
-  run it again with `GTASA_RENDERER=vulkan` (#4718): the window's Vulkan instance, the device the backend would take,
+  run it again with `GTASA_RENDERER=vulkan` (sa_modern#4718): the window's Vulkan instance, the device the backend would take,
   a swapchain on the offscreen driver's headless surface and one cleared, presented frame, on the nix shell's lavapipe
   (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too). The Ubuntu builds run
   it on Ubuntu's lavapipe (`/usr/share/vulkan/icd.d/lvp_icd.json`: Ubuntu's ICD files name no architecture) and on an
   Xvfb with SDL's X11 driver, since Ubuntu 24.04's SDL 2.30 has no Vulkan on its offscreen driver (2.32 has). After each check it
-  runs `gta_sa --diagnose` in the same environment, which must end in its summary with status 0 (#4745).
+  runs `gta_sa --diagnose` in the same environment, which must end in its summary with status 0 (sa_modern#4745).
 - Each job uploads `gta_sa` as an artifact, kept 7 days.
 
 Locally (with `bwrap` per the sandbox rule; neither needs a display):
 
 ```sh
-ctest --test-dir build/linux --output-on-failure    # the Win32 shim's handle test (#4758), the skin reinstance test (#4848)
+ctest --test-dir build/linux --output-on-failure    # the Win32 shim's handle test (sa_modern#4758), the skin reinstance test (sa_modern#4848)
 bash port/linux/tools/start-check.sh build/linux/gta_sa
 GTASA_START_ENV=__EGL_VENDOR_LIBRARY_FILENAMES=<Mesa>/share/glvnd/egl_vendor.d/50_mesa.json \
   bash port/linux/tools/render-check.sh build/linux/gta_sa
@@ -2422,16 +2422,16 @@ gcc and clang take.
 | DirectSound and EAX | 12 | 104 | Audio/ (101) |
 | movies (DirectShow, QuickTime, WMF) | 5 | 49 | osw.cpp (DirectShow movies), AudioFileQT and AEWMADecoder (user tracks) |
 | Direct3D 9 and RenderWare's D3D9 API | 55 | 6,230 | RW driver/d3d9 (3,019), matfx D3D9 (1,458), RwStuff (806), Pipes/MBR (506), skin2 D3D9 (267) |
-| `__asm` | 6 | 43 | RW cpuext.c, ssematml.c, skin2's ssematbl/x86matbl, d3d9device.c, osw.cpp: none left under `GTA_PORT` (#4472) |
+| `__asm` | 6 | 43 | RW cpuext.c, ssematml.c, skin2's ssematbl/x86matbl, d3d9device.c, osw.cpp: none left under `GTA_PORT` (sa_modern#4472) |
 | SEH (`__try`) | 0 | 0 | |
 | MSVC-isms (`__declspec`, `__int64`, CRT `_` names, pragmas) | 40 | 129 | spread out; the compat header covers them |
-| SecuROM/HASP | 1 | 1 | Main.cpp. HASP4's 77 functions are in asm/ (one file since #4820) and the SecuROM pass is post-link: neither is in the port |
+| SecuROM/HASP | 1 | 1 | Main.cpp. HASP4's 77 functions are in asm/ (one file since sa_modern#4820) and the SecuROM pass is post-link: neither is in the port |
 | other Win32 (COM, GDI, system info) | 23 | 332 | osw.cpp, RW d3d9, Audio |
 
 Also outside the compiled C:
 
 - RenderWare's `driver/common/*.asm`: `baprocfp`, `x86matml` and `x86matvc`. A `GTA_PORT` build needs none of them
-  (#4472): d3d9device.c takes RenderWare's own C multiplies and the MXCSR intrinsics instead.
+  (sa_modern#4472): d3d9device.c takes RenderWare's own C multiplies and the MXCSR intrinsics instead.
 - `win/gta_sa.rc`, the resources.
 
 ### The platform units, by area
@@ -2447,7 +2447,7 @@ changed in src/](#what-phase-1-changed-in-src), phase 2 StencilShadows.cpp).
 | user tracks | AEWMADecoder, AudioFileQT (AEUserRadioTrackManager only without FFmpeg) | `audio/usertracks_ffmpeg.cpp`'s decoders on FFmpeg, PC's player and scan as they are ([User tracks](#user-tracks)) |
 | Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
 | RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
-| x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
+| x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (sa_modern#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
 
 ## Android's counterparts
 
@@ -2504,21 +2504,21 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 **Shaders** (`RWMBR/SDK/rq/es2/RQES2ShaderBuilder.cpp`; PC's truth is D3D9's fixed function plus PC's pipelines)
 
 1. **2D "gamma" boost**, `fcolor += fcolor*0.5` (:137). It's switched on around the HUD, fonts and messages (`Main.cpp`
-   820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing. Done (#4453): `emu_GammaSet` is empty and
+   820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing. Done (sa_modern#4453): `emu_GammaSet` is empty and
    the shader has no such line.
 2. **Lit vertex colour ×1.5 and `CAMERANORMALS` ambient ×1.5** (:361, :389). PC values (×1), checked against D3D9's
-   lighting. Done (#4602): D3D9's lighting.
+   lighting. Done (sa_modern#4602): D3D9's lighting.
 3. **Mobile specular**, `pow(...,10/9)*EnvMapCoefficient*2`, and skin specular ×0.125 (:401-417). Exclude, or match
-   PC's car specular (`CustomCarEnvMapPipeline.cpp`). Done (#4602): excluded.
-4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude. Done (#4602): excluded.
-5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does. Done (#4580).
-6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0. Done (#4453): `texture2D` with no bias, and no
+   PC's car specular (`CustomCarEnvMapPipeline.cpp`). Done (sa_modern#4602): excluded.
+4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude. Done (sa_modern#4602): excluded.
+5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does. Done (sa_modern#4580).
+6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0. Done (sa_modern#4453): `texture2D` with no bias, and no
    enhanced detail (`emu_TexturingSetEnhancedDetail` is empty).
-7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog. Done (#4602): D3D9's linear fog over the depth.
+7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog. Done (sa_modern#4602): D3D9's linear fog over the depth.
 8. **Detail textures** from the texture database (`driver/mbr/barstate.cpp:169`) and the **water detail shader**
    (`SHADERFLAG_WATER`, `emu_SetWater`, `Vehicles/WaterLevel.cpp` 1042/1191). Exclude: PC's `CWaterLevel` rendering.
-   Done (#4453): `emu_SetWater` and `emu_TextureSetDetailTexture` set nothing, and the shaders have neither branch.
-9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced. Done (#4453): 24-bit
+   Done (sa_modern#4453): `emu_SetWater` and `emu_TextureSetDetailTexture` set nothing, and the shaders have neither branch.
+9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced. Done (sa_modern#4453): 24-bit
    depth, packed depth-stencil and RGBA8 render targets always (GL ES 3.0's core), none of the Adreno 320, Mali,
    slow-GPU, low-memory or Qualcomm branches; the texture compression extensions are still read.
 
@@ -2529,7 +2529,7 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
     (`Init_overlay.cpp` 1676-1701, ×0.67). It also adds a pause desaturate and blur, and a brightness slider. Exclude;
     PC's `CPostEffects::Render` (`src/Game/Core/Main.cpp:674`, `PostEffects.cpp`'s `ColourFilter`, `Radiosity`,
     `HeatHazeFX`, `Grain`). Glue: the GL driver has to give PC's camera-texture raster (a copy of the back buffer),
-    as D3D9's does. Done (#4645, #4453): PC's `CPostEffects::Render` runs as it is, on the GPU copy into the front
+    as D3D9's does. Done (sa_modern#4645, sa_modern#4453): PC's `CPostEffects::Render` runs as it is, on the GPU copy into the front
     buffer, an X8R8G8B8 camera texture as on D3D9 ([The renderer](#the-renderer-portlinuxrenderer)).
 11. **Brightness slider on the timecycle's ambient** (`TimeCycle.cpp:675`). Exclude: PC's gamma/brightness
     preference.
@@ -2593,19 +2593,19 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 **Audio**
 
 40. **22050 Hz context** (`AEAudioHardwarePC.cpp:116`). PC's 48000 Hz primary buffer and 44100 Hz channels
-    (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810). Done (#4454): a 48000 Hz device, the banks' own rates.
+    (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810). Done (sa_modern#4454): a 48000 Hz device, the banks' own rates.
 41. **Listener gain 0.5** and `AL_NONE` distance model. PC's level (1.0), checked for loudness against the Windows
-    build. The gain is 1 (#4454); the levels and panning are measured on Linux ([Audio](#audio-portlinuxaudio),
-    #4631), the comparison with Windows' DirectSound is #4651.
-42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones. Done (#4454): 48 software ones.
+    build. The gain is 1 (sa_modern#4454); the levels and panning are measured on Linux ([Audio](#audio-portlinuxaudio),
+    sa_modern#4631), the comparison with Windows' DirectSound is sa_modern#4651.
+42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones. Done (sa_modern#4454): 48 software ones.
 43. **MP3 banks and tracks** (`AEMP3BankLoader`, `AEMP3TrackLoader`, `AEMP3Decoder`). Exclude: PC's
-    `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Done (#4454): PC's loaders and channels as
+    `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Done (sa_modern#4454): PC's loaders and channels as
     they are, on OpenAL callback buffers.
 44. **No EAX.** Glue: OpenAL Soft's EFX reverb set to what `InitialiseEAX` asks (`src/Game/Audio/AEAudioHardwarePC.cpp:65`),
-    or a documented loss (#4455). Done (#4455): PC's EAX 4.0 properties on an EFX EAX reverb and the sources' sends.
+    or a documented loss (sa_modern#4455). Done (sa_modern#4455): PC's EAX 4.0 properties on an EFX EAX reverb and the sources' sends.
 45. **HRTF and OpenSL pause.** Exclude.
 46. **`MS_Autotune`, `MS_SFXVolume`, `MS_MusicVolume`.** PC's frontend preferences.
-47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted. Done (#4460):
+47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted. Done (sa_modern#4460):
     PC's player on FFmpeg's decoders ([User tracks](#user-tracks)).
 
 **What to take from Android:**
@@ -2629,10 +2629,10 @@ shell's binary cache, none of them in the tree.
 | libogg + libvorbis (vorbisfile) | PC's streams (AEVorbisDecoder, the stream thread) | no (Android uses MP3) | BSD-3-Clause | `libvorbis-dev:i386 libogg-dev:i386`; Fedora `libvorbis-devel.i686`; Arch `lib32-libvorbis`; Nix `pkgsi686Linux.libvorbis` |
 | a movie decoder for MPEG-1 (`movies/Logo.mpg`, `GTAtitles.mpg`): pl_mpeg (one header), or FFmpeg's libavcodec/libavformat | osw.cpp's DirectShow movies | no (`AND_PlayMovie`; its Linux port stubs it) | pl_mpeg MIT, vendored; FFmpeg LGPL-2.1+ | pl_mpeg: none needed; FFmpeg `libavcodec-dev:i386` (Debian), `lib32-ffmpeg` (Arch) |
 | (optional) mpg123 or dr_mp3 | MP3 user tracks, in place of QuickTime | yes (mpg123 1.13.3) | LGPL-2.1 / public domain | `libmpg123-dev:i386`, `lib32-mpg123` |
-| zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
+| zlib, libpng, libjpeg | already in the tree from their original releases (sa_modern#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
-| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev:i386` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
+| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, sa_modern#4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev:i386` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, sa_modern#4683; not the validation layers) |
 | (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
@@ -2682,7 +2682,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Port the CD stream to a pthread reader (eecdstream_osw.cpp).
 - Make every `RwFopen`/`CFileMgr` path case-insensitive (`ResolvePath`).
 - Link a first executable with the renderer and audio stubbed: the game runs headless to its first frame.
-- Link SDL2 and run windowed into the front end (#4448, done: [Where it stands](#where-it-stands-2026-11-30-phase-1-the-platform-layer-first-link)).
+- Link SDL2 and run windowed into the front end (sa_modern#4448, done: [Where it stands](#where-it-stands-2026-11-30-phase-1-the-platform-layer-first-link)).
 - With gcc, fix TaskSeekEntity.h's templates. Only in a way that's free for the matching build: those headers'
   symbol counts are count-fragile (EventHandler.cpp 4c2610), so if no free way exists, gcc stays unsupported and clang
   is the port's compiler.
@@ -2691,25 +2691,25 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 
 - Bring `RWMBR/SDK/driver/mbr`, `rq`, `rq/es2` and `gl2toes2` in as `port/linux/renderer/` (or `src/RenderWare/driver/gl`
   under the switch), on PC's RenderWare 3.6 core (`src/RenderWare/src`, `world`, `plugin`) in place of
-  `driver/d3d9`. **Done for the device, rasters, textures, Im2D and the swap (#4449: the front end draws), and for
-  the world's and atomics' pipelines, lights and Im3D (#4578: the world draws).**
+  `driver/d3d9`. **Done for the device, rasters, textures, Im2D and the swap (sa_modern#4449: the front end draws), and for
+  the world's and atomics' pipelines, lights and Im3D (sa_modern#4578: the world draws).**
 - Decide the public headers: the SDK's d3d9 `rwcore.h`/`rpworld.h`, or a port set with the GL platform's sections. The
-  game's pipelines read D3D9's instancing structures from them. **The SDK's d3d9 ones (#4449).** The default
-  pipelines don't need a port set (#4578): no generic unit reads `RxD3D9ResEntryHeader` or `RxD3D9InstanceData`; only
-  skin2's `skind3d9plain.c` (#4450) and the game's Pipes/MBR (#4451), which are rewritten on the GL ones anyway.
+  game's pipelines read D3D9's instancing structures from them. **The SDK's d3d9 ones (sa_modern#4449).** The default
+  pipelines don't need a port set (sa_modern#4578): no generic unit reads `RxD3D9ResEntryHeader` or `RxD3D9InstanceData`; only
+  skin2's `skind3d9plain.c` (sa_modern#4450) and the game's Pipes/MBR (sa_modern#4451), which are rewritten on the GL ones anyway.
 - Rewrite matfx's and skin2's D3D9 pipelines on the GL ones (Android's `plugin/matfx/mbr`, `plugin/skin2/mbr`).
-  **Done (#4450): peds and CJ draw skinned.**
+  **Done (sa_modern#4450): peds and CJ draw skinned.**
 - Rewrite `src/Game/Pipes/MBR` (four units), `d3d9raster.c`, `d3d9texdic.c`, `TexturePool.cpp`, `RwCam.cpp`,
   `StencilShadows.cpp` and Main.cpp's D3D9 calls on `emu_*`, keeping PC's logic: CPU prelit lerp, PC's env map, PC's
-  post effects with a back-buffer copy, stencil shadows. **Done (#4451)**: the three pipelines are PC's on RWMBR's
-  (#4628; CustomPipelinesCommon.cpp is D3D9 calls only), StencilShadows.cpp and RwCam.cpp compile as they are
-  (#4639; RwCam's `CameraSize` needed RWMBR's camera lock to follow the raster's width, #4637), and Main.cpp's one D3D9
+  post effects with a back-buffer copy, stencil shadows. **Done (sa_modern#4451)**: the three pipelines are PC's on RWMBR's
+  (sa_modern#4628; CustomPipelinesCommon.cpp is D3D9 calls only), StencilShadows.cpp and RwCam.cpp compile as they are
+  (sa_modern#4639; RwCam's `CameraSize` needed RWMBR's camera lock to follow the raster's width, sa_modern#4637), and Main.cpp's one D3D9
   call, the gamma ramp, has a device ([Gamma](#gamma)). Kept as stand-ins, each for a reason:
   - `d3d9raster.c` and `d3d9texdic.c` are RenderWare's D3D9 raster driver and native-texture stream code (the SDK's
     files, changed for the game and built with it: rasters on `IDirect3DTexture9`/surfaces, `_rwD3D9NativeTextureRead`
     and `Write`). Compiling them would mean emulating D3D9's textures, surfaces and locks under them; RWMBR's raster
     driver is the port's device as the rest of `driver/d3d9` is RWMBR's, and it follows these files' semantics instead
-    (#4579: their formats, lock layout, mips and d3d9convrt.c's conversions), and `texcreate.cpp` reads PC's D3D9
+    (sa_modern#4579: their formats, lock layout, mips and d3d9convrt.c's conversions), and `texcreate.cpp` reads PC's D3D9
     native textures as `_rwD3D9NativeTextureRead` does. Writing a TXD (`_rwD3D9NativeTextureWrite`) isn't done by the
     game.
   - `TexturePool.cpp` pools `IDirect3DTexture9`s and `IDirect3DIndexBuffer9`s for reuse, filled only by d3d9raster.c's
@@ -2721,51 +2721,51 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Apply the shader edits in [What not to take from Android](#what-not-to-take-from-android).
 - Load textures through `_rwOpenGLNativeTextureReadD3D9` from PC's TXDs.
 - RenderWare's asm (`cpuext.c`, `ssematml.c`, `driver/common/*.asm`) has its C and intrinsic forms under `GTA_PORT`
-  (#4472). cpuext.c's `_rwCPUGetOSName` (Win32's `GetVersionEx`) needs no Linux form: nothing calls it.
+  (sa_modern#4472). cpuext.c's `_rwCPUGetOSName` (Win32's `GetVersionEx`) needs no Linux form: nothing calls it.
 
 ### Phase 3: audio (2–3 weeks)
 
-- Done (#4454), another way than planned: PC's own `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`,
+- Done (sa_modern#4454), another way than planned: PC's own `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`,
   `AEStreamingChannel` and `AESmoothFadeThread` on a DirectSound subset over OpenAL, with Android's mapping and PC's
   numbers (audio items 40-46; see [Audio](#audio-portlinuxaudio)). Was: bring Android's `OALManagement` and its
   OpenAL forms of those classes in under the switch.
 - Keep PC's bank and track loaders and the Vorbis decoder.
-- EAX becomes EFX, or a documented loss. Done (#4455): PC's EAX properties on EFX; the radio's bass EQ is DirectSound's
-  ParamEq on the stream's samples (#4631).
-- User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder. Done (#4460), on FFmpeg (the user's
+- EAX becomes EFX, or a documented loss. Done (sa_modern#4455): PC's EAX properties on EFX; the radio's bass EQ is DirectSound's
+  ParamEq on the stream's samples (sa_modern#4631).
+- User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder. Done (sa_modern#4460), on FFmpeg (the user's
   ruling): PC's own player, scan and tracks files, with QuickTime's and Windows Media's decoders on FFmpeg; the
   folder is `User Tracks/` in the user folder ([User tracks](#user-tracks)).
 
-### Phase 4: input (done, #4461: see [Input](#input))
+### Phase 4: input (done, sa_modern#4461: see [Input](#input))
 
 - SDL2 keyboard and mouse into PC's `CPad` (osw.cpp's DirectInput mouse and keyboard reads).
 - SDL joysticks into `DIJOYSTATE2`-shaped state for `CControllerConfigManager`, so PC's bindings and menu work as they
   are.
-- Only game controllers offered as pads (#4644); hot-plug with the saved joypad bindings put back (#4641).
+- Only game controllers offered as pads (sa_modern#4644); hot-plug with the saved joypad bindings put back (sa_modern#4641).
 
-### Phase 5: movies (done, #4462: see [Movies](#movies-portlinuxmovie))
+### Phase 5: movies (done, sa_modern#4462: see [Movies](#movies-portlinuxmovie))
 
 `Logo.mpg` and `GTAtitles.mpg` through FFmpeg (the user's choice over pl_mpeg), on a DirectShow subset under osw.cpp's
 own player: the frames as a RenderWare texture drawn by the renderer, the sound through the port's DirectSound on
 OpenAL, skipped on a key, a click or a pad button as PC's are.
 
-### Phase 6: files, data and configuration (done, #4463: see [Folders](#folders))
+### Phase 6: files, data and configuration (done, sa_modern#4463: see [Folders](#folders))
 
 - The game folder is `--data`, `GTASA_DATA` or the working directory.
 - User files go in `$XDG_DATA_HOME/gtasa-pc`: saves (PC's "GTA San Andreas User Files"), `gta_sa.set`, screenshots and
   user tracks.
 - The registry's settings go in an ini file there.
 - Paths without case everywhere, including RenderWare's file system and the IMG archives' names.
-- Phase 3 reads the user tracks themselves (#4460: `AEUserRadioTrackManager`'s scan of `User Tracks/` and its
+- Phase 3 reads the user tracks themselves (sa_modern#4460: `AEUserRadioTrackManager`'s scan of `User Tracks/` and its
   `sa-ufiles.dat`/`sa-utrax.dat`, which it writes there too).
 
-### Phase 7: testing on Linux with the user's game files (done under wine; a real Windows machine's checks are #4735)
+### Phase 7: testing on Linux with the user's game files (done under wine; a real Windows machine's checks are sa_modern#4735)
 
 - A Linux version of `tools/playtest.py`'s frame checks.
 - Screenshots of fixed scenes, compared with the Windows exe under wine, to keep the visuals PC's: done for six
-  scenes, then thirteen (#4464, #4624, #4615, #4580: [Side by side with the Windows build](#side-by-side-with-the-windows-build-4464));
-  they match under wine. Against a real D3D9 driver: #4735.
-- A save made on Windows loads on Linux and back. Both are 32-bit, so the layouts match (#4464: see the same section).
+  scenes, then thirteen (sa_modern#4464, sa_modern#4624, sa_modern#4615, sa_modern#4580: [Side by side with the Windows build](#side-by-side-with-the-windows-build-4464));
+  they match under wine. Against a real D3D9 driver: sa_modern#4735.
+- A save made on Windows loads on Linux and back. Both are 32-bit, so the layouts match (sa_modern#4464: see the same section).
 
 ### Risks
 

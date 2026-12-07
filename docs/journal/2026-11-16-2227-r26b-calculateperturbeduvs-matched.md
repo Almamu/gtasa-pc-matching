@@ -1,4 +1,4 @@
-# 2026-11-16: 8149e0 CalculatePerturbedUVs matched (FAKEMATCH #2951); 754e20 first checks
+# 2026-11-16: 8149e0 CalculatePerturbedUVs matched (FAKEMATCH sa_modern#2951); 754e20 first checks
 
 **Done:** matched `CalculatePerturbedUVs` (8149e0) against rpmatfx.lib's effectPipesD3D9.obj, which is byte-identical
 to the exe. The frame log hook (ida/vc6frame2/kit/hk6.py) on our compile and the SDK's slot map (smap2.py) showed the
@@ -6,7 +6,7 @@ gap was scopes, not reference counts. In order: du/dv as one RwV2d (the SDK's 8-
 texCoords1, texCoords2 and scale at function scope (321 -> 36 lines, every one of the 34 slots the SDK's); the
 texture coordinates' search assigning data, type, stride (31); brackets in `(d.x * factor) + texCoords.u` (29) and in
 `scale = (texCoords2.v - texCoords.v)` (16); normal declared in each triangle loop's body (13); and the non-indexed
-block normalising its light vector through a `recip` of its own (0, tagged FAKEMATCH #2951; the macro takes the
+block normalising its light vector through a `recip` of its own (0, tagged FAKEMATCH sa_modern#2951; the macro takes the
 reciprocal's variable as a parameter). The function is now `static`, as in the SDK object.
 
 **754e20 first checks:** the SDK object (rpworld.lib's d3d9vertexdeclaration.obj) is byte-identical to the exe. With

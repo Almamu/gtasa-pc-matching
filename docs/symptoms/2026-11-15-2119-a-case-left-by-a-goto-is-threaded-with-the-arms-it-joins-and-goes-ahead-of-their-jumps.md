@@ -16,4 +16,4 @@ the AI_SIDE `nChooseLR == 1` arm's (`merge tail ... at@6828 ... swapped=1`), but
 after it, so FIXED_RHS's copy followed FIXED_LHS's `jmp` and was swapped away (rule 2). With FIXED_RHS also written
 ahead of FIXED_LHS, FIXED_LHS's copy is merged first, FIXED_RHS's starts right after the table jump and is kept, and
 the function matches. A goto in both fixed cases kept FIXED_LHS's copy instead (3 bytes). Both the goto and the case
-order are invented text: FAKEMATCH (#2686).
+order are invented text: FAKEMATCH (gtasa-windows-matching#5).

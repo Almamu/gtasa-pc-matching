@@ -20,7 +20,7 @@
     Maths.h's constant there, as gamelogic.cpp's does.
   - `CAutomobile::GetCarRoll` (6a6010): `fRoll = RADTODEG(CMaths::ATan2(...)); return fRoll;` (11795, 11797);
     `TellPlaneToGoToCoors` (6a2470): Android's `MAX`, which removes the inlined Max line-diff showed.
-- `CWaterLevel::TestTriangleToGetWaterLevel`'s FAKEMATCH (#2503) stays: in place `(1.0f - AlongX)` is 76 bytes off
+- `CWaterLevel::TestTriangleToGetWaterLevel`'s FAKEMATCH (sa_modern#2503) stays: in place `(1.0f - AlongX)` is 76 bytes off
   (Android's early returns and a tail in each arm, which the rows support as their tails have line 0, 90); its note now
   records the columns.
 

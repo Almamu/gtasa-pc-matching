@@ -1,4 +1,4 @@
-# 2026-12-01: the clang-built Windows exe links and plays (rv2, #4684, #3741)
+# 2026-12-01: the clang-built Windows exe links and plays (rv2, sa_modern#4684, sa_modern#3741)
 
 **Done:**
 
@@ -10,7 +10,7 @@
   libsource.py's patches applied. The deps' libraries are searched as LINK searches them.
 - **CRT: VC7's LIBCMT/LIBCPMT** (plus OLDNAMES), as in the cl 13 link. modern.py's C++ flags already keep clang's
   objects to what VC7's runtime has. A modern CRT would mean compiling every file against MSVC's STL/UCRT headers
-  (#4559) and a download, and the 32-bit build doesn't need either. The objects' own `/DEFAULTLIB` (clang writes
+  (sa_modern#4559) and a download, and the 32-bit build doesn't need either. The objects' own `/DEFAULTLIB` (clang writes
   `libcmt.lib` in lower case) are dropped, and the libraries are given by path.
 - **Linker: lld-link 21.1.8**, the same LLVM as the devenv's clang. It's in the nix store, and `devenv.nix` now lists
   `llvmPackages.lld`. Nothing was downloaded.
@@ -21,7 +21,7 @@
   Linux port. `wincrt0.obj` is given first, because lld-link otherwise pulls LIBCMT's `crt0.obj` for `__amsg_exit`
   before it looks for the entry point. modern.py's case-insensitive header overlay now handles subfolders too
   (`<sys/types.h>` for libpng): it used to give nested folders by full path, which matched nothing.
-- `modernlink.EXTRA_UNITS` / `EXTRA_INCLUDES` are where the OpenGL and Vulkan renderer units go (#4685-#4688).
+- `modernlink.EXTRA_UNITS` / `EXTRA_INCLUDES` are where the OpenGL and Vulkan renderer units go (sa_modern#4685-#4688).
   modern.py compiles and links them after `src/`.
 
 **Verified:** see the PR (playtests under wine with a fresh prefix in the scratchpad, its own Xvfb, ALSA null).

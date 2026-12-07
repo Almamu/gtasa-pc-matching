@@ -1,4 +1,4 @@
-# 2026-11-07: CAEPedAudioEntity, twelve of eighteen (#124)
+# 2026-11-07: CAEPedAudioEntity, twelve of eighteen (sa_modern#124)
 
 **Done:** `Initialise`, `UpdateJetPack` (`sub_4e0ee0`), `StopJetPackSound`, `Terminate`, `HandleSkateEvent`,
 `HandleLandingEvent`, `HandlePedSwing`, `HandleSwimSplash`, `HandleSwimWake`, `TurnOnJetPack`, `TurnOffJetPack` and

@@ -1,4 +1,4 @@
-# 2026-11-30: (mwep) magic numbers: weapons (#4499, part of #4452)
+# 2026-11-30: (mwep) magic numbers: weapons (sa_modern#4499, part of gtasa-windows-matching#32)
 
 ## Done
 

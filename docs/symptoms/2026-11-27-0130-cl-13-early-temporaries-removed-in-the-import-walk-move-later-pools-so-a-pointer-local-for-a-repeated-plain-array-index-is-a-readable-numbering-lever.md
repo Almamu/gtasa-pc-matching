@@ -4,10 +4,10 @@ Family: locals
 
 **Symptom:** a cl 13 function matches only with a pad of unused locals that moves C2's late pool boundaries, and
 every readable form tried adds or removes too few symbols. The proof said that early (c0) temporaries don't matter for
-the target's numbers. CTrain::DoTrainGenerationAndRemoval (6f7900, #2101) had a 20-local count pad, and the
+the target's numbers. CTrain::DoTrainGenerationAndRemoval (6f7900, sa_modern#2101) had a 20-local count pad, and the
 search-and-fill loop's late number had to be at most 682 (the rank wrap).
 
-**Try:** name a repeated plain-array address with a pointer local. c13 (#4213, 2026-11-26, which closed #2101) re-ran
+**Try:** name a repeated plain-array address with a pointer local. c13 (sa_modern#4213, 2026-11-26, which closed sa_modern#2101) re-ran
 c2b2's pool-hooked replay (kit in zsrv's scratch `fm/c13/k2`) and found the assumption was half right:
 
 - Early temporaries *added at the top* don't move the late pools (c2a's measurement still holds there).
@@ -41,13 +41,13 @@ comment says.
 
 **Also corrected (c13):**
 - **The inliner's frequencies for a `while`.** `while (i < N) { ...; i++; }` with a `break` isn't a `for`. Measured on
-  #2303's side loop, its body runs about 9.5 times the entry's frequency (a `for`'s 5), and the code after it gets no
+  gtasa-windows-matching#2's side loop, its body runs about 9.5 times the entry's frequency (a `for`'s 5), and the code after it gets no
   exit leak: 3.6 times colder than after the `for`, as after a do-while
   ([11-13-0801](2026-11-13-0801-the-inline-weight-is-the-cost-over-the-blocks-frequency-and-a-for-leaks-its-loop.md)).
   `for (...; i < 4 && !bDone; i++)` without the `break` is 1.17 times hotter after the loop.
-- Android's `if (!x) continue;` and a wrapping `if (x) { }` give identical frequencies (#2820).
-- #2303 has no single cooling factor that fits: the car arm and the bNearestCoors block share f = 0.1133, and need
+- Android's `if (!x) continue;` and a wrapping `if (x) { }` give identical frequencies (gtasa-windows-matching#10).
+- gtasa-windows-matching#2 has no single cooling factor that fits: the car arm and the bNearestCoors block share f = 0.1133, and need
   g <= 0.285 and g > 0.415.
 
-#2104, #2303, #2820, #2672 and #2686 stay as they were, with each assumption marked confirmed, contradicted or
-untested on its issue. #2104 has no plain-array repeat to name.
+gtasa-windows-matching#1, gtasa-windows-matching#2, gtasa-windows-matching#10, gtasa-windows-matching#4 and gtasa-windows-matching#5 stay as they were, with each assumption marked confirmed, contradicted or
+untested on its issue. gtasa-windows-matching#1 has no plain-array repeat to name.

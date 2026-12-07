@@ -1,4 +1,4 @@
-# CAEScriptAudioEntity's constructor (#129)
+# CAEScriptAudioEntity's constructor (sa_modern#129)
 
 **Done:** `CAEScriptAudioEntity::CAEScriptAudioEntity` (`5074d0`), the copy AudioEngine.cpp already emits, accepted from
 there. Android's inline body in AEScriptAudioEntity.h stores the members in another order: PC's sets
@@ -8,4 +8,4 @@ is split). No other function changed: the build and `try-func.py --all` stayed c
 
 **Learned:** `--accept` re-sorted AudioEngine.csv's labels and matched rows; nothing was dropped.
 
-**Left:** the rest of #129, as before.
+**Left:** the rest of sa_modern#129, as before.

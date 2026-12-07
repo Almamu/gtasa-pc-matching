@@ -29,11 +29,11 @@ Logged: `commute` (the sort, hooked at `1070eea3`'s call of `1071115b`, `1070ef5
 Thirteen units' objects with every hook on were the stock compiler's but for timestamps (PedAttractor, fxEmitter,
 TaskPlayer, TaskAttack, AEWeatherAudioEntity, AEVehicleAudioEntity, Camera, Automobile, Ped, Weapon, World, Heli, Bike).
 420 random two-leaf products (globals, a global's member, locals, parameters, members through two pointers, a constant,
-with random earlier references) and #2054's 144 pointer-pair functions (`t46.cpp`) loaded first what the log put
+with random earlier references) and sa_modern#2054's 144 pointer-pair functions (`t46.cpp`) loaded first what the log put
 first, every time. IsApproachable, PlayerControlFighter, FightHitCar and `t18.cpp`'s parity are in the symptom of the
 same time and decompiling.md.
 
-**Learned:** see the symptom, and the corrections added to #2054's (2026-11-12-1732).
+**Learned:** see the symptom, and the corrections added to sa_modern#2054's (2026-11-12-1732).
 
 **Helpers:** `/home/owner/.cache/gtasa-pc/helpers/lgil/`: `lc.sh <src> <tag> [flags]` (a logging compile into
 build/ord), `same.sh` + `coffcmp.py` (stock comparison), `rnd.py <seed> <n>` (random products, log against asm),

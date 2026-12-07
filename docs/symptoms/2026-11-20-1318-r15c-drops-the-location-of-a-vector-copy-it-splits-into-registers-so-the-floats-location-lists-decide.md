@@ -8,7 +8,7 @@ unused or folded variable, and gives nothing to choose the form by.
 
 **Try:** compare the location lists of the other locals instead. r15c splits such a copy into registers and drops
 the vector's location, so the copy shows as `[no location]` whichever form was written. In
-`CCarCtrl::GenerateOneRandomCar` (430050, lnm3 #3585) libGTASA's `Dir` has no location, and its `NewDirX` (d9, 3
+`CCarCtrl::GenerateOneRandomCar` (430050, lnm3 sa_modern#3585) libGTASA's `Dir` has no location, and its `NewDirX` (d9, 3
 ranges) and `NewDirY` (d10, 3 ranges) have lists. Both forms, spliced into Android's file, give libGTASA's code. PC's
 form (DirF the 3D vector, Dir its 2D unit copy with `Dir.x = 1.0f` in the zero arm) also gives the location lists of
 Dir, DirF, NewDirX and NewDirY. Android's own form (`NewDirX = 1.0f; NewDirY = Dir.y;`) doesn't: the floats come out as

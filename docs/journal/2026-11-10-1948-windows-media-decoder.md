@@ -2,7 +2,7 @@
 
 ## Done
 
-- `src/Game/Audio/AEWMADecoder.cpp` is the PC's Windows Media decoder (#137), `CAEWMADecoder` (502720-502ee0), written
+- `src/Game/Audio/AEWMADecoder.cpp` is the PC's Windows Media decoder (sa_modern#137), `CAEWMADecoder` (502720-502ee0), written
   from the asm, as Android doesn't have it. It reads a user track through the Windows Media Format SDK's synchronous
   reader: `WMCreateSyncReader` from wmvcore.dll, which `loadWmvcore` loads at runtime, `OpenStream` on the
   `CAEDataStream` (an `IStream` on the PC), the audio stream's number from the profile, a 16-bit stereo output, and the

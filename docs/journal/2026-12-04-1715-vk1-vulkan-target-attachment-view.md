@@ -1,4 +1,4 @@
-# 2026-12-04: Vulkan draws to a swizzled render target through a view without the swizzle (vk1, #4719)
+# 2026-12-04: Vulkan draws to a swizzled render target through a view without the swizzle (vk1, sa_modern#4719)
 
 **Found** with the Khronos validation layer on the user's laptop (the clang exe, x64, GTX 1050 and HD 630):
 `VUID-VkRenderingInfo-colorAttachmentCount-09479`, a colour attachment with a non-identity swizzle. The 565 render

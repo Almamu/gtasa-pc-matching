@@ -3,7 +3,7 @@
 Branch `game-picknextnode-zsrv`, issue #27. Targets: `CCarCtrl::PickNextNodeToChaseCar` (426ef0, 118 masked
 instructions off) and `CCarCtrl::PickNextNodeRandomly` (42de80, 292).
 
-## 426ef0: matched (FAKEMATCH #2758)
+## 426ef0: matched (FAKEMATCH sa_modern#2758)
 
 - The word -1 the original stores in the orientation arm (4271c7) isn't ClosestNeighbour's: it goes to ClosestCandidate's
   slot, the one the loop fills and the end copies to NewNode. `ClosestCandidate.SetEmpty()` gives it (a word store of

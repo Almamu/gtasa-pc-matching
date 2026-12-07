@@ -1,10 +1,10 @@
-# 2026-11-08: WaterLevel.cpp, part 2 (#287)
+# 2026-11-08: WaterLevel.cpp, part 2 (sa_modern#287)
 
 **Done:** 15 more of `Game/Vehicles/WaterLevel.cpp` match: `WaterLevelInitialise`, `PreRenderWater`, `SetCameraRange`,
 `FindNearestWaterAndItsFlow`, `RenderWaterFog`, `CreateBeachToy`, `RenderWaterTriangle`, the flat renderers
 (`RenderFlatWaterTriangle`/`Rectangle` and their `_OneLayer`s, `6ee080`, `6ebec0`, `6e8ed0`, `6e9940`),
 `RenderHighDetailWaterTriangle` and its `_OneLayer` (`6eddc0`, `6e8780`), and the out-of-line copies of
-`FindWaveMultiplierFromDistToCam` (`6e6ea0`) and `CRenPar::Interpolate` (`6e5280`, filed under #286). Six more are drafts:
+`FindWaveMultiplierFromDistToCam` (`6e6ea0`) and `CRenPar::Interpolate` (`6e5280`, filed under sa_modern#286). Six more are drafts:
 `RenderWaterRectangle`, `RenderHighDetailWaterRectangle` and its `_OneLayer`, both triangle splitters and
 `RenderWakeSegment`.
 

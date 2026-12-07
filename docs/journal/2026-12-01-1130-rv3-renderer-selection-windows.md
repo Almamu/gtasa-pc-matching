@@ -1,6 +1,6 @@
-# 2026-12-01: the clang Windows exe: PC's selection dialog on every start, with the renderer's list (rv3, #4686, #4685)
+# 2026-12-01: the clang Windows exe: PC's selection dialog on every start, with the renderer's list (rv3, sa_modern#4686, sa_modern#4685)
 
-Part of #4682 (renderer options, non-matching builds only), after rv2's #4715 (modern.py --link).
+Part of sa_modern#4682 (renderer options, non-matching builds only), after rv2's sa_modern#4715 (modern.py --link).
 
 **What.** osw.cpp, under `#if defined(NONMATCHING)` only: psSelectDevice shows the device selection dialog on every
 start (PC: only with more than one adapter; `bMultipleMonitors` keeps PC's meaning), preselecting the saved adapter

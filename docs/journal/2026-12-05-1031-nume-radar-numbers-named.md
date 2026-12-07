@@ -1,7 +1,7 @@
-# 2026-12-05: (numE) Radar.cpp's numbers named, second pass (#4452)
+# 2026-12-05: (numE) Radar.cpp's numbers named, second pass (gtasa-windows-matching#32)
 
-num3's #4990 named the blips' colours, DisplayThisBlip's force, the legend's layout, the sprites' sizes, the runway
-lights and the 3D markers, and commented the drawing shapes at their functions. The file had no #4452 note yet. This
+num3's sa_modern#4990 named the blips' colours, DisplayThisBlip's force, the legend's layout, the sprites' sizes, the runway
+lights and the 3D markers, and commented the drawing shapes at their functions. The file had no gtasa-windows-matching#32 note yet. This
 pass names what still had a meaning and adds the note.
 
 ## Done

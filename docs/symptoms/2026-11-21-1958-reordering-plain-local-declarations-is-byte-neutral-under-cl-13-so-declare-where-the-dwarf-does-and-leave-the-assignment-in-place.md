@@ -6,7 +6,7 @@ Family: locals
 sequence within one scope), or declares one earlier than our first assignment to it, and cl 13's bytes don't seem
 to depend on either.
 
-**Try:** move the declarations to the DWARF's order and lines, and keep each assignment where it was. scp (#3746)
+**Try:** move the declarations to the DWARF's order and lines, and keep each assignment where it was. scp (sa_modern#3746)
 swept the scopes of 8541 functions with an r15c splice and moved declarations in 57 functions in 36 files with the
 same bytes: AEVehicleAudioEntity.cpp (nine, such as `DemandBankSlot` 4f4e60's `i`, `FreeSlot`, `MinUsers`,
 `MinUsersSlot` on 1300-1303), train.cpp (seven), zones, script4, Placeable, Vehicle, fx, and others. Under cl 13 the
@@ -36,8 +36,8 @@ and scp landed `CVehicleModelInfo::ChooseVehicleColour`'s `pPlayerVehicle` in a 
 but a block that changes the control flow isn't: `IsPlayerInPositionForConversation` (43ac40, DotPr at function scope
 with no else block) and `CPedAttractor::DeRegisterPed` (5ec5b0, `it2` as a for-init, 151 bytes off) stay ours.
 
-dpos2 (#3929) found three more moves that take an initialiser along, and tagged them #3818: `SetupSuspensionLines` (256
-bytes), `DoTailLightEffect` (68) and `SetUpWaterFog` (6). rck (#3935) later took DoTailLightEffect's tag off, because
+dpos2 (sa_modern#3929) found three more moves that take an initialiser along, and tagged them sa_modern#3818: `SetupSuspensionLines` (256
+bytes), `DoTailLightEffect` (68) and `SetUpWaterFog` (6). rck (sa_modern#3935) later took DoTailLightEffect's tag off, because
 its location list backs a bare declaration with the zeroes assigned further down. dpos2's 12 moves that left every value
 in place all kept their bytes
 ([11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md)).

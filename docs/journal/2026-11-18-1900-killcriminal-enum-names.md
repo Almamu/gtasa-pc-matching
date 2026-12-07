@@ -1,6 +1,6 @@
 # 2026-11-18: name KillCriminal's police-car cleanup settings
 
-**Done:** #3083 replaces three literals in
+**Done:** sa_modern#3083 replaces three literals in
 `CTaskComplexKillCriminal::~CTaskComplexKillCriminal` (`68bf30`) with existing
 header enums. DrivingMode uses `CAutoPilot::DRIVINGMODE_AVOIDCARS`, Mission
 uses `CAutoPilot::MISSION_CRUISE`, and the status comparison uses

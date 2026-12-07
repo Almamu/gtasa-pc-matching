@@ -1,9 +1,9 @@
 # 2026-11-08: PedIntelligence.cpp, part four
 
-**Done:** the rest of #55 that was free, on top of #963/#1040/#1059. Matched: `CEntityScanner::ScanForEntitiesInRange`,
+**Done:** the rest of #55 that was free, on top of sa_modern#963/#1040/#1059. Matched: `CEntityScanner::ScanForEntitiesInRange`,
 `CAttractorScanner::AddEffect`, `GetNearestAttractorInRange` and `GetClosestAttractorOfType` (6002F0, named from its script
 caller's nine arguments and Android's file order), `CMentalState::Process` (6008A0), `CPedStuckChecker::TestPedStuck`
-(with FAKEMATCH #1067), and part three's `ScanForAttractorsInRange` draft. `CCollisionEventScanner::ScanForCollisionEvents`
+(with FAKEMATCH sa_modern#1067), and part three's `ScanForAttractorsInRange` draft. `CCollisionEventScanner::ScanForCollisionEvents`
 is a draft, one byte short, with its differences in its comment. Left: the drafts `ScanForNearbyEntities` and
 `AddAcquaintanceEvent` (not retried), and the edge runs at 4634C0 and 4ABE60, which are other files' used-inline copies.
 

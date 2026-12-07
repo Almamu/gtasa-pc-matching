@@ -1,4 +1,4 @@
-# 2026-11-22: #3752 (lib2) D3DX's pull order under LINK 7.0
+# 2026-11-22: sa_modern#3752 (lib2) D3DX's pull order under LINK 7.0
 
 **Done:** asm/'s data/008dd0cc.asm goes: its 20 bytes are cfxlprogram.obj's whole `.data` (`_x_rgszSemanticString`,
 pointers to UNKNOWN, COLOR, POSITION, PSIZE and VOID, the member's relocations in that order), now a row of

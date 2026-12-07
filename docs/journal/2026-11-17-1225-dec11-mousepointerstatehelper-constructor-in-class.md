@@ -3,7 +3,7 @@
 **Done.**
 - Pad.h: `CMousePointerStateHelper() {}` in the class as Android's Pad.h has it (libGTASA's DWARF declares it at
   Pad.h:71), and the DWARF's `void Init();` after it, which nothing on PC calls. Frontend.cpp's out-of-class inline body
-  and its FAKEMATCH (#2103) tag are gone; Frontend.cpp still emits the copy (574330). Cost +3 in every unit that reads
+  and its FAKEMATCH (sa_modern#2103) tag are gone; Frontend.cpp still emits the copy (574330). Cost +3 in every unit that reads
   Pad.h (the in-class body 2, Init 1).
 - Measured with pads after the class (on 386cc55eb): the body alone (+2) fails 518500 and 55a780; +3 is the next count at
   which all four Pad.h units match, and Init is the one DWARF declaration that is exactly 1 (SetLeftAndRightInverted(bool)
@@ -17,7 +17,7 @@
   (518500 and 51a740).
 
 **Not done.**
-- #2913's `nullsub_330` and `sub_541A60` as CPad members (+2 in Pad.h): fail 518500 and 51a740. A pad sweep ahead of 518500
+- sa_modern#2913's `nullsub_330` and `sub_541A60` as CPad members (+2 in Pad.h): fail 518500 and 51a740. A pad sweep ahead of 518500
   with them in matched at -5, -4 and -2 only. Nothing backed found that takes 2-5 symbols out ahead of 518500 in
   Camera.cpp alone.
 - Android's Boat.h and Stats.h in Camera.cpp: +686 (46 mod 64) puts gHandShaker at 17 (51b120 needs 21-63); with Android's
@@ -25,7 +25,7 @@
   would fit all three. The Camera-only DWARF declarations ours lacks are CBoat's Next/PrevHandlingField (2, carctrl.cpp
   reads Boat.h too), CMBlur's seven (20, which mblur.h says PC has no storage for) and TaskPlayer.h's two CreateTask (2,
   mobile serialising): no complete set of them sums to 13, 14 or 16.
-- The rest of #2103 (ColModel/ColStore, Renderer, fxEmitter, garages, Entity, Object, Placeable, Automobile, TaskAttack):
+- The rest of sa_modern#2103 (ColModel/ColStore, Renderer, fxEmitter, garages, Entity, Object, Placeable, Automobile, TaskAttack):
   each header body is +2 in Camera.cpp's unit among others, so each meets the same 518500 wall; not tried one by one.
 - Member stubs from the candidate list: not reached.
 

@@ -6,11 +6,11 @@ Family: flow
 ([11-20-1028](2026-11-20-1028-a-result-locals-initialiser-holds-its-register-on-every-path-that-reaches-the-return-without-reassigning-it.md)),
 and the arm comes first under a test that is the inverse of Android's. The inversion wasn't measured: it was the old
 early return's (`if (x == 0) return NULL;` became `if (x == 0) p = NULL; else {...}`), and the U ruling covers the
-store, not the order of the test. `CTaskComplexFollowPatrolRoute::CreateSubTask` (670b00, cnr #3660) had
+store, not the order of the test. `CTaskComplexFollowPatrolRoute::CreateSubTask` (670b00, cnr sa_modern#3660) had
 `if (m_pRoute->GetSize() == 0) p = NULL; else {...}` where Android's text has `if (m_pRoute->GetSize() != 0) {...}`;
 cnr had measured only Android's block without an arm (11 bytes off).
 
-**Try:** keep the arm and put it after Android's block as its `else`, then compile that. aud13 (#3669) did, for three
+**Try:** keep the arm and put it after Android's block as its `else`, then compile that. aud13 (sa_modern#3669) did, for three
 functions where the inverted order had come in this way:
 
 - 670b00: Android's test with the arm as its else gives the same bytes and landed:

@@ -1,4 +1,4 @@
-# 2026-11-21: dat12, the rest of RenderWare's commons placed (#2746)
+# 2026-11-21: dat12, the rest of RenderWare's commons placed (sa_modern#2746)
 
 **Done:** the linker's commons area (c9b0a8-c9c080) has no RenderWare bytes left in asm/. The SDK libs' objects
 (reference only) say which file has each common and its size; these had none in our sources, only `extern`s:
@@ -15,7 +15,7 @@
 **Left:** c9c080 to the end of `.bss` (asm/bss/00c9c080_unk_c9c080.asm) is LIBCMT's commons (heapinit.obj's
 `__crtheap`, ioinit.obj's `___pioinfo`, mbctype.obj's `__mbctype`/`__mbcasemap`, _file.obj's `__bufin`, sbheap.obj's
 eight, crt0dat.obj's `___mbctype_initialized` at c9d430 and the rest) and the section's slack after them. They're the
-C runtime's (#2745), and libraries.py leaves a library's commons to the asm, so they stay.
+C runtime's (sa_modern#2745), and libraries.py leaves a library's commons to the asm, so they stay.
 
 **Gates:** build.py `matches`, the original exe's sha256 23343eaae1b8ec10..., the patched one config's, try-func.py
 --all 0 failed, --nonmatching built, check-relocation.py 0 bytes unexplained. data-coverage.py on 2abe17a76 and

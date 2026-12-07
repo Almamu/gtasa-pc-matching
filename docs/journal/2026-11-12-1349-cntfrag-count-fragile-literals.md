@@ -1,7 +1,7 @@
 # cntfrag: what the other count-fragile functions follow
 
-Task: repeat #1980's mod-64 analysis for the pads outside Camera/PedGroup/train: Stats.cpp (#1259), Init_overlay.cpp
-(#1600's pad) and EventHandler.cpp (#1157, and 4be7d0 of #1233); move the critical symbol to a natural place if that
+Task: repeat sa_modern#1980's mod-64 analysis for the pads outside Camera/PedGroup/train: Stats.cpp (sa_modern#1259), Init_overlay.cpp
+(sa_modern#1600's pad) and EventHandler.cpp (sa_modern#1157, and 4be7d0 of sa_modern#1233); move the critical symbol to a natural place if that
 centres it, else record the room.
 
 - Wrote N-sweep and bisection helpers (`/home/owner/.cache/gtasa-pc/helpers/cntfrag/`, README there). `try-func.py
@@ -14,5 +14,5 @@ centres it, else record the room.
   21 up / 34 down already; without the pad it'd be 1 down, centring would give ~28/27. Left the pad, fixed its comment.
 - Stats: FindCriminalRatingString no longer reacts; ConstructStatLine does, through several literals (ST_PR14, ST_MILE
   or "%.2f %s", and something earlier): 25 of 64 counts, scattered, 1 up / 0 down. Left the pad, fixed its comment.
-- Not done: #1157's other workarounds (CHandShaker in Camera.cpp, UpdateSoundDistances in Camera.h) are in #1980's
+- Not done: sa_modern#1157's other workarounds (CHandShaker in Camera.cpp, UpdateSoundDistances in Camera.h) are in sa_modern#1980's
   files; with the literal known they might be retried.

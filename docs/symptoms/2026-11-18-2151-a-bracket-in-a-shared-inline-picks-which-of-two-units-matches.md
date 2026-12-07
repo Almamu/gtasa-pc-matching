@@ -12,7 +12,7 @@ call, no `* (SIN_TABLE_SIZE / TWOPI)`, `MAX` as now) and 4a1780 is 13 bytes off 
 `fld [y]; fmul [x]; fmul st(1)` against the original's `fld st(0); fmul [x]; fmul [y]`). The out-of-line copies
 4a1340/4a1360 match either way.
 
-**Try:** nothing made one body serve both (#2968). Not changing the flip: the quarter turn first
+**Try:** nothing made one body serve both (sa_modern#2968). Not changing the flip: the quarter turn first
 (`SIN_TABLE_SIZE / 4 + Arg * ...`), an `Int32 Index` local in the body (bracketed or not), a doubly bracketed sine, in
 4a1780 the cross terms declared first or `c, s, t` declared at the top; worse: the sine before the cosine (148 bytes),
 the axis components in locals (184), Android's `(UInt8)(UInt32)` casts (417 in 6e6ef0), `CMaths::Max` (116), and with

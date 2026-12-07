@@ -15,7 +15,7 @@
 #include <stdlib.h>
 
 // a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
-// multiply) at one column: a macro (#2777). real name unknown: named from what it does
+// multiply) at one column: a macro (sa_modern#2777). real name unknown: named from what it does
 #define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
@@ -28,7 +28,7 @@ int g_numVertices;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's fxEmitter.cpp has 48 of their 48 values as literals too, and no name
-// is known for them, so they stay numbers (#4452).
+// is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void RenderBegin(RwRaster *pRaster, RwMatrix *pMatrix, UInt32 rwFlags)
 {
@@ -205,7 +205,7 @@ void *FxEmitterBP_c::operator new(size_t nSize)
 }
 
 // From here on in libGTASA's definition order (its fxEmitter.cpp:404-2179): the held functions then come out after
-// RenderHeatHaze's run, and the scalar deleting destructors' copies among them, as the original's do (#3751)
+// RenderHeatHaze's run, and the scalar deleting destructors' copies among them, as the original's do (sa_modern#3751)
 FxPrim_c *FxEmitterBP_c::CreateInstance()
 {
     FxEmitter_c *fxPrimPtr = new FxEmitter_c;
@@ -371,7 +371,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             if (renderInfo.trailId == FX_TRAIL_CAMERA_RELATIVE)
             {
                 CVector vecCurrOffset = CVector(prtPtr->m_pos) - *(CVector *)&camMat->pos;
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2387).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2387).
                 // vecPos isn't in the DWARF; CVector(prtPtr->m_pos) in place differs (81 bytes: the
                 // velocity's address isn't shared). The product is Android's `CVector(m_vel) * step`: libGTASA inlines
                 // operator*(const CVector &, float) on this declaration's line (732), and it's exact either way

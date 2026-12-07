@@ -1,6 +1,6 @@
 # 2026-11-07: AEPedSpeechAudioEntity
 
-**Done:** #125, from Android's `Code/Audio/AEPedSpeechAudioEntity.cpp`, its data (`AEPedSpeechAudioEntityData.inl`) and
+**Done:** sa_modern#125, from Android's `Code/Audio/AEPedSpeechAudioEntity.cpp`, its data (`AEPedSpeechAudioEntityData.inl`) and
 its speech enum and table headers (`Code/Audio/PC/`), in `src/Game/Audio/AEPedSpeechAudioEntity.cpp`. 59 of the chunk's
 69 functions match. The header has Android's classes, which land exactly on this build's 0x100 bytes after
 CAEAudioEntity's 0x7c. Other headers got what the file uses: the speech ped types, CGameLogic's game states, the float

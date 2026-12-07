@@ -1,6 +1,6 @@
-// FAKEMATCH (#4918): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
+// FAKEMATCH (gtasa-windows-matching#35): AEUserRadioTrackManager.h is read here only for its IL. The original's unit parsed more IL of its
 // own ahead of its functions than ours, so the one precompiled header's inlines its functions use were ready for
-// them (their copies and the functions come out in the original's order); which header gave it isn't known (#4885)
+// them (their copies and the functions come out in the original's order); which header gave it isn't known (gtasa-windows-matching#34)
 #include "../../Game/Audio/AEUserRadioTrackManager.h"
 #include "AEFrontendAudioEntity.h"
 #include "PC/GameAudioEvents.h"
@@ -15,7 +15,7 @@
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AEFrontendAudioEntity.cpp has 22 of their 22 values as literals too,
-// and no name is known for them, so they stay numbers (#4452).
+// and no name is known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CAEFrontendAudioEntity::Terminate()
 {
@@ -49,7 +49,7 @@ Bool8 CAEFrontendAudioEntity::IsRadioTuneSoundActive()
 // TIMER_COUNT and LOADING_TUNE_START cases, where ebx holds the case's event constant (10h, 21h, 32h) and the zeros are
 // immediates. Steam's VC10 build (4e8030) is this text's VC10 code but for the radio clicks' SetEnvironment constant
 // (0x15b, changed by the re-release), so this can't be dual.
-// 2026-11-17 (#2830): with `break;` the logging C2's pre-colouring order ("order regs") has the case's exits joined in
+// 2026-11-17 (sa_modern#2830): with `break;` the logging C2's pre-colouring order ("order regs") has the case's exits joined in
 // one block at the break's line after the last case (52 blocks). With `return;` the case keeps its own exit block before
 // the last case, and the switch's end and the return stay apart (54 blocks); the il and final orders are the same in
 // both. With `break;`, none of these change the code (each is 0x19c2, as plain `break;` is): braces round the
@@ -671,7 +671,7 @@ void CAEFrontendAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolume
                 AESoundManager.RequestNewSound(&newSound);
             }
         }
-        // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2830).
+        // Accepted as the original's: class U, maintainer 2026-11-20 on gtasa-windows-matching#16 (was FAKEMATCH sa_modern#2830).
         // Android has `break;`. With it the zero loses ebx to this case's constant (32h) and is
         // pushed as immediates everywhere; with the return, its piece cut away from the 10h/21h/32h cases keeps ebx.
         return;

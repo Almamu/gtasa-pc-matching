@@ -1,17 +1,17 @@
-# 2026-11-15: form changes after #2620 checked against libGTASA's rows and the DWARF (audit2)
+# 2026-11-15: form changes after sa_modern#2620 checked against libGTASA's rows and the DWARF (audit2)
 
-**Done:** the second pass of the #2599 audit. It covers zsrv's merged PRs after #2620 (#2621-#2633) and #2610-#2620,
-which #2621's table didn't cover: its header says #2555-#2609. One form isn't the original's, and its tag is back.
+**Done:** the second pass of the sa_modern#2599 audit. It covers zsrv's merged PRs after sa_modern#2620 (sa_modern#2621-#2633) and sa_modern#2610-#2620,
+which sa_modern#2621's table didn't cover: its header says sa_modern#2555-#2609. One form isn't the original's, and its tag is back.
 One backed form was applied. The verdict table is in `~/.cache/gtasa-pc/nearmiss/audit-tonight.txt` under "Audit 2".
 
-- `CPedAcquaintanceScanner::IsScanPermitted` (603a30): #2629 dropped the head's FAKEMATCH because the DWARF declares
+- `CPedAcquaintanceScanner::IsScanPermitted` (603a30): sa_modern#2629 dropped the head's FAKEMATCH because the DWARF declares
   bIsPermitted at the top. Its LOCATION LIST settles the rest. bIsPermitted is the constant 1 from 4bc468, the IsAlive
   call, before any test, then 0, then 1. Android's `bool bIsPermitted = true;` compiled with r15c gives exactly that.
   Ours (uninitialised, `= true` in each arm) has no location until the tests. So the original sets it true at its
-  declaration, which #2629 measured at 161 bytes off on PC. Re-tagged FAKEMATCH (#2515); that issue's body already
+  declaration, which sa_modern#2629 measured at 161 bytes off on PC. Re-tagged FAKEMATCH (sa_modern#2515); that issue's body already
   says so.
 - `RxLockedPipeUnlock` (805f40): libGTASA's 1838 has columns [21~ 45], exactly `if (0 == pipeline->nodes[i].numOutputs)`.
-  Ours gave 40, and Android's `!= 0` gives 40 too. Changed, and it still matches the SDK object. #2630's other
+  Ours gave 40, and Android's `!= 0` gives 40 too. Changed, and it still matches the SDK object. sa_modern#2630's other
   forms are backed. topSortBlockSize first: line 1761 has one column (32) for both products, because clang puts them
   on the first statement's line, and Android's depChase-first text gives 33. The NULL arm first: the memcpy is six
   lines after the test. `pipeline = PipelineUnlockTopSort(pipeline)` leaves no row, and pipeline's location list

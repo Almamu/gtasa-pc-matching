@@ -25,14 +25,14 @@ in the stoppie arm (+350e, line 1744).
 
 **What fixes them, with the original's text:**
 - `TurnResistance.x -= MIN(fMinWheelieDampingMod, (fWheelieDampingMult * CMaths::Abs(...)));` (line 787) had a bracket
-  round MIN's second argument that Android's text lacks (it came in with #1813 to match on main, untagged). MIN expands
+  round MIN's second argument that Android's text lacks (it came in with sa_modern#1813 to match on main, untagged). MIN expands
   its arguments twice, so it was two paren nodes ahead of F and E. Without it F is tv5271, E/L 5721/9215, and +1561
   and +32f5 are the original's. Only line 1744 is left (tv6819/6823/6827).
 - The DWARF has a `fSpeedMag` local in the wheelie arm (line 3326, where Android declares
   `float fSpeedMag = m_vecMoveSpeed.Magnitude();`). PC's code works the length out again at both of its uses
   (with Android's uses the function is 34 bytes shorter), so the local is written without its uses: its Magnitude is
   dead code, but its IL comes before line 1744 and moves the squares past the wrap. As a named local it is also one of
-  the eight symbols FAKEMATCH #2345's unused locals stand for, so one of them goes (seven left). With all three
+  the eight symbols FAKEMATCH sa_modern#2345's unused locals stand for, so one of them goes (seven left). With all three
   (bracket out, fSpeedMag in, nUnused7 out) the function matches. With fSpeedMag used in the first `Magnitude()` it's
   15 bytes off (+350e, +360b); in the second, 793.
 - Under form A `fFriction = m_fBrakePedal * pHandling->fBrakeDeceleration * CTimer::GetTimeStep();` (Android's order,

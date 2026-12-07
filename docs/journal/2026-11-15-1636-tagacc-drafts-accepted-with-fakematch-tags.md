@@ -3,13 +3,13 @@
 **Done:** went through the closest game drafts (rank-drafts' order plus the ones whose comments recorded a near form)
 looking for any exact cl 13 form, invented or not, to accept under the maintainer's tagging policy. Three now match:
 
-- `sub_5d8590` (5d8590): the move test as `vecMove.Magnitude2DSqr() > 0.0f` (FAKEMATCH #2659). Through the inline,
+- `sub_5d8590` (5d8590): the move test as `vecMove.Magnitude2DSqr() > 0.0f` (FAKEMATCH sa_modern#2659). Through the inline,
   vecMove's fields are first read in the late pool, after DotProduct reads vecForward's, which is near3's requirement
   for the dot product's x term. PC only, and Steam's copy is changed code, so the both-arm fractions are tagged too.
 - `MainWndProc` (747eb0): WM_CLOSE's `return 0` as a `goto` to a `return 0;` after the last DefWindowProcA
-  (FAKEMATCH #2660). The empty case's tail merges into the latest `return 0` before it in the epilogue's jump list,
+  (FAKEMATCH sa_modern#2660). The empty case's tail merges into the latest `return 0` before it in the epilogue's jump list,
   so WM_CLOSE's has to come after every other one in source order. PC only, with no Steam copy.
-- `CRenderer::ScanWorld` (554fe0): the gbCameraStill dot product as `(float)((x + z) + y)` (FAKEMATCH #2661). Steam
+- `CRenderer::ScanWorld` (554fe0): the gbCameraStill dot product as `(float)((x + z) + y)` (FAKEMATCH sa_modern#2661). Steam
   goes against the term order: VC10 gives Steam's bytes from DotProduct's x, y, z. The cast puts back the inline's
   float store and reload, so VC10 then differs only in the term order, and that is why the cast was chosen.
 

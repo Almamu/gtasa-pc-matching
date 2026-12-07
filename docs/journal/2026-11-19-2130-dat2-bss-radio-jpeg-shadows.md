@@ -1,4 +1,4 @@
-# 2026-11-19: dat2, `.bss` of eight more game files in the original's order (#2746)
+# 2026-11-19: dat2, `.bss` of eight more game files in the original's order (sa_modern#2746)
 
 **Done:** eight files' `.bss` defined so that the precompiled header gives the original's order, then placed.
 AERadioTrackManager.cpp's section had been placed already, with only its header constants, so `data-rows.py --grow`
@@ -13,7 +13,7 @@ moved its row to the new start. `data-rows.py bss` placed the rest.
 - **train.cpp** (c37fec-c38064): `NumTrackNodes`, `pTrackNodes` and `StationDist` are defined ahead of `CTrain`'s statics,
   and `Camera.h` is included first.
 - **AEPedAudioEntity.cpp** (b61384-b613d0): `Camera.h` is included first. The 4 bytes at b61388, between
-  `AE_JETPACK_MASTER_VOLUME` and the header constants, are a placeholder named under #3299,
+  `AE_JETPACK_MASTER_VOLUME` and the header constants, are a placeholder named under sa_modern#3299,
   `static int32 pedAudioUnreferencedWord = 0;`. The plain globals come before the statics set to 0, and only a static
   set to 0, defined after that one, lands there.
 - **fluff.cpp** (c6e988-c716a8): a placeholder, `fluffUnreferencedWord`, is defined after `deletingEscalator`.

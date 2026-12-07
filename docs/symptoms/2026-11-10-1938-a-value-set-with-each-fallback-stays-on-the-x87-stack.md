@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** after each of three `RpAnimBlendClumpGetAssociation` calls the original loads a constant (`fld [0.5]`,
 `fld [0.7]`, `fld [0.5]`), pops it again (`fstp st(0)`) before the next lookup when that one found nothing, and compares
 the one it kept with `fcom [ecx + 20h]`. Ours stores the times to a stack slot as immediates (`mov [esp + 14h],
-3F000000h`) and compares with `fcomp [esp + 14h]`. Seen in `CTaskGangHassleVehicle::ControlSubTask` (6637c0, #259),
+3F000000h`) and compares with `fcomp [esp + 14h]`. Seen in `CTaskGangHassleVehicle::ControlSubTask` (6637c0, sa_modern#259),
 with Android's `moveCarTime = 0.5f; if (!pAnim) { pAnim = ...; if (pAnim) moveCarTime = 0.7f; else pAnim = ...; }`.
 
 **Try:** set the value after every lookup, the last one too, even where it's the same:

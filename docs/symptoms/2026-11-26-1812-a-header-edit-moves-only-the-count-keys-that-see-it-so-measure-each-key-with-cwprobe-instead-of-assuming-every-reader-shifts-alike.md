@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** il-dump shows a header edit shifting every symbol after it by -N, in every unit that reads the header.
 The pass then takes -N as each fragile unit's shift and looks for a payment that fits all their rooms. gpd's TaskCar.h
-trial (#4204's pass) did this. It moved both `CTaskSimpleCarDrive::IsBopping` and StopBopping out of the class, into
+trial (sa_modern#4204's pass) did this. It moved both `CTaskSimpleCarDrive::IsBopping` and StopBopping out of the class, into
 TaskCar.cpp as `inline` definitions where libGTASA defines them (libGTASA's TaskCar.cpp:6859 and :6908). il-dump
 measured -4 for every symbol after the class, from `??0CTaskSimpleCarDriveTimed` on, in Camera, PedGroup, carctrl,
 TaskPolice and TaskAttack. Camera's room was -3..+9, so the build failed on 4 bytes of 51a740 at 51ab70-51ab76 (a
@@ -30,15 +30,15 @@ TaskCar.h, but their keys don't see its tail. The cost per inline moved is -2 at
 fails only at Camera's 51a740, by one symbol. It needs +1 ahead of Camera's keys, and every other room has at least +1
 upward.
 
-aud86 saw the same thing with a non-precompiled header. Under #4202's edits the rooms agreed with pay's base map
+aud86 saw the same thing with a non-precompiled header. Under sa_modern#4202's edits the rooms agreed with pay's base map
 shifted by -1 everywhere except a few isolated marks, in the units whose keys sit in the precompiled header (4e6f60,
 51b850, 710d50).
 
-**What landed** (ibp, #4207): IsBopping alone, as an `inline` definition right after GetPedsBopInfo (main's
+**What landed** (ibp, sa_modern#4207): IsBopping alone, as an `inline` definition right after GetPedsBopInfo (main's
 TaskCar.cpp:3320-3325, libGTASA's :6859, Android's TaskCar.cpp:3135). Its copy is at the original's 63c8e0, between
 GetPedsBopInfo's (63c8b0) and UpdateBopping's (63c900). TaskCar's own plus copies go from 11 to 10 of 271, with the same
 bytes and link7 37. StopBopping stays in the class with a comment (main's TaskCar.h:148-151), untagged: a body in its
-own header is readable (aud85, #4197). Rooms after #4207: Camera -1..+11, EventHandler -7..+32, train -3..+32, the rest
+own header is readable (aud85, sa_modern#4197). Rooms after sa_modern#4207: Camera -1..+11, EventHandler -7..+32, train -3..+32, the rest
 as before.
 
 **No backed +1 in TaskCar.h** (tcp). Class by class (`fm/tcp/cdiff.py`: name and arity, functions, data members,

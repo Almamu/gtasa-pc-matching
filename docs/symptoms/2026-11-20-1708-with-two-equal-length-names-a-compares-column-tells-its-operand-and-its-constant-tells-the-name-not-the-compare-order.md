@@ -13,7 +13,7 @@ so the order matters.
 compare's row is 1253:41, the second `GetModelIndex()` call's column at one tab, so 544 is the second operand's
 constant. `MODEL_CEMENT` and `MODEL_FIRELA` are both 12 characters, so swapping them doesn't move any column and
 the column can't be read as a length; it says only which operand the compare belongs to, and the constant in it says
-which name that operand has. Ours fits and was left (aud8, #3609, not measured under cl):
+which name that operand has. Ours fits and was left (aud8, sa_modern#3609, not measured under cl):
 
 ```cpp
     if (GetModelIndex() == MODEL_CEMENT || GetModelIndex() == MODEL_FIRELA)

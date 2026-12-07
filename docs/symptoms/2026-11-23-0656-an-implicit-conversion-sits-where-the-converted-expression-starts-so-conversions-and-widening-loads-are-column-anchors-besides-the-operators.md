@@ -4,13 +4,13 @@ Family: order
 
 **Symptom:** you want to know which way round the original wrote an operation, but its operator columns don't settle
 it. The row may have one operator, or operators of one kind, so a swap leaves their order as it was. Or the swap that
-the operator columns choose needs a second check. lds18 (#3904) ran an operator-order test over opo's 152 rows that
+the operator columns choose needs a second check. lds18 (sa_modern#3904) ran an operator-order test over opo's 152 rows that
 one length change also fits, and it decided none of them. In 108, a swap keeps the operator order. In the other 44,
 the row has no two operator columns of a single kind to order (fused or mixed rows). The kit is
 `~/.cache/gtasa-pc/fm/lds18/kit/altck.py`, with its output in `altck.txt`.
 
 **Try:** read the conversion and load instructions at each column too
-(`../gtasa-android/tools/lines.py ... --cols`). aud29 found these anchors while re-checking opo's (#3889) swaps (no
+(`../gtasa-android/tools/lines.py ... --cols`). aud29 found these anchors while re-checking opo's (sa_modern#3889) swaps (no
 PR, `~/.cache/gtasa-pc/fm/aud29-result.txt`). Each row below was re-read for this file:
 
 - **An implicit conversion is at the column where the converted expression starts.** It isn't at the operator's
@@ -42,14 +42,14 @@ So a conversion or a widening load gives the row one more column. It can place a
 does. Check the instruction there as well as the column. In `CStats::BuildStatLine` (PC 559230), row Stats.cpp:1534
 has `inum1`'s int-to-float conversion (419d00), the 0.4536 load (419cf8) and the `vmul` (419d08) together at :45,
 and the float-to-int `vcvt` (419d0c) at :43. No written-out product puts its multiply, its constant and its
-conversion at one column: cvc (#3911) compiled `(Int32)(inum1 * 0.4536f)` (:42/:49/:43) and
+conversion at one column: cvc (sa_modern#3911) compiled `(Int32)(inum1 * 0.4536f)` (:42/:49/:43) and
 `(Int32)(0.4536f * inum1)` (:42/:51/:53) with r15c, and only a one-column macro behind an int cast fits. So the row
 can't show the product's order. PC's code (`fild`/`fmul`/`fstp qword`, 5593d4-5593e1) passes the float, so the int
 conversion is mobile's, and Stats.cpp:1145 keeps Android's `inum1 * 0.4536f` with an RV note.
 Extend the operator-order test with these anchors, and with fused multiply-adds, before going back to opo's 108
 rows.
 
-**An explicit cast is the same, and shows only as a shift (cvc, #3911).** cvc compiled test snippets with r15c and
+**An explicit cast is the same, and shows only as a shift (cvc, sa_modern#3911).** cvc compiled test snippets with r15c and
 libGTASA's flags (`~/.cache/gtasa-pc/fm/cvc/kit/oracle/oracle.py`) and read every instruction's line and column. An
 int-to-float or float-to-int conversion sits at the start of the operand it converts, whether a cast is written or
 not. `(Int32)(x * k)` puts the float-to-int at the inner `(`, `Int32(x * k)` puts it at `x`, and `(float)p->n` puts
@@ -69,7 +69,7 @@ column alone can't.
 
 cvc landed 15 statements in 9 files with these anchors, all with the same bytes. Each column's instructions now match
 libGTASA's at the row's pinned offset. Some of them (re-read with `lines.py --cols` for this file; our lines as on main
-2ce0a7146; dpos2's #3929, merged before this file, moved specialfx.cpp's from 1488):
+2ce0a7146; dpos2's sa_modern#3929, merged before this file, moved specialfx.cpp's from 1488):
 
 | ours | function | change | libGTASA's row |
 |---|---|---|---|
@@ -91,7 +91,7 @@ or `vmls` needs no special case at this level, as each column's set of instructi
 more than one spelling stayed leads: PostEffects.cpp's `DrawQuadSetPixelUVs` (row 280, +8), zonecull.cpp's corner
 lines (+6), fxEmitter.cpp's `m_zRot` and InteriorShop.cpp rows 161/207.
 
-**An explicit cast's conversion is at its operand too (cpy, #3979).** r15c puts the conversion of `(T)x` at `x`'s
+**An explicit cast's conversion is at its operand too (cpy, sa_modern#3979).** r15c puts the conversion of `(T)x` at `x`'s
 column, not at the cast's bracket. So a written-out cast moves every column after it right by its own length, and
 libGTASA's columns show whether the cast was there. `CCamera::ImproveNearClip`'s row 17314 has the `vcvt.f32.s32` at
 :25 and the `vdiv` at :28, which only `nearestDist = (float)nd / 100.0f;` gives, and `CTrain::SetTrainCruiseSpeed`'s

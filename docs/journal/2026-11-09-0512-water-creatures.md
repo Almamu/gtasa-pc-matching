@@ -1,8 +1,8 @@
 # 2026-11-09: WaterCreature_c::Init and Update, WaterCreatureManager_c::Update
 
-**Done:** the last three functions of `WaterCreatures.cpp` that are this file's (#286): `WaterCreatureManager_c::Update`
+**Done:** the last three functions of `WaterCreatures.cpp` that are this file's (sa_modern#286): `WaterCreatureManager_c::Update`
 (`6e4f10`), `WaterCreature_c::Init` (`6e4160`) and `WaterCreature_c::Update` (`6e4670`), from Android's source. One FAKEMATCH
-(#1188).
+(sa_modern#1188).
 
 **Learned:** where PC differs from Android's text, as the asm shows it:
 
@@ -15,7 +15,7 @@
   tests `m_id` against 0, 1 and 2 one by one, multiplies `speed * (dist - 2.0f) * 1.1f` in that order, and needs its speed
   burst in parentheses (symptom of the same time).
 
-**Decided:** from `sub_6E5200` on, the listed functions still don't look like this class, as the release on #286 said, so
+**Decided:** from `sub_6E5200` on, the listed functions still don't look like this class, as the release on sa_modern#286 said, so
 they stay in asm.
 
 **Next:** more chunks.

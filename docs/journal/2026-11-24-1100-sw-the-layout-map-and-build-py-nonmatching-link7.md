@@ -1,6 +1,6 @@
-# 2026-11-24: sw, the layout map, `build.py --nonmatching --link7` and the switch behind one constant (#3736)
+# 2026-11-24: sw, the layout map, `build.py --nonmatching --link7` and the switch behind one constant (sa_modern#3736)
 
-**Job (maintainer):** everything LINK 7.0 needs to replace GNU ld but the function order (#3750), so that flipping
+**Job (maintainer):** everything LINK 7.0 needs to replace GNU ld but the function order (sa_modern#3750), so that flipping
 build.py's default is one line when that lands: the tools that read ld's map, the non-matching build's link, CI and
 ide/, measured after both links ([fin](2026-11-24-0530-fin-build-py-link7-and-event-cpp-is-the-yc-unit.md) left
 these as the plan's steps 4 to 8 in ROADMAP.md).
@@ -37,7 +37,7 @@ build/obj/gta_sa.map, try-func.py `--all`, check-relocation.py, data-coverage.py
 the layout byte for byte; after it, try-func.py, data-coverage.py and link7.py refuse with "get build.py to matches
 first", as after any build that doesn't match.
 
-**Left before the default can flip:** the function order (#3750) and the two copies (#2781, #2892), so that `build.py
+**Left before the default can flip:** the function order (sa_modern#3750) and the two copies (gtasa-windows-matching#9, gtasa-windows-matching#13), so that `build.py
 --link7` matches; then `LINK7_BY_DEFAULT = True`, report.yml's two LINK steps removed, and the gate `link7.py
 --nonmatching --check` either dropped or run after `build.py --nonmatching --ld --link-only` (it compares with ld's
 exe). binutils stay in nix/ci-shell.nix for `--ld` and the trial links. A non-matching build from nothing needs a

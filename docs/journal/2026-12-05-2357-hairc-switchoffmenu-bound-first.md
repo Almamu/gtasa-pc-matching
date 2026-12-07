@@ -1,6 +1,6 @@
-# 2026-12-05: the barber's crash (#5338) was SwitchOffMenu's read past MenuInUse, under clang 23 (GTA_FIXES, hairC)
+# 2026-12-05: the barber's crash (sa_modern#5338) was SwitchOffMenu's read past MenuInUse, under clang 23 (GTA_FIXES, hairC)
 
-The #5338 reporter's x86-64 port crashed in `CMenuSystem::Process` at Reece's, during Ryder's INTRO2, at the same offset
+The sa_modern#5338 reporter's x86-64 port crashed in `CMenuSystem::Process` at Reece's, during Ryder's INTRO2, at the same offset
 (0x22d18b) twice, and not in a build with debug symbols. hairA and hairB couldn't make it crash; both built with the nix
 shell's clang 21. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
@@ -23,7 +23,7 @@ shell's clang 21. The matching builds don't define `GTA_FIXES`, so their bytes a
   `MenuInUse[15]` (that pointer's low byte) set and reads `MenuNumber[15]`, 0x78 bytes into `.bss` past the array
   (`gRadarTextures`' slots), as a menu. clang 21 keeps the bound (`MenuInUse[0] ? 0 : MenuInUse[1] ? 1 : 0`), and -O0
   (CMake's Debug, the reporter's build with symbols) compiles the loop as written. Both are fine.
-- **Reproduced** with clang 23's MenuSystem.o linked into the hook build (`-O3`, headless, scene hook with #5342,
+- **Reproduced** with clang 23's MenuSystem.o linked into the hook build (`-O3`, headless, scene hook with sa_modern#5342,
   hairA's INTRO2 drive from the "In the beginning" save): CJ in Reece's chair, CROSS to preview the first cut. The
   barber's script deletes the list (CurrentMenuInUse 0 to 15), makes the "buy it?" menu, and that menu's first frame
   crashed with the reporter's backtrace: SIGSEGV at Process+331, `rdi` 15, `rax` 0x00000c2a00000c29 (two radar texture
@@ -44,4 +44,4 @@ shell's clang 21. The matching builds don't define `GTA_FIXES`, so their bytes a
 is 21 while distributions have 22 and 23. A port bug that is undefined behaviour PC got away with may show only with a
 newer clang. A backtrace's return-address gaps can find the reporter's compiler, version and flags.
 
-**Next.** The reporter tests the PR's branch. The gyms' missing `DELETE_MENU` is the data's own (#5055's ground).
+**Next.** The reporter tests the PR's branch. The gyms' missing `DELETE_MENU` is the data's own (sa_modern#5055's ground).

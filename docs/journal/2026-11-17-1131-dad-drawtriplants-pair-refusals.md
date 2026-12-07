@@ -2,7 +2,7 @@
 
 **Done.**
 - Notes only; 5dad00 is still 79 (71 registers masked, 25 registers and stack masked). The masked difference is the
-  loop's head and latch only, so the statement read (#3011) has nothing else to fix.
+  loop's head and latch only, so the statement read (sa_modern#3011) has nothing else to fix.
 - Hooked the pairing routine (ivhook) on ~40 forms: v2/v3 through (uint32)/(int16) indexes, a struct of the same size,
   explicit `TriIdx * sizeof`, `(triPlants + k)[TriIdx - k]`, v2/v3 used after the loop, numTriPlants/triPlants/TriIdx
   address-taken, v2/v3 defined later (around the distance code, after the far test, after the colour), the Android

@@ -1,4 +1,4 @@
-# 2026-11-30: (mren) magic numbers: weather, glass, skidmarks, birds, fluff, water cannons, wind (#4542, part of #4452)
+# 2026-11-30: (mren) magic numbers: weather, glass, skidmarks, birds, fluff, water cannons, wind (sa_modern#4542, part of gtasa-windows-matching#32)
 
 ## Done
 

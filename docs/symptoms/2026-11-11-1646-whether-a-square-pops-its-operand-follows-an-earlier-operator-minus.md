@@ -7,7 +7,7 @@ Family: floats
 **Symptom:** `(CVector(...) - Center).Magnitude2D()`, with x left in the temporary's slot and y on the x87 stack, comes
 out two ways in one function. The original squares x first and keeps y until after the root (`fld [x]; fmul [x];
 fld st(1); fmul st(2); faddp; fsqrt; fstp st(1)`); cl, at one site, squares y first and pops it (`fld st(0); fmulp
-st(1); fld [x]; fmul [x]; faddp; fsqrt`), 2 bytes shorter. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284):
+st(1); fld [x]; fmul [x]; faddp; fsqrt`), 2 bytes shorter. Seen in `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284):
 the SF track's search loop pops y, where the main track's loop, with the same expression, keeps it on both sides. A
 distance that's only compared (`fcomp`, never stored) pops y in the original too.
 

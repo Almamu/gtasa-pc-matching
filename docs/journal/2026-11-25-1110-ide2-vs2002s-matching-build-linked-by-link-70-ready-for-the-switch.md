@@ -1,4 +1,4 @@
-# 2026-11-25: ide2, VS.NET 2002's matching build linked by LINK 7.0, ready for the switch (#3739, #3740)
+# 2026-11-25: ide2, VS.NET 2002's matching build linked by LINK 7.0, ready for the switch (sa_modern#3739, sa_modern#3740)
 
 **Job (maintainer):** Phase 3 prepared for the LINK 7.0 switch: ide/vs2002's Matching a native VS.NET 2002 build
 that links with LINK 7.0 exactly as `link7.py --matching` does, then postlink.py as a post-build step, behind
@@ -51,11 +51,11 @@ from the project file (which follows the file list alone) or a response file nam
   Matching --compiled build\ide\vs2002\Matching` and `ide.py postlink ...`: build/link7/gta_sa_original.exe (sha256
   3b903bfd...) and gta_sa_patched.exe (562f9d0b...) are byte for byte `link7.py --matching`'s on build.py's objects,
   18 weak externals each, the inputs the same but for the objects' names. Both end in `doesn't match` (the function
-  order, #3750), which the post-build step reports as GTASA0001 and a GTASA0002 per function on its source file.
+  order, sa_modern#3750), which the post-build step reports as GTASA0001 and a GTASA0002 per function on its source file.
 - *NonMatching* played the same way and linked by `ide.py build NonMatching --compiled build\ide\vs2002\NonMatching`
   from ide/vs2002: 18 weak externals, `built build/link7/gta_sa_nonmatching.exe`.
 - *The commands the projects run, from their folders:* from ide/vs2002, `build.py --link-only --link7` and
-  `link7.py --matching` end in `doesn't match` (#3750), `build.py --link-only` in `matches`, `build.py --nonmatching
+  `link7.py --matching` end in `doesn't match` (sa_modern#3750), `build.py --link-only` in `matches`, `build.py --nonmatching
   --link-only` and `build.py --nonmatching --link7` in `built`. From ide/vs2010, `ide.py build Matching` ends in
   `matches` and `ide.py build NonMatching` in `built`.
 - *The switch, tried and put back* (`LINK7_BY_DEFAULT = True` in a scratch edit, with the profile's GNU ld taken

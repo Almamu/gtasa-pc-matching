@@ -12,7 +12,7 @@
   `ret`, a `mov edi, edi`, and its two jump tables, which only 692550 reads.
 - Each merge or split edits `config/functions.csv`, `config/link.txt` and the asm files; the link's layout is unchanged.
 - Accepted DeleteDuckAnimCB, `_rpSkinIntelx86MatrixBlend` and RwMatrixOrthoNormalize (with MatrixOrthoNormalize external,
-  FAKEMATCH #457). MatrixOrthoNormalize is a draft, 0x13 bytes short.
+  FAKEMATCH sa_modern#457). MatrixOrthoNormalize is a draft, 0x13 bytes short.
 
 ## Learned
 

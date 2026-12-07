@@ -1,10 +1,10 @@
-# 2026-11-25: rwD3D9RasterGetTopRaster written out, with a probe tagged #2892 (gtr2)
+# 2026-11-25: rwD3D9RasterGetTopRaster written out, with a probe tagged gtasa-windows-matching#13 (gtr2)
 
 **Done:** d3d9raster.c's `rwD3D9RasterGetTopRaster` helper is gone. It was the last inline copy LINK 7.0 kept that
 the original doesn't have (4cd360). rwD3D9RasterCopyQuad (4caae0) walks both rasters in the function: the source's as
 a plain `while` (cpy4), and the target's with a probe under the maintainer's one-off exception (2026-11-24). The probe
 is a named copy of the global for a guard that repeats the loop's test, and dstTopRaster stored again inside it,
-tagged `FAKEMATCH (#2892)`. The bytes are the same.
+tagged `FAKEMATCH (gtasa-windows-matching#13)`. The bytes are the same.
 
 ## Learned
 
@@ -42,5 +42,5 @@ that comes from this change.
 
 ## Next
 
-- #2892 stays open for the probe: whatever source the original had (no SDK macro, no helper) is still unknown.
+- gtasa-windows-matching#13 stays open for the probe: whatever source the original had (no SDK macro, no helper) is still unknown.
   docs/symptoms/2026-11-25-1027 has the technique.

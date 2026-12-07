@@ -4,11 +4,11 @@ Family: order
 
 **Symptom:** a payment or a fix puts a static function's prototype somewhere the evidence doesn't obviously back,
 such as just before its first user in the middle of the file. You need to know whether that's an invented form to tag
-or a plain declaration order. rwm (#4103) paid batextur.c's count this way. `TextureDefaultFind` and
+or a plain declaration order. rwm (sa_modern#4103) paid batextur.c's count this way. `TextureDefaultFind` and
 `TextureRasterDefaultBuildMipmaps` are declared right before `_rwTextureOpen`, which installs them (batextur.c:596-602),
 instead of at the top of the file.
 
-**Try:** ask what each binary can say about the prototype, as aud53 did (#4107).
+**Try:** ask what each binary can say about the prototype, as aud53 did (sa_modern#4107).
 
 - **libGTASA:** the statics' definition lines, from their DWARF `DW_AT_decl_line`. In libGTASA's batextur.cpp,
   `TextureRasterDefaultBuildMipmaps` is at 949 and `TextureDefaultFind` at 1216, both above `_rwTextureOpen` at

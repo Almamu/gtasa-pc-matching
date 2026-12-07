@@ -1,6 +1,6 @@
 # Untried copies, round 5: the alignment sweep over every free unit, folders up to Interiors (nunt5)
 
-Round 4 (#1939) named copies by aligning each object's function order with the original's slots. This round ran its
+Round 4 (sa_modern#1939) named copies by aligning each object's function order with the original's slots. This round ran its
 aligner, plus a looser check (the one unaccepted object function with a slot's bytes between two of the object's own
 anchors, no other untried slot nearby with those bytes, no lower-address object defining the name) over every game object
 in folders up to Interiors (another agent took the folders from M on), skipping units an open PR touches and taking only
@@ -9,7 +9,7 @@ slots whose issues had every recent claim released.
 56 copies matched:
 
 - 17 were already in their emitters' objects (garages.cpp, player.cpp, Events.cpp, AudioEngine.cpp, UserTracks.cpp,
-  gamelogic.cpp, script13.cpp), and 7 more once #1939 landed and freed EventHandler.cpp, setpieces.cpp, Entity.cpp,
+  gamelogic.cpp, script13.cpp), and 7 more once sa_modern#1939 landed and freed EventHandler.cpp, setpieces.cpp, Entity.cpp,
   FileLoader_overlay.cpp and script10.cpp.
 - 31 came out of drafts: the sweep run over `build/src-nonmatching`'s objects found copies only a draft uses, and taking
   that draft out of `#ifdef NONMATCHING` (still recorded as a draft) brought them out without moving any matched function

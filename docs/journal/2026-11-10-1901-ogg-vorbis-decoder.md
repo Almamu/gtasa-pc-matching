@@ -2,7 +2,7 @@
 
 ## Done
 
-- `src/Game/Audio/AEVorbisDecoder.cpp` is the PC's Ogg Vorbis decoder (#137), `CAEVorbisDecoder` (5023f0-502700),
+- `src/Game/Audio/AEVorbisDecoder.cpp` is the PC's Ogg Vorbis decoder (sa_modern#137), `CAEVorbisDecoder` (5023f0-502700),
   written from the asm, as Android has `CAEMP3Decoder` in its place. It reads a `CAEDataStream` through vorbisfile
   (`ov_open_callbacks`, `ov_read`, `ov_time_*`) with four callbacks on the stream, and with its second argument set it
   refuses a stream shorter than 7 seconds.

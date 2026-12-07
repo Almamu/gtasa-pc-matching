@@ -1,6 +1,6 @@
 # 2026-11-13: cam6: notes on Process_DW_BirdyCam, Process_M16_1stPerson and Process_AttachedCam
 
-**Done.** After Process_FollowCar_SA (#2279) and Process_FollowPed_SA (#2284) matched, the three smaller Camera.cpp drafts
+**Done.** After Process_FollowCar_SA (sa_modern#2279) and Process_FollowPed_SA (sa_modern#2284) matched, the three smaller Camera.cpp drafts
 left (#26) were measured again with what those two taught. None matches; `CCam::Process_DW_BirdyCam` (51b850) goes from
 14 hunks to 10 by the sequence diff with stack offsets masked. `CCamera::CamControl` (527fa0) wasn't worked on.
 

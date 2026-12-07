@@ -1,7 +1,7 @@
 # 2026-11-22: symptoms from the dwl, aud21, blk, pad, hdd, aud22, lds12, mem and ext passes (doc23)
 
-**Done:** wrote up the rules found since doc22 that no symptoms file had: dwl #3788, aud21 #3789, blk #3792 (open) and
-its follow-up, pad (no PR), hdd #3794, aud22 #3798, lds12 #3799, mem #3801 and ext #3802. All but #3792 had merged, so
+**Done:** wrote up the rules found since doc22 that no symptoms file had: dwl sa_modern#3788, aud21 sa_modern#3789, blk sa_modern#3792 (open) and
+its follow-up, pad (no PR), hdd sa_modern#3794, aud22 sa_modern#3798, lds12 sa_modern#3799, mem sa_modern#3801 and ext sa_modern#3802. All but sa_modern#3792 had merged, so
 the branch is origin/main at 0276c70aa and nothing else needed merging. Claims were checked against that tree and
 libGTASA's DWARF (nol5's `dw.pickle`): CPatrolRoute::Reverse's block (b 324 with a location before a 320 without),
 CEntityScanner's C2 DIE, particleProduceFootSplash's abstract DIE, the declaration parameters' names, and the source
@@ -17,7 +17,7 @@ New files:
 - locals: [an inline-only DIE keeps its locals' scope depth](../symptoms/2026-11-22-1124-an-inline-only-dwarf-subprogram-keeps-its-locals-scope-depth-under-r15c-so-a-flat-abstract-tree-is-the-originals-text.md)
   (corrects dwl's triage of particleProduceFootSplash);
 - tools: [an in-function pad moves its own C2 numbers and its locals count for later functions](../symptoms/2026-11-22-1124-an-in-function-pad-moves-its-own-functions-c2-numbers-and-its-locals-also-count-for-the-later-functions-of-the-unit.md)
-  (pad, #2104);
+  (pad, gtasa-windows-matching#1);
 - game: [an inlined call our text lacks can be a mobile statement](../symptoms/2026-11-22-1124-a-libgtasa-inlined-call-our-text-lacks-can-be-a-statement-mobile-added-so-check-pcs-bytes-before-calling-it-a-payment.md)
   (pad, COMMAND_CREATE_SWAT_ROPE);
 - tools: [a header-inline local costs a symbol in every reader](../symptoms/2026-11-22-1124-a-local-in-a-header-inline-costs-one-count-symbol-in-every-unit-that-reads-the-header-called-or-not.md)

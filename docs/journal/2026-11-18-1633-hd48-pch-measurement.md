@@ -1,4 +1,4 @@
-# 2026-11-18: hd48, the game built with an empty precompiled header, measured (#2746)
+# 2026-11-18: hd48, the game built with an empty precompiled header, measured (sa_modern#2746)
 
 **Done:** `build.py --pch` (off by default; `GTASA_PCH=1` does the same for any tool that compiles through build.py):
 each game file of cl 13, not RenderWare's VC6 C nor the libraries, is compiled with `/FI` and `/Yu` of an empty header
@@ -26,13 +26,13 @@ run both ways on c67ed16bf.
   have their symbols laid out another way, 65 a `.bss` section of another size (its padding, from the new order).
 - **The drafts.** 6513a0 `CTaskUtilityLineUpPedWithCar::ProcessPed` compiles to the same bytes under PCH: still the one
   `mov [esp+0x28], eax` for the original's `mov [esp+0x28], 0`, rank count 1 either way. 4629e0
-  `CRoadBlocks::GenerateRoadBlocks` still matches with the #3175 always-true test, and without it compiles to the same
+  `CRoadBlocks::GenerateRoadBlocks` still matches with the sa_modern#3175 always-true test, and without it compiles to the same
   bytes under PCH as without, which don't match: PCH doesn't remove that FAKEMATCH. `rank-drafts.py` gives the same
   table both ways (6513a0 1, 759790 88; 759790 is VC6 and isn't compiled differently).
 - **Data.** `.bss` sections found with the original's order in the asm's `.bss`: 104 to 245 (+141: 91 that differed
   and 50 that straddled), 0x2b7 to 0x3aa6f bytes defined where the original has them (0x683 to 0x3ae3b with C's
   commons), `.bss` in link order 63 of 103 to 199 of 244. `.data` and `.rdata`: no change (initialised data's order
-  isn't the walk's). Of the 296 game `.bss` sections config/data/ places (#3235), only PlayerSkin.cpp's at c3f03c
+  isn't the walk's). Of the 296 game `.bss` sections config/data/ places (sa_modern#3235), only PlayerSkin.cpp's at c3f03c
   changes: `gpPlayerClump` before `m_txdSlot`, which moves RenderFrontendSkinEdit's two reads of `gpPlayerClump` from
   c3f040 to c3f03c (the build's other 2 bytes off; `try-func.py` follows the label and doesn't see it). With the two
   definitions swapped, PlayerSkin.cpp gives the original's order with and without PCH.

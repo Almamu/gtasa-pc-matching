@@ -4,12 +4,12 @@ Family: floats
 
 **Symptom:** a VC6 function stores one member of a local struct to its frame slot and reads it back as an `fmul`
 operand, while the member computed just before it stays on the x87 stack, and plain code keeps both on the stack.
-_rpD3D9VertexDeclarationInstTangent (754e20, #3024, d3d9vertexdeclaration.c:1581): after
+_rpD3D9VertexDeclarationInstTangent (754e20, gtasa-windows-matching#15, d3d9vertexdeclaration.c:1581): after
 `RwV3dCrossProduct(&cp, &edge1, &edge2)` the x block's `if (fabs(cp.x) > 1e-12f)` arm reads cp.y from `[esp+40h]`.
 vcv ruled out a call or `__asm` between them
 ([11-25-1407](2026-11-25-1407-an-inlined-rwfastrealtouint32-is-an-asm-block-so-vc6-treats-it-as-a-call-for-memory-and-the-x87-stack.md)).
 
-**Try:** look at which member is defined first. vcf (#4138, 2026-11-25; VC6 toys in `~/.cache/gtasa-pc/fm/vcf/m/`,
+**Try:** look at which member is defined first. vcf (sa_modern#4138, 2026-11-25; VC6 toys in `~/.cache/gtasa-pc/fm/vcf/m/`,
 `lim.c` and `x/v1` to `v6`) found:
 
 - VC6 names struct members as field symbols, one per member for the whole function (`_cp$84228+0$258`, `+4$260`), not
@@ -39,8 +39,8 @@ vcv ruled out a call or `__asm` between them
   plain, edges updated in one or two statements per block). Nor do cp at function scope, read after the loop, set
   before the loop, a dead member store first or the cross product written twice.
 
-So #3024 is blocked: the exe homes the x block's cp.y while cp.x, computed first, stays on the stack, and in VC6 only
+So gtasa-windows-matching#15 is blocked: the exe homes the x block's cp.y while cp.x, computed first, stays on the stack, and in VC6 only
 the member defined first is homed. Every readable spelling of the SDK cross product defines x first. Main's comment
-says this since #4138.
+says this since sa_modern#4138.
 
-**Issues:** #3024 proved blocked (closest readable: plain, 29 lines; cp.y written first, 39).
+**Issues:** gtasa-windows-matching#15 proved blocked (closest readable: plain, 29 lines; cp.y written first, 39).

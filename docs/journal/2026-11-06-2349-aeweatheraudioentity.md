@@ -1,6 +1,6 @@
 # 2026-11-06: CAEWeatherAudioEntity
 
-**Done.** `StaticReset` and `Service` match (#141), with `Service`'s funclet. `AddAudioEvent` is a draft, one schedule away:
+**Done.** `StaticReset` and `Service` match (sa_modern#141), with `Service`'s funclet. `AddAudioEvent` is a draft, one schedule away:
 `m_pAudioEventVolumes[141]`'s temporary is stored after the `fadd` of 0.25 here and before it in the original. `UpdateParameters`
 (`sub_505a00`, 0xe00 bytes) stays in asm, not attempted: Android's has the whole of it, but it needs `CCamera`'s and
 `CPhysical`'s accessors, `CWorld::ProcessLineOfSight` and CVector's arithmetic declared.

@@ -1,7 +1,7 @@
-# 2026-12-04: (num6) rtbmp.c's header offsets named (#4452)
+# 2026-12-04: (num6) rtbmp.c's header offsets named (gtasa-windows-matching#32)
 
 num5's list had six RenderWare files (bameshop.c, rtbmp.c, cpuext.c, bacamera.c, linear.c, palquant.c) as explained
-by #4987's journal but not in the code. They are explained in the code: #4987 put a block comment in each (the
+by sa_modern#4987's journal but not in the code. They are explained in the code: sa_modern#4987 put a block comment in each (the
 tri-stripper's numbers, the BMP format's, cpuid's leaves and the Windows versions, the frustum's corner and plane
 indices, the uv key's affine layout, the quantiser's four channels). `tools/bare-literals.py` only counts a literal
 as `commented` when a comment is on its own line, so those files' counts didn't move.

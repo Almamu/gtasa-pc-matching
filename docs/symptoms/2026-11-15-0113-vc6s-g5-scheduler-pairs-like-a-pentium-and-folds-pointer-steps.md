@@ -20,7 +20,7 @@ files' logs: 11776 of 11795 regions come out exactly as logged (cl 13's rule on 
   second issues only if it pairs with the first: two simple integer instructions (`mov`, `lea`, `add`, `sub`, `and`,
   `or`, `xor`, `cmp`, `inc`, `dec`, `push`, `pop`; `adc`/`sbb` only first, a `jcc` only second), or an x87 arithmetic
   instruction or `fld` followed by `fxch`. An integer and an x87 instruction never issue in one cycle, and C2's
-  pseudo-ops (the `#611 paren` of a bracket) and the unpairable instructions (shifts, `test`, `neg`, `not`, `movzx`,
+  pseudo-ops (the `sa_modern#611 paren` of a bracket) and the unpairable instructions (shifts, `test`, `neg`, `not`, `movzx`,
   `call`, `jmp`, `cdq`, `fst`/`fstp`, `fild`, `fist`, `fldz`...) issue alone, a cycle each. 25336 two-node cycles in the
   logs: no exception. `imul` needs every unit free, and an `fmul` never issues in the cycle after an `fmul`.
 - **Pointer-step folding.** A memory read may issue before the `add r, imm`/`add r, r`/`lea r, [..]`/`inc`/`dec` that

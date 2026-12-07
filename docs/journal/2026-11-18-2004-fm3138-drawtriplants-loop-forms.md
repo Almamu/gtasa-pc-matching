@@ -1,6 +1,6 @@
 # 2026-11-18: fm-3138, CGrassRenderer::DrawTriPlants (5dad00) outer-loop forms
 
-**Done.** Notes only; the FAKEMATCH for #3138 (the outer loop as a `while` with TriIdx stepped in the far test's arm and
+**Done.** Notes only; the FAKEMATCH for sa_modern#3138 (the outer loop as a `while` with TriIdx stepped in the far test's arm and
 at the end of the body) stays. 17 loop shapes were tried on top of the accepted text, each scored with
 `rank-drafts.py --status matching 5dad00` (first number `--registers`, second plain; the tagged text is 0 / 0):
 

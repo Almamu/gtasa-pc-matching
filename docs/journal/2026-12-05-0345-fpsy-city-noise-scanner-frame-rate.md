@@ -1,7 +1,7 @@
-# 2026-12-05: the city noise and the police scanner fade as fast at every frame rate (GTA_FIXES, fpsY, #4956)
+# 2026-12-05: the city noise and the police scanner fade as fast at every frame rate (GTA_FIXES, fpsY, sa_modern#4956)
 
-Part of #4427 and #4956, item X20 and half of X22 of fpsX's audit of the audio code (the list is on #4956). The
-reference for these fixes is 25 fps. #5227 fixed the rain and the wind gusts in the same file.
+Part of sa_modern#4427 and sa_modern#4956, item X20 and half of X22 of fpsX's audit of the audio code (the list is on sa_modern#4956). The
+reference for these fixes is 25 fps. sa_modern#5227 fixed the rain and the wind gusts in the same file.
 
 **The sounds.** `CAEWeatherAudioEntity::UpdateParameters`, once a frame for each weather sound: the city noise follows
 its level by 0.3 dB a frame and lets a passing car's boost go by up to 1.3 dB more a frame, and once CJ leaves the main

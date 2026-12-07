@@ -12,7 +12,7 @@ temporaries ahead of the load's address temporary (a float bracket outside the l
 to `4008h` or more, above any index under 1024 * 64 / 4000h. Check every other `commute` line the shift crosses: a
 loop's own sums of two `[tvN+k]` reads flip by the same mod-4 rule, and straight-line temporaries later in the function
 (an Offset sum's `[tvN+0]`) can need the total shift back at 0 mod 4, which a bracket placed between the two corrects.
-In `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, #238) one bracket before the loops (+1 for
+In `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0, sa_modern#238) one bracket before the loops (+1 for
 the array pointer) and three after them (back to +4 for the rest) did it, all four column-backed in libGTASA, and the
 three after also moved the join block's scheduler region edge by the two nodes center's `lea` needed. The tvorigin kit
 (`~/.cache/gtasa-pc/ida/tvorigin/kit`, `tvhook.py` and `tvlog.py`) shows which pass makes each temporary and where.

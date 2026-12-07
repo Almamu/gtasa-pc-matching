@@ -2,7 +2,7 @@
 
 ## Done
 
-- `_rpD3D9VertexDeclarationUnInstV2d` (`7555e0`, #341) is closer as a draft (43 bytes off, from 73): with `dst` and
+- `_rpD3D9VertexDeclarationUnInstV2d` (`7555e0`, sa_modern#341) is closer as a draft (43 bytes off, from 73): with `dst` and
   `src` copied to locals cl keeps its integer-to-float temporaries where the original does, and only the UDEC3 case's
   scheduling is left.
 - Notes on `_rpD3D9VertexDeclarationGetStride`'s tries.

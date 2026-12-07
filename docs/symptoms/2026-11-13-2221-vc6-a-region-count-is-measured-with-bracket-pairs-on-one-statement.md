@@ -13,7 +13,7 @@ lines, ranked by n mod 4).
 
 **Try:**
 1. Measure the count first. Wrap one right-hand side in k bracket pairs (`x = ((((...))));`) for k = 1..12, one compile
-   each, and diff against the SDK object. Each pair is one `#611 paren` node (docs/decompiling.md#vc6s-scheduler), and
+   each, and diff against the SDK object. Each pair is one `sa_modern#611 paren` node (docs/decompiling.md#vc6s-scheduler), and
    usually only one k gives 0: 7ef1f0 needs exactly 8 more nodes (its last region then starts at at.z's copy store), and
    7ed670 needs 12. Read the `sched region` lines (first instruction of each region) to see which instruction must
    start the region.
@@ -24,9 +24,9 @@ lines, ranked by n mod 4).
      instructions off.
    - A paren on the first product of a loop body makes the next load wait for it. In 7ed670, imageX's first product had
      to keep a single paren.
-3. Then look for a source form that gives that count. 7ef1f0 got it from CameraSync's macros (#2291) in its second half
+3. Then look for a source form that gives that count. 7ef1f0 got it from CameraSync's macros (sa_modern#2291) in its second half
    and the first half's member brackets repeated there. 7ed670 got it from one more pair per up/at product and two more
-   per pos sum (FAKEMATCH #2325).
+   per pos sum (FAKEMATCH sa_modern#2325).
 
 The same rank reading predicts commute fixes. In 7ee740, plane 0's three products need at.x's rank above corner 4's x,
 and corner 4's y at or above at.y, with a tie going to the first argument. Only shifting every temporary by 1 mod 4

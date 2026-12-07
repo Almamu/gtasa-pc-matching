@@ -17,7 +17,7 @@
   letters, digits and space just pressed into the string, deletes the last character on Delete or Backspace, and returns
   NULL on Enter, up or down. It matched as first written.
 
-**Learned:** the 13 declarations in Pad.h flip Stats.cpp's #1259 pad (`FindCriminalRatingString`, 3 bytes from
+**Learned:** the 13 declarations in Pad.h flip Stats.cpp's sa_modern#1259 pad (`FindCriminalRatingString`, 3 bytes from
 55a40f). The functions were accepted against a matching build made before the header change.
 
 **Next:** 53fb60 (`Phase == 11`) and 541320 (`AverageWeapon / AverageEntries`) read CPad but have no name in Android;

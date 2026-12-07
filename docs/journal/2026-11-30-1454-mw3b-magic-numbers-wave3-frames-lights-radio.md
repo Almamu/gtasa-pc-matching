@@ -1,4 +1,4 @@
-# 2026-11-30: (mw3b) magic numbers, wave 3: fake vehicles' frames, light flags and radio histories (#4611, part of #4452)
+# 2026-11-30: (mw3b) magic numbers, wave 3: fake vehicles' frames, light flags and radio histories (sa_modern#4611, part of gtasa-windows-matching#32)
 
 ## Done
 

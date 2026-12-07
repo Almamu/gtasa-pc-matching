@@ -1,4 +1,4 @@
-# 2026-11-15: drafts' symbol-number diagnoses redone under #2565's first-use rule (symnum)
+# 2026-11-15: drafts' symbol-number diagnoses redone under sa_modern#2565's first-use rule (symnum)
 
 **Done.** Grepped the game drafts for number/pool/`$T`/tv diagnoses and took the unclaimed ones (6feda0, 575130,
 738b20, 6d85f0; 5f1fa0 and 6ea260 were looked at and turned out not to be number diagnoses). Logged each with the

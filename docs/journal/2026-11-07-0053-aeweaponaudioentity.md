@@ -1,6 +1,6 @@
 # 2026-11-07: AEWeaponAudioEntity.cpp
 
-**Done:** 18 of the 19 functions of #140. The constructor at 0x507560 stays in asm, as nothing calls it and an inline is only
+**Done:** 18 of the 19 functions of sa_modern#140. The constructor at 0x507560 stays in asm, as nothing calls it and an inline is only
 emitted in a file that uses it.
 
 **Learned:** this build differs from Android's source in small ways: `ReportChainsawEvent` has no `GetHoldingTask` test,

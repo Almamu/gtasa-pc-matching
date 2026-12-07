@@ -1,6 +1,6 @@
 # 2026-11-16: asm27, the game's large drafts read with registers and slots masked
 
-**Done.** I applied asm26's first step (#2856) to the game's large drafts: diff against the exe with every register
+**Done.** I applied asm26's first step (sa_modern#2856) to the game's large drafts: diff against the exe with every register
 name as one token and every `[esp+n]` as one slot token. The script is a cl 13 version of asm26's nd.py: it compiles
 through `try-func.py --draft --keep` and reads the object.
 
@@ -15,12 +15,12 @@ through `try-func.py --draft --keep` and reads the object.
 - `CVehicle::DoVehicleLights` (6e1a60): 24 masked. No statement differences, only lightFxId1's and dotProd's ranges
   (x6e's requirement).
 - `CMenuManager::PrintMap` (575130): 10 masked. No statement differences, only x57's two products' operand rank.
-- `CPickup::Update` (457410), taken once #2859 merged: 269 masked. No statement differences: 370 is in ebx in the
+- `CPickup::Update` (457410), taken once sa_modern#2859 merged: 269 masked. No statement differences: 370 is in ebx in the
   original, and the rest is where `this` and &pObject live.
 - `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0), released by dB: 55 masked, 33 of them the EH table. No
   statement differences: the push order, the DotProduct's x87 order, and EH state 4 in ebx.
 - `CPedGeometryAnalyser::ComputeEntityBoundingBoxCornersUncached` (5f1fa0) and `CPlayerPed::FindWeaponLockOnTarget`
-  (60dc50), taken once #2861 merged: 34 and 32 masked. No statement differences: the MainVecPerp negation's place and
+  (60dc50), taken once sa_modern#2861 merged: 34 and 32 masked. No statement differences: the MainVecPerp negation's place and
   the corners' store schedule; the zero pushes, the tag's square-sum order and the last store after the pops.
 
 **Learned:** symptom 2026-11-16-1512. cl keeps an equality compare's operand order, and an inlined operator's

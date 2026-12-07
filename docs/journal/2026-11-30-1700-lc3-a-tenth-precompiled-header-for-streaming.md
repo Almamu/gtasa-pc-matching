@@ -1,4 +1,4 @@
-# 2026-11-30: a tenth precompiled header for streaming.cpp, in its copy run's order (#4475)
+# 2026-11-30: a tenth precompiled header for streaming.cpp, in its copy run's order (sa_modern#4475)
 
 **Done:** streaming.obj had 36 of the 76 copies out of order, nearly all in its head run (406c90-407410): the
 precompiled copies (math.h's, CMaths', CVector's, CTimer's, CFileMgr's, CAnimManager's, Streaming.h's CStreamingInfo
@@ -14,8 +14,8 @@ the run between them, decide where each precompiled copy falls among the unit's.
   CustomCarEnvMapPipeline.h, math.h, Draw.h, Maths.h, Vector.h, Timer.h, matrix.h, color.h, Quaternion.h, TxdStore.h,
   AnimManager.h, FileMgr.h, specialfx.h, pointlights.h, Streaming.h, PC_PlantsMgr.h, tag.h, entryexits.h, Renderer.h,
   CutsceneMgr.h, shopping.h, ColStore.h, stuntjump.h, loadingscreen.h. No header is added or dropped, and Streaming.h
-  stays precompiled, which streaming.cpp's `.bss` needs (pch2, #3258).
-- The stub at 406cd0 is at the head of the unit, ahead of ColModel.h's line (aud137's t1, #3750 7246303836), and named
+  stays precompiled, which streaming.cpp's `.bss` needs (pch2, sa_modern#3258).
+- The stub at 406cd0 is at the head of the unit, ahead of ColModel.h's line (aud137's t1, sa_modern#3750 7246303836), and named
   by the naming rule: `EmptyStreamingFunction0`, "real name unknown ... (was nullsub_212)" (config/matched's symbol
   with it). Same bytes.
 - tools/gen-ide.py has the tenth header's through name and unit; ide/ regenerated.
@@ -44,7 +44,7 @@ Measured on main 490fbd325:
   original has math.h's three ahead of it, so its unit had more IL of its own ahead of the stub than the `.pch`'s
   reserve and those three bodies; no include line moved ahead of the stub gives that without copies of its own
   (each of the unit's 62 include lines tried there: 13 at best).
-- CPopulation's GetPedGroupPed and GetNumPedsInGroup: population.h's own order (lc1, #4553: in the class they cost
+- CPopulation's GetPedGroupPed and GetNumPedsInGroup: population.h's own order (lc1, sa_modern#4553: in the class they cost
   4 symbols in every reader).
 - CAnimManager::GetAnimationBlock (406f90) after CEntity's first five, RequestAnimations (407120) after
   EmptyStreamingFunction1, CTheZones::GetLevelPlayerIsIn (407150) early (PopCycle.h includes zones.h), CRenderer's three

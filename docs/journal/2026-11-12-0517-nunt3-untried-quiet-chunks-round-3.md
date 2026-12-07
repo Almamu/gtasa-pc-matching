@@ -1,8 +1,8 @@
 # Untried functions in quiet chunks, round 3 (nunt3)
 
 **Done:** re-listed the game functions with no row in `config/matched` and the chunks with no claim, release or PR
-activity in the six hours before 2026-11-12 04:35 UTC and no open PR touching the unit's source or config files (#1865,
-#1890, #1910 and Almamu's #1930 were open). Events.cpp (#36) was re-read with `gh issue view` (100 comments) and was busy.
+activity in the six hours before 2026-11-12 04:35 UTC and no open PR touching the unit's source or config files (sa_modern#1865,
+sa_modern#1890, sa_modern#1910 and Almamu's sa_modern#1930 were open). Events.cpp (#36) was re-read with `gh issue view` (100 comments) and was busy.
 29 functions match:
 
 - PedIntelligence.cpp's run of copies filed under PedIK.cpp (24): PedIntelligence.h's scanner classes written as Android
@@ -20,7 +20,7 @@ activity in the six hours before 2026-11-12 04:35 UTC and no open PR touching th
   only difference is the SecuROM-swapped SIB byte, and VC10 gives Steam's bytes.
 
 **Learned:**
-- The PedIntelligence.h declarations flip `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, #1602): no
+- The PedIntelligence.h declarations flip `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, sa_modern#1602): no
   pad count from 0 to 60 fixes it, 61 does (was 4).
 - Explicit vs implicit constructors decide where cl writes their copies (symptom 0517).
 
@@ -32,6 +32,6 @@ are matched), `6f2c30` (cargen.cpp's `CCarGenerator::SetRot` without Android's l
 candidate names.
 
 **Next:** CustomBuildingRenderer.cpp's `SetDNBalanceParam` (5d7e80) and `SetDayNightBalanceParam` (5d7e90), in the
-object's order, once #1910 (which touches that unit's config) has landed; clouds.cpp's `GetFluffyCloudsBottomRed/Green/Blue`
+object's order, once sa_modern#1910 (which touches that unit's config) has landed; clouds.cpp's `GetFluffyCloudsBottomRed/Green/Blue`
 and `GetCloudAlpha` (712f10-712f40, b7c502/4/6 and b7c538 are those `m_CurrentColours` members), which only the draft
-`RenderBottomFromHeight` emits, once #226 is quiet; the ColAccel.cpp setters when #152 is quiet.
+`RenderBottomFromHeight` emits, once sa_modern#226 is quiet; the ColAccel.cpp setters when sa_modern#152 is quiet.

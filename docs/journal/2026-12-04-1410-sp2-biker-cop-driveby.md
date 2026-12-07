@@ -1,4 +1,4 @@
-# 2026-12-04: biker cops stop their drive-by when the chase ends (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: biker cops stop their drive-by when the chase ends (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed an issue where biker cops kept shooting at the player even after losing the wanted level" (SilentPatch
 for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -17,4 +17,4 @@ NULL)`), as SilentPatch does at that call.
 **Checked** by reading only: the sequence's setup in `UpdateCarAI` and the cruise switch. It wasn't played (a chase
 with biker cops isn't something the headless scene can set up).
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

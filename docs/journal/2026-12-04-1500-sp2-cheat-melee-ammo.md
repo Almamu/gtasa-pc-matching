@@ -1,4 +1,4 @@
-# 2026-12-04: the weapon cheats' melee weapons get a round, so a pickup doesn't swap them (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: the weapon cheats' melee weapons get a round, so a pickup doesn't swap them (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a bug causing cheat-spawned melee weapons to be forcibly replaced by other melee weapons
 upon walking into a pickup" (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain
@@ -18,4 +18,4 @@ the `#else`), as SilentPatch patches them.
 reads the knife's slot. PC: weapon 4 (the knife), 0 rounds; `--fixes`: the knife, 1 round. The pickup itself wasn't
 walked into; its test is read from `CPickup::Update`.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

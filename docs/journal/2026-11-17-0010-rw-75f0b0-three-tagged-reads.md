@@ -1,7 +1,7 @@
 # 2026-11-17: _rpD3D9GenerateVertexShader (75f0b0), 266 -> 68 masked with three tagged reads
 
-**Done:** on top of #2960's notes (merged into this branch), `_rpD3D9GenerateVertexShader`
-(`src/RenderWare/driver/d3d9/d3d9vertexshader.c`) gets three volatile reads tagged under FAKEMATCH #2898: two of desc
+**Done:** on top of sa_modern#2960's notes (merged into this branch), `_rpD3D9GenerateVertexShader`
+(`src/RenderWare/driver/d3d9/d3d9vertexshader.c`) gets three volatile reads tagged under FAKEMATCH sa_modern#2898: two of desc
 (before the useTangents test and at the texcoord switch) and one through numLightsGroup in the spot lights' first
 loop. try-func's masked score goes 266 -> 68 (raw 143); the cut copy 238 -> 38 against the exe and 222 -> 58 against
 the SDK object. Still a draft.

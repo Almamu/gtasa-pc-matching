@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: PC's gamma ramp, and the rest of #4451 decided (lx28)
+# 2026-12-01: Linux port: PC's gamma ramp, and the rest of sa_modern#4451 decided (lx28)
 
 **Done:**
 
@@ -18,10 +18,10 @@
 - SDL's `SDL_SetWindowGammaRamp` was the first idea: it's the display's ramp, as D3D9's, but SDL2 has it on X11 only
   with a DirectColor visual and never on Wayland, so the slider would still do nothing for nearly everyone.
 - **Decided, kept as stand-ins** (docs/linux-port.md, phase 2): `d3d9raster.c`/`d3d9texdic.c` are RenderWare's D3D9
-  raster driver and native-texture stream code; RWMBR's raster driver follows their semantics since #4579 (lx26,
-  #4698), and compiling them would mean emulating D3D9 textures and surfaces. `TexturePool.cpp` pools only the D3D9
+  raster driver and native-texture stream code; RWMBR's raster driver follows their semantics since sa_modern#4579 (lx26,
+  sa_modern#4698), and compiling them would mean emulating D3D9 textures and surfaces. `TexturePool.cpp` pools only the D3D9
   textures and index buffers those files make: dead code on the port, so its entry points stay empty. RwCam.cpp
-  already compiles as it is (#4637 fixed what `CameraSize` needed).
+  already compiles as it is (sa_modern#4637 fixed what `CameraSize` needed).
 
 **Verified** offscreen on an RX 5700 XT (SDL `offscreen`, sandboxed: own `/dev` with only `/dev/dri`, empty
 `/run/udev`, private `/tmp`, `--unshare-net`, null sound), `GTASA_PORT_PLAY=1`, a test pad FIFO pressing Return
@@ -32,4 +32,4 @@ scaling), against 15 levels between the two. The HUD, text and world draw as bef
 restore), and at the exit `Terminate3D` sets the identity back. The null-renderer build links. Note: SDL's offscreen
 driver keeps a 640x480 surface whatever the window's size, so only that corner of a window shot is read back.
 
-**Left:** see #4451's comments; #4624's frames.
+**Left:** see sa_modern#4451's comments; sa_modern#4624's frames.

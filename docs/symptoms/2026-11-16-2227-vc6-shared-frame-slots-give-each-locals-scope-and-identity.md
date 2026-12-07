@@ -8,7 +8,7 @@ CalculatePerturbedUVs (8149e0, effectPipesD3D9.c) was 321 lines off with 33 mask
 
 **Try:** log both frames with ida/vc6frame2's hook (hk6.py, vf.py) and name the SDK's slots through the alignment
 (smap2.py). Then read the sharing as scopes, not counts. VC6 keeps an address-taken local live through its whole
-scope (#2883), and packs each local into the newest slot that holds nothing it conflicts with:
+scope (sa_modern#2883), and packs each local into the newest slot that holds nothing it conflicts with:
 - twin locals (the same macro's variable in two blocks) that the SDK keeps paired where ours cross over (pos1 with
   the other block's pos2) were ONE variable at a wider scope. Here pos1, pos2, texCoords1, texCoords2 and scale moved
   to function scope (321 -> 36 lines). An address-taken function-scope local conflicts with everything, so it also

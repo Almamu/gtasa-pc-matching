@@ -1,6 +1,6 @@
-# 2026-12-05: a magnet or crane lets go of what it drops at every frame rate (GTA_FIXES, fpsH, #4956)
+# 2026-12-05: a magnet or crane lets go of what it drops at every frame rate (GTA_FIXES, fpsH, sa_modern#4956)
 
-Part of #4956 (sub-issue of #4427), item 37 of fpsH's audit of systems nobody had reported: at high frame rates a magnet
+Part of sa_modern#4956 (sub-issue of sa_modern#4427), item 37 of fpsH's audit of systems nobody had reported: at high frame rates a magnet
 or crane picks up again what it has just dropped.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -30,7 +30,7 @@ cranes' arms are moved by streamed scripts (crane1-3.scm) with timed ops (`ADD_T
 with the rate.
 
 **The change.** `ROPE_WINCH_DISABLED_FRAME_MS` (40, PC's frame at its 25 fps): `m_WinchDisabled` is counted down only on
-a frame where the game clock crosses a 40 ms boundary (#5151's form), so the wait is 2.4 s at any rate. At 25 fps every
+a frame where the game clock crosses a 40 ms boundary (sa_modern#5151's form), so the wait is 2.4 s at any rate. At 25 fps every
 frame crosses one, so nothing changes.
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

@@ -2,7 +2,7 @@
 
 ## Done
 
-- 49 of the std functions between 4f2ee0 and 4f45c0 (#136) match as the copies `UserTracks.cpp` already emits:
+- 49 of the std functions between 4f2ee0 and 4f45c0 (sa_modern#136) match as the copies `UserTracks.cpp` already emits:
   - `char_traits<char>`'s `assign`, `length`, `copy` and `move`;
   - `basic_string<char>`'s `_Myptr`, `size`, `max_size`, `_Inside`, `_Eos`, `_Tidy`, `_Copy`, `assign`, and its
     copy and `const char *` constructors, with `_String_val`'s;

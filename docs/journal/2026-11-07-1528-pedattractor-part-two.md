@@ -1,6 +1,6 @@
-# 2026-11-07: PedAttractor.cpp's remaining functions and std::vector copies (#235, part 2)
+# 2026-11-07: PedAttractor.cpp's remaining functions and std::vector copies (sa_modern#235, part 2)
 
-**Done:** took 0x5e9680 to 0x5edcf0 of `Game/Peds/PedAttractor.cpp`, building on #976 (part 1). 296 of its 309 functions
+**Done:** took 0x5e9680 to 0x5edcf0 of `Game/Peds/PedAttractor.cpp`, building on sa_modern#976 (part 1). 296 of its 309 functions
 match, plus `5edd10` and `5edd20` from part 1's range (the `const CTask *` and `CVector` vector constructors), now that
 `ms_tasks` and `ms_displacements` are defined. Game code: `CPedShelterAttractor::IsAtHeadOfQueue` and
 `ComputeAttractHeading`, `CPedAttractor`'s `ComputeAttractPos`, `ComputeAttractHeading`, `AbortPedTasks`,

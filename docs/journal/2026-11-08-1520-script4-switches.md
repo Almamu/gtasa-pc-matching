@@ -1,7 +1,7 @@
 # 2026-11-08: script4.cpp's two switches
 
 **Done:** #66's `CRunningScript::ProcessCommands800To899` (481300, 9 KB) and `ProcessCommands900To999` (483bd0, 7 KB)
-match, from Android's `Code/Control/script4.cpp`. Three no-op `(float)` casts (FAKEMATCH #1103) and #900's unsigned
+match, from Android's `Code/Control/script4.cpp`. Three no-op `(float)` casts (FAKEMATCH sa_modern#1103) and sa_modern#900's unsigned
 character compares in 911 and 932 are the workarounds.
 
 **Learned (PC against Android):**
@@ -18,7 +18,7 @@ character compares in 911 and 932 are the workarounds.
 
 **Decided:** labels that failed the name check were renamed to their Itanium names across `asm/` and `config/`:
 `CPed__setMaintainPositionWhenAttacked`, `CGarages__FindIndexByName`, `CPed__CanSeePed`, `CObject__isDamaged`,
-`CPhysical__setSpeed`, `CPhysical__setSomething` (the last two as #1070 does), `_isPedTypeFemale`, `__createSphere` and
-`_textures` (`CTheScripts::ScriptSprites`). `autopilot.h`'s `SetMission` is #1070's, copied exactly.
+`CPhysical__setSpeed`, `CPhysical__setSomething` (the last two as sa_modern#1070 does), `_isPedTypeFemale`, `__createSphere` and
+`_textures` (`CTheScripts::ScriptSprites`). `autopilot.h`'s `SetMission` is sa_modern#1070's, copied exactly.
 
-**Next:** #1103's casts; script4.cpp's two loop-padding drafts stay as they were.
+**Next:** sa_modern#1103's casts; script4.cpp's two loop-padding drafts stay as they were.

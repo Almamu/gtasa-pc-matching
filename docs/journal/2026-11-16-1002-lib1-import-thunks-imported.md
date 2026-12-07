@@ -1,4 +1,4 @@
-# 2026-11-16: lib1, the import thunks made from the import table, and a survey of the other libraries (#2745)
+# 2026-11-16: lib1, the import thunks made from the import table, and a survey of the other libraries (sa_modern#2745)
 
 **Done:** the 159 import thunks left asm/. `config/import-thunks.csv` has one row per thunk: its address, the label the
 rest of the build calls it by, its kind, the DLL and the `__imp_` slot (both from the exe's import and delay-import

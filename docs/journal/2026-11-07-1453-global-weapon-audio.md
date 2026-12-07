@@ -1,6 +1,6 @@
 # 2026-11-07: AEGlobalWeaponAudioEntity.cpp
 
-**Done:** four functions of `Game/Audio/AEGlobalWeaponAudioEntity.cpp` (#121) match, in a new
+**Done:** four functions of `Game/Audio/AEGlobalWeaponAudioEntity.cpp` (sa_modern#121) match, in a new
 `src/Game/Audio/AEGlobalWeaponAudioEntity.cpp` from Android's: `UpdateParameters`, `PickAmbientGunFire`,
 `ProjectileFire` and `AddAudioEvent`. The file defines Android's `gfRocketFrequencyVariations`, `pFogHorn` and
 `pWaterfall` (the asm's `unk_` labels).

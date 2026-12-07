@@ -54,7 +54,7 @@ secret any more.
   writes the file again in the same pull request.
 - **The gate's first catch:** the file was measured first on 94947346d, where Stats 55a780 was -2 +2. Rebased onto
   b9529eff7, `--check` failed with `55a780 has -0 +1, narrower than config/count-windows.csv's -2 +2`. The cause is
-  #4431 (fpc, the seventh and eighth precompiled headers, with Stats' NumMenusInUse), which landed in between. Stats
+  sa_modern#4431 (fpc, the seventh and eighth precompiled headers, with Stats' NumMenusInUse), which landed in between. Stats
   now has no room downward and one symbol upward. The file is re-measured on b9529eff7.
 - **The two gates the public zip didn't cover:**
   - `check-relocation.py` reads `deps/compact/gta_sa_compact.exe`, a game file nothing downloads. The job copies

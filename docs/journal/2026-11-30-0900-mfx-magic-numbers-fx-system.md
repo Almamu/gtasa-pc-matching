@@ -1,4 +1,4 @@
-# 2026-11-30: (mfx) magic numbers: the fx system (#4514, part of #4452)
+# 2026-11-30: (mfx) magic numbers: the fx system (sa_modern#4514, part of gtasa-windows-matching#32)
 
 ## Done
 

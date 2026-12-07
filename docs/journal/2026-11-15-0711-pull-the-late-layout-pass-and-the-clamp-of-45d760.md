@@ -22,7 +22,7 @@ allocation and the jump optimiser, the block in front of the join ended in a jum
   pickup part, so `this` isn't live in a register into the join there, and there's no edge block. It's the known
   register gap, not a layout one.
 - 455000 `CPickups::RenderPickUpText`: the only other draft found with a backward jump into a join that ours lacks
-  (scanned those #2583's sweep named). Ours' `merge sunk` keeps the copy of `StringToPrint = gGxtString` that falls
+  (scanned those sa_modern#2583's sweep named). Ours' `merge sunk` keeps the copy of `StringToPrint = gGxtString` that falls
   into the join; the original keeps the Amount arm's. Not solved.
 
 - 4629e0 `CRoadBlocks::GenerateRoadBlocks` (the coordinator's lead, read at the end): its moved chain
@@ -30,4 +30,4 @@ allocation and the jump optimiser, the block in front of the join ended in a jum
   when the pass starts, and the pass only brings up an unconditional jump's target, so ours can't move it. The
   original needs an unconditional jump to the chain's head behind the Width arm at that point. Note in the draft.
 
-**Next:** for 455000, a form where the insert arm's copy is the one that goes (the `tail`/`sunk` choice of #2539).
+**Next:** for 455000, a form where the insert arm's copy is the one that goes (the `tail`/`sunk` choice of sa_modern#2539).

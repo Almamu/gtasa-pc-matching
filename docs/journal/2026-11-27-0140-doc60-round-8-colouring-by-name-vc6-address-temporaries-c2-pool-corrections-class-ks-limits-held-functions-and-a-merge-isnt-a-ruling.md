@@ -2,36 +2,36 @@
 
 **Done.** Docs for round 8's passes after doc59
 ([its entry](2026-11-26-1819-doc59-round-7-payments-both-ways-the-offset-gap-per-key-shifts-the-census-floor-and-magnitudes-hold.md)),
-from cmt (#4209) to hlb (#4219). There are eleven symptom files and this entry, and one earlier file got an update
+from cmt (sa_modern#4209) to hlb (sa_modern#4219). There are eleven symptom files and this entry, and one earlier file got an update
 note. Round 8's brief was to re-audit every "proved blocked" proof against the current models and to find the
 original's holds (zsrv's scratch `fm/round8-common.md`).
 
 | PR | Pass | Issues | Outcome | Audit |
 |---|---|---|---|---|
-| #4209 (merged) | cmt | #3750, #3039 | gamelogic.cpp's comment gives the offset gap (GetHeading's IL at 0x74b against CMaths::ATan2's .pch 0x2b3f, 9204 bytes short); D3D9CUBEFORMATSET's comment records round 4's Q2 acceptance. Comment-only | none |
-| #4210 (merged) | rgc | **closes #2726** | D3D9RasterClearGeneric's three depth tests read the global, and the volatile goes. #2892 stays blocked | aud89: PASS. All three tests needed, readable, the weakest of the precedents |
-| #4211 (merged) | h0 | #3750 | 37 to 33: GetSexForSpecialPed after GetSexFromModel with its `return true` written out, and three `if (0)` holds (CheckGrid, both DebugShowRange) on "class K's footing" | aud90: GetSexForSpecialPed OK. The three aren't K as written: tagged in #4217 |
-| #4212 (merged) | pfv | #2291 | CameraBuildParallelViewMatrix's tag removed: 14 single pairs and a `dot` local, 80/77 nodes. #3024, #3039, #2864 and #2462 re-audited, blocked | aud91: PASS. `dot`'s half is free (x also matches); libGTASA's operand order matches too |
-| #4213 (merged) | c13 | **closes #2101** | DoTrainGenerationAndRemoval's 20-local pad replaced by five `pNode` pointers and four merges. #2104, #2303, #2820, #2672, #2686 re-audited | aud92: PASS. Two other LS-test forms also match (optional) |
-| #4214 (merged) | dbg | #2740 | site 2's dead LoopStartOffset store re-classed K (a held register), comment only. #2721, #2739, #2748, #2781, #2881, #2970 checked: no flag | aud92: PASS. 112 of 112 numberings give the lea without it, 6 of 6 the `add` with it |
-| #4215 (merged) | hla | #3750 | 33 to 24: WaterLevel in libGTASA's order, carctrl's boat speeds through Magnitude, streaming's RemoveTxd; four more `if (0)` holds, citing #4211 | aud93: the plain parts PASS, with a correction to the census rule (DW_AT_inline). aud90: the four aren't K, tagged in #4217 |
-| #4216 (issue) | aud90 | new | FAKEMATCH: the seven `if (0)` emission holds, until the maintainer rules | (is the audit) |
-| #4217 (merged) | aud90 | #4216 | tags all seven `// FAKEMATCH (#4216)`, comment-only | (is the audit) |
-| #4218 (merged) | cs2 | **closes #2291** | CameraSync's tag removed: the second scale line split in both halves, the pos sum in place through `dot`, at.x at tv392 | aud94 pending |
-| #4219 (merged) | hlb | #3750 | 24 to 21: TaskAnims.h's RunAnim children in libGTASA's class order, UseSwatRope's CreateSubTask after ControlSubTask, CanBeDeleted's own switch | aud95 pending |
+| sa_modern#4209 (merged) | cmt | sa_modern#3750, sa_modern#3039 | gamelogic.cpp's comment gives the offset gap (GetHeading's IL at 0x74b against CMaths::ATan2's .pch 0x2b3f, 9204 bytes short); D3D9CUBEFORMATSET's comment records round 4's Q2 acceptance. Comment-only | none |
+| sa_modern#4210 (merged) | rgc | **closes sa_modern#2726** | D3D9RasterClearGeneric's three depth tests read the global, and the volatile goes. gtasa-windows-matching#13 stays blocked | aud89: PASS. All three tests needed, readable, the weakest of the precedents |
+| sa_modern#4211 (merged) | h0 | sa_modern#3750 | 37 to 33: GetSexForSpecialPed after GetSexFromModel with its `return true` written out, and three `if (0)` holds (CheckGrid, both DebugShowRange) on "class K's footing" | aud90: GetSexForSpecialPed OK. The three aren't K as written: tagged in sa_modern#4217 |
+| sa_modern#4212 (merged) | pfv | sa_modern#2291 | CameraBuildParallelViewMatrix's tag removed: 14 single pairs and a `dot` local, 80/77 nodes. gtasa-windows-matching#15, sa_modern#3039, gtasa-windows-matching#11 and gtasa-windows-matching#3 re-audited, blocked | aud91: PASS. `dot`'s half is free (x also matches); libGTASA's operand order matches too |
+| sa_modern#4213 (merged) | c13 | **closes sa_modern#2101** | DoTrainGenerationAndRemoval's 20-local pad replaced by five `pNode` pointers and four merges. gtasa-windows-matching#1, gtasa-windows-matching#2, gtasa-windows-matching#10, gtasa-windows-matching#4, gtasa-windows-matching#5 re-audited | aud92: PASS. Two other LS-test forms also match (optional) |
+| sa_modern#4214 (merged) | dbg | gtasa-windows-matching#7 | site 2's dead LoopStartOffset store re-classed K (a held register), comment only. gtasa-windows-matching#6, sa_modern#2739, gtasa-windows-matching#8, gtasa-windows-matching#9, gtasa-windows-matching#12, gtasa-windows-matching#14 checked: no flag | aud92: PASS. 112 of 112 numberings give the lea without it, 6 of 6 the `add` with it |
+| sa_modern#4215 (merged) | hla | sa_modern#3750 | 33 to 24: WaterLevel in libGTASA's order, carctrl's boat speeds through Magnitude, streaming's RemoveTxd; four more `if (0)` holds, citing sa_modern#4211 | aud93: the plain parts PASS, with a correction to the census rule (DW_AT_inline). aud90: the four aren't K, tagged in sa_modern#4217 |
+| gtasa-windows-matching#18 (issue) | aud90 | new | FAKEMATCH: the seven `if (0)` emission holds, until the maintainer rules | (is the audit) |
+| sa_modern#4217 (merged) | aud90 | gtasa-windows-matching#18 | tags all seven `// FAKEMATCH (gtasa-windows-matching#18)`, comment-only | (is the audit) |
+| sa_modern#4218 (merged) | cs2 | **closes sa_modern#2291** | CameraSync's tag removed: the second scale line split in both halves, the pos sum in place through `dot`, at.x at tv392 | aud94 pending |
+| sa_modern#4219 (merged) | hlb | sa_modern#3750 | 24 to 21: TaskAnims.h's RunAnim children in libGTASA's class order, UseSwatRope's CreateSubTask after ControlSubTask, CanBeDeleted's own switch | aud95 pending |
 
 Passes with no PR: aec (PlayBulletHitCollisionSound's hold: nothing in PC's text explains it, and main's order is the
-best ours allows, 1 of 19), sum5 (the day's status on #3750, comment 7200584418), aud89, aud91, aud92, aud93.
+best ours allows, 1 of 19), sum5 (the day's status on sa_modern#3750, comment 7200584418), aud89, aud91, aud92, aud93.
 
 **Counts** (`link7.py --compare`, main 8b21ece6a):
 
-- #3750: **21** of 11736 out of place, in 14 of 473 objects. Round 8 began at 37 in 26 (48dac549d): GetSexForSpecialPed
-  and the three `if (0)` holds took 4 (#4211), hla 9 (#4215) and hlb 3 (#4219). The seven `if (0)` holds are tagged, so
-  7 of the 16 gained depend on #4216's outcome.
+- sa_modern#3750: **21** of 11736 out of place, in 14 of 473 objects. Round 8 began at 37 in 26 (48dac549d): GetSexForSpecialPed
+  and the three `if (0)` holds took 4 (sa_modern#4211), hla 9 (sa_modern#4215) and hlb 3 (sa_modern#4219). The seven `if (0)` holds are tagged, so
+  7 of the 16 gained depend on gtasa-windows-matching#18's outcome.
 - LINK 7's bytes in place: `.text` 89.82% and `.rdata` 89.57%, from 86.68% and 87.99% at doc59's entry. `.rdata`
-  objects laid out as the original's: 311 of 333 (309 before #4219). COMDATs from the wrong run 0 of 16173.
+  objects laid out as the original's: 311 of 333 (309 before sa_modern#4219). COMDATs from the wrong run 0 of 16173.
 - build.py `matches`, sha 23343eaae1b8ec10, on main before and after the docs.
-- Issues closed: #2726 (#4210, 00:23Z), #2101 (#4213, 00:43Z) and #2291 (#4218, 01:34Z). #4216 was opened by aud90
+- Issues closed: sa_modern#2726 (sa_modern#4210, 00:23Z), sa_modern#2101 (sa_modern#4213, 00:43Z) and sa_modern#2291 (sa_modern#4218, 01:34Z). gtasa-windows-matching#18 was opened by aud90
   (00:52Z). There are 28 open issues (gh, 01:40Z), down from 30 at doc59's entry.
 
 **Census of the 21** (from the per-object list on 8b21ece6a, with round 8's reclassifications):
@@ -50,7 +50,7 @@ best ours allows, 1 of 19), sum5 (the day's status on #3750, comment 7200584418)
 
 - [*Colouring by name*](../symptoms/2026-11-27-0130-cl-13-charges-a-read-to-the-variable-it-names-after-copy-propagation-so-reading-a-global-instead-of-its-fresh-local-copy-lowers-the-locals-colour-priority-with-the-same-code.md)
   (rgc, aud89). cl 13's priority is per block, a read is charged to the symbol it names, and copy propagation decides
-  that first. Reading the global instead of its fresh copy closed #2726. The older
+  that first. Reading the global instead of its fresh copy closed sa_modern#2726. The older
   [volatile file](../symptoms/2026-11-25-1543-a-volatile-read-at-a-call-can-buy-a-register-permutation-by-taking-a-long-ranges-reference-out-of-a-block-which-lowers-another-ranges-priority.md)
   has an update note.
 - [*VC6, per half and mod 4*](../symptoms/2026-11-27-0130-vc6-count-scheduler-nodes-per-half-ahead-of-each-cut-and-an-address-temporarys-number-moves-by-one-per-statement-or-pair-ahead-of-the-vectors-first-read.md)
@@ -74,23 +74,23 @@ best ours allows, 1 of 19), sum5 (the day's status on #3750, comment 7200584418)
   (hlb): decompiling.md's 2026-11-07 row (line 4647) is out of date. That row was folded from a file, so this file says
   so, as symptoms/README.md asks, and the row is left for the next fold.
 - [*A merge isn't a ruling*](../symptoms/2026-11-27-0130-a-merge-isnt-a-ruling-so-check-the-rulings-text-before-citing-a-merged-pr-as-precedent-for-a-tag-class.md)
-  (aud90): #4215 cited #4211's merge for stand-ins that the audit then failed.
+  (aud90): sa_modern#4215 cited sa_modern#4211's merge for stand-ins that the audit then failed.
 
 **Decided.**
 - The user's ruling of 2026-11-26: reading deps/vc7's include headers (the CRT and Platform SDK headers the build compiles
   against) is fine, for example for `clang -E` header-order checks. Compiler source stays off limits: deps/vc6,
   deps/vc10-src, deps/vsnet2002 and any other compiler implementation source.
-- MAINTAINER-PENDING (aud90): guessed dead-code stand-ins that hold emission order get FAKEMATCH (#4216) unless the
+- MAINTAINER-PENDING (aud90): guessed dead-code stand-ins that hold emission order get FAKEMATCH (gtasa-windows-matching#18) unless the
   maintainer extends class K. They are never landed untagged. Agents check rulings, not merges.
 - No tag was added or removed by this pass.
 
 **Next.**
-- **The K question (#4216)** for the maintainer: does K cover dead code whose PC proof is the emission order, at least
+- **The K question (gtasa-windows-matching#18)** for the maintainer: does K cover dead code whose PC proof is the emission order, at least
   where libGTASA's DWARF keeps the compiled-out block's locals (CheckGrid, TxdLoad, Shadows)? A yes makes those tags
   plain notes. A no leaves them tagged, or the bodies go and link7 rises by 7.
-- **CameraSync** (cs2, #4218): landed and #2291 closed. aud94's audit is pending. aud91's nit for the parallel builder
+- **CameraSync** (cs2, sa_modern#4218): landed and sa_modern#2291 closed. aud94's audit is pending. aud91's nit for the parallel builder
   (libGTASA's operand order gives the same bytes) is a comment-level follow-up.
-- **hlb's result** (#4219): landed. aud95's audit is pending. Leads: CTaskSimpleRunTimedAnim's children (HandsUp, Chat,
+- **hlb's result** (sa_modern#4219): landed. aud95's audit is pending. Leads: CTaskSimpleRunTimedAnim's children (HandsUp, Chat,
   ...) for the first-child rule; Wanted's WorkOutPolicePresence, which questions R7 (were CPool's template members in the
   original's PCH?) and Magnitude's game-wide hold.
 - **EmptyPathFindFunction** (452f90): it sits right before pedpath.cpp's first function (452fa0), so it may be

@@ -1,7 +1,7 @@
-# 2026-11-16: lib10, the C runtime's data placed from LIBCMT, LIBCPMT and DELAYIMP (#2745)
+# 2026-11-16: lib10, the C runtime's data placed from LIBCMT, LIBCPMT and DELAYIMP (sa_modern#2745)
 
 **Done:** the C runtime's data sections leave asm/. They're placed from VS.NET 2002's libraries, as their code is,
-with `tools/library-data.py`: 501 sections, 31,474 bytes. That's the last of #2745's library data. The references
+with `tools/library-data.py`: 501 sections, 31,474 bytes. That's the last of sa_modern#2745's library data. The references
 went from 441 rows to 98 (LIBCMT 419 -> 78, LIBCPMT 19 -> 20, DELAYIMP 3 -> 0). This builds on the lib5 (code) and
 lib9 (data) entries of the same day.
 

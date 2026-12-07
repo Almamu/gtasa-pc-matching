@@ -7,7 +7,7 @@ libGTASA the local's first range starts one instruction before the inlined `Sqrt
 and the inlined call's `call_line` is a line of its own after the sum's rows.
 
 **Try:** assign the sum and then its root, `float d = <sum>;` and on the next line `d = CMaths::Sqrt(d);`. cl 13 gives
-the same bytes. pvl2 (#3989) found two sites, and each list was re-read:
+the same bytes. pvl2 (sa_modern#3989) found two sites, and each list was re-read:
 
 - `CCheckpoints::PlaceMarker` (722c40). `fCamRange` (DIE 4220) is D0 over [+0x66,+0x6a), the `vsqrt.f32 s18, s0` alone,
   so it holds the sum that the `vadd` on 4221:6 left in s0. Then it's D9 (s18, the root) over [+0x6a,+0x210). The
@@ -21,7 +21,7 @@ The splices of the landed text were exact (552/552 and 1892/1892 bytes), and the
 libGTASA's relative lines. The same scan's parameter rules are in
 [11-23-2320](2026-11-23-2320-a-parameters-location-list-says-whether-the-original-reassigned-it-copied-it-or-only-reused-its-register.md).
 
-**The same shape for any rescale (llx, #4013).** One short range right before the scaled value's range means the
+**The same shape for any rescale (llx, sa_modern#4013).** One short range right before the scaled value's range means the
 local held the value first and was then rescaled in place. `CCarCtrl::SteerAICarWithPhysicsHeadingForTarget` (433280)
 has `Speed` (9131) in D4 over [+0x274,+0x282) and in D3 from +0x282 (re-read): `Speed = SpeedVector.Magnitude();`
 then `Speed *= 60.0f;` (carctrl.cpp:6813-6814), and the same in `SteerAICarTowardsPointInEscort` and

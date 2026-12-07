@@ -1,6 +1,6 @@
 # 2026-11-10: inline copies across eight chunks
 
-**Done:** 8 `sub_` copies, accepted with no source change (#55, #72, #155, #2, #239, #246, #290, #331):
+**Done:** 8 `sub_` copies, accepted with no source change (#55, #72, sa_modern#155, #2, sa_modern#239, sa_modern#246, sa_modern#290, sa_modern#331):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

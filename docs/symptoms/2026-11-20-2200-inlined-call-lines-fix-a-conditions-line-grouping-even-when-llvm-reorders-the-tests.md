@@ -15,7 +15,7 @@ tests on the next (`if (!Node1.IsEmpty() && !Node2.IsEmpty())`, then `if (IsRegi
 IsRegionLoaded(Node2))`), which would put both calls on one line. So the original tested each node on its own line, and
 the function-scope pointers and depth-1 body make it an early return
 ([11-20-2155](2026-11-20-2155-r15c-keeps-androids-nested-blocks-so-a-dwarf-function-scope-local-with-depth-1-rows-is-a-flat-early-return.md)).
-nst2 (#3630) spliced it under r15c (every column equal but one line's spacing) and landed it, same bytes:
+nst2 (sa_modern#3630) spliced it under r15c (every column equal but one line's spacing) and landed it, same bytes:
 
 ```cpp
     if (Node1.IsEmpty() || !IsRegionLoaded(Node1)) return;

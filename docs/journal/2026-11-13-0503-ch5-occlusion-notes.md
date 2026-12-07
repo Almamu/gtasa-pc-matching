@@ -1,6 +1,6 @@
 # 2026-11-13: occlusion.cpp: what the logs say about its two drafts (ch5)
 
-**Done** (#308): nothing matched. Notes added to both drafts.
+**Done** (sa_modern#308): nothing matched. Notes added to both drafts.
 
 - `COccluder::ProcessOneOccluder` (71e5d0), 191 bytes: with `/J` its `FacesUsed++` is the original's `inc byte ptr` now,
   so two places are left. The EH state store after the first matrix product sits on a scheduler region's edge (nodes

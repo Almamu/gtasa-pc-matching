@@ -9,7 +9,7 @@ loop itself is right, written with a `parent` local, but a register elsewhere in
 global's range has a lower colour priority than the original's. On cl 13, rwD3D9RasterCopyQuad (4caae0): the global's
 range is weight 8, prio 33 with an inlined helper walking its parameter, weight 4, prio 23 with any written-out walk,
 so it takes ebx at the end of colouring round 2 instead of near its start, and the cube/face byte (32) gets ecx ahead
-of srcTopRaster's piece, which is moved to edx with a `mov edx, ecx` (cp6, #2892).
+of srcTopRaster's piece, which is moved to edx with a `mov edx, ecx` (cp6, gtasa-windows-matching#13).
 
 **Try:** the helper's parameter is a `$T` set from the global; once the loop is rotated, that copy is substituted into
 the guard, so the guard's two references count for the global's range while the `$T` keeps its weight (30). A named

@@ -1,6 +1,6 @@
-# 2026-12-07: friction sparks take the effects' particles at high frame rates (GTA_FIXES, soakF, #4956)
+# 2026-12-07: friction sparks take the effects' particles at high frame rates (GTA_FIXES, soakF, sa_modern#4956)
 
-Part of #4956. soakF's long soak at 1000 and 2000 fps (soakC's and soakE's director with their fill-level logger)
+Part of sa_modern#4956. soakF's long soak at 1000 and 2000 fps (soakC's and soakE's director with their fill-level logger)
 found the effects' shared pool of 1,000 particles empty from the first minutes of a drive at those rates, and never
 at 30 fps. A probe that listed the particles' owners whenever the pool ran dry found one system every time:
 `prt_spark_2`, the sparks `CPhysical::ApplyFriction` makes where a vehicle (or a metal object) scrapes along

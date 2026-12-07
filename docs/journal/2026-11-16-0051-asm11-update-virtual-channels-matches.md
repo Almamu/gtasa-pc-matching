@@ -1,7 +1,7 @@
 # 2026-11-16: asm11: UpdateVirtualChannels matches with two dead flag blocks; 45d760's last slot measured
 
-**Done.** `CAEBankLoader::UpdateVirtualChannels` (4e0450) matches (FAKEMATCH #2740): asm8's dead block at the top for
-the address sum's wrap (#2737), plus `LoopStartOffset *= 2;` before the call and a dead read of `LoopStartOffset` after
+**Done.** `CAEBankLoader::UpdateVirtualChannels` (4e0450) matches (FAKEMATCH gtasa-windows-matching#7): asm8's dead block at the top for
+the address sum's wrap (sa_modern#2737), plus `LoopStartOffset *= 2;` before the call and a dead read of `LoopStartOffset` after
 it. The read keeps the doubled value a def of `LoopStartOffset`, coloured in `edi`, so the original's `add edi, edi;
 push edi` comes out with no scratch pick, and the two stores after it take the original's registers. Neither block
 alone is exact (15 bytes without the top one, 9 masked instructions without the read).

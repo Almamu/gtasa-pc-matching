@@ -1,6 +1,6 @@
-# 2026-12-06: procedural objects deleted on a restart leave the temp object count (GTA_FIXES, soakA, #4427)
+# 2026-12-06: procedural objects deleted on a restart leave the temp object count (GTA_FIXES, soakA, sa_modern#4427)
 
-A slow leak in PC's own code, found by a long soak run of the Linux port (#4427, soakA). The matching builds don't
+A slow leak in PC's own code, found by a long soak run of the Linux port (sa_modern#4427, soakA). The matching builds don't
 define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** The headless port logged `CObject::nNoTempObjects` once a game minute. In a run that saves and loads every

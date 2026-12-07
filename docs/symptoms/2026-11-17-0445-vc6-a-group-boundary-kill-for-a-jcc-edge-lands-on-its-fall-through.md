@@ -16,6 +16,6 @@ holding the whole dropped set). For a pred in another group the marker goes afte
 that instruction is a jcc, the marker sits on the jcc's fall-through, the edge it was never meant for, and every
 piece of the dropped set ends there. To fix it, change which group the jump's target joins. Here a `return TRUE;`
 at the end of the indexed branch took the indexed path's end out of the final return's preds, so the final return
-joined the numVertices test's group and the marker went away (1 -> 0; tagged FAKEMATCH #3002). To see the groups and
+joined the numVertices test's group and the marker went away (1 -> 0; tagged FAKEMATCH sa_modern#3002). To see the groups and
 markers, `~/.cache/gtasa-pc/helpers/r80g/grphook.py` logs each region block's group, label and lines, and `t27b.py`
 logs each marker's anchor (label, jumps passed, line). Both go on top of vc6spill's sphook.

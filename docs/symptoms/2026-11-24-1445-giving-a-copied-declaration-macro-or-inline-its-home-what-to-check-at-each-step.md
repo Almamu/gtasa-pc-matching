@@ -5,8 +5,8 @@ Family: tools
 **Symptom:** under the 2026-11-24 rulings ([CONTRIBUTING.md](../../CONTRIBUTING.md): "inlines outside their own .h
 are most likely wrong and will impact counts in the normal build"), a .c/.cpp holds a copy of something that has a
 home elsewhere: a prototype or typed `extern`, a class stand-in, a macro copied from a project or SDK header, or an
-inline body. Our mac, aud45, c51, aud46, sti, aud47, hom, osw and xpr passes (#4071 to #4086) moved a few hundred
-of them home with the same bytes. Some stayed, tagged `FAKEMATCH (#4061)`.
+inline body. Our mac, aud45, c51, aud46, sti, aud47, hom, osw and xpr passes (sa_modern#4071 to sa_modern#4086) moved a few hundred
+of them home with the same bytes. Some stayed, tagged `FAKEMATCH (sa_modern#4061)`.
 
 **Try:** take each copy through these checks, in order. Each links to the file with the cases.
 
@@ -37,7 +37,7 @@ of them home with the same bytes. Some stayed, tagged `FAKEMATCH (#4061)`.
    ([11-22-1800](2026-11-22-1800-a-free-functions-forward-declaration-leaves-nothing-in-libgtasa-so-only-a-call-ahead-of-its-definition-shows-one-existed.md)),
    a DWARF local, used if its DIE has a location
    ([11-24-1405](2026-11-24-1405-read-a-dwarf-locals-location-before-calling-it-unused-one-with-a-range-is-used-and-the-rows-give-its-uses.md)),
-   and an include moved where only one unit's order changes. On main after #4086, Camera.cpp has no upward room, so
+   and an include moved where only one unit's order changes. On main after sa_modern#4086, Camera.cpp has no upward room, so
    any new symbol in a header it reads (Camera.h, Entity.h, Vehicle.h, Pad.h, ...) needs a payment first.
 6. **Is the include order still needed?** Once a body is out of its class, the declaring headers' order no longer
    orders its copies
@@ -48,7 +48,7 @@ of them home with the same bytes. Some stayed, tagged `FAKEMATCH (#4061)`.
 
 Leave the old copies' alias rows in config/aliases. Every pass above left them, as they're unused once the callers
 use the matched names. xpr's scanner (`~/.cache/gtasa-pc/fm/xpr/scan.py`) lists what's left: 82 game-unit rows after
-#4086, 50 of them next to a `#4061` tag and 32 RenderWare driver internals whose src/RenderWare homes lack them.
-After dcl3 (#4099) it lists 60, and each is home, tagged or a misread. Which header counts as a row's home, and why
+sa_modern#4086, 50 of them next to a `sa_modern#4061` tag and 32 RenderWare driver internals whose src/RenderWare homes lack them.
+After dcl3 (sa_modern#4099) it lists 60, and each is home, tagged or a misread. Which header counts as a row's home, and why
 most header rows stay, is in
 [11-24-2045 (homes)](2026-11-24-2045-a-declaration-scanner-row-is-home-in-androids-header-then-the-sdk-modules-then-the-definers-so-a-pc-only-name-in-its-definers-own-header-stays.md).

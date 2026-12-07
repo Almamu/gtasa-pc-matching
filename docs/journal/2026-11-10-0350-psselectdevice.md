@@ -1,4 +1,4 @@
-# psSelectDevice (#335)
+# psSelectDevice (sa_modern#335)
 
 **Done:** `psSelectDevice` (`746190`) matches, reversed from the binary: Android's only returns TRUE. It reads the
 subsystems (at most 16) when it isn't being called for a second monitor, shows the adapter dialog (resource 104) when
@@ -15,4 +15,4 @@ slot on the other path, as nothing defines them there.
 Two things it needed: a local for `GetVideoModeStringArray_()`'s result, and a found flag for the search loop (see the
 symptom file of the same time).
 
-**Next:** the rest of osw.cpp's drafts, as #335 says.
+**Next:** the rest of osw.cpp's drafts, as sa_modern#335 says.

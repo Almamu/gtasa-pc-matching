@@ -8,8 +8,8 @@
 - **CTheScripts::AddToListOfConnectedLodObjects (470980) is dual**: loop and free_index get their values at the top,
   before the two GetIndex reads, and a `while` loop steps the counter (symptom of this time); Steam's VC10 copy gave
   their order.
-- **CRunningScript::ProcessCommands1200To1299 (48b590) matches with nine unused locals** (FAKEMATCH #2351): 1289's two
-  squares need nine more symbol numbers ahead of them; 9-14 all work now that #2286 gave the frame the original's slots.
+- **CRunningScript::ProcessCommands1200To1299 (48b590) matches with nine unused locals** (FAKEMATCH sa_modern#2351): 1289's two
+  squares need nine more symbol numbers ahead of them; 9-14 all work now that sa_modern#2286 gave the frame the original's slots.
 - ProcessCommands1100To1199 (48a320): note only. operator- with GetCoors's temporary misses inlining by one point
   (early 14, limit inlS + 5 = 14).
 

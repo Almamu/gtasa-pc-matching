@@ -10,19 +10,19 @@ CTaskSimpleHitFromFront's `??0`, IsInterruptable and Clone are at 637250-637290,
 Left and Right and the HitByGun tasks are head copies (62ec60-62f120).
 
 **Try:** order the header's classes so that the child whose copies are late is the first one the unit parses. hlb
-(#4219, 2026-11-27, merged 01:34Z; audit aud95 pending) found the mechanism:
+(sa_modern#4219, 2026-11-27, merged 01:34Z; audit aud95 pending) found the mechanism:
 - CTaskSimpleRunAnim's destructor is implicit, in ours and in libGTASA (DWARF: artificial). Every
   CTaskSimpleRunAnim child's in-class constructor uses it (the vtable, the EH state).
 - By imp's R3/R4 rules and ccs's "any earlier inline body" rule, the first such body in the unit's IL makes
   `~CTaskSimpleRunAnim` at its place, and that constructor waits. As a used inline its copy is held, and its vtable
   members IsInterruptable and Clone come after it. Later children are in place. An *unused* in-class body still
   counts as the first user.
-- Before #4219, TaskAnims.h had CTaskSimpleAbseil (:106) right after CTaskSimpleRunAnim (:86), so its unused
+- Before sa_modern#4219, TaskAnims.h had CTaskSimpleAbseil (:106) right after CTaskSimpleRunAnim (:86), so its unused
   constructor took that role in every reader, ahead of the hit tasks (:257 on).
 - Diagnostic (not landed): `virtual ~CTaskSimpleRunAnim() {}` puts CreateFirstSubTask back in the first pass, so the
   implicit destructor is the hold.
 
-#4219 moved CTaskSimpleAbseil after the hit tasks, with ScratchHead and UseAtm ahead of it, which is libGTASA's
+sa_modern#4219 moved CTaskSimpleAbseil after the hit tasks, with ScratchHead and UseAtm ahead of it, which is libGTASA's
 TaskAnims.h order (its :400-414). Main's TaskAnims.h now has HitFromFront at :246, the comment at :392, ScratchHead at
 :398, UseAtm at :411 and Abseil at :422. HitFromFront becomes TaskBasic's first child. In
 TaskEmergencyServices.cpp the Abseil constructor is then a later user, so its copy is at the head (6586a0) as in the

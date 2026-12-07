@@ -2,7 +2,7 @@
 
 ## Done
 
-- **CPlane::PreRender (6c94a0)** matches (FAKEMATCH #2371). The 8 bytes left after #2365 were the Harrier hydraulics
+- **CPlane::PreRender (6c94a0)** matches (FAKEMATCH sa_modern#2371). The 8 bytes left after sa_modern#2365 were the Harrier hydraulics
   test's two loads. The sched log has them tied (prio 40960, region of 10 nodes) with the global's `movsx` first in the
   block, so the block order, not the scheduler, decides. A probe file showed the order flips with an earlier read of
   the member: the member's address is then a CSE temporary (tv2168, from the fNozzleAngle line) and the compare's

@@ -1,7 +1,7 @@
-# 2026-11-23: i3324, FAKEMATCH #3324's DWARF-type sites read against PC's own code
+# 2026-11-23: i3324, FAKEMATCH sa_modern#3324's DWARF-type sites read against PC's own code
 
-**Job:** every `FAKEMATCH (#3324)` tag outside Camera.cpp (Camera.cpp is held by i3473), grouped, with a rule per
-group; land what drops a tag without an invented form, record the rest on #3324.
+**Job:** every `FAKEMATCH (sa_modern#3324)` tag outside Camera.cpp (Camera.cpp is held by i3473), grouped, with a rule per
+group; land what drops a tag without an invented form, record the rest on sa_modern#3324.
 
 On main 7bf05255e there were seven tags: Lines.cpp's colours, weather.cpp's VarIndex, Init_overlay.cpp's TimeCycle
 `i`, VisibilityPlugins.cpp's GetModelInfo `index`, handy.cpp's `retval`, and Camera.cpp's ModelIndex and TargetCoors.
@@ -40,7 +40,7 @@ the original's code at each use of the local to see what width and sense it keep
   can fail only because of the conversion at the return.
 - For a DWARF integer type that doesn't match, read the original's code at each *use*: a 16-bit compare, an 8-bit
   register, an unsigned remainder (`and` without cl's `jns` fix-up) is PC keeping a value of another width or sense,
-  which is the maintainer's RV class (#3296). When PC only strength-reduces the variable away, its code says nothing.
+  which is the maintainer's RV class (gtasa-windows-matching#16). When PC only strength-reduces the variable away, its code says nothing.
 - A signed `%` by a power of two in the same function is a useful control: it shows what cl emits for the signed case.
 
 Gates: see the pull request.

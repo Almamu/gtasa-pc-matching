@@ -1,8 +1,8 @@
-# WaterLevel.cpp's drafts (#287)
+# WaterLevel.cpp's drafts (sa_modern#287)
 
-**Done:** five of the fourteen drafts match: `SetUpWaterFog` (FAKEMATCH #1678, the fog top in a local),
-`ScanThroughBlocks` (FAKEMATCH #1679, doubled parentheses round the frustum point conversion), both
-`SplitWaterRectangleAlong*Line` (a `(float)` on the divisor) and `RenderWaterRectangle` (FAKEMATCH #1685, the y split
+**Done:** five of the fourteen drafts match: `SetUpWaterFog` (FAKEMATCH sa_modern#1678, the fog top in a local),
+`ScanThroughBlocks` (FAKEMATCH sa_modern#1679, doubled parentheses round the frustum point conversion), both
+`SplitWaterRectangleAlong*Line` (a `(float)` on the divisor) and `RenderWaterRectangle` (FAKEMATCH sa_modern#1685, the y split
 written out as cl would inline it). `CalculateWavesForCoordinate` went from 74 bytes to 4 (the highlight's products in
 parentheses), `AddWaterLevelTriangle` from 106 to 67 (signed bitfields in `CWaterTriangle`/`CWaterQuad`).
 

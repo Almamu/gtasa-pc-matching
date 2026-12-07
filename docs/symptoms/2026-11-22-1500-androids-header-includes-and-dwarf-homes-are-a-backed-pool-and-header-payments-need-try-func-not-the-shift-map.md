@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** CPools::Save and Load inline in Pools.h (#3751) cost 4 ahead of PedGroup.cpp's key, at the top of its
+**Symptom:** CPools::Save and Load inline in Pools.h (sa_modern#3751) cost 4 ahead of PedGroup.cpp's key, at the top of its
 window, and also flipped Camera.cpp's 51a740 and Init_overlay.cpp's 5bd830. header-pool.py's `add` and `drop` rows
 couldn't pay it (pcb, inl3). They only compare declarations within one header, so two kinds of backed change never
 show up there:
@@ -33,7 +33,7 @@ commonest delta of the unit's last symbols, or the key for PedGroup.cpp), and ru
 check each answer with try-func on the units whose keys follow symbols on both sides of the edit (Stats, carctrl,
 Camera). A failing unit is usually fixed by one more item that reaches it and few others: Events.h's IKChain.h, which reaches
 only carai, carctrl and train, or controllerconfig.h's one constant for ControllerConfig.cpp. Stats' table changed with
-every merge that touched its headers (#3822's Vector2D.h and cheat.h), so redo it after each rebase rather than reusing
+every merge that touched its headers (sa_modern#3822's Vector2D.h and cheat.h), so redo it after each rebase rather than reusing
 it.
 
 **Measured costs**, each change alone on main b178dcb54 with the CPools move, in every fragile unit it reaches (il-dump;

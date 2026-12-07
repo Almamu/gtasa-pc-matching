@@ -14,11 +14,11 @@ source order.
 **Try:** every float paren node (a bracket round float arithmetic, or a float local named for a single use) is one C2
 temporary. In Service the walking pointers are numbered after the whole function, so a bracket in ANY statement, even
 the last loop, moves both by 1, and removing the `freq` local moves them by -1. Two brackets (the paused loop's two
-frequency products) give tv2784 (0) and tv2703 (3), and the function matches (FAKEMATCH #2340). In ProcessControl the
+frequency products) give tv2784 (0) and tv2703 (3), and the function matches (FAKEMATCH sa_modern#2340). In ProcessControl the
 address temporaries are numbered roughly in source order, so where the bracket goes decides which ones move. A bracket
 in the static-frames test (`CMaths::Sqr((fMoveSpeedLimit * CTimer::GetTimeStep()))`) falls between the two: it moves
 m_fBarSteerAngle to tv5303 and leaves m_fTurnMass at tv5099. A rank TIE keeps source order, so the chain comes out as the
-original's (FAKEMATCH #2345, with 8 unused locals for the x term). Brackets earlier, at TurnResistance's sums, move both
+original's (FAKEMATCH sa_modern#2345, with 8 unused locals for the x term). Brackets earlier, at TurnResistance's sums, move both
 temporaries; brackets later, at the side stand or in the wheelie arm, move neither. So probe a few positions and read
 both numbers from the commute log. Note too that `float fDummy = 0.0f; fDummy++;` probes add C2 temporaries as well,
 a whole pool of 32 at a time (PrintMap tv1528 -> tv1560, CreateRoadsignAtomicA tv1098 -> tv1194 at 39 dummies), where

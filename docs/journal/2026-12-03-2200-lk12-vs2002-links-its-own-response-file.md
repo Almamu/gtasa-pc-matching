@@ -1,4 +1,4 @@
-# 2026-12-03: #4821 (lk12) VS.NET 2002's Matching links link/gta_sa.rsp with its own LINK 7.0, no link7.py
+# 2026-12-03: sa_modern#4821 (lk12) VS.NET 2002's Matching links link/gta_sa.rsp with its own LINK 7.0, no link7.py
 
 **Asked:** make ide/vs2002's Matching as close as possible to the original's IDE building the game: LINK 7.0 linking
 the checked-in `link/gta_sa.rsp`, LIB making RenderWare's archives from `link/lib/*.rsp`, the postlink project's
@@ -31,7 +31,7 @@ patcher and `securom.py --apply` as the only Python step; no link7.py and no bui
   `--nonmatching --compiled` (it says what replaced them if given), `check_matching`'s `folders` and `patcher`;
   `ide.py link|postlink Matching --compiled DIR`, `CLEANED_COMPILED`, `COMPILED_STEPS` and error GTASA0005.
   `link_response(compiled_folder)` stays: securom.py's trial uses it.
-- Stale docstrings: modern.py (the IDEs' Modern and ModernOpt configurations, gone since #4839), link7.py
+- Stale docstrings: modern.py (the IDEs' Modern and ModernOpt configurations, gone since sa_modern#4839), link7.py
   (NormalX32's link), linksymbols.py (LINK's NormalX32).
 - ide/README.md's VS.NET 2002 section rewritten; ROADMAP, tools/README.md.
 

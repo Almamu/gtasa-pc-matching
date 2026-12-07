@@ -1,6 +1,6 @@
 # 2026-11-07: TaskGangs.cpp, the lean, pass, join and prostitute tasks
 
-**Done:** five more whole classes of #259, on #968's branch: `CTaskGoToVehicleAndLean` (with `DoTidyUp` and `CalcTargetPos`,
+**Done:** five more whole classes of sa_modern#259, on sa_modern#968's branch: `CTaskGoToVehicleAndLean` (with `DoTidyUp` and `CalcTargetPos`,
 660f60 and 664770), `CTaskLeanOnVehicle` (with `FinishAnimCB`, 661160), `CTaskComplexPassObject` (with `AbortIK`, 661290),
 `CTaskComplexGangJoinRespond` and `CTaskComplexProstituteSolicit` (with `GetRidOfPlayerProstitute`, 661d30). 49 of their 50
 functions match; `CTaskComplexProstituteSolicit::ControlSubTask` is a draft.
@@ -17,7 +17,7 @@ functions match; `CTaskComplexProstituteSolicit::ControlSubTask` is a draft.
 - `GlobalSpeechContexts.h`'s values are PC's: this file now includes it instead of defining contexts itself.
 
 **Decided:** `CTaskGangHassleVehicle::ControlSubTask` stays in asm: `CTaskSimpleFight` and `CCollision::ProcessColModels`
-are still in open PRs (#947, #952).
+are still in open PRs (sa_modern#947, sa_modern#952).
 
 **Next:** `CTaskComplexGangLeader`, `CTaskComplexGangFollower` and `CTaskSimpleGoToPointFine` (their constructors are in
-#258's released range), and the XYOffset seek instance at 86fbb4 with its helpers.
+sa_modern#258's released range), and the XYOffset seek instance at 86fbb4 with its helpers.

@@ -1,4 +1,4 @@
-# The vehicle and ped pools' Save and Load (#219)
+# The vehicle and ped pools' Save and Load (sa_modern#219)
 
 a1_1 note: four functions in `savegame_overlay.cpp`, from Android's source.
 
@@ -18,4 +18,4 @@ a1_1 note: four functions in `savegame_overlay.cpp`, from Android's source.
 
 ## Next
 
-- #219's other functions (`CPlayerPed::Save`/`Load` and the rest of the chunk's list) aren't mine.
+- sa_modern#219's other functions (`CPlayerPed::Save`/`Load` and the rest of the chunk's list) aren't mine.

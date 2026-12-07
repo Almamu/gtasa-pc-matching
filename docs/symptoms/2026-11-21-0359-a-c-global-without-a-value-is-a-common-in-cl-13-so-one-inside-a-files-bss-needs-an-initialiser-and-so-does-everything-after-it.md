@@ -14,7 +14,7 @@ ones there, in definition order (datF found the same in this C file as
 [11-20-1342](2026-11-20-1342-under-the-precompiled-header-zero-initialised-globals-follow-the-plain-ones-in-definition-order.md)
 describes for C++ under `/Yu`),
 every global the original has after them needs a value too, and only the ones ahead of them stay plain. datF's
-d3d9raster.c (#3661, class K notes):
+d3d9raster.c (sa_modern#3661, class K notes):
 
 ```c
 _rwD3D9FormatInfo _rwD3D9PixelFormatInfo[MAX_PIXEL_FORMATS] = {0};

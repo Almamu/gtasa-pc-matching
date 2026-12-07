@@ -7,7 +7,7 @@
 #include <math.h>
 
 /* The numbers left in this file: a matrix's four rows (right, up, at, pos; row 3 the position), the degrees in a
-   half turn (180), and the free list's 256 is its block size (#4452) */
+   half turn (180), and the free list's 256 is its block size (gtasa-windows-matching#32) */
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bamatrix.c#1 $";
@@ -32,7 +32,7 @@ static RwInt32 _rwMatrixFreeListBlockSize = 256; /* a free list's default block 
 static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 
 /* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
- * under baframe.cpp (#361). */
+ * under baframe.cpp (sa_modern#361). */
 
 /* libGTASA's rows (205-251) give every element the same text, over three lines (four for the position): each
  * product bracketed, the sum left to right in Android's order, the position's matB->pos last, and one more bracket
@@ -168,7 +168,7 @@ RwReal _rwMatrixIdentityError(const RwMatrix *matrix)
 
     /* The three differences from 1 bracketed alike: their bracket nodes put VC6's scheduler region edge where the
      * original's at.x and up.x copies show it (docs/symptoms/2026-11-13-1532-*); bare, those copies come one multiply
-     * early. Only the first one moves anything; the y and z ones compile the same either way (#2274) */
+     * early. Only the first one moves anything; the y and z ones compile the same either way (sa_modern#2274) */
     error_x = (mx->x - ((RwReal)1));
     error_x = error_x * error_x + mx->y * mx->y + mx->z * mx->z;
 
@@ -619,7 +619,7 @@ RwMatrix *RwMatrixOrthoNormalize(RwMatrix *dst, const RwMatrix *src)
     return MatrixOrthoNormalize(dst, src);
 }
 
-/* Written as libGTASA's rows have it (#2287, r15c-checked): the SDK header's RwV3dScale, vLeading's rows with the
+/* Written as libGTASA's rows have it (sa_modern#2287, r15c-checked): the SDK header's RwV3dScale, vLeading's rows with the
  * product bracketed twice more, and the axes' rows as ((vCrossed.c) +/- (vScaled.c)). Each concatenation returns after
  * its copy (the original gives each its own epilogue), and vLeading's and vCrossed's products have each operand
  * bracketed, as an SDK macro expands them, which the x87 instructions' order needs (rw3a). */

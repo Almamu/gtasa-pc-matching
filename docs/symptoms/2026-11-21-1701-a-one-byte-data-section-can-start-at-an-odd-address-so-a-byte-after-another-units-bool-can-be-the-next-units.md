@@ -18,7 +18,7 @@ tried yet:
 - **Within a unit:** Frontend.cpp's `bBriefHistoryAllowedToUpdate` at 8cdff9 and `GetNewTime` at 8cdffa, and
   Frontend_PC.cpp's `oldOption` at 8ce005, after its `oldMouseOption` at 8ce004.
 
-Then look for the byte's value among the next unit's initialised globals in libGTASA. datL (#3715) found 8a6161's
+Then look for the byte's value among the next unit's initialised globals in libGTASA. datL (sa_modern#3715) found 8a6161's
 `FF`: it's libGTASA's `CTheScripts::m_nMenuIndex = 0xff` (script.cpp:205), the only initialised `.data` libGTASA's
 script.cpp has. It isn't placed yet, as it needs a declaration in script.h, which costs 2 symbols in two count-fragile
 units (cwpredict: Camera's 518500 and PedGroup's 5f8180 differ). The search over all of libGTASA's globals is in

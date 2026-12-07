@@ -8,7 +8,7 @@ statement computed.
 
 **Try:** take the form from the earlier statement. clang (GVN) reuses a value only when the two expressions are the
 same. Float operations aren't reassociated without fast-math, so `x * PI / 180.0f` (`(x * PI) / 180.0f`) and `x * (PI /
-180.0f)` are different values, and one can't stand in for the other. deg (#3869) used this in
+180.0f)` are different values, and one can't stand in for the other. deg (sa_modern#3869) used this in
 `CRunningScript::ProcessCommands800To899` (481300). The `vmul` (34810c) and `vdiv` (348118) of
 `temp_mat.SetRotateZ(DEGTORAD(fHeading))` are both at row 1398:26, the macro's one column, and the quotient stays in
 `s20`. The later `pObj->SetHeading(...)` has no multiply or divide of its own, so it reuses that value. Its conversion

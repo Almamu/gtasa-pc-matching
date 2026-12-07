@@ -1,8 +1,8 @@
-# 2026-11-27: #3750/#3751 (tpl) cl 13's rounds for class-template copies, and CPool's Flush after the class
+# 2026-11-27: sa_modern#3750/#3751 (tpl) cl 13's rounds for class-template copies, and CPool's Flush after the class
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone, so every
-inline copy has to come out in the original's order. Take the template causes in cpo's census (#4249, #3750
-7216644711): CPool<T>'s copies inside the class (28 after #4249), Store.h's 9, `<std>`'s 12, Pools.obj's 17 Flushes,
+inline copy has to come out in the original's order. Take the template causes in cpo's census (sa_modern#4249, sa_modern#3750
+7216644711): CPool<T>'s copies inside the class (28 after sa_modern#4249), Store.h's 9, `<std>`'s 12, Pools.obj's 17 Flushes,
 GetSlot's 9. Work out cl 13's exact instantiation order, compare it with the original's per object, and land what
 backed text gives it without new symbols or with a backed payment.
 
@@ -47,7 +47,7 @@ backed text gives it without new symbols or with a backed payment.
 
 - **The whole Pool.h layout** needs a +34 (or -30) backed payment in the precompiled header's closure, or other
   DWARF after-class moves there that fix copies too and add up to it. Each body out costs 1 + its parameters.
-- **Store.h** is pgp's (#3750 7216663478). By this rule, ForAllItemsUsed after the class (libGTASA's Store.h:68) puts
+- **Store.h** is pgp's (sa_modern#3750 7216663478). By this rule, ForAllItemsUsed after the class (libGTASA's Store.h:68) puts
   ModelInfo.obj's ten after every store's in-class members, as the original's 4c6020-4c61d0 are. It costs
   1 + 1 parameter in every unit that reads Store.h.
 - **`<std>`** (AEUserRadioTrackManager.obj 33, Game 4, PedAttractor 1): the VC7 headers can't change, so only the

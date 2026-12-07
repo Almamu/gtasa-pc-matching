@@ -2,7 +2,7 @@
 
 ## Done
 
-Of the 16 drafts left in #50 (player.cpp, with the replay.cpp functions filed under it) and #264 (TaskPlayer.cpp), seven
+Of the 16 drafts left in #50 (player.cpp, with the replay.cpp functions filed under it) and sa_modern#264 (TaskPlayer.cpp), seven
 now match:
 
 - `FindPlayerCentreOfWorld` (56e250): `FindPlayerVehicle` tests the ped and its in-vehicle flag in one condition, which
@@ -30,7 +30,7 @@ Six symptom files, 2026-11-11-1553-*. Also:
 - `CPlayerPedData::operator=` (45c4b0): `dual.py` says VC10 compiles our source to Steam's 460b10 (likely pair), but the
   cl 13 side isn't equivalent: the first nine bit copies of the flags word at 0x34 are missing in our base, where
   HOODLUM nopped SecuROM's check, so it can't be recorded dual.
-- The #1706 greedy parentheses search (single-line assignments) found nothing in `ProcessControlInput`,
+- The sa_modern#1706 greedy parentheses search (single-line assignments) found nothing in `ProcessControlInput`,
   `ProcessLookAroundCam`, `RecordThisFrame`, `Process` or `ProcessPlayerWeapon`.
 
 ## Next

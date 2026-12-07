@@ -1,4 +1,4 @@
-# 2026-11-30: CWorld's scan-code and LOD-list accessors and CEntity::GetLod at the places streaming's copies give (#4475)
+# 2026-11-30: CWorld's scan-code and LOD-list accessors and CEntity::GetLod at the places streaming's copies give (sa_modern#4475)
 
 **Done:** three of streaming.obj's copies out of order are in place, by moves inside their classes:
 - World.h: GetCurrentScanCode ahead of GetSector, and GetLodPtrList right after GetRepeatSector, where libGTASA's
@@ -24,10 +24,10 @@ Measured on main a488f03a8:
 - World.h is in no precompiled header and Entity.h's move stays inside the class, so neither costs a symbol.
 - The image doesn't follow the copies here: streaming.obj's run is still shifted by its stub runs (nullsub_212,
   EmptyStreamingFunction1-3), so a copy put in its slot inside the run saves no byte, and GetLod's move costs 7 bytes
-  elsewhere in the run. #4308's flip counts copies, so both moves are kept.
+  elsewhere in the run. sa_modern#4308's flip counts copies, so both moves are kept.
 
 **Decided:** both moves are fitted orders, untagged, each with a comment saying where the DWARF has it and which
 copies place it (original layout as evidence, 2026-11-28).
 
 **Next:** streaming's other rows are its stub runs (names ruling), the CStreamingInfo/CRenderer runs after
-EmptyStreamingFunction1 and 3, and population.h's GetPedGroupPed/GetNumPedsInGroup (#4553's journal).
+EmptyStreamingFunction1 and 3, and population.h's GetPedGroupPed/GetNumPedsInGroup (sa_modern#4553's journal).

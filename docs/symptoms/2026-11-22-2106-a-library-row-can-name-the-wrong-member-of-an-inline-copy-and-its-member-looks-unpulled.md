@@ -14,7 +14,7 @@ arraymath.obj's (sections 3-9, ahead of its `??H@YG?AVF32vec4@@ABV0@0@Z` at 7b51
 named either. Likewise asm/'s 008dd0cc, five pointers to D3DX's semantic strings that lib9 couldn't find in any
 member, is cfxlprogram.obj's whole `.data` (`_x_rgszSemanticString`: UNKNOWN, COLOR, POSITION, PSIZE, VOID); with it
 in asm/, the five strings it named pulled `cpslegacyprogram.obj` and `cfxlprogram.obj` early, among rpworld's own
-members (#3752).
+members (sa_modern#3752).
 
 **Try:** for a row of a library whose member has no other row next to it, look for the members that define the same
 symbol (`llvm-nm --defined-only` over the extracted archive) and give the row the one whose own code comes right

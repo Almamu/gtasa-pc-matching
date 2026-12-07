@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
 Family: calls
 
 **Symptom:** a RenderWare draft where the original keeps a function parameter in memory (reloading it in a loop) and
-ours keeps it in a callee-saved register, and #2542's rule (a value kept across calls is an inlined helper's
+ours keeps it in a callee-saved register, and sa_modern#2542's rule (a value kept across calls is an inlined helper's
 parameter) seems to fit: the computations that use it look like a helper's body.
 
 **Try:** check the argument first. VC6 gives an inlined callee's parameter a `$T` range only when the argument is an

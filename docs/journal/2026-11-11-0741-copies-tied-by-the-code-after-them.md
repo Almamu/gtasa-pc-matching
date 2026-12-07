@@ -9,7 +9,7 @@ run of copies, and `404350` matches as `CVector::CVector()` from IplStore.cpp. l
 
 **Decided:** `404350` is `CVector()` because its callers construct 12-byte `CVector` arrays with it. `735fc0` has the same
 bytes, no callers and no class to go by, so it stays in asm under its placeholder. Copies whose following code is
-claimed were left: ColModel.cpp (#14), Camera.cpp (#26), TaskJumpFall.cpp (#261) and AERadioTrackManager.cpp (audio).
+claimed were left: ColModel.cpp (#14), Camera.cpp (#26), TaskJumpFall.cpp (sa_modern#261) and AERadioTrackManager.cpp (audio).
 
 **Next:** the 29 others: none has an emitter in the file whose code follows them. They wait for that file's source to
 use them.

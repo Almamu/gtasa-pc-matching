@@ -2,16 +2,16 @@
 
 **Done:** measured all 200 game drafts (`try-func.py --diff` with `/DNONMATCHING`, both sides lined up again with
 stack offsets masked) and read those whose differing lines are the same instruction at another offset with the frame
-log (#2154).
+log (sa_modern#2154).
 
 - `CPed::ProcessEntityCollision` (5e2530, #23) matches. sp1's form (the landing speed's 2D magnitude kept in fHitGround,
-  FAKEMATCH #2163) was one reference off in one slot's sort key; the reference was vecNormal's, from `Normalise()`
+  FAKEMATCH sa_modern#2163) was one reference off in one slot's sort key; the reference was vecNormal's, from `Normalise()`
   written in each arm of the head-stuck test. Android has it once after the test, which is the same code and one
   reference fewer.
-- `CPointLights::GenerateLightsAffectingObject` (6ffbb0, #297) matches: Android's separate float deltas and direction,
-  and `Distance / Range` in both arms of the anti-light test (FAKEMATCH #2164).
+- `CPointLights::GenerateLightsAffectingObject` (6ffbb0, sa_modern#297) matches: Android's separate float deltas and direction,
+  and `Distance / Range` in both arms of the anti-light test (FAKEMATCH sa_modern#2164).
 - `CPathFind::GeneratePedCreationCoors` (44e790, #25) matches: its two swapped spill slots were an operand order,
-  which brackets round `TestDist * TestDist` move (FAKEMATCH #1766).
+  which brackets round `TestDist * TestDist` move (FAKEMATCH sa_modern#1766).
 - `CVehicleModelInfo::CreateInstance` (4c9680, #96) stays a draft, with its comment saying what the frame needs
   (a third store to pParentFrame, Android's form) and what's left (the two copies get different scratch registers and
   aren't merged).
@@ -20,8 +20,8 @@ log (#2154).
   scheduled), `CHud::DrawRadar` (58a330: 114 of its 159 differing lines differ with offsets masked too).
 - Left for claims or size: 6a8c00 (Automobile.cpp), 5f5a30 (PedGeometryAnalyser.cpp), 527fa0 and 51b850 (Camera.cpp),
   5f0360, 70fae0, 566140, 5f8900 and 7002d0 (other frame sizes or instructions as well as slots; not read).
-- train.cpp's pad (#1204): what ties, and what breaks the tie (docs/symptoms/2026-11-13-0710-a-frame-tie-*).
-  Stats.cpp's (#1259) isn't the frame: over 13 counts `CStats::ConstructStatLine`'s frame log is the same, and what
+- train.cpp's pad (sa_modern#1204): what ties, and what breaks the tie (docs/symptoms/2026-11-13-0710-a-frame-tie-*).
+  Stats.cpp's (sa_modern#1259) isn't the frame: over 13 counts `CStats::ConstructStatLine`'s frame log is the same, and what
   flips is ecx and edx for the two `PedsKilledOfThisType` loads of one sum.
 
 **Learned**

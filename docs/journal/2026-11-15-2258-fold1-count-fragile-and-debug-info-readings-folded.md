@@ -14,7 +14,7 @@ line, and two marked `Superseded by`.
   block's file.
 
 **Decided:** 2026-11-15-0141 (an `/FI` pad file isn't a uniform shift) and 2026-11-15-0106 (comment lines move window
-edges) were retracted by fresh compiles in 0845 and 0251: both came from the compile cache before #2572. Both ideas
+edges) were retracted by fresh compiles in 0845 and 0251: both came from the compile cache before sa_modern#2572. Both ideas
 could come back from an old map, so the count-fragile section says they were wrong and why; 0141's refinement (a header
 edit isn't a top shift) still holds and is in the text.
 

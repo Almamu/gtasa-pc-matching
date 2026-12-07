@@ -4,7 +4,7 @@ Family: tools
 
 **Symptom:** a copy census of LINK 7.0's layout finds a unit whose header-inline copies are in the original's order
 among themselves, but one or two of the unit's own functions sit in the middle of that run in the original. Ours come
-after the whole run, and every copy after the stub's place is off by its size. cpo's census (#3750 7216644711) counts
+after the whole run, and every copy after the stub's place is off by its size. cpo's census (sa_modern#3750 7216644711) counts
 310 copies that only follow own functions this way. It read the biggest case, PedIntelligence.obj with 102 copies, as a
 precompiled header merging its inlines at another offset. In 209 of the 310 the own function is a 16-byte stub with
 no caller that our sources write as a free function in the `.cpp`:

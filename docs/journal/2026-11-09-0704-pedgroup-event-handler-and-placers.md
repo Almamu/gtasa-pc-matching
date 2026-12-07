@@ -1,7 +1,7 @@
 # 2026-11-09: PedGroup.cpp's event handler, allocators and placers (#56)
 
 **Done:** 41 functions matching: five of the six default allocators' `AllocateDefaultTasks`, `CPedGroup`'s `Teleport`,
-`PlayerGaveCommand_Attack` (waiting on #927's labels before), `PlayerGaveCommand_Gather` (sub_5FAB60) and
+`PlayerGaveCommand_Attack` (waiting on sa_modern#927's labels before), `PlayerGaveCommand_Gather` (sub_5FAB60) and
 `GetClosestGroupPed` (sub_5facd0), all 31 of `CGroupEventHandler`'s remaining functions but one, and
 `CPedGroupPlacer::PlaceGroup` and `PlaceFormationGroup`. Five drafts: the Chat allocator, `ComputeResponseLeaderEnteredCar`,
 `CPedGroups::Process`, `PlaceChatGroup` and `PlaceRandomGroup`.
@@ -16,7 +16,7 @@
 - Adding the `GROUP_COMMAND_*` enum to Events.h moved `CTrain::AddNearbyPedAsRandomPassenger`'s locals; see the symptom.
 
 **Decided:** `CTaskGoToVehicleAndLean` moved unchanged from TaskGangs.cpp to TaskGangs.h, and TaskTypes.h gained
-Android's other `TASK_GROUP_*` values at their explicit numbers. `IsKillTaskAppropriate` stays public, as #858 accepted
+Android's other `TASK_GROUP_*` values at their explicit numbers. `IsKillTaskAppropriate` stays public, as sa_modern#858 accepted
 it, though Android has it protected with the rest. PedGroup.cpp gets its own minimal `CDecisionMakerTypes` enum, as
 script*.cpp and PedIntelligence.cpp do. The template destructor of `CTaskComplexSeekEntity` is defined in the file, as
 TaskGangs.cpp does, so ComputeResponseGather inlines it.

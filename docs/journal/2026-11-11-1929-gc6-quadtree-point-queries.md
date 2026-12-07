@@ -1,4 +1,4 @@
-# gc6: the quad tree's point queries (#166)
+# gc6: the quad tree's point queries (sa_modern#166)
 
 **Done:** `CQuadTreeNode::GetAllMatching(const CVector2D &, ...)` (552930) and `ForAllMatching(const CVector2D &, ...)`
 (5529f0) match. Both were drafts because cl inlined `FindSector(const CVector2D &)` (weighted 66 against inlT 74) where

@@ -13,7 +13,7 @@ TaskGoTo.cpp have the same `GetNearbyVehicles()` / `const int N = 16;` pairs and
 this copy if they call it too: not changed, as nothing shows it either way.
 
 The inline's line in PedIntelligence.h flips `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180, 9
-bytes at 5f8467 to 5f8470, #1602's pad in PedGroup.cpp) and nothing else. With #2124's Ped.h declaration in as well,
+bytes at 5f8467 to 5f8470, sa_modern#1602's pad in PedGroup.cpp) and nothing else. With sa_modern#2124's Ped.h declaration in as well,
 `CCam::Process_DW_HeliChaseCam` (51a740) flips 4 bytes too; either alone leaves it.
 
 **Decided:** the pad is left for the maintainer.

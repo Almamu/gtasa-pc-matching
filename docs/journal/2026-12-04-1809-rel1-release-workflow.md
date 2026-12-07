@@ -16,7 +16,7 @@
   joins the two with lipo and checks the UUIDs against the .app's; downloads by name (a caller's run has other
   artifacts).
 - `tools/release-notes.py`: the notes from git and gh, grouped (fixes, ports, build and tools, decompilation as a
-  count with progress). With no earlier tag it covers everything since #4428 (the Linux port's start).
+  count with progress). With no earlier tag it covers everything since sa_modern#4428 (the Linux port's start).
 - `nix/ci-shell.nix --arg modern true`: clang, lld, LLVM and shaderc on top of the CI shell (default unchanged).
 - README: a Releases section (assets, cutting one, the dry run, the debug files in VS/x64dbg/IDA, gdb, lldb).
 

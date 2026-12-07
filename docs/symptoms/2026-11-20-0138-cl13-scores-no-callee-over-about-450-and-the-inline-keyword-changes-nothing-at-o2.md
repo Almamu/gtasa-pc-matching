@@ -16,7 +16,7 @@ definition move to change a verdict.
   when called with `0`. A static's call-count discount (below) is not applied first: a 601-unit static with one caller
   is refused. Above the cap only `__forceinline` expands (or the body written out); and as `weighted` never falls under
   `early * 2/3`, no callee over about `early=111` inlines by weight even in the hottest block. So
-  `CPopulation::PlaceCouple` (cost78 1190, #2536) can't be inlined by any call-site shape, keyword, linkage or order.
+  `CPopulation::PlaceCouple` (cost78 1190, sa_modern#2536) can't be inlined by any call-site shape, keyword, linkage or order.
 - **Keywords.** The same body as a member defined in the class, `inline` after the class, no keyword, or a `const`
   member: `cost78=36 early=21` each (a member's `early` is `cost78 - 15`, a free function's `- 13`). `/O2` implies
   `/Ob2`, which scores every visible function; only `/Ob1` limits it to inline-marked ones (t/o1: a keyword-less callee

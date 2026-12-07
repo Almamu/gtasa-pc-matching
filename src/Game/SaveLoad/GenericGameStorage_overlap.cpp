@@ -1,4 +1,4 @@
-// the original's file works out Camera.h and handlingMgr.h's constants at startup (850620-8506c0, #383)
+// the original's file works out Camera.h and handlingMgr.h's constants at startup (850620-8506c0, sa_modern#383)
 #include "../Core/Camera.h"
 #include <new>
 #include "../Audio/AERadioTrackManager.h"
@@ -344,7 +344,7 @@ bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
     return true;
 }
 
-// The numbers left bare in this file (#4452) are Android's literals too: ReportError's and GetCurrentVersionNumber's
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: ReportError's and GetCurrentVersionNumber's
 // text buffers (40, 100), the test that a block read is a whole number of 4 bytes (Android's align4bytes),
 // MakeValidSaveName's room for ".b" and its NUL (MAX_PATH - 3), and the GTA_PORT static_asserts' sizes, PC's as its
 // saves have them
@@ -701,8 +701,8 @@ uint32 CGenericGameStorage::GetCurrentVersionNumber()
     char versionStr[40];
 
     // PC's version is the key of the build's date and time: the original used __DATE__ and __TIME__, and these literals
-    // are the original build's values (no redefinition of the macros or other system for them; maintainer, #3296,
-    // closing #775)
+    // are the original build's values (no redefinition of the macros or other system for them; maintainer, gtasa-windows-matching#16,
+    // closing sa_modern#775)
     sprintf(versionStr, "%s%s", "Apr 28 2005", "10:28:55");
 
     return CKeyGen::GetKey(versionStr);

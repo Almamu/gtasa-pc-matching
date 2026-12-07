@@ -4,7 +4,7 @@
 
 #include "../../plcore/baerr.h"
 
-/* The number left in this file is the 3 block headers a super block holds beside its allocation (#4452) */
+/* The number left in this file is the 3 block headers a super block holds beside its allocation (gtasa-windows-matching#32) */
 
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2heap.c#1 $";
@@ -23,7 +23,7 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2
 #define rxHEAPMINSPLITSIZE 256  /* real name unknown */
 #define rxHEAPMESSAGELENGTH 256  /* real name unknown */
 
-/* Static, as in Android and the SDK's p2heap.obj. (#458: the callers reached the asm's copy of
+/* Static, as in Android and the SDK's p2heap.obj. (sa_modern#458: the callers reached the asm's copy of
  * HeapFreeBlocksNewEntry through an alias while it was a draft) */
 static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
 static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeapSuperBlockDescriptor *attach2SuperBlock,
@@ -427,7 +427,7 @@ void RxHeapFree(RxHeap *heap, void *block)
 }
 
 /* The count is tested as --n != 0: VC6's /Ob2 weighs the explicit compare, and with it RxHeapAlloc is big enough that
- * RxHeapRealloc calls it, as the original does (Android's bare --n is inlined there, #1967) */
+ * RxHeapRealloc calls it, as the original does (Android's bare --n is inlined there, sa_modern#1967) */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
     size = (size + rxHEAPBLOCKALIGNMASK) & ~rxHEAPBLOCKALIGNMASK;

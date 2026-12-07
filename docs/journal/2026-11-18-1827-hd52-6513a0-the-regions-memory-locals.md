@@ -1,6 +1,6 @@
 # 2026-11-18: hd52, 6513a0: the memory locals of the 4's region (notes only)
 
-**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, #256) is still a draft, 1 instruction off. I mapped the
+**Done:** `CTaskUtilityLineUpPedWithCar::ProcessPed` (6513a0, sa_modern#256) is still a draft, 1 instruction off. I mapped the
 memory locals of the region the exception state's 4 spans (GETOUT, matCar's constructor to matPed's destructor) in
 the exe, in our frame log and in libGTASA's DWARF. Then I measured about 30 source variants on Android's plain getters
 with hd35's block hook, stock and with pAnim forced to 31.

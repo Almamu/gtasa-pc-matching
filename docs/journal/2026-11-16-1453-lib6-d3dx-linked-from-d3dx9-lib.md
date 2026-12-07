@@ -1,4 +1,4 @@
-# 2026-11-16: lib6, D3DX linked from the DirectX 9.0b SDK's d3dx9.lib (#2745)
+# 2026-11-16: lib6, D3DX linked from the DirectX 9.0b SDK's d3dx9.lib (sa_modern#2745)
 
 **Done:** all of `Libraries/D3DX` (765030-7c45e0, and the exception handler at 848ee2) left asm/, 1,362 files. It's
 linked from the user's own `deps/dx90bsdk/sdk/Lib/d3dx9.lib` as lib2 links QuickTime: 1,337 sections of 60 members,

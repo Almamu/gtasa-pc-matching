@@ -1,10 +1,10 @@
-# 2026-11-27: #3750/#3751 (cpo) census of LINK 7's inline copies by cause, and CPool's readers ahead of its setters
+# 2026-11-27: sa_modern#3750/#3751 (cpo) census of LINK 7's inline copies by cause, and CPool's readers ahead of its setters
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone, LINK 7.0
 linking cl's objects as they are. f21 found about 1,050 inline copies (COMDATs) laid out in another order than the
 original's within their objects. Census them by cause, separate the ones that only follow another move, and land what
 allowed source changes fix. (This is the maintainer's agent `cpo`, not zsrv's agent of the same name, whose census
-7212743563 on #3750 this one builds on.)
+7212743563 on sa_modern#3750 this one builds on.)
 
 **Answer:**
 - On main cbc20fef2, **1,167 of LINK's 5,096 kept copies** are out of the original's order. The 18 own functions are
@@ -94,12 +94,12 @@ another place. PedIntelligence.obj is the big one, with 102 copies behind 2 func
 **Include order is diffuse now.** pairs.py finds 674 header pairs disagreeing in 790 object verdicts. The most
 consistent is TaskAttack.h ahead of PedIntelligence.h, in 6 objects with none against (script10, Events, EventHandler,
 Camera, Game, PedFight). Next come Vehicle.h ahead of VehicleModelInfo.h and matrix.h ahead of Timer.h (5 each). No
-pair is wrong in every unit any more, after #4190 and #4239. TaskAttack.h/PedIntelligence.h touches EventHandler's
+pair is wrong in every unit any more, after sa_modern#4190 and sa_modern#4239. TaskAttack.h/PedIntelligence.h touches EventHandler's
 narrow window and cp4's Events.h, so it's a lead.
 
 **EH tables and data.** A COMDAT's `.text$x` funclets and `.xdata$x` tables are associative to it, so LINK lays them
 out in its order: they follow the census above. Data COMDATs (vtables, strings, `__real@`) are rdl's `.rdata`
-census (#3736 7214809565).
+census (sa_modern#3736 7214809565).
 
 ## The fix: Pool.h
 

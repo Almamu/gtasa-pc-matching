@@ -4,7 +4,7 @@
 each draft's comment now has the new findings.
 
 - 588050 `CRadar::DrawBlips` (4 masked, 8 bytes). The two squares in the inlined `Magnitude()` are both `(mul m m)` of
-  the same kind, so their Sethi-Ullman counts are equal. That means the source order can't decide them (#2355). The hash
+  the same kind, so their Sethi-Ullman counts are equal. That means the source order can't decide them (sa_modern#2355). The hash
   of radarPt's split-member numbers decides (x $450, y $604). libGTASA's rows (`Vector2D.h:29`, `*` at column 50, `+`
   at 54, `*` at 58) show the original wrote `x * x + y * y`, as we do. radarPt.y is numbered after the whole
   function's locals-class symbols. One no-code `{ CVector2D zz = CVector2D(1.0f, 2.0f); zz.x = zz.y; }` anywhere in
@@ -26,4 +26,4 @@ For DrawBlips this happens with every probe position tried. So the requirement t
 single count.
 
 **Next.** DrawBlips: find what in the original holds a locals-class number that keeps temp.x's $479 free while y moves
-past $683. #2579's tvhook/pool kit could show which symbol takes $479's slot after a probe.
+past $683. sa_modern#2579's tvhook/pool kit could show which symbol takes $479's slot after a probe.

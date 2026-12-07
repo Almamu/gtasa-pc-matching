@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#where-the-numbers-come-from on 2026-11-15.
 
 Family: locals
 
-**Symptom:** a draft is one locals-class (c1) number off at some site (#2513's pools, #2532, #2553), and you want to know
+**Symptom:** a draft is one locals-class (c1) number off at some site (sa_modern#2513's pools, sa_modern#2532, sa_modern#2553), and you want to know
 whether a `$T` in the listing, a reference argument or a returned `CVector` is what makes the difference.
 
 **What cl 13's front end does** (C1XX.DLL read in IDA, names in `/home/owner/.cache/gtasa-pc/ida/c1/NOTES.md`, and
@@ -17,7 +17,7 @@ checked on tiny cases with a hook that prints every temporary it makes):
 - A class result that initialises a variable (`CVector v = f();`, `CVector v = a - b;`) or is returned
   (`return f();`, `return CVector(x, y, z);`) is built in place: the temporary is made and then dropped, and the back
   end never sees it. Every other use keeps it, including assigning it (`v = f();` goes through `operator=`'s reference,
-  #1290), a compound assignment (`v += a - b;`), any reference parameter, operators included, and a reference local.
+  sa_modern#1290), a compound assignment (`v += a - b;`), any reference parameter, operators included, and a reference local.
 - Never a temporary: a class passed by value, an lvalue passed by reference, a call that returns a reference, a scalar
   `?:`, a scalar compound assignment, a scalar cast, or a `this` adjustment to a second base. A default argument of
   class type is built once at the declaration, but each call gets its own temporary, exactly as if it were written out.

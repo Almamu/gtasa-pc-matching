@@ -1,6 +1,6 @@
-# 2026-12-06: a ped's first step to a point it must pass isn't taken as passed already (GTA_FIXES, initD, #4427)
+# 2026-12-06: a ped's first step to a point it must pass isn't taken as passed already (GTA_FIXES, initD, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (#4427, initD).
+An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (sa_modern#4427, initD).
 The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** initC's heap differential (fresh memory and reused pool slots filled with 0 against 255) parted five of its

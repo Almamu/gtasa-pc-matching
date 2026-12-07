@@ -1,6 +1,6 @@
-# 2026-12-05: (numA) the aiming and two-player cameras' numbers named, and Camera.cpp's int note (#4452)
+# 2026-12-05: (numA) the aiming and two-player cameras' numbers named, and Camera.cpp's int note (gtasa-windows-matching#32)
 
-The fourth Camera.cpp pass, after #5242 (the look controls), #5248 (the cinema cameras) and #5252 (shakes, fades and
+The fourth Camera.cpp pass, after sa_modern#5242 (the look controls), sa_modern#5248 (the cinema cameras) and sa_modern#5252 (shakes, fades and
 the wide screen).
 
 ## Done
@@ -30,5 +30,5 @@ the wide screen).
   also be one more symbol in this count-fragile unit.
 - `#define`s only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Camera.cpp 958 → 936 counted literals (main after #5248, without #5252, which
+`tools/bare-literals.py --per-file`: Camera.cpp 958 → 936 counted literals (main after sa_modern#5248, without sa_modern#5252, which
 touches other lines).

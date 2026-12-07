@@ -108,7 +108,7 @@ static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Renderer.cpp has 45 of their 48 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 void CRenderer::Init()
 {
@@ -546,8 +546,8 @@ void LimitFrustumVector(CVector &vec, const CVector &origin, float minZ)
 }
 
 // (tagacc, 2026-11-15) MATCHES with the gbCameraStill dot product written out as `(x + z) + y` (cl evaluates the
-// bracketed pair first, z ahead of x by rank, then y), cast to float. Was FAKEMATCH #2661 (accepted, class B on
-// #3296): PC-only code, and Steam goes
+// bracketed pair first, z ahead of x by rank, then y), cast to float. Was FAKEMATCH sa_modern#2661 (accepted, class B on
+// gtasa-windows-matching#16): PC-only code, and Steam goes
 // against it: VC10 gives Steam's bytes from DotProduct's x, y, z text, and from this one only with the cast (the inline's
 // float store and reload) and then still in this term order. Every other order or bracket placement differs.
 // (cl2661, 2026-11-18) The logging compiler on DotProduct's text: oldCameraView's .y and .z are $62 and $61, the
@@ -577,7 +577,7 @@ void LimitFrustumVector(CVector &vec, const CVector &origin, float minZ)
 // (sched, 2026-11-15) Every code byte is the original's now: libGTASA's columns put each frustumTri line's whole
 // right-hand side at one column (1362-1371, 1389-1398; GetObjectsInFrustum's 2641-2646 too), so the original used a
 // macro there, and WORLD_TO_SECTOR/WORLD_TO_LOD_SECTOR in LOD_SECTOR_TO_WORLD's bracket style give the last block the
-// 24 #615 nodes the scheduler regions below needed (single brackets: 52 bytes; double for 50 only: 22). Left: the
+// 24 sa_modern#615 nodes the scheduler regions below needed (single brackets: 52 bytes; double for 50 only: 22). Left: the
 // gbCameraStill DotProduct's terms, z x y in the original and y z x here (+13f, +152, +160; the static's .bss lines
 // follow from them), unchanged by the macros; swapped arguments, GetMatrix().GetForward() and a swapped subtraction
 // don't turn them.
@@ -634,7 +634,7 @@ void CRenderer::ScanWorld()
     CWorld::AdvanceCurrentScanCode();
 
     if ((TheCamera.GetPosition() - oldCameraPosn).MagnitudeSqr() < 16.0f &&
-        // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20; was FAKEMATCH #2661).
+        // Accepted as the original's (PC-only brackets, class B, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#2661).
         // DotProduct(TheCamera.m_cameraMatrix.GetForward(), oldCameraView) gives y, z, x; the original
         // has z, x, y
         (float)((TheCamera.m_cameraMatrix.GetForward().x * oldCameraView.x +

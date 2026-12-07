@@ -1,6 +1,6 @@
 # 2026-11-23: symptoms from the rol, acc, vlt, lbl, swi and cro2 passes (doc37)
 
-**Done:** I wrote up the rules from rol #3948, acc #3950, vlt #3951, lbl #3954, swi #3956 and cro2 #3957, the six passes
+**Done:** I wrote up the rules from rol sa_modern#3948, acc sa_modern#3950, vlt sa_modern#3951, lbl sa_modern#3954, swi sa_modern#3956 and cro2 sa_modern#3957, the six passes
 doc36 left. All six are merged. I re-read every libGTASA row I cite with `tools/lines.py --cols` in ../gtasa-android:
 
 - TidyUpModelInfo2 2269/2272-2274, AddThisOne 3073/3074, FightStrike 1349/1351/1380-1382 and TestVerticalLineBox 2542
@@ -44,7 +44,7 @@ Extended:
 
 - 11-21-0401 (DW_AT_accessibility) got acc's rule that the access level picks the sites, not the spelling, because
   there are no friend records. It also got the `m_eMoveState` RV and aud35's evidence for the two PC-only sites.
-- 11-23-1432 (constant initialisers) got cro2's classes and the 29 locals. It also got the two #3818 tags, the font
+- 11-23-1432 (constant initialisers) got cro2's classes and the 29 locals. It also got the two sa_modern#3818 tags, the font
   RV, and more equal-point cases.
 - 11-23-1015 and 11-20-1528 got a sentence pointing at the rol and swi files.
 
@@ -58,9 +58,9 @@ braced case. That check works without the operand's load.
   file only links to it.
 - acc's column rule gets its own file because it refines folded 11-14-2039, which can't be extended.
 - vlt's four rules share one file because each is one function's evidence for one statement shape.
-- I took in aud35's #3963 audit, which merged while I worked. It tagged occlusion.cpp's GetViewMatrix body (#3962) and
+- I took in aud35's sa_modern#3963 audit, which merged while I worked. It tagged occlusion.cpp's GetViewMatrix body (sa_modern#3962) and
   backed both PC-only accessor sites. aud35's other confirmations needed no change.
 
-**Next:** for the next docs pass, rol2 #3961 (the leads settled by def rows, and rolchk's D-register halves fix), shp
-#3960, tal #3964 (duplicated against shared tails by line-0 rows, which lbl's file touches) and swi2 #3965 (round 2 of
-switch against if, which extends swi's file). Also aud34 #3959 and aud35 #3963.
+**Next:** for the next docs pass, rol2 sa_modern#3961 (the leads settled by def rows, and rolchk's D-register halves fix), shp
+sa_modern#3960, tal sa_modern#3964 (duplicated against shared tails by line-0 rows, which lbl's file touches) and swi2 sa_modern#3965 (round 2 of
+switch against if, which extends swi's file). Also aud34 sa_modern#3959 and aud35 sa_modern#3963.

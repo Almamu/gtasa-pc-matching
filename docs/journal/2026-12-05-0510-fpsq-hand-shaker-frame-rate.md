@@ -1,6 +1,6 @@
-# 2026-12-05: the idle and cinematic cameras' hand-held shake at every frame rate (GTA_FIXES, fpsQ, #4956)
+# 2026-12-05: the idle and cinematic cameras' hand-held shake at every frame rate (GTA_FIXES, fpsQ, sa_modern#4956)
 
-Part of #4427 and #4956: the second cosmetic follow-up fpsM left unmeasured (`CHandShaker`). The reference for these
+Part of sa_modern#4427 and sa_modern#4956: the second cosmetic follow-up fpsM left unmeasured (`CHandShaker`). The reference for these
 fixes is 25 fps.
 
 **What shakes.** `CHandShaker::Process` (Camera.cpp) is the hand-held sway of the idle camera
@@ -39,8 +39,8 @@ camera that no longer looks hand-held. (The cinematic camera runs the shaker twi
 processing, so it twitches twice as often as the idle camera at every rate, fixed too.)
 
 **The change.** Under `#if defined(GTA_FIXES)`, PC's code in `#else`: the kick and the twitch come only on a frame
-that starts a new 40 ms of the game clock (`HAND_SHAKER_FRAME_MS`, PC's 25 fps frame; the form of #5151, #5191 and
-#5192's camera shake), and the twitch's range is `twitchFreq` times 40 ms's share of 33 ms, 25 fps's one in 23. The
+that starts a new 40 ms of the game clock (`HAND_SHAKER_FRAME_MS`, PC's 25 fps frame; the form of sa_modern#5151, sa_modern#5191 and
+sa_modern#5192's camera shake), and the twitch's range is `twitchFreq` times 40 ms's share of 33 ms, 25 fps's one in 23. The
 angle still moves by the velocity every frame. At 25 fps every frame starts one new 40 ms and is 40 ms long, so nothing
 changes there.
 

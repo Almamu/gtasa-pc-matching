@@ -4,8 +4,8 @@ Family: tools
 
 **Symptom:** a column fit says the original cast a different operand than ours, and the bytes match with it, but
 moving a cast can change a sum's signedness and so what a shift or a mask gives. `CCarCtrl::UpdateCarOnRails`
-(436540, #2730) moved its wobble lines' `(Int32)` from the sum of `RandomSeed` (UInt16) and `GetIndex()` (UInt32) to
-the index alone (r4b, #4155,
+(436540, sa_modern#2730) moved its wobble lines' `(Int32)` from the sum of `RandomSeed` (UInt16) and `GetIndex()` (UInt32) to
+the index alone (r4b, sa_modern#4155,
 [11-25-2234](2026-11-25-2234-a-casts-place-inside-a-sum-pinned-by-libgtasas-columns-can-give-the-late-numbering-a-dead-block-stood-in-for.md)).
 The sum used to be unsigned and is now int, and the y lines shift it right by 3.
 

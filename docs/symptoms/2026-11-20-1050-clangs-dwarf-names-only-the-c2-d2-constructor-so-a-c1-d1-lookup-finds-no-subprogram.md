@@ -6,6 +6,6 @@ Family: tools
 compare. libGTASA has the complete-object symbol (`...C1...` / `...D1...`), and no `DW_TAG_subprogram` carries it.
 
 **Try:** look the function up again under the base-object name (C2/D2). In libGTASA the complete constructor or
-destructor symbol is an alias of the base one, and the subprogram's `DW_AT_linkage_name` is the base name. p3d's `csweep4.py` (#3574, `fm/p3d/kit/`) does that retry, and the 638 functions the line-diff sweep alone
+destructor symbol is an alias of the base one, and the subprogram's `DW_AT_linkage_name` is the base name. p3d's `csweep4.py` (sa_modern#3574, `fm/p3d/kit/`) does that retry, and the 638 functions the line-diff sweep alone
 had compared now compare in the DWARF sweeps too. This applies to finding the DIE only: the code and rows are the same
 function either way.

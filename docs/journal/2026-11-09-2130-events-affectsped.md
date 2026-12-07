@@ -12,7 +12,7 @@
 
 Two more are drafts: `CEventGunShot` (4b2cd0) and `CEventPotentialWalkIntoPed` (4ae800), each off only in where one epilogue goes.
 
-`TaskCollisionResponse.h` gets Android's accessors on `CTaskComplexWalkRoundCar`, `CTaskComplexWalkRoundObject` and `CTaskComplexHitPedWithCar`. `SetNewVehicle` (654290) is only declared, since #257 has it. `CEventPotentialWalkIntoVehicle` reads the go-to target through `GetTarget()`, not Android's friend access to `m_vTarget`, which would have needed a new declaration in `TaskGoTo.h`.
+`TaskCollisionResponse.h` gets Android's accessors on `CTaskComplexWalkRoundCar`, `CTaskComplexWalkRoundObject` and `CTaskComplexHitPedWithCar`. `SetNewVehicle` (654290) is only declared, since sa_modern#257 has it. `CEventPotentialWalkIntoVehicle` reads the go-to target through `GetTarget()`, not Android's friend access to `m_vTarget`, which would have needed a new declaration in `TaskGoTo.h`.
 
 **Learned:** the two symptom files: a negated dot product, and where a final `if`/`return true` puts the first `return false`.
 

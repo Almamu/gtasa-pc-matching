@@ -1,4 +1,4 @@
-# 2026-11-19: dat1, Vehicle.cpp's `.data` and nine files' `.rdata` in the original's order (#2746)
+# 2026-11-19: dat1, Vehicle.cpp's `.data` and nine files' `.rdata` in the original's order (sa_modern#2746)
 
 **Done:**
 - **Camera.h ahead of handlingMgr.h** in Heli.cpp, door.cpp, boat.cpp, Trailer.cpp, train.cpp, QuadBike.cpp and
@@ -35,7 +35,7 @@
   - osw.cpp's header constants (874748);
   - the `.CRT$XCU` entries of the reordered files' initialisers (8a43f0, 8a552c-8a56ac).
 
-`asm/data`: 0x276d bytes in 77 files to 0x23c1 in 69; `asm/rdata`: 0x1c3e in 94 to 0x1a56 in 82 (data-coverage.py, after merging main with dat2's #3485 and #3491; data-rows.py also placed the `.CRT$XCU` entries and darkel.cpp's header constants that those made ready).
+`asm/data`: 0x276d bytes in 77 files to 0x23c1 in 69; `asm/rdata`: 0x1c3e in 94 to 0x1a56 in 82 (data-coverage.py, after merging main with dat2's sa_modern#3485 and sa_modern#3491; data-rows.py also placed the `.CRT$XCU` entries and darkel.cpp's header constants that those made ready).
 
 **Tried and dropped:** Android's handlingMgr.h has `GAME_AIR_RESISTANCE_MASS` after `GAME_VELOCITY_CONST`, and the
 original's `.rdata` agrees (handlingMgr.cpp's 3.6f, 50.0f, 1000.0f). One more constant in the header moves

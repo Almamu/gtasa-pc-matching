@@ -7,8 +7,8 @@ function and its users are right. LINK 7 keeps cl's order, so each such copy cou
 ([11-27-0958](2026-11-27-0958-inline-copies-are-link-7s-hidden-order-21-own-functions-against-about-1076-copies-and-copy-order-changes-no-bytes-so-only-seq3-sees-it.md)),
 and it isn't clear whether the first use, the names, the declaration order or the header's text decides it.
 
-**Try:** order the bodies. cpo (2026-11-27, #4234) compiled 16 test units on the real cl 13 (`/O2 /Gy /GX /MT /J`, no
-`.pch` unless noted; zsrv's scratch `fm/cpo/t/t1..t16`, `kit/cc.sh`), and aud102 (#4240) re-derived it with three units
+**Try:** order the bodies. cpo (2026-11-27, sa_modern#4234) compiled 16 test units on the real cl 13 (`/O2 /Gy /GX /MT /J`, no
+`.pch` unless noted; zsrv's scratch `fm/cpo/t/t1..t16`, `kit/cc.sh`), and aud102 (sa_modern#4240) re-derived it with three units
 of its own (m1-m3, `fm/aud102/kit/cc13.sh`) and recompiled t2, t4, t8 and t12 with the same results. Each inline body
 is a record at the place its **body** is parsed, and its copy comes out at that record:
 
@@ -47,23 +47,23 @@ So:
   waits; and virtual inlines, right after the first function that stores the vtable, in body definition order, then
   `??_G` (the vtable itself:
   [11-26-1438](2026-11-26-1438-cl-13-writes-a-vtable-next-to-the-first-function-that-stores-it-so-an-in-class-constructor-can-misplace-a-whole-rdata-run.md)).
-  cpo read t15 as "right after the first user" and t16 as "vtable-slot order"; cp4's tests corrected both (#4244,
+  cpo read t15 as "right after the first user" and t16 as "vtable-slot order"; cp4's tests corrected both (sa_modern#4244,
   [11-27-0958](2026-11-27-0958-cl-13-writes-an-implicit-members-copy-at-its-first-users-slot-and-holds-the-user-and-a-classs-virtual-inlines-after-the-first-vtable-store-in-body-order.md)).
 
 **The census and the first batch.** cpo's census (`fm/cpo/kit/cen.py`, own-anchored, causes by partner kind, so
 heuristic) put 1,430 copies and 23 own functions out of order on e7ada0d62: 73 inside one header, 268 between own
 headers (include order), 6 precompiled.h order, 270 template first-use order, 312 implicit members and vtable
-virtuals, 257 holds of own-header copies, 71 + 119 precompiled holds and merge offsets, 54 unknown. #4234 put 13
+virtuals, 257 holds of own-header copies, 71 + 119 precompiled holds and merge offsets, 54 unknown. sa_modern#4234 put 13
 classes' member functions in libGTASA's DWARF decl_line order (for CEntity, libGTASA's order agrees with the
 original's copies in 46 of 48 adjacent pairs, main's header did in 31), and seq3 went 1,097 → 1,050, objects at the original's address 716 → 718.
 Where the original's copies disagree with libGTASA's line, the copies win: CPedIntelligence::GetMentalState stayed
 where PedIntelligence.cpp's copies put it (5fecb0 ahead of AddTaskSecondaryDuck 5fecc0), though libGTASA declares it
 at libGTASA's PedIntelligence.h:1419.
 
-aud102 then found five adjacent pairs that main had in the original's order and #4234 reversed. In four, PC's copies
+aud102 then found five adjacent pairs that main had in the original's order and sa_modern#4234 reversed. In four, PC's copies
 go against libGTASA's lines; in the fifth (script10's SetCanBeDamaged 46a310, GetVehicleTowedByThisOne 46a330)
 libGTASA agrees with the copies, but its line for the getter (libGTASA's Vehicle.h:727) is outside the class entry the
-sort read. #4240 put all five back with the copies' addresses in a comment at each (main's Physical.h:143-146,
+sort read. sa_modern#4240 put all five back with the copies' addresses in a comment at each (main's Physical.h:143-146,
 PedIntelligence.h:846-850, 875-878 and 881-884, Vehicle.h:608-610): seq3 1,050 → 1,049 on its base, no symbol
 changed. Before taking any class's DWARF order, check each moved pair against
 the original's copies in every object that has both (`pairreg.py` over the two LINK maps); and read all the class's

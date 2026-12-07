@@ -1,6 +1,6 @@
 # 2026-11-14: GetPositionRelativeToCamera's tail is written out in each case (solo16)
 
-**Done:** `CAEAudioEnvironment::GetPositionRelativeToCamera` (4d80b0, #112) matches. It had been a draft through about
+**Done:** `CAEAudioEnvironment::GetPositionRelativeToCamera` (4d80b0, sa_modern#112) matches. It had been a draft through about
 ten passes (statement generators, triage, frame and x87 notes). solo16 read the drafts skipped as zyqvolt's files against
 the original's DWARF (solo11's depth/inline scanners plus `locals.py`), ranked by the masked diff.
 

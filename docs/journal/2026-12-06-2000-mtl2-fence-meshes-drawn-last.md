@@ -1,4 +1,4 @@
-# 2026-12-06: a fence hides its own model's floor and walls (#5421)
+# 2026-12-06: a fence hides its own model's floor and walls (sa_modern#5421)
 
 **Done.** The user (Mac, Metal) saw the caged footbridge over the tracks near Unity Station draw dark behind its
 chain-link mesh: through the strands, the walkway's own ramp and frames were missing and the tracks or the sky showed

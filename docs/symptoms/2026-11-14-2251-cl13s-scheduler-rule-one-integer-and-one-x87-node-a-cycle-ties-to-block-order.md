@@ -13,9 +13,9 @@ tie, or a store looks "one slot late" for no reason in the log.
 pointer step (`add r, imm`, `lea`, `add r, r`) into a later memory operand, which the log doesn't mark.
 
 - **Regions.** A block is scheduled from its start in regions of up to 81 instructions after a start node (82 nodes).
-  A conditional or unconditional jump (and the fall-through marker `#705`) ends a region and is in it; a label starts
+  A conditional or unconditional jump (and the fall-through marker `sa_modern#705`) ends a region and is in it; a label starts
   the next one. A call doesn't end a region: it's a barrier inside it (every earlier node goes before it, every later
-  one after it). Every IL instruction counts, pseudo-instructions (`#615`) included.
+  one after it). Every IL instruction counts, pseudo-instructions (`sa_modern#615`) included.
 - **Priority** is fixed before issuing and never changes for these settings: `height*1024 + succs*1024`, `+32768` if
   the instruction reads memory, `+8388608` for the compare a branch at the region's end tests, and `+1` for an x87
   instruction that writes memory. `height` is 1 more than the longest latency path to the region's end; `succs` counts
@@ -28,7 +28,7 @@ pointer step (`add r, imm`, `lea`, `add r, r`) into a later memory operand, whic
 - **Each cycle** the list is walked from the top and the first node that may issue is taken; then the walk starts
   again from the top, so a node made ready by that pick with latency 0 (a load after a store that may alias it, the
   store after a load from the same place) can be taken in the same cycle. At most one node per unit per cycle: unit 0
-  is every integer instruction AND every pseudo-instruction (`#615`), unit 2 every x87 one. `imul`/`mul` only need every
+  is every integer instruction AND every pseudo-instruction (`sa_modern#615`), unit 2 every x87 one. `imul`/`mul` only need every
   unit to be free and then count as unit 0. So a cycle issues one integer-or-pseudo node and one x87 node at most, and
   they come out in priority order even though they're on different units: `xor edx, edx` (130048) before `fst` (128001)
   in the same cycle.
@@ -39,7 +39,7 @@ pointer step (`add r, imm`, `lea`, `add r, r`) into a later memory operand, whic
   `imul` holds every integer one back about 8.
 - **Latencies** (the `succ: n/lat` pairs): a register result takes the producer's latency (`mov`, `lea`, `add` 1;
   `fld` 1; `fadd`/`fmul` 3; `fild`, `movzx` 3; `imul` 10; `fdiv` 39), +1 or +2 for some memory destinations, +6 when an
-  8- or 16-bit register write is read as the whole register (the 7 of `mov dh` -> `shl edx`). An edge out of a `#615`
+  8- or 16-bit register write is read as the whole register (the 7 of `mov dh` -> `shl edx`). An edge out of a `sa_modern#615`
   has latency 0; memory, anti and output edges have 0.
 
 Checked on tiny functions with the logging compiler (kit: `~/.cache/gtasa-pc/ida/sched/kit/`, `sim.py` replays a log), predicted against logged
@@ -51,7 +51,7 @@ keeps an independent `mov eax, q` back from cycle 2 to 9. Taking out any one par
 issue 302.
 
 So when a pair is the other way round from the original: if both are in the same cycle, their priorities decide; if
-not, it's readiness (latency, or one integer instruction per cycle ahead of it). A `#615` from a bracket takes the
+not, it's readiness (latency, or one integer instruction per cycle ahead of it). A `sa_modern#615` from a bracket takes the
 INTEGER slot of its cycle, which is why it delays integer instructions and, through them, the x87 instructions
 waiting on them. A true tie between two different nodes never decides an order the source can't reach: only the block
 order (statement order) breaks it.

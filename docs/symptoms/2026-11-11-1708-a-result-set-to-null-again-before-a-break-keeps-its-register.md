@@ -16,7 +16,7 @@ its draft's comment.
 **Try:** Android's form, with `pNextSubTask = NULL;` added before the `break` of the case that doesn't set it (the
 die/drown types, the bus's ENTER_CAR_AS_PASSENGER case, TASK_FINISHED). All three matched, and of 36 to 54 forms
 compiled for each (every case as a `break`, the NULL store and `break`, `return NULL`, `return pNextSubTask`, each
-result assigned, returned, or both), nothing else did. It isn't Android's, so it's tagged (#1751).
+result assigned, returned, or both), nothing else did. It isn't Android's, so it's tagged (sa_modern#1751).
 
 **Seen as well with an int:** `CEventSource::ComputeEventSourceType` (4abac0) keeps EVENT_SOURCE_UNDEFINED's 0 in ebx
 from before its first call and returns it (`mov eax, ebx`) when the source ped is no player, with constants for the

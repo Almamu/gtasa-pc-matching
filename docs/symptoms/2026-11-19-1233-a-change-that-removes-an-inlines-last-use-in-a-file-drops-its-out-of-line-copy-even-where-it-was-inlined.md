@@ -13,9 +13,9 @@ file, or the full build loses a copy other files call.
 - `CCarEnterExit::SetAnimOffsetForEnterOrExitVehicle` (64f860): libGTASA's form, `GetAnimSequence(0)`
   for each of our five `GetAnimSequences()`, keeps the function's bytes, but `try-func.py` then says
   `CAnimBlendHierarchy::GetAnimSequences` isn't in the file. Its copy (4d1350) is in TaskCarUtils.cpp's range of the
-  exe, so PC's text used `GetAnimSequences` there, whatever libGTASA inlines, and dwt2 (#3522) left it.
+  exe, so PC's text used `GetAnimSequences` there, whatever libGTASA inlines, and dwt2 (sa_modern#3522) left it.
 
-**Try:** keep the use (#3424 kept `GetEntryExit(index)`, the file's only one, with a comment saying why). cl 13 emits
+**Try:** keep the use (sa_modern#3424 kept `GetEntryExit(index)`, the file's only one, with a comment saying why). cl 13 emits
 an inline member's out-of-line COMDAT in a unit that uses it even where it inlines that use, and that copy can be the
 one the exe keeps for other files' calls. So the copy counts as a byte change of the narrow edit. The out-of-line case
 (a copy kept only by a caller that went under `#ifdef`) is decompiling.md's `RemoveScript` row.

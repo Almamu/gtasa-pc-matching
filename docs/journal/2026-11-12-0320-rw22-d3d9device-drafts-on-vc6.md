@@ -8,11 +8,11 @@
     (!LastWorldMatrixUsedIdentity)` and the function's `return TRUE` at the end; `RwD3D9CreateVertexDeclaration` tests
     `n >= NumVertexDeclarations` with the new declaration's arm first.
   - `RwD3D9SetLight` (7fa660): the growing arm first, and the cache test as an empty arm with the `return TRUE` in an
-    else (FAKEMATCH #1915, new).
+    else (FAKEMATCH sa_modern#1915, new).
   - `_rwD3D9RasterShowRaster` (7f99b0): both vsync arms set a `reset` flag, and one `if (reset)` releases, resets and
     restores.
   - `D3D9SetPresentParameters` (7f6cb0): the refresh rate as an if/else of two stores, the nonmaskable quality
-    clamped in a local before the stores, and `static` again as in the SDK's object (its FAKEMATCH #457 tag goes:
+    clamped in a local before the stores, and `static` again as in the SDK's object (its FAKEMATCH sa_modern#457 tag goes:
     VC6 keeps the stack convention). `D3D9System` and `RwD3D9ChangeMultiSamplingLevels` still call it.
   - `RwD3D9CameraIsSphereFullyInsideFrustum` (7fad30): `frustumPlane` declared first.
 - `RwD3D9ChangeVideoMode` (7f8640) from 199 bytes off to 13: a `result` flag for the way back to the old mode, and both

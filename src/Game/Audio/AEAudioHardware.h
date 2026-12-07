@@ -148,7 +148,7 @@ public:
     char GetDVDDriveLetter();
     Bool8 CheckDVD();
     // the copy at 4d7880, which AEAudioChannel.cpp's two EAX checks call; PC only, and nothing names it, so the name
-    // follows #3299's rule and needs no tag (#2977)
+    // follows sa_modern#3299's rule and needs no tag (sa_modern#2977)
     // real name unknown: named from its use: m_nDA8 is 1 once InitialiseEAX has set the properties (was sub_4D7880)
     UInt8 GetEAXState() { return m_nDA8; }
 private:

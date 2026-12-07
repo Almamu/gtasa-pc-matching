@@ -5,6 +5,6 @@ copy byte for byte, so they're recorded there with no new source: `CPhysical::Ge
 and `CPhysical::GetTurnSpeed` (470030, from script8.cpp).
 
 **Learned:** their labels (`CPhysical__GetMoveSpeed`) aren't read by `c++filt`, which is why earlier scans missed them
-(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in #1326).
+(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in sa_modern#1326).
 
 **Left:** the rest of #6, as before.

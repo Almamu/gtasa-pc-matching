@@ -12,16 +12,16 @@ caller include it. Where the difference is one the bytes can't see, the callers'
 reference the matched name:
 
 - **An unused return.** Game.cpp's `bool CdStreamInit(int32)` copy, where eecdstream_osw.cpp:440 defines `void`, is
-  now IOP/cdstream/CdStream.h's `void CdStreamInit(int numChannels);` (CdStream.h:19; hom, #4083). xpr's (#4086)
+  now IOP/cdstream/CdStream.h's `void CdStreamInit(int numChannels);` (CdStream.h:19; hom, sa_modern#4083). xpr's (sa_modern#4086)
   copies of `InitUnknownRenderingSubsystem`, `CStencilShadows__Process` and `RenderStencilShadows` said `void`, where
   the definitions return `bool`. They're now StencilShadows.h's `bool` declarations (StencilShadows.h:8, 11-12), and
   Game.cpp:219 and 497 and Main.cpp:636 call them the same way.
 - **An argument's or return's type.** CUserTracksStuff's seven copies had `CreateDecoder(unsigned int)` and
   `void InitializeUtrax()`. The home, Audio/AEUserRadioTrackManager.h (hom), has the definition's `Int32` and `bool`
   (AEUserRadioTrackManager.h:86, 88; AEUserRadioTrackManager.cpp:248, 263). Pad.cpp's `void CapturePad(UInt32)` is
-  osw.h's `int CapturePad(unsigned int padID);` (osw.h:46; osw, #4084), whose result is unused.
+  osw.h's `int CapturePad(unsigned int padID);` (osw.h:46; osw, sa_modern#4084), whose result is unused.
 - **PC's text type.** Stand-ins taking Android's `GxtChar *` go once text.h, messages.h or hud.h is in, which take
-  PC's `char *`, with the caller's local or a cast following (sti, #4078). zones.cpp's GetTranslatedName casts `Get`'s
+  PC's `char *`, with the caller's local or a cast following (sti, sa_modern#4078). zones.cpp's GetTranslatedName casts `Get`'s
   `char *` to its matched `GxtChar *` return.
 
 **A difference the caller's code can see** needs the caller changed too. Pad.cpp's copy was `void

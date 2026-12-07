@@ -1,6 +1,6 @@
-# 2026-11-23: def, the pipelines' plugin macros and the SDK's own d3d9.h (#3906)
+# 2026-11-23: def, the pipelines' plugin macros and the SDK's own d3d9.h (sa_modern#3906)
 
-The fourth part of #3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
+The fourth part of sa_modern#3906. The inventory is in 2026-11-23-0631-def-one-home-for-the-repeated-defines.md.
 
 **Done:**
 - `ENVMAPPIPEDATAPTRPTR` and `ENVMAPPIPEDATAPTR` -> CustomCarEnvMapPipeline.h, after the class whose

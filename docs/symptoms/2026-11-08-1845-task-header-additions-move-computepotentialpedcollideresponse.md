@@ -14,7 +14,7 @@ way round. `try-func.py` still says it matches, as it compares against the last 
 reverting both made it match again (#50 part 4, `CPlayerInfo::Process` uses a literal 1 and `CTaskComplexEnterCar`'s
 getter instead). A `void DropJetPack(CPed *)` added to `CTaskSimpleJetPack` in `TaskJumpFall.h` didn't move it.
 
-`WeaponInfo.h` does it too (#254 part 6): any new member of `CWeaponInfo`, an inline
+`WeaponInfo.h` does it too (sa_modern#254 part 6): any new member of `CWeaponInfo`, an inline
 `GetAnimLoopEnd(bool)` anywhere in the class or a plain declaration of it, flips the same two loads, and taking it out
 made it match again. `CTaskSimpleUseGun::ProcessPed`'s draft reads the two loop-end fields directly instead. A `friend`
 added to `CTaskSimpleFight` in `TaskAttack.h` and `TASK_SIMPLE_GET_UP = 205` in `TaskTypes.h` didn't move it. To test a

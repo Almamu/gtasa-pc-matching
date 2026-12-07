@@ -1,9 +1,9 @@
-# 2026-12-05: the ports' FFmpeg movies, red and blue swapped (#5159)
+# 2026-12-05: the ports' FFmpeg movies, red and blue swapped (sa_modern#5159)
 
 **Done.** The user saw the intro movie with the wrong colours on the Metal build (Rockstar Games' logo blue, Rockstar
 North's red), and then on the Linux port too. The cause is in the shared movie player, not in Metal.
-`movie/dshow_ffmpeg.cpp` (#4643) had FFmpeg write each frame into an 8888 raster as R, G, B, A (`AV_PIX_FMT_RGBA`).
-Since #4698 (#4579), RWMBR's unlock reads a locked 8888 raster as D3D9's A8R8G8B8, which is B, G, R, A in memory
+`movie/dshow_ffmpeg.cpp` (sa_modern#4643) had FFmpeg write each frame into an 8888 raster as R, G, B, A (`AV_PIX_FMT_RGBA`).
+Since sa_modern#4698 (sa_modern#4579), RWMBR's unlock reads a locked 8888 raster as D3D9's A8R8G8B8, which is B, G, R, A in memory
 (`OpenGLRasterPixelsToRGBA`), so it swapped every movie frame's red and blue for GL ES, Vulkan and Metal alike.
 FFmpeg now writes `AV_PIX_FMT_BGRA`.
 
@@ -32,5 +32,5 @@ through the same unlock's conversion to R, G, B, A for every backend. A camera r
 `psGrabScreen`) is swapped to D3D9's B, G, R, X by the camera lock. The Windows x64 exe plays the movies through PC's
 own DirectShow player (FFmpeg only for user tracks), so it was never affected.
 
-**Learned.** The movie code (11-30) predates #4698's D3D9 raster layout (12-01) and wasn't re-checked when that
+**Learned.** The movie code (11-30) predates sa_modern#4698's D3D9 raster layout (12-01) and wasn't re-checked when that
 landed. mac1's movie shots on 12-04 already showed Rockstar North red (105, 24, 20).

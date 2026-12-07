@@ -3,7 +3,7 @@
 **Done.** No code changes: what was tried on `CDarkel::DrawMessages` (43cec0, 3 bytes), `CCurves::CalcCurvePoint`
 (43c900, 11), `CStuckCarCheck::Process` (465680, 48) and `cTransmission::CalculateDriveAcceleration` (6d05e0) is in
 their draft comments, and two mechanisms are written up. (SetBreakInfo and FindSplinePathPositionFloat, from the same
-list, matched in #2013 and #2022.)
+list, matched in sa_modern#2013 and sa_modern#2022.)
 
 **Learned.**
 

@@ -1,11 +1,11 @@
-# 2026-11-25: #3750 (ord11) five units in Android's order, and why Placeable.h's inlines are held
+# 2026-11-25: sa_modern#3750 (ord11) five units in Android's order, and why Placeable.h's inlines are held
 
-**Asked:** #3750, continuing ord10 (docs/journal/2026-11-25-1535-ord10-* and -1555-ord10-*): run its search
+**Asked:** sa_modern#3750, continuing ord10 (docs/journal/2026-11-25-1535-ord10-* and -1555-ord10-*): run its search
 (`search10.py`, one move and then `--pairs`) on the 14 units it didn't finish, compile what it finds with
 `reorder.py --order` and land what passes; work out why Placeable.h's header inlines (CPlaceable::GetPosition,
 TransformIntoWorldSpace) are held, and whether an allowed header change frees them game-wide.
 
-**Baseline:** e0a58c026 (#4140 and #4141 in), `matches`, `link7.py --compare` 130 of 11735 out of place, in 63 objects.
+**Baseline:** e0a58c026 (sa_modern#4140 and sa_modern#4141 in), `matches`, `link7.py --compare` 130 of 11735 out of place, in 63 objects.
 
 ## Done
 

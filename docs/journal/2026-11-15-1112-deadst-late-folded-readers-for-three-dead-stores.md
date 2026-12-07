@@ -1,6 +1,6 @@
 # 2026-11-15: the dead stores of 455000, 563950 and 68dc60 are late-folded readers, not escapes (deadst)
 
-**Done:** read the three functions whose dead store #2561 left open against its rule, with tiny logging compiles
+**Done:** read the three functions whose dead store sa_modern#2561 left open against its rule, with tiny logging compiles
 (t30-t41.cpp in helpers/deadst, with vr.py, a variant runner, and the variants in v/) and variants through try-func.
 
 - Escape is ruled out for all three. 455000 with `&WeaponType` in `if (0)` or under a false flag: 4 bytes off (the
@@ -9,7 +9,7 @@
 - What the late fold needs: the value must have two uses in live code that dies only with the flag (a test and an
   arm); with one use, cl forwards the copy to its source and nothing is stored
   (docs/symptoms/2026-11-15-1112-*).
-- 455000: matches without volatile with such a reader. FAKEMATCH #2610 stays (invented text); comment updated.
+- 455000: matches without volatile with such a reader. FAKEMATCH sa_modern#2610 stays (invented text); comment updated.
 - 563950: matches, and so does all of World.cpp under /DNONMATCHING (566510 calls it as the original does). Still a
   draft for the same reason; the form is in its comment.
 - 68dc60: the exact `xor edx, edx; mov dx; mov [esp + 58h], edx` in pPed's slot, but the store block lands after the

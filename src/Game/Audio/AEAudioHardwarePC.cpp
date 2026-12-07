@@ -21,7 +21,7 @@
 
 #include "AESmoothFadeThread.h"
 
-// The numbers left bare in this file (#4452), with no name in Android's or the SDKs' headers: the wave formats'
+// The numbers left bare in this file (gtasa-windows-matching#32), with no name in Android's or the SDKs' headers: the wave formats'
 // (16-bit samples, 44100 and 48000 Hz, a 1024-byte probe buffer), the decibel conversions (10 to the dB / 20),
 // the volume compression's scale (16383.0f full scale, 6.4f and 0.8f its headroom, 1.2f dB a frame for the loudest
 // sound's decay), the 50 ms taken off the track's play time for the beats, the hardware channel counts (24 free 3D
@@ -599,7 +599,7 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
     {
         LastBeatIndex = gBeatInfo.BeatNumber;
         if (LastBeatIndex >= 0)
-            // RV (#3296): libGTASA inlines CMaths::Max here (1364, Android's float `CMaths::Max(0.0f, PlayTimeMs -
+            // RV (gtasa-windows-matching#16): libGTASA inlines CMaths::Max here (1364, Android's float `CMaths::Max(0.0f, PlayTimeMs -
             // 50)`), but PC clamps the int: CMaths::Max gives other bytes (4d8fa0 differs) (mth, 2026-11-21)
             PlayTimeMs = MAX(0, PlayTimeMs - 50);
 
@@ -780,7 +780,7 @@ Bool8 CAEAudioHardware::Initialise()
     CoInitialize(NULL);
 
 #if defined(GTASA_PORT_NO_EAX)
-    // a build without Creative's EAX.DLL (the IDE projects' Normal|x64: it has no 64-bit build, #4835): DirectSound
+    // a build without Creative's EAX.DLL (the IDE projects' Normal|x64: it has no 64-bit build, sa_modern#4835): DirectSound
     // itself, as on a card without EAX. InitialiseEAX's property sets then fail and leave m_nDA8 2, as they do there
     HRESULT hr = DirectSoundCreate8(NULL, &field_DA0, NULL);
 #else
@@ -807,7 +807,7 @@ Bool8 CAEAudioHardware::Initialise()
     if (field_DAC.dwFreeHw3DAllBuffers >= 24)
     {
         // Accepted as the original's: RV, PC's own code excludes mobile's form
-        // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
+        // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3324).
         // libGTASA's DWARF declares actualNumHardwareChannels an int (line 310; weak, as mobile's is
         // OpenAL's constant 32); an int is 1 byte off (the 64 clamp's jump)
         UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;

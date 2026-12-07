@@ -12,7 +12,7 @@ their SDK objects in helpers/sdk/triage.txt, with the exact inliner replay (`~/.
   RwD3D9SetRenderState calls and macros make too big: they go through a `__forceinline` helper
   ([symptom 1213](../symptoms/2026-11-14-1213-a-callee-whose-own-calls-vc6-expands-past-the-budget-is-forceinline.md)).
   The five static setters (ZWrite, ZTest, ShadeMode, BorderColor, CullMode) are static again and emitted after it.
-- triage.txt is stale for 8001e0, 75b780 (calls already the SDK object's), 80a510 and 74b420 (matched in #2411).
+- triage.txt is stale for 8001e0, 75b780 (calls already the SDK object's), 80a510 and 74b420 (matched in sa_modern#2411).
   805f40's extra error pair is a second identical RWERROR block that the SDK object's shared slot lets VC6 merge.
   75f0b0 and 81f360 against the exe: the named calls agree.
 

@@ -11,7 +11,7 @@ the same instructions. The region has 58 nodes, so it isn't a region edge (sympt
 vecDelta * fScaleOffset, true)`.
 
 **Try:** write the scalar product first with no brackets, `Min(...) * fImpactSpeed * Min(...) * vecImpact`. The
-bracket's `#615` sits between the scalar's last `fmul` and the vector's first, and takes a place in that cycle; without
+bracket's `sa_modern#615` sits between the scalar's last `fmul` and the vector's first, and takes a place in that cycle; without
 it the first `fstp` and the stores of the other argument's copy fall into cycles the way the original's do. The same
 operands with the brackets kept (`(...) * vecImpact`), the offset as `fScaleOffset * vecDelta`, both arguments
 wrapped in `CVector(...)` and a named vector for the offset all gave the old order: only dropping the node did. So when a float chain into a vector

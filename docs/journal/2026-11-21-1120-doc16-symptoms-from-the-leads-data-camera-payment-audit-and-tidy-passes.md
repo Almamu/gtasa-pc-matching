@@ -1,7 +1,7 @@
 # 2026-11-21: symptoms from the leads, data, camera, payment, audit and tidy passes (doc16)
 
-**Done:** went through the rules found since doc15 (#3683): lds7 #3686, datH #3687, cam #3691, pay9 #3693, datI
-#3694, aud15 #3695 and tid1 #3696. crR (#3685), crT (#3689), crS (#3690) and crU (#3697, merged while this was written) wrote their own files
+**Done:** went through the rules found since doc15 (sa_modern#3683): lds7 sa_modern#3686, datH sa_modern#3687, cam sa_modern#3691, pay9 sa_modern#3693, datI
+sa_modern#3694, aud15 sa_modern#3695 and tid1 sa_modern#3696. crR (sa_modern#3685), crT (sa_modern#3689), crS (sa_modern#3690) and crU (sa_modern#3697, merged while this was written) wrote their own files
 (`2026-11-21-0720-*`, `0826-*`, `0831-*`, `1049-*`), so they aren't repeated here. Each claim was checked against
 main at dcbe32250 (source lines, data rows, the agents' splice and probe outputs).
 
@@ -24,7 +24,7 @@ Extended rather than duplicated:
 - 11-19-2311 (payments): copy the DWARF return type too, GetZBufferRasterInfo (aud15);
 - 11-20-1052 (re-measure): name the PR a window in a comment was measured after (aud15);
 - 11-21-0720 (Camera's own stream): corrected with crU's PCH key for 51b850 (`CVector::CVector`, 8075, read from
-  crU's Camera.cpp constant log), and Camera's room after #3693 (-9..+1);
+  crU's Camera.cpp constant log), and Camera's room after sa_modern#3693 (-9..+1);
 - 11-20-1317 (Camera's cost): a correction note that TheText/TheCamera aren't in the PCH (crR had said so only in its
   own file).
 
@@ -36,4 +36,4 @@ cost something different from what a quick count says (C2 numbers for the first,
 were measured rather than predicted.
 
 **Next:** Leads left by these passes: mblur.cpp's unnamed `0, 1, 2, 0, 2, 3` and `1` (8d5d50, 8d5d64), specialfx.h's
-m_colDiamond (maintainer, PCH), #3622 (nothing backed fits 51a740's window).
+m_colDiamond (maintainer, PCH), sa_modern#3622 (nothing backed fits 51a740's window).

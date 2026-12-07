@@ -1,6 +1,6 @@
-# 2026-12-04: (num5) d3d9raster.c and RenderWare's small files explained (#4452)
+# 2026-12-04: (num5) d3d9raster.c and RenderWare's small files explained (gtasa-windows-matching#32)
 
-What was left in src/RenderWare after #4987 and #5015 is a handful per file: free lists' default block sizes, 32-bit
+What was left in src/RenderWare after sa_modern#4987 and sa_modern#5015 is a handful per file: free lists' default block sizes, 32-bit
 images, a triangle's 3, alignment rounding, opaque white, 16-byte alignment, the matrix's four rows.
 
 ## Done

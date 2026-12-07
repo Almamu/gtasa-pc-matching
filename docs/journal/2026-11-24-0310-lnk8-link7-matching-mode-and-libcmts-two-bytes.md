@@ -1,4 +1,4 @@
-# 2026-11-24: lnk8, `link7.py --matching`, LIBCMT's 2 bytes, and the `.bss` left (#3736)
+# 2026-11-24: lnk8, `link7.py --matching`, LIBCMT's 2 bytes, and the `.bss` left (sa_modern#3736)
 
 **Job:** what lnk7 left before LINK 7.0 can replace GNU ld
 ([2026-11-24-0230](2026-11-24-0230-lnk7-the-whole-image-end-to-end-under-link-70.md)), in this order: LIBCMT's 2 bytes
@@ -13,7 +13,7 @@ gets LNK4078 under `/DEBUG`.
   10 the patch doesn't have). Each is held to its sha256 by build.py's `compare`. It prints `matches` and exits 0 only
   when both are. build.py's two builds place the same functions (`read_placed` with and without the patch are equal),
   so one LINK link serves both. If they ever differ, the mode stops: LINK only has src/'s code for those functions.
-  ld stays build.py's link. Today it ends in `doesn't match`: the function order (#3750) moves most of `.text`, and
+  ld stays build.py's link. Today it ends in `doesn't match`: the function order (sa_modern#3750) moves most of `.text`, and
   the SecuROM pass refuses the functions whose relocations moved.
 
 **Measured** (`link7.py --emulate-order --emulate-copies --compare` on edbad19b8, unchanged by this pull request):

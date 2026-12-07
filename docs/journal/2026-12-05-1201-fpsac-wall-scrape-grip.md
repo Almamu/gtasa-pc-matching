@@ -1,6 +1,6 @@
-# 2026-12-05: a car or a bike scraping along a wall slows as fast at every frame rate (GTA_FIXES, fpsAC, #4956)
+# 2026-12-05: a car or a bike scraping along a wall slows as fast at every frame rate (GTA_FIXES, fpsAC, sa_modern#4956)
 
-Part of #4956. fpsAB found it while checking the scrape sounds (X21, comment 7436768461): a car coasting along a wall
+Part of sa_modern#4956. fpsAB found it while checking the scrape sounds (X21, comment 7436768461): a car coasting along a wall
 loses speed faster the higher the frame rate. The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and fpsAB's scrape test (scratch, not committed):
@@ -59,7 +59,7 @@ processes (40 runs) but one run, with the change, which a rerun (twice with and 
 each time: run-to-run noise.
 
 **Head-on hits** (not changed): the Admiral sent into the wall head-on from about 4 m at 10, 20 and 30 m/s, 3 starting
-points, 2 runs each, on main (with #4956's earlier fixes). The health lost is the same at every rate, within 2%:
+points, 2 runs each, on main (with sa_modern#4956's earlier fixes). The health lost is the same at every rate, within 2%:
 55.8-56.3 at 10 m/s, 127.3-128.4 at 20 and 196.4-200.2 at 30. The rebound speed is small and has no trend with the rate:
 1.5-2.0 m/s at 10 m/s, 0.1-0.4 at 20 and 0.3-0.4 at 30. Nothing there to fix.
 

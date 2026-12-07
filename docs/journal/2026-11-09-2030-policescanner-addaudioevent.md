@@ -1,6 +1,6 @@
 # CAEPoliceScannerAudioEntity::AddAudioEvent
 
-**Done:** #127's `AddAudioEvent` (`4e71e0`), from Android's `Code/Audio/AEPoliceScannerAudioEntity.cpp`, matches, with
+**Done:** sa_modern#127's `AddAudioEvent` (`4e71e0`), from Android's `Code/Audio/AEPoliceScannerAudioEntity.cpp`, matches, with
 Android's eight lookup tables defined in `src/Game/Audio/AEPoliceScannerAudioEntity.cpp`.
 
 **Learned:**

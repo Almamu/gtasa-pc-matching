@@ -1,10 +1,10 @@
 # 2026-11-09: the shared header constants' initialisers, a pilot
 
-**Done:** #383's repeated block, the dynamic initialisers of `const float`s defined from other `const float`s, is
+**Done:** sa_modern#383's repeated block, the dynamic initialisers of `const float`s defined from other `const float`s, is
 written as headers: `MIN_HORIZONTAL_ACCEL` in Camera.h after `MAX_HORIZ_MOUSE_ACCEL`, and in handlingMgr.h
 `GAME_ACCELERATION_CONST`, `G_fGravity`, `GAME_VELOCITY_CONST` (Android's names) with `HEADER_CONST_50`,
 `HEADER_CONST_3_6`, `HEADER_CONST_1_50` and `HEADER_CONST_100_3_6` as placeholders. Frontend.cpp's `extern float
-MIN_HORIZONTAL_ACCEL` and the #608 copies in handlingMgr.cpp, Bike.cpp and Automobile.cpp's drafts went, and their alias
+MIN_HORIZONTAL_ACCEL` and the sa_modern#608 copies in handlingMgr.cpp, Bike.cpp and Automobile.cpp's drafts went, and their alias
 rows carried over (`__local_<unit>__<name>`, as `cl` gives these statics C names). 154 initialisers of 29 files were then
 accepted by key. `build.py` matched throughout, 4c27d4 included.
 

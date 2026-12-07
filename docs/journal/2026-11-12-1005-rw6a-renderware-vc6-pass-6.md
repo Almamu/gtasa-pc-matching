@@ -1,7 +1,7 @@
 # RenderWare under VC6, pass 6 (rw6a)
 
-Half of the 95 RenderWare drafts left after #1950/#1959 (list rw6pa), closest first, by whole-statement variants
-(#1959's batch compiler, and one compile per variant for functions with inlined statics).
+Half of the 95 RenderWare drafts left after sa_modern#1950/#1959 (list rw6pa), closest first, by whole-statement variants
+(sa_modern#1959's batch compiler, and one compile per variant for functions with inlined statics).
 
 Matched (2): `RtAnimInterpolatorSubAnimTime` (triggered starts FALSE and takes its first test with `|=`, plus the SDK's
 RtAnimKeyFrameInterpolateMacro for the key frames) and `_rpD3D9VertexShaderCacheOpen` (the version chain only sets

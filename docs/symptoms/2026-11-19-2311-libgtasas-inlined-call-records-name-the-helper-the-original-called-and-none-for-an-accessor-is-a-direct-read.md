@@ -9,7 +9,7 @@ cl 13 gives the same bytes for both, so the binary can't choose.
 **Try:** compare the function's `DW_TAG_inlined_subroutine` records with libGTASA's: compile our text spliced into
 Android's file with r15c and diff the callees as a multiset per function (`dwcmp --inlined`, inl2's isweep2.py,
 inl's cmp.py). Count the callees whose call file is the unit's (ours under both our file's name and Android's), or
-same-file statics show as false misses. inl and inl2 (#3479, #3478) compared about 7,100 functions (inl2: 4108 agree,
+same-file statics show as false misses. inl and inl2 (sa_modern#3479, sa_modern#3478) compared about 7,100 functions (inl2: 4108 agree,
 292 differ, 660 don't compile) and landed 80 with the same bytes:
 
 - **A helper the record names.** `CModelInfo::GetColModel` at eight sites (BreakObject_c::Init 990/995, cargen
@@ -30,18 +30,18 @@ same-file statics show as false misses. inl and inl2 (#3479, #3478) compared abo
 - **Macros leave no record; `CMaths::Max`/`Min` do.** `DoSoftGroundResistance` and `DoBurstAndSoftGroundRatios` have
   no Max record and took `MAX(0.2f, ...)`; `ControlButtonSprint` (5504, 5506) and `cBuoyancy::CalcBuoyancyForce` (354)
   have one and took `CMaths::Max`. cl gave the same bytes in all six but `CTaskSimpleUseGun::SetMoveAnim` (tagged
-  #3473).
+  sa_modern#3473).
 
 A missing record is evidence only against forms that would leave instructions of their own: a temporary's constructor
 folded into an assignment (setpieces' `TryToGenerateCop*`) or a dead read leaves none, and so does a reference getter
 ([11-14-2039](2026-11-14-2039-a-reference-getter-leaves-no-inlined-entry-in-libgtasas-dwarf.md)). And PC's own object
 can overrule it: TaskCarUtils.obj has `GetAnimSequences` out of line (4d1350), called only from
 `SetAnimOffsetForEnterOrExitVehicle`, so PC's source called it there, though libGTASA inlines `GetAnimSequence(0)` five
-times. Where cl needs the form the record contradicts, the passes tagged it (#3464, #3473): `SetEntryExitFlagWithIndex`
+times. Where cl needs the form the record contradicts, the passes tagged it (sa_modern#3464, sa_modern#3473): `SetEntryExitFlagWithIndex`
 (GetSlot inlined, no GetEntryExit), `ReadStreamedScriptData` (ReadInt32FromScript at 516/530/544/564),
 `TestLineAgainstWater` (CMaths::Abs at 1583), `ProcessControlInputs` (CMaths::Clamp at 8424).
 
-**FromSubtract against `operator-`, and setters (hlp, #3718).** The records also decide between our
+**FromSubtract against `operator-`, and setters (hlp, sa_modern#3718).** The records also decide between our
 `v.FromSubtract(a, b)` and Android's `a - b`, and Android's text is often the wrong one there. hlp listed every
 function where ours calls FromSubtract and Android writes `operator-` (`~/.cache/gtasa-pc/fm/hlp/bin/cmp.py`, direct
 inlined records per function from nol5's `dw.pickle`). In all 9 functions libGTASA has FromSubtract inlined, so ours
@@ -50,7 +50,7 @@ SeekEntityAiming, AddPedAtAttractor and CTaskComplexMedicTreatInjuredPed::Contro
 too. A FromSubtract call is a statement of its own, so it takes a line between the vector's declaration and the next
 statement. In ControlSubTask (65abf0), `vDiff` and `fDiffSqr` are two lines apart at both sites (605/607, 702/704),
 which Android's one-line `CVector vDiff = vAmbulancePos - m_vTarget;` can't fit. hlp kept the FromSubtract and added
-the DWARF's `const CVector &vAmbulancePos` reference (604, 701; TaskEmergencyServices.cpp:410, 478 on #3718's branch).
+the DWARF's `const CVector &vAmbulancePos` reference (604, 701; TaskEmergencyServices.cpp:410, 478 on sa_modern#3718's branch).
 
 Inlined setters are a cheap lead the same way. Where libGTASA inlines `SetMoveSpeed` or `SetTurnSpeed` and ours
 stores the member directly, the call usually gives the same bytes. CTrain::ProcessControl's derailed arm took
@@ -60,10 +60,10 @@ lists every Set*/Get* inline the DWARF has and our body never calls (375 rows, m
 ranges come from nol5's `an2.jsonl`, which was built on 69da535f8 and has drifted a few lines in some files
 (pickups.cpp +6), so small functions give false hits: check each one by hand. A record can also contradict a form
 cl needs. CFireManager::Update (53af00) inlines DotProduct and `CPlaceable::GetForward` at 250 and has no `Forward`
-local, but Android's DotProduct in either operand order is 6 bytes off, so ours keeps its local and is tagged #3473
+local, but Android's DotProduct in either operand order is 6 bytes off, so ours keeps its local and is tagged sa_modern#3473
 now.
 
-**Accessors the records name, and counts that are only a lower bound (set, #3742).** Sweeping every matched cl 13
+**Accessors the records name, and counts that are only a lower bound (set, sa_modern#3742).** Sweeping every matched cl 13
 function for an accessor libGTASA inlines where ours reads the member or goes through another accessor gave the same
 bytes at every site it changed:
 
@@ -86,7 +86,7 @@ leads, not findings. set re-measured TaskCarUtils' case above: `GetAnimSequence(
 `SetAnimOffsetForEnterOrExitVehicle`'s (64f860) bytes but the unit stops emitting the 4d1350 copy the exe places from
 it, so `GetAnimSequences()` stays (TaskCarUtils.cpp:789).
 
-**What the records left after those sweeps show (inl, #3772).** inl screened every mapped cl 13 function's direct
+**What the records left after those sweeps show (inl, sa_modern#3772).** inl screened every mapped cl 13 function's direct
 inlined records (not nested in another inline) against our calls of the same short name, after expanding MIN/MAX/ABS.
 Outside the accessors and maths, our counts now equal or exceed libGTASA's almost everywhere. The records that are
 left mostly name a helper whose body we wrote out. Each of these landed with the same bytes:
@@ -99,7 +99,7 @@ left mostly name a helper whose body we wrote out. Each of these landed with the
 - **A same-file function's body written out.** cl 13 inlines a non-inline function defined earlier in the same
   file, so calling it gives the written-out bytes. `CTimeCycle::InitForRestart` (5601f0) has a record for
   `StopExtraColour` (1588), and our two stores became `StopExtraColour(false);` (TimeCycle.cpp:388, with the callee at
-  297). Android writes it out too, and the record overrules that. After merging definition reorders like #3765-#3767,
+  297). Android writes it out too, and the record overrules that. After merging definition reorders like sa_modern#3765-#3767,
   redo whole-file try-func: which same-file functions come first can change.
 - **A time helper.** `CTimer::GetTimeElapsedInMilliseconds()` gives the same bytes as a hand-written
   `(int32)(-1000.0f * (GetTimeStep() * 0.02f))` added to an int32. `CPlane::ProcessControl` (6c9260) has the record
@@ -115,12 +115,12 @@ include, and the file's stub class went. Four sites measured differently and kep
 `HasColModel` test (384, which makes 59f840 and four more Object functions differ), `CColAccel::addIPLEntity`'s two
 `HasColModel`s (441), and WalkRoundObject's two `CreateRouteTask` records (2292, 2348).
 
-**A missing record for a one-load getter needs the columns too (wro, #3931).** The "no record means a direct read"
+**A missing record for a one-load getter needs the columns too (wro, sa_modern#3931).** The "no record means a direct read"
 bullet above holds only where the load's row agrees. clang drops a pure getter's record whenever CSE leaves it no code,
 so a missing one is no evidence alone. The member read shows as a main-file row at the member's column. The getter moves
 that load into the header. Where the row is at the condition's start either way, the choice is undetermined.
 CBoat::Render's coast-guard test looked like that, but its compare at the keyword made it a one-case switch on the
-member (aud33, #3941;
+member (aud33, sa_modern#3941;
 [11-23-1237](2026-11-23-1237-a-getter-against-a-member-read-is-settled-by-a-main-file-row-at-the-members-load-column-not-by-a-missing-inlined-record.md)).
 A store's missing record, such as `SetPosition` or `SetMoveSpeed`, is still evidence. wro's sweep of the `miss` and
 `extra` records, and the 11 byte-neutral swaps, are in

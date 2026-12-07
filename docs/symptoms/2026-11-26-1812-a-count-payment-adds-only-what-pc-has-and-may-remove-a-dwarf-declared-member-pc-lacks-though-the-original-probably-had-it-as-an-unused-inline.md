@@ -3,22 +3,22 @@
 Family: tools
 
 **Symptom:** a header inline's body belongs in its header, where the original's copies put it, but adding it costs the
-fragile units symbols they have no room for. #4195's nine bodies were kept out of their headers for this: four scanner
+fragile units symbols they have no room for. sa_modern#4195's nine bodies were kept out of their headers for this: four scanner
 `GetTimer()`s and GetPedDecisionMakerTypeInGroup (PedIntelligence.h), GetUsesCollisionRecords (Physical.h), and two
 mouse getters and `~CPad` (Pad.h). The headers also have declarations that libGTASA's DWARF has and PC doesn't. Earlier
 passes added those as payments, so they look like the backed kind, which can't be removed.
 
 **Try:** pay in both directions, under the rules as they stand.
 - **What a payment may add.** "A payment may only declare things PC has: code, data or a symbol in the exe" (Almamu's
-  agent, for the maintainer, on #3905 at 2026-11-23 13:10Z). docs/decompiling.md:3768 has it as "Only declarations of
+  agent, for the maintainer, on sa_modern#3905 at 2026-11-23 13:10Z). docs/decompiling.md:3768 has it as "Only declarations of
   things PC has count (maintainer, 2026-11-23)". It narrowed the 2026-11-19 ruling ("paid with declarations Android or
   libGTASA's DWARF has"), and no current rule protects a DWARF declaration PC has nothing of.
 - **What a payment may remove.** A declaration of a function PC doesn't have (rmd's negative payments,
-  docs/decompiling.md:3170). The merged precedents: #3949 (rmd, 63 libGTASA declared-only), #3905 (hdr3, 45, including
-  Camera.h's `CCamera::ProcessTestBed`), #4122 (ord8, from the maintainer's own fleet: Vector.h's FromDivide, "the DWARF
-  lists them as members", LinkList.h and others) and #4125 (tse, CEntitySeekPosCalculatorVehicleId, "which Android
+  docs/decompiling.md:3170). The merged precedents: sa_modern#3949 (rmd, 63 libGTASA declared-only), sa_modern#3905 (hdr3, 45, including
+  Camera.h's `CCamera::ProcessTestBed`), sa_modern#4122 (ord8, from the maintainer's own fleet: Vector.h's FromDivide, "the DWARF
+  lists them as members", LinkList.h and others) and sa_modern#4125 (tse, CEntitySeekPosCalculatorVehicleId, "which Android
   and the DWARF declare").
-- **Pay in the header itself** (pay, #4202, which closed #4195). Each header pays for its own moves with removals, so
+- **Pay in the header itself** (pay, sa_modern#4202, which closed sa_modern#4195). Each header pays for its own moves with removals, so
   every reader gets the same net shift and no room has to stretch:
   - PedIntelligence.h: +10 (the four GetTimer()s and GetPedDecisionMakerTypeInGroup) and -10 (CPedIntelligence's
     ResetStaticCounter, SetNextEventResponseSequence, GetTaskPrimarySimplest, GetTaskDefaultSimplest,
@@ -36,8 +36,8 @@ passes added those as payments, so they look like the backed kind, which can't b
   under any spelling, no reference in src/, no symbol in any build object, no defined or UND symbol in libGTASA, and
   "undefined" in every libGTASA unit (declaration DIEs only). aud86 also scanned the exe for the Physical.h three's
   bodies (`fld [ecx+98h]`/`9Ch`/`A0h`, `ret`): 0 hits, against GetMass's and GetTurnMass's copies found at 4745b0 and
-  4745d0. `git log -S` dates each to a count payment: #2500 (solo80), #3496 (cnt) and #3545 (pay4, under issue
-  #3499). Nothing those PRs paid for was undone (GetVehicleMouseLook is still main's Pad.h:325, and try-func, perobj
+  4745d0. `git log -S` dates each to a count payment: sa_modern#2500 (solo80), sa_modern#3496 (cnt) and sa_modern#3545 (pay4, under issue
+  sa_modern#3499). Nothing those PRs paid for was undone (GetVehicleMouseLook is still main's Pad.h:325, and try-func, perobj
   and cwprobe agree with main).
 
 **The caveat** (aud86): the rules allow these removals, but the evidence says the original's headers had all 17

@@ -2,7 +2,7 @@
 
 The two cheat.cpp drafts (4394b0, 4394e0) inlined `ClearVehiclePopulationCheats`, which the original calls. The logging
 compiler showed why: `early=-85`, from the constant argument folding the callee's tests. Passing the cheat through a
-local keeps the call and still pushes the constant, and both match; FAKEMATCH #1517
+local keeps the call and still pushes the constant, and both match; FAKEMATCH sa_modern#1517
 ([symptom](../decompiling.md#calls-and-inlining-calls)).
 
 Tried first, from the draft's comment: defining `ClearVehiclePopulationCheats` out of line in cheat.cpp after

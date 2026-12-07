@@ -1,4 +1,4 @@
-# 2026-11-19: dat3, ModelInfo.cpp's `.bss` placed (#2746)
+# 2026-11-19: dat3, ModelInfo.cpp's `.bss` placed (sa_modern#2746)
 
 **Done:** ModelInfo.cpp's section (a9b0c8-b4dbdc, 0xb2b14 bytes, with `d2fxModels`) is placed by `data-rows.py bss`, and
 five asm files went.
@@ -6,7 +6,7 @@ five asm files went.
   VehicleModelInfo.h, as Android's does. ModelInfo.cpp no longer includes Vehicle.h, so it has only Camera.h's
   `MIN_HORIZONTAL_ACCEL`, as the original does, and not handlingMgr.h's constants. Game.cpp's stand-in
   `CVehicleModelInfo` went, as the real one now comes in with Vehicle.h.
-- **`ms_lastPositionSearched = 0`**, tagged FAKEMATCH (#3382). ModelInfo.h's `GetModelInfo` and `ResetModelInfoSearch`
+- **`ms_lastPositionSearched = 0`**, tagged FAKEMATCH (sa_modern#3382). ModelInfo.h's `GetModelInfo` and `ResetModelInfoSearch`
   touch `ms_modelInfoPtrs` and then it, so under the empty precompiled header it comes first whatever the definition
   order. The original has it after the array (aae948), and a static set to 0 comes after the plain globals.
 
@@ -19,7 +19,7 @@ declarations. What brings it back, all Android's:
 - VisibilityPlugins.h declares Android's `ms_defaultRenderer` and `ms_vehicleFadeDist` (+4).
 
 That's 3. Init_overlay.cpp's 5bd830 goes +22 (`"DATA"`), and its window on 3979ff3fe was -25..+23 and +25
-(`count-windows.py`). With `ms_bigVehicleLod1Dist` too, it went +24 once cnt's Pad.h change (#3496) was in. The other
+(`count-windows.py`). With `ms_bigVehicleLod1Dist` too, it went +24 once cnt's Pad.h change (sa_modern#3496) was in. The other
 fragile units see population.h and VisibilityPlugins.h only where their windows are wide (carctrl, train). Android's four missing VehicleModelInfo.h declarations (`AvoidSameVehicleColour`,
 `UpdateVehicleColour`, both `GetEditableMaterialListCB`) cost 14 and move Camera.cpp's functions, so they're left out.
 

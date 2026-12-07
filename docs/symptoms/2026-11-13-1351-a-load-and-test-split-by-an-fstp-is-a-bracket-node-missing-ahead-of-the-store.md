@@ -12,8 +12,8 @@ after scheduling. Here a float result (an inlined function's return value) is st
 such sites, each an inlined `GetRelativePlaybackFrequencyWithDoppler()` followed by the inlined
 `GetSlowMoFrequencyScalingFactor()`'s `GetUnpausable()` test.
 
-**Try:** a `#615` node in that block ahead of the store, so the `fstp` waits a cycle and the load and test go first:
+**Try:** a `sa_modern#615` node in that block ahead of the store, so the `fstp` waits a cycle and the load and test go first:
 brackets round the inlined function's returned product (`return (GetDopplerRelativeFrequency(...) * m_Freq);`). The
-`sched` log then shows `#615` at n=1 and the region issuing `mov al` (cycle 0), `test` (1), `#615` and `fstp` (2). That
+`sched` log then shows `sa_modern#615` at n=1 and the region issuing `mov al` (cycle 0), `test` (1), `sa_modern#615` and `fstp` (2). That
 fixed all three sites and the function's length. Brackets round the call at the call sites changed nothing (no node for
 a call's value).

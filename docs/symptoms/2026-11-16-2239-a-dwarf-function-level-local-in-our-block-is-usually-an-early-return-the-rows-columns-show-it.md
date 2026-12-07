@@ -4,7 +4,7 @@ Family: flow
 
 **Symptom:** libGTASA's DWARF lists a local at function level that our matched source declares inside an `if` round the
 rest of the body (or in a block of its own), and moving just the declaration to the function's top changes the bytes:
-the scope sweep (#2939) found 43fdb0 98 bytes off, 585b20 123 and 6eb810 1416 that way, because the initialiser turns
+the scope sweep (sa_modern#2939) found 43fdb0 98 bytes off, 585b20 123 and 6eb810 1416 that way, because the initialiser turns
 into an assignment.
 
 **Try:** read the rows' columns with `tools/lines.py --cols`. libGTASA's source is tab-indented and a column counts a tab
@@ -19,7 +19,7 @@ rest: it keeps the earlier test's copy of the return in line (5fce80, 5fd330, 5f
 (BoneNode_c::ClampLimitsCurrent) libGTASA compiled the whole body away, so the block had no code and clang listed its
 `angles` at function level; a local whose function has no rows inside its block says nothing about scope.
 
-**A test's row at the function's depth works the same way (lds14, #3845).** The local doesn't have to be the clue. A
+**A test's row at the function's depth works the same way (lds14, sa_modern#3845).** The local doesn't have to be the clue. A
 test whose row columns put it one tab in, where ours nests it a level deeper, is the first statement after an early
 exit. Check for that before reading the extra depth as a block. `CStuntJumpManager::AddOne` (49cb40) had `p = NULL;
 if (pool) p = New(); if (p == NULL) return -1;`. Its row 440 [5~ 6] is `if(!mp_poolStuntJumps)` at depth 1, and

@@ -1,6 +1,6 @@
-# 2026-12-02: ~CVehicleCamTweak back in its class, with the class where libGTASA's DWARF declares it (closes #4442)
+# 2026-12-02: ~CVehicleCamTweak back in its class, with the class where libGTASA's DWARF declares it (closes sa_modern#4442)
 
-**Done:** FAKEMATCH #4442 goes. `CCamera::CVehicleCamTweak::~CVehicleCamTweak() {}` is back in the nested class, and
+**Done:** FAKEMATCH sa_modern#4442 goes. `CCamera::CVehicleCamTweak::~CVehicleCamTweak() {}` is back in the nested class, and
 the nested class, with CCamera's vehicle-tweak data, is declared where libGTASA's DWARF has it: after CCamera's
 in-class GetGaitSway and GetBlurType, right ahead of InitCameraVehicleTweaks. Camera.obj's copy of the destructor
 still comes after theirs (509800), as in the original's run, with the same bytes everywhere.
@@ -22,7 +22,7 @@ still comes after theirs (509800), as in the original's run, with the same bytes
 **Why it places it:** cl 13 writes in-class bodies in their class's text order. With the nested class after GetGaitSway
 and GetBlurType, the destructor's copy follows theirs, as the original's 5097e0, 5097f0, 509800 run has it.
 
-**Count:** the out-of-class definition was one symbol more than the in-class body (#4566). That symbol was paid by
+**Count:** the out-of-class definition was one symbol more than the in-class body (sa_modern#4566). That symbol was paid by
 taking out CCam::PrintMode's declaration (the DWARF's, Camera.h:297-306). With the body back in the class, the
 declaration comes back too, so every count window stays main's. Without it, Camera.obj's Process_DW_HeliChaseCam
 differs (a scratch compile).

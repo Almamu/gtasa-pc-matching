@@ -1,6 +1,6 @@
 # 2026-11-13: CPlayerPed::ProcessAnimGroups, what the operand-order log says about its byte (ch12)
 
-**Done:** nothing matched. `CPlayerPed::ProcessAnimGroups` (6098f0, #243) is still one byte off (`lea eax, [eax + edi -
+**Done:** nothing matched. `CPlayerPed::ProcessAnimGroups` (6098f0, sa_modern#243) is still one byte off (`lea eax, [eax + edi -
 36h]` against the original's `[edi + eax - 36h]`); its comment now has the logging compiler's `commute` lines for the
 sum. `CPlayerPed::FindWeaponLockOnTarget` (60dc50) wasn't looked at.
 

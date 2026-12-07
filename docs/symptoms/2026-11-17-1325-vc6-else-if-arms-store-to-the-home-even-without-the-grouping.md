@@ -15,7 +15,7 @@ won't fix it. This was checked by patching the logging C2 in a scratch copy, nev
   2 to 5 refs=0 (weight -20 against -12 when grouped). The function changes elsewhere: 34 masked against the SDK
   object, against 38;
 - in the first pass, before any drop, every one of the variable's nine references counts 2, so these four defs lose
-  their cost in the split itself (vc6split_Rewrite, 10744e94, per #2955), not at group boundaries;
+  their cost in the split itself (vc6split_Rewrite, 10744e94, per sa_modern#2955), not at group boundaries;
 - no grouping at all: 144 masked.
 
 **Try:** before any lever that changes how many ranges drop with the variable, check its refs on the arms of the

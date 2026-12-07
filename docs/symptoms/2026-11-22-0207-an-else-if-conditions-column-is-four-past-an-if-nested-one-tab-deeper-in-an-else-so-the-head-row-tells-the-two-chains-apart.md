@@ -11,7 +11,7 @@ head at +3 or +4 was an `else if`. The rows of the chain's body come out one tab
 
 **Try:** rewrite the chain and run line-diff on it again (the r15c splice into Android's file). Land the rewrite only
 if every row of the chain comes back to its depth and no other row moves. A body row as well as the head has to
-confirm it. brc (#3775) did this over every mapped cl 13 function and changed 36 functions in 29 files, all with the
+confirm it. brc (sa_modern#3775) did this over every mapped cl 13 function and changed 36 functions in 29 files, all with the
 same bytes. 29 went from `else if` to `else { if }`. One is `CWanted::Update` (562c90): the condition row is 161:7, an
 `if (` at depth 2, and the body rows are 163-165 (Wanted.cpp:92-100):
 

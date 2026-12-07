@@ -13,4 +13,4 @@ column and the ret on the brace. In tab-indented one-line form, the columns are 
 is relative to them. The sister HasPreRenderEffects' `if (` sits at 945:7, the same column as the two tests here. cl
 13 gives the original's bytes for this form, for `if (A) return true; return B;` and for our old ternary: it turns `if
 (flags & 0x400) return true; return false;` into `shr eax, 0xa; and al, 1`, just as it converts the uint32 getter to
-bool. Only the rows can choose among them (#3437).
+bool. Only the rows can choose among them (sa_modern#3437).

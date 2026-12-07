@@ -1,8 +1,8 @@
-# 2026-11-19: cnt, CPad::GetVehicleMouseLook in Pad.h, paid by Android's body-less mouse JustUps (#3045)
+# 2026-11-19: cnt, CPad::GetVehicleMouseLook in Pad.h, paid by Android's body-less mouse JustUps (sa_modern#3045)
 
 **Done:**
 - `CPad::GetVehicleMouseLook` now has its body in the class in Pad.h, where libGTASA declares it (Pad.h:565).
-  Camera.cpp's inline copy and its FAKEMATCH tag are gone. #3045's other body, `DisableControlsShortCut`, was already
+  Camera.cpp's inline copy and its FAKEMATCH tag are gone. sa_modern#3045's other body, `DisableControlsShortCut`, was already
   in Pad.h.
 - What pays for it: Android's Pad.h declares `GetRightMouseButtonJustUp`, `GetMiddleMouseButtonJustUp`,
   `GetMouseWheelForwardJustUp` and `GetMouseWheelBackwardJustUp` with no body, each after its JustDown.
@@ -18,5 +18,5 @@
 - At +6, ControllerConfig's 52fe10 and Stats' 55a780 match too. That's the only point that fits, so Camera.cpp has
   no headroom left in Pad.h after this.
 
-**Next:** #3051's operator* and #3053's ReduceVehicleDamage, and #3382's bodies, wait on what the maintainer decides
+**Next:** sa_modern#3051's operator* and sa_modern#3053's ReduceVehicleDamage, and sa_modern#3382's bodies, wait on what the maintainer decides
 about the count (journal 2026-11-19-1947-cnt-what-the-count-is).

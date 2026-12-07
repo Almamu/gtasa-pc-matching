@@ -4,7 +4,7 @@ Family: order
 
 **Symptom:** moving an assignment past a declaration keeps cl 13's bytes almost everywhere, but not past one with an
 initialiser whose address is passed somewhere later: in `CDirectory::ReadDirFile` (532350), moving `fid =
-CFileMgr::OpenFile(pFilename, "rb");` below `char tag[5] = "";` changes the code (dcl2, #3569).
+CFileMgr::OpenFile(pFilename, "rb");` below `char tag[5] = "";` changes the code (dcl2, sa_modern#3569).
 
 **Why (cl 13, small cases at the game's flags):** an initialiser is a store to the local's frame slot. When the local's
 address is taken anywhere (`tag` and `&n` passed to `Read`), the store is kept, and it is never moved across a call:

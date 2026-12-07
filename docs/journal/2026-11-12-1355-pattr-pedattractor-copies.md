@@ -1,6 +1,6 @@
 # 2026-11-12: PedAttractor.cpp's leftover inline copies (pattr)
 
-**Done:** the 11 PedAttractor.cpp leads round 9 (#1996) left because the unit was claimed. PedAttractor.cpp's object
+**Done:** the 11 PedAttractor.cpp leads round 9 (sa_modern#1996) left because the unit was claimed. PedAttractor.cpp's object
 already emitted every one; config rows only, no source change:
 
 - `CPedAttractor::GetEntity` (`5e9580`, filed under Ped.cpp), `CPool<CPedAttractor>::GetSize` (`5e98a0`)

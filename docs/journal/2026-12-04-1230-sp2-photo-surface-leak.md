@@ -1,4 +1,4 @@
-# 2026-12-04: a photo or screenshot no longer leaks a screen-sized surface (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: a photo or screenshot no longer leaks a screen-sized surface (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed a memory leak when taking photos" (SilentPatch for GTA SA, MIT, by Silent, used with
 his permission), rewritten as plain source under `GTA_FIXES` in `psGrabScreen` (osw.cpp).
@@ -25,4 +25,4 @@ before and after, twice.
 
 The photo itself (`CWeapon::TakePhotograph` to the gallery) wasn't taken in play; it goes through the same function.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

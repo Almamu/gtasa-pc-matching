@@ -11,10 +11,10 @@ or the multiply and the divide, would each sit at its own operator's column.
 
 **Try:** write the line through the macro whose expansion starts there. Android has a name for each: `SECTOR_FROM_COORD`
 (its Entity.cpp; it includes the `CMaths::Floor`, which is why the load is at the right-hand side's start and not at the
-argument), `RADTODEG(x) ((x) * 180.0f / PI)` and `DEGTORAD(x) ((x) * PI / 180.0f)`; `WORLD_TO_LOD_SECTOR` (#2596's,
+argument), `RADTODEG(x) ((x) * 180.0f / PI)` and `DEGTORAD(x) ((x) * PI / 180.0f)`; `WORLD_TO_LOD_SECTOR` (sa_modern#2596's,
 no Android name) for `x / 200.0f + 15.0f`, and Android's `SCREEN_SCALE_X` in PostEffects.cpp's PC operand order for
 `10.0f * (RsGlobal.screenWidth / 640.0f)`. 164 lines in 45 matched functions of 17 units now go through them and all
-still match. The macros' brackets are natural sources of the brackets two FAKEMATCH (#1766) sites needed:
+still match. The macros' brackets are natural sources of the brackets two FAKEMATCH (sa_modern#1766) sites needed:
 CEntity::LivesInThisNonOverlapSector's midpoints (SECTOR_FROM_COORD brackets its argument) and DoBulletImpact's two
 fAngleOfIncidence lines (RADTODEG's outer brackets). A clamp written `MAX(...)`/`MIN(...)` puts the whole line at MAX's
 column, so it says nothing about a macro inside it.

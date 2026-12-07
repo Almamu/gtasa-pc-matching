@@ -5,7 +5,7 @@ hours, did not belong to our other agents, and had not just been through solo94'
 For each I read the logging compiler's colour or x87 lines and compared them with the model that decides the difference.
 None of them matches yet. Each draft's comment now records what the log shows.
 
-- `CTrailer::SetupSuspensionLines` (6cf1a0): register model (#2451). tv684 is dropped and coloured again as a split piece,
+- `CTrailer::SetupSuspensionLines` (6cf1a0): register model (sa_modern#2451). tv684 is dropped and coloured again as a split piece,
   and its memory home is stored at its def, in the test's block. The original's store comes after the parent's read, so
   its home is a second range that starts in the if's block. Every copy that could start one gets folded into tv684 by
   copy propagation, so the draft stays at 25 bytes.
@@ -13,7 +13,7 @@ None of them matches yet. Each draft's comment now records what the log shows.
   NewMovieFromFile and invalidMedia. The original's `mov eax, 0FFFFF827h` is an eax web whose use is the return op. A
   merged OSErr result gives that web, but it turns the last path's copy into `mov eax, esi`, where the original has the
   return op's `mov ax, si`.
-- `cTransmission::CalculateDriveAcceleration` (6d05e0): x87 model (#2481). fMult's weight (4) is below fScale's (6), so
+- `cTransmission::CalculateDriveAcceleration` (6d05e0): x87 model (sa_modern#2481). fMult's weight (4) is below fScale's (6), so
   fMult is refused, and its declaration's def is stored ahead of the gear test. Defs in each branch raise fMult to 7, and
   then fScale is spilled instead. The original fits a refused def in a block that only the first two branches reach,
   which the copy after allocation then duplicates into both. The `||` form that builds such a block lays the branches out

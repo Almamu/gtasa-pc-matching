@@ -14,6 +14,6 @@ gives `12:17` then `12:9`; `if (t)` and `if (t != NULL)` give one row at column 
 share the condition's first column wasn't written NULL-first. `if (p)` and `p != NULL` can't be told apart this way.
 
 Found on MatFXMaterialStreamRead (811410): libGTASA's five texture tests load at the condition's first column
-(1097:21, 1117:26, 1164:21, 1199:21), so FAKEMATCH #2316's `!= NULL` can't be replaced by `NULL != texture` on that
+(1097:21, 1117:26, 1164:21, 1199:21), so FAKEMATCH sa_modern#2316's `!= NULL` can't be replaced by `NULL != texture` on that
 evidence, though VC6 sizes both at 520. Assignments are different: a store's row is at the `=` (1104:42 for
 `bumpMapData->texture = texture;`), and a declaration's initialiser at the declared name (1065:37).

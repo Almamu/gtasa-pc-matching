@@ -9,7 +9,7 @@ gives all three the same bytes, and so does clang. Our text has one form and And
 **Try:** read what the original passed from libGTASA's DWARF, then read the add's row. libGTASA inlines both
 overloads, and each inlined instance's `min` and `max` formal parameters carry a `DW_AT_const_value` (the int one) or a
 constant location list (the float one), so `llvm-dwarfdump --name=<mangled> -c` or doc38's `bvloc.py` shows them
-(rnd, #4049). The int overload ends in General.h:145's `\treturn (int32)(num * (max - min)) + min;`, whose `+ min`
+(rnd, sa_modern#4049). The int overload ends in General.h:145's `\treturn (int32)(num * (max - min)) + min;`, whose `+ min`
 is at :36 (gnr's order, in
 [the casts file](2026-11-23-2320-every-c-style-or-named-cast-costs-its-unit-one-symbol-wherever-its-parsed-a-functional-cast-costs-none-and-libgtasas-conversion-column-shows-whether-the-cast-was-written.md)).
 Each instance below was re-read:
@@ -18,7 +18,7 @@ Each instance below was re-read:
   min 1000 and max 2500 on call line 1810, and its `add.w r0, r0, #0x3e8` is on general.h:145:36. So the call was
   `GetRandomNumberInRange(1000, 2500)`, which rnd wrote in place of our `GetRandomNumberInRange(0, 1500) + 1000`
   (TaskSecondary.cpp:1264). `CStreaming::StreamPedsForInterior` (40bbb0) has min -3 and max 3 on call line 6513, the add
-  inside the inline, and the main-file subtract at 6513:36. acx (#4031) made ours `IndexHusband -
+  inside the inline, and the main-file subtract at 6513:36. acx (sa_modern#4031) made ours `IndexHusband -
   CGeneral::GetRandomNumberInRange(-3, 3)`, Android's text (streaming.cpp:3688). The old `IndexHusband + 3 - ...(0, 6)`
   put a main-file `+` where libGTASA has the inline's.
 - **`min` 0 where our call folds in a constant means the constant was added outside the call,** on a main-file row,

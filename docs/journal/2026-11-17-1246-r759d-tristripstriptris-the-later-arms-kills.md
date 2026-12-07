@@ -8,12 +8,12 @@ which I restored afterwards (sha256 3a26956c). The hook prints, at each split ro
 the tuples that reference the split ranges, and it logs where each kill tuple is created.
 
 **Learned:** arms 2 to 5 each carry a kill tuple after the def, and arm 1 doesn't. With the grouping on, the kill
-is a group boundary (as #3031 said). With the grouping skipped for that round, it comes from 107453f8: VC6 grows
+is a group boundary (as sa_modern#3031 said). With the grouping skipped for that round, it comes from 107453f8: VC6 grows
 regions forward from the first live block, and a block whose successor already has a region gets a one-range kill
-at its exit. That corrects #3040's "no kill at any arm", because its t27b hook only saw the set-holding kills from
+at its exit. That corrects sa_modern#3040's "no kill at any arm", because its t27b hook only saw the set-holding kills from
 10744000. So the split's refs=0 isn't a flaw in vc6split_Rewrite. It follows from the masks, and a def does leave a
 value in a register when no kill comes after it. The rule and the corrected mask reading are in symptom
-2026-11-17-1246. The `bestOffset = 0;` variants of #3040 do drop bestOffset in a round with currentAttempt and
+2026-11-17-1246. The `bestOffset = 0;` variants of sa_modern#3040 do drop bestOffset in a round with currentAttempt and
 bestSize, but they put kills in the test blocks (85 to 90 masked).
 
 **Next:** no source form of the chain alone can work. Each arm has to be reached from one grouped region, which means

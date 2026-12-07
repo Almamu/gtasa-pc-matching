@@ -59,7 +59,7 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 // 463530: the original's layout places EmptyScriptFunction2 here, as cl writes a function where its body is parsed (untagged:
-// maintainer's ruling 2026-11-28 12:43Z, #3750). Its copy run has it after Streaming.h's EnableStreaming (463520) and ahead of
+// maintainer's ruling 2026-11-28 12:43Z, sa_modern#3750). Its copy run has it after Streaming.h's EnableStreaming (463520) and ahead of
 // TaskBasic.h's CTaskSimpleNone (463540)
 void EmptyScriptFunction2() // real name unknown: an empty function nothing calls (was nullsub_237)
 {
@@ -70,12 +70,12 @@ void EmptyScriptFunction2() // real name unknown: an empty function nothing call
 // CEntryExitManager::DisableAllEntryExits and CShopping::GetShopLoaded (463700, 463710) after
 // CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0); the unit parses them itself, as it does Streaming.h
 // (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after CDecisionMakerTypes::Flush
-// (includes fitted to the original's layout, #3751 fpa)
+// (includes fitted to the original's layout, sa_modern#3751 fpa)
 #include "entryexits.h"
 #include "shopping.h"
 // LoadMonitor.h after TaskCarAccessories.h (Android has it at its script.cpp:30), as the original's copy run has
 // CLoadMonitor::EnableAmbientCrime (463720) after CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0) and
-// ahead of stuck_car_data's constructor (463730) (an include fitted to the original's layout, #3751 wp5)
+// ahead of stuck_car_data's constructor (463730) (an include fitted to the original's layout, sa_modern#3751 wp5)
 #include "../Core/LoadMonitor.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
@@ -94,7 +94,7 @@ void EmptyScriptFunction2() // real name unknown: an empty function nothing call
 #include <string.h>
 #include "../Core/ModelIds.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the mission cleanup's defaults (fires spread
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the mission cleanup's defaults (fires spread
 // for 99999 generations, the player's gang limited to 99, i.e. not at all), a car's 4 wheels on the ground, 4 bytes a
 // script variable in the array accesses, the intro text and rectangles' CRGBA colours and full alpha, and one-off
 // tuning (a text box's 200.0f, the off-screen check's 4.0f radius, a shake's 0.001f a unit)
@@ -197,10 +197,10 @@ uint8 CTheScripts::m_nMenuIndex = 0xff;
 
 Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
+// PC-only stubs with no name or use in any source (was FAKEMATCH sa_modern#2904; closed as unimprovable, maintainer 2026-11-19)
 // EmptyScriptFunction2 (above, among the include lines) is written as a free function with an invented name: nothing in
 // the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. Of the other
-// empty functions, 4633d0 is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives (#3751), and
+// empty functions, 4633d0 is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives (sa_modern#3751), and
 // 4634f0 and 4650e0 are PedIntelligence.h's CDecisionMakerTypes::Flush and Init, the copies CTheScripts::Init's call gives.
 
 void CMissionCleanup::Process()
@@ -2579,7 +2579,7 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         *pGlobalVar += *pGlobalVar2;
         return 0;
     case COMMAND_ADD_FLOAT_VAR_TO_FLOAT_VAR:
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #1118).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#1118).
         // Android's pGlobalVar and pGlobalVar2 load the source first, the other way round from the original
         pLocalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pLocalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
@@ -4009,7 +4009,7 @@ void CTheScripts::Process()
 
     Bool8 bBreakOutDueToSingleStep = FALSE;
 
-    // ME (#3296): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
+    // ME (gtasa-windows-matching#16): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
     // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)
     LocalVariablesForCurrentMission[SCRIPT_TIMERA] += TimeStep;
     LocalVariablesForCurrentMission[SCRIPT_TIMERB] += TimeStep;
@@ -4017,7 +4017,7 @@ void CTheScripts::Process()
     // libGTASA's DWARF keeps this `Timer` (script.cpp:3823) with no location, a value computed and dropped, and
     // GetDebugTimer (Timer.h:96) is the CTimer inline that has no code anywhere: its copy is 4633d0, right after
     // GetTimeElapsedInMillisecondsNonClipped's (a no-location local backs a header inline's use: maintainer,
-    // 2026-11-27). Where in the function it was isn't known; the copy is all it leaves (#3751, pch7)
+    // 2026-11-27). Where in the function it was isn't known; the copy is all it leaves (sa_modern#3751, pch7)
     Timer = CTimer::GetDebugTimer();
 
     pCurrent = pActiveScripts;

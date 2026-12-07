@@ -3,7 +3,7 @@
 ## Done
 
 - `RxHeapFree` (8098b0), `RxHeapAlloc` (809aa0) and `RxHeapRealloc` (809d10) were in `#if 0`, as recording them made
-  `try-func.py --all` hold their misread call targets against matching functions (#447). They're now in
+  `try-func.py --all` hold their misread call targets against matching functions (sa_modern#447). They're now in
   `#ifdef NONMATCHING` and recorded with `--draft`, and `--all` ends in `0 failed` with them.
 - The helpers only those drafts use (`HeapGrow`, `HeapReallocLarger`, `HeapReallocSmaller`, `HeapRealloc`) are
   `__forceinline` again, as their comments said: without it `RxHeapRealloc`'s draft was a 0x1c-byte call.

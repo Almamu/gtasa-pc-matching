@@ -43,7 +43,7 @@ the sector loops as `for`s alone the calls are at 4.4 (weighted 61), so a source
 ahead of every call. Under this estimator no form of the search that keeps the line table's statements does it. In
 `ProcessCommands1100To1199` (48a320) the original's pickup `for` (`++` at 4734:80) puts `operator-` at 1.25 x 0.0085 =
 0.0106 (weighted 200), where it needs more than 0.0323. The `while` gives 4.5 x 0.0085 (64) and the function matches
-(FAKEMATCH #2448). So the original's verdict is the one cl 13 gives for a `while` in #2181, #1803's four functions and
+(FAKEMATCH sa_modern#2448). So the original's verdict is the one cl 13 gives for a `while` in sa_modern#2181, sa_modern#1803's four functions and
 48a320, while in `CalcPedRoute` itself `AdvanceCurrentScanCode` needs the node loop to leak (38; 78 with no `for` leaking
 at all). Why the original compile treats those `for`s differently is still open.
 

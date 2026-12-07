@@ -16,7 +16,7 @@ vehicle-of-interest list, and the placeholders were named from their callers and
 `COccluder::ProcessOneOccluder`. PC passes `true` where Android passes `false` to JoinCarWithRoadSystemGotoCoors in
 JoinCarWithRoadAccordingToMission, and RemoveDistantCars has 54.5 where Android has 75.5.
 
-**Decided:** InitSequence keeps a byte cast as FAKEMATCH #964. The header lines open PRs add (chunk-58's
+**Decided:** InitSequence keeps a byte cast as FAKEMATCH sa_modern#964. The header lines open PRs add (chunk-58's
 RemoveFromInterestingVehicleList, chunk-273's SwitchVehicleToRealPhysics, chunk-25's CPathNode and IsRegionLoaded) were
 copied exactly.
 

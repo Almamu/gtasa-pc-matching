@@ -1,8 +1,8 @@
-# 2026-11-30: weather's ~CAEWeatherAudioEntity is user-declared, as libGTASA's DWARF has it (#4417)
+# 2026-11-30: weather's ~CAEWeatherAudioEntity is user-declared, as libGTASA's DWARF has it (sa_modern#4417)
 
 **Done:** `~CAEWeatherAudioEntity() {}` declared in the class, right after the constructor, in AEWeatherAudioEntity.h,
-and weather.cpp's invented `WeatherAudioEntityDestructorUser` (FAKEMATCH #4417) removed. weather.cpp is back to its text
-before #4419.
+and weather.cpp's invented `WeatherAudioEntityDestructorUser` (FAKEMATCH sa_modern#4417) removed. weather.cpp is back to its text
+before sa_modern#4419.
 
 **Learned:**
 - libGTASA's arm64 DWARF declares `~CAEWeatherAudioEntity` at AEWeatherAudioEntity.h:45, right after the constructor

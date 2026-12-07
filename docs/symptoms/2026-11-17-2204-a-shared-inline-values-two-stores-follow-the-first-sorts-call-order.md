@@ -18,7 +18,7 @@ put the right factor first (`809.1215` against `809.11d3`): the two factors diff
 temporaries' (1967/1968) and the call buffers' (28/29). The original has the left call first and the right factor
 computed first. Brackets round the first `.x`, `((FindPlayerCoors(-1).x) - GetCoorsX())`, add a `paren`. In the first
 sort that raises the left factor's high word to `80a`. In the last sort it moves the second call's `tv` up by one, to
-1420, the same as 1412 mod 4, so the higher `$T` wins. The function matched, as FAKEMATCH #3091.
+1420, the same as 1412 mod 4, so the higher `$T` wins. The function matched, as FAKEMATCH sa_modern#3091.
 
 **Try:** when two stores of one value are the wrong way round, check the first `commute` line for the line, not only the
 last. If the original's call order and computing order disagree in a way that consecutive numbers can't give, the

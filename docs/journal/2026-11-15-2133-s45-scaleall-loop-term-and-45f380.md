@@ -12,7 +12,7 @@
   the same. Putting that form in Matrix.h leaves 45af40 unchanged but flips PedGroup.cpp's pad-tuned sub_5f7800 (9 bytes),
   so it stays in the draft's helper.
 - edi's -1 follows from the inlining. With the two calls, Interpolation's extra pushes give it edi. The pool handle's save
-  already matches since #2683.
+  already matches since sa_modern#2683.
 - With rotation off in a logging C2 as well, 66 masked lines remain (83 rotated). The outer loop must not rotate while
   ScaleAll's loops do. An increment `for` does that but halves the body's frequency, and the argument GetSlot calls then
   stay calls (313).

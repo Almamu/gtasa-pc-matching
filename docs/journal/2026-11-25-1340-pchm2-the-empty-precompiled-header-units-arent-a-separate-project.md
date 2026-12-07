@@ -1,15 +1,15 @@
-# 2026-11-25: #3750 (pchm2) the 17 empty-precompiled-header units aren't a separate project
+# 2026-11-25: sa_modern#3750 (pchm2) the 17 empty-precompiled-header units aren't a separate project
 
 **Asked:** the maintainer asked whether the 17 units that only come out in the original's function order under `/Yu`
 of an empty precompiled header were a separate project: a library, or a second project with other settings. pchm found
-them (#3750 comment 7148791932), and ord8 counted them as 40 of the 178 functions still out of place. They are
+them (sa_modern#3750 comment 7148791932), and ord8 counted them as 40 of the 178 functions still out of place. They are
 Matrix.cpp, AnimBlendAssociation, AnimBlendHierarchy, AnimBlendAssocGroup, AETwinLoopSoundManager, CarFXRenderer,
 CustomBuildingPipeline, PC_PlantsMgr_overlay, AnimBlendSequence, RpAnimBlendClump, AEWaterCannonAudioEntity, handy,
 Quaternion, VehicleAnimGroupData, font, credits and TxdLoad. The evidence weighed is the link order, the `.bss`, the
 header lists that would fit, and whether the units form a subsystem.
 
 **Baseline:** d042e0c29, `matches`. `link7.py --emulate-order --compare`: 187 of 11735 functions out of place in 82
-objects. ord8's #4122 (9377a979b) landed after the measurements. It doesn't change any of the 17. Every game cl 13
+objects. ord8's sa_modern#4122 (9377a979b) landed after the measurements. It doesn't change any of the 17. Every game cl 13
 unit was compiled through `build.compile_source` under each header given by `GTASA_PCH_FILE`, and counted with ord8's
 `sweep.py`: own functions out of place, and `.bss` symbols against the map. The main header gives 175.
 

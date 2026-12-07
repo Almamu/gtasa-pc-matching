@@ -14,10 +14,10 @@ lexical block: compiling Android's PedIntelligence.cpp with r15c (`~/.cache/gtas
 Over all of libGTASA's subprogram DIEs with a variable or a block (nol5's `dw.pickle`), none of the 182 C2/D2 ones has a
 variable directly under the subprogram (172 have one block, 10 several), where 9,910 of 11,814 other functions do. So a
 constructor's top-level locals sit one level deeper than a function's: compare them at block depth 1 as function scope,
-and only a second block means a nested scope. dwl (#3788) left CEntityScanner's and CRealTimeShadowManager's
+and only a second block means a nested scope. dwl (sa_modern#3788) left CEntityScanner's and CRealTimeShadowManager's
 constructors unchanged on this reading.
 
-A loop counter in a constructor gets no second block either way. abs (#3827) spliced the `CQuadTreeNode` constructor,
+A loop counter in a constructor gets no second block either way. abs (sa_modern#3827) spliced the `CQuadTreeNode` constructor,
 and `int32 i; for (i = 0; ...)` and `for (int32 i = 0; ...)` both put `i` at depth 1. So the depth can't tell a
 constructor's for-init counter from a declared one, where it can in a concrete function
 ([11-20-2154](2026-11-20-2154-a-for-init-counter-gets-its-own-block-even-when-the-loop-is-the-whole-body-and-the-dwarf-dump-finds-the-loops-line-diff-cant-map.md)).

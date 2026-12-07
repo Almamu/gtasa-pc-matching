@@ -1,6 +1,6 @@
 # 2026-11-13: World.cpp's line-of-sight drafts (ch6)
 
-**Done** (#174): nothing accepted; two drafts are closer and say what's left.
+**Done** (sa_modern#174): nothing accepted; two drafts are closer and say what's left.
 
 - `CWorld::GetIsLineOfSightClear` (56a490, 4,432 bytes): from 2167 bytes to 9. The column loop's `if` is
   `NextYTile > CurrentYTile`, as the first column's already was, where Android has `CurrentYTile < NextYTile`. That

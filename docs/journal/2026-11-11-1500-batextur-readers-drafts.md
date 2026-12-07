@@ -2,7 +2,7 @@
 
 ## Done
 
-- Drafts in `batextur.c` (#364) for the rest of what was in asm. All are static in the SDK's object and defined
+- Drafts in `batextur.c` (sa_modern#364) for the rest of what was in asm. All are static in the SDK's object and defined
   non-static here, as the asm's callers need their names:
   - `TextureRasterDefaultBuildMipmaps` (7f5140), 0x17 bytes short.
   - `PalettizeMipmaps` (7f44c0), 10 bytes short.

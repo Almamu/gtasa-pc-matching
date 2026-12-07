@@ -14,5 +14,5 @@ goes to it.
 **Try:** an empty statement for the first value, falling into the second's body: `case AE_SOUND_VIRTUALLY_PLAYING:;`
 then `case AE_SOUND_PHYSICALLY_PLAYING:` and the call. The front end sees two case bodies (the dec chain), and as only
 one call is compiled, nothing is merged and its pushes come first. Matched `CAEPedAudioEntity::HandleFootstepEvent`
-(4e13a0, six such switches, 18 bytes off). A dead store in the first case does the same. The same shape as #2256's
+(4e13a0, six such switches, 18 bytes off). A dead store in the first case does the same. The same shape as sa_modern#2256's
 `case 0:;` ahead of `default:`.

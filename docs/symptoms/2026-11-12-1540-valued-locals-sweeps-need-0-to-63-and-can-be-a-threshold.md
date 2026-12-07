@@ -6,7 +6,7 @@ Family: locals
 
 **Symptom:** a float sum's terms, or a product's operands, come out in another order and no spelling of the expression
 moves them: the valued-locals family of [2026-11-09-1505](2026-11-09-1505-the-x-term-swap-follows-the-functions-locals.md).
-Probes of 1 to 8 dead locals are what's usually tried, and they can miss. `CCover::Update` (6997e0, #269) sums the
+Probes of 1 to 8 dead locals are what's usually tried, and they can miss. `CCover::Update` (6997e0, sa_modern#269) sums the
 vehicle loop's `Magnitude()` y, z, x where the original sums x, y, z (6 bytes): with `int zzN = 0;` lines at the top of
 its body it stays 6 bytes for 0 to 25 of them and matches for every count from 26 to 70. So there it's a threshold,
 not a period. In cut-down copies the same probes give windows instead: `n.x * w.x + n.y * w.y + n.z * w.z` after a

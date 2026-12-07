@@ -1,4 +1,4 @@
-# 2026-12-04: (num5) Renderer.cpp's numbers named (#4452)
+# 2026-12-04: (num5) Renderer.cpp's numbers named (gtasa-windows-matching#32)
 
 Renderer.cpp's literals left after num1's tuning comment: the frustum scans' points, the scan lists and the models'
 alpha.

@@ -1,6 +1,6 @@
-# 2026-11-20: pchplace, the `.bss` of thirteen files whose headers are now precompiled (#3382, #2746)
+# 2026-11-20: pchplace, the `.bss` of thirteen files whose headers are now precompiled (sa_modern#3382, sa_modern#2746)
 
-**Done:** these files' headers are in the real precompiled header (#3573), so their inlines no longer touch the files'
+**Done:** these files' headers are in the real precompiled header (sa_modern#3573), so their inlines no longer touch the files'
 statics first. Each file's plain `.bss` definitions are now in the reverse of the original's order, and
 `data-rows.py bss` places them: 0xb410 bytes in 13 files. Twelve asm/bss files are gone, and two more are new pieces of split ones.
 
@@ -52,13 +52,13 @@ Some files needed more than a reorder:
   them in weather.h, which is precompiled, moves every unit.
 - **cover.cpp and VehicleModelInfo.cpp:** their headers aren't precompiled. VehicleModelInfo.h includes Camera.h.
 
-**data-map.py:** its "header inlines touch X first (#3382)" now leaves out the headers src/Game/precompiled.h reaches,
+**data-map.py:** its "header inlines touch X first (sa_modern#3382)" now leaves out the headers src/Game/precompiled.h reaches,
 as their inlines touch nothing in a unit. docs/data-map.md is generated again on this tree. Only VehicleModelInfo.cpp,
 cover.cpp and Pools.cpp are still marked that way.
 
-**Gates:** see the pull request. data-coverage.py's `.bss`: 0x2eac4 bytes in 66 files before (on #3580), 0x236b4 in 56 after.
+**Gates:** see the pull request. data-coverage.py's `.bss`: 0x2eac4 bytes in 66 files before (on sa_modern#3580), 0x236b4 in 56 after.
 
-**Next:** #3382's remaining tags. Their headers can't be precompiled as the tree is:
+**Next:** sa_modern#3382's remaining tags. Their headers can't be precompiled as the tree is:
 - GenericGameStorage.h needs windows.h for `SYSTEMTIME`;
 - ModelInfo.h reaches Camera.h;
 - World.h isn't precompiled.

@@ -1,7 +1,7 @@
-# 2026-11-28: #3751 (cpo3) census after #4288's audio layout, and VehicleModelInfo.h out of Vehicle.h
+# 2026-11-28: sa_modern#3751 (cpo3) census after sa_modern#4288's audio layout, and VehicleModelInfo.h out of Vehicle.h
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools only. Take a fresh census
-of the copies out of order on main after #4288 (492 copies, 18 own functions), per cause, object and holder, re-check
+of the copies out of order on main after sa_modern#4288 (492 copies, 18 own functions), per cause, object and holder, re-check
 pchc's and pch7's precompiled-copy bounds now that the audio headers are out of the `.pch`, fix the biggest unclaimed
 causes with backed changes that cost the tight count windows nothing, and say what needs the maintainer.
 
@@ -12,7 +12,7 @@ causes with backed changes that cost the tight count windows nothing, and say wh
   | main | copies out of order | own functions out of place | LINK 7 image, bytes differ (patched) |
   |-|-|-|-|
   | cab4ae61a | 492 → **479** | 18 = 18 | 328,977 → **328,152** (326,672 → 325,844) |
-  | 5dbcad871 (with #4290 and #4292), rebased | 490 → **477** | 18 = 18 | 318,787 → **317,962** (316,749 → 315,921) |
+  | 5dbcad871 (with sa_modern#4290 and sa_modern#4292), rebased | 490 → **477** | 18 = 18 | 318,787 → **317,962** (316,749 → 315,921) |
 - **The precompiled class shrinks and keeps its shape.** pch7's bounds go from 330 copies with a record to 283: the 48
   that left are AESoundManager.h's 45, AEAudioEntity.h's 2 and AEWeatherAudioEntity.h's 1, which aren't precompiled any
   more. In the rest, ok 72 → 83, late 103 → 96, early 107 → 104. The direction is pchc's: Streaming.h (30 early) and
@@ -32,7 +32,7 @@ The original's copies show the header was parsed after Vehicle.h, never inside i
 Ours had them where Vehicle.h's line 11 put them, ahead of WeaponInfo.h, handlingMgr.h and the class. Vehicle.h needs
 nothing from it (`m_vehicleType` is an `int32`, as in libGTASA's DWARF), so:
 - Vehicle.h no longer includes it, with a comment where it was. Android's Vehicle.h does include it (its :12), so the
-  original's copy order is the evidence, as for inc's include lines (#4256).
+  original's copy order is the evidence, as for inc's include lines (sa_modern#4256).
 - The 54 units that use it without including it now include it, right after the include that first brings in
   Vehicle.h. That's where they parsed it before, so each one's numbering after that point is the same.
 - In six units the include goes where the original's copies say, found with a scratch sweep of every place: script9 and
@@ -64,7 +64,7 @@ both mains, apart from one. On 5dbcad871, ControllerConfig 52fe10 is `#.###` and
 | **maintainer: precompiled header** | 127 | merged at another `.pch` offset 104, across own functions 20, inside one header 3 | IplStore 18, AnimManager 12, streaming 11, entryexits 7, carctrl 6, script 5, script10 5 |
 | ehs2 (zsrv): EventHandler.obj | 91 | include order 55, vtable groups 34, stub 1, virtual 1 | EventHandler 91 |
 | stubs, precompiled or unnamed (stb2's list) | 68 | stubs at header places | streaming 41, script 25, tag 2 |
-| hdm (zsrv, #4289): PedIntelligence/TaskCar files | 13 | include order 11 | PedIntelligence 7, Ped 2, TaskCar 2 |
+| hdm (zsrv, sa_modern#4289): PedIntelligence/TaskCar files | 13 | include order 11 | PedIntelligence 7, Ped 2, TaskCar 2 |
 | Camera's count room | 13 | precompiled 7, held 3, holds 2, include 1 | Camera 13 |
 | stubs, unnamed | 6 | | phones 2, TimeCycle 2, Frontend 1, StencilShadows 1 |
 | twin (identical copies) | 3 | | Collision 3 |
@@ -79,7 +79,7 @@ What's in the unclaimed 188:
 - **Ped.obj's 5 audio copies.** The original has CAEPedAudioEntity's and CAEPedWeaponAudioEntity's copies after
   PedIK.h's, so Ped.h's three audio includes came after PedIK.h and PedType.h. That move gives Ped 8 → 3 but holds
   **131 own functions** in 16 objects: TaskGoTo 44, PedIntelligence 17, TaskGangs 12, World 11, TaskThreatResponse 7,
-  taskallocator 6 and others. It's trial A of aeh's journal, now explained. Since #4288 the audio headers are the unit's
+  taskallocator 6 and others. It's trial A of aeh's journal, now explained. Since sa_modern#4288 the audio headers are the unit's
   own IL ahead of Placeable.h (through Physical.h). With them after it, CPlaceable::GetPosition calls the precompiled
   GetTranslate before the unit has enough IL of its own, and every caller waits (docs/symptoms/2026-11-24-0211-*).
   That's a precompiled-header question too.

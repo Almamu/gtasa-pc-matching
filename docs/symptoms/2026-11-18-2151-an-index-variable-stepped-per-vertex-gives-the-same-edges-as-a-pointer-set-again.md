@@ -9,7 +9,7 @@ keeps in statement order.
 **Try:** besides setting the pointer again before each group (`pv = &maVertices[1];`), an index local stepped between the
 groups also gives the edges: `Int32 n = 0;`, then `&maVertices[n]` in each macro and `n++;` after each vertex. cl folds
 `n` to a constant, so the code has no `add` (unlike `pv++`, which adds an `add eax, 1Ch`), but the stores still get
-edges between the groups, as they do through two definitions of a pointer. Checked with try-func (#2826):
+edges between the groups, as they do through two definitions of a pointer. Checked with try-func (sa_modern#2826):
 
 - `CSprite::Set4Vertices2D` 70e1c0 and 70e2d0: the index form **matches**. `&maVertices[1]`...`[3]` written as constants
   doesn't help (196 bytes off), so the edges come from the variable, not from the address.
@@ -20,7 +20,7 @@ edges between the groups, as they do through two definitions of a pointer. Check
   `&pVertices[k++]` in the colour macro, all stay 6 bytes off. That's probably a range id (see
   [11-13-1338](2026-11-13-1338-two-reloads-at-a-loops-latch-the-other-way-round-are-the-loop-pointers-first-read-ahead-of-the-null-initialisers.md)).
 
-This doesn't remove #2826's tags. The index is as invented as the reassignment: Android's text and the DWARF have one
+This doesn't remove sa_modern#2826's tags. The index is as invented as the reassignment: Android's text and the DWARF have one
 `pv` stepped with `pv++` and no index local. Use it when a function with no Android text needs the edges and the
 reassignment doesn't fit.
 

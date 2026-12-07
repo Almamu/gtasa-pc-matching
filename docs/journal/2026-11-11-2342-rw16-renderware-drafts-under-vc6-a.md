@@ -4,7 +4,7 @@
 - Measured every RenderWare draft in a VC6-built file by address with `/DNONMATCHING` (195), took out those nrw1 to nrw4,
   rw15 and fm9 hold (128 left), and started on the ones whose whole file can be done at once.
 - baimage.c: `ImageStraightCopy` (803790) and `ImageConvertDepth` (803840) are `static` again, as in Android and the SDK,
-  which closes `ImageConvertDepth`'s half of #794. With them VC6 inlines as the original does, and `RwImageCopy` (803950),
+  which closes `ImageConvertDepth`'s half of sa_modern#794. With them VC6 inlines as the original does, and `RwImageCopy` (803950),
   `RwImageApplyMask` (802af0) and `ImageStraightCopy` match. `RwRGBASetFromPixel` (803760) matches in Android's form (the
   pixel copied to a local), and `RwImageSetGamma` (803fe0) with rwplcore.h's `RwInt32FromRealMacro`.
 - baresamp.c: `RwImageCreateResample` (80cd10) matches as it was, now that `RwImageCopy`'s name check passes.
@@ -12,7 +12,7 @@
 - batextur.c: `TextureImageReadAndSize` (7f4690) matches, with `PalettizeImage` a static function as in Android (it was a
   macro for cl 13's sake).
 - basync.c: `_rwFrameSyncDirty` (809550) matches with `FrameSyncHierarchyRecurseNoLTM`'s draft compiled in the matching
-  build, as #1839 found, and `FrameSyncHierarchyRecurse` is `static` again, closing #495. `FrameSyncHierarchy` loses its
+  build, as sa_modern#1839 found, and `FrameSyncHierarchyRecurse` is `static` again, closing sa_modern#495. `FrameSyncHierarchy` loses its
   `__forceinline`.
 
 **Learned**

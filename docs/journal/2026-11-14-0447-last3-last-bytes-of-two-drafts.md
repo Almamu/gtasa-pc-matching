@@ -1,6 +1,6 @@
 # 2026-11-14: the last bytes of 612f90 and 695090 (last3)
 
-**Done:** about 40 minutes on each of the two drafts #2389 brought close; neither matches, both comments say what was
+**Done:** about 40 minutes on each of the two drafts sa_modern#2389 brought close; neither matches, both comments say what was
 tried.
 - 612f90 `CPopulation::ChooseCivilianOccupation` (3 bytes): the flag is `bool` in Android's DWARF. Every one-case switch
   on it with a nonzero case lowers to `sub al, <case>` (`dec al; je`), a 0 next to another case to `sub al, 0`, and a lone

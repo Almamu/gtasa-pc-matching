@@ -1,6 +1,6 @@
 # na5: BreakObject_c::SetBreakInfo matching
 
-**Done.** `BreakObject_c::SetBreakInfo` (59d7f0, #203) matches, with a FAKEMATCH (#2012): `triId` in the second loop is
+**Done.** `BreakObject_c::SetBreakInfo` (59d7f0, sa_modern#203) matches, with a FAKEMATCH (sa_modern#2012): `triId` in the second loop is
 `uint32` where Android has `int32`. It was 4 bytes off, the first loop's `m_groups[j]` stores with the loaded pointer as
 the base where the original has the strength-reduced offset.
 

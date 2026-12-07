@@ -22,7 +22,7 @@ give these. With PC's out-of-line constructor every including unit would get a `
 there are none. With an inline one the copy would go to `.data`, not `.rdata`, with an `atexit` stub each
 ([11-21-0826](2026-11-21-0826-pc-folds-a-colour-global-into-data-only-when-it-isnt-a-crgba-an-inline-crgba-constructor-would-leave-an-atexit-stub-per-object.md)).
 
-**Try:** for #2746: in PC's specialfx.h these are destructor-less `const` aggregates, e.g. `const RwRGBA
+**Try:** for sa_modern#2746: in PC's specialfx.h these are destructor-less `const` aggregates, e.g. `const RwRGBA
 COLMISSIONMARKER = {255, 0, 0, 255};`, with PC's own values (the tube's alpha is 32, as script9.cpp's note says). The
 four files would read them where they now write the numbers, and each would then emit its copy. script9.cpp reads two,
 and the tube's copy comes first. This is a header change in precompiled.h (specialfx.h), with at

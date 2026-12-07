@@ -5,7 +5,7 @@ Family: tools
 **Symptom:** a file named after Android's PS2-overlay split (`FileLoader_overlay.cpp`, `CutsceneMgr_overlay.cpp`,
 `Init_overlay.cpp`, `savegame_overlay.cpp`...) looks like it might have been part of its main unit on PC
 (`FileLoader.cpp`, `CutsceneMgr.cpp`), whose IL would then come ahead of that unit's held-back functions
-(docs/symptoms/2026-11-23-0530-*). It wasn't, for any of the ten (ovl, #3750, on a1c948765). Each object's code, `.rdata`,
+(docs/symptoms/2026-11-23-0530-*). It wasn't, for any of the ten (ovl, sa_modern#3750, on a1c948765). Each object's code, `.rdata`,
 `.data`, `.bss`, EH tables (`.xdata$x`) and `.text$yc` initialisers are one run each, and all six sections put them in one
 sequence that is libGTASA's link order for the same files (its units 510-520 and 570-571), not in the main unit's
 folder:

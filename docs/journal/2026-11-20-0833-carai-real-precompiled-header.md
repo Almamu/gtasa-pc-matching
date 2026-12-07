@@ -1,11 +1,11 @@
-# 2026-11-20: carai, the real precompiled header, with UpdateCarAI in Android's text (#2746, #2674, #3382)
+# 2026-11-20: carai, the real precompiled header, with UpdateCarAI in Android's text (sa_modern#2746, sa_modern#2674, sa_modern#3382)
 
 **Done:** build.py precompiles realpch's list (`src/Game/precompiled.h`) instead of an empty header, and the build
 matches under it.
-- **UpdateCarAI (41da30)** is Android's text, without #2674's five KeepIt probes. In carai.cpp, player.h is included
+- **UpdateCarAI (41da30)** is Android's text, without sa_modern#2674's five KeepIt probes. In carai.cpp, player.h is included
   right after carai.h.
-- **RequestTxd** (#3258's placeholder) is defined in streaming.cpp, so cl doesn't inline it in RequestModel (4087e0).
-- **ColStore.h** has Android's three bodies back in the class (#3382's part for it). ColStore.cpp's `.bss` keeps the
+- **RequestTxd** (sa_modern#3258's placeholder) is defined in streaming.cpp, so cl doesn't inline it in RequestModel (4087e0).
+- **ColStore.h** has Android's three bodies back in the class (sa_modern#3382's part for it). ColStore.cpp's `.bss` keeps the
   original's order.
 - **The header's payment is 6**, from libGTASA's DWARF-only declarations, all ahead of weather.h:
   - CClock::SetMillisecondsPerGameMinute and GetMillisecondsPerGameMinute;
@@ -42,6 +42,6 @@ matches under it.
   At 6, only 5f8180 (its unit at +24..+29) and 51a740 (its unit at +3..+5) were left.
 
 **Next:**
-- #3382's other files: streaming.cpp's and AnimManager.cpp's definitions in the reverse of the original's order, then
+- sa_modern#3382's other files: streaming.cpp's and AnimManager.cpp's definitions in the reverse of the original's order, then
   `data-rows.py bss`.
-- #2674 closes with this.
+- sa_modern#2674 closes with this.

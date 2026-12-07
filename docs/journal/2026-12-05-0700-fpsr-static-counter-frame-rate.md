@@ -1,7 +1,7 @@
-# 2026-12-05: peds walking into a wall give up as late at every frame rate (GTA_FIXES, fpsR, #4956)
+# 2026-12-05: peds walking into a wall give up as late at every frame rate (GTA_FIXES, fpsR, sa_modern#4956)
 
-Part of #4427 and #4956, item O6 of fpsO's second static audit of src/Game (a frame counter used as a timer, the shape
-of #5168 and #5169). It's the ped's own static counter, not fpsP's sleep counter (`m_nNoOfStaticFrames`, #5203). The
+Part of sa_modern#4427 and sa_modern#4956, item O6 of fpsO's second static audit of src/Game (a frame counter used as a timer, the shape
+of sa_modern#5168 and sa_modern#5169). It's the ped's own static counter, not fpsP's sleep counter (`m_nNoOfStaticFrames`, sa_modern#5203). The
 reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,

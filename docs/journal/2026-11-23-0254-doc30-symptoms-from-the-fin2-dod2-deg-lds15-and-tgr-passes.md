@@ -1,6 +1,6 @@
 # 2026-11-23: symptoms from the fin2, dod2, deg, lds15 and tgr passes (doc30)
 
-**Done:** wrote up the rules from fin2 #3861, dod2 #3862, deg #3869, lds15 #3870 and the tag re-tests tgrA and tgrB
+**Done:** wrote up the rules from fin2 sa_modern#3861, dod2 sa_modern#3862, deg sa_modern#3869, lds15 sa_modern#3870 and the tag re-tests tgrA and tgrB
 (no PR) that no symptoms file had yet. I worked on origin/main a6c708b58, which has all four PRs merged. I checked the
 claims against that tree and against libGTASA (`tools/lines.py --cols` and `llvm-dwarfdump` in ../gtasa-android).
 Physical.cpp's CU (0x9d7474) has the `CTrailer *` pointer type 0x9e2372 with nothing referring to it.
@@ -19,7 +19,7 @@ New files:
 - tools: [a header inline's parameter type is in its mangled name](../symptoms/2026-11-23-0230-a-header-inlines-parameter-type-is-in-its-mangled-name-so-retyping-one-that-config-matched-lists-breaks-the-build-with-identical-code.md)
   is lds15's SetVehicleClass.
 - locals: [one row at a declared name's column is an aggregate initialiser](../symptoms/2026-11-23-0230-one-row-at-a-declared-names-column-for-several-element-stores-is-an-aggregate-initialiser.md)
-  is tgrA's #1640.
+  is tgrA's sa_modern#1640.
 - tools: [the open FAKEMATCH tags resisted every evidence source](../symptoms/2026-11-23-0230-the-open-fakematch-tags-resisted-every-evidence-source-of-the-last-passes-so-what-keeps-them-open-is-on-cls-side.md)
   is the tag re-test result for tgrA and tgrB.
 
@@ -29,7 +29,7 @@ Extended rather than duplicated:
   constructor declarations, which the table's ctor row already prices at 0.
 - 11-21-0444 (cwpredict): dod2's two UNKNOWNs that kept, and the Stats-late leads waiting for try-func.
 - 11-19-2311 (count payments): dod2's group search (EventHandler's +2..+10 hole), what it landed, handy.h's four
-  spent removals, the rooms after #3862 and what is still blocked.
+  spent removals, the rooms after sa_modern#3862 and what is still blocked.
 - 11-23-0047 (cl 13 folds `x * PI / 180.0f`): deg's sweep and landings, and its two contradicted sites
   (Process_AimWeapon, Bike.cpp's pair), where the macro's brackets change cl's x87 order.
 - 11-23-0047 (loop bound's column): lds15's swapped operands, which correct the LEAKAGE entry, and the landed
@@ -43,9 +43,9 @@ SetVehicleClass's matched row a functions.csv row. It's in `config/matched/Game/
 changed 16 functions in 11 files; the brief said 13.
 
 **Decided:** lds15's `a + b` against `b + a` note (Transmission gear 1) stays in its result file, as one site isn't a
-rule. tgrB's process note on #2933 is
+rule. tgrB's process note on sa_modern#2933 is
 coordination, not a rule.
 
 **Next:** try-func the Stats-late declarations (dod2's UNKNOWNs). Try the PCH-35 combination on AEPoliceScanner,
-Camera and carctrl. #3818 tags for Process_AimWeapon and Bike.cpp's DEGTORAD sites. The maintainer still has to rename
+Camera and carctrl. sa_modern#3818 tags for Process_AimWeapon and Bike.cpp's DEGTORAD sites. The maintainer still has to rename
 SetVehicleClass's matched row for the DWARF's `VehicleType`.

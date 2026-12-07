@@ -10,7 +10,7 @@ on different lines, and the store is on line 0. cl 13 gives the same bytes eithe
 clang 5 gives code merged from several identical source lines a line-0 row, while code that exists once keeps its real
 line. lbl used this to tell a goto from a duplicated tail
 ([11-23-1635](2026-11-23-1635-clang-5-emits-no-label-dies-so-libgtasas-dwarf-cant-back-or-rule-out-a-goto-but-a-splice-tells-a-goto-from-a-duplicated-tail-by-its-line-0-row.md)).
-tal (#3964) ran it over every accepted cl 13 function in cov's tables. 7,394 of libGTASA's 10,279 table functions have
+tal (sa_modern#3964) ran it over every accepted cl 13 function in cov's tables. 7,394 of libGTASA's 10,279 table functions have
 a line-0 run, mostly phi copies and branches. 1,366 have one holding a store, call or return. tal compiled those, and
 every function whose text repeats a statement (2,617 in all), aligned each r15c splice with libGTASA's instructions,
 and listed the runs where one side is line 0 and the other has a real line (`~/.cache/gtasa-pc/fm/tal/`: `kit/tails.py`,
@@ -33,7 +33,7 @@ a lexical block. Android's text, with the empty-string test storing and returnin
 gives libGTASA's one line-0 row, but it contradicts the block. An outer `else { ... }` around our inner `return;`
 merges the epilogue's `pop` too, so that goes to line 0, where libGTASA has it on 635. An outer `else` around Android's
 inner `if (...) { Request } else { Add; store }` gives no run, one line-0 row, and the locals in a block, so that
-landed. Check the lexical blocks before moving a declaration out of an arm. aud37 (#3981) later found that the first
+landed. Check the lexical blocks before moving a declaration out of an arm. aud37 (sa_modern#3981) later found that the first
 test wraps the rest: libGTASA has `m_animsReferenced`'s compare on 614:6 and its load on 614:7, which is `if
 (!m_animsReferenced)`, and the rows after it sit a tab deeper than an early return puts them (616:7, 624:8). So the
 outer `else` became that `if`'s body, with tal's arms and block inside it unchanged (TaskPartner.cpp:371-394).
@@ -48,7 +48,7 @@ libGTASA's two). The `else if` gives libGTASA's code and rows exactly, and cl 13
 
 tal left two leads. `CShadowCamera::Create`'s `Destroy(); return NULL;` is line 0 (`blx Destroy; movs r0, #0x0` on
 0:1, between two copies of the 102:1 epilogue), so the original repeats it for each failure, but where the copies sit
-wasn't read. `CAEVehicleAudioEntity::ProcessNitro`'s two closing stores are line 0 too. tal2 (#3971) has since landed
+wasn't read. `CAEVehicleAudioEntity::ProcessNitro`'s two closing stores are line 0 too. tal2 (sa_modern#3971) has since landed
 both, and checked many of the 24 runs where ours is line 0 and libGTASA has a real line. Those weren't checked by tal,
 and many turned out to be inlining or mobile revisions rather than source shapes. How tal2 placed the copies is in
 [11-23-2046](2026-11-23-2046-a-line-0-tails-copies-go-where-the-rows-leave-exactly-their-lines-one-guard-per-test-both-arms-for-a-store-the-false-path-runs-and-an-ours-only-line-0-store-is-statement-order.md).

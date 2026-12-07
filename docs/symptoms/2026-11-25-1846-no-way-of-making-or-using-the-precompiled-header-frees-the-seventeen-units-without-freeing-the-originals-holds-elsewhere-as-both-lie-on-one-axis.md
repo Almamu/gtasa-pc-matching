@@ -9,7 +9,7 @@ unit for a precompiled inline, where the original emits them in place
 you look for another way of making or using the game's precompiled header that leaves the inline ready for these
 callers while the `.bss` still follows `/Yu`.
 
-**Try:** don't: pchx (2026-11-25, research only, #3750 comment 7170774523, main 3557cd16f) ruled out every
+**Try:** don't: pchx (2026-11-25, research only, sa_modern#3750 comment 7170774523, main 3557cd16f) ruled out every
 configuration it could build. It compiled all 371 cl 13 game units by hand with build.py's flags (kit
 `~/.cache/gtasa-pc/fm/pchx/kit/var.py`, `s17.py`) and compared each object with build/src's: own functions out of place
 (late.py against config/matched, the same 121 as `link7.py --compare` on that main), bytes and relocations, and the
@@ -46,4 +46,4 @@ fills their deficits, [journal 2026-11-25-1900](../journal/2026-11-25-1900-pch6-
 or a C2 that doesn't compare these two offsets. The `.bss` half has its own file:
 [11-25-1846 (bodies)](2026-11-25-1846-a-headers-bss-effect-needs-its-inline-bodies-in-the-pch-so-a-precompiled-class-whose-bodies-each-unit-parses-breaks-the-bss-as-if-the-header-were-out.md).
 
-**Issues:** none. It answers #3750's open question on the 17 units: no build setting is proposed.
+**Issues:** none. It answers sa_modern#3750's open question on the 17 units: no build setting is proposed.

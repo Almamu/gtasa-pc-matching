@@ -1,6 +1,6 @@
-# 2026-12-05: references to a car aren't left on dead stack slots (GTA_FIXES, ubA, #4427)
+# 2026-12-05: references to a car aren't left on dead stack slots (GTA_FIXES, ubA, sa_modern#4427)
 
-A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (#4427, comment 7442154497, (b) 1).
+A memory-safety fix of PC's own code, found by sanA's sanitizer run of the Linux port (sa_modern#4427, comment 7442154497, (b) 1).
 The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Done.** `CTaskComplexDestroyCarArmed`'s constructor registers the target car's reference on the address of its

@@ -4,9 +4,9 @@
 - batextur.c: `RwTexDictionaryFindNamedTexture` (7f39f0), `TextureDefaultFind` (7f53d0) and `_rwTextureClose`
   (7f3d00) match. `RwTexDictionaryDestroy` calls `RwTexDictionaryForAllTextures` as in Android, so VC6 inlines both into
   `_rwTextureClose`; `StringCompare` is back as Android's static helper; `TextureDefaultFind` is `static` again, as in
-  Android and the SDK's object. FAKEMATCH #1875 for the helper's return and the texture local.
+  Android and the SDK's object. FAKEMATCH sa_modern#1875 for the helper's return and the texture local.
 - p2define.c: `RxPipelineNodeCloneDefinition` (8059c0) matches with the flag tested after the search and one return
-  through `result` (FAKEMATCH #1876 for how the flag is set). `IoSpecSearchForCluster`, which it inlines, leaves its
+  through `result` (FAKEMATCH sa_modern#1876 for how the flag is set). `IoSpecSearchForCluster`, which it inlines, leaves its
   draft block.
 
 **Learned**

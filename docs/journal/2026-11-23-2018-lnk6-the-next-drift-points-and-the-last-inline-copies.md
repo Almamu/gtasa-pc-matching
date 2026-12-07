@@ -1,7 +1,7 @@
-# 2026-11-23: lnk6, the next drift points under `--emulate-order` and #3751's last inline copies (#3736, #3751)
+# 2026-11-23: lnk6, the next drift points under `--emulate-order` and sa_modern#3751's last inline copies (sa_modern#3736, sa_modern#3751)
 
 **Job:** the .text drift points of a LINK 7.0 link under `link7.py --emulate-order` from 460630 (replay.cpp's
-`ScaleAllForced`, FAKEMATCH #2781) on, and the 3 COMDATs `--compare` says LINK takes from another object
+`ScaleAllForced`, FAKEMATCH gtasa-windows-matching#9) on, and the 3 COMDATs `--compare` says LINK takes from another object
 (GetShopLoaded at 463710, GetAnimLoopStart/End at 608f00).
 
 ## Notes as I go
@@ -28,19 +28,19 @@
 
   | original | shift | cause (LINK's extra copy just before) |
   |-|-|-|
-  | 460630 | +0x30 | replay.cpp's `ScaleAllForced` (FAKEMATCH #2781) |
+  | 460630 | +0x30 | replay.cpp's `ScaleAllForced` (FAKEMATCH gtasa-windows-matching#9) |
   | 463710, 46a290 | -0x10, +0x10 | GetShopLoaded taken from script10.cpp (fixed here) |
   | 474540 | +0x10 | `CAnimBlendAssociation::GetCurrentTime` (the original's is named GetTickCount, an include question) |
-  | 4cd360 | +0x10 | d3d9raster.c's `rwD3D9RasterGetTopRaster` (#2892) |
+  | 4cd360 | +0x10 | d3d9raster.c's `rwD3D9RasterGetTopRaster` (gtasa-windows-matching#13) |
   | 502720 | +0x10 | `CAEDataStream::GetID` (the decoders read `m_ID` in the original) |
   | 52cd90 | +0x20 | Camera.cpp's `SetCamDirectlyBehind` (Process_FollowPed_SA's two calls, a count) |
-  | 57c330 | +0x10 | Frontend.cpp's `KeepIt` (#2970) |
+  | 57c330 | +0x10 | Frontend.cpp's `KeepIt` (gtasa-windows-matching#14) |
   | 608f00, 61c0f0 | | GetAnimLoopStart/End taken from TaskAttack.cpp |
   | 652ed0 | +0x10 | const `CMatrix::GetRight` (TaskCarUtils.cpp) |
-  | 6b5750 | +0x20 | `DotProductUnbracketed` (#1985) |
-  | 6f00d0 | +0x30 | WaterLevel.cpp's `CosTabelUnbracketed` (#2968) |
-  | 70cdd0 | +0x10 | Shadows.cpp's `H` (#2834) |
-  | 728a90 | +0x40 | sprite2d.cpp's `SinTabelInTableUnits`, `CosTabelInTableUnits` (#2968) |
+  | 6b5750 | +0x20 | `DotProductUnbracketed` (sa_modern#1985) |
+  | 6f00d0 | +0x30 | WaterLevel.cpp's `CosTabelUnbracketed` (sa_modern#2968) |
+  | 70cdd0 | +0x10 | Shadows.cpp's `H` (sa_modern#2834) |
+  | 728a90 | +0x40 | sprite2d.cpp's `SinTabelInTableUnits`, `CosTabelInTableUnits` (sa_modern#2968) |
   | 7d34f0 | +0x10 | libpng's `png_mmx_support` |
 
   Nothing else moves .text: the function order inside objects and the other copies are all in place under
@@ -75,7 +75,7 @@
 
 ## Left
 
-- 460630 (ScaleAllForced) and the 13 drift points behind it in the table, each one of #3901's inlines or a FAKEMATCH
+- 460630 (ScaleAllForced) and the 13 drift points behind it in the table, each one of sa_modern#3901's inlines or a FAKEMATCH
   helper that its own issue has open. None of them is a layout question any more: under `--emulate-order` the
   .text image is the original's but for those copies.
 - GetAnimLoopStart/End: the calls are the original's (its copies and the minigun's two reads say so), but the 10 bytes

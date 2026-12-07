@@ -15,8 +15,8 @@ column, and the columns, once calibrated
 ([11-26-0033 conventions](2026-11-26-0033-where-r15c-puts-each-constructs-row-the-column-conventions-round-4-calibrated.md)),
 pin operand lengths, spacing, bracket positions, member-versus-local reads, statement splits and order, and macros.
 Round 4 (2026-11-25, r4a to r4g, [journal](../journal/2026-11-26-0047-doc55-round-4-the-originals-text-from-libgtasas-columns-eight-issues-closed-one-reopened.md))
-closed seven issues this way (#2730, #2291, #3258, #3175, #2671, #2356, #2751), each with the same bytes and no tag.
-#2291 has since been reopened for its bracket counts (below). #2730 had been "proved blocked" in round 3. The steps,
+closed seven issues this way (sa_modern#2730, sa_modern#2291, sa_modern#3258, sa_modern#3175, sa_modern#2671, sa_modern#2356, sa_modern#2751), each with the same bytes and no tag.
+sa_modern#2291 has since been reopened for its bracket counts (below). sa_modern#2730 had been "proved blocked" in round 3. The steps,
 per tagged site:
 
 1. Take Android's text for the function, tab-indented: `colfit.py FUNC --retab 4 --emit my.txt`.
@@ -87,7 +87,7 @@ libGTASA has a macro is flagged: RpClumpCreate with `rwObjectInitialize` written
 
 - **Bracket counts.** Columns pin where a bracket or a space sits, never how many pairs are there. A one-pair form
   padded with spaces fits the same rows as a nested one, and on a continuation line the count is free. Before calling
-  a count column-backed, run a one-pair, whitespace-padded form through colfit (aud65, #4161,
+  a count column-backed, run a one-pair, whitespace-padded form through colfit (aud65, sa_modern#4161,
   [11-26-0033 counts](2026-11-26-0033-libgtasas-columns-pin-a-brackets-position-never-a-count-so-fit-a-one-pair-whitespace-padded-form-before-calling-a-count-backed.md)).
 - **A line-0 row's column.** It is left over from the row before it. Only the fact that the row is on line 0 is
   evidence (aud67).

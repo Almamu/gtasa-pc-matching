@@ -1,8 +1,8 @@
 # Untried copies, round 4: header declarations and the emitters' own order (nunt4)
 
-**Done:** applied #1933's finding (explicit inline constructors and destructors go into a file's run of copies, generated
-ones where first used) to the untried slots of chunks with no open claim and no open PR on the unit (#1910, #1890 and
-#1865 were open). Most units with untried runs had claims and releases in the last six hours, all released; I took those
+**Done:** applied sa_modern#1933's finding (explicit inline constructors and destructors go into a file's run of copies, generated
+ones where first used) to the untried slots of chunks with no open claim and no open PR on the unit (sa_modern#1910, sa_modern#1890 and
+sa_modern#1865 were open). Most units with untried runs had claims and releases in the last six hours, all released; I took those
 where every recent claim was released. 165 functions match:
 
 - Declarations as Android has them: Game.cpp's `ReloadIPLs`/`GenerateTempPedAtStartOfNetworkGame` (by Android's file
@@ -21,9 +21,9 @@ where every recent claim was released. 165 functions match:
 - `TimeCycle.h`'s `SetFogRed/Green/Blue` (Android's, three declarations) flip `CCam::Process_DW_CamManCam` (51b120, 109
   bytes) at any extra count from 0 to +8 (it matched again at +16), so they stay out and Main.cpp keeps its direct stores;
   53d550-53d570 are their copies. `GetFarClip`/`GetFogStart` alone flip `LoadHandlingData` (5bd830) 4 bytes: Init_overlay's
-  #1600 pad 1 -> 4 fixes it (ReadIniFile still matches).
-- Game.h's two declarations flip ConstructStatLine and AllocateDefaultTasks: Stats.cpp's #1259 pad 2 -> 10, PedGroup.cpp's
-  #1602 pad 61 -> 59.
+  sa_modern#1600 pad 1 -> 4 fixes it (ReadIniFile still matches).
+- Game.h's two declarations flip ConstructStatLine and AllocateDefaultTasks: Stats.cpp's sa_modern#1259 pad 2 -> 10, PedGroup.cpp's
+  sa_modern#1602 pad 61 -> 59.
 - The original interleaves Game.cpp's `std::vector` template copies with its own functions (three before TidyUpMemory, two
   after it), where ours writes them all just before `CPedAttractor::Shutdown`; the bare `ret`s 53c4f0/53c530 stay
   unnamed (one is `_Destroy`, the other unknown). Game.cpp's `_Ptr_cat` copy (53c4e0) can't be accepted while
@@ -37,5 +37,5 @@ anything under a unit an open PR touches (ModelInfo.cpp's CStore copies, ColMode
 `std::vector` copies, Ped.cpp's).
 
 **Next:** the remaining EventHandler.cpp and Events.cpp gaps by writing their getters' callers as Android does; the
-CStore copies (4c5ce0-4c5fc0, 20 slots, unique by the aligner) and PedAttractor's eight once #1910 has landed; Shadows.cpp's
+CStore copies (4c5ce0-4c5fc0, 20 slots, unique by the aligner) and PedAttractor's eight once sa_modern#1910 has landed; Shadows.cpp's
 `706c20`-`706c50`; `CLightFx` for specialfx.cpp.

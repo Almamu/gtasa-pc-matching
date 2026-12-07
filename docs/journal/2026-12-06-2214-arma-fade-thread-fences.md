@@ -1,8 +1,8 @@
-# 2026-12-06: the smooth-fade thread's requests cross threads in PC's order on arm64 (GTA_PORT, armA, #4427)
+# 2026-12-06: the smooth-fade thread's requests cross threads in PC's order on arm64 (GTA_PORT, armA, sa_modern#4427)
 
-**Done.** armA ran a deterministic aarch64-against-x86-64 differential of the Linux port (#4427): two headless
+**Done.** armA ran a deterministic aarch64-against-x86-64 differential of the Linux port (sa_modern#4427): two headless
 null-renderer ports of one tree with clang 23 at -O2, aarch64 under qemu-aarch64. Every scenario was frame-identical
-(see the #4427 results comment). qemu-user on an x86 host can't show arm64's memory ordering, so the port's threads
+(see the sa_modern#4427 results comment). qemu-user on an x86 host can't show arm64's memory ordering, so the port's threads
 were read instead. The CD stream (a mutex and conditions), the stream thread (its critical section) and the renderer's
 queue (its mutex) hand their data over under locks. The smooth-fade thread doesn't: `RequestFade` stores a request's
 fields and then its `state`, and `Service`, on the fade thread, tests `state` and then reads the fields. The thread

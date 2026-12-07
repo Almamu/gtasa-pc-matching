@@ -8,7 +8,7 @@ Family: order
 block well under the 82-node region size, with everything else the original's.
 
 **Try:** count slots in the `sched cycle` lines. In hud.cpp's whole log no cycle issues three nodes (4075 issue none,
-5965 one, 1086 two), though the region line says `width=3`. The pairs are a `#615` pseudo-instruction with an x87
+5965 one, 1086 two), though the region line says `width=3`. The pairs are a `sa_modern#615` pseudo-instruction with an x87
 instruction (468 and 27), an x87 one with an integer one (309 and 54), a call with an x87 one (145 and 77) and two
 integer ones 4 times; never two x87 instructions. So a bracket's pseudo-instruction that's ready in the same cycle as
 an x87 instruction and an integer one pushes the integer one to the next cycle, without any region edge moving.

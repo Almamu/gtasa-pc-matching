@@ -8,7 +8,7 @@ and 552 each have two products 13 columns apart and 553 has `RwIm2DGetNearScreen
 are 115 bytes off from +5f. `CPedGeometryAnalyser::ComputePedShotSide` (5f13f0): 151's x operand sits right after
 `\tCVector2D vec2DPedDist(` and 152 has the y one; Android's assignments one at a time are 61 bytes off from +9.
 
-**Try:** our one statement, hand-wrapped where the rows break it (#3425); 13 columns is `vx[0].x * crw, ` from one
+**Try:** our one statement, hand-wrapped where the rows break it (sa_modern#3425); 13 columns is `vx[0].x * crw, ` from one
 `*` to the next. Both went to 0 hunks with the bytes kept:
 
 ```cpp

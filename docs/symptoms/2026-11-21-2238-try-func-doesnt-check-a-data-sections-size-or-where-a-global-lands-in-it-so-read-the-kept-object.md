@@ -10,7 +10,7 @@ Family: tools
 ```
 
 try-func compares functions, and the data a function's relocations reach, by address. It doesn't compare a placed
-`.bss` or `.data` section's size with its config/data row, or where each global sits in it. nmx (#3754) found this
+`.bss` or `.data` section's size with its config/data row, or where each global sits in it. nmx (sa_modern#3754) found this
 with Collision.cpp's `gTopSphereCastTest`, which Camera.cpp reads. A plain `bool gTopSphereCastTest;` landed at
 offset 0 of the file's `.bss`, or ahead of the static `gbTryDoubleSidedCollision`. The original has it at 9655e5,
 after the static.

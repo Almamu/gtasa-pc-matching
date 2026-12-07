@@ -9,7 +9,7 @@ so its own entries can't place it.
 **Try:** list the rows whose addresses fall inside that block's `low_pc`/`high_pc` range (nol2's `fm/nol2/kit/blk.py
 ADDR NAME` prints the lines inside and outside it, and the block's other locals). The lowest line inside is where the
 block starts, and our text should open the matching block there. `CWorld::FindObjectsKindaCollidingSectorList`
-(565000, World.cpp; nol2 #3592): `float Temp` (2918) has no location, and line 2918 holds an inlined GetBoundRadius
+(565000, World.cpp; nol2 sa_modern#3592): `float Temp` (2918) has no location, and line 2918 holds an inlined GetBoundRadius
 record whose read is shared with the next line's. Android's text has a bare block round `float Temp;` and the
 distance test, but the block holding Temp starts at 2907, the scan-code `if`'s body. So Temp went into that body:
 

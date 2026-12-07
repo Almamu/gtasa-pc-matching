@@ -26,9 +26,9 @@ and counting probes move them in steps of 32: nothing for 1 node, all at once fo
   multiple of 32 moves nothing in the pools after it.
 - What pushes a class over: the early passes make about one temporary per IL node for the whole function and free
   hardly any before the late pass, so their pools count the nodes of the *whole* function. That's why a node after
-  the sum can still move its late `tv`s (#2421's "second pass"). The locals class counts declarations and front-end
+  the sum can still move its late `tv`s (sa_modern#2421's "second pass"). The locals class counts declarations and front-end
   temporaries (split vectors count once per member), plus each inline call's parameters while it's being inlined.
-  Locals 0-31 is why a 32nd local "goes to the next pool" (#2054, 2026-11-13-1012).
+  Locals 0-31 is why a 32nd local "goes to the next pool" (sa_modern#2054, 2026-11-13-1012).
 - How close a class is to its next pool decides what a probe does. *Slack* is how many more symbols can be live at
   the class's fullest moment before it opens another pool. *Deficit* is how many fewer it would take to drop its
   last pool. Measured with hooks on C2's allocator (helpers in the IDA kit: `/home/owner/.cache/gtasa-pc/ida/pool/`),

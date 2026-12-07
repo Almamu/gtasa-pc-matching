@@ -1,6 +1,6 @@
-# 2026-12-02: the rain's particles by game time, not by frame (GTA_FIXES, lx49, #4799)
+# 2026-12-02: the rain's particles by game time, not by frame (GTA_FIXES, lx49, sa_modern#4799)
 
-Part of #4427; asked for by the user after lx48's finding (#4799): `CWeather::AddRain` adds one `prt_sand2` haze
+Part of sa_modern#4427; asked for by the user after lx48's finding (sa_modern#4799): `CWeather::AddRain` adds one `prt_sand2` haze
 sprite and `Rain * 5` drops of 15 + `Rain * 2` `prt_splash` particles each frame, and they age by the time step, so
 grove-rain is far hazier at 90 fps than at 30.
 

@@ -1,6 +1,6 @@
 # 2026-11-07: savegame_overlay (part)
 
-**Done:** 44 of #219's functions, from Android's `Code/SaveLoad/savegame_overlay.cpp`, in
+**Done:** 44 of sa_modern#219's functions, from Android's `Code/SaveLoad/savegame_overlay.cpp`, in
 `src/Game/SaveLoad/savegame_overlay.cpp`, with `SaveStructures.h` for the save structures:
 
 - `Save` and `Load` of `CPools`, `CPlayerInfo`, `CObject`, `CStreaming`, `CTheZones`, `CGameLogic`, `CPickups`, `CRestart`,
@@ -22,10 +22,10 @@
 - PC's `Load`s call `_LoadDataFromWorkBuffer` directly: `GenericGameStorage.h`'s template already does that.
 
 **Left:**
-- `CAERadioTrackManager::Save` and `Load` need #214's radio header (PR #936).
+- `CAERadioTrackManager::Save` and `Load` need sa_modern#214's radio header (PR sa_modern#936).
 - `CPathFind`, `CGarages` and `CSaveGarage`, the simple-variables, object, vehicle, ped and player-info save structures,
   the pools' vehicle, ped and object `Save`/`Load`, and `CTheScripts::Save`/`Load` need class layouts that `src/`
   doesn't have yet.
 - The task classes the issue lists from `5f65a0` on aren't savegame code.
 
-**Next:** the radio once #936 is in, then the save structures as their classes get declared.
+**Next:** the radio once sa_modern#936 is in, then the save structures as their classes get declared.

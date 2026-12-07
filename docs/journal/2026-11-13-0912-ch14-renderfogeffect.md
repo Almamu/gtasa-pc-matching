@@ -1,6 +1,6 @@
 # 2026-11-13: CPointLights::RenderFogEffect matches (ch14)
 
-**Done** (#297, Game/Renderer/PointLights.cpp): `CPointLights::RenderFogEffect` (7002d0, 2320 bytes) matches. It
+**Done** (sa_modern#297, Game/Renderer/PointLights.cpp): `CPointLights::RenderFogEffect` (7002d0, 2320 bytes) matches. It
 was 76 bytes off, every one a stack offset.
 
 **Learned:** `frame-model.py original` put each local at its offset in the original, and the table had two shapes

@@ -1,15 +1,15 @@
-# 2026-11-30: Linux port: only game controllers as pads, hot-plug, sandboxed xvfb-check (lx20, #4644, #4641)
+# 2026-11-30: Linux port: only game controllers as pads, hot-plug, sandboxed xvfb-check (lx20, sa_modern#4644, sa_modern#4641)
 
 **Done:**
 
-- #4644: `window_sdl2.cpp`'s `PortPadEnumerate` offers a joystick to PC's pad code only if it is one
+- sa_modern#4644: `window_sdl2.cpp`'s `PortPadEnumerate` offers a joystick to PC's pad code only if it is one
   `DI8DEVCLASS_GAMECTRL` would give: SDL has a game controller mapping for it (`SDL_IsGameController`), or SDL knows
   it as a game device (`SDL_JoystickGetDeviceType` not `SDL_JOYSTICK_TYPE_UNKNOWN`: gamepad, wheel, arcade or flight
   stick, throttle, dance pad, guitar, drum kit). A keyboard's or mouse's HID control interface (the user's ZSA ErgoDox
   EZ "System Control", 3297:4976, which was pad 0 and skipped the movies) is of unknown type with no mapping, and is
   skipped with an `SDL2: skipped joystick N, <name> (<vid:pid>, type <type>): <why>` line. Each pad offered is logged
   with its type.
-- #4641, per the user's ruling: SDL's `SDL_JOYDEVICEREMOVED` for a pad, or `SDL_JOYDEVICEADDED` for a game controller
+- sa_modern#4641, per the user's ruling: SDL's `SDL_JOYDEVICEREMOVED` for a pad, or `SDL_JOYDEVICEADDED` for a game controller
   that isn't a pad yet (the events SDL sends at start for the devices already there are ignored), become a new
   `PORT_EVENT_PADS_CHANGED`. `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices, runs `diPadInit` again
   (osw.cpp's `diPadEnum` counter moved from a function static to file scope so the enumeration starts from pad 0), then
@@ -26,7 +26,7 @@
 - Nothing in `src/` changed; docs/linux-port.md's Input section and the `xvfb-check.py` paragraph describe it.
 
 **Verified** on Xvfb, the game in the bwrap sandbox (no `/dev/input`, no udev), `ALSOFT_DRIVERS=null`, with
-`GTASA_PORT_TEST_PAD_EXTRA=unknown` plus the virtual game controller, after merging lx19's movies (#4643):
+`GTASA_PORT_TEST_PAD_EXTRA=unknown` plus the virtual game controller, after merging lx19's movies (sa_modern#4643):
 
 - the unknown-type joystick (attached first, so SDL's joystick 0) was skipped and the game controller became pad 0;
   the Logo movie played to its end (15.4 s) instead of being skipped;

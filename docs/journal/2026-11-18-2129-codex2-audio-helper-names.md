@@ -2,7 +2,7 @@
 
 ## Done
 
-Continued #3108 on fresh branch `codex2-3108-audio-helper-names` from upstream main `c823395f3`. Both files were claimed before the Android/DWARF audit and scratch preparation.
+Continued sa_modern#3108 on fresh branch `codex2-3108-audio-helper-names` from upstream main `c823395f3`. Both files were claimed before the Android/DWARF audit and scratch preparation.
 
 In `AEAudioUtility.cpp`, used the permitted Android source's named 30-entry `gScriptBanksLookup` initializer, plus `SND_BANK_SCRIPT_NULL` for fallback bank 291 and `SND_BANK_SCRIPT_SCANNER_AREAS` for base bank 147. Checked all 30 named entries position by position against the PC numeric initializer using original DWARF enum values; every value and its order agree.
 

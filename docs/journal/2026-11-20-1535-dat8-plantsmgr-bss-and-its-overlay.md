@@ -1,4 +1,4 @@
-# 2026-11-20: dat8, PC_PlantsMgr.cpp's `.bss`, with Initialise and the grass helpers in its overlay (#2746)
+# 2026-11-20: dat8, PC_PlantsMgr.cpp's `.bss`, with Initialise and the grass helpers in its overlay (sa_modern#2746)
 
 **Done:** PC_PlantsMgr.cpp's `.bss` (c03980-c09168, 0x57e8 bytes) and the 4 bytes of PC_PlantsMgr_overlay.cpp's at
 c09174 are the original's and placed. Two asm/bss files are gone.
@@ -19,7 +19,7 @@ and config/labels/, and functions.csv files them under the overlay. The overlay 
 handy.h for them.
 
 PC_PlantsMgr.cpp's original order is Android's definitions, not reversed. So all fifteen plain ones get zero
-initialisers (`= 0`, `= NULL`, `= {NULL}` for the arrays, class K, #3296), as dat7 did for Pools.cpp. The constructed
+initialisers (`= 0`, `= NULL`, `= {NULL}` for the arrays, class K, gtasa-windows-matching#16), as dat7 did for Pools.cpp. The constructed
 ones (`m_AmbientColor`, `m_LocTrisTab`, `m_ColEntCacheTab`) were already in place after the header constants.
 `data-rows.py --grow` moved the overlay's row to `tex_gras07Si`.
 

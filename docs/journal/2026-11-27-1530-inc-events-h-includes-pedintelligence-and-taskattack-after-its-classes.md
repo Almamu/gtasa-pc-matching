@@ -1,8 +1,8 @@
-# 2026-11-27: #3750 (inc) Events.h includes PedIntelligence.h and TaskAttack.h after its classes
+# 2026-11-27: sa_modern#3750 (inc) Events.h includes PedIntelligence.h and TaskAttack.h after its classes
 
 **Asked (maintainer, 2026-11-27):**
-- Take #4256's biggest lead: Events.h's top includes of PedIntelligence.h and TaskAttack.h. Coordinate with pgp and cp4
-  first. They agreed, and no zsrv agent had Events.h live (#3750 7219591059).
+- Take sa_modern#4256's biggest lead: Events.h's top includes of PedIntelligence.h and TaskAttack.h. Coordinate with pgp and cp4
+  first. They agreed, and no zsrv agent had Events.h live (sa_modern#3750 7219591059).
 - Measure EventHandler.cpp's 4c2610 and TaskPolice's 68dc60 (doc63), then re-search the readers' include orders.
 - Then do VehicleModelInfo.h's 14 copies, and anything else the model finds.
 
@@ -10,7 +10,7 @@
 - **Events.h's two includes move to its tail**, ahead of PedGroup.h. Five readers' .cpp files get an include line
   each.
 - On main 87a1aff91, copies out of order go **684 → 665** (cpo's seq2). Own functions stay at 18.
-- `.text` in place: 92.48% → 92.51%. `.rdata` in place stays at 90.23%, so rdl's warning about `.rdata` (#3736
+- `.text` in place: 92.48% → 92.51%. `.rdata` in place stays at 90.23%, so rdl's warning about `.rdata` (sa_modern#3736
   7214809565) doesn't apply.
 - `build.py --link-only --link7`: **378,739 → 377,035** bytes differ (compact), and 375,232 → 373,528 (patched).
 - Every object's `.bss` order is unchanged, and so are the bytes. 7 objects are better and none are worse.
@@ -34,8 +34,8 @@
   - PedIntelligence.h, 4abe50-4abf00.
 
   So the original's Events.h didn't bring either header in ahead of its classes. Android's Events.h has both at its top
-  (:12, :29), but its include lists aren't evidence of order (#4239's audit, doc63).
-- TaskAttack.h goes ahead of PedIntelligence.h, as in the run above, and #4256's pair census agreed (TaskAttack.h
+  (:12, :29), but its include lists aren't evidence of order (sa_modern#4239's audit, doc63).
+- TaskAttack.h goes ahead of PedIntelligence.h, as in the run above, and sa_modern#4256's pair census agreed (TaskAttack.h
   before PedIntelligence.h in 6 units, none the other way).
 
 ## What changed
@@ -50,7 +50,7 @@
 | script12 | 8 → 7 |
 | Vehicle | 8 → 7 |
 
-- The Events.h move alone made entryexits and TaskJumpFall 1 worse each. The readers' re-search (#4256's
+- The Events.h move alone made entryexits and TaskJumpFall 1 worse each. The readers' re-search (sa_modern#4256's
   `opt.py units`, every step compiled with `cinc.py --steps`) fixed both with one include line each.
 - It also gave one line each for Events.cpp, script11.cpp and Vehicle.cpp.
 
@@ -69,6 +69,6 @@
 The census class (own headers crossing another header's copies) is mostly in units bound by something else:
 - carctrl and carai: by `.bss` order (handlingMgr.h's and Camera.h's constants) and 42f3c0;
 - TaskCollisionResponse, TaskEmergencyServices and phones: by holds;
-- EventHandler: since vt1's #4261 its include list follows the vtable groups' blocks.
+- EventHandler: since vt1's sa_modern#4261 its include list follows the vtable groups' blocks.
 
 Gates: see the pull request.

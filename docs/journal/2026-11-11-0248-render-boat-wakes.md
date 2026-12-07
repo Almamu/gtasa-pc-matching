@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CWaterLevel::RenderBoatWakes` (6ed9a0, #287) is a draft from Android's source, in `WaterLevel.cpp`. It was still in
+- `CWaterLevel::RenderBoatWakes` (6ed9a0, sa_modern#287) is a draft from Android's source, in `WaterLevel.cpp`. It was still in
   asm. It's 10 bytes short of the original's 0x400, and its comment says what's left. (`config/functions.csv` calls
   6ed9a0 `RenderAndEmptyRenderBuffer`; its asm's label is `RenderBoatWakes`, which is what it is.)
 - Where the PC differs from Android:

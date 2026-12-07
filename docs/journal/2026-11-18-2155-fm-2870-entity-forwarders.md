@@ -1,6 +1,6 @@
-# Entity.cpp's forwarders to nvc and sub_5d72c0 (#2870): notes only
+# Entity.cpp's forwarders to nvc and sub_5d72c0 (sa_modern#2870): notes only
 
-Refs #2870. The FAKEMATCH tag stays. Time ran out before a full set of gates could run.
+Refs sa_modern#2870. The FAKEMATCH tag stays. Time ran out before a full set of gates could run.
 
 **Names.** Nothing names the two inlines. Android has no call at either place: `CEntity::CreateRwObject`'s atomic case
 ends at `CTagManager::ResetAlpha`, and `PreRender` ends its block at `IncreaseAlpha()`. Android has no `nvc` or

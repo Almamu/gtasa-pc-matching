@@ -23,7 +23,7 @@ shoulder test is `pPed && (a || b || c)` setting a bool:
 | `pPed->m_pPedIntelligence` for `pPed->GetPedIntelligence()` (three times) | 81 | the original's |
 | the pad's inline getters for its members, `!= NULL`, a getter one level deeper | 79 | the original's |
 
-With the chain the call inlines (71) and both functions match; it's a FAKEMATCH (#2194), as nothing says which form
+With the chain the call inlines (71) and both functions match; it's a FAKEMATCH (sa_modern#2194), as nothing says which form
 the original had and `WeaponJustDown` keeps the single test. So when a top-level call with a constant argument is a
 few over the limit, split the `||`s of the callee's tests on that argument into `else if`s one at a time: each is 4,
 and the callee's out-of-line copy doesn't change.

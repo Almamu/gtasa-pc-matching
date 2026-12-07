@@ -3,7 +3,7 @@
 Worklist-12 items 1-3, the "dead block reading a split member renumbers it" inference (CC4) tested.
 
 - 4165b0 CCollision::TestSphereTriangle MATCHED (byte for byte, accepted; the crack's patched range holds the same
-  bytes) with two dead flag blocks, FAKEMATCH #2721. The gap was entirely C2 numbering: the four first dot products sum
+  bytes) with two dead flag blocks, FAKEMATCH gtasa-windows-matching#6. The gap was entirely C2 numbering: the four first dot products sum
   x, z, y only with vec's and the axes' y/z members past the rank wrap, and the last edge's fOnAxis/fToLineDist need
   their subtraction temps' 64N mod 10000h above fDeltaA/B's ranks. Grid of end-block x else-block sizes: only 1+5 was
   exact; single blocks reach 4 at best. dual.py: not dual (VC10 4 bytes off Steam's `likely` 414c50).

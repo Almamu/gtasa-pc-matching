@@ -1,4 +1,4 @@
-# 2026-12-03: PC's Antialiasing on the port's GL ES 2 and Vulkan, plus 8x/16x and FXAA (aa1, #4941)
+# 2026-12-03: PC's Antialiasing on the port's GL ES 2 and Vulkan, plus 8x/16x and FXAA (aa1, sa_modern#4941)
 
 **Done**
 - The user asked for "more levels of antialiasing: opengl/vulkan doesn't have any, we should have the original and

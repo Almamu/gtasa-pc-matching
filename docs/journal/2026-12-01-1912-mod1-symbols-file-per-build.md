@@ -1,4 +1,4 @@
-# 2026-12-01: a symbols file for every build, from its own link (#4750)
+# 2026-12-01: a symbols file for every build, from its own link (sa_modern#4750)
 
 **Done.** The user asked for the modding framework's addresses to be generated from each build's exe every time it's
 built, so that the Linux port, the Windows exes and later versions all give the right values. First chosen as a C

@@ -7,7 +7,7 @@
   NONMATCHING); ObjectInAngledAreaCheckCommand (4883f0, brackets round two CVector2D arguments); CSetPiece::Update
   (499a80) and ModifySpeed (41b980) and SteerAICarWithPhysicsFollowPath_Racing (435830) with brackets in header getters;
   DealWithBend_Racing (428040); DoneSettingUpConversation (43adb0); ProcessCommands1400To1499 (48eaa0);
-  SteerAICarBlockingPlayerForwardAndBack (422b20, FAKEMATCH #1782).
+  SteerAICarBlockingPlayerForwardAndBack (422b20, FAKEMATCH sa_modern#1782).
 - Closer: DragCarToPoint (42ec90, 137 to 30 bytes), ControlSubTask (46f800, 208 to 202).
 
 ## Learned

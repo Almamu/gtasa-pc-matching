@@ -1,6 +1,6 @@
 # 2026-11-10: CPopulation::AddToPopulation as a draft
 
-**Done:** #245's last function in asm, `CPopulation::AddToPopulation` (`614720`, 4688 bytes), is a draft at the end of
+**Done:** sa_modern#245's last function in asm, `CPopulation::AddToPopulation` (`614720`, 4688 bytes), is a draft at the end of
 Population.cpp in its own `#ifdef NONMATCHING` block, from Android's with PC's differences read off the asm. It needed
 one alias by hand for the non-matching link, `CPedGroupPlacer::ComputeRandomisedGangSize` (`dummy_610DB0`).
 

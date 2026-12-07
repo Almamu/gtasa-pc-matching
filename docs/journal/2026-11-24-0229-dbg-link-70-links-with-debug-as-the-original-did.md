@@ -1,4 +1,4 @@
-# 2026-11-24: dbg, LINK 7.0 links with /DEBUG as the original did, and postlink.py zeroes its records (#3736)
+# 2026-11-24: dbg, LINK 7.0 links with /DEBUG as the original did, and postlink.py zeroes its records (sa_modern#3736)
 
 **Job:** the maintainer approved (2026-11-24) linking with `/DEBUG`, as the original was linked. dat2 found that
 asm/'s 858380 (0x1c zeros) and 88df44 (0x6c zeros) are a `/DEBUG` link's debug directory and CodeView record, both
@@ -25,7 +25,7 @@ zeroed after the link, and that LINK 7.0 needs MSOBJ10.DLL for `/DEBUG`
   link7.py. There's no VCLinkerTool to change, and gen-ide.py's output is the same.
 
 `link7.py --emulate-order --compare` (origin/main 7e6e744a3 / with this, and again rebased on 8a7ce301d): the same,
-.text 9.17% (first drift 460630), .rdata 97.08% (first drift 88e498, TaskCar.cpp's EH table, #3750), .data 100%,
+.text 9.17% (first drift 460630), .rdata 97.08% (first drift 88e498, TaskCar.cpp's EH table, sa_modern#3750), .data 100%,
 everything else 100%. LINK's debug directory is at 858380, and the CodeView record (0x69 bytes) at 88df44. After the
 passes both are zeros.
 

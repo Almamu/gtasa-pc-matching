@@ -1,4 +1,4 @@
-# 2026-11-26: #3750 (rad) nullsub_343 is CRadar::SetRadarMarkerState, Radar.cpp 4 to 2
+# 2026-11-26: sa_modern#3750 (rad) nullsub_343 is CRadar::SetRadarMarkerState, Radar.cpp 4 to 2
 
 **Asked:** the maintainer approved (2026-11-26) cen's lead from ol0's trial
 ([census](2026-11-26-0810-cen-census-of-the-62.md),
@@ -27,7 +27,7 @@ count payment was needed.
 
 - Radar.h: the declaration after AddBlipToLegendList, as libGTASA's 320 to 322.
 - Radar.cpp: Android's body, defined right before DrawRadarSprite, which is libGTASA's neighbour too. ClearActualBlip
-  calls it first, as Android's does. The free `nullsub_343` and its comment are gone (#2916 was closed as
+  calls it first, as Android's does. The free `nullsub_343` and its comment are gone (sa_modern#2916 was closed as
   unimprovable; the name and class are now known).
 - config: functions.csv, link.txt, labels/Game/FrontEnd/Radar.csv and matched/Game/FrontEnd/Radar.csv renamed.
 

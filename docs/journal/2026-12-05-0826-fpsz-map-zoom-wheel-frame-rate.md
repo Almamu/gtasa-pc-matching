@@ -1,6 +1,6 @@
-# 2026-12-05: the map menu's zoom and scroll go as fast and keep every mouse-wheel notch at every frame rate (GTA_FIXES, fpsZ, #4956)
+# 2026-12-05: the map menu's zoom and scroll go as fast and keep every mouse-wheel notch at every frame rate (GTA_FIXES, fpsZ, sa_modern#4956)
 
-Part of #4427 and #4956, item X33 of fpsX's audit of the frontend code (the list is on #4956). The reference for these
+Part of sa_modern#4427 and sa_modern#4956, item X33 of fpsX's audit of the frontend code (the list is on sa_modern#4956). The reference for these
 fixes is 25 fps.
 
 **The gate.** `CMenuManager::AdditionalOptionInput`'s map screen zooms (by 7, and 21 more for a wheel's notch) and

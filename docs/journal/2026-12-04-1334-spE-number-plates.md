@@ -1,4 +1,4 @@
-# 2026-12-04: every vehicle has a number plate of its own (GTA_FIXES, from SilentPatch, spE, #5007)
+# 2026-12-04: every vehicle has a number plate of its own (GTA_FIXES, from SilentPatch, spE, sa_modern#5007)
 
 **Done.** SilentPatch's "each car has a unique number plate", "custom number plates now show up correctly in all cases"
 and "custom number plates are now also allowed on bikes" (SilentPatch for GTA SA, MIT, by Silent, used with his
@@ -32,4 +32,4 @@ state's design; that's an addition, not a fix, so the plate keeps the map region
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

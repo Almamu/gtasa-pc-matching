@@ -1,6 +1,6 @@
 # 2026-11-25: autopilot.cpp, curves.cpp and ColTriangle.cpp split out as the original's objects (spl)
 
-**Done (#3750, maintainer-approved split):** libGTASA's DWARF has `Control\autopilot.cpp`, `Control\curves.cpp` and
+**Done (sa_modern#3750, maintainer-approved split):** libGTASA's DWARF has `Control\autopilot.cpp`, `Control\curves.cpp` and
 `Collision\ColTriangle.cpp` as compile units of their own, Android has the three files, and PC's code has their
 functions in runs of their own (ord8's census). Each is now its own file, with the includes of Android's file and its
 functions in Android's definition order. Their rows moved with them: functions.csv's unit, config/matched/,
@@ -27,7 +27,7 @@ The exes' bytes don't change.
   inlines are PC-only (Android's are a CVector copy), so Android's layout doesn't apply to them. The inlines stay in
   their header, and no symbol is added or removed.
 
-**Measured** on main 8529b0773 (#4122 in), against main itself:
+**Measured** on main 8529b0773 (sa_modern#4122 in), against main itself:
 
 - `link7.py --compare`: 178 to 170 of 11735 functions out of place, and 79 of 473 objects (ord8's census: 8 for splits).
   On d042e0c29, before the rebase, it was 187 to 179. Route.cpp 2 of 8 to 0 of 6, conversations.cpp 5 of 31 to 0 of 25, ColStore.cpp 1 of 26

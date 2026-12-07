@@ -20,6 +20,6 @@ Then look for a statement that would put a reference there without code of its o
 after an `if` with no `else` (`if (dir != newDir) { ...; } pReturnTask = m_pSubTask;`) written at the end of the `if`'s
 block and again in an `else`. The `else` arm is a block of its own (24 against 20), and cross-jumping merges the two
 loads into the one the original has, reached by the test's `je`, the fall-through and a jump from elsewhere. It's a
-FAKEMATCH (#2237): the `if` inverted matches too, and the probes say several other blocks would do. `return` isn't
+FAKEMATCH (sa_modern#2237): the `if` inverted matches too, and the probes say several other blocks would do. `return` isn't
 such a statement: early returns of the same local (`if (...) return p;` three times in place of one `&&`) are joined
 before the allocator runs and leave every number as it was.

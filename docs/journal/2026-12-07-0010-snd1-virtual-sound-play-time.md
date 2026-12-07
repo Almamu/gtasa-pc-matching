@@ -1,6 +1,6 @@
-# 2026-12-07: a virtual sound keeps its play time's fraction, so it ends at every frame rate (GTA_FIXES, snd1, #4956)
+# 2026-12-07: a virtual sound keeps its play time's fraction, so it ends at every frame rate (GTA_FIXES, snd1, sa_modern#4956)
 
-Part of #4427 and #4956, the second cause found for the user's report (2026-12-05, Linux port, uncapped) that CJ's
+Part of sa_modern#4427 and sa_modern#4956, the second cause found for the user's report (2026-12-05, Linux port, uncapped) that CJ's
 footsteps went silent once while running in the rain. The first, the raindrops on cars counted in frames, is its own
 PR. The reference for these fixes is 25 fps.
 

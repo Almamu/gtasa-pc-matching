@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: D3D9's lighting, material colour, blending, alpha test and fog (lx22, #4602, #4580, #4625, #4453)
+# 2026-11-30: Linux port: D3D9's lighting, material colour, blending, alpha test and fog (lx22, sa_modern#4602, sa_modern#4580, sa_modern#4625, sa_modern#4453)
 
 The user's ruling (2026-11-30): prefer PC's own code and behaviour. RWMBR's render callback, lights, render states
 and shaders were Android's; each place below now follows PC's D3D9 code and is marked `PC:` or `PC D3D9:`. Nothing in
@@ -26,7 +26,7 @@ and shaders were Android's; each place below now follows PC's D3D9 code and is m
 - Light indices are D3D9's (`D3D9LIGHTGETINDEX`): a light keeps the index it gets when it first lights something,
   freed when it's destroyed. Android's game kept light 0 for its main light and the rest took the next free slot.
 
-**The car's specular light** (#4625, `rwmbr_custompipes.cpp`): PC sets `specularLight` as device light 1 for a
+**The car's specular light** (sa_modern#4625, `rwmbr_custompipes.cpp`): PC sets `specularLight` as device light 1 for a
 specular mesh and turns light 1 off after it (`RwD3D9EnableLight(1, FALSE)`). Now the RenderWare light with index 1
 is turned off when the specular is set and stays off until the next atomic's lights are set, as on PC. The specular
 light's own diffuse is times the material's diffuse, its ambient times the material ambient (the vertex colour when
@@ -41,7 +41,7 @@ and not prelit: black with the texture's alpha and vertex alpha off. A material 
 skipped the mesh; D3D9's alpha test takes it away). `emu_EnableAlphaModulate` is no longer used there: the alpha is
 the material's diffuse alpha when lit.
 
-**Render states** (#4580, `barstate.cpp`, `baintogl.cpp`):
+**Render states** (sa_modern#4580, `barstate.cpp`, `baintogl.cpp`):
 
 - Blending from the texture is on when the raster has alpha as D3D9 keeps it (`rasExt->alpha`: the TXD's flag; a
   created raster's format, 8888, 1555 or 4444), not "any format but 888". `_rwOpenGLRasterCreate` now sets it
@@ -63,7 +63,7 @@ the material's diffuse alpha when lit.
 **Verified** on Xvfb (Mesa llvmpipe), windowed 800x600, `GTASA_PORT_PLAY=1`, sandboxed (`xvfb-check.py`'s bwrap, a
 private `/tmp`), the intro's movies skipped by space through XTEST: the intro cutscene (the airport, the police stop
 at Grove Street) and the first minutes of play, before and after in the same scenes (PNGs in lx22's scratch). See
-the PR for the frames. Not checked against the Windows exe (#4464).
+the PR for the frames. Not checked against the Windows exe (sa_modern#4464).
 
-**Left** (sub-issues of #4427): matfx's mesh still Android's for material alpha 0 and unlit material colour (#4615);
-no shader for point or spot lights (PC's game uses none on atomics); the side-by-side with the Windows exe (#4464).
+**Left** (sub-issues of sa_modern#4427): matfx's mesh still Android's for material alpha 0 and unlit material colour (sa_modern#4615);
+no shader for point or spot lights (PC's game uses none on atomics); the side-by-side with the Windows exe (sa_modern#4464).

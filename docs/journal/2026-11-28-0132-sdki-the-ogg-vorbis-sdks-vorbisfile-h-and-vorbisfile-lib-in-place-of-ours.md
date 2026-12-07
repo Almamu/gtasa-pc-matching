@@ -28,7 +28,7 @@
   - data-coverage is unchanged.
 - AEVorbisDecoder.h is read by AEStreamThread.cpp and AEUserRadioTrackManager.cpp too. `count-windows --reads` puts no
   count-fragile unit under it, and the build matches.
-- eax.h's 22 GUIDs equal the exe's 85eedc-85f03c byte for byte, last defined first. That's #4296's part: its branch
+- eax.h's 22 GUIDs equal the exe's 85eedc-85f03c byte for byte, last defined first. That's sa_modern#4296's part: its branch
   gets them from eax.h under `<initguid.h>`.
 - Don't import gen-asm.py from Python to test one function: it runs `main()` at import, which rewrites asm/.
 

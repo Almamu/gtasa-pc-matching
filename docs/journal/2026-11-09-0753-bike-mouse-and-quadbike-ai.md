@@ -1,8 +1,8 @@
 # 2026-11-09: CBike::ProcessControlInputs and CQuadBike::ProcessAI
 
-**Done:** `CBike::ProcessControlInputs` (`6be310`, #274), a draft since #1112 and one of the two left in Bike.cpp's chunk,
-matches with #1207's fix: the mouse is read through `CPad::GetAmountMouseMoved()` in the `!= 0.0f` tests and the products,
-with nothing else changed (the steering square stays a file `static`). `CQuadBike::ProcessAI` (`6ce460`, #280), free
+**Done:** `CBike::ProcessControlInputs` (`6be310`, sa_modern#274), a draft since sa_modern#1112 and one of the two left in Bike.cpp's chunk,
+matches with sa_modern#1207's fix: the mouse is read through `CPad::GetAmountMouseMoved()` in the `!= 0.0f` tests and the products,
+with nothing else changed (the steering square stays a file `static`). `CQuadBike::ProcessAI` (`6ce460`, sa_modern#280), free
 and never tried, matches from Android's text with PC's changes.
 
 **Learned:**

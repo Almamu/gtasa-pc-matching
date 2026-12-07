@@ -1,6 +1,6 @@
-# 2026-11-17: AddAudioEvent's LOADING_TUNE_START `break;` (#2830, notes only)
+# 2026-11-17: AddAudioEvent's LOADING_TUNE_START `break;` (sa_modern#2830, notes only)
 
-**Done** (#2830):
+**Done** (sa_modern#2830):
 
 - Tried to bring back Android's `break;` at the end of the LOADING_TUNE_START case in
   `CAEFrontendAudioEntity::AddAudioEvent` (4dd4a0) with no other invented change. Nothing matched, so the `return;`

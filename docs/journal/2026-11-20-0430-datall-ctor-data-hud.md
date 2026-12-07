@@ -1,4 +1,4 @@
-# 2026-11-20: datall, globals built by inline constructors, and the `.bss` of hud and Vehicle, PedAttractor's `.rdata` (#2746)
+# 2026-11-20: datall, globals built by inline constructors, and the `.bss` of hud and Vehicle, PedAttractor's `.rdata` (sa_modern#2746)
 
 **Done:**
 - **pathfind.cpp:** Android's `CNodeAddress EmptyNodeAddress;`. cl 13 folds CNodeAddress's inline constructor (it sets
@@ -18,7 +18,7 @@
   `bDisableRemoteDetonation`, `bDisableRemoteDetonationOnContact`, `m_bEnableMouseSteering`, `m_bEnableMouseFlying`,
   `m_nLastControlInput`, `m_aSpecialColVehicle`, `ms_forceVehicleLightsOff` and `s_bPlaneGunsEjectShellCasings`.
   - `gpClumpToAddTo` is the file's first `.bss` (c1cb58), not another file's, as dat3 had thought.
-  - Two unread runs are placeholders under #3299: the word at c1cb5c and the 12 bytes at c1cc20.
+  - Two unread runs are placeholders under sa_modern#3299: the word at c1cb5c and the 12 bytes at c1cc20.
   - Android's four zero CVectors (`s_TornadoGunPos`, `s_SeaSparrowOrdnancePos`, `s_TornadoOrdnancePos`,
     `s_RCBaronOrdnancePos`) were defined next to their uses. They now go in the block too. cl puts a zero CVector
     with a folded constructor after the plain globals, in definition order, not last to first.
@@ -32,7 +32,7 @@
 - **The second sweep**, with the trailing-comment fix, went over the 41 files the first one hadn't fixed. hud.cpp was
   the only new one.
 - **conversations.cpp's and ProjectileInfo.cpp's `.CRT$XCU` entries** (8a4160, 8a5954) and their `.rdata` header
-  constants (8594a0, 872bdc) are the original's since #3519, which included Camera.h first, so data-rows.py placed them
+  constants (8594a0, 872bdc) are the original's since sa_modern#3519, which included Camera.h first, so data-rows.py placed them
   too.
 
 **Gates:** see the pull request. data-coverage.py on 8b0984c97 before and after: `.bss` 0xd4d60 bytes in 87 files to 0xd3c80 in 85, `.rdata` 0x175e in 79 to 0x15e2 in 75, `.data` 0x1e87 in 60 to 0x1e17 in 55.

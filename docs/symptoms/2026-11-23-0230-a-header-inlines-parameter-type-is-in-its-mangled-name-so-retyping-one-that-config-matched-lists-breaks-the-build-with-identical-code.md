@@ -7,7 +7,7 @@ the code doesn't change. Even so, build.py and try-func fail and say the functio
 
 **Try:** look for the inline's row under `config/matched/`. cl 13 writes an out-of-line COMDAT copy of a header inline
 into some object, and the matched row names that copy by its mangled name. The parameter types are part of the mangled
-name, so a retyped inline is a different symbol and the row no longer finds it. lds15 (#3870) renamed
+name, so a retyped inline is a different symbol and the row no longer finds it. lds15 (sa_modern#3870) renamed
 VehicleModelInfo.h's `eVehicleType` to the DWARF's `VehicleType` (VehicleModelInfo.h:19-20, DWARF
 VehicleModelInfo.h:104). The rename was free, as no matched symbol has the enum in its name. lds15 couldn't also give
 `SetVehicleClass` its DWARF parameter type `VehicleType`. `config/matched/Game/Core/FileLoader_overlay.csv:24` holds

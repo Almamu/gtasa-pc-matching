@@ -13,4 +13,4 @@ fallback is the same vector. Our `CPlaceable::GetUp` wrote `return CVector(0.0f,
 `CVector GetUp() const { return CVector(0.0f, 0.0f, 1.0f); }` and its `CPlaceable::GetUp` returns
 `m_transform.GetUp()`. With both, Camera.obj emits `?GetUp@CSimpleTransform@@QBE?AVCVector@@XZ`, it matches 50e400, and
 `CPlaceable::GetUp`'s copy and every caller that inlines it stay the same. Placeable.h is in nearly every file, though, and
-the new declaration flips ProcessArrestCamOne's pad (#2205).
+the new declaration flips ProcessArrestCamOne's pad (sa_modern#2205).

@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** a function matches only with some of Android's early `return x;` written as `goto` to the last `return x;`.
 Each early return is a read of `x` in its own block, so `x` gets a register, where the original keeps it in its slot and
 gives the register to something else. `CTaskComplexFollowPedFootsteps::ControlSubTask` (695090) needed two such gotos
-(#2691): `pNewSubTask` took ebx and the constant 1 the original keeps there went.
+(sa_modern#2691): `pNewSubTask` took ebx and the constant 1 the original keeps there went.
 
 **Try:** if the paths that return early are exactly the ones that leave a variable at its starting value, let them fall
 through and test that variable at the end. In 695090, both early returns leave `newTaskType` at `TASK_NONE` and every

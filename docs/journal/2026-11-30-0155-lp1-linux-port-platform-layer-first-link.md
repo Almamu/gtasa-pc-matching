@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port, phase 1: the platform layer and a first link (lp1, #4427)
+# 2026-11-30: Linux port, phase 1: the platform layer and a first link (lp1, sa_modern#4427)
 
 **Done:**
 
@@ -41,8 +41,8 @@
 **Decided:**
 
 - clang is the port's compiler. gcc's four failures are TaskSeekEntity.h's, and its headers are count-fragile.
-- `PLATFORM_LINUX` stays the port's OS switch. The CMake build also defines #4421's `GTA_PORT` (x64's request on
-  #4427), for the portable, architecture-dependent forms: pointer-wide ids and the pools' slot checks, which hold on
+- `PLATFORM_LINUX` stays the port's OS switch. The CMake build also defines sa_modern#4421's `GTA_PORT` (x64's request on
+  sa_modern#4427), for the portable, architecture-dependent forms: pointer-wide ids and the pools' slot checks, which hold on
   i386. The compat header gives gnu++98 a `static_assert` for them.
 
 **Next:**

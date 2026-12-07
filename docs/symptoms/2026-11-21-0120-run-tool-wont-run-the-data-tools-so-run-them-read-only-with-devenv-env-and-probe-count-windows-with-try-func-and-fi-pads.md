@@ -6,7 +6,7 @@ Family: tools
 `data-coverage.py` and `count-windows.py`. It only runs build.py, try-func.py, check-relocation.py, report.py,
 gen-units.py, dual.py, make-patch.py, il-dump.py, logging-cl.py and the deps scripts.
 
-**Try:** the read-only ones don't need Wine: datA (#3640) and datB (#3642) ran `data-map.py` and `data-coverage.py`
+**Try:** the read-only ones don't need Wine: datA (sa_modern#3640) and datB (sa_modern#3642) ran `data-map.py` and `data-coverage.py`
 with plain `python3` from the worktree, with the devenv environment (run-tool's `devenv.env`) sourced. `data-rows.py`
 writes the tree, so they did by hand what its `--grow` does: move the row to the section's first symbol, put the asm's
 labels on the new base in config/labels, delete the asm file and drop the old start's entry from config/link.txt

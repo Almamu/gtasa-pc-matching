@@ -12,4 +12,4 @@ Family: floats
 **Try:** the sum without the macro: `vec.x * vec.x + vec.y * vec.y + vec.z * vec.z` (written z, y, x it's the same
 code). The SDK's `RwV3dDotProductMacro` brackets `(x*x + y*y) + z*z`, a `paren` that stops cl flattening the three
 terms into one sorted list (docs/decompiling.md, operand order), so the first two are ordered apart from the third.
-The original's expression had no such bracket. FAKEMATCH #2159, as Android's source has the macro.
+The original's expression had no such bracket. FAKEMATCH sa_modern#2159, as Android's source has the macro.

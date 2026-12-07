@@ -27,15 +27,15 @@ is charged its size, 40 or less is free, and each call statement adds 4 to the c
 
 Seen in:
 - d3d9convrt.c's palette helper of _rwD3D9ImageFindFormat (7ffff0) and d3d9dxttex.c's two DXT1 helpers (81e720): plain
-  statics, same bytes (#2547).
-- _rwD3D9RenderStateOpen/Reset (7fcac0, 7fd100, #2167): their 237-node shared start had to be one `__inline`. Split per
+  statics, same bytes (sa_modern#2547).
+- _rwD3D9RenderStateOpen/Reset (7fcac0, 7fd100, sa_modern#2167): their 237-node shared start had to be one `__inline`. Split per
   cache, as d3d9device.c clears its own, the four plain statics are 97, 97, 21 (free) and 55, leaving Open's budget at
   1295 where its sixteen RwD3D9SetRenderState expansions need 1287 to 1291 (a 76-node callee is expanded while the
   budget is 76 or more). Each `return TRUE;` costs 3 (2 + the constant), so as RwBool functions they're 100, 100, 24
   and 58 and Open's budget is 1290: same bytes. A closing `return;` costs 1 (1292, one expansion too many). Those
   returns are read by no caller and d3d9device.c's out-of-line D3D9ClearCacheShaders/Matrix are void, so they only
   steer the budget; other mixes fit too (only two returning TRUE, Open's test bare: same bytes, aud58). The split and
-  its returns stay FAKEMATCH #2167.
+  its returns stay FAKEMATCH sa_modern#2167.
 
 An expanded body isn't quite its statements written out, which is how the bytes can still show that a function was
 there: its labels are numbered when the caller is compiled, its call refers to the arguments right to left
@@ -47,8 +47,8 @@ pushed at its entry, after the caller's early returns, and in the prologue when 
 block. But VC6 also pushes written-out code's callee-saved registers after an early return. A loop written after
 `if (k == 0) return -1;`, in a block or not, pushes ebp and esi after the return exactly as the same loop as a
 once-called static does, and _rwD3D9DecompressDXT1 with DecodeColorBlockDXT1 written out still pushes ebx, ebp and edi
-after its `yblocks` test (aud58, #4133). Only the labels, the argument order, the `$T` parameters and the frame regions
+after its `yblocks` test (aud58, sa_modern#4133). Only the labels, the argument order, the `$T` parameters and the frame regions
 tell an expanded copy from text
 ([11-25-1543](2026-11-25-1543-vc6-pushes-callee-saved-registers-after-an-early-return-in-written-out-code-too-so-only-labels-argument-order-t-parameters-and-frame-regions-show-an-expanded-copy.md)),
-and #2167's split has none of them
+and sa_modern#2167's split has none of them
 ([11-25-1543 (budget)](2026-11-25-1543-an-inline-budget-that-fits-shows-a-shared-start-was-out-of-line-but-not-how-many-functions-it-was-or-what-they-return.md)).

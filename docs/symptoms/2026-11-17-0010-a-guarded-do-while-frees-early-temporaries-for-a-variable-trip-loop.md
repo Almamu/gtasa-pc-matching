@@ -9,7 +9,7 @@ way round (one late for two early, symptom 2026-11-16-2305).
 
 **Try:** free early slots AFTER the statement, where the late temporaries don't matter: early pools are numbered for the
 whole function, and the late pools start after all of them. A `for` loop with a constant trip count can be written as a
-do-while (#2961). One with a variable count can be written as `i = 0; if (n > 0) { do { ... i++; } while (i < n); }`,
+do-while (sa_modern#2961). One with a variable count can be written as `i = 0; if (n > 0) { do { ... i++; } while (i < n); }`,
 which cl 13 compiles to the for loop's bytes, entry test included, and which still frees early temporaries. In
 `CMenuManager::PrintMap` (575130) the legend's `for (i = 0; i < CRadar::MapLegendCounter; i++)` written that way gave
 the two early slots that a fifth bracket ahead of the section test needed. The other legend loop

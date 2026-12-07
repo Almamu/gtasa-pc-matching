@@ -1,6 +1,6 @@
 # 2026-11-07: AEScriptAudioEntity.cpp
 
-**Done:** 15 functions of #129, with `CAudioManager__isWavLoaded` from #128, which is `GetMissionAudioLoadingStatus`. Two
+**Done:** 15 functions of sa_modern#129, with `CAudioManager__isWavLoaded` from sa_modern#128, which is `GetMissionAudioLoadingStatus`. Two
 drafts: `ProcessMissionAudioEvent`, and `PlayLoadedMissionAudio`, which matches byte for byte.
 
 **Learned:** the label on 0x4EBF60 doesn't name what's there, so `try-func.py` refuses any call to it from a function with the

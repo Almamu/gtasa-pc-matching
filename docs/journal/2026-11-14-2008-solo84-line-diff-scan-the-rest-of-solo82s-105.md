@@ -1,7 +1,7 @@
 # 2026-11-14: solo84, the rest of solo82's line-diff hunks
 
 **Done**
-- Re-ran `tools/line-diff-fixup.py` on main over the 105 functions solo82's scan left with hunks of ours alone (#2507), and
+- Re-ran `tools/line-diff-fixup.py` on main over the 105 functions solo82's scan left with hunks of ours alone (sa_modern#2507), and
   read the 75 it hadn't, against Android's text, the original's rows (`tools/lines.py --cols`) and its locals.
 - Switched to the original's form (each matches alone, and the full build does):
   - `CHeli::ProcessControl` (6c7050): the three `a = b = GetTimeInMilliseconds()` as two lines, the 41-character member
@@ -36,13 +36,13 @@
   - `CHud::DrawFadeState` (58d580): two `if`s for the clamp (2596 and 2597 each have the operand at 6 and the compare at 12;
     an `else if` would put them at 11). Android's MAX/MIN is 4 bytes off.
 - Tagged, as the original's form doesn't match:
-  - #2371: `CPlane::PreRender`'s three angles, which the original sets in `fAngle` on lines of their own (1071-2285 bytes).
-  - #2504: `GetTextureCorners` (584d90) and `SetupRadarRect`: `ty = 11 - y` and the 3000 taken off at each corner, as the
+  - sa_modern#2371: `CPlane::PreRender`'s three angles, which the original sets in `fAngle` on lines of their own (1071-2285 bytes).
+  - sa_modern#2504: `GetTextureCorners` (584d90) and `SetupRadarRect`: `ty = 11 - y` and the 3000 taken off at each corner, as the
     original (3294's rsb) and Android have it, are 107 and 86 bytes off, so the 3000 stays folded into `tx` and `ty`.
-  - #1766: `CEntity::LivesInThisNonOverlapSector` (533050), the bracket round each midpoint (57 bytes without). The
+  - sa_modern#1766: `CEntity::LivesInThisNonOverlapSector` (533050), the bracket round each midpoint (57 bytes without). The
     original's rows there are all at column 19, so it called a macro that brackets its argument; its name isn't known.
-  - #2514 (new, a local the DWARF has that ours leaves out): `CPed::ProcessEntityCollision`'s `fOldZ` (3814), 4 bytes.
-  - #2515 (new, conditions and returns joined otherwise than the original's rows): `IsScanPermitted` (603a30), 159 bytes.
+  - sa_modern#2514 (new, a local the DWARF has that ours leaves out): `CPed::ProcessEntityCollision`'s `fOldZ` (3814), 4 bytes.
+  - sa_modern#2515 (new, conditions and returns joined otherwise than the original's rows): `IsScanPermitted` (603a30), 159 bytes.
 
 **Learned**
 - A clamp's two `if`s and an `if`/`else if` give cl the same bytes, and so do `x / r * 2` and `2 * x / r`: the rows'
@@ -58,7 +58,7 @@
   original's, where Android has `MAX` (2 bytes off). `CRadar::GetRadarTraceColour`: one row per case at the `if`, so ours.
 - `CRadar::AddBlipToLegendList`'s ternary: the switch became a table, its lines have no rows.
 - `CTrain::ProcessControl` (6f86a0): its `WheelHeight` lines aren't the original's (1285-1286 add the limit on WheelHeight's
-  line; every two-line form is 2136-2140 bytes off), but zsrv's #2513 holds the function, so it isn't tagged here.
+  line; every two-line form is 2136-2140 bytes off), but zsrv's sa_modern#2513 holds the function, so it isn't tagged here.
 - The rest are mobile changes (HUD_X, GetDriverViewMult, ReduceVehicleDamage, the GetCarGunFired arguments), PC-only code
   (CReplay, nvc, the pad help messages) or pairs line-diff mismatched.
 

@@ -1,6 +1,6 @@
-# 2026-11-29: #3736 (rdx) Radar's `.rdata`: under the empty `.pch`, with specialfx.h at Android's place
+# 2026-11-29: sa_modern#3736 (rdx) Radar's `.rdata`: under the empty `.pch`, with specialfx.h at Android's place
 
-**Asked (the maintainer, #3736):** Radar.obj's `.rdata` at 8665c0, the last data difference that doesn't depend on
+**Asked (the maintainer, sa_modern#3736):** Radar.obj's `.rdata` at 8665c0, the last data difference that doesn't depend on
 code order. Radar's 16-byte header-constant block (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50,
 COLMISSIONMARKER) comes ahead of RadarBlipSpriteFilenames' strings, and the original has it after them, at 86695c
 (dat, docs/journal/2026-11-27-2043-dat-*). fea found that Radar.cpp in EMPTY_PCH_UNITS stopped the build matching
@@ -12,7 +12,7 @@ COLMISSIONMARKER) comes ahead of RadarBlipSpriteFilenames' strings, and the orig
   it before Maths.h, PlayerPed.h and Heli.h. With it there, COLMISSIONMARKER is defined after handlingMgr.h's two
   constants, so it comes last in the block. That was fea's 866960.
 
-#4361's tagged Pad.h line in Radar.cpp is no longer needed. Under the empty `.pch` nothing precompiled holds
+sa_modern#4361's tagged Pad.h line in Radar.cpp is no longer needed. Under the empty `.pch` nothing precompiled holds
 GETTIMEINMILLISECONDS or CalculateCachedSinCos. Pad.h is still needed for PC's mouse reads, so it's now an untagged line
 after Game.h.
 
@@ -20,7 +20,7 @@ Needs the user's ruling, because it adds an entry to EMPTY_PCH_UNITS. The PR is 
 
 ## Numbers (main 243b43836, `m.sh`)
 
-| | main | Radar in EMPTY_PCH_UNITS + specialfx.h moved (A) | A, and #4361's Pad.h line dropped (C, the PR) |
+| | main | Radar in EMPTY_PCH_UNITS + specialfx.h moved (A) | A, and sa_modern#4361's Pad.h line dropped (C, the PR) |
 |-|-|-|-|
 | build.py | matches | matches | matches |
 | `.rdata` in place (link7 `--compare`) | 0x47b1f (99.68%), first miss 8665c0 Radar | 0x47e72 (99.96%), first miss 896a2c TaskAnims | same as A |
@@ -29,7 +29,7 @@ Needs the user's ruling, because it adds an entry to EMPTY_PCH_UNITS. The PR is 
 | `.bss` (bssdump, 473 objects) | - | 0 differ | 0 differ |
 | SecuROM refusals | 14 | 14 | 14 |
 
-On main 5b06bb15b (after #4376-#4378), measured again after the rebase:
+On main 5b06bb15b (after sa_modern#4376-#4378), measured again after the rebase:
 
 | | main 5b06bb15b | this PR |
 |-|-|-|
@@ -71,10 +71,10 @@ then the same header as text (/FI).
 
 ## Left / leads
 
-- script9's #4010 FAKEMATCH (the COLMISSIONTUBE/TORUS pair) has the same cause. s9p showed that script9 parsing
+- script9's gtasa-windows-matching#17 FAKEMATCH (the COLMISSIONTUBE/TORUS pair) has the same cause. s9p showed that script9 parsing
   specialfx.h's definitions itself gives Android's text. That could work the same way, with script9.cpp under the
   empty `.pch`, but it wasn't tried. It's not in this claim, and it's another list entry.
-- Frontend_PC.cpp's #4361 line stays. fea's E2 has numbers for it under the empty `.pch`.
+- Frontend_PC.cpp's sa_modern#4361 line stays. fea's E2 has numbers for it under the empty `.pch`.
 
 ## Kit
 

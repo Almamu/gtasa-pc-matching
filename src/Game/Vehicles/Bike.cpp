@@ -169,7 +169,7 @@ CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Bike.cpp has 178 of their 182 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // The bare ints: the wheel line subscripts are Bike.h's layout (the front wheel's lines 0 and 1, the rear's 2 and 3),
 // the siren's colours cycle over 512 milliseconds, and the rest (collision retries, wheel particle bits, timer
 // masks) are one-off values Android writes as literals too.
@@ -899,10 +899,10 @@ void CBike::ProcessBuoyancy()
 // PC's: it returns during a replay's playback, uses its own tweak values and literals in places, clamps the burst
 // wheel's lean with BURST_GRIP_MULTIPLIER, and skids its wheels with fTestSkidMult2 on hard and loose ground and
 // fTestSkidMult1 on roads. Notes from the draft passes: the frame takes fSteerLimitNotSkid's product assigned to
-// fAdhesiveLimit itself (backed: libGTASA's location list for fAdhesiveLimit, #2155, untagged in #2777); Android's
+// fAdhesiveLimit itself (backed: libGTASA's location list for fAdhesiveLimit, sa_modern#2155, untagged in sa_modern#2777); Android's
 // `*= 1.0f / (1.0f + ...)` turn resistance ends a capped scheduler region at `sub esp, 12`; the static frames'
 // `!bSkipPhysics` is always true there, but it keeps their CVector operators out of line; the ratio loop counts with a
-// uint16 in a block of its own (an int gets it unrolled). Was FAKEMATCH #2345, eight unused locals, now eight named
+// uint16 in a block of its own (an int gets it unrolled). Was FAKEMATCH sa_modern#2345, eight unused locals, now eight named
 // limits (the original has about that many more numbered symbols: they fix fDotProd's x term and the length; the
 // DWARF's fSpeedMag in the wheelie arm is another; seven before vecOrigMoveSpeed's declaration took the line table's
 // one-line form, jnt 2026-11-19). (padcheck, 2026-11-16) Android's unset `float fMoveSpeedMag;` (libGTASA 2387, no
@@ -920,7 +920,7 @@ void CBike::ProcessControl()
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
     uint32 nBikePCFlags = 0;
     int32 i;
-    // The bike's limits as named constants (fmb, 2026-11-24; was FAKEMATCH #2345's eight unused locals): the original
+    // The bike's limits as named constants (fmb, 2026-11-24; was FAKEMATCH sa_modern#2345's eight unused locals): the original
     // numbers eight more locals here (8 with vecOrigMoveSpeed declared on one line as the line table has it, 7 with it
     // split; 0-7 and 9-14 differ)
     const float fMinGroundNormalZ = 0.35f;          // a contact normal's z above this is ground
@@ -1201,7 +1201,7 @@ void CBike::ProcessControl()
 
         float ratio;
         // a 16-bit count in a block of its own, as the original's loop isn't unrolled and the next ones count with an int
-        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
+        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3489).
         // libGTASA's DWARF has no counter here: its only uint16 i is the one declared below (2318),
         // ahead of the speeds loop, and ratio's loop counts with the function's i in Android's text. With that loop
         // (or with this counter in the for, no block) cl's code differs from +3f or +91 at 0-16 unused ints (jnt2)
@@ -1725,7 +1725,7 @@ void CBike::ProcessControl()
                 fSideForce = m_fSteerAngle / (pHandling->fSteeringLock * PI / 180.0f) * CTimer::GetTimeStep() * -0.004f;
             else if (m_nPhysicalFlags.bInfiniteMass)
             {
-                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2443).
+                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2443).
                 // split; libGTASA declares vecTempSpeed and inlines its operator- on one line
                 // (2894), Android's `CVector vecTempSpeed = vecOrigMoveSpeed - m_vecOldSpeedForPlayback;`. With it
                 // (and vecOrigMoveSpeed's one line): 0-14 unused ints all differ, the nearest 10 (8 bytes off at +1561),
@@ -2635,7 +2635,7 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
 }
 
 // PC's: Android's stoppie and drowning knock-offs aren't here, and the mouse can steer and lean the bike. The mouse is
-// read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (#1207): reading
+// read through CPad::GetAmountMouseMoved(), as CAutomobile::ProcessControlInputs does (sa_modern#1207): reading
 // NewMouseControllerState.m_AmountMoved directly loads the products' operands the other way round
 void CBike::ProcessControlInputs(uint8 CtrlNum)
 {

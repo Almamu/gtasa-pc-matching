@@ -9,7 +9,7 @@ either way, so nothing in the build shows the difference.
 
 **Try:** read the shape from two numbers. D is the DIE's `decl_line`. R is the row of the instruction just before the
 local's first range starts, or the inlined call's `call_line` when that instruction is inlined. A row on D with R == D
-means an initialiser. No row on D and R > D means a bare declaration and a later assignment. shp (#3960) ran this over
+means an initialiser. No row on D and R > D means a bare declaration and a later assignment. shp (sa_modern#3960) ran this over
 every accepted cl 13 function mapped to libGTASA, about 9,500 functions and 30,000 locals (kit and outputs in
 `~/.cache/gtasa-pc/fm/shp/`). A candidate landed only when all four of these held:
 
@@ -43,7 +43,7 @@ Two limits came out of it:
 - **A copy initialiser emits nothing on its own line.** `T x = y;`, and a cast of `y`, give no instruction on D, so a
   missing row on D says nothing about the form. `CClothesBuilder::PreprocessClothesDesc`'s `compToChange` (DIE 490)
   has no row on 490, and the next row is 491:7, an `if(`. Ours, `int32 compToChange = k;` (ClothesBuilder.cpp:490),
-  already fits. So the "no row on D" reading needs check 1: aud36 (#3969) confirmed that for cheat's `i`,
+  already fits. So the "no row on D" reading needs check 1: aud36 (sa_modern#3969) confirmed that for cheat's `i`,
   IsAtomicVisible's `sphere` and AddProjectile's `TempActiveCam`, Android's initialisers do put a row on D under r15c,
   so the missing row there is evidence.
 - **R-D from a splice is necessary but not sufficient.** The columns decide. Three `AffectsPed` functions in Events.cpp
@@ -58,7 +58,7 @@ This is the tree-wide form of vlt's first rule, which found a separate assignmen
 Declaration order and place are in
 [11-23-1015](2026-11-23-1015-declare-locals-in-the-order-and-place-libgtasas-decl-lines-and-scopes-show-not-in-the-die-order-of-a-one-line-declaration.md).
 
-**Round 3 (shp3, #3974).** shp3 took the leads shp2 (#3968) left and spliced each candidate with the exact text it then
+**Round 3 (shp3, sa_modern#3974).** shp3 took the leads shp2 (sa_modern#3968) left and spliced each candidate with the exact text it then
 landed. Five locals in five functions changed, all with the same cl 13 bytes:
 
 - `CAnimManager::AddAnimationAndSync` (4d3b30): `pAnimBlendClump` (DIE 404, no row on 404) has its load on 410:20.
@@ -103,7 +103,7 @@ list isn't always a literal `= true` store, and
 [11-23-1432](2026-11-23-1432-a-const-value-0-on-a-flag-assigned-a-calls-result-is-clang-dropping-the-range-and-a-0-then-1-list-can-be-a-literal-true-store-or-b-equals-x-or-y-so-splice-before-converting.md)
 now says how to tell.
 
-**Round 4 (flt, #3982): bare declarations in the fleet's folders.** flt re-ran shp's fleet candidates (shp's
+**Round 4 (flt, sa_modern#3982): bare declarations in the fleet's folders.** flt re-ran shp's fleet candidates (shp's
 `differ.json`, 30 of them) through shp's splice with tab indents. Five gave libGTASA's R-D exactly, and two landed, each
 now a bare declaration and an assignment on the next line, with the same bytes (rows and lists re-read):
 

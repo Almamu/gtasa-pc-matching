@@ -14,7 +14,7 @@ first pool only holds 31 symbols, numbered at their first reference in the IL: t
 named floats and eighteen CRect and CRGBA temporaries) fill it, so `fOffsetx`, declared in the third branch, is `$644`
 (5080) and beats the temporary. Referred to before those branches it's `$4` (0080) and the temporary goes first, as in
 the original. Here that's `float fOffsetx = 0.0f, fOffsety = 0.0f;` at the function's top (dead stores, which cl drops),
-a FAKEMATCH (#2197): what the original had ahead of them isn't known, only that their numbers were under 582.
+a FAKEMATCH (sa_modern#2197): what the original had ahead of them isn't known, only that their numbers were under 582.
 
 The frame then needed the offsets below both halves (10h, 14h, then 18h, 1Ch), with all four at 6 references. The list
 orders equal counts by where each reaches its count, which gives half, offset, half, offset; the original's order needs 7

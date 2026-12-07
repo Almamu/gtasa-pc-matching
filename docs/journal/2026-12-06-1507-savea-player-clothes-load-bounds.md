@@ -1,6 +1,6 @@
 # 2026-12-06: POOLS' load bounds the player's clothes and wanted level (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **PC.** `CPlayerPedDataSaveStructure::Extract` copies the player's clothes description (10 model keys, 18 texture keys) and wanted level from the save. When the player is dressed, `CClothesBuilder::RequestGeometry` and `RequestTexture` look each key up in player.img's directory and request whatever `FindItem` left in `posn` and `size` even when it found nothing, so a key that isn't there streamed garbage and `BlendGeometry` crashed on a clump with no atomics.
 

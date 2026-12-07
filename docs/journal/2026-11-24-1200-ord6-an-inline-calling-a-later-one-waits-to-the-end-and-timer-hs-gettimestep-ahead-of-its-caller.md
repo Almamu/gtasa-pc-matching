@@ -1,11 +1,11 @@
-# 2026-11-24: #3750 (ord6) an inline calling a later one waits to the end, and Timer.h's GetTimeStep ahead of its caller
+# 2026-11-24: sa_modern#3750 (ord6) an inline calling a later one waits to the end, and Timer.h's GetTimeStep ahead of its caller
 
 **Asked:** find what holds the ~414 functions still out of place, diagnosis first. ord5 found that no amount of extra
 IL frees Camera.cpp, Events.cpp, Vehicle.cpp, World.cpp, TaskAttack.cpp and the rest. Take two or three units
 (Camera.cpp, Events.cpp, TaskPlayer.cpp's ProcessPlayerWeapon), find exactly what each held function waits for and what
 releases it, write the rule down, and apply it where an allowed source change follows from it.
 
-**Baseline:** 208c7f645, `matches`, `link7.py --compare` 416 of 11810 in 121 objects (414 in 119 with #4077). A scratch
+**Baseline:** 208c7f645, `matches`, `link7.py --compare` 416 of 11810 in 121 objects (414 in 119 with sa_modern#4077). A scratch
 `sweep.py` over the game's cl 13 units gives 403.
 
 ## Notes as I go
@@ -21,7 +21,7 @@ releases it, write the rule down, and apply it where an allowed source change fo
   later inline itself. In Events.cpp, 2,800 lines in, `v->Magnitude()` waits and `Magnitude2D()` doesn't. Written up in
   docs/symptoms/2026-11-24-1058-*.
 - *Census.* The scratch `fwd.py` over our headers and over Android's finds 39 such calls in ours. Android's headers have
-  all but six. CTimer's is #3751's form. The other five carry DWARF-cited comments: CWeapon's and CAnimNameDescriptor's
+  all but six. CTimer's is sa_modern#3751's form. The other five carry DWARF-cited comments: CWeapon's and CAnimNameDescriptor's
   constructors, CPlaceable::SetOrientation (GetPosition defined after the class), CAcquaintance and CPPTriPlantBuffer.
   fwd.py misses overloads. Our SetPosition(const CVector &) comes ahead of SetPosition(x, y, z), where Android has it
   the other way.
@@ -33,7 +33,7 @@ releases it, write the rule down, and apply it where an allowed source change fo
   - GetTimeStep ahead of GetTimeElapsedInMilliseconds: 378 against 403, with hud.cpp 3 to 0 and its function-local
     statics back in the original's order after its reorder. The original has three callers in place that nothing else
     holds: CIdleCam::ProcessIdleCamTicker (Camera.cpp), PlayerControlFighter (TaskPlayer.cpp) and
-    CTaskSimpleChoking::ProcessPed (TaskAttack.cpp). Kept. #3751's call through GetTimeStep stays, so the bytes are the
+    CTaskSimpleChoking::ProcessPed (TaskAttack.cpp). Kept. sa_modern#3751's call through GetTimeStep stays, so the bytes are the
     same.
 - *TaskPlayer.cpp's ProcessPlayerWeapon* (the third function in the original) waits for Placeable.h's GetPosition and
   GetForward. Placeable.h isn't in the precompiled header's closure, so the unit parses it itself, and its inlines call
@@ -70,7 +70,7 @@ releases it, write the rule down, and apply it where an allowed source change fo
 | TaskSecondary.cpp | 1 | 2 | Timer.h, the reorder's best |
 
 Every changed unit's `.bss` has main's name order. `link7.py --compare` on 9a95fa925 with this: 387 of 11810 functions
-out of place in 114 objects, against 414 in 119 after #4077 (sweep: 374 against 400 on 9a95fa925).
+out of place in 114 objects, against 414 in 119 after sa_modern#4077 (sweep: 374 against 400 on 9a95fa925).
 
 ## Learned
 

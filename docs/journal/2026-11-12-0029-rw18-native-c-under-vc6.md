@@ -2,8 +2,8 @@
 
 **Done**
 - `_rpGeometryNativeWrite` (7637f0), `_rpWorldSectorNativeWrite` (763f20) and `_rpWorldSectorNativeRead` (7641c0)
-  match. All four `#440` do/whiles of native.c are `for` loops again, as nrw2 found on #348, which closes #440: with them
-  the writes' "product order" difference is gone. The reads take nrw3's index-read form (#348) and leave the vertex
+  match. All four `sa_modern#440` do/whiles of native.c are `for` loops again, as nrw2 found on sa_modern#348, which closes sa_modern#440: with them
+  the writes' "product order" difference is gone. The reads take nrw3's index-read form (sa_modern#348) and leave the vertex
   stream loop with `failed = TRUE; break;` where they returned.
 
 **Learned**

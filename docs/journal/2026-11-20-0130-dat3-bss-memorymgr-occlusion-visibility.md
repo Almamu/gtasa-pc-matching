@@ -1,4 +1,4 @@
-# 2026-11-20: dat3, `.bss` of MemoryMgr, occlusion and VisibilityPlugins (#2746)
+# 2026-11-20: dat3, `.bss` of MemoryMgr, occlusion and VisibilityPlugins (sa_modern#2746)
 
 **Done:** three sections defined in the original's order and placed by `data-rows.py bss`, with two header-constant
 sections that came out right on main: script7.cpp (a957ac) and Trailer.cpp (c1cb18). 0x60c0 bytes and three asm files
@@ -7,7 +7,7 @@ went. No header changes.
   - Android's `m_bMallocHintDebugging`, `m_minLargeAllocation`, `m_largeAllocation` and `m_idCapture` are defined. They
     are the 16 bytes at c87b20, between `m_id` and `m_blocksUsed`. Nothing reads them, so their order among themselves
     isn't known.
-  - `memoryMgrUnreferencedWord` is a placeholder for c87b10 under #3299. The section is 8-aligned for `gMainHeap`
+  - `memoryMgrUnreferencedWord` is a placeholder for c87b10 under sa_modern#3299. The section is 8-aligned for `gMainHeap`
     (c87b40), so it starts there, 4 bytes ahead of `m_pBlockArray`.
   - MemoryHeap.cpp's row gives up those 4 bytes of its fill (12 to 8), and the asm file now starts at c87b10.
 - **occlusion.cpp** (c73ca0-c799b0):

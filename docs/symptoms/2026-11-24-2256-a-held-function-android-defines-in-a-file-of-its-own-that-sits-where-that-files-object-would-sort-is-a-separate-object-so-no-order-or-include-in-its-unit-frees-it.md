@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a unit has one to three functions out of the original's place (`link7.py --compare`), and nothing in the
-unit moves them. ordz (#4101, #3750) searched all 65 of the game's non-fragile cl 13 units with one to three out of
+unit moves them. ordz (sa_modern#4101, sa_modern#3750) searched all 65 of the game's non-fragile cl 13 units with one to three out of
 place, on 62feace51:
 
 - `reorder.py --rounds 2 --time 240` (ord7 used 90 seconds) found no better order in any of them;

@@ -1,11 +1,11 @@
-# 2026-11-24: #3750 (ord2) matrix.h ahead of TxdStore.h in the precompiled header
+# 2026-11-24: sa_modern#3750 (ord2) matrix.h ahead of TxdStore.h in the precompiled header
 
-**Asked:** the second pass on the 565 functions out of place after #3997: what the original's precompiled header held
+**Asked:** the second pass on the 565 functions out of place after sa_modern#3997: what the original's precompiled header held
 and in what order, measured on the functions that wait for a precompiled inline (about 441 by ord's split), and why
 reorder.py's model and the compiles disagree on the rest (Population.cpp, pickups.cpp, TaskBasic.cpp, TaskFlee.cpp,
 taskallocator.cpp, Vehicle.cpp).
 
-**Baseline** (c23477108, then 16d402297 after cpy4's #4009, both built in this worktree, `matches`): `link7.py
+**Baseline** (c23477108, then 16d402297 after cpy4's sa_modern#4009, both built in this worktree, `matches`): `link7.py
 --compare` 565 of 11810 functions out of place in 136 objects. pch3's `sweep.py` (every game cl 13 unit compiled under
 a candidate list given by `GTASA_PCH_FILE`, its own functions out of place as link7 counts them, and its `.bss`)
 counts 552 in the game's units (the other 13 are RenderWare's VC6 files).
@@ -73,7 +73,7 @@ counts 552 in the game's units (the other 13 are RenderWare's VC6 files).
 the original's 279 to 280 of 333; `.data` 215 of 216, `.bss` 239 of 241 and 0 COMDATs from a misplaced run, as main
 (16d402297, measured in this worktree).
 
-Rebased on 27423afb7 (lnk7's #4014 and llx's #4013, which touch TaskJumpFall.cpp and TaskSecondary.cpp too): 529 in
+Rebased on 27423afb7 (lnk7's sa_modern#4014 and llx's sa_modern#4013, which touch TaskJumpFall.cpp and TaskSecondary.cpp too): 529 in
 131 again. Gates on that tree: build.py `matches` (23343eaae1b8ec10, the patched exe's sha256 equal to
 config/gta_sa_patched.sha256), try-func --all 0 failed, `--nonmatching --link-only` built, check-relocation 0 bytes
 differ with no pointer to explain them, `link7.py --nonmatching --check` exit 0, gen-ide.py --check exit 0,

@@ -7,7 +7,7 @@ the whole tree after the kits or main moved on, and to see only what's new since
 
 **Try:** run them as one driver. The four sweeps (inl2's isweep2, arg's asweep, loc's lsweep, dst's dsweep) read the
 same r15c splice of our function into Android's file, byte for byte, so one compile per function serves all four: rsw
-(#3558, `fm/rsw/kit/csweep.py`, Android's file compiled once per worker per file) did all 17,042 matched `src/Game`
+(sa_modern#3558, `fm/rsw/kit/csweep.py`, Android's file compiled once per worker per file) did all 17,042 matched `src/Game`
 functions in about 20 minutes at 26 jobs, not four times that. Then compare each output with the union of every earlier
 run's (`fm/**.jsonl`), keyed by things that don't move when our text does: kind and callee for inlined calls, the
 chain, names and kinds for arguments, the item and its scope by libGTASA's line for locals, name, libGTASA's line and

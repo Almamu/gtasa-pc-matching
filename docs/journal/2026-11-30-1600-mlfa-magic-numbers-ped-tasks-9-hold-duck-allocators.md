@@ -1,9 +1,9 @@
-# 2026-11-30: (mlfa) magic numbers, the ped tasks (9): hold, pick up, put down, duck and the task allocators (#4501, part of #4452)
+# 2026-11-30: (mlfa) magic numbers, the ped tasks (9): hold, pick up, put down, duck and the task allocators (sa_modern#4501, part of gtasa-windows-matching#32)
 
 ## Done
 
-The leftovers of #4501: the rest of TaskSecondary.cpp (#4521 did its facial part) and taskallocator.cpp, which
-#4456's closure freed.
+The leftovers of sa_modern#4501: the rest of TaskSecondary.cpp (sa_modern#4521 did its facial part) and taskallocator.cpp, which
+sa_modern#4456's closure freed.
 
 - TaskSecondary.h: 26 new `#define`s, all invented and marked `// real name unknown` (Android writes the literals):
   - the hold task's orientate flags, `HOLD_ENTITY_ORIENTATE_PED` (1) and `HOLD_ENTITY_ORIENTATE_BONE` (0x10), the only
@@ -27,7 +27,7 @@ taskallocator.cpp reads PedGroup.h before its uses.
 ## Decided
 
 - Anim blend deltas, the competence argument of CTaskComplexKillPedOnFoot, unit values (±1.0f move commands), the
-  -999.0f sentinels, `PI / 4.0f` and the 1000.0f ms conversions stay literals, as in #4521.
+  -999.0f sentinels, `PI / 4.0f` and the 1000.0f ms conversions stay literals, as in sa_modern#4521.
 - taskallocator's `CTaskSimpleStandStill(999999, ...)` stays: the name for it (`SCRIPT_STAND_STILL_FOREVER`) is in
   script.h, which the unit doesn't read.
 - Long lines are re-wrapped at 120 columns.

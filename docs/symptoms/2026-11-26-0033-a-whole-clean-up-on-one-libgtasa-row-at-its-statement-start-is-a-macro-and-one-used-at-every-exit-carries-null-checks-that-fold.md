@@ -5,7 +5,7 @@ Family: calls
 **Symptom:** a function's failure exits each write out a clean-up (a loop that destroys materials, then
 RpGeometryDestroy, then RpAtomicDestroy), and its per-vertex copies and scales are written member by member. It
 matches only with a pad that has no meaning, such as `CCustomRoadsignMgr::CreateRoadsignAtomicA` (6feda0, FAKEMATCH
-#2671) and its 39 incremented floats, which stood in for a pool of C2 temporaries.
+sa_modern#2671) and its 39 incremented floats, which stood in for a pool of C2 temporaries.
 
 **Try:** look for statements whose code libGTASA puts on a single row. A separate call always gets its own row in
 r15c: Android's written-out clean-up compiles to three rows (its 392:17, 393:17 and 395:9). But libGTASA has each
@@ -18,7 +18,7 @@ initialisers. The copies (853-856) and scales (859-862) are one row at column 3 
 its `=`, so a written-out copy would have a row per member, and these are macros too
 ([11-26-0033 conventions](2026-11-26-0033-where-r15c-puts-each-constructs-row-the-column-conventions-round-4-calibrated.md)).
 
-r4a (#4159) landed `DESTROY_ROADSIGN_PARTS()`, `COPY_VERTEX` and `SCALE_VERTEX` (main's CustomRoadsignMgr.cpp:123-154,
+r4a (sa_modern#4159) landed `DESTROY_ROADSIGN_PARTS()`, `COPY_VERTEX` and `SCALE_VERTEX` (main's CustomRoadsignMgr.cpp:123-154,
 names invented and marked, `#undef`'d after the function), and the pad went. On r15c, the macro text compiles to
 libGTASA's exact 1060 bytes, with rows 775, 804, 853-862, 1032 and 1038 matching and the same location lists, scopes
 and inlined calls. aud68 re-ran it with colfit: 109 rows, as libGTASA has (Android's text has 137), with every macro

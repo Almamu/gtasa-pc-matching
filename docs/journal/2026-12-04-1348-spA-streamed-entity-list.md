@@ -1,4 +1,4 @@
-# 2026-12-04: the streamed entity list holds 1250 entities, so the world doesn't flicker looking down (GTA_FIXES, from SilentPatch, spA, #5007)
+# 2026-12-04: the streamed entity list holds 1250 entities, so the world doesn't flicker looking down (GTA_FIXES, from SilentPatch, spA, sa_modern#5007)
 
 **Done.** SilentPatch's "bigger streamed entity linked lists" (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission), rewritten as plain source under `GTA_FIXES`: `NUM_RW_OBJECT_INSTANCES` (Streaming.h) is 1250 in place of
@@ -19,4 +19,4 @@ in source.)
 
 **Checked.** The non-matching build with `--fixes` compiles and links it; the matching build is unchanged.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

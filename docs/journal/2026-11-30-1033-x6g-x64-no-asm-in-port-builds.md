@@ -1,6 +1,6 @@
-# 2026-11-30: no assembly in a port build: intrinsics and RenderWare's C paths for class G (#4472)
+# 2026-11-30: no assembly in a port build: intrinsics and RenderWare's C paths for class G (sa_modern#4472)
 
-**Done:** a `GTA_PORT` build needs no assembler and no `__asm` (class G of #4421's inventory). Each site keeps the
+**Done:** a `GTA_PORT` build needs no assembler and no `__asm` (class G of sa_modern#4421's inventory). Each site keeps the
 original's asm under `#if !defined(GTA_PORT)`, so cl 13 and VC6 see the same text and both exes keep their bytes.
 
 - `src/RenderWare/driver/common/portcpu.h`, port-only: `_rwPortCPUID` (a leaf's four registers, and whether the

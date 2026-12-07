@@ -7,7 +7,7 @@ libGTASA's DWARF has no such local, and cl gives the same bytes with the call in
 
 **Try:** count the call's column. With the call in the condition it sits right after `if (pObj->` (10 characters
 after the indent); the declaration puts `bool bCanBeUsed = pObj->` (24) in front of it instead, 14 columns more.
-`CCover::Update` (6997e0, cover.cpp; lds5 #3637): libGTASA's row for `CanBeUsedToTakeCoverBehind` is 165:15, which is
+`CCover::Update` (6997e0, cover.cpp; lds5 sa_modern#3637): libGTASA's row for `CanBeUsedToTakeCoverBehind` is 165:15, which is
 `if (pObj->` at depth 4. The bool, which has no DIE, would put it at 29. The object test above it is one condition (163:8 and 163:42 at depth 3), so:
 
 ```cpp

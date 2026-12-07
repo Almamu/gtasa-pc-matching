@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#static-initialisers on 2026-11-15.
 
 Family: tools
 
-**Symptom:** the "Game/Static initializers" chunks (#383, `849580`-`854bf0`, and #384, `854bf0`-`857000`) look like they
+**Symptom:** the "Game/Static initializers" chunks (sa_modern#383, `849580`-`854bf0`, and sa_modern#384, `854bf0`-`857000`) look like they
 need tool work, as they're compiler-generated: every file's dynamic initialisers (`.text$yc`) and the `atexit` functions
 they register (`.text$yd`), linked one after another at the end of `.text`. The original's `.CRT$XCU` table
 (`___xc_a`..`___xc_z` in `asm/data/008a4000_xc_a.asm`, 1667 entries) points at them in strictly ascending address order, so
@@ -26,7 +26,7 @@ time, after its globals have settled, and say so in the PR.
 
 ## What's in the range
 
-Of #383's 1455 functions, 1262 (87%) and of #384's 308, 140 are one block of six float initialisers that 285 files repeat,
+Of sa_modern#383's 1455 functions, 1262 (87%) and of sa_modern#384's 308, 140 are one block of six float initialisers that 285 files repeat,
 each storing into the file's own `.bss`: `fld [0.005]; fmul [1/16]` (Android's `MIN_HORIZONTAL_ACCEL`, from
 `MAX_HORIZ_MOUSE_ACCEL / 16.0f`; Camera.h's DWARF comment), then in 230 files `1.0f / 50.0f`, `100.0f / 3.6f`,
 `1.0f / (50.0f * 50.0f)` (`GAME_ACCELERATION_CONST`), that times 10 (`G_fGravity`) and `0.277778f / 50.0f`
@@ -59,5 +59,5 @@ Until then, a header gaining the six `const float`s above (which could also repl
 **Since 2026-11-09:** they have that stable name, `_$E[global]` and `_$Ed[global]`, and the five rows above are recorded
 by it ([Static initialisers](../decompiling.md#static-initialisers)). A header gaining the six `const float`s now only
 renumbers `_$E<n>`, which no row uses.
-The header now has them (#383's pilot): see docs/symptoms/2026-11-09-0202-header-constants-two-headers.md, and for the
+The header now has them (sa_modern#383's pilot): see docs/symptoms/2026-11-09-0202-header-constants-two-headers.md, and for the
 guard words that renumber with them, docs/symptoms/2026-11-09-0202-guard-words-renumber-with-initialisers.md.

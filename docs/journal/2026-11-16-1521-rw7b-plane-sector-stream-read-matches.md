@@ -1,7 +1,7 @@
 # 2026-11-16: rw7b, PlaneSectorStreamRead matches
 
 **Done.** `PlaneSectorStreamRead` (763310) matches rpworld.lib's babinwor.obj, with two invented parts tagged FAKEMATCH
-(#2864). rw7's rothook reading (#2855) said each subtree arm needs one more round-robin turn between `lea &version` and
+(gtasa-windows-matching#11). rw7's rothook reading (sa_modern#2855) said each subtree arm needs one more round-robin turn between `lea &version` and
 the flags push, which is the error block's `lea ecx`, walked between the version test and the read. The picks showed
 that VC6 walks a `||` test's then-block after the read, whatever the spelling. A test with one comparison is walked in
 place, so the `||` went into an inlined static helper. That put every arm's picks on the SDK object's (71 -> 53). Then

@@ -11,5 +11,5 @@ original inlines both. The logging compiler shows the same cost at both sites bu
 1.0f;`.
 
 **Try:** set a flag under the `&&` and branch on the flag (`b = false; if (x && y) b = true; if (b) ...`), which gave
-the same tests and inlined it (#1224, a FAKEMATCH). Android's if/else that sets the flag kept an `and al, 1` the
+the same tests and inlined it (sa_modern#1224, a FAKEMATCH). Android's if/else that sets the flag kept an `and al, 1` the
 original doesn't have.

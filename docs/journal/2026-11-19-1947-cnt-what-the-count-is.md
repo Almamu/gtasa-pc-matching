@@ -41,7 +41,7 @@
 
 **Decided:** the count can be hit but not derived. There is no global setting, numbering rule or wholesale header set
 that makes these functions independent of what their units declare. What to do about it is the maintainer's call, in
-#3045's PR and the report.
+sa_modern#3045's PR and the report.
 
 **Next:** see the recommendation in the PR. Either keep paying with backed declarations, mapped with count-windows.py,
 or give the fragile functions a status of their own.

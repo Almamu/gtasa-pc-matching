@@ -68,7 +68,7 @@ struct _rpD3D9VertexShaderCacheEntry
 /* The size of the text buffer the shaders are written into before they're assembled */
 #define D3D9VSTEXTSIZE 4096 /* real name unknown */
 
-/* The bare numbers left (#4452) are the shaders' own layout: the texture coordinates come in from v5 on (dcl_texcoord0
+/* The bare numbers left (gtasa-windows-matching#32) are the shaders' own layout: the texture coordinates come in from v5 on (dcl_texcoord0
    v5), so set i's register is v(i + 5) and the last one's v(numTexCoords + 4); a spot light's colour is its fourth
    constant, after its group's constant of radii (offsetSpotLights + 1 + 3), and the cube map's three matrix rows follow
    its camera position (offset + 1 to + 3). The caps' vertex shader version has the major version in its high byte and
@@ -308,7 +308,7 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
    it. rpworld.lib's d3d9vertexshader.obj (an older build, two fog range tests and the colouring apart) guides the
    statements and the statics' names and sections: TextArray, elements, and the two pointer tables as const arrays
    in .rdata after the file's rcsid, as both the object and the exe have them. The parts no text backs were tagged
-   under #3010 until the maintainer accepted them as class O on #3296 (2026-11-20), the last of them the texture
+   under sa_modern#3010 until the maintainer accepted them as class O on gtasa-windows-matching#16 (2026-11-20), the last of them the texture
    coordinate switch's first case group written as three arms:
    VC6 colours before it merges the identical tests, so the two copies give desc the references in call-free blocks
    that keep it in eax from the prelit test into the switch, as in the exe (symptom 2026-11-13-1501). The drafts'
@@ -408,7 +408,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
     if (effect != rwD3D9VERTEXSHADEREFFECT_NONE)
     {
-        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+        /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
         /* A local the object's register shows across the byte store, name invented */
         const RwUInt32 numConstantsEffect = D3D9NumConstantsEffect[effect];
 
@@ -475,7 +475,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
     switch (effect)
     {
-        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+        /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
         /* The first case group as three arms whose tests VC6 merges back into one (the exe's), so
            desc has two more references in call-free blocks and stays in eax from the prelit test to here */
         case rwD3D9VERTEXSHADEREFFECT_BUMPMAP:
@@ -755,7 +755,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             /* Directional lights, four at a time */
             if (desc->numDirectionalLights)
             {
-                /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+                /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
                 /* The count, base and group declared in each light type's block (here and in the
                    point and spot blocks), as the exe's slot sharing shows: base is three variables, not one */
                 RwUInt32 numLightsType, base, numLightsGroup;
@@ -764,7 +764,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                 for (base = 0; base < numLightsType; base += D3D9VSLIGHTSPERGROUP)
                 {
-                    /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+                    /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
                     /* The object sets the constant up after the loop's guard and steps it by 8
                        with base, as a strength-reduced base * 2 does */
                     constant = RWD3D9VSCONST_LIGHTS_OFFSET + 1 + base * D3D9VSDIRECTIONALLIGHTCONSTANTS;
@@ -874,7 +874,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                     for (i = 0; i < numLightsGroup; i++)
                     {
-                        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+                        /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
                         /* The light's first constant in offset, with the other two as offset + 1
                            and + 2, so VC6 has no "+ 2" temp to give ebx and keeps numLightsGroup there as the exe
                            does; the direct "offsetSpotLights + K + i * 4" spellings all leave it on the stack */
@@ -1217,7 +1217,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     /* Assemble it */
     if (SUCCEEDED(D3DXAssembleShader(TextArray, (UINT)(pText - TextArray), NULL, NULL, D3DXSHADER_SKIPVALIDATION, &code, NULL)))
     {
-        /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
+        /* Accepted as the original's (class O, gtasa-windows-matching#16, maintainer 2026-11-20; was FAKEMATCH sa_modern#3010). */
         /* A local for the call the object makes ahead of pushing &shader, name invented */
         const RwUInt32 *function = (const RwUInt32 *)code->lpVtbl->GetBufferPointer(code);
 
@@ -1508,7 +1508,7 @@ typedef struct D3D9VSLightList
    lights the atomic (or world sector), with the counts in desc. Written from the asm, with nodeD3D9AtomicAllInOne.c's
    _rwD3D9AtomicDefaultLightingCallback for the light walks. rpworld.lib's d3d9vertexshader.obj has this function's
    bytes as the exe has them, so it was matched against that object; there's no SDK text for it. Where the text is
-   ours rather than the object's (was FAKEMATCH #2975; the plain parts were accepted as class O on #3296, maintainer
+   ours rather than the object's (was FAKEMATCH sa_modern#2975; the plain parts were accepted as class O on gtasa-windows-matching#16, maintainer
    2026-11-20, and only the brackets round -cosAngle stay tagged):
    - the three light lists are one array, lists[3] (directional, point, spot). As three named structs VC6 makes each
      count a register candidate and the sector arm keeps counts in registers; an array element's count isn't one, as
@@ -1558,7 +1558,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
     if ((flags & rxGEOMETRY_LIGHT) && (NULL != RWSRCGLOBAL(curWorld)))
     {
         const RpWorld *world = (const RpWorld *)RWSRCGLOBAL(curWorld);
-        /* The three lists as one array (class O, #3296) */
+        /* The three lists as one array (class O, gtasa-windows-matching#16) */
         D3D9VSLightList lists[3];
         const RwLLLink *cur, *end;
 
@@ -1570,7 +1570,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         {
             RpAtomic *atomic = (RpAtomic *)object;
             const RwBool normals = (flags & rxGEOMETRY_NORMALS) != 0;
-            /* The arm's own flag, copied into lighting at its end (class O, #3296) */
+            /* The arm's own flag, copied into lighting at its end (class O, gtasa-windows-matching#16) */
             RwBool lit = FALSE;
 
             /* Global lights */
@@ -1643,7 +1643,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                             distanceSquare = RwV3dDotProduct(&distanceVector, &distanceVector);
 
-                            /* The sum in two statements, light->radius first (class O, #3296) */
+                            /* The sum in two statements, light->radius first (class O, gtasa-windows-matching#16) */
                             distance = light->radius;
                             distance += sphere->radius;
 
@@ -1683,7 +1683,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         else
         {
             const RpWorldSector *sector = (const RpWorldSector *)object;
-            /* The arm's own flag, copied into lighting at its end (class O, #3296) */
+            /* The arm's own flag, copied into lighting at its end (class O, gtasa-windows-matching#16) */
             RwBool lit = FALSE;
 
             /* Global lights */
@@ -1764,7 +1764,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
         {
             RwUInt32 n;
             RwReal *radius;
-            /* Locals for the output calls' vectors (class O, #3296) */
+            /* Locals for the output calls' vectors (class O, gtasa-windows-matching#16) */
             const RwV3d *pos;
             const RwV3d *at;
 
@@ -1852,7 +1852,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                     cosAngle = (RwReal)RwCos(RpLightGetConeAngle(light));
 
-                    /* The brackets round -cosAngle order the loads (was FAKEMATCH #2975, accepted as readable,
+                    /* The brackets round -cosAngle order the loads (was FAKEMATCH sa_modern#2975, accepted as readable,
                        maintainer 2026-11-24) */
                     if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= D3D9VSSPOTCONEMAXCOS)
                     {

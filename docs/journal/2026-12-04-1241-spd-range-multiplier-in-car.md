@@ -1,4 +1,4 @@
-# 2026-12-04: enemies aren't too accurate after the player was in a car (GTA_FIXES, from SilentPatch, spD, #5007)
+# 2026-12-04: enemies aren't too accurate after the player was in a car (GTA_FIXES, from SilentPatch, spD, sa_modern#5007)
 
 **Done.** SilentPatch's "AI accuracy issue" (SilentPatch for GTA SA, MIT, by Silent, used with his permission),
 rewritten as plain source under `GTA_FIXES` in `CWeapon::TargetWeaponRangeMultiplier` (Weapon.cpp). SilentPatch hooks

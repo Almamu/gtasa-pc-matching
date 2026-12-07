@@ -1,7 +1,7 @@
 # 2026-11-15: gz1, the ninth pass's Z1 forms on the bool drafts, Z5 sites, Z6 retries
 
 **Done**
-- `COccluder::ProcessOneOccluder` (71e5d0, #308) matches: the twelve face tests as an if nested in an if
+- `COccluder::ProcessOneOccluder` (71e5d0, sa_modern#308) matches: the twelve face tests as an if nested in an if
   (`(a ^ b) && ProcessLineSegment(...)` kept a byte in `al` across tests, 13 masked), then without the bracket round
   `GetRotX()`'s lone call (the EH state store's place). A ternary works too; libGTASA can't tell them apart.
 - `CGameLogic::Update` (442ad0) and `ResetStuffUponResurrection`: Android's function-like `RADTODEG(x)` (defined in its
@@ -19,5 +19,5 @@
 **Not moved**
 - 5f5a30 (16, term order; its blocks are the DWARF's), 710d50 (12, scheduling; PC-only), 4165b0 (30; Z1's return forms
   are all worse): notes in their comments.
-- Z6: the three carctrl count tags (#2518 SteerAIHeliTowardsTargetCoors, #1328 GetAIHeliToAttackPlayer, #2104
+- Z6: the three carctrl count tags (sa_modern#2518 SteerAIHeliTowardsTargetCoors, sa_modern#1328 GetAIHeliToAttackPlayer, gtasa-windows-matching#1
   PickNextNodeToFollowPath) are still needed after the GetPosition switch (each breaks its function without them).

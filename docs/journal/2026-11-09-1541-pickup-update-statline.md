@@ -1,6 +1,6 @@
 # CPickup::Update and CStats::ConstructStatLine
 
-Two big functions left untried by #1201 and #1198. Branch `pickup-update-statline-zsrv`.
+Two big functions left untried by sa_modern#1201 and sa_modern#1198. Branch `pickup-update-statline-zsrv`.
 
 ## Done
 

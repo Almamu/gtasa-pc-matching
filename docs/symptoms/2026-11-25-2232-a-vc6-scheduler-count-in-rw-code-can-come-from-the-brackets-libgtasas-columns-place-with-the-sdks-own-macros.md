@@ -3,10 +3,10 @@
 Family: floats
 
 **Symptom:** a VC6 RenderWare function matches only with invented copies of SDK macros (a named temporary per
-product) or extra bracket pairs, because VC6's scheduler needs more `#611 paren` nodes ahead of a region cut than the
+product) or extra bracket pairs, because VC6's scheduler needs more `sa_modern#611 paren` nodes ahead of a region cut than the
 header's macros give, and a dot product's operands come out in the wrong order. Earlier passes swept single bracket
 pairs on the readable sites and came up short (CameraSync 7ee5a0: 64 of the 69 parens needed ahead of the second cut,
-sch's 128 forms, #2291).
+sch's 128 forms, sa_modern#2291).
 
 **Try:** read the function's rows in libGTASA (`../gtasa-android/tools/lines.py <so> <mangled> --cols`) when it's
 generic RW code, and count the columns. r4f (2026-11-25) did this for CameraBuildPerspViewMatrix and
@@ -35,12 +35,12 @@ or 3 (mod 4) gives the exe's x: pos first, y: at first, z: pos first. Here movin
 scale line (`((camera->recipViewWindow.y) * -0.5f)`, which fits 429's columns too) to the pos line (`(((scale + ...`)
 keeps both counts and shifts them: that is the matching form.
 
-**Issues:** #2291 (closed by this change, then reopened): the two local macros and pos.z's hand-bracketed products
+**Issues:** sa_modern#2291 (closed by this change, then reopened): the two local macros and pos.z's hand-bracketed products
 are gone.
 
-**Correction (aud65, #4161, 2026-11-25):** the columns don't show the bracket counts above, only where characters sit.
+**Correction (aud65, sa_modern#4161, 2026-11-25):** the columns don't show the bracket counts above, only where characters sit.
 One-pair forms padded with spaces (`0.5f + ( (scale) * (camera->viewOffset.y))`, `0.5f + (   scale * (...))`) fit
 all 33 and 31 rows exactly as the nested ones do, and the pos sums' continuation lines leave their counts free. The
-counts are VC6's scheduler payment, chosen by the bytes: #4161 put a `FAKEMATCH (#2291)` tag back on them (main's
-bacamera.c:201 and 337), and #2291 is open again for them. The SDK macros and `-RwV3dDotProduct` stay backed. See
+counts are VC6's scheduler payment, chosen by the bytes: sa_modern#4161 put a `FAKEMATCH (sa_modern#2291)` tag back on them (main's
+bacamera.c:201 and 337), and sa_modern#2291 is open again for them. The SDK macros and `-RwV3dDotProduct` stay backed. See
 [11-26-0033](2026-11-26-0033-libgtasas-columns-pin-a-brackets-position-never-a-count-so-fit-a-one-pair-whitespace-padded-form-before-calling-a-count-backed.md).

@@ -1,4 +1,4 @@
-# 2026-12-04: shooting stars are drawn untextured, white (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: shooting stars are drawn untextured, white (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed black shooting stars, they are now white as originally intended" (SilentPatch for GTA
 SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in `CClouds::Render`
@@ -18,4 +18,4 @@ transform.
 texture raster just before the star's transform in a 3:00 Grove Street scene, logged nothing in either build: the star
 branch wasn't reached in that scene, so nothing was seen.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

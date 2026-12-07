@@ -1,6 +1,6 @@
-# 2026-12-07: the lowrider minigame's first arrows come from the track before's buffer slot (GTA_FIXES, low1, #4956)
+# 2026-12-07: the lowrider minigame's first arrows come from the track before's buffer slot (GTA_FIXES, low1, sa_modern#4956)
 
-Part of #4427 and #4956. The user's report (2026-12-05, high frame rates), "Cesar Vialpando"'s lowrider song
+Part of sa_modern#4427 and sa_modern#4956. The user's report (2026-12-05, high frame rates), "Cesar Vialpando"'s lowrider song
 minigame: "there's arrows that don't make sense at the beginning", and "the precision of the hydraulics seems a bit
 too unforgiving". The user asked not to change the precision without asking first.
 
@@ -12,7 +12,7 @@ beat, judges `GET_BEAT_PROXIMITY 0`'s time to the nearest beat: under 35 ms Perf
 early or late. `CAEAudioHardware::GetBeatInfo` takes those times from the stream's play time less 50 ms (PC's
 `MAX(0, PlayTimeMs - 50)`), and `CAEStreamingChannel::GetPlayTime` gives the DirectSound cursor's track time, read
 once a second and moved on by the audio clock in between. While beat info is present PC holds the frame rate to
-`RsGlobal.maxFPS` (30) with the limiter off, and the port's #4932 limit keeps that, so the song itself plays at 30 fps
+`RsGlobal.maxFPS` (30) with the limiter off, and the port's sa_modern#4932 limit keeps that, so the song itself plays at 30 fps
 (25 with a 25 limit) whatever the user's limit.
 
 **Measured.** A measuring tree of main (scene hook plus a scratch test block, not committed): headless x86-64 port,
@@ -57,7 +57,7 @@ beat 0 missed with the stale slot.
 - Not measurable headless: the real audio device's latency behind the cursor (PipeWire/PulseAudio) and the display's
   frame of delay on the arrows (a press when the arrow meets the ring comes a frame or more late at 30 fps).
 
-**Script side (#5055, nothing for play).** `BDISPLY`'s hit flash fades by `iFXDesiredAlpha / time_elapsed` a frame
+**Script side (sa_modern#5055, nothing for play).** `BDISPLY`'s hit flash fades by `iFXDesiredAlpha / time_elapsed` a frame
 (main.scm 120363, `DIV_INT_LVAR_BY_INT_LVAR 1@ 17@`): faster above 30 fps, and a division by zero on a 0 ms frame, but
 the 30 fps hold keeps both out of play. `LOWGAME`'s "missed" test is an OR (108243, `beat_time > -200 OR < 200`), true
 for any time. Neither is frame-rate dependent in play.

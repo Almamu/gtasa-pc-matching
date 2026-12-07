@@ -14,4 +14,4 @@ bytes.
 **Try:** copy the global into a local and test the local (`pNewRef = CReferences::pEmptyList; if (pNewRef)`): the
 `known` threading doesn't see through the copy, so the breaks go to the test (`retarget known ... -> L21273@112`, the
 copy's line), as in the original, and the function matches. So the original's final test wasn't on the expression the
-breaks test; the copy ahead of the test is the plainest form of that (#1807).
+breaks test; the copy ahead of the test is the plainest form of that (sa_modern#1807).

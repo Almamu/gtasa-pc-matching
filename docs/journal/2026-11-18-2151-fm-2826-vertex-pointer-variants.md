@@ -1,4 +1,4 @@
-# 2026-11-18: #2826's vertex pointer: variants tried, notes only
+# 2026-11-18: sa_modern#2826's vertex pointer: variants tried, notes only
 
 **Done:** tried 13 forms for the per-vertex pointer reassignment in `CSprite::Set4Vertices2D` (70e1c0, 70e2d0) and
 `sub_710d50` (710d50). Recorded them in

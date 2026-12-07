@@ -1,6 +1,6 @@
-# 2026-11-23: unc, the inlines the original never called (#3901)
+# 2026-11-23: unc, the inlines the original never called (sa_modern#3901)
 
-**Job:** lnk5's 19 functions LINK keeps that the original hasn't (#3901): for each unit that calls an inline the
+**Job:** lnk5's 19 functions LINK keeps that the original hasn't (sa_modern#3901): for each unit that calls an inline the
 original has no copy of, the form the original had instead; and the ten FAKEMATCH helpers the same proof rules out as
 functions.
 
@@ -15,7 +15,7 @@ functions.
   controllerconfig.h before AnimBlendAssociation.h) is named `GetTickCount`, and the original's one copy (45b0a0) is
   that one. So every one of those units of the original saw windows.h before AnimBlendAssociation.h, or didn't call
   it: an include question (the precompiled header's, or a common header's), not 22 call sites. Left for hdr.
-- CustomPipeRenderCB's bEnvMap2 (#3470): the original tests the flag as `mov edx, flags; shr edx, 7; test dl, 1`.
+- CustomPipeRenderCB's bEnvMap2 (sa_modern#3470): the original tests the flag as `mov edx, flags; shr edx, 7; test dl, 1`.
   Written in place, `(geometryFlags & rpGEOMETRYTEXTURED2) ? true : false` and `(bool)(geometryFlags &
   rpGEOMETRYTEXTURED2)` both match; `!= 0`, the bare `&`, `(geometryFlags >> 7) & 1` and the callback's own `flags &
   rxGEOMETRY_TEXTURED2` don't.
@@ -60,15 +60,15 @@ Checked again on its own, not taken from lnk5:
 
 | helper | issue | outcome |
 |-|-|-|
-| `IsGeometryFlagSet` | #3470 | gone: `(geometryFlags & rpGEOMETRYTEXTURED2) ? true : false` in place, the bool conversion's known `shr; test dl, 1` ([11-13-1456](../symptoms/2026-11-13-1456-a-flag-test-as-a-bool-gives-a-bitfields-byte-read.md)); closes the issue |
-| GetLeftArrow's twin | #811 | gone with GetLeftArrow: both arrows read through GetPad(0), as ControllerConfig.cpp reads keys, and the original called no inline for either; closes the issue |
-| `KeyFramesInBlock` | #3258 | left: `GetAnimSequence(0)->IsFlagSet(...)` matches but the DWARF has no GetAnimSequence at 338; `IsFlagSet(...) ? true : false` and the mask's `?:` match but are text nothing backs |
-| `H` | #2834 | left: `0.5f * (...)` and a `(float)` cast of the sum both 733 bytes off |
-| `ScaleAllForced` | #2781 | left: the loop written out at the two calls, with or without the references, 2180 bytes off |
-| `Sin/CosTabelInTableUnits`, `CosTabelUnbracketed` | #2968 | left: DrawCircleAtNearClip matches with the table lookups in place, but a call of the real CMaths functions against another header is just as possible (above), so that's another unbacked form |
-| `DotProductUnbracketed` | #1985 | left: nothing new |
-| `KeepIt` | #2970 | left: nothing new |
-| `rwD3D9RasterGetTopRaster` | #2892 | left: nothing new |
+| `IsGeometryFlagSet` | sa_modern#3470 | gone: `(geometryFlags & rpGEOMETRYTEXTURED2) ? true : false` in place, the bool conversion's known `shr; test dl, 1` ([11-13-1456](../symptoms/2026-11-13-1456-a-flag-test-as-a-bool-gives-a-bitfields-byte-read.md)); closes the issue |
+| GetLeftArrow's twin | sa_modern#811 | gone with GetLeftArrow: both arrows read through GetPad(0), as ControllerConfig.cpp reads keys, and the original called no inline for either; closes the issue |
+| `KeyFramesInBlock` | sa_modern#3258 | left: `GetAnimSequence(0)->IsFlagSet(...)` matches but the DWARF has no GetAnimSequence at 338; `IsFlagSet(...) ? true : false` and the mask's `?:` match but are text nothing backs |
+| `H` | sa_modern#2834 | left: `0.5f * (...)` and a `(float)` cast of the sum both 733 bytes off |
+| `ScaleAllForced` | gtasa-windows-matching#9 | left: the loop written out at the two calls, with or without the references, 2180 bytes off |
+| `Sin/CosTabelInTableUnits`, `CosTabelUnbracketed` | sa_modern#2968 | left: DrawCircleAtNearClip matches with the table lookups in place, but a call of the real CMaths functions against another header is just as possible (above), so that's another unbacked form |
+| `DotProductUnbracketed` | sa_modern#1985 | left: nothing new |
+| `KeepIt` | gtasa-windows-matching#14 | left: nothing new |
+| `rwD3D9RasterGetTopRaster` | gtasa-windows-matching#13 | left: nothing new |
 
 ## Measured
 

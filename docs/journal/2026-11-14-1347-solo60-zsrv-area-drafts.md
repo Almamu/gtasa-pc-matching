@@ -1,7 +1,7 @@
 # 2026-11-14: solo60, the drafts in zsrv's area (Automobile, Vehicle, Bike, Collision, carctrl)
 
 **Done**
-- Listed the drafts of the five files with `rank-drafts.py --unit` and read #273, #22, #17 and #27 and the open pull
+- Listed the drafts of the five files with `rank-drafts.py --unit` and read sa_modern#273, #22, #17 and #27 and the open pull
   requests (none). Free, as their last claims were released: 6a8c00, 6aab50, 6e1a60, 6d85f0, 4165b0, 436540, 426ef0,
   42de80. Held: 430050 GenerateOneRandomCar (zsrv's steam2, 12:12). Bike.cpp has no drafts.
 - `CCarCtrl::UpdateCarOnRails` (436540): 648 -> 110 bytes, 24 -> 13 in rank-drafts' count, the same size as the original. The wobble is GetIndex()

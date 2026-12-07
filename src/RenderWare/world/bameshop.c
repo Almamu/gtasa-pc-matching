@@ -132,14 +132,14 @@ struct _rpTriStripEdge
 #define TRISTRIPTAKENINDEX 0xFFFF  /* real name unknown */
 #define TRISTRIPMESHFILL 0xCD  /* real name unknown */
 
-/* RpTriStripDefaultCost's weights: a strip's base cost and what each fan in it adds (#4452) */
+/* RpTriStripDefaultCost's weights: a strip's base cost and what each fan in it adds (gtasa-windows-matching#32) */
 #define TRISTRIPCOSTBASE 40000  /* real name unknown */
 #define TRISTRIPCOSTFAN 10000  /* real name unknown */
 
-/* TriStripJoin's room for the stitching, a strip: the repeated vertices it writes between two strips (#4452) */
+/* TriStripJoin's room for the stitching, a strip: the repeated vertices it writes between two strips (gtasa-windows-matching#32) */
 #define TRISTRIPJOINEXTRA 6  /* real name unknown */
 
-/* The bare numbers left (#4452) are a triangle's: its 3 vertices, indices and edges (`% 3`, `numIndices / 3`, `* 3`),
+/* The bare numbers left (gtasa-windows-matching#32) are a triangle's: its 3 vertices, indices and edges (`% 3`, `numIndices / 3`, `* 3`),
    the three trial offsets (cases 0-2), and RpTriStripMeshQuick's 6 directions, each edge both ways (j < 3 the first
    vertex, else the second), with its adjList by neighbour count as the bins are (TRISTRIPNUMBINS); the bins' and
    adjList's heads are cleared one subscript a line; TriStripMeshGenerate's vertex tags are a bitset of 32-bit words
@@ -148,7 +148,7 @@ struct _rpTriStripEdge
 
 /* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
  * line as in the original, while their callers are compiled. All are static, as in Android and in the SDK's
- * bameshop.obj (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips match
+ * bameshop.obj (sa_modern#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips match
  * as statics too. */
 static RpMeshHeader *TriStripMeshGenerate(RpBuildMesh *mesh, RwBool preprocess, RwBool maintainWinding);
 static RwBool TriStripStripTris(RpBuildMeshTriangle *triList, RwUInt32 numTris, TriStripList *stripList,
@@ -675,7 +675,7 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
  * `switch (offset)` right after it (C = bestOffset, currentAttempt, preprocess, i, cacheOffset), cacheOffset's under
  * preprocess, i or currentAttempt, trisUsedTemp's. Under bestOffset, cacheOffset's keeps a compare (430 / 87). With the
  * SDK's if/else select (301 / 61) they fold or get worse. bestOffset's arm defs are constants stored to its home, not
- * copies, so #2993's lever doesn't reach them */
+ * copies, so sa_modern#2993's lever doesn't reach them */
 /* (r759, 2026-11-16, VC6 colour log with sphook) Where it differs from the SDK's text: the select. The SDK's text
  * (`if (preprocess) currentAttempt = 0; else currentAttempt = 3;`) written at the top of the pass, ahead of
  * `bestSize = 0;`, gives the SDK object's neg/sbb/and/add in ebp and its store to [esp+34h], the slot the SDK
@@ -759,7 +759,7 @@ static RwUInt32 TriStripFollow(TriStripListEntry *strip, Edge *nextEdge, TriBinL
    bestOffset arms 177/76 (VC6 forwards the constants into it), with trisUsedTemp too 186/77; the SDK's if/else select
    with bestSize in each arm is this form's bytes; a generated sweep of the other joins (10 sites) gives nothing below
    88/36. */
-/* (r759c, 2026-11-17, logging VC6 with the gate patched in a scratch copy) Still 88 / 36. #3031's grouping is not
+/* (r759c, 2026-11-17, logging VC6 with the gate patched in a scratch copy) Still 88 / 36. sa_modern#3031's grouping is not
    what keeps bestOffset out of a register in arms 2 to 5. The block counter is 127 or more here (with the gate's
    100 raised to 127 the grouping still runs and the bytes don't change), so no block merging gets under it. With the
    grouping skipped for the 16-range round only, bestOffset is split on its own: 34 masked against the SDK object (38
@@ -2156,7 +2156,7 @@ static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, Rw
         for (j = 0; j < 3; j++)
         {
             /* the index first, as the original's cmp eax, esi has it: VC6 keeps a compare's operands in the source's
-               order (Android's numVertices < vertIndex[j] gives cmp esi, eax, #1854) */
+               order (Android's numVertices < vertIndex[j] gives cmp esi, eax, sa_modern#1854) */
             if (triangles[i]->vertIndex[j] > numVertices)
             {
                 numVertices = triangles[i]->vertIndex[j];
@@ -2174,7 +2174,7 @@ static RpTriStripMesh *_rpTriStripMeshCreate(RpBuildMeshTriangle **triangles, Rw
     edges = (_rpTriStripEdge *)RwMalloc(numTriangles * 3 * sizeof(_rpTriStripEdge),
                                         rwMEMHINTDUR_FUNCTION | rwID_MESHMODULE);
     /* set here, between the two RwMallocs, where the original stores it; VC6 doesn't move the store across a call, and
-       Android's, after poly and edge, is stored after the mesh's RwMalloc in another slot (#1854) */
+       Android's, after poly and edge, is stored after the mesh's RwMalloc in another slot (sa_modern#1854) */
     nextEdge = edges;
 
     mesh = (RpTriStripMesh *)RwMalloc(
@@ -3085,7 +3085,7 @@ RwUInt32 RpTriStripDefaultCost(RpTriStripPolygon *startPolygon, RwUInt32 testFra
    ahead of numTunnels' zero (the other order copies the stepped value into a second register). Edges' toggle is the
    if/else (rwinl's note below: the form that gives every function of the file the SDK object's inline verdicts).
    Android's tunnel loop is a later revision (its found branch inside the walk), as libGTASA's line numbers show.
-   (rwinl, 2026-11-14) Exact VC6 inliner replay (#2450), with every function's size from the logging compiler: with
+   (rwinl, 2026-11-14) Exact VC6 inliner replay (sa_modern#2450), with every function's size from the logging compiler: with
    Edges' if/else toggle (90) every function of the file gets the SDK object's calls; with libGTASA's toggle
    (`strip = !strip`, 66) the complement's Edges is called. */
 RpTriStripMesh *RpTriStripMeshTunnel(RpTriStripMesh *mesh, void *data)

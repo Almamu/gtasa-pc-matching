@@ -1,6 +1,6 @@
-# 2026-12-06: a script started with all 96 running waits for a free one (GTA_FIXES, fixH, #4427)
+# 2026-12-06: a script started with all 96 running waits for a free one (GTA_FIXES, fixH, sa_modern#4427)
 
-A crash in PC's own code that soakE left (#4427, comment 7457638898): #5384 stopped a casino's object brains from
+A crash in PC's own code that soakE left (sa_modern#4427, comment 7457638898): sa_modern#5384 stopped a casino's object brains from
 filling the script list, but anything else that starts a script with the list full still crashed. The matching builds
 don't define `GTA_FIXES`, so their bytes are unchanged.
 
@@ -20,7 +20,7 @@ command, then `TERMINATE_THIS_SCRIPT`. Without the fix each case is a SIGSEGV in
 `StartNewScript` then starts none and gives NULL. The four commands that start a script ask first and wait on the
 command, reading it again next frame, so the script starts once one is free. The mission's file isn't read over the
 mission space until then. `StartNewStreamedScript` counts no user and leaves the script loaded for a script it didn't
-start. Object brains already waited (#5384), and a ped goes without, as before.
+start. Object brains already waited (sa_modern#5384), and a ped goes without, as before.
 
 **Checked.** With the fix, the caller waited on its command for the 150 frames (5 s) the list stayed full, then started
 its script in the frame the fillers ended. COPCAR started then and ended itself, as it does without a cop car. The lists

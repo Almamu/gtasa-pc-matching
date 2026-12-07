@@ -26,10 +26,10 @@ None is a C runtime function (lib5's) or in config/rewritten.csv.
   set, and the sum of the code between the labels goes into a dead local. With three 4-byte locals the sum took the
   lowest slot in all 12 orders of declaration and initialisation; the original's frame (start -0Ch, end -8, sum -4) has
   the two addresses as one 8-byte object, as cl lists slots by size, smallest first. A two-element array matches
-  (FAKEMATCH #2869: array or struct isn't known). Its fill is `cc`, as the original's is.
+  (FAKEMATCH sa_modern#2869: array or struct isn't known). Its fill is `cc`, as the original's is.
 - 5327c0, 5327d0: Entity.cpp's first two copies are bare `jmp`s to `nvc` and `sub_5d72c0`, so Entity.cpp called them
   through forwarding inlines with the same arguments. Written as two inlines in Entity.cpp used at the three call sites
-  (CreateRwObject, PreRender); the callers compile the same, and the full build still matches (FAKEMATCH #2870: names,
+  (CreateRwObject, PreRender); the callers compile the same, and the full build still matches (FAKEMATCH sa_modern#2870: names,
   owner and header unknown; our object emits the copies late in its run where the original's are first).
 
 **Left, with why:** the thiscall getters (Pad's 53fb60 `Phase == 11` and 541320 `AverageWeapon / AverageEntries`,

@@ -7,16 +7,16 @@ would move; pay each with backed declarations, includes or class homes, never a 
 fragile addresses, "count", "window", "symbols"; crY's 2026-11-22 sweep had already compiled each tag's backed form at
 every symbol-count shift of its own unit and found none that matches, so a count only blocks a tag where the natural
 form keeps its own bytes and moves *another* function):
-- #3791, Task.h's ABORT_PRIORITY_* as CTask's anonymous enum (+4 for every Task.h reader): claimed by zsrv's dod3
-  (2026-11-23 02:32, part of its #3403 combination), so not taken.
-- #2103, ColModel.cpp's DecompressTranslationFloat and ColStore.cpp's CompressTranslationFloat: their place is
+- sa_modern#3791, Task.h's ABORT_PRIORITY_* as CTask's anonymous enum (+4 for every Task.h reader): claimed by zsrv's dod3
+  (2026-11-23 02:32, part of its sa_modern#3403 combination), so not taken.
+- sa_modern#2103, ColModel.cpp's DecompressTranslationFloat and ColStore.cpp's CompressTranslationFloat: their place is
   CompressedFloat.h, the header that defines CollisionFloat, but the two bodies cost six symbols in every fragile unit.
   Taken.
-- Not count-blocked after all: #3258's CAnimBlendSequence member (the member itself is invented: libGTASA's class has
-  none), #3818's GetFadingDirection (Android's form is 21 bytes off in 50adf0 itself), #3382 (`.bss` order, not
-  counts), #454 (the GetSlot note is history; the tag is CRope::Update's sum).
+- Not count-blocked after all: sa_modern#3258's CAnimBlendSequence member (the member itself is invented: libGTASA's class has
+  none), sa_modern#3818's GetFadingDirection (Android's form is 21 bytes off in 50adf0 itself), sa_modern#3382 (`.bss` order, not
+  counts), sa_modern#454 (the GetSlot note is history; the tag is CRope::Update's sum).
 
-## #2103
+## sa_modern#2103
 
 CompressedFloat.h is in the precompiled header (AnimManager.h reaches it through AnimBlendKeyFrame.h), so the move is
 a uniform shift ahead of every unit's own text, the one case where count-windows.py's top-of-file shift is exact.
@@ -60,7 +60,7 @@ precompiled header's order: TxdStore.h (+4) and AnimBlendAssocGroup.h (+1, throu
 **Fit:** CompressedFloat.h +6, CLightFx +53, TxdStore.h +4, AnimBlendAssocGroup.h +1 = 64. Every fragile function
 matches at 0 under try-func (count-windows.py --shifts 0:0, against main's build).
 
-The rebase onto dod3's #3883 (77 DWARF-only declarations and #3791's CTask enum, PedGroup +62 and Camera +64 on its
+The rebase onto dod3's sa_modern#3883 (77 DWARF-only declarations and sa_modern#3791's CTask enum, PedGroup +62 and Camera +64 on its
 own) left the fit as it was: build.py `matches` on the rebased tree.
 
 **`.bss`:** no definition moved (specialfx.cpp still defines m_aLightFxArray, NumActiveLightFxs and backBufferRas where

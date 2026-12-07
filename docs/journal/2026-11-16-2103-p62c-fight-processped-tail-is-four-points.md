@@ -1,6 +1,6 @@
 # 2026-11-16: 629920 CTaskSimpleFight::ProcessPed: four of the six pPed points were the draft's written-out tail
 
-**Done:** looked for the 6 priority points pPed has to lose (#2797, #2874) outside the idle block, with x62's hooked
+**Done:** looked for the 6 priority points pPed has to lose (sa_modern#2797, sa_modern#2874) outside the idle block, with x62's hooked
 logging C2 and two new tables: every block of the first colour pass with its referenced ranges, and for every range
 how much pPed's, tv1182's and tv1007's prios would change if it had no references.
 

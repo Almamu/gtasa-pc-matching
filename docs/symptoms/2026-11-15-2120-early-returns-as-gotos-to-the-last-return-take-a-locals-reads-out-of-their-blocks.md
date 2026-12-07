@@ -15,4 +15,4 @@ leaves those blocks with no reference to x before allocation. In `CTaskComplexFo
 the final return, give pNewSubTask's last piece weight 0 (memory), the constant 1 then gets ebx from the top, and the
 frame packs total_length/d2 below pNewSubTask as the original does: the function matches. Either goto alone changes
 nothing (23 masked); `CTask *volatile pNewSubTask` instead gets the registers but swaps the two slots (pNewSubTask's
-six references in the frame list put it first). The gotos aren't Android's text: FAKEMATCH (#2691).
+six references in the frame list put it first). The gotos aren't Android's text: FAKEMATCH (sa_modern#2691).

@@ -1,9 +1,9 @@
-# 2026-12-01: TaskAttack.cpp on a precompiled header of its own, with ColModel.h, Placeable.h and <vector> (copies 32 -> 31) (#4475)
+# 2026-12-01: TaskAttack.cpp on a precompiled header of its own, with ColModel.h, Placeable.h and <vector> (copies 32 -> 31) (sa_modern#4475)
 
 **Done:** TaskAttack.obj had one copy out of order, CBoundingBox::SetBoundOffset. The original has it at 61c1a0, between
 CWeaponInfo::GetReloadAnim (61c180) and CTaskSimpleFight::GetAttackRange (61c1c0), which are WeaponInfo.h's and TaskAttack.h's
 copies. Ours came out with ColModel.h's other copies, where the unit reads ColModel.h (PedGroup.h -> PedAttractor.h ->
-Entity.h), long before WeaponInfo.h (`rw2`, #4475 7291252282: "a precompiled ColModel.h in that window").
+Entity.h), long before WeaponInfo.h (`rw2`, sa_modern#4475 7291252282: "a precompiled ColModel.h in that window").
 
 A precompiled inline's copy comes out where the unit's own IL passes the inline's offset in the `.pch`
 (docs/symptoms/2026-11-25-1428-*). So ColModel.h has to be precompiled at an offset between the unit's GetReloadAnim and

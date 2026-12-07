@@ -2,7 +2,7 @@
 
 ## Done
 
-Claimed `src/Game/Audio/AEWeatherAudioEntity.cpp` under #3108 and worked in its own checkout, on `codex2-3108-weather-names` from upstream main `b2d7ea2ed`. Replaced bank, slot, individual sound and public audio-event literals with existing names from `Audio/PC` headers; used `AREA_MAIN_MAP` for the two remaining explicit zero area comparisons. No shared header was changed.
+Claimed `src/Game/Audio/AEWeatherAudioEntity.cpp` under sa_modern#3108 and worked in its own checkout, on `codex2-3108-weather-names` from upstream main `b2d7ea2ed`. Replaced bank, slot, individual sound and public audio-event literals with existing names from `Audio/PC` headers; used `AREA_MAIN_MAP` for the two remaining explicit zero area comparisons. No shared header was changed.
 
 Checked 18 audio enum values directly in armeabi-v7a `libGTASA.so`'s DWARF with `llvm-dwarfdump-14`, and compared Android's `src/Code/Audio/AEWeatherAudioEntity.cpp` from `Almamu/gtasa-android-matching`. The rain range is `SND_GENRL_RAIN_DROP01` (2) through `SND_GENRL_RAIN_DROP10` (11). Both city channels use `SND_GENRL_FRONTEND_GAME_CITY_NOISE_L` (0), and both thunder channels use the bank's `_L` sound IDs, as Android does.
 
@@ -31,4 +31,4 @@ Use only names backed by the permitted Android source and DWARF. Keep the privat
 
 ## Next
 
-Submit the verified changes under #3108. Other Audio files remain available; tick this file's tracker only after the PR lands.
+Submit the verified changes under sa_modern#3108. Other Audio files remain available; tick this file's tracker only after the PR lands.

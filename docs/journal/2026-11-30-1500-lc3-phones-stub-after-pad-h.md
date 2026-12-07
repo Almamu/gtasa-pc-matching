@@ -1,4 +1,4 @@
-# 2026-11-30: phones.cpp's stub after Pad.h, phones.h after the stub (#4475)
+# 2026-11-30: phones.cpp's stub after Pad.h, phones.h after the stub (sa_modern#4475)
 
 **Done:** phones.obj's four copies out of order (CAnimBlendAssociation's SetFlag, ClearFlag, GetBlendAmount and
 SetBlendDelta, 453e00-453e30) are in place. The original's run is Pad.h's DisableControlsPhones and

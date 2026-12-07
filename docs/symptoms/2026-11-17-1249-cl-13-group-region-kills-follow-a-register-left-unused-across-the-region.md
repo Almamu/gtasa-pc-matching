@@ -7,7 +7,7 @@ with many other ranges. Its first split piece then runs a long way, down a branc
 original reloads it. No kill tuple in the split log falls on that path.
 
 **What cl 13 does:** when 3 or more ranges are dropped at once in a function with 100 or more blocks,
-colour_insert_region_kills (1074ea54) takes the group path. The per-range walk of #3034 and #3038 is not used. Phase 1
+colour_insert_region_kills (1074ea54) takes the group path. The per-range walk of sa_modern#3034 and sa_modern#3038 is not used. Phase 1
 visits the blocks in block-number order. For each block it takes the dropped set's candidate registers minus the
 registers already busy in that block. If none are left, that block gets per-range kills (sub_1078938D) and group 0.
 Otherwise it joins the group of the first predecessor (then the first successor) whose union of busy registers doesn't

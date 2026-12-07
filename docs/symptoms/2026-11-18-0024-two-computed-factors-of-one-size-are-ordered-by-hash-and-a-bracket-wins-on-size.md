@@ -14,7 +14,7 @@ low word decides: the right `(paren (mul [(add tv724 #84)+0] ?m_windBending$37))
 left to win with these other numbers the pointer's tv would have to be 983..1023 or 0..345 mod 1024 (it is 724), a
 shift of hundreds of nodes. In the earlier sorts the left was bigger (`106`), as the inline's `(paren _num)` hadn't been
 copied away yet. A bracket round `a * Call()` puts a `paren` back, the left factor is `106` in the last sort too, and it
-is computed first: the function matched (FAKEMATCH #3136, libGTASA's columns have no such bracket).
+is computed first: the function matched (FAKEMATCH sa_modern#3136, libGTASA's columns have no such bracket).
 
 **Try:** when two computed operands come out the wrong way round, compare the high words before the hashes. If they tie
 and the hashes are far apart, a renumbering won't reach it, and one more node on the side the original computes first

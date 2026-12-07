@@ -9,7 +9,7 @@ declaration line has no row, so it reads like a bare declaration assigned later
 **Try:** look at the line that first uses the local. Clang loads a global's address (a GOT or literal-pool load) where
 it is first needed, and that load takes the use's row, so a rowless declaration line with an address-constant
 initialiser is still consistent with the initialiser written there. `ClumpCollisionStreamRead` (41b1d0,
-CollisionPlugin.cpp; lds #3591): the DWARF declares `pBuffer` on 109 (in r6) and the PC_Scratch load shows only on
+CollisionPlugin.cpp; lds sa_modern#3591): the DWARF declares `pBuffer` on 109 (in r6) and the PC_Scratch load shows only on
 110:2, the `RwStreamRead` that passes it. The DWARF's `pColTag` (117, no location) and the `ColTag` struct (66-70) fix
 the rest. The second and third versions' loaders have rows at columns 57 and 62 on 148 and 156: a member access's row is
 at the member name's column

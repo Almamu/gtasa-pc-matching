@@ -12,4 +12,4 @@ tests the call straight in the `if` (`if (!ProcessVerticalLine(...)) return fals
 **Try:** cl doesn't hoist a load above a test that returns, so the source read the value before testing the result:
 keep the call's result in a bool and test it after the read (`bool bHit = PVL(...); ZFloor = col.z; if (!bHit)
 return false;`). Whether it's one bool reused for both calls or one per call gives the same bytes. That's the
-original's statement order, not a workaround (#713 closed).
+original's statement order, not a workaround (sa_modern#713 closed).

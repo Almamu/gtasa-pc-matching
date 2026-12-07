@@ -1,4 +1,4 @@
-# 2026-12-01: Linux port: side-by-side frames with the Windows build, and saves moved between them (lx31, #4464)
+# 2026-12-01: Linux port: side-by-side frames with the Windows build, and saves moved between them (lx31, sa_modern#4464)
 
 **Done:**
 
@@ -11,7 +11,7 @@
   `$GTASA_LOAD_SLOT`. Both builds take the same patch: the port by CMake, the Windows exe by
   `build.py --nonmatching --link7`.
 - `tools/playtest.py`: importable (its `main()` behind `__name__`), `prepare_prefix` takes the prefix's path, and its
-  Xvfb is on an explicit free display from :200 up instead of `-displayfd` (the X-display rule after #4668), stopped by
+  Xvfb is on an explicit free display from :200 up instead of `-displayfd` (the X-display rule after sa_modern#4668), stopped by
   SIGTERM so it removes its own socket; wine's environment drops `DISPLAY` until the private one is set, so wineboot
   can't open anything on the desktop.
 - docs/linux-port.md, [Side by side with the Windows build](../linux-port.md#side-by-side-with-the-windows-build-4464):

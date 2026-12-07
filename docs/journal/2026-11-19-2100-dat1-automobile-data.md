@@ -1,4 +1,4 @@
-# 2026-11-19: dat1, Automobile.cpp's `.data` in the original's order (#2746)
+# 2026-11-19: dat1, Automobile.cpp's `.data` in the original's order (sa_modern#2746)
 
 **Done:**
 - **Automobile.cpp's own `.data`** (8d3138-8d31b0) is one block at the top of the file, in the original's order:

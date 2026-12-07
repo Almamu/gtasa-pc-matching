@@ -1,6 +1,6 @@
 # 2026-11-16: w16b, CProjectileInfo::Update matches; 816a80's volatile search
 
-**Done.** `CProjectileInfo::Update` (738b20) matches, with three FAKEMATCH tags (#2820):
+**Done.** `CProjectileInfo::Update` (738b20) matches, with three FAKEMATCH tags (gtasa-windows-matching#10):
 - the water test's `pProjInfo->RemoveFXSystem(false)`;
 - vecTestPos and fx/fy/fz declared without their DWARF values;
 - tg738's `if (1)` round the teargas arm's body.

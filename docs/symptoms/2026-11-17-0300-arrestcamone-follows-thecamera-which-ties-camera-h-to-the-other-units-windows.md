@@ -40,7 +40,7 @@ something that moves T and B but not `TheCamera` has to come in Camera.cpp.
   (8cc39c) and `ZOOM_ONE_DISTANCE` (8cc3e0). B +4 and H +4: B 62, H 16, T 53, S 39.
 
 A pad between the top block and 518500 at that state (B alone with H, `TheCamera` 61) matched at +3, +4 and +6 and failed
-at +1, +2, +5, +7, +10, +20 and +30. The HELI_CAM_* constants in the top block as well (FAKEMATCH #2103) give H 30, out
+at +1, +2, +5, +7, +10, +20 and +30. The HELI_CAM_* constants in the top block as well (FAKEMATCH sa_modern#2103) give H 30, out
 of 51a740's 7-19.
 
 **Try:** when a Camera.h change and a later header's change both have to land, read 518500's `TheCamera` first: it's the

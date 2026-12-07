@@ -2,11 +2,11 @@
 
 ## Done
 
-- `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284) stays a draft at 76 bytes. Following gb5's lead, about 85
+- `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284) stays a draft at 76 bytes. Following gb5's lead, about 85
   scratch compiles of the draft preprocessed with `/EP` (so a change anywhere in the function, or in an inline in the
   headers, takes one compile and the x87 form of all eight distances can be read off the listing). Written up in
   `docs/symptoms/2026-11-11-1723-a-squares-kept-operand-is-a-function-wide-budget-spent-in-source-order.md`.
-- `CProjectileInfo::Update` (738b20, #329): five forms of the loop's pointer, 322 to 326 instructions off from 326.
+- `CProjectileInfo::Update` (738b20, sa_modern#329): five forms of the loop's pointer, 322 to 326 instructions off from 326.
   Released.
 - `CCollision::ProcessColModels` (4185c0) and `CVehicle::ProcessBoatControl` (6dbce0) were claimed by zsrv minutes
   before, so not touched.

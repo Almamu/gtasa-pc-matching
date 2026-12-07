@@ -1,6 +1,6 @@
-# 2026-12-05: buildings' detailed models fade in over their LODs in the same time at every frame rate (GTA_FIXES, fpsAG, #4956)
+# 2026-12-05: buildings' detailed models fade in over their LODs in the same time at every frame rate (GTA_FIXES, fpsAG, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D18 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D18 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
 headless i386 with the null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game
@@ -14,7 +14,7 @@ a model streams in, then logs the game time each takes to reach 255 again.
 | PC | 0.640 s | 0.533 | 0.266 | 0.115 | 0.054 | 0.007 |
 | fix | 0.640 s | 0.633 | 0.616 | 0.607 | 0.617 | 0.607 |
 
-All 8 models give the same time in each run. #5193 fixed the fades of a ped's, vehicle's or object's clump alpha; this
+All 8 models give the same time in each run. sa_modern#5193 fixed the fades of a ped's, vehicle's or object's clump alpha; this
 is the other fade, the model's own alpha (`CBaseModelInfo::m_alpha`), which map models fade in with.
 
 **Cause.** When a map model streams in, `ConvertBufferToObject` sets its alpha to 0 (255 for a scene load or a mission
@@ -26,5 +26,5 @@ detailed models pop in over the LODs.
 **The change.** Under `GTA_FIXES` (Entity.cpp), the step is taken once for every 40 ms of the game clock the frame
 starts, `CTimer::GetTimeInMilliseconds() / MI_ALPHA_FADE_IN_FRAME_MS -
 CTimer::GetPreviousTimeInMilliseconds() / MI_ALPHA_FADE_IN_FRAME_MS` (40, PC's 25 fps frame, defined in
-BaseModelInfo.h; #5193's form), with `IncreaseAlpha`'s arithmetic for all of them at once. At 25 fps every frame starts
+BaseModelInfo.h; sa_modern#5193's form), with `IncreaseAlpha`'s arithmetic for all of them at once. At 25 fps every frame starts
 exactly one, so nothing changes; a paused game doesn't fade, as no frame starts one.

@@ -1,6 +1,6 @@
-# 2026-12-05: (numD) the post effects' numbers named, second pass (#4452)
+# 2026-12-05: (numD) the post effects' numbers named, second pass (gtasa-windows-matching#32)
 
-num4's #5017 named the filters' screen quad, FX_SPEED_VARS' bands and Grain's screen width, and commented the
+num4's sa_modern#5017 named the filters' screen quad, FX_SPEED_VARS' bands and Grain's screen width, and commented the
 members' initial values, the grain raster, the heat haze types and the written-out quads. This pass adds the int note
 num6 found missing and names the grain raster's pixel format.
 
@@ -8,7 +8,7 @@ num6 found missing and names the grain raster's pixel format.
 
 - PostEffects.h, invented: `GRAIN_RASTER_DEPTH` (32, the grain raster's rwRASTERFORMAT8888) and `GRAIN_PIXEL_BYTES`
   (4, the step of both loops that fill it).
-- DrawQuad's strip draws `PE_QUAD_NUM_VERTICES` (#5017's name for the filters' screen quad) where it had a 4.
+- DrawQuad's strip draws `PE_QUAD_NUM_VERTICES` (sa_modern#5017's name for the filters' screen quad) where it had a 4.
 - An int note under num1's float note.
 
 ## Decided

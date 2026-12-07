@@ -68,10 +68,10 @@ bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Object.cpp has 33 of their 33 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 
 // The constructors first, as libGTASA's Object.cpp has them (:87, ahead of operator new :265 and Init :340): they wait
-// for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (#3751)
+// for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (sa_modern#3751)
 CObject::CObject()
 {
     m_pRelatedDummy = NULL;
@@ -245,7 +245,7 @@ void CObject::Init()
     m_nObjectFlags.bEnableDisabledAttractors = false;
     m_nObjectFlags.bDoPreRenderButDontRender = false;
 
-    // RV (#3296): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
+    // RV (gtasa-windows-matching#16): libGTASA inlines CBaseModelInfo::HasColModel in this test (384, Android's `&&
     // CModelInfo::GetModelInfo(m_nModelIndex)->HasColModel()`), but PC tests the index alone: the HasColModel test
     // gives other bytes (59f840 differs, and 4 more Object functions) (inl, 2026-11-21)
     if (m_nModelIndex != -1)
@@ -631,7 +631,7 @@ void CObject::PreRender()
     if (m_burnTimer > CTimer::GetTimeInMilliseconds())
         DoBurnEffect();
 
-    // ME (#3296): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and
+    // ME (gtasa-windows-matching#16): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and
     // 1230 here (Android's text), which PC's PreRender doesn't have (rvn, 2026-11-21)
     if (m_pAttachToEntity == NULL)
         m_lightingFromCollision = CColTriangle::CalculateLighting(m_storedCollisionLighting, 0.5f);

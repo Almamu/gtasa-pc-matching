@@ -2,16 +2,16 @@
 
 ## Done
 
-- Three drafts in `src/RenderWare/world/bageomet.c` (#338):
+- Three drafts in `src/RenderWare/world/bageomet.c` (sa_modern#338):
   - `RpGeometryUnlock` (74c800): PC's version, which counts the geometry's distinct textures, rasters and pipelines for
     `_rpBuildMeshAddTriangle` as `RpWorldUnlock` does, and calls `_rpMaterialListGetMaterial` with no test of
     `matIndex`. Registers and frame differ (442 bytes).
   - `RpGeometryCreate` (74ca90): Android's, with the flags computed from `format & rpGEOMETRYFLAGSMASK` first, the
-    texture coordinate tests as `> 0` and `format` copied into a local (FAKEMATCH #563's copy, which puts the flags in its
+    texture coordinate tests as `> 0` and `format` copied into a local (FAKEMATCH sa_modern#563's copy, which puts the flags in its
     argument slot and gets the frame). What's left is `numVerts` kept in `edx` where the original reloads it, and the
     original's `cmp eax, 10000h / jge` straight to the RWERROR.
   - `RpGeometryStreamWrite` (74ced0): Android's. The original gives each failure its own epilogue returning the 0 in `eax`.
-- `RpLightStreamWrite`, `RpLightGetConeAngle` and `_rpLightChunkInfoRead` (balight, #345) were looked at again and stay
+- `RpLightStreamWrite`, `RpLightGetConeAngle` and `_rpLightChunkInfoRead` (balight, sa_modern#345) were looked at again and stay
   drafts: the first is the per-return epilogue family (so `ClumpLightStreamWrite` in baclump still can't be accepted), the
   second the `fld st(0)`/`fstp` inside the SDK's `RwIEEEACosfMacro`, the third the sunk `push esi`.
 
@@ -24,4 +24,4 @@
 
 ## Left
 
-- `RpGeometryStreamRead` (74d190) is free in #338, not started.
+- `RpGeometryStreamRead` (74d190) is free in sa_modern#338, not started.

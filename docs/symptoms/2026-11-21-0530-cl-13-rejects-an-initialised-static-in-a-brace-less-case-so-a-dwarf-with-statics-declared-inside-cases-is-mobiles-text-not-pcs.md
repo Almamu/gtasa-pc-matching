@@ -19,7 +19,7 @@ at the top. Android's text:
 statics hoisted. The DIE's parent can't tell which, as LLVM 5 lists a block's statics at the function
 ([11-20-0715](2026-11-20-0715-a-no-location-dwarf-variable-listed-before-the-parameters-is-a-function-local-static-whose-scope-the-dwarf-cant-show.md)),
 and standard C++ allows the brace-less form (only automatic locals can't be jumped past), so only cl 13 rules it out.
-stw (#3665) measured the braced in-case statics in 559af0: they match with FIGHT_SPEED's `return fModifier;`, and
+stw (sa_modern#3665) measured the braced in-case statics in 559af0: they match with FIGHT_SPEED's `return fModifier;`, and
 with a `break;` there they differ from +10b, as the hoisted ones do, so the bytes don't choose. The function keeps its
 statics at the top with the RV note:
 
@@ -36,7 +36,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     static float CLIMB_FAT_MULT = -0.4f;
 ```
 
-**Landed with braces (stc, #3762).** The columns choose where the DIEs and the bytes can't. With a tab-indented
+**Landed with braces (stc, sa_modern#3762).** The columns choose where the DIEs and the bytes can't. With a tab-indented
 splice, braces round each static-holding case put every row on libGTASA's depth column, and the hoisted or unbraced
 forms are one column short
 ([11-21-0240](2026-11-21-0240-a-uniform-plus-1-before-the-code-in-a-case-body-is-the-originals-deeper-case-indent.md)).

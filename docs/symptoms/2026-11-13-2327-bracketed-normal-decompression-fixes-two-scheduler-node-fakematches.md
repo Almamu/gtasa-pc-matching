@@ -4,9 +4,9 @@ Folded into docs/decompiling.md#operand-order on 2026-11-14.
 
 Family: floats
 
-**Symptom:** two collision-plane users match only with bracket pairs that add `#615` scheduler nodes:
-`CCollision::SphereCastVersusVsPoly` (415cf0, #2213) needs 4 nodes ahead of V[0]'s decompression, and
-`CGlass::CarWindscreenShatters` (71c2b0, #2214) needs 3 on its first dot products. Both read the plane's normal through
+**Symptom:** two collision-plane users match only with bracket pairs that add `sa_modern#615` scheduler nodes:
+`CCollision::SphereCastVersusVsPoly` (415cf0, sa_modern#2213) needs 4 nodes ahead of V[0]'s decompression, and
+`CGlass::CarWindscreenShatters` (71c2b0, sa_modern#2214) needs 3 on its first dot products. Both read the plane's normal through
 `CColTrianglePlane::GetNormal`, which calls `DecompressNormalFloat` three times.
 
 **Try:** brackets in the header, in the style `CompressedFloat.h` already uses for `(i / 8.0f)` and `(cv.x / 128.0f)`:

@@ -1,10 +1,10 @@
 # 2026-11-20: symptoms from the dump, re-sweep, loop-form and flat-scope passes (doc10)
 
-**Done:** went through the rules the evening's passes wrote down after doc9 (#3614): pay7 (no PR), dmp #3623, rsw2
-#3624, dmp2 #3625, lpf #3628 and nst2 #3630. What they did, in short:
+**Done:** went through the rules the evening's passes wrote down after doc9 (sa_modern#3614): pay7 (no PR), dmp sa_modern#3623, rsw2
+sa_modern#3624, dmp2 sa_modern#3625, lpf sa_modern#3628 and nst2 sa_modern#3630. What they did, in short:
 
 - **pay7** measured the four blocked header moves again. World.h, door.h and Vehicle.h fitted with no payment on
-  50150e53f, then #3617 (Camera.cpp's .bss in the original's order) took Camera's room to -8..0 and each needs +54..63.
+  50150e53f, then sa_modern#3617 (Camera.cpp's .bss in the original's order) took Camera's room to -8..0 and each needs +54..63.
 - **dmp** re-ran the DWARF and row passes tree-wide on current main from the dump: 23 loop counters declared before
   their loops that lps missed, and Radar's ChangeBlipScale split.
 - **rsw2** re-ran all five comparisons: 42 new scope items, all left behind by the day's merges; CalcTotalTime's

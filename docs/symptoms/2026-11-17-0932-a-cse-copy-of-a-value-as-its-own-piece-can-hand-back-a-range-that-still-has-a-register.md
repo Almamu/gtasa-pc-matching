@@ -13,6 +13,6 @@ a short piece of `colG`, which cl had made a copy of `colR` because both were se
 **Try:** chain the two assignments (`colR = colG = expr;`, or `colR = expr; colG = colR;`). Then they're one range with a
 higher priority (34 and 38 -> 48 here) that takes the register before the hand-back can happen. In
 `CVehicle::DoVehicleLights` (6e1a60), in the two inlined copies of DoHeadLightEffect(1, ...), this gave dotProd ebx and the
-type ebp, and lightFxId1 was worked out again at its push: 74 -> 0 (FAKEMATCH #3027, Android has two statements). The
+type ebp, and lightFxId1 was worked out again at its push: 74 -> 0 (FAKEMATCH sa_modern#3027, Android has two statements). The
 standalone DoHeadLightEffect (6e0a50), from the same text, still matched. The hand-back itself is C2's pre-pick routine
 107278e7, called before the pick 10727e97, and 107289af acts on its result. It wasn't decoded further.

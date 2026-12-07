@@ -2,7 +2,7 @@
 
 **Done**
 
-- `CTrain::ProcessControl` (6f86a0, train.cpp) matches (FAKEMATCH #2323). ch27 had it at the two average-speed x terms
+- `CTrain::ProcessControl` (6f86a0, train.cpp) matches (FAKEMATCH sa_modern#2323). ch27 had it at the two average-speed x terms
   (three named locals short, U4). A reference local for the wheel height's col model turned the move speed's term; two
   more for WagonLength's bound-box corners (`const CVector &vecMax`/`&vecMin`) turned the turn speed's. Other single
   references (the bound box, the front position's col model, after the line) don't move the numbers, so which locals the

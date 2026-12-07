@@ -2,7 +2,7 @@
 // Android's replay.cpp has no code and no CReplay in its debug info, so everything here is from this binary. Only the
 // names its labels give are used: CReplay's members, CAddressInReplayBuffer, CPacketVehicleUpdate, CPacketNewPed and
 // CPacketPlayerClothes. Members nothing names are field_<offset> here; the other packets' classes are
-// named from their use (#3299). Packets are told apart by their first byte.
+// named from their use (sa_modern#3299). Packets are told apart by their first byte.
 #pragma once
 
 #include "../Core/dma.h"
@@ -14,7 +14,7 @@
 class CPed;
 class CVehicle;
 
-// The numbers left bare in this header (#4452): the packets' paddings, a vector's 3 and a car's 4 wheels (DamageMgr.h's
+// The numbers left bare in this header (gtasa-windows-matching#32): the packets' paddings, a vector's 3 and a car's 4 wheels (DamageMgr.h's
 // MAX_WHEELS), and CPacketPlayerClothes' 10 model and 18 texture keys (clothes.h's CLOTHES_MAX_MODELS and
 // CLOTHES_MAX_TEXTURES); this header includes neither
 
@@ -65,7 +65,7 @@ public:
     void ExtractCar(CVehicle *pVehicle, float Interpolation);
 };
 
-// The packet types this binary's labels don't name, each a class of its own (#1062). Real names unknown: the classes and
+// The packet types this binary's labels don't name, each a class of its own (sa_modern#1062). Real names unknown: the classes and
 // their members are named from their use in RecordThisFrame, which writes them, and PlayBackThisFrameInterpolation,
 // which reads them (they were reached by offset). FindSizeOfPacket gives their sizes.
 

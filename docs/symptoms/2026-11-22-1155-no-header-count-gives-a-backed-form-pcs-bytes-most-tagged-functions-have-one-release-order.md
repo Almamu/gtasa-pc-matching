@@ -10,8 +10,8 @@ release order a symbol-count shift can give it: a logging compile of the variant
 function's table of unused constants), crU's model (`cwscan.release`) over the 64 top-of-file shifts and the 64
 own-stream shifts, and one `try-func.py` at a sample shift of every order other than shift 0's (325 compiles). None
 matched. 41 of the 67 variants have ONE order (no unused constant that a shift moves), so no count, top-of-file or in the
-unit's own stream, can change their code at all; they include most of the swapped-x87-operand tags (#1640, #1162,
-#1985, #2151, #2968, #2713, #2504, #2814's TaskAttack site). The rest (2 to 51 orders: CPickup::Update
+unit's own stream, can change their code at all; they include most of the swapped-x87-operand tags (sa_modern#1640, sa_modern#1162,
+sa_modern#1985, sa_modern#2151, sa_modern#2968, sa_modern#2713, sa_modern#2504, sa_modern#2814's TaskAttack site). The rest (2 to 51 orders: CPickup::Update
 51, CTaskSimpleFight::ProcessPed 40, PlayerControlFighter 29, DoHeadLightBeam 27, DoesPlayerWantNewWeapon 25,
 CBrightLights::Render 23, ProcessCommands0To99 20, ParseToken and ProcessAIHeli 16, ...) differ at every order, and in all
 but one (ProcessPed: 2 of 39 orders move the difference elsewhere) by the same bytes as at shift 0: the release order

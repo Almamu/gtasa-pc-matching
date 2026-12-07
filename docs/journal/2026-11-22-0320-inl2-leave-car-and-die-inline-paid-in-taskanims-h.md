@@ -1,4 +1,4 @@
-# 2026-11-22: #3751 (inl2) CTaskComplexLeaveCarAndDie's three inline in TaskCar.h, paid with Android's TaskAnims.h classes
+# 2026-11-22: sa_modern#3751 (inl2) CTaskComplexLeaveCarAndDie's three inline in TaskCar.h, paid with Android's TaskAnims.h classes
 
 **Done:** CTaskComplexLeaveCarAndDie's constructor, Clone and GetTaskType are inline in TaskCar.h, as Android's
 TaskCar.h:871-881 has them. TaskBasic.cpp, which constructs one in CTaskComplexDieInCar::CreateSubTask, is now the first
@@ -8,7 +8,7 @@ TaskBasic.csv. The move cost 10 symbols ahead of every Camera.cpp key and flippe
 keeps at 0-2 and 7-19). It's paid with declarations Android's headers have and ours lacked:
 - in TaskAnims.h, the five classes CTaskSimpleHitFromBehind, HitWall, HailTaxi, HailTaxiAndPause and Detonate (Android's
   :377, :600, :660, :858, :934), 34 symbols each. The first two were defined in TaskCollisionResponse.cpp, the one file
-  that uses them (652ee0, 652f90), only to keep them out of EventHandler.cpp's count (#1157); they're gone from there;
+  that uses them (652ee0, 652f90), only to keep them out of EventHandler.cpp's count (sa_modern#1157); they're gone from there;
 - `CTaskSimpleRunNamedAnim::GetBlendDelta` (TaskAnims.h:144), `CTaskComplexGoToPointAiming::SetMoveState` and
   `GetMoveState` (TaskGoTo.h:218-219), `CTaskComplexGoToPointAndStandStillAndAchieveHeading::SetMoveState` (:660),
   `CTaskComplexGotoDoorAndOpen::CreateSubTask` (:1705-1706) and `CTaskSimpleCarDrive::GetVehicle` (TaskCar.h:1338), all
@@ -16,7 +16,7 @@ keeps at 0-2 and 7-19). It's paid with declarations Android's headers have and o
 
 With the move that's 189 symbols, -3 mod 64, in the units that read all three headers: Camera.cpp's gHCM is at 11.
 PedGroup.cpp's key, CTaskComplexSequence's constructor in TaskBasic.h, comes before all three headers, so it doesn't
-move. train.cpp reads only TaskCar.h, +11. `link7.py --compare` on main a7128f7c6 (after #3785): COMDATs from another
+move. train.cpp reads only TaskCar.h, +11. `link7.py --compare` on main a7128f7c6 (after sa_modern#3785): COMDATs from another
 object 1,112 to 311, functions out of place 908 to 897. No byte changed; every gate passed.
 
 **Learned:** a payment doesn't have to be in the moved header, only in headers the same fragile units read: what counts
@@ -29,5 +29,5 @@ it stays a define here. Also: `link7.py --nonmatching --check` recompiles from s
 run: an edit made then failed it with Camera.cpp's 51a740 bytes
 ([symptom](../symptoms/2026-11-22-0320-a-header-move-is-paid-by-androids-classes-in-a-header-the-same-units-read-after-every-key.md)).
 
-**Next:** the next strays of `link7.py --compare` (#3751): what's left is mostly Pad.cpp's
+**Next:** the next strays of `link7.py --compare` (sa_modern#3751): what's left is mostly Pad.cpp's
 UserTrackSkipButtonJustPressed, the bank loaders and CPools::Save/Load, which Android's files don't back moving.

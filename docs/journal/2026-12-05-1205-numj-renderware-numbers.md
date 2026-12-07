@@ -1,8 +1,8 @@
-# 2026-12-05: (numJ) five RenderWare files' numbers named (#4452)
+# 2026-12-05: (numJ) five RenderWare files' numbers named (gtasa-windows-matching#32)
 
-num3's #4987 explained bameshop.c, cpuext.c, bacamera.c, linear.c and palquant.c in block comments, and named
-cpuext.c's three feature bits. num6's #5046 row then left the five as covered by those comments. None of the comments
-said #4452, and some of the numbers they explained have a meaning a name can carry. This pass keeps #4987's choices
+num3's sa_modern#4987 explained bameshop.c, cpuext.c, bacamera.c, linear.c and palquant.c in block comments, and named
+cpuext.c's three feature bits. num6's sa_modern#5046 row then left the five as covered by those comments. None of the comments
+said gtasa-windows-matching#32, and some of the numbers they explained have a meaning a name can carry. This pass keeps sa_modern#4987's choices
 and comments and extends them.
 
 ## Done
@@ -20,13 +20,13 @@ names for them.
   - The families both vendors' switches test: `CPUIDFAMILY486`, `586`, `686` and `PENTIUM4` (4, 5, 6, 15).
 - bacamera.h/bacamera.c:
   - The frustum planes' order, `rwCAMERAFRUSTUMFAR`, `NEAR`, `NEGRIGHT`, `POSUP`, `POSRIGHT` and `NEGUP` (0-5), at all
-    63 subscripts in both clip plane builders. They're named by the camera's right and up vectors, as #4987's comment
+    63 subscripts in both clip plane builders. They're named by the camera's right and up vectors, as sa_modern#4987's comment
     describes the planes, not by screen sides.
   - `rwCAMERANUMFRUSTUMPLANECORNERS` (4): the perspective builder's loop over the near corners and the far corner
     `i + 4` behind each.
 - bameshop.c:
-  - `TRISTRIPNUMBINS` (#4585's) now also sizes RpTriStripMeshQuick's adjList and bounds both bin walks.
-  - `TRISTRIPNUMTRIALS` (#4585's) for the real pass's `4` passed to TriStripMarkTriUsed/TriStripFollow. Without
+  - `TRISTRIPNUMBINS` (sa_modern#4585's) now also sizes RpTriStripMeshQuick's adjList and bounds both bin walks.
+  - `TRISTRIPNUMTRIALS` (sa_modern#4585's) for the real pass's `4` passed to TriStripMarkTriUsed/TriStripFollow. Without
     preprocessing, the attempt now starts at `TRISTRIPNUMTRIALS - 1`, the last trial.
   - New: RpTriStripDefaultCost's weights `TRISTRIPCOSTBASE` (40000) and `TRISTRIPCOSTFAN` (10000), and TriStripJoin's
     stitching room `TRISTRIPJOINEXTRA` (6).
@@ -42,15 +42,15 @@ palquant.c 55 → 50.
 - linear.c's `uv[0]`-`uv[5]` stay subscripts. rpuvanim.h's own comment on `RpUVAnimLinearKeyFrameData` lays the
   matrix out by them (`| uv[0] uv[1] - | (right)`), so a name would be invented over the SDK's own description. The 2x2
   products in MulRecip and Add read as the matrix entries they are.
-- bacamera.c's corner subscripts (0-7) stay bare. #4987's comment gives each corner's signs, and the builders'
+- bacamera.c's corner subscripts (0-7) stay bare. sa_modern#4987's comment gives each corner's signs, and the builders'
   statements set them in that order. Names like "near, +right, -up" would be longer than the statements they're in.
 - cpuext.c's inline asm keeps the original's immediates and offsets (the matching build's code). The names are only
   used in C: the shared code and the ports' branches. The model cases and Windows versions stay bare: the strings printed beside
   them name them.
-- palquant.c's channel subscripts (0-3, a channel a line) and FindBestCut's channel argument stay bare, as #4987's
+- palquant.c's channel subscripts (0-3, a channel a line) and FindBestCut's channel argument stay bare, as sa_modern#4987's
   comment explains. So do the image depths (4, 8, 32 bits a pixel, which aren't rwRASTERFORMAT values), 255.99f/255
   and 0xf0.
-- bameshop.c keeps #4987's triangle 3s and 6 directions, the bitset's word arithmetic, the free lists' sizes and the
+- bameshop.c keeps sa_modern#4987's triangle 3s and 6 directions, the bitset's word arithmetic, the free lists' sizes and the
   tunneller's 0.001f. The bins' and adjList's heads stay cleared one subscript a line.
-- The five files' notes now say `(#4452)`, so a grep finds them.
+- The five files' notes now say `(gtasa-windows-matching#32)`, so a grep finds them.
 - `#define`s only, no new includes. Same bytes.

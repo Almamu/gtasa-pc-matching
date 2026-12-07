@@ -7,7 +7,7 @@ it its value (an inlined record's `call_line`) is on the same line as the `if` t
 the compare.
 
 **Try:** write the assignment inside the condition. A separate assignment statement puts the compare a line later.
-`CAEExplosionAudioEntity::UpdateParameters` (dcl2 #3569) declares `fOldEmittedVolume` at function scope (121), and
+`CAEExplosionAudioEntity::UpdateParameters` (dcl2 sa_modern#3569) declares `fOldEmittedVolume` at function scope (121), and
 the `GetEmittedVolume` call line and the compare row share 126:6. r15c reproduces both with this form, and cl gives
 the same bytes:
 
@@ -23,12 +23,12 @@ if (PlayTime > 0)
 }
 ```
 
-aud5 (#3575) found the same shape in `CPedIntelligence::IsInACarOrEnteringOne`: each `FindTaskActiveByType` call
+aud5 (sa_modern#3575) found the same shape in `CPedIntelligence::IsInACarOrEnteringOne`: each `FindTaskActiveByType` call
 shares a test row at column 6, a depth-1 `if (` condition. That fits `if (pTask = FindTaskActiveByType(X)) return
-...;` three times and then `return NULL;`. afx (#3582) landed it with the same bytes (the `!= NULL` and bare spellings
+...;` three times and then `return NULL;`. afx (sa_modern#3582) landed it with the same bytes (the `!= NULL` and bare spellings
 both fit the rows).
 
-**It also explains a declaration line with no code (lds16, #3885).** In `CVehicle::SpecialEntityCalcCollisionSteps`
+**It also explains a declaration line with no code (lds16, sa_modern#3885).** In `CVehicle::SpecialEntityCalcCollisionSteps`
 (6d0e90) the DWARF declares `fStepDistSqr` at Vehicle.cpp:1118, and libGTASA has no row on 1118. Row 1119 holds
 everything: MagnitudeSqr's inlined call, both time-step multiplies (1119:50 and 1119:72), the `>=` (1119:96) and the
 branch (1119:5, the condition's first bracket). The local's location starts at the second product. Declared on its own line and assigned inside the
@@ -41,10 +41,10 @@ float fStepDistSqr;
 if ((fStepDistSqr = m_vecMoveSpeed.MagnitudeSqr() * CTimer::GetTimeStep() * CTimer::GetTimeStep()) >= 0.4f * 0.4f)
 ```
 
-cl gives the same bytes. The function's #1162 tag stays: with `GetMatrix()` for the tagged line as well it is still 8
+cl gives the same bytes. The function's sa_modern#1162 tag stays: with `GetMatrix()` for the tagged line as well it is still 8
 bytes from +fd.
 
-**Measured by its columns, and in a `while` (ait, #3895).** ait swept the tree for this shape and found three rules.
+**Measured by its columns, and in a `while` (ait, sa_modern#3895).** ait swept the tree for this shape and found three rules.
 
 - **The computation's column is the test's column plus `len("(x = ")`.** The test's row is at the assignment's own
   opening bracket, and the call (or the first load) that gives `x` its value is that many columns further on. The
@@ -78,7 +78,7 @@ CameraConeCastVsWorldCollision's do-while and `CShopping::LoadStats`. Its kit an
 `~/.cache/gtasa-pc/fm/ait/` (`kit/scan3.py` finds the shape and `kit/inl.py` lists a function's inlined call lines and
 locals by line).
 
-**The local can be declared anywhere, and the extra bracket is one column (lds18, #3904).** lds18 settled ait's
+**The local can be declared anywhere, and the extra bracket is one column (lds18, sa_modern#3904).** lds18 settled ait's
 leads and found two more rules:
 
 - **The row backs the form, wherever the local was declared.** ait's scan looked for a declaration line with no code

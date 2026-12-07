@@ -1,6 +1,6 @@
-# 2026-12-05: fire spreads and sets cars alight as fast at every frame rate (GTA_FIXES, fpsH, #4956)
+# 2026-12-05: fire spreads and sets cars alight as fast at every frame rate (GTA_FIXES, fpsH, sa_modern#4956)
 
-Part of #4956 (sub-issue of #4427), item 34 of fpsH's audit of systems nobody had reported: fire spreads, and sets cars
+Part of sa_modern#4956 (sub-issue of sa_modern#4427), item 34 of fpsH's audit of systems nobody had reported: fire spreads, and sets cars
 alight, faster the higher the frame rate.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -49,7 +49,7 @@ visits one cell of its 32 x 32 grid a frame by the frame counter's bits, so a bu
 again, waits 3,072 frames: 123 s at 25 fps, 10 s at 300 (by reading; not measured).
 
 **The change.** `FIRE_FRAME_MS` (40, PC's frame at its 25 fps): ProcessFire draws its three chances only on a frame
-where the game clock crosses a 40 ms boundary (#5151's form, `GetTimeInMilliseconds() / 40 !=
+where the game clock crosses a 40 ms boundary (sa_modern#5151's form, `GetTimeInMilliseconds() / 40 !=
 GetPreviousTimeInMilliseconds() / 40`), once every 40 ms at any rate. CCreepingFire::Update visits as many cells as 40
 ms steps the frame's clock passed (at most the grid), numbered from the clock instead of the frame counter. At 25 fps
 every frame crosses one boundary, so nothing changes.

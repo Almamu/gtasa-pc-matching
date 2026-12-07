@@ -11,7 +11,7 @@ first test's row is a few lines above the latch's, at the column of an `if (` co
 r5; bne` at 1049:9, the description test at 1052:17, its Free at 1054:17 and the view's Free at 1056:13 (re-read). The
 file is indented with four spaces, as the `PresetViews = NULL;` and `NumPresetViews = 0;` stores at 1061:17 and 1062:20
 show. So 1046:9 is `if (` at depth 1, 1049:9 is a `while` keyword at depth 2, three lines on, and the body is at depth 3
-with the description's Free at depth 4. lds21 (#4000) wrote it that way (skeleton.cpp:397-410):
+with the description's Free at depth 4. lds21 (sa_modern#4000) wrote it that way (skeleton.cpp:397-410):
 
 ```cpp
     if (PresetViews)

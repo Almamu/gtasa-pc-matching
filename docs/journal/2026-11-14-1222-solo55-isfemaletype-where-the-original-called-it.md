@@ -1,7 +1,7 @@
 # 2026-11-14: CPedType::IsFemaleType where the original called it (solo55)
 
 **Done.** I went through every hand-written PROSTITUTE/CIVFEMALE test left in src/Game, one function at a time, after
-#2445 found the helper in SetUpConversation. I checked each against libGTASA's rows, and compiled our candidate texts
+sa_modern#2445 found the helper in SetUpConversation. I checked each against libGTASA's rows, and compiled our candidate texts
 with r15c in a copy of Android's file to compare their rows. Every function still matches, and so does the full build,
 Camera.cpp's pads included.
 - `CIdleCam::GetLookAtPositionOnTarget` (50eae0): now `if (CPedType::IsFemaleType(pPed->GetPedType()))`. The
@@ -16,7 +16,7 @@ Camera.cpp's pads included.
   a line-0 row. r15c gives exactly that for a `switch` with both female types as cases and `default` storing false,
   nested one depth (1241:3 and 0:3 in Android's file). The `||` gives col 60. The switch matches on PC too, so the
   function now has it, inside an `else` that's only a guess (it changes no code).
-- Already the helper, nothing to change: SetUpConversation (#2445), conversations.cpp's three
+- Already the helper, nothing to change: SetUpConversation (sa_modern#2445), conversations.cpp's three
   (CPedToPlayerConversations::Update, where libGTASA's loads are 23 columns into each condition, at 1150, 1183 and 1200),
   script4.cpp and Camera.cpp:5587.
 

@@ -1,4 +1,4 @@
-# 2026-11-25: #3750 (pch6) Matrix.cpp in Android's order, and what pchm's units are short of
+# 2026-11-25: sa_modern#3750 (pch6) Matrix.cpp in Android's order, and what pchm's units are short of
 
 **Asked:** for each function of pchm's 17 units that waits on a precompiled inline, how much IL of its own the unit
 lacks ahead of it (pch5's rule, docs/symptoms/2026-11-25-1428-*), and what backed source could supply it: headers the
@@ -6,15 +6,15 @@ original unit read that ours doesn't, header inline bodies the unit parses, defi
 order). No pads and no invented code. Apply what's backed, smallest deficits first.
 
 **Answer:** Android's order in Matrix.cpp frees two of its waiters and puts operator= back in the original's run: 148
-to 145 (146 to 143 on 7640d1c20, after #4135). Nothing backed comes close for the rest.
+to 145 (146 to 143 on 7640d1c20, after sa_modern#4135). Nothing backed comes close for the rest.
 
 **Baseline:** 8ea9f7ed1, `matches`. `link7.py --compare`: 148 of 11735 functions out of place in 72 objects (not 161:
-main moved since the brief). credits.cpp is already 0 (#4131), so pchm's units are 16 with 39.
+main moved since the brief). credits.cpp is already 0 (sa_modern#4131), so pchm's units are 16 with 39.
 
 ## Done
 
 - **Matrix.cpp, 12 to 9.** Ours had `CMatrix::operator=` and `SetRotate(const CQuaternion &)` at the end of the file
-  (ord2's emission order, #3766). Android defines them after UpdateRwMatrix and after `SetRotate(float, float, float)`.
+  (ord2's emission order, sa_modern#3766). Android defines them after UpdateRwMatrix and after `SetRotate(float, float, float)`.
   Both still wait, as the original has them: operator= on UpdateRW, SetRotate on GetUp (`.pch` 0x4b6b). They now come
   out in the original's tail order (Update, UpdateRW, operator=, ...), and their IL (0xb8 and 0x3c2 bytes) is now
   ahead of the Rotate functions. RotateY (ex 0x24d3 to 0x294f) and RotateZ (0x2875 to 0x2cf1) pass CMaths::Cos at

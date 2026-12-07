@@ -1,4 +1,4 @@
-# 2026-11-30: (mrwp) magic numbers: RenderWare's plugins and tools (#4550, part of #4452)
+# 2026-11-30: (mrwp) magic numbers: RenderWare's plugins and tools (sa_modern#4550, part of gtasa-windows-matching#32)
 
 ## Done
 
@@ -28,4 +28,4 @@
   sizes written as `sizeof(...) * n`, D3DVERTEXELEMENT9 buffer sizes and strides next to their D3DDECLTYPE, byte
   packing (skinInfo, matrix indices), uvanim's matrix component indices, degree conversions (rtquat, uvanim's param),
   image depths, and BMP's header field offsets.
-- uvanim/stdkey.c waits for x6c's #4552.
+- uvanim/stdkey.c waits for x6c's sa_modern#4552.

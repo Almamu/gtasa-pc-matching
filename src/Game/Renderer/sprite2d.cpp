@@ -10,10 +10,10 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
-// the original's file works out Camera.h's constants at startup (855340, #383)
+// the original's file works out Camera.h's constants at startup (855340, sa_modern#383)
 #include "../Core/Camera.h"
 
-// The numbers left bare in this file (#4452) are the immediate-mode quads' and triangles' geometry: 4 vertices (6
+// The numbers left bare in this file (gtasa-windows-matching#32) are the immediate-mode quads' and triangles' geometry: 4 vertices (6
 // indices) a quad, the corners as subscripts, 0.0009765625f and 1.0009765625f texture coordinates (1/1024 past the
 // edges, Android's too), full alpha, and the bar chart's text buffers.
 
@@ -227,7 +227,7 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
 
     if (border)
     {
-        // ME (#3296): libGTASA's fBorderWidth is mobile's screen-scaled border, one width for all four edges
+        // ME (gtasa-windows-matching#16): libGTASA's fBorderWidth is mobile's screen-scaled border, one width for all four edges
         // (max(height / 448, 1), Android's text); PC's are 2 * height / 448 and 2 * width / 640 (rvn2, 2026-11-21)
         DrawRect(CRect(x, y, x + w, y + BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));
         DrawRect(CRect(x, y + h, x + w, y + h - BORDER_HEIGHT), CRGBA(0, 0, 0, c.alpha));

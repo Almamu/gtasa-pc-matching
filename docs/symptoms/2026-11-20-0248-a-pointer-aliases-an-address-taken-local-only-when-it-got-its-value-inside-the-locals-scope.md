@@ -7,7 +7,7 @@ past a load through a pointer when the local is declared in a block, and stay ah
 other way round. `CTheScripts::RenderAllSearchLights` (493e30): with `vecSearchLightSource` in the pLightSource arm's
 block, as libGTASA's DWARF has it (script9.cpp:734), cl stores its z ahead of the `pLightSource->m_pMat` load
 (`[edi+14h]`) and x and y after it; the original has all three stores ahead, as cl gives with the vector at function
-scope (FAKEMATCH #2933, 15 bytes).
+scope (FAKEMATCH sa_modern#2933, 15 bytes).
 
 **Try:** look at where the pointer got its value, not where it's declared. In the logging compiler's `sched node` lines
 a store to the local has the load as a successor (they may alias) only when the pointer's value was defined inside the

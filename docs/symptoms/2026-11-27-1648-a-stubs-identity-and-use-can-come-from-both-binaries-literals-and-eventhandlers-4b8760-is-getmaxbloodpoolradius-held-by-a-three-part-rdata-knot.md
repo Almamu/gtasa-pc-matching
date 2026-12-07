@@ -4,13 +4,13 @@ Family: game
 
 **Symptom:** EventHandler.obj's stub at 4b8760 (`fld dword ptr [__real@3f400001]; ret`, 0.75000006f) has no name or
 caller in any source, and our build defines it after every include as `EventHandlerReturnFloat`
-(EventHandler.cpp:69, "real name unknown", was FAKEMATCH #2907). In the original it sits between TaskBasic.h's
+(EventHandler.cpp:69, "real name unknown", was FAKEMATCH sa_modern#2907). In the original it sits between TaskBasic.h's
 CTaskSimpleOnEscalator group (4b8670-4b8750) and CTaskComplexSequence::IsEmpty (4b8770), so 33 copies (23 TaskBasic.h
-and TaskCar.h vtable-group copies and 10 holds) were counted on its wrong side (cen5, #3750 7220570932).
+and TaskCar.h vtable-group copies and 10 holds) were counted on its wrong side (cen5, sa_modern#3750 7220570932).
 
 **Try:** name it from the DWARF's declarations at the place, as in
 [11-27-1330](2026-11-27-1330-a-stub-at-a-header-inlines-place-is-named-by-the-dwarfs-declaration-lines-and-its-use-by-a-no-location-local.md),
-and look for its use in the literals of both binaries, not only in the DWARF's locals (ehs, #3750 7221466246):
+and look for its use in the literals of both binaries, not only in the DWARF's locals (ehs, sa_modern#3750 7221466246):
 
 - **Identity.** The only float member libGTASA's TaskBasic.h declares between OnEscalator (libGTASA's TaskBasic.h:368-390)
   and CTaskComplexSequence::IsEmpty (:2180) is `static float CTaskSimpleDead::GetMaxBloodPoolRadius()` (:814),
@@ -45,7 +45,7 @@ and look for its use in the literals of both binaries, not only in the DWARF's l
      [11-27-0958](2026-11-27-0958-two-wrong-offsets-that-cancel-pass-bytes-in-place-so-measure-link-7-per-commit-and-expect-a-right-fix-to-look-like-a-regression.md),
      and aew's "EventHandler alone 24.44%, both 99.34%".
   3. *The 33 copies don't come right either.* They're out of order against Events.h's block, which EventHandler.cpp
-     includes last (:64) since #4261 for #4242's `.rdata` (CEventLeaderExitedCarAsDriver's constructor copy and
+     includes last (:64) since sa_modern#4261 for sa_modern#4242's `.rdata` (CEventLeaderExitedCarAsDriver's constructor copy and
      vtable), not against the stub: seq3 607 → 608.
 
   So the name, the use and the place land in one change with AEWeather's function order and Events.h's copies ahead of
@@ -55,12 +55,12 @@ and look for its use in the literals of both binaries, not only in the DWARF's l
 
 **Resolved (2026-11-28):** parts 1 and 2 landed in two steps.
 
-- The maintainer's #4288 (aeh, cab4ae61a) put AEWeather's literals in the original's order, by taking the audio
+- The maintainer's sa_modern#4288 (aeh, cab4ae61a) put AEWeather's literals in the original's order, by taking the audio
   headers out of the precompiled header, and `main`'s `.rdata` fell to 75.50%.
-- ehs2's #4294 (adc777a40) then landed the name and the use above, and `.rdata` went to 99.62%, with 128 → 335 objects
+- ehs2's sa_modern#4294 (adc777a40) then landed the name and the use above, and `.rdata` went to 99.62%, with 128 → 335 objects
   at the original's address.
 
 aud120 audited it as sound. The count payment turned out to be the DWARF's own in-class GetTask body, whose comment aud120's
-#4297 corrected. Part 3 is left: the run's copies and CEventLeaderExitedCarAsDriver's vtable, 4 bytes, both
+sa_modern#4297 corrected. Part 3 is left: the run's copies and CEventLeaderExitedCarAsDriver's vtable, 4 bytes, both
 Events.h's include order in EventHandler.cpp. The whole story, with the numbers, is in
 [11-28-0151](2026-11-28-0151-eventhandlers-and-aeweathers-rdata-knot-came-undone-in-two-steps-and-the-right-first-step-dropped-main-to-75-percent.md).

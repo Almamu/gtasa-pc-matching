@@ -1,20 +1,20 @@
-# 2026-11-30: (mfu2) magic numbers, wave 2 follow-ups: screen scales and the rest (#4605, part of #4452)
+# 2026-11-30: (mfu2) magic numbers, wave 2 follow-ups: screen scales and the rest (sa_modern#4605, part of gtasa-windows-matching#32)
 
 ## Done
 
 Wave 2's subsystem PRs named these values in their own headers and left other subsystems' call sites as literals.
 These are the remaining call sites outside Vehicles, Objects, Peds, Task and Weapons:
 
-- skeleton.h (#4573): `DEFAULT_SCREEN_WIDTH` and `DEFAULT_SCREEN_HEIGHT` for the `640.0f` and `448.0f` of the screen
+- skeleton.h (sa_modern#4573): `DEFAULT_SCREEN_WIDTH` and `DEFAULT_SCREEN_HEIGHT` for the `640.0f` and `448.0f` of the screen
   scales `RsGlobal.screenWidth / 640.0f` and `RsGlobal.screenHeight * (1.0f / 448.0f)` in hud, Radar, MenuSystem,
   loadingscreen, specialfx, TxdLoad and AERadioTrackManager (142 literals), and for hud's full-width wraps and the
   intro text's right/bottom offsets (`640.0f - ScriptTextAtX`).
-- Pad.h (#4573): `PAD_STICK_RANGE` for watercannon's `/ 128.0f` and osw.cpp's `padX1 * 128.0f` joystick values;
+- Pad.h (sa_modern#4573): `PAD_STICK_RANGE` for watercannon's `/ 128.0f` and osw.cpp's `padX1 * 128.0f` joystick values;
   `PAD_STICK_MAX` for event.cpp's keyboard-driven stick values `128` / `-128`.
-- Physical.h (#4573): `PHYSICAL_GRAVITY` in FileLoader_overlay's object buoyancy constants.
-- Coronas.h and Shadows.h (#4582): `CORONA_DEFAULT_PULL_TOWARDS_CAM` / `CORONA_DEFAULT_FADE_SPEED` in Fire.cpp's four and
+- Physical.h (sa_modern#4573): `PHYSICAL_GRAVITY` in FileLoader_overlay's object buoyancy constants.
+- Coronas.h and Shadows.h (sa_modern#4582): `CORONA_DEFAULT_PULL_TOWARDS_CAM` / `CORONA_DEFAULT_FADE_SPEED` in Fire.cpp's four and
   fluff.cpp's three RegisterCorona calls; `STATIC_SHADOW_DEFAULT_DRAW_DIST` in Fire.cpp's StoreStaticShadow.
-- 2DEffect.h (#4584): `ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME` for FileLoader_overlay's `shutTime = 24`.
+- 2DEffect.h (sa_modern#4584): `ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME` for FileLoader_overlay's `shutTime = 24`.
 
 178 literals in 13 files. No new define and no new `#include`: every file already reached the header through its own
 include lines before the use.

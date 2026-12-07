@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** build.py stops at once with `the precompiled header didn't compile:` and nothing after the colon. ptr
-(#3650) hit it after a run of `tools/logging-cl.py` compiles in the same worktree: a wineserver from the system's
+(sa_modern#3650) hit it after a run of `tools/logging-cl.py` compiles in the same worktree: a wineserver from the system's
 wine (`/usr/bin/wineserver`) was still running on the worktree's `deps/wine` prefix, and the devenv's wine that
 build.py runs refused to talk to it, `version mismatch 972/930` (the two wines' server protocol versions). build.py's
 message prints only the end of the compile's stdout (`result.stdout[-2000:]`), and the mismatch isn't there.

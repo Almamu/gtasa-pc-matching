@@ -1,6 +1,6 @@
 # Shadows and clouds drafts
 
-Took the ten drafts left in `Shadows.cpp` (#299) and `clouds.cpp` (#226).
+Took the ten drafts left in `Shadows.cpp` (sa_modern#299) and `clouds.cpp` (sa_modern#226).
 
 Matched:
 

@@ -1,6 +1,6 @@
 # 2026-11-18: 744dc0's class isn't one Android has (fm-2950, notes only)
 
-**Done:** looked for the class of `sub_744DC0` (osw.cpp, `mov al, [ecx]; ret`, FAKEMATCH #2950) from the evidence, and
+**Done:** looked for the class of `sub_744DC0` (osw.cpp, `mov al, [ecx]; ret`, FAKEMATCH sa_modern#2950) from the evidence, and
 found none that fits. The code stays as dec3 wrote it (2026-11-16-2217); the tag's comment now says what was ruled out.
 
 **Learned:**

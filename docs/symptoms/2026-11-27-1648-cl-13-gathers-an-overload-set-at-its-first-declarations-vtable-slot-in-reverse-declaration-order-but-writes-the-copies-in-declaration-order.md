@@ -11,7 +11,7 @@ copies of their in-class bodies follow those runs.
 
 **Try:** declare them in the DWARF's order. decompiling.md's row on overloaded virtuals
 ([Classes, vtables and exception handling](../decompiling.md#classes-vtables-and-exception-handling-classes):
-"`cl` puts the two in the reverse of their declared order") was seen on adjacent pairs; sml (#4267) and aud111 (#3750
+"`cl` puts the two in the reverse of their declared order") was seen on adjacent pairs; sml (sa_modern#4267) and aud111 (sa_modern#3750
 7223390331) found the rule for overloads apart, on the real cl 13 (`fm/aud111/t/ov1-3.cpp`, out-of-line constructor
 and destructor):
 
@@ -41,9 +41,9 @@ struct A {                      // ov1
 
 So a vtable alone can't tell ov1's declarations from ov2's, but the original's copy order can, and the DWARF says which.
 CVehicle's two runs give exactly the original's slots 29-38 (aud111). Main's Vehicle.h:357-366 has them that way since
-#4267, with the comment at :334-336.
+sa_modern#4267, with the comment at :334-336.
 
-#4267 (sml) moved declarations inside their own classes in 8 headers, all to libGTASA's DWARF lines (armv7 and arm64
+sa_modern#4267 (sml) moved declarations inside their own classes in 8 headers, all to libGTASA's DWARF lines (armv7 and arm64
 agree child for child): CBike's virtuals (libGTASA's Bike.h:120-198, both door-overload runs at :165-168 and
 :170-173), CVehicle's door runs and FlagToDestroyWhenNextProcessed (libGTASA's :645, CEntity's slot 21), CAutomobile's
 GetNumContactWheels and GetHeightAboveRoad (libGTASA's :180, :194), CDoor, CCollisionData, CColTrianglePlane,
@@ -58,4 +58,4 @@ CBike::GetNumContactWheels 6b58a0, CVehicle::FlagToDestroyWhenNextProcessed 6a62
 Left (sml's leads): CVehicle::GetHeightAboveRoad is the last copy of CVehicle's group in the original (6d63f0), the
 place of an out-of-class body under cp4's v13, though libGTASA has it in class; Bmx's FindWheelWidth and BlowUpCar come
 in a later pass though they call nothing; TaskPartner's four GetTaskType copies are at their header slots, so
-something used them directly (the maintainer's rst opened #4269 at 16:20Z for a FAKEMATCH direct use; not on main yet).
+something used them directly (the maintainer's rst opened sa_modern#4269 at 16:20Z for a FAKEMATCH direct use; not on main yet).

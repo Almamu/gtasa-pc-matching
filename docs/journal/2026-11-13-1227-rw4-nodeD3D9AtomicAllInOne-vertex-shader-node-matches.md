@@ -1,6 +1,6 @@
 # 2026-11-13: rw4, nodeD3D9AtomicAllInOne.c: the vertex shader all-in-one node matches
 
-Task: the drafts rw3's triage puts down to order. Claimed on #341.
+Task: the drafts rw3's triage puts down to order. Claimed on sa_modern#341.
 
 **Done**
 - `_rxD3D9VertexShaderAtomicAllInOneNode` (7582f0, 1248 bytes) matches and is accepted. No FAKEMATCH.

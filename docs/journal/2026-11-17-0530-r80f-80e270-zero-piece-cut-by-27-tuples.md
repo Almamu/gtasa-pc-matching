@@ -1,6 +1,6 @@
 # 2026-11-17: rxD3D9SubmitNode's last instruction: the zero's piece is cut, not short of uses (r80f)
 
-**Question:** after #2998, `rxD3D9SubmitNode` (80e270) is one instruction off its SDK object (= the exe):
+**Question:** after sa_modern#2998, `rxD3D9SubmitNode` (80e270) is one instruction off its SDK object (= the exe):
 `indices != NULL` is `test ebp, ebp` where the SDK has `cmp ebp, ebx`, so the SDK still has the zero in ebx at that
 test. What makes VC6 keep the zero's piece one block longer?
 
@@ -9,7 +9,7 @@ the numVertices test, in the numIndices block or at the start of the unindexed p
 the piece is cut at the exit of the numVertices test's block, whatever follows.
 
 Read from VC6's C2 (a copy in `~/.cache/gtasa-pc/ida/r80f/`, notes there): the piece builder joins blocks by the
-anticipate/available masks (#2982), and the only thing besides a def that kills a value in them is an opcode-27
+anticipate/available masks (sa_modern#2982), and the only thing besides a def that kills a value in them is an opcode-27
 tuple. The conflict builder puts one at each pressure point, holding that instruction's ranges. When 3 or more ranges
 are dropped at once (here 12, the zero among them, when indices takes ebp), one also goes on every boundary between
 block groups, holding the whole dropped set. A logging hook (`~/.cache/gtasa-pc/helpers/r80f/t27hook.py`, on top of

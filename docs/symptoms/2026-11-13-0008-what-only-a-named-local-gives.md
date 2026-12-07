@@ -9,7 +9,7 @@ was tried:
 - a call in an early argument made before the later arguments are read or pushed (`TheText.Get` before
   `InsertNumberInString`'s numbers, `C_PcSave::PopulateSlotInfo` 619140, `CGarages::PrintMessages` 447790), or an inline's
   first argument computed before its second (`-at.y` before `-at.x` into ATan2's `fpatan`, `CPedIK::PointGunInDirection`
-  5fdc00, `PitchForSlope` 5fe0e0). cl evaluates arguments right to left (as with a constructor's, #2090), so in one
+  5fdc00, `PitchForSlope` 5fe0e0). cl evaluates arguments right to left (as with a constructor's, sa_modern#2090), so in one
   statement the first argument comes last: 15, 163, 157 and 211 bytes off in Android's form;
 - a float call result stored to a frame slot and pushed from there with `mov`/`push` (`fstp [esp+3c]; mov ecx, [esp+3c];
   push ecx`), where a nested call's result is `fstp`ed straight into the argument slot (`CGeneral::LimitRadianAngle` of
@@ -21,8 +21,8 @@ was tried:
   stat; push; call`): measured in a scratch unit, `g[21] = Max(g[21], 0.0f); P(21);` stores in each arm (`mov stat, 0`),
   `float t = Max(g[21], 0.0f); g[21] = t; P(21);` stores once (`CStats::DecrementStat` 559fa0 inlined into 55b900/55c470).
 
-**Try:** take the local as the original's and drop the FAKEMATCH tag, saying which of these the asm shows (#568, #729,
-#744, #779's pText, #836, #1191). Keep only the locals the shape needs: for the interior angle, the angle local alone
+**Try:** take the local as the original's and drop the FAKEMATCH tag, saying which of these the asm shows (sa_modern#568, sa_modern#729,
+sa_modern#744, sa_modern#779's pText, sa_modern#836, sa_modern#1191). Keep only the locals the shape needs: for the interior angle, the angle local alone
 matches and the heading can be nested as Android has it. A scratch unit compiles with plain `try-func.py <file>`
 (no address): the object lands in `build/src/<path_with_underscores>.obj`, and `objdump -d -M intel` reads it, which is
 a way round the logging compiler when it hangs in Wine.
@@ -31,4 +31,4 @@ Two more of the stored-and-pushed shape, a member rather than a call result: `CP
 m_fLookHeading in a frame slot and pushes it for LimitRadianAngle (`mov ecx, [esi+73Ch]; mov edx, ecx; push edx;
 mov [esp+0Ch], ecx`), and `CTrailer::PreRender` (6cfac0) stores PropRotate and then a slot it pushes from (`fst [member];
 fstp [esp+0Ch]; mov ecx, [esp+0Ch]; push ecx`). Android passes the members straight in (0xc and 13 bytes off); a local
-holding the value matches both (#994, #703; a fresh `float fAngle = PropRotate;` does now too).
+holding the value matches both (sa_modern#994, sa_modern#703; a fresh `float fAngle = PropRotate;` does now too).

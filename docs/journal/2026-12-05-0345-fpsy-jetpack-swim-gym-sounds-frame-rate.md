@@ -1,6 +1,6 @@
-# 2026-12-05: the jetpack, swim wake, shirt flap and gym and roulette sounds move as fast at every frame rate (GTA_FIXES, fpsY, #4956)
+# 2026-12-05: the jetpack, swim wake, shirt flap and gym and roulette sounds move as fast at every frame rate (GTA_FIXES, fpsY, sa_modern#4956)
 
-Part of #4427 and #4956, items X17, X18 and X19 of fpsX's audit of the audio code (the list is on #4956). The
+Part of sa_modern#4427 and sa_modern#4956, items X17, X18 and X19 of fpsX's audit of the audio code (the list is on sa_modern#4956). The
 reference for these fixes is 25 fps.
 
 **The sounds.** `CAEPedAudioEntity::UpdateJetPack`, once a frame from `CTaskSimpleJetPack`: the jetpack's roar follows

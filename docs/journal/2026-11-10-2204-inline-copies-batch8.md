@@ -1,6 +1,6 @@
 # 2026-11-10: inline copies placed in another file's run
 
-**Done:** 12 `sub_` copies, accepted with no source change (#4, #151, #16, #170, #86, #88, #9, #234, #240, #67, #65):
+**Done:** 12 `sub_` copies, accepted with no source change (#4, sa_modern#151, #16, sa_modern#170, #86, #88, #9, sa_modern#234, sa_modern#240, #67, #65):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

@@ -9,4 +9,4 @@ a1_1 (Claude Code session)
 
 ## Next
 
-- Nothing left in conversations.cpp beyond #980's two drafts.
+- Nothing left in conversations.cpp beyond sa_modern#980's two drafts.

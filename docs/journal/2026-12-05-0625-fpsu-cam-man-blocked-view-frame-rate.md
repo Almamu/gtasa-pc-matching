@@ -1,6 +1,6 @@
-# 2026-12-05: the cinematic "cam man" keeps a briefly blocked view as long at every frame rate (GTA_FIXES, fpsU, #4956)
+# 2026-12-05: the cinematic "cam man" keeps a briefly blocked view as long at every frame rate (GTA_FIXES, fpsU, sa_modern#4956)
 
-Part of #4427 and #4956: the leftover fpsQ noted on #5209. The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956: the leftover fpsQ noted on sa_modern#5209. The reference for these fixes is 25 fps.
 
 **What it does.** `CCam::Process_DW_CamManCam` (Camera.cpp) is the cinematic camera's "cam man", a camera on a lamp
 post up to 50 m ahead that the car drives past. A shot ends when the car leaves the distance limits, after 10 s, or
@@ -33,7 +33,7 @@ diverges from run to run, so it doesn't show this one camera's change on its own
 
 **The change.** Under `#if defined(GTA_FIXES)`, PC's code in `#else`: `timeout` is a float. Each call takes
 `CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP` (0.5, PC's 1 a call at 25 fps) times the time step off it while the view is
-blocked and gives up below 0, and adds the same while the view is clear, up to 100. That's #5137's rule: an amount a
+blocked and gives up below 0, and adds the same while the view is clear, up to 100. That's sa_modern#5137's rule: an amount a
 frame is half of it a time step. At 25 fps every step is exactly 1, so nothing changes there. With the fix the shots
 are the same at every rate from 60 fps, and at 25 fps the same as PC's, each within a frame.
 

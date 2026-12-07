@@ -1,6 +1,6 @@
-# 2026-12-05: (numB) the vehicles' havoc and the automobile's wheels named (#4452)
+# 2026-12-05: (numB) the vehicles' havoc and the automobile's wheels named (gtasa-windows-matching#32)
 
-A second pass over the vehicle files after #5244, #5247 and #5253, for a quantity the four blow-up and damage
+A second pass over the vehicle files after sa_modern#5244, sa_modern#5247 and sa_modern#5253, for a quantity the four blow-up and damage
 functions share.
 
 ## Done
@@ -18,8 +18,8 @@ functions share.
 ## Decided
 
 - Comments: the player's air control's 500 ms and 1000 ms, the five tries to move clear of a collision (as Bike.cpp's
-  in #5253), the horn's 150 to 277 frame wait (the car's and the bike's).
+  in sa_modern#5253), the horn's 150 to 277 frame wait (the car's and the bike's).
 - `#define`s and existing names only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Automobile.cpp 652 → 641, Vehicle.cpp 616 → 614, Planes.cpp 159 → 156 (after #5253), Heli.cpp
+`tools/bare-literals.py --per-file`: Automobile.cpp 652 → 641, Vehicle.cpp 616 → 614, Planes.cpp 159 → 156 (after sa_modern#5253), Heli.cpp
 127 → 124.

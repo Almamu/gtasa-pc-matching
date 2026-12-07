@@ -1,10 +1,10 @@
 # 2026-11-13: VC6 operand order from the commute log (rwop)
 
-**Done:** worked on RenderWare drafts whose first difference is x87 operand order, using VC6's commute log (#2254).
+**Done:** worked on RenderWare drafts whose first difference is x87 operand order, using VC6's commute log (sa_modern#2254).
 - `_rpD3D9VertexDeclarationInstV3dMorph` (753b60) matches. The scale argument is scaled in place, so its weight ranks
-  below invScaleK's (60 -> 12 bytes). The x blends of USHORT2N, USHORT4N and DEC3N keep a bracket (FAKEMATCH #2265).
-- `MatrixMultiply` (7f12f0) matches from #2262's 6-line form. Three more bracket pairs ahead of the pos rows renumber
-  matA->pos's address temporaries, and the pos.z product is bracketed in the pos.y and pos.z rows (FAKEMATCH #2273).
+  below invScaleK's (60 -> 12 bytes). The x blends of USHORT2N, USHORT4N and DEC3N keep a bracket (FAKEMATCH sa_modern#2265).
+- `MatrixMultiply` (7f12f0) matches from sa_modern#2262's 6-line form. Three more bracket pairs ahead of the pos rows renumber
+  matA->pos's address temporaries, and the pos.z product is bracketed in the pos.y and pos.z rows (FAKEMATCH sa_modern#2273).
 - `CameraBuildPerspClipPlanes` (7ee740) goes from 25 to 11 bytes with the SDK's `RwCameraGetNearClipPlane` in the loop.
 - `CameraBuildParallelViewMatrix` (7ef1f0) goes from 33 to 23 bytes. Every product now has the original's operand
   order; RwMatrixOptimize's pushes and one fstp st(0) are scheduled differently.

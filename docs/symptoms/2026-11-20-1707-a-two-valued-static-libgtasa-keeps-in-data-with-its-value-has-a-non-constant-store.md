@@ -7,9 +7,9 @@ those stores as a toggle (`x = !x`), and cl gives the same bytes for both, so no
 
 **Try:** look at the symbol's section in libGTASA (`llvm-nm`: `d` with its initial value, or `b`). LLVM's GlobalOpt
 turns a global whose stores are all constants into an inverted flag in `.bss`, so one that libGTASA keeps in `.data`
-with its value has a store that isn't a constant. aud8 (#3609) used this for `CRadar::DrawYouAreHereSprite` (584960):
+with its value has a store that isn't a constant. aud8 (sa_modern#3609) used this for `CRadar::DrawYouAreHereSprite` (584960):
 libGTASA has `ToDisplayPlayer` in `.data` (`d`, 6ae3c8) with value 1, which backs Android's toggle in the 500 ms arm
-(unp, #3601) against our earlier `= false`. The toggle's own row (3072:20) is a `movs #0`, as clang folds `!x` where it
+(unp, sa_modern#3601) against our earlier `= false`. The toggle's own row (3072:20) is a `movs #0`, as clang folds `!x` where it
 knows `x` is true, and cl does the same, so the code alone doesn't tell them apart:
 
 ```cpp

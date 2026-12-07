@@ -1,4 +1,4 @@
-# 2026-12-03: AEWaterCannonAudioEntity, fluff and WeaponInfo on the one precompiled header, and a sweep of every unit (#4885, pch1)
+# 2026-12-03: AEWaterCannonAudioEntity, fluff and WeaponInfo on the one precompiled header, and a sweep of every unit (gtasa-windows-matching#34, pch1)
 
 **Done:** AEWaterCannonAudioEntity.cpp compiles with precompiled.h again, so the no-PCH exception list goes from 15
 units to 14. It was listed in 2026-11 because CAESound::SetEnvironment held its caller (pch6). On today's
@@ -38,8 +38,8 @@ example:
   reaching Camera.h or handlingMgr.h) at any include slot gives 0 out in a one-unit compile. Scratch `kit/hsize.py`
   lists the IL of all 326 headers that don't reach those two.
 
-So the units left can mostly sit on the one header only with IL-only includes, the FAKEMATCH form #4331 and #4415
+So the units left can mostly sit on the one header only with IL-only includes, the FAKEMATCH form gtasa-windows-matching#22 and gtasa-windows-matching#31
 already use, each needing a full build for bytes, `.bss` and count windows. That would be dozens of invented include
-lines, against 14 extra headers and the no-PCH list. It's a trade for the user to rule on (#4885).
+lines, against 14 extra headers and the no-PCH list. It's a trade for the user to rule on (gtasa-windows-matching#34).
 
 **Gates** (on origin/main 69d10b12d): in the PR.

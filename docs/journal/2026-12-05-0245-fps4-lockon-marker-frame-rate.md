@@ -1,6 +1,6 @@
-# 2026-12-05: the pad's lock-on marker spins at the same speed at every frame rate (GTA_FIXES, fps4, #4956)
+# 2026-12-05: the pad's lock-on marker spins at the same speed at every frame rate (GTA_FIXES, fps4, sa_modern#4956)
 
-Part of #4427 and #4956. The user, playing the 64-bit Linux port at a high frame rate: "when aiming at enemies with a
+Part of sa_modern#4427 and sa_modern#4956. The user, playing the 64-bit Linux port at a high frame rate: "when aiming at enemies with a
 controller the indicator spins way too fast". The reference for these fixes is 25 fps.
 
 **The marker.** Locking on with a pad (`CPlayerPed::FindWeaponLockOnTarget`, then `CPlayerPed::ProcessControl`'s

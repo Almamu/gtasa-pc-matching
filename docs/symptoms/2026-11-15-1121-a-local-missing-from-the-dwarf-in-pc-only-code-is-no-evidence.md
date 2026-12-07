@@ -16,4 +16,4 @@ block. Then let the binary decide. Here the original reads the combo colour from
 constructor (`mov eax, [esp+14h]`), while the same function's two `SetColor(CRGBA(...))` temporaries read it through
 the constructor's returned eax. That's a named object (decompiling.md: cl uses the constructor's return value for a
 temporary and the slot for a named local), so `CRGBA ComboColour(...)`, with the DWARF's `ErrText` for the text,
-matches with no tag (#2387).
+matches with no tag (sa_modern#2387).

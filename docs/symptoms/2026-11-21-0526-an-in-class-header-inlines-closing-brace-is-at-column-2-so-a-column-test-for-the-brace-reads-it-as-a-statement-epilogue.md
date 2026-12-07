@@ -6,7 +6,7 @@ Family: tools
 ([11-19-1233](2026-11-19-1233-a-ret-row-at-the-closing-brace-is-a-return-per-path-a-return-var-has-a-row-of-its-own.md))
 says a function has one shared `return var;` (its epilogue on a row at a statement's column, not on the brace), and
 the source has nothing of the kind to change. `CTaskSimpleSlideToCoord::Clone` (66d300): the epilogue is on
-TaskGoTo.h's 1913:2, which uar's re-scan (#3666) took for a statement at column 2.
+TaskGoTo.h's 1913:2, which uar's re-scan (sa_modern#3666) took for a statement at column 2.
 
 **Try:** compare the epilogue's column with the column of the body's own keywords (`switch`, `if`) rather than with 1.
 A member function defined in its class has its closing brace one tab in, `\t}`, so its brace row is column 2, while its

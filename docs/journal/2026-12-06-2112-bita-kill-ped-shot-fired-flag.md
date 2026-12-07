@@ -1,6 +1,6 @@
-# 2026-12-06: a ped told to kill another on foot no longer ducks at once as if the player had shot (GTA_FIXES, bitA, #4427)
+# 2026-12-06: a ped told to kill another on foot no longer ducks at once as if the player had shot (GTA_FIXES, bitA, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (#4427):
+An uninitialised read in PC's own code, found by bitA's i386-against-x86-64 differential of the Linux port (sa_modern#4427):
 two headless null-renderer builds from the same tree, clang -O2, the same `GTA_FIXES`, a fixed 30 fps step, and a
 hash of every ped, car, object, script, rand draw and sound per frame. The matching builds don't define `GTA_FIXES`,
 so their bytes are unchanged.

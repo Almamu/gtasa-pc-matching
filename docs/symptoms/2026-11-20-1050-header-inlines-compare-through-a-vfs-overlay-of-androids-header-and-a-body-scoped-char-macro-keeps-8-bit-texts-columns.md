@@ -6,7 +6,7 @@ Family: tools
 weak out-of-line copy of it), because a body splice into a `.cpp` can't hold an in-class definition. Or they skip our
 8-bit text bodies (font.cpp, messages.cpp), which don't compile in Android's 16-bit files.
 
-**Try:** (p3d, #3574, `fm/p3d/README.txt`)
+**Try:** (p3d, sa_modern#3574, `fm/p3d/README.txt`)
 
 - **Header inlines:** splice our in-class definition into a copy of Android's header, in place of Android's, and
   compile Android's own `.cpp` for that header (same stem, else the twin of our row's file) with `-ivfsoverlay`

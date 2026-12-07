@@ -12,5 +12,5 @@ after it were free.
 inlines `_ZdvRK9CVector2Df` (`operator/(const CVector2D &, float)`) at 1944, the stick vector's declaration line, which
 is Android's `CVector2D(...) / 128.0f`; ours had `vec2DStickVector /= 128.0f;` on a line of its own. With Android's
 operator copies in the file (as TaskJumpFall.cpp and WaterLevel.cpp have them) and that form, all fourteen reads take
-the getter and it's exact, as are the DWARF-only getter sites (gpd, #2193). The same check found nothing for
+the getter and it's exact, as are the DWARF-only getter sites (gpd, sa_modern#2193). The same check found nothing for
 PlayerControlFighter (687530), whose `/=` is the DWARF's own (`_ZN9CVector2DdVEf` at 1044).

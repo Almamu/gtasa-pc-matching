@@ -1,6 +1,6 @@
 # 2026-11-10: cHandlingDataMgr::IsRearWheelDrive, Automobile.cpp's copy
 
-**Done:** 1 inline copies on #271's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#271's list match, compiled from files that already emit them, with no source change:
 
 - 6a04b0: `?IsRearWheelDrive@cHandlingDataMgr@@QAE_NE@Z`, from Automobile.cpp
 

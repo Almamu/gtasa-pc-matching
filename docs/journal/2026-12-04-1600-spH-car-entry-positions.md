@@ -1,4 +1,4 @@
-# 2026-12-04: no jump at a van's rear doors, and CJ doesn't sink into a bike jumped on from the front (GTA_FIXES, from SilentPatch, spH, #5007)
+# 2026-12-04: no jump at a van's rear doors, and CJ doesn't sink into a bike jumped on from the front (GTA_FIXES, from SilentPatch, spH, sa_modern#5007)
 
 **Done.** SilentPatch's two car entry position fixes (SilentPatch for GTA SA, MIT, by Silent, both contributed by
 B1ack_Wh1te, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -21,4 +21,4 @@ B1ack_Wh1te, used with his permission), rewritten as plain source under `GTA_FIX
 **Checked:** `build.py --nonmatching --fixes` compiles and links it; the matching gates are unchanged. Not tried in
 game.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

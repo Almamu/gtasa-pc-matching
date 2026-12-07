@@ -21,5 +21,5 @@ The `[esi + k]` forms also change the first read of a float copied to a local: t
 pointer at every site, as `CTaskSimpleFight::ProcessPed` (629920, `imul edi, 088h; add edi, offset m_aComboData`) and
 `CVehicleModelInfo::PreprocessHierarchy` (4c8e60, `lea ebx, [ebx*4 + ms_vehicleDescs]` then `[ebx]`) show; there's no
 site mix to try. Only the third form leaves the mix open, and there the mix shows only through register priorities
-and scheduler edges (#2836's 40c6b0). When the base is a member read through a pointer, a by-index site reloads the
+and scheduler edges (sa_modern#2836's 40c6b0). When the base is a member read through a pointer, a by-index site reloads the
 base after each call (the slot sweep's rule holds: `mov ecx, [edi+4]` again after `call g`).

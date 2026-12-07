@@ -9,7 +9,7 @@
   and the end of a buffer, which moves to the next buffer or finishes the playback). It's 0x5c bytes short of the
   original: see the comment on it.
 - Every file with game drafts was compiled with `/DNONMATCHING` and 0 to 63 `struct` declarations ahead of the
-  file, and compared against the original with relocations masked. Only `AllocateDefaultTasks` (#1604) changed with
+  file, and compared against the original with relocations masked. Only `AllocateDefaultTasks` (sa_modern#1604) changed with
   the count; five others (4c4220, 5d84c0, 70fa70, 692550, 6ce020) compare clean that way at every count, so what's
   left of them is outside what was compared (relocation targets, constants, funclets or jump tables).
 

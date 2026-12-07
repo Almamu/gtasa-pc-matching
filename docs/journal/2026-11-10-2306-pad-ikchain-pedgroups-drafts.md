@@ -4,11 +4,11 @@
 - Pad.cpp (#38): `AimWeaponLeftRight`, `AimWeaponUpDown` (float locals for the two fabs), `LookAroundLeftRight`
   (`ABS`), `LookAroundUpDown` (`ABS` twice), `SniperModeLookLeftRight`, `SniperModeLookUpDown` (an int ternary).
   `bSniperAllowMovement` and `bSniperAimWithRightStick` came out of Pad.h's `#ifdef NONMATCHING`.
-- IKChain.cpp (#247): `CanAccept` (separate early-return ifs), `CanAcceptLookAt` (`IsLooking` in the `if`/`return true`
+- IKChain.cpp (sa_modern#247): `CanAccept` (separate early-return ifs), `CanAcceptLookAt` (`IsLooking` in the `if`/`return true`
   form, which keeps `IsLooking` matching).
 - PedGroup.cpp (#56): `CPedGroups::Process`, with `CTheScripts::IsPlayerOnAMission` returning `bool8` as Android's does.
 
-**Learned:** the three symptom files of this time. Pad.h's two statics flip Stats.cpp's #1259 pad
+**Learned:** the three symptom files of this time. Pad.h's two statics flip Stats.cpp's sa_modern#1259 pad
 (`FindCriminalRatingString`, 3 bytes); with one `struct Dn;` fewer it matched again. The pad is left for the maintainer.
 
 **Left:** `ResetAverageWeapon` (GetWeapon scores 79 against 74 there, and `inline` doesn't change it), `IKChainManager_c::LookAt`

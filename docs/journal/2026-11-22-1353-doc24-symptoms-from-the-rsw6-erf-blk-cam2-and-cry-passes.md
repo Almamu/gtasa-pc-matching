@@ -1,7 +1,7 @@
 # 2026-11-22: symptoms from the rsw6, erf, blk, cam2 and crY passes (doc24)
 
-**Done:** wrote up the rules found since doc23 that no symptoms file had: rsw6 #3803, erf #3805, blk #3792 (re-priced),
-cam2 #3806 and crY #3807, all merged. The branch is origin/main 7d6acca58, which also has tyc #3809 and erf2 #3811;
+**Done:** wrote up the rules found since doc23 that no symptoms file had: rsw6 sa_modern#3803, erf sa_modern#3805, blk sa_modern#3792 (re-priced),
+cam2 sa_modern#3806 and crY sa_modern#3807, all merged. The branch is origin/main 7d6acca58, which also has tyc sa_modern#3809 and erf2 sa_modern#3811;
 those two are cited where they settle or extend one of these rules, and aren't written up in full here. Claims were
 checked against that tree, PR bodies and libGTASA's DWARF and rows (nol5's `dw.pickle` and `rows.pickle`, read by
 `~/.cache/gtasa-pc/fm/doc24/tree.py`): AddExplosion's three `dist` DIEs (341 and 471 `const float`, no location; 941
@@ -27,10 +27,10 @@ Extended rather than duplicated:
   AllocateMatrix, and erf2's finding that the rest of the 45 were LLVM's dropped empty blocks, mixed offsets or mobile;
 - 11-21-0531 (below every key): cam2's four CCamera::Process changes at 0, the two that differ by cl's own numbering,
   and S/T above gHCM and BirdyCam's static at +2 (Camera -8..+4 to -9..+3); moving a local between blocks is net 0;
-- 11-20-1052 (re-measure on main): how #3792 ended, cam2's merge with 7da0de65e breaking the same two functions, and
+- 11-20-1052 (re-measure on main): how sa_modern#3792 ended, cam2's merge with 7da0de65e breaking the same two functions, and
   blk's price for cheat.h's enumerators;
-- 11-22-1156 (float getter brackets): not for int or enum getters (crL's no-node rule), so #2814's TaskAttack site
-  isn't one; #1162's GetMatrix() untried.
+- 11-22-1156 (float getter brackets): not for int or enum getters (crL's no-node rule), so sa_modern#2814's TaskAttack site
+  isn't one; sa_modern#1162's GetMatrix() untried.
 
 crY's csweep rule (one release-order class means no count can change a function) was already its own 11-22-1155, so
 nothing was added there.
@@ -43,6 +43,6 @@ cam2's "below every key" was pay12's paragraph in 11-21-0531. blk's "re-merge be
 column file, rather than three new files that would repeat them. tyc and erf2 got a sentence each where they finish a
 rule written here; their own write-up is left for the next docs pass.
 
-**Next:** a docs pass for tyc #3809 (the fallback order of its pairing, the five ambiguous locals, ~240 platform-type
-differences), erf2 #3811 (CalculateTrianglePlanes' declare-first form, GetCameraAvoidVehicle and
-UseMobilePhone::MakeAbortable leads) and pay13 #3812.
+**Next:** a docs pass for tyc sa_modern#3809 (the fallback order of its pairing, the five ambiguous locals, ~240 platform-type
+differences), erf2 sa_modern#3811 (CalculateTrianglePlanes' declare-first form, GetCameraAvoidVehicle and
+UseMobilePhone::MakeAbortable leads) and pay13 sa_modern#3812.

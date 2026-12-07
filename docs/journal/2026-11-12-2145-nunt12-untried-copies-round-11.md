@@ -1,9 +1,9 @@
 # 2026-11-12: Untried copies, round 11 (nunt12)
 
-**Done:** after #1890 freed carctrl, Vehicle, Automobile, WaterLevel, Trailer, replay, QuadBike, train, darkel, script and
-Transmission, and #2059 moved 17 header drifts to Android's form, re-ran the full fixed sweep (`sweep7all.py`,
+**Done:** after sa_modern#1890 freed carctrl, Vehicle, Automobile, WaterLevel, Trailer, replay, QuadBike, train, darkel, script and
+Transmission, and sa_modern#2059 moved 17 header drifts to Android's form, re-ran the full fixed sweep (`sweep7all.py`,
 `ulistall.py`) and the object-order method over the freed units. Of those, carctrl and script are still touched by an open
-PR (#2063), Vehicle and Automobile by #2019, and Trailer by another agent's worktree, so the free ones were WaterLevel,
+PR (sa_modern#2063), Vehicle and Automobile by sa_modern#2019, and Trailer by another agent's worktree, so the free ones were WaterLevel,
 replay, QuadBike, train, darkel and Transmission. 9 functions match:
 
 - darkel.cpp (1): `CWeapon::GetWeaponType` (`43ce80`). The object already wrote it between GetModelIndex and GetWeapon;
@@ -11,10 +11,10 @@ replay, QuadBike, train, darkel and Transmission. 9 functions match:
 - replay.cpp (1): `CEntryExitManager::GetEnterState` (`45b100`, round 8's lead), with `CReplay::Update` reading the state
   through Android's getter instead of `ms_exitEnterState` (Update still matches).
 - AESoundManager.cpp (3): `CAESound::GetDistanceFromCamera`, `GetDistanceFromCameraLastFrame` and `GetDoppler`
-  (`4eef50`-`4eef70`). They come out since #2068 bracketed their returns and GetRelativePlaybackFrequencyWithDoppler
+  (`4eef50`-`4eef70`). They come out since sa_modern#2068 bracketed their returns and GetRelativePlaybackFrequencyWithDoppler
   calls them.
 - ObjectData.cpp (1): `CBaseModelInfo::GetDynamicIndex` (`5a2c80`, `movsx eax, word [ecx+10h]`). It became byte-equal
-  when #2059 gave it Android's `int` return. ObjectData.cpp is the only object that emits it.
+  when sa_modern#2059 gave it Android's `int` return. ObjectData.cpp is the only object that emits it.
 - PlantSurfPropMgr.cpp (3): the `CPlantSurfPropMgr` constructor (`6f9db0`), destructor (`6f9dc0`) and `Shutdown`
   (`6f9dd0`). They're the file's own empty functions, not copies: Android's file has constructor, destructor, Shutdown,
   GetSurfProperties, and the exe has `return this`, `ret`, `ret` right before GetSurfProperties (`6f9de0`). The two
@@ -30,8 +30,8 @@ replay, QuadBike, train, darkel and Transmission. 9 functions match:
   ABCB_NONE, but Android has no inline that does that, so it has no name.
 - `6e52d0`: WaterLevel.cpp's `CRenPar::InterpolateAll` is 11 bytes off as Android writes it (one `movsx` scheduled
   early). Almamu's lo1 claimed it at 21:31, before this round got to it.
-- `6a0590`, `6d09c0`, `6d0a00`: these sit in Automobile.cpp's and Vehicle.cpp's runs, and #2019 is open on both units.
-  `463710` (script.cpp's ShopLoaded getter copy): #2063 is open on script.cpp.
+- `6a0590`, `6d09c0`, `6d0a00`: these sit in Automobile.cpp's and Vehicle.cpp's runs, and sa_modern#2019 is open on both units.
+  `463710` (script.cpp's ShopLoaded getter copy): sa_modern#2063 is open on script.cpp.
 
 Checks: `build.py` matches, `try-func.py --all` 0 failed, `build.py --nonmatching` links. No header changed, so the
 count-fragile functions (55a780, 5f8180, 518500, 51b120) can't move, and the full build confirms they still match.

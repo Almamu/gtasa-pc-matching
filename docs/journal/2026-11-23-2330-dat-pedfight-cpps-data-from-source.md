@@ -1,4 +1,4 @@
-# 2026-11-23: dat, PedFight.cpp's .data from source: the five unread floats and the anim id table around gArse1 (#3736)
+# 2026-11-23: dat, PedFight.cpp's .data from source: the five unread floats and the anim id table around gArse1 (sa_modern#3736)
 
 **Done:** PedFight.cpp defines `gaUnusedFightFloats[5]` (1.2, 0.95, 1.4, 2.0, 2.7) ahead of Android's gArse1,
 gOldArse and gArse2, and `gaUnusedFightAnims[2][17]` after them (ANIM_MELEE_ATTACK_1 to ANIM_WEAPON_THROW_HI, and

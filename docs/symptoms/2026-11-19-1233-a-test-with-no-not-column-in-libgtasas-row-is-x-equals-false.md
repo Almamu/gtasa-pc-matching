@@ -9,12 +9,12 @@ which lays out an `if`'s arms in source order
 
 **Try:** `== false` (or `== NULL`) where the row has no column for the `!`; cl gives the same bytes:
 
-- `CCamera::GetFadingDirection` (50adf0, #3416): row 11296 is the one column 6, which
+- `CCamera::GetFadingDirection` (50adf0, sa_modern#3416): row 11296 is the one column 6, which
   `if (m_bFading == false) return NOT_FADING;` fits;
-- `CTaskComplexPartner::CreateFirstSubTask` (681f20, #3417): rows [8~ 62] fit
+- `CTaskComplexPartner::CreateFirstSubTask` (681f20, sa_modern#3417): rows [8~ 62] fit
   `if (CAEPedSpeechAudioEntity::RequestPedConversation(pPed, m_pPartner) == false)`; Android's branch order is 16
   bytes off from +43 (ld2), and `!= true` 3 bytes;
-- `CTheScripts::Save` (5d4c40, #3425): `StackPointer = pCurrActiveScript->PCStack[loop] == NULL ? 0 : ...` has one
+- `CTheScripts::Save` (5d4c40, sa_modern#3425): `StackPointer = pCurrActiveScript->PCStack[loop] == NULL ? 0 : ...` has one
   column, like row 2731.
 
 `== true` adds no column either (`CPopulation::PlaceCouple`, 613d60, where the row's difference was the depth), so

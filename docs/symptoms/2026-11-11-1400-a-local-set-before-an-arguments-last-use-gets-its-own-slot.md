@@ -6,7 +6,7 @@ Family: locals
 
 **Symptom:** the original has a slot of its own for a local (a `push ecx` for it in the prologue), where yours keeps the
 local in an argument's home once that argument is in a register. Seen in `CTrain::FindMaximumSpeedToStopAtStations`
-(`6f5ba0`, #284): the original loads `pMaxSpeed` into `edi` and keeps `MinDistToStation` in the slot its first `push ecx`
+(`6f5ba0`, sa_modern#284): the original loads `pMaxSpeed` into `edi` and keeps `MinDistToStation` in the slot its first `push ecx`
 makes, and the draft kept it in `pMaxSpeed`'s home.
 
 The draft had

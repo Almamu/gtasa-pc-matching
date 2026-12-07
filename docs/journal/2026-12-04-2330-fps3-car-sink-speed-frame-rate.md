@@ -1,12 +1,12 @@
-# 2026-12-04: a car in the water goes under and sinks at the same time and speed at every frame rate (GTA_FIXES, fps3, #4956)
+# 2026-12-04: a car in the water goes under and sinks at the same time and speed at every frame rate (GTA_FIXES, fps3, sa_modern#4956)
 
-Part of #4427 and #4956 (row 31). The user, after #4998: "shouldn't the Infernus go under at the same speed on both
+Part of sa_modern#4427 and sa_modern#4956 (row 31). The user, after sa_modern#4998: "shouldn't the Infernus go under at the same speed on both
 fps?" The reference for these fixes is 25 fps (the user's choice).
 
 **Measured.** fps2's scene (the scene hook of `scene-hook.patch`, not committed): an Infernus made 3 m above the sea
 off Santa Maria Beach (330, -2800), dropped in during the 4 s settle, its position, buoyancy constant, buoyancy fraction
 and vertical speed logged every frame for 40 s with a fixed camera. The rate is held by `$GTASA_SCENE_FPS`; uncapped is
-the headless i386 port's own rate (about 1,500 fps). #4998 and #4996 in. Seconds from the scene's ready point:
+the headless i386 port's own rate (about 1,500 fps). sa_modern#4998 and sa_modern#4996 in. Seconds from the scene's ready point:
 
 | rate | PC: 3 m under at | PC: sinking, once under | PC: first 12 s | fix: 3 m under at | fix: sinking | fix: first 12 s |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ the headless i386 port's own rate (about 1,500 fps). #4998 and #4996 in. Seconds
 | uncapped | 17.9 s | 1.47 m/s | -1.16 to +0.26 m | 21.9 s | 0.76 m/s | -1.05 to +0.34 m |
 
 ("sinking": 26-36 s, the buoyancy at its 0.8 floor.) With the fix the whole 40 s track is within 0.06 m of 25 fps's at
-every rate. The buoyancy loss of #4998 already runs the same at every rate (0.8 of the weight at 21.7 s everywhere).
+every rate. The buoyancy loss of sa_modern#4998 already runs the same at every rate (0.8 of the weight at 21.7 s everywhere).
 
 **Cause.** Nothing left in `CAutomobile::ProcessBuoyancy` is counted in frames: the water's drag is
 `Pow(Max(0.5, 1 - 0.05 * fraction), ts)`, gravity and the buoyancy are so much a time step, and the `-0.1` clamp

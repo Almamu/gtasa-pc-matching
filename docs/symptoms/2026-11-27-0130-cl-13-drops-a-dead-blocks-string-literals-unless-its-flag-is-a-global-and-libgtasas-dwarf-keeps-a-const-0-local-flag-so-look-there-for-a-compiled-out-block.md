@@ -20,10 +20,10 @@ each compiler leaves behind. The test files are in zsrv's scratch, `fm/dbg/t/s1.
   functions, 13 have a gap of 2 and 81 a gap of 2 or more. `fm/dbg/kit/gaps.py SO MANGLED FILE` prints a function's
   row lines with their gaps.
 
-So a mobile-text local flag at a site would show. None does at any of the dead-block sites dbg checked: #2721 (libGTASA's
-ProcessSphereTriangle has only bWithin3, constant 1), #2739 (libGTASA's Normalise at :691 and DotPr at :692 are
-consecutive, so the rows rule a block out), #2748 and #2781 (replay is PC-only: libGTASA's replay CU has types
-only), #2881 (two row-less lines, libGTASA's :4193-4194, before the brace: room), #2970 (libGTASA's PrintMap is a
-stub, :1750-1753). In the seven #4216 functions the only constant locals are CheckGrid's IsolatedNodes and
+So a mobile-text local flag at a site would show. None does at any of the dead-block sites dbg checked: gtasa-windows-matching#6 (libGTASA's
+ProcessSphereTriangle has only bWithin3, constant 1), sa_modern#2739 (libGTASA's Normalise at :691 and DotPr at :692 are
+consecutive, so the rows rule a block out), gtasa-windows-matching#8 and gtasa-windows-matching#9 (replay is PC-only: libGTASA's replay CU has types
+only), gtasa-windows-matching#12 (two row-less lines, libGTASA's :4193-4194, before the brace: room), gtasa-windows-matching#14 (libGTASA's PrintMap is a
+stub, :1750-1753). In the seven gtasa-windows-matching#18 functions the only constant locals are CheckGrid's IsolatedNodes and
 bAssertAtEnd and glass's C at libGTASA's glass.cpp:142, its live loop counter. A K route for a numbering probe would
 need such a flag that ours lacks.

@@ -1,6 +1,6 @@
 # 2026-11-13: TaskAttack.cpp's CTaskSimpleUseGun::ProcessPed (ch7)
 
-**Done** (#254): `CTaskSimpleUseGun::ProcessPed` (62a380, 3,024 bytes) matches and is accepted (FAKEMATCH #2145), and
+**Done** (sa_modern#254): `CTaskSimpleUseGun::ProcessPed` (62a380, 3,024 bytes) matches and is accepted (FAKEMATCH sa_modern#2145), and
 with it `CWeaponInfo::GetAnimLoopEnd`'s out-of-line copy (608f20, 32 bytes), which only this function emits.
 
 - The draft was Android's text and differed only in block layout (94 lines): the original has the not-blocked path in

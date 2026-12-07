@@ -14,4 +14,4 @@ doesn't forward it into the push, and it goes through a slot as a named float us
 identical `fsub` is merged after the join, so the code is the same but for where the value lives. In
 `CTaskComplexProstituteSolicit::ControlSubTask` (6669d0) both offsets of `ApplyTurnForce` written this way gave the
 original's frame (0x30) and every store and push, 18 masked instructions to 0 with the quit path's own fix (FAKEMATCH
-#2754: libGTASA selects one vector pointer for both, so its rows can't show where the original subtracted).
+sa_modern#2754: libGTASA selects one vector pointer for both, so its rows can't show where the original subtracted).

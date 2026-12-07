@@ -1,4 +1,4 @@
-# 2026-11-09: Two CControllerConfigManager drafts as equivalent (#147)
+# 2026-11-09: Two CControllerConfigManager drafts as equivalent (sa_modern#147)
 
 **Done:** `SetMouseButtonAssociatedWithAction` (52f590) and `ReinitControls` (531f20) are recorded with `--equivalent`.
 The crack patched both (a `jmp` inside each), and what differs lies in those bytes: a swapped base and index in

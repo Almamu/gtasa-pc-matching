@@ -1,6 +1,6 @@
-# 2026-12-05: (numA) the camera's shakes, fades and wide screen numbers named (#4452)
+# 2026-12-05: (numA) the camera's shakes, fades and wide screen numbers named (gtasa-windows-matching#32)
 
-The third Camera.cpp pass, after #5242 (the look controls) and #5248 (the cinema cameras). It covers the shakes
+The third Camera.cpp pass, after sa_modern#5242 (the look controls) and sa_modern#5248 (the cinema cameras). It covers the shakes
 (CamShake, CamShakeNoPos and CCamera::Process's shake), the screen and music fades, and the wide screen's bars.
 
 ## Done
@@ -31,4 +31,4 @@ CamShakeNoPos, their first user.
   and nothing shows the 0.3 is the 30 percent.
 - `#define`s only, no new includes. Same bytes.
 
-`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 981 counted literals (main after #5242, without #5248).
+`tools/bare-literals.py --per-file`: Camera.cpp 1002 → 981 counted literals (main after sa_modern#5242, without sa_modern#5248).

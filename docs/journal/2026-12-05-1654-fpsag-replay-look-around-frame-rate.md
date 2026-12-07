@@ -1,6 +1,6 @@
-# 2026-12-05: the replay's look-around camera stays as long at every frame rate (GTA_FIXES, fpsAG, #4956)
+# 2026-12-05: the replay's look-around camera stays as long at every frame rate (GTA_FIXES, fpsAG, sa_modern#4956)
 
-Part of #4956, from fpsAD's third static audit (D23 in its list on #4956). The reference for these fixes is 25 fps.
+Part of sa_modern#4956, from fpsAD's third static audit (D23 in its list on sa_modern#4956). The reference for these fixes is 25 fps.
 fpsAE has the replay's playback speed (D6); this is only the look-around camera's 60-frame counter.
 
 **How it was measured.** A measuring tree of main with the scene hook and a scratch test block (not committed):
@@ -24,6 +24,6 @@ and takes 1 off it a frame; at 0 the replay's own camera comes back. So the look
 **The change.** Under `GTA_FIXES` (replay.cpp) the 60 are frames of PC's 25 fps counted in time steps: a new
 `LookAroundCamTimeLeft` starts at 60 x `REPLAY_LOOK_AROUND_FRAME_TIME_STEP` (2.0, PC's 25 fps time step) and loses each
 frame's time step, and `LookAroundCamCounter` goes to 0 when it runs out. The time step, not the game clock's 40 ms
-(#5193's form), because in a replay the game clock is the recording's (`CPacketTimer` sets it as each recorded frame
+(sa_modern#5193's form), because in a replay the game clock is the recording's (`CPacketTimer` sets it as each recorded frame
 plays) while the time step stays the real frame's. At 25 fps the 120 run out on the 60th frame, as the counter did, so
 nothing changes.

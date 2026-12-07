@@ -1,9 +1,9 @@
 # 2026-11-16: pm3, CMenuManager::PrintMap against the pass-17 levers (notes only)
 
-**Unchanged.** `CMenuManager::PrintMap` (575130) is still the 8-line draft. #2803's requirement stands: cvt(j + 1) must
+**Unchanged.** `CMenuManager::PrintMap` (575130) is still the 8-line draft. sa_modern#2803's requirement stands: cvt(j + 1) must
 be tv1537 or tv1538 (it's tv1550), with no early pool added.
 
-**Pools, from #2513's replay (slack.py).** c0 (early temps) has slack 0 and deficit 32. c1 (locals, `$T`s, inline
+**Pools, from sa_modern#2513's replay (slack.py).** c0 (early temps) has slack 0 and deficit 32. c1 (locals, `$T`s, inline
 parameters) has slack 16 and deficit 16. The last c1 pool ahead of the late temps (1376) is opened by the black border
 CRects' split members. So any added IL node moves every tv by 32. Closing a pool needs 32 fewer c0 nodes or 16 fewer c1
 symbols, and the 19-20 late temps that route would then need cost c0 nodes too.

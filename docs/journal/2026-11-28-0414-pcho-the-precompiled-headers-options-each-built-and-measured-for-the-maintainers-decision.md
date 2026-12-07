@@ -1,8 +1,8 @@
-# 2026-11-28: #3751 (pcho) the precompiled header's options, each built and measured, for the maintainer's decision
+# 2026-11-28: sa_modern#3751 (pcho) the precompiled header's options, each built and measured, for the maintainer's decision
 
 **Asked (maintainer, 2026-11-28):** the precompiled header's order and contents are the biggest block left before LINK
 7.0 links the exe from sources alone. Build and measure 3 to 5 distinct options on current main (as is; the best list or
-order by the copies' bounds; more headers out, as #4288 took the audio headers out; more units without it; anything
+order by the copies' bounds; more headers out, as sa_modern#4288 took the audio headers out; more units without it; anything
 else the evidence suggests). For each, give copies out of order, own functions out of place, `.bss`, the
 count-fragile functions and payments, the LINK 7 image and `link7.py --compare`, the backing, and what it needs ruled.
 A measurement job: a PR only for a clear, backed win.
@@ -11,7 +11,7 @@ A measurement job: a PR only for a clear, backed win.
 image gets worse each time. A header out of the precompiled header helps the copies and the image, but the `.bss`
 contradicts every such header except weather.h, and each one needs a count payment. The one clear win is two more
 units without the precompiled header (option D), which the npch rule already covers.
-It's in its own pull request, #4304.
+It's in its own pull request, sa_modern#4304.
 
 ## The options
 
@@ -82,7 +82,7 @@ original's (`link7.py --compare`).
   units, other than streaming.cpp, parsed far more of their own IL ahead of Streaming.h's inline bodies than ours do,
   which is pch7's finding again from the other side.
 - **D:** the two entries under the existing npch exception (each with its evidence, as the rule asks). Pull request
-  #4304: on main 824aea446, copies 408 → 402, own 18 → 17, the image 224,777 → 218,120 (patched 222,734 →
+  sa_modern#4304: on main 824aea446, copies 408 → 402, own 18 → 17, the image 224,777 → 218,120 (patched 222,734 →
   216,077), every gate passing.
 
 **Recommendation:** D now. Keep the list as it is (A). Leave B and C unless the maintainer rules on C2's `.bss`.
@@ -125,7 +125,7 @@ without the header.) pchc's bounds on main: ok 83, late 96, early 104 of 283; un
 
 ## Next
 
-- D's pull request, #4304.
+- D's pull request, sa_modern#4304.
 - The precompiled copies stay the units' own IL (pch7, uil): per unit, backed bodies and includes ahead of the first
   precompiled caller. AnimManager.cpp's 8 copies, IplStore's and pathfind's are where Streaming.h's bodies are ahead of
   the unit's own IL (C2's gains), the first places to look.

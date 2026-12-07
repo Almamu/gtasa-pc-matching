@@ -1,6 +1,6 @@
 # 2026-11-24: no code-free probe raises the target walk's global (gtr)
 
-**Done:** nothing in src/. #2892 under the maintainer's one-off exception (2026-11-24): trade d3d9raster.c's
+**Done:** nothing in src/. gtasa-windows-matching#13 under the maintainer's one-off exception (2026-11-24): trade d3d9raster.c's
 `rwD3D9RasterGetTopRaster` helper for a FAKEMATCH probe in a written-out walk. No probe that adds no instructions was
 found, so the helper and its tag stay, and `link7.py --emulate-order` still shifts 4cd360 by +0x10.
 
@@ -33,6 +33,6 @@ read at function entry, and `RASTEREXTFROMRASTER(dstTopRaster)` written at each 
 
 ## Next
 
-- #2892 stays open with the helper. A code-free probe would need an IL reference that survives to colouring; none of the
+- gtasa-windows-matching#13 stays open with the helper. A code-free probe would need an IL reference that survives to colouring; none of the
   C forms above is one. What's left is the other side of the race: anything that ends colouring round 2 before the
   cube/face byte (tv331, prio 32) without touching the global. Scripts in ~/.cache/gtasa-maintainer/gtr/.

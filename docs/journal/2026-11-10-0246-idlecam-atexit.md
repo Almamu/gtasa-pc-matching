@@ -1,4 +1,4 @@
-# gIdleCam's atexit function (#384, #383)
+# gIdleCam's atexit function (sa_modern#384, sa_modern#383)
 
 **Done:** Camera.cpp's `CIdleCam` gets an empty destructor, which Android's doesn't declare: PC's `gIdleCam` initialiser
 (`84d720`) hands `atexit` a function, `8563d0`, that's an empty `ret`. With it, `_$Ed[?gIdleCam@@3VCIdleCam@@A]`

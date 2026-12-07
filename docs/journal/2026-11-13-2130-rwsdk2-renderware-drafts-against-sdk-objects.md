@@ -1,12 +1,12 @@
 # 2026-11-13: rwsdk2, more RenderWare drafts against the SDK's own objects
 
 **Done**
-- Extracted every SDK library into `build/sdkobj/` again (`.wt/sdk` is gone) and re-ran #2312's triage
-  (`helpers/rwsdk2/`, see its README) against main after #2314.
+- Extracted every SDK library into `build/sdkobj/` again (`.wt/sdk` is gone) and re-ran sa_modern#2312's triage
+  (`helpers/rwsdk2/`, see its README) against main after sa_modern#2314.
 - `MatFXMaterialStreamRead` (811410) matches. The SDK object works out the bump map data pointer at the top of the
   bump map case, before the coefficient is read (Android reads it after the textures). Moving that one statement
-  took it from 173 instructions off to none. It keeps #2312's forms for VC6's inline budget, which are now
-  FAKEMATCH #2316: the replay needs the function's inliner size to be 515-527, and Android's form is 488.
+  took it from 173 instructions off to none. It keeps sa_modern#2312's forms for VC6's inline budget, which are now
+  FAKEMATCH sa_modern#2316: the replay needs the function's inliner size to be 515-527, and Android's form is 488.
 - `MatFXMaterialCopy` (810d20): 107 -> 102. RWRETURN's bracket on the env map coefficient getter gives the original's
   `fld`/`fstp` copy (symptom 2026-11-13-2130). Left: the UV transform arm (the SDK object keeps the getter's two
   pointer tests and gives the locals slots of their own), srcMaterial's register and the frame.
@@ -37,4 +37,4 @@
 **Next**
 - 7fe420: find 65-100 fewer body nodes with the three fog statics. The linear fog block is 48 of them.
 - 75b780: what makes the SDK object read mesh and tunnelData from their argument slots in the loop.
-- 811410's FAKEMATCH #2316: a form with evidence that brings the function's size to 515-527.
+- 811410's FAKEMATCH sa_modern#2316: a form with evidence that brings the function's size to 515-527.

@@ -15,6 +15,6 @@
 **Learned.**
 
 - TimeCycle.h's three getters flip `CStreaming::ReadIniFile` (5bccd0, 4 bytes at 5bce21), as `GetWaterAlpha` did in
-  #1600. Render matches with them or with the members read directly.
+  sa_modern#1600. Render matches with them or with the members read directly.
 
 **Next.** The pad-count screen of the drafts, and whatever it turns up.

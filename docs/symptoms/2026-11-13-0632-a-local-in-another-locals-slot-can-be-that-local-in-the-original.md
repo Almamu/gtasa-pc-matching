@@ -17,7 +17,7 @@ can't have the references it needs isn't a variable of its own: assign the value
 uses (`fAdhesiveLimit = GetAdhesiveLimit(colTempPoint) * ...; if (...) fAdhesiveLimit *= ...;` and then
 `fSteerLimitNotSkid = ASin(MIN(1.0f, fAdhesiveLimit / ...))`). That gave every slot of the frame: the slot gained three
 references and another lost them, which is what had the other groups sorted elsewhere. It differs from Android's
-source, so it's tagged (#2155). `CPed::ProcessEntityCollision` (5e2530) is the same case with the landing speed's 2D
+source, so it's tagged (sa_modern#2155). `CPed::ProcessEntityCollision` (5e2530) is the same case with the landing speed's 2D
 magnitude and `fHitGround`: one variable for both puts every local in the slot the original shares it with, though that
 draft's byte count went up (41 to 76), one slot's key being a reference short of the original's order, so its old form
 was kept.

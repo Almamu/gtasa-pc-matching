@@ -17,4 +17,4 @@ instruction's memory operand (`imul`, `sub`): it loads it into a register first,
 original loads anyway. In _rpD3D9VertexDeclarationInstWeights (752320) volatile byte reads of the remainder's operands
 gave the SDK object's `mov al, [ecx]; sub bl, al` order. Within one expression volatile reads have no sequence point,
 so they don't fix a float sum's term order (the skin blends: every product's first operand right, terms still sorted).
-These forms are FAKEMATCHes (#2666, #2668).
+These forms are FAKEMATCHes (sa_modern#2666, sa_modern#2668).

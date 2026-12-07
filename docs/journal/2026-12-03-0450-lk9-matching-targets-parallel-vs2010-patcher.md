@@ -1,6 +1,6 @@
-# 2026-12-03: Matching's targets in parallel, for vs2010 too, with the cl-built patcher (#4821)
+# 2026-12-03: Matching's targets in parallel, for vs2010 too, with the cl-built patcher (sa_modern#4821)
 
-**Done** (lk9). Three follow-ups to lk7's `matching.targets` (#4868) and lk8's patcher (#4870), in `tools/gen-ide.py`:
+**Done** (lk9). Three follow-ups to lk7's `matching.targets` (sa_modern#4868) and lk8's patcher (sa_modern#4870), in `tools/gen-ide.py`:
 
 - **The patcher as a target.** `GtasaPatcher` builds `tools\postlink\postlink.c` with cl 13 and LINK 7.0 from `deps\`
   (postlink.py's `PATCHER_CL_FLAGS` and `PATCHER_LINK_FLAGS`) into `build\postlink\postlink.exe`, with inputs and

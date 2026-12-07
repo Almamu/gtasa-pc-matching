@@ -13,7 +13,7 @@
   `volatile uint16` reproduces 68dc60's store and its register (80 -> 47 differing instructions) but not the layout
   of the shared `return NULL`, and it doesn't fit 563950 (stored every time round), so nothing was kept. 455000's
   WeaponType store is the same family but a plain dword; not compiled. Notes in each comment; symptom 2026-11-13-1738.
-- **sub_5d8590 (#225)**: scanimm's `test ah, 1` against `test ah, 5` was the clamp at the end. `fV = MIN(fV, 0.1f);
+- **sub_5d8590 (sa_modern#225)**: scanimm's `test ah, 1` against `test ah, 5` was the clamp at the end. `fV = MIN(fV, 0.1f);
   fV = MAX(fV, 0.0f);` gives the original's tests (`jnp` past the 0.1 store, `je` past the 0 store) and the threading
   past the second test; 24 -> 21 differing instructions. What's left is the known frame (the inverses' slots, fst/fstp).
 - The other scanimm/scanframe hits outside held files (738b20, 4d47f0, 42de80, 801c30, 672080) are pairings of shifted

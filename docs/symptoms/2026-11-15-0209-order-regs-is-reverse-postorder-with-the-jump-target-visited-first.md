@@ -32,4 +32,4 @@ So a block whose only successor is a later block X is always walked before X: in
 (6ed9a0) the `RenderWakeSegment` call's block always comes before the inner and the outer loop's latches, and the
 original's frame order came from a different argument, not a different layout
 ([2026-11-15-0211](2026-11-15-0211-a-slot-passed-twice-to-one-call-can-be-two-locals-one-never-set.md)). The final
-layout differs from this by the jump optimiser's cross-jumps and the layout pass's pulls, moves and copies (#2539).
+layout differs from this by the jump optimiser's cross-jumps and the layout pass's pulls, moves and copies (sa_modern#2539).

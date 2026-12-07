@@ -11,7 +11,7 @@ the definitions, not the order in which the file first uses them. Frontend.cpp e
 tests `GetMsWheelForward()` first (Frontend.cpp:2597, 2604) and `GetMsWheelBackward()` later (2655, 2662), but the
 original's copies are Backward at 572e50 (`mov al, [b7341c]`, `m_bWheelMovedDown`) and then Forward at 572e60
 (`mov al, [b7341b]`, `m_bWheelMovedUp`). Android's Pad.h declares them in that order (its lines 362-363, from
-the commit that created Android's header, not a PC-forms wave). nit1 (#4111) swapped our two in-class definitions to
+the commit that created Android's header, not a PC-forms wave). nit1 (sa_modern#4111) swapped our two in-class definitions to
 Backward then Forward (Pad.h:494-495), and LINK's copies came out in the original's order. The bytes are the same, and
 the address-delta places went from 2467 to 2466.
 

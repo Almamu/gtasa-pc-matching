@@ -7,7 +7,7 @@ initialiser overwritten in an `if`, and an assignment inside the test. r15c merg
 `if`'s row in all of them, and the code is the same.
 
 **Try:** compare the variable's location list, entry by entry, under an r15c splice of each form. In
-`CWeapon::DoBulletImpact` (73b550, Weapon.cpp; aud6 #3590), libGTASA's `pTestEntityHealth` has ONE entry, r10
+`CWeapon::DoBulletImpact` (73b550, Weapon.cpp; aud6 sa_modern#3590), libGTASA's `pTestEntityHealth` has ONE entry, r10
 [5e0946, 5e094e), the lock-on value before the `moveq`. All four forms give 3004 of 3004 bytes with the select on the
 `if` row, but:
 
@@ -18,7 +18,7 @@ initialiser overwritten in an `if`, and an assignment inside the test. r15c merg
 | `if ((p = lock) == NULL) p = pHitEntity;` | r2, r11, r10 (3) |
 | `CEntity *p; if (lock) p = lock; else p = pHitEntity;` | r10 (1), libGTASA's |
 
-cl gives PC's bytes for the if/else, so it landed, and #3473's site there is gone (afx #3582 had tagged it, after
+cl gives PC's bytes for the if/else, so it landed, and sa_modern#3473's site there is gone (afx sa_modern#3582 had tagged it, after
 measuring only Android's form):
 
 ```cpp

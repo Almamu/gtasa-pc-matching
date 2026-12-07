@@ -1,6 +1,6 @@
-# 2026-12-02: the clang exe built on Windows with LLVM's installer, and the IDE's Modern configurations (rv17, #4713)
+# 2026-12-02: the clang exe built on Windows with LLVM's installer, and the IDE's Modern configurations (rv17, sa_modern#4713)
 
-Part of #4682. Until now `tools/modern.py --link` was only run on Linux; the exe was copied to the Windows laptop. This
+Part of sa_modern#4682. Until now `tools/modern.py --link` was only run on Linux; the exe was copied to the Windows laptop. This
 makes the build itself work for a Windows developer who has Python, `deps/`, LLVM's installer and (for Vulkan) the
 Vulkan SDK, and no Visual Studio. Only build tools change: nothing the matching builds compile.
 

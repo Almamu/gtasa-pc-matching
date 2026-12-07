@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#vc6s-operand-order on 2026-11-15.
 Family: order
 
 **Symptom:** a RenderWare draft (VC6) has a commutative operation's operands the other way round from the SDK object
-or the original, and it isn't clear whether cl 13's rank rules (#2355) and pools (#2513) carry over to VC6.
+or the original, and it isn't clear whether cl 13's rank rules (sa_modern#2355) and pools (sa_modern#2513) carry over to VC6.
 
 **Try:** they do, number for number, except the constant each tree adds to its hash. Read from VC6's `C2.DLL` (rank
 `1071f734`, hash `1071f7f0`, comparison `10724175`, merge sort `10725527`, symbols `10701701`, pools `1071c6fb`,

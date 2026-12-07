@@ -1,4 +1,4 @@
-# 2026-12-04: (num4) the climb probe's sphere layout explained (#4452)
+# 2026-12-04: (num4) the climb probe's sphere layout explained (gtasa-windows-matching#32)
 
 TaskJumpFall.cpp's integers left are mostly the climb col models' sphere subscripts (each sphere's subscript is
 also its surface and piece number), the piece types ScanToGrabSectorList tests, and the fall directions.

@@ -44,8 +44,8 @@ size, 40, 41, 65, 67, 91, 92 and 100, which the log gave exactly):
 | brackets round an integer or pointer expression | 0 |
 
 So a bare test (`if (p)`, `if (!p)`) has no node for the test, and `p != NULL`, `NULL != p`, `p == 0` add 2 (the
-comparison and the constant): that's #2312's `!= NULL` texture tests. A bracketed float keeps a node where an integer
-one doesn't: that's RWRETURN's `return (x);` adding 1 to a float getter only (#2319). A block is 2, so braces round a
+comparison and the constant): that's sa_modern#2312's `!= NULL` texture tests. A bracketed float keeps a node where an integer
+one doesn't: that's RWRETURN's `return (x);` adding 1 to a float getter only (sa_modern#2319). A block is 2, so braces round a
 single statement add 2. A read is two nodes (the address and the load) where a written variable is one.
 
 **What C2 does with the sizes** (names are in `/home/owner/.cache/gtasa-pc/ida/vc6/C2.DLL.i64`):

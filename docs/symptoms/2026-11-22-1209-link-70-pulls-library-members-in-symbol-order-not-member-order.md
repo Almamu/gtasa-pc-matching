@@ -6,7 +6,7 @@ Family: tools
 `bapipe`, `baresour`, `batkreg`, `baerr` after `babinfrm` in the original; `batkreg`, `baresour`, `bapipe`, ...,
 `baerr` in ours), and reordering the archive's members looks like the way to fix it. It isn't: rwcore.lib built in
 config/archives.csv's order (the RW 3.6 SDK's), reversed, and sorted by name gives the same pull order to the byte
-(`/VERBOSE`, 2026-11-22, #3752). LINK goes through the libraries one at a time, each once per pass, the default
+(`/VERBOSE`, 2026-11-22, sa_modern#3752). LINK goes through the libraries one at a time, each once per pass, the default
 libraries (LIBCMT, LIBCPMT, by the objects' /DEFAULTLIB) after the command line's, and starts again from the first
 while anything was pulled. In a library it walks the names still unresolved (its `Found` lines), not the members.
 A default library a member asks for in the middle of a pass is searched in that pass (a three-object test: L1's m1

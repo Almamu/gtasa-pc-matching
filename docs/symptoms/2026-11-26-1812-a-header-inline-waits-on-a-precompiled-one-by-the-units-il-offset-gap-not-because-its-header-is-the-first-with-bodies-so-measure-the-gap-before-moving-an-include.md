@@ -5,10 +5,10 @@ Family: tools
 **Symptom:** a unit's function is held to the end because it inlines a header inline, such as Placeable.h's
 `CPlaceable::GetHeading`, that calls a precompiled inline. The comments and notes say that the header was "the first
 header with inline bodies the unit parses itself", and that an include move frees the function because the header
-stops being first. rdr's #4205 said that of Radar.cpp. aud88's audit of #4205 found it false. A clang AST of Radar.cpp
+stops being first. rdr's sa_modern#4205 said that of Radar.cpp. aud88's audit of sa_modern#4205 found it false. A clang AST of Radar.cpp
 on 2443d7f7d has inline bodies ahead of Placeable.h: windows.h's (through controllerconfig.h), the
 `CControllerConfig` and `CControllerConfigManager` constructors, `GETTIMEINMILLISECONDS`, `CMenuManager::IsField5cSet`
-and `~CHudColours`. #4206 rewrote the comment (main's Radar.cpp:5-12). The rule is the offset gap of
+and `~CHudColours`. sa_modern#4206 rewrote the comment (main's Radar.cpp:5-12). The rule is the offset gap of
 [11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md).
 The header inline waits while the unit's own IL ahead of it is shorter than the `.pch` offset of the precompiled inline
 it reaches. Where the header comes in the parse order doesn't matter in itself.
@@ -34,19 +34,19 @@ pcw's measurements, on 60fc4a29b (`offprobe.py`: one include moved, then the `ex
 
 - A gap of a few hundred bytes can be closed by one header's inline bodies, and Radar's was. rdr's probes (zsrv's
   scratch `fm/rdr/kit/incprobe.py`) put Placeable.h later in Radar.cpp's parse in several ways. Pad.h alone moved after
-  hud_colour.h frees `GetHeading` and `GetPosition`, and so CalculateCachedSinCos comes out in place at 583670 (#4205).
+  hud_colour.h frees `GetHeading` and `GetPosition`, and so CalculateCachedSinCos comes out in place at 583670 (sa_modern#4205).
   The same goes for moving Camera.h and Entity.h after Pad.h, after World.h, after script.h, or to the end. Moved after
   Game.h, they leave it held. Camera.h alone after Pad.h leaves it held too, because Entity.h still brings Placeable.h
   in ahead. So Pad.h's CPad bodies are enough IL, and Game.h's aren't.
 - StencilShadows shows the gap closing without freeing anything. With Sprite.h, Camera.h, Entity.h and the collision,
   pool, world and vehicle headers moved last, `CPlaceable::TransformIntoWorldSpace` goes from `ex` 0x20da to 0x3977.
-  That is past `CVector(const RwV3d&)`'s `.pch` offset, and its copy moves from #165 to #37. Both
+  That is past `CVector(const RwV3d&)`'s `.pch` offset, and its copy moves from sa_modern#165 to #37. Both
   GetStencilShadowDistSq still wait, on Magnitude
   ([Magnitude's hold](2026-11-26-1812-the-original-held-cvector-magnitude-too-its-only-copy-4082c0-is-late-in-streamings-run-so-freeing-it-would-misplace-its-110-callers.md)).
   The original's StencilShadows run has no copy of TransformIntoWorldSpace (5334f0 is outside it), so that move isn't
   backed either.
 
-**Corrections in place** (aud88, #4206): the
+**Corrections in place** (aud88, sa_modern#4206): the
 [include-order file](2026-11-26-1438-a-units-header-inline-copies-inside-its-own-run-give-the-originals-include-order-and-androids-include-lists-dont.md)
 and [the copies-and-guards file](2026-11-26-1001-the-originals-inline-copies-and-function-static-guards-show-its-emission-passes-where-link7-scores-neither.md)
 now state gamelogic.cpp's hold as this gap. Main's gamelogic.cpp:2-8 still says "the first header with inline bodies

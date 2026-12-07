@@ -5,7 +5,7 @@ Family: order
 **Symptom:** a VC6 float function (RenderWare) still needs a `volatile` read for one product's load order after the
 groupings of
 [11-26-0033 rank](2026-11-26-0033-vc6-grouping-a-sums-first-two-terms-in-the-statement-that-makes-an-address-temporary-renumbers-it-so-a-plain-bracket-can-replace-a-volatile-rank-read.md),
-and bracket searches stall a few lines off. `_rpD3D9SkinGenericMatrixBlend2Weights` (7ca410, #2799, main's
+and bracket searches stall a few lines off. `_rpD3D9SkinGenericMatrixBlend2Weights` (7ca410, sa_modern#2799, main's
 skind3d9generic.c:255, still with D3D9SKINVOLATILE) is the case.
 
 **Try:** model the ranks from the logging C2's commute lines, find the product no bracketing can place, and change the
@@ -52,7 +52,7 @@ The points can't follow (x, z, y, +t there stalls at 16 lines), so no form uses 
 pass the bracket standard
 ([11-26-0320 brackets](2026-11-26-0320-a-bracket-is-honest-as-one-pair-or-as-the-sdks-own-macro-text-and-a-pad-only-when-nested-or-counted-whatever-the-bytes-need.md)),
 and only the term order is chosen for the bytes. Neither was landed, because whether x, z, y counts as readable for a
-matrix-vector sum is the maintainer's call. Both are posted on #2799 (`fm/b2w/formA.c`, `formB.c`).
+matrix-vector sum is the maintainer's call. Both are posted on sa_modern#2799 (`fm/b2w/formA.c`, `formB.c`).
 
 **A false start.** v6r's lead was term order in statement 0, from 12 of 768 permuted forms that gave the exe's
 statement-0 code. b2w found that they matched only the first six fld/fmul lines. All 12 group the x-product with the
@@ -64,14 +64,14 @@ their numbers are 4 apart.
 Search tips. Tie statement i to statement i+6, the weighted arm's same sum: VC6 hoists matrix0's point x above the
 weight test by CSE, and an untied statement 0 breaks the hoist (+30 lines). After the first blocked site, score a form
 by its first difference outside the blocked lines (b2w's `first2`), or the beam ranks by total lines and stalls (10
-lines against 4). The rank file's "61 wrong loads to 8" for #2799 used leaf brackets round single operands and doubled
+lines against 4). The rank file's "61 wrong loads to 8" for sa_modern#2799 used leaf brackets round single operands and doubled
 product pairs, and doubled pairs are nested, a padding count.
 
 The lever has nothing to act on in the other VC6 tags (v6r):
 
-- **#2668.** Integer remainders drop C-neutral brackets. All 36 groupings give one disassembly, 13 lines off.
-- **#3024.** The tag is a frame home, not a rank.
-- **#2291.** The tagged count is the scheduler's. It needs 34 and 35 paren nodes, and the readable maximum is 32 and
+- **sa_modern#2668.** Integer remainders drop C-neutral brackets. All 36 groupings give one disassembly, 13 lines off.
+- **gtasa-windows-matching#15.** The tag is a frame home, not a rank.
+- **sa_modern#2291.** The tagged count is the scheduler's. It needs 34 and 35 paren nodes, and the readable maximum is 32 and
   33 per half
   ([11-25-1407](2026-11-25-1407-vc6s-camerasync-region-count-needs-a-paren-node-between-each-products-fmul-and-its-store-and-no-single-readable-pair-sits-there.md)).
   pos.z gets the exe's order in 344 of 688 forms, but pos.x, pos.y and pos.z never get it together.

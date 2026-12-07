@@ -2,8 +2,8 @@
 
 ## Done
 
-- `_rpMatFXD3D9AtomicMatFXEnvRender` (`813a10`, #341) is written from the asm and is a draft in effectPipesD3D9.c,
-  with the vertex shader pass's shape (#1686) and `ApplyEnvMapTextureMatrix`'s draft. The flow and calls are the
+- `_rpMatFXD3D9AtomicMatFXEnvRender` (`813a10`, sa_modern#341) is written from the asm and is a draft in effectPipesD3D9.c,
+  with the vertex shader pass's shape (sa_modern#1686) and `ApplyEnvMapTextureMatrix`'s draft. The flow and calls are the
   original's, 5 bytes short.
 
 ## Learned
@@ -17,4 +17,4 @@
 ## Next
 
 - `_rpMatFXD3D9AtomicMatFXDualPassRender` (`812d40`) is the last of the file in plain asm; its texture stage selection
-  is the vertex shader dual pass's (#1686), with the card's caps tested on top.
+  is the vertex shader dual pass's (sa_modern#1686), with the card's caps tested on top.

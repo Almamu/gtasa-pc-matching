@@ -2,9 +2,9 @@
 
 Family: tools
 
-**Symptom:** `link7.py --compare`'s `.text` bytes in place rise by more than the functions that moved explain. #4301
+**Symptom:** `link7.py --compare`'s `.text` bytes in place rise by more than the functions that moved explain. sa_modern#4301
 (evh) took it from 0x3f7d48 to 0x3f818b (+0x443). aud121 split that per input with aud120's `tsec.py`, and the sums
-equal link7's two figures exactly (#3750
+equal link7's two figures exactly (sa_modern#3750
 [7232522413](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7232522413)):
 
 - **+0x427** is EventHandler.obj inputs at their own address, 104 → 152 inputs.
@@ -37,16 +37,16 @@ What it measured this round (0 suspect and 0 unverified in each):
 
 | PR | object | at its address | byte-exact |
 |-|-|-|-|
-| #4301 (aud121) | EventHandler | 103 → 156 of 263 | 75 → 136 (the other 20 pointer-only) |
-| #4303 (aud122) | carai | 42 → 49 of 67 | 39 → 46 (3 pointer-only) |
-| #4306 (aud123) | Events | 605 → 606 of 655 | 590 → 591 |
+| sa_modern#4301 (aud121) | EventHandler | 103 → 156 of 263 | 75 → 136 (the other 20 pointer-only) |
+| sa_modern#4303 (aud122) | carai | 42 → 49 of 67 | 39 → 46 (3 pointer-only) |
+| sa_modern#4306 (aud123) | Events | 605 → 606 of 655 | 590 → 591 |
 | | EventHandler | 156 → 160 | 136 → 140 |
 | | script8 | 68 → 90 of 90 | 66 → 88 |
 
 Related checks:
 
 - aud122's `offaddr.py` does the other side. For each function not at its address, it compares our bytes with the
-  exe's at the original's address, names resolved: carai's were 25 of 25 equal before #4303 and 18 of 18 after.
+  exe's at the original's address, names resolved: carai's were 25 of 25 equal before sa_modern#4303 and 18 of 18 after.
 - aud121's `rstrict.py` does the same for a `.rdata` range. In 85b88c-85bae8 only 12 dwords differ, all entries of
   CEventLeaderExitedCarAsDriver's vtable pointing to the same symbols.
 

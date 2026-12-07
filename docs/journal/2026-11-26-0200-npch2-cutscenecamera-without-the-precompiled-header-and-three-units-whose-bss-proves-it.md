@@ -1,4 +1,4 @@
-# 2026-11-26: #3750 (npch2) cutscenecamera.cpp without the precompiled header, and three units whose `.bss` proves it
+# 2026-11-26: sa_modern#3750 (npch2) cutscenecamera.cpp without the precompiled header, and three units whose `.bss` proves it
 
 **Asked:** the maintainer approved (2026-11-26) measuring mtx's four other candidates for `NO_PCH_UNITS`, each held on
 a `.pch` inline by a measured shortfall: AnimManager.cpp (1,344 B), Timer.cpp (7,106), cutscenecamera.cpp (1,409) and
@@ -33,7 +33,7 @@ symbol's original address back through the matched functions' DIR32s).
   and comes out after Process_FlyBy: still 1. With DeleteCutSceneCamDataMemory defined ahead of it, the file is in the
   original's address order (5b2090, 5b2330, 5b24a0, 5b24d0, 5b25f0) and the unit is at 0. Under `/Yu` the move alone
   leaves it at 1 (FindSplinePathPositionVector held), so both are needed. Android defines LoadPathSplines first and
-  DeleteCutSceneCamDataMemory last; ord2 (#3766) had already put ours in the emission order but for this pair. A
+  DeleteCutSceneCamDataMemory last; ord2 (sa_modern#3766) had already put ours in the emission order but for this pair. A
   comment at the definition says so. Its 7 `.bss` symbols (Process_FlyBy's six statics and Camera.h's
   `MIN_HORIZONTAL_ACCEL`) come out in the same order as under `/Yu`, all in place. It includes what it needs: it
   compiled as it is.

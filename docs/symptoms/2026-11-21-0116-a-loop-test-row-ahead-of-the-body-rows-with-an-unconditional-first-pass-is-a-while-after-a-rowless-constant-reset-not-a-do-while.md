@@ -9,7 +9,7 @@ BugstarPC.cpp), read four times, one line each: ours and Android's is
 ahead of the body on 44 and 45 (count is declared on 41).
 
 **Try:** a `while` whose first test is known true: a constant store to the tested variable just before it, which
-clang folds with no row of its own and rotates the loop so the body comes first. lds5 (#3637, `fm/lds5/rcd.py`)
+clang folds with no row of its own and rotates the loop so the body comes first. lds5 (sa_modern#3637, `fm/lds5/rcd.py`)
 spliced it under r15c: this gives libGTASA's code (212 of 212 bytes), rows and location lists, `count`'s const 0
 included, which appears only with a separate `count++;`. The `do`-`while` doesn't give the rows, and the `while`
 without the reset gives other code:

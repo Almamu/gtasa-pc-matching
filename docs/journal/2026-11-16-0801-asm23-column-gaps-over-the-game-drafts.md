@@ -37,7 +37,7 @@ masked code. Every other line where the columns give another order is a `*` or a
 operand order section of docs/decompiling.md), so their source order is invisible to it unless the ranks tie, and they
 didn't tie here. The brackets the columns back were round a whole right-hand side or round a product's operand, and
 they changed nothing either. So on the drafts the check gives the original's text but not the original's bytes. fm3's
-#2800 differed because the change there was in a sum with subtractions and a unary minus, where the order isn't
+sa_modern#2800 differed because the change there was in a sum with subtractions and a unary minus, where the order isn't
 sorted.
 
 **Next:** the claimed drafts (4629e0, 4c4570, 63e990, 6d85f0, 6e1a60) once they're free. For each, look at the

@@ -1,4 +1,4 @@
-# 2026-11-30: Linux port: the movies through osw.cpp's player on a DirectShow subset over FFmpeg (lx19, #4462)
+# 2026-11-30: Linux port: the movies through osw.cpp's player on a DirectShow subset over FFmpeg (lx19, sa_modern#4462)
 
 **Done** (port code only, nothing in `src/`):
 
@@ -36,5 +36,5 @@ database (as lx18's tests), OpenAL Soft's wave writer into the scratchpad:
 - the null build (`-DGTASA_PORT_AUDIO=null -DGTASA_PORT_RENDERER=null -DGTASA_PORT_WINDOW=headless`): builds,
   3,000 frames pass states 1-4 at once (movies skipped) to the menu, exit 0.
 
-**Left:** nothing for #4462. The movies are stretched to the window as DirectShow's video window is on PC (no
+**Left:** nothing for sa_modern#4462. The movies are stretched to the window as DirectShow's video window is on PC (no
 letterbox for wide modes); each movie opens and closes its own OpenAL device, as each graph has its own DirectSound.

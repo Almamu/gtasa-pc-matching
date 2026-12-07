@@ -14,7 +14,7 @@ CPathNode::GetCoors). Collision check: no open PR or claim on any of them in the
 **Done**
 - `Pool.h`: GetSlot is the original's if/return (in the class). 5ef710 `CPedAttractorManager::RestoreStuffFromMem`
   matches (its long draft history replaced by a note); the only flip, 586110 `CRadar::DrawRadarSection`, matches again
-  with Android's `TransformRealWorldToTexCoordSpace` (`texCoord /= 500.0f;`), so that FAKEMATCH (#2503) site goes.
+  with Android's `TransformRealWorldToTexCoordSpace` (`texCoord /= 500.0f;`), so that FAKEMATCH (sa_modern#2503) site goes.
 - try-func --all 0 failed, build matches, --nonmatching builds, check-relocation only the 9 known Radar bytes.
 
 **Measured, not kept**
@@ -22,7 +22,7 @@ CPathNode::GetCoors). Collision check: no open PR or claim on any of them in the
   5f8180 flip. With 0-34 extra declarations after Pool.h: 55a780 matches at +1, +3, +4, +7..+9, +11, +15, +23..+26,
   +30..+34 more; 5bd830 from +14 more; 5f8180 never; Camera.cpp's 518500/51a740/51b120 fail from +1 more. With `else`
   or without, `inline` or not: the same.
-- #454 under the new GetSlot: LiesInsideBoundingBox and IsEntityBlockingTarget in Android's text stay 4 bytes each
+- sa_modern#454 under the new GetSlot: LiesInsideBoundingBox and IsEntityBlockingTarget in Android's text stay 4 bytes each
   (they don't call GetSlot); also with the original's CEntity::GetBoundRadius chain
   (`CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius()`, the DWARF's inlined calls; ours goes through
   GetColModel in 21 units).

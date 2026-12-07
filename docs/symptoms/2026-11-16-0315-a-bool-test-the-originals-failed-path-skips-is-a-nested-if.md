@@ -12,4 +12,4 @@ which then gets spilled after its call.
 cl 13 threads a test only from a block that tests the same operands (docs/symptoms/2026-11-15-2040-*), so no form that
 reaches a second test of `b` from the failed `y < k` compare can lose it. In 6669d0 this took 64 masked instructions to
 50 and gave iRand `ebp` back. libGTASA's columns on the line fit Android's single condition, so it's tagged
-(FAKEMATCH #2754).
+(FAKEMATCH sa_modern#2754).

@@ -4,7 +4,7 @@
 which keeps a `Folded into` line.
 
 - **The scheduler** (7): the exact pick rule of 2251 (jumps end regions, calls are barriers, `succs` counts every
-  aliasing edge, one integer-or-`#615` node and one x87 node a cycle, unit counts and latencies), replacing the old
+  aliasing edge, one integer-or-`sa_modern#615` node and one x87 node a cycle, unit counts and latencies), replacing the old
   "two nodes a cycle" wording as the summary under it; a load's alias successors to the region's end (1533), a cut one
   node off found by replay (2354), loop pointer steps tying (1035), integer instructions across an `fmul` (1230, 1636),
   and a call's pushes moving with code before the previous call (1637).

@@ -1,6 +1,6 @@
 # 2026-11-15: ifconv, what keeps 612f90's branch (if-conversion stage 1 visits the outer test first)
 
-**Done:** `CPopulation::ChooseCivilianOccupation` (612f90, #245) matches, as FAKEMATCH #2679. Its end is
+**Done:** `CPopulation::ChooseCivilianOccupation` (612f90, sa_modern#245) matches, as FAKEMATCH sa_modern#2679. Its end is
 `if (!bTestForUsedOccupations) return 7;`, then a stand-in `if (bAtAttractor) return -1;` and `return -1;`. It was a
 draft 3 bytes off as a `switch`. Build, `try-func --all`, `build.py --nonmatching` and check-relocation (the 15 known
 bytes) pass.

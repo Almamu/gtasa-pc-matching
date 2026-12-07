@@ -13,4 +13,4 @@ it.
 `CGroupEventHandler::ComputeResponseLeaderEnteredCar` one dead bitfield store right before the followers'
 `pIntelligence->SetDefaultTask(pFollower, taskSequence)` made the inlined `SetTask(CPed *)` call `Task.GetTaskType()`
 first and the function match (221 bytes off before), with 5f7540 (the out-of-line copy) and the rest of PedGroup.cpp,
-5f8180's count included, unchanged. Tag it FAKEMATCH (#2707).
+5f8180's count included, unchanged. Tag it FAKEMATCH (sa_modern#2707).

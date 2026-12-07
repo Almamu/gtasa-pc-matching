@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#vc6s-inliner on 2026-11-15.
 
 Family: calls
 
-**Symptom:** in a VC6 original, an inlined static's own callees are expanded too, although the exact replay (#2450)
+**Symptom:** in a VC6 original, an inlined static's own callees are expanded too, although the exact replay (sa_modern#2450)
 can't give them that: a callee's calls are walked with the budget left divided by the calls left in its caller, so
 with twenty calls still to come a 76-node RwD3D9SetRenderState never fits. Writing the calls out as macros makes the
 static so big that later verdicts go wrong.

@@ -1,15 +1,15 @@
-# 2026-11-14: Process_M16_1stPerson after merging main: gHCM back in its window (padtune, #2522 update)
+# 2026-11-14: Process_M16_1stPerson after merging main: gHCM back in its window (padtune, sa_modern#2522 update)
 
 **Done**
 
-- Merged main f70c5b6c0 (after #2498, #2521, #2523 and #2525) into #2522 rather than rebasing, as our process says.
+- Merged main f70c5b6c0 (after sa_modern#2498, sa_modern#2521, sa_modern#2523 and sa_modern#2525) into sa_modern#2522 rather than rebasing, as our process says.
 - On the merged tree only `Process_DW_HeliChaseCam` (51a740) failed: 4 bytes at file offset 0x119f70, in both exes,
   as the maintainer found. il-dump put Camera.cpp's four critical symbols at TheText 62, gHandShaker 47, gHCM 22 and
   "BUSTED" 43. gHCM's window is 7-19 (symptom 2026-11-14-2140). Main alone has gHCM at 19, the top of that window,
-  after #2498's +6, so the PR's net +3 in Camera.cpp's headers (Camera.h +6, Pad.h +3, WeaponInfo.h -6) pushed it out.
+  after sa_modern#2498's +6, so the PR's net +3 in Camera.cpp's headers (Camera.h +6, Pad.h +3, WeaponInfo.h -6) pushed it out.
 - Fix: the four `BOAT_UNDERWATER_CAM_*` definitions and the `gAllowScriptedFixedCameraCollision` extern moved from
   ahead of `CHeliCamSettings` to just ahead of `CCam::Process_Fixed`, their first user. That takes gHCM from 22 to 17
-  and leaves TheText, gHandShaker and BUSTED where they were. It's tagged `FAKEMATCH (#2103)`: the BOAT_ ones now sit
+  and leaves TheText, gHandShaker and BUSTED where they were. It's tagged `FAKEMATCH (sa_modern#2103)`: the BOAT_ ones now sit
   next to their function, but Android declares `gAllowScriptedFixedCameraCollision` with its top-of-file declarations
   (its Camera.cpp:136), so that one's place was chosen for the count.
 

@@ -1,4 +1,4 @@
-# 2026-12-04: speech: missing voices and misfiled lines (GTA_FIXES, from SilentPatch, sp3, #5007)
+# 2026-12-04: speech: missing voices and misfiled lines (GTA_FIXES, from SilentPatch, sp3, sa_modern#5007)
 
 **Done.** SilentPatch's voice and speech-table fixes (SilentPatch for GTA SA, MIT, by Silent, used with his
 permission), rewritten as plain source under `GTA_FIXES`. Its changelog's lines: "WMYSGRD, BMYPIMP, VBFYST2 and Maccer
@@ -74,4 +74,4 @@ off), at a scene's start:
 - the special peds: no "maccer" entry without; with, slot 21, voice 23 (`VOICE_GNG_MACCER`), gang.
 The Vagos and attack taunts and the turf cheers by reading only (the mappings and labels read with a script). Nothing was heard: the headless build has no audio output.
 
-**Next.** #5007's list: the weather conversations (its own PR).
+**Next.** sa_modern#5007's list: the weather conversations (its own PR).

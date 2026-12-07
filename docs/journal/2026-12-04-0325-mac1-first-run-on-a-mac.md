@@ -1,4 +1,4 @@
-# 2026-12-04: the macOS port's first run on a Mac (#4674)
+# 2026-12-04: the macOS port's first run on a Mac (sa_modern#4674)
 
 **Done.** macOS work started again (user, 2026-12-04), on the user's Mac (arm64, macOS 27.2.1). The port's CMake build
 (`port/linux` with `port/macos/bundle.cmake`) built at once with Apple clang against Homebrew's libraries: no compile
@@ -13,7 +13,7 @@ or link error, 514 steps in 11 s. With the game's files:
 The macOS CI workflow runs on pull requests again (port, src, thirdparty), as its comment asked when macOS resumed.
 
 **Learned.** Installed on the Mac: cmake, ninja, pkgconf, openal-soft, ffmpeg (Homebrew's ffmpeg-full is keg-only),
-spirv-cross (for #4680). Xcode's Metal toolchain (the offline `metal` compiler) isn't installed; runtime MSL compilation
+spirv-cross (for sa_modern#4680). Xcode's Metal toolchain (the offline `metal` compiler) isn't installed; runtime MSL compilation
 doesn't need it. The selection window (`select_dialog_sdl2.cpp`) draws on cocoa as on X11.
 
-**Next.** #4680: the Metal backend, so the window draws.
+**Next.** sa_modern#4680: the Metal backend, so the window draws.

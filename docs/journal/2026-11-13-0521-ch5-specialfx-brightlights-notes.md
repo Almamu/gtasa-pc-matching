@@ -1,6 +1,6 @@
 # 2026-11-13: specialfx.cpp: CBrightLights::Render isn't its unrolled loops or its locals count (ch5)
 
-**Done** (#311): nothing matched. `CBrightLights::Render` (7241c0) is still 2 bytes off (vertex 2's y sum in the
+**Done** (sa_modern#311): nothing matched. `CBrightLights::Render` (7241c0) is still 2 bytes off (vertex 2's y sum in the
 unrolled traffic-light loop loads Side's product first, where the original loads Up's). Two things the last two days'
 rules pointed at were tried and are noted on it:
 

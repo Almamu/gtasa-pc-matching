@@ -1,7 +1,7 @@
-# 2026-11-24: lnk7, the whole image end to end under LINK 7.0, and what's left before it can replace ld (#3736)
+# 2026-11-24: lnk7, the whole image end to end under LINK 7.0, and what's left before it can replace ld (sa_modern#3736)
 
 **Job:** an end-to-end audit of `tools/link7.py`'s link against the compact exe, everything but function order
-(#3750, taken as solved by `--emulate-order`) and the data sections dat2 had: the PE headers and section table,
+(sa_modern#3750, taken as solved by `--emulate-order`) and the data sections dat2 had: the PE headers and section table,
 .text, the IAT and delay-load tables, .bss, `.CRT$X*`, the EH tables and funclets, relocations, resources and what
 postlink.py's passes write. Then a list of what's left before link7.py can replace GNU ld for the matching build.
 
@@ -10,7 +10,7 @@ postlink.py's passes write. Then a list of what's left before link7.py can repla
   `IMAGE_SCN_LNK_REMOVE` in the reordered object (`unplaced_copies`: a code COMDAT the reference link placed
   nowhere, none of whose names the original has). It stands for sources that don't write them out, as
   `--emulate-order` stands for sources in the original's order, so what's left is everything else. On 11a01b0b7 it
-  leaves out two, `ScaleAllForced` (replay.cpp, #2781) and `rwD3D9RasterGetTopRaster` (d3d9raster.c, #2892).
+  leaves out two, `ScaleAllForced` (replay.cpp, gtasa-windows-matching#9) and `rwD3D9RasterGetTopRaster` (d3d9raster.c, gtasa-windows-matching#13).
 - `--emulate-order` puts the funclets and EH tables of a COMDAT it gives another object's place where the original
   has that copy's (`copy_children`). cl makes them associative to their function, so LINK takes them with the copy it
   keeps, in its object's section order, and build.py's readied copies say where they go: a funclet by its function's
@@ -27,7 +27,7 @@ postlink.py's passes write. Then a list of what's left before link7.py can repla
   differing bytes. section_drift only gave the first drift of each section.
 
 **Measured** (`link7.py --emulate-order --emulate-copies --compare`; before is aa32d6fe4's objects, after is 11a01b0b7
-with this pull request, #4014 (`.bss` statics) and #4016 (bapipe.c's common); #4005, #4007, #4009 and #4011 were merged
+with this pull request, sa_modern#4014 (`.bss` statics) and sa_modern#4016 (bapipe.c's common); sa_modern#4005, sa_modern#4007, sa_modern#4009 and sa_modern#4011 were merged
 in between):
 
 | | before | after |
@@ -47,8 +47,8 @@ in between):
 | drift points, all sections | 46 (with aliases' blips) | 3 |
 
 **Left before link7.py can replace GNU ld for the matching build:**
-1. *Function order* (#3750): `--emulate-order` stands in for it.
-2. *Two copies the original lacks:* `ScaleAllForced` (#2781) and `rwD3D9RasterGetTopRaster` (#2892), 0x40 bytes.
+1. *Function order* (sa_modern#3750): `--emulate-order` stands in for it.
+2. *Two copies the original lacks:* `ScaleAllForced` (gtasa-windows-matching#9) and `rwD3D9RasterGetTopRaster` (gtasa-windows-matching#13), 0x40 bytes.
 3. *LIBCMT's 2 bytes at 8370ce:* the original has `cc cc` between `_strupr`'s code (strupr.obj, 0x114 bytes) and
    `__mbctoupper` (mbtoupr.obj) at 8370d0. In deps/vc7's LIBCMT.LIB both members' `.text` are 1-aligned and LINK
    puts mbtoupr.obj right after, at 8370ce. Everything after it in `.text` is 2 early (the last thunks); the

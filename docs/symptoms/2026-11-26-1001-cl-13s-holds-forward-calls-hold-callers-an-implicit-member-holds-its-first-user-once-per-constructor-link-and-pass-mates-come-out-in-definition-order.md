@@ -2,10 +2,10 @@
 
 Family: tools
 
-**Symptom:** `link7.py --compare` lists a function out of the original's address order, and #3750's census
+**Symptom:** `link7.py --compare` lists a function out of the original's address order, and sa_modern#3750's census
 ([journal 11-26-0810](../journal/2026-11-26-0810-cen-census-of-the-62.md)) says it comes out early (H), waits on its own
-later or implicit member (O), or waits on a header inline (I). Round 5 took #3750 from 84 to 42 of 11735 this way
-(#4171, #4174, #4175, #4179, #4181, #4184), with the same bytes each time.
+later or implicit member (O), or waits on a header inline (I). Round 5 took sa_modern#3750 from 84 to 42 of 11735 this way
+(sa_modern#4171, sa_modern#4174, sa_modern#4175, sa_modern#4179, sa_modern#4181, sa_modern#4184), with the same bytes each time.
 
 **Try:** work from cl 13's emission order, which ol0 wrote down
 ([11-26-0320](2026-11-26-0320-a-call-to-a-later-defined-function-holds-its-caller-even-when-the-callee-compiles-to-nothing-and-libgtasas-definition-order-places-what-the-emission-model-cant.md),
@@ -13,7 +13,7 @@ from [11-25-1535](2026-11-25-1535-a-units-emission-order-is-its-il-records-in-or
 First come the functions that need nothing, in definition order. Then comes the unit's late batch of header inlines.
 Last come the waiting functions, pass by pass, in definition order. This round added these rules:
 
-- **A forward call holds the caller** (fwd, #4171, 84 to 73). Look for a callee that libGTASA's DWARF defines below its
+- **A forward call holds the caller** (fwd, sa_modern#4171, 84 to 73). Look for a callee that libGTASA's DWARF defines below its
   caller where ours defines it above. Then move the whole block of first-pass functions from that callee down, keeping
   their relative order. `CFileLoader::LoadPedObject` (5b7420) calls `FindPedRaceFromName`: libGTASA has the callee at
   5681 and the caller at 1585. `CAEAudioHardware::Service` (709) calls RescaleChannelVolumes (1000) and
@@ -26,7 +26,7 @@ Last come the waiting functions, pass by pass, in definition order. This round a
   can't have called SetPedState, although libGTASA's DWARF inlines SetPedState into Dress (call_line 8976, pedState
   1). Ped.cpp:4659 writes `SetPedState(PED_IDLE)` out. Restoring the call gave 2 out of place in Ped.cpp. Moving
   SetPedState above Dress as well gave 3, because SetPedState waits on `CPools::GetPedPool().GetIndex(this)`.
-- **Implicit and in-class members** (imp, #4174, scratch units t1 to t18 in `~/.cache/gtasa-pc/fm/imp/t`):
+- **Implicit and in-class members** (imp, sa_modern#4174, scratch units t1 to t18 in `~/.cache/gtasa-pc/fm/imp/t`):
   - R1: in-class user-declared members are records at the class, in the class's order.
   - R2: an in-class body that calls a member defined further down the class waits, and so do its callers.
   - R3: a compiler-generated member (implicit `operator=`, constructor, destructor, `??_G`) is a record right after
@@ -44,11 +44,11 @@ Last come the waiting functions, pass by pass, in definition order. This round a
   AudioEngine.cpp went from 1 to 0 with `~CAEWeaponAudioEntity() {}` (AEWeaponAudioEntity.h:46; libGTASA's
   AEWeaponAudioEntity.h:52 declares it, not artificial). That put `??_G` right after Restart, at 506dc0 as in the
   original.
-- **R3's first user includes any earlier inline body** (ccs, #4179). Any inline body that constructs the class counts,
+- **R3's first user includes any earlier inline body** (ccs, sa_modern#4179). Any inline body that constructs the class counts,
   even one nothing calls: a file-scope `inline` function, an in-class static or non-static member, or an out-of-class
   inline member. It generates the implicit constructor at its own place, and the unit's first out-of-line user is then
   in place. An inline member that *is* used is held itself, and its caller waits.
-- **A constructor chain waits once per link** (cm2, #4181). At libGTASA's place (16444, Camera.cpp:6489),
+- **A constructor chain waits once per link** (cm2, sa_modern#4181). At libGTASA's place (16444, Camera.cpp:6489),
   `CCamera::ConeCastCollisionResolve` is Camera.cpp's first CColSphere user. cl 13 makes `??0CColSphere` right after
   it, and `??0CSphere` (implicit and non-trivial, because of CVector's constructor) after that. So `??0CSphere` comes
   out in pass 1 and `??0CColSphere` in pass 2, between GetLookFromLampPostPos and AddShake. ConeCast comes out in
@@ -61,7 +61,7 @@ Last come the waiting functions, pass by pass, in definition order. This round a
   Process_Fixed (5548), IsItTimeForNewcam (11450) and TryToStartNewCamMode (15331) sit at the end of our file. With
   all four at their DWARF places, ColDet came out last in pass 4, after TryToStartNewCamMode, as at 520190. .data and
   .bss n-LIS were 0 and 0, but CIdleCam::Process (PC-only, so no DWARF place) came out early and the Camera keys
-  broke. #4181 therefore keeps ColDet right after TryToStartNewCamMode (Camera.cpp:9692), with its pass-mates. The
+  broke. sa_modern#4181 therefore keeps ColDet right after TryToStartNewCamMode (Camera.cpp:9692), with its pass-mates. The
   "N+2" rule shouldn't be relied on.
 - **Bisect a held body before naming the inline** (hin). fwd's inline names were wrong for 6 of the 9 header-inline
   holds. World's TriggerExplosionSectorList was held by `CColBox box;` (World.cpp:1407), not GetBoundRadius.

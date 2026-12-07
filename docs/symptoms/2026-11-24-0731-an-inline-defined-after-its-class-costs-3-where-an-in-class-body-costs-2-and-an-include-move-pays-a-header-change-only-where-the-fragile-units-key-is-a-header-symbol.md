@@ -9,8 +9,8 @@ every unit that reads the header, and some count-fragile function breaks.
 
 **Try:** there are two shapes of the same body, and two kinds of payment.
 
-- **Out of the class, after it: +3. In the class: +2.** cam (#4054) put `CCamera::GetViewMatrix`'s body back in
-  Camera.h (Camera.h:786, 1011-1017) and dropped the file-local copies in occlusion.cpp and Sprite.cpp, closing #3962.
+- **Out of the class, after it: +3. In the class: +2.** cam (sa_modern#4054) put `CCamera::GetViewMatrix`'s body back in
+  Camera.h (Camera.h:786, 1011-1017) and dropped the file-local copies in occlusion.cpp and Sprite.cpp, closing sa_modern#3962.
   The in-class body costs +2 on every key after the declaration, and on cam's base that broke gangwars 443de0, Stats
   55a780 and ControllerConfig 52fe10. Keeping the in-class declaration and defining the body as `inline` right after
   the class costs +3, because the declaration (1) stays and the definition adds 3. crY2's `valid.py` got 22 of 22 keys
@@ -24,7 +24,7 @@ every unit that reads the header, and some count-fragile function breaks.
   Camera.h kept it (ControllerConfig.cpp:14-17), so `TheText` moves with the rest. Android's file has text.h before
   Camera.h. aud43 judged the new order readable, as an include order is a declaration order, so it has a plain comment
   and no tag.
-- **An include move pays only where the key is a header symbol.** inl (#4063) put `CEntity::GetCollisionProcessed`'s
+- **An include move pays only where the key is a header symbol.** inl (sa_modern#4063) put `CEntity::GetCollisionProcessed`'s
   body back in the class in Entity.h (Entity.h:187), out of Ped.cpp (its copy 5de760 still matches), at +2 in every
   Entity.h reader. Only PedGroup's 5f8180 broke. Its key is `CTaskComplexSequence`'s constructor in TaskBasic.h, so
   moving one include across TaskBasic.h changes the key by that include's own symbols. Of 48 one-line include moves
@@ -32,14 +32,14 @@ every unit that reads the header, and some count-fragile function breaks.
   TaskBasic.h, with a plain comment (PedGroup.cpp:40-42 (at 0eb8c39fb)). Camera.cpp's keys for 51a740 (`gHCM`,
   `gHandShaker`) are in its own body, so no include order moves them. With Camera's joint keep set at {0..3, 53..63},
   only one +2 or +3 move fits there. That blocks the other misplaced inlines Camera.cpp reads, which inl tagged as
-  #4061: Camera.h's four frustum getters in Entity.cpp (+8), `CWeaponInfo::IsThrowWeapon` in script9.cpp (+2: it would
+  sa_modern#4061: Camera.h's four frustum getters in Entity.cpp (+8), `CWeaponInfo::IsThrowWeapon` in script9.cpp (+2: it would
   fit instead of GetCollisionProcessed, but not with it), `CPad::GetMsWheelForward`/`Backward` in Frontend.cpp (+4) and
   four `CPedIntelligence` getters (+8 together).
 
 `cwprobe.py --shifts 0:0` over every fragile unit takes about 13 seconds, so each candidate move or payment can be
 measured directly. Under the ruling these moves remove a tagged workaround, so a plain include order that pays one is
 progress. Not every misplaced inline can go home: `RequestTxd` in Streaming.h is inlined into `CStreaming::RequestModel`
-(4087e0), where the original calls its copy at 407100. That's code, not count, so #3258 stays. A header inline whose
+(4087e0), where the original calls its copy at 407100. That's code, not count, so sa_modern#3258 stays. A header inline whose
 body touches a file's statics also moves that file's `.bss`
 ([11-24-0731](2026-11-24-0731-header-inlines-that-touch-a-files-statics-first-put-them-last-of-its-plain-globals-so-zero-initialise-the-ones-the-original-has-after-them-and-a-matching-exe-doesnt-prove-the-order.md)).
 Moving a body out of the class adds 1 plus one per parameter (GetViewMatrix has none, so +1; SetOrientation(float,

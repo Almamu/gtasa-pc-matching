@@ -2,15 +2,15 @@
 
 Family: floats
 
-**Symptom:** CRope::Update (557530, #2739) matches only with a dead block that reads Diff's and WeightSpeed's split
-members first (main's Ropes.cpp:671-675), and with #4067's four invented locals (fSwayY, fParentShare, fFallDist at
+**Symptom:** CRope::Update (557530, sa_modern#2739) matches only with a dead block that reads Diff's and WeightSpeed's split
+members first (main's Ropes.cpp:671-675), and with sa_modern#4067's four invented locals (fSwayY, fParentShare, fFallDist at
 main's Ropes.cpp:573-578 and CamToRope at :544) for `WeightSpeed += RopeBaseSpeed`. Without the block, the DotPr sum or
 `DotPr * Diff` (main's Ropes.cpp:682-684) loads its operands the other way round.
 
 **Try:** two passes of round 8 (2026-11-27, no PRs) took libGTASA's own text as the start.
 
 - **libGTASA's text needs no probe for three of the four operand sites** (rdt, zsrv's scratch `fm/rdt/k`). That text
-  is `float DotPr = DotProduct(Diff, WeightSpeed);` (libGTASA's Ropes.cpp:692, Android has it too) with none of #4067's
+  is `float DotPr = DotProduct(Diff, WeightSpeed);` (libGTASA's Ropes.cpp:692, Android has it too) with none of sa_modern#4067's
   four locals. It's 11 bytes off at +8b9, and only the DotPr sum adds its x and y products the other way round. With
   the rank rules of
   [11-27-0447's rank file](2026-11-27-0447-cl-13-ranks-a-memory-operand-by-its-symbols-rank-shifted-left-8-and-a-product-by-the-higher-plus-twice-the-lower-plus-48-and-pointer-locals-only-take-early-temporaries-away.md):
@@ -19,11 +19,11 @@ main's Ropes.cpp:573-578 and CamToRope at :544) for `WeightSpeed += RopeBaseSpee
   |-|-|-|-|
   | main (probe) | right | right | right |
   | pal's written-out `WS.y*Diff.y + WS.x*Diff.x + WS.z*Diff.z`, no probe (4 bytes) | wrong (DotPr 336, below every Diff member) | right | right |
-  | DotProduct with #4067's locals kept (15 bytes) | wrong (DotPr 336) | right | wrong |
+  | DotProduct with sa_modern#4067's locals kept (15 bytes) | wrong (DotPr 336) | right | wrong |
   | DotProduct with any of the four locals reverted (11 bytes; all 15 non-empty subsets, both argument orders) | right (DotPr 365-396) | right | wrong |
 
   Reverting a local lifts DotPr into a higher import pool, and RopeBaseSpeed.y and .z are numbered next to
-  WeightSpeed's in the same pass, so #4067's locals aren't needed with this text. A written-out sum numbers DotPr
+  WeightSpeed's in the same pass, so sa_modern#4067's locals aren't needed with this text. A written-out sum numbers DotPr
   ahead of its own terms, so it can't meet DotPr's condition (pal); the best of the 48 written-out orders with the
   locals reverted is 8 bytes at +8dc.
 - **Where the members are numbered** (rd2, `fm/rd2/k`, correcting rdt's first reading). The x members are numbered by
@@ -53,18 +53,18 @@ Ropes.cpp's): the `* -0.0015f` and `* -0.15f` forms (514 and 540), `if (bSitOnGr
 copy-initialised CMatrix (705, 707), the RopeBaseSpeed zeroing on its if's line (686), line 549 on one line, and all
 of them together. Each adds commute c0
 only, and the import is unchanged. libGTASA's `const CVector &GetMoveSpeed() const` changes nothing there. The rest of
-the function (colfit with libGTASA's DWARF inline tree) is libGTASA's text, which has none of #4067's locals.
+the function (colfit with libGTASA's DWARF inline tree) is libGTASA's text, which has none of sa_modern#4067's locals.
 `UpdateWeightInRope(...) == true` (Android's) changes the code (14 bytes at +75e).
 
 So the original's bytes need, against libGTASA's text, 3 to 14 more never-freed c0 before WS.x is numbered with no c1
 change. The places the function's text can't show are the PC controls block, where mobile edited it (touch and heli
 code, the crane-release call), and an inline called before that point whose PC body differs (GetPosition, CMaths::Pow,
 operator*): a header change, with cwprobe --full and link7 as gates. Closest forms: the probe (main), libGTASA's text
-11 bytes at +8b9, pal's written-out sum with #4067's locals 4 bytes at +8dc. #2739 stays open.
+11 bytes at +8b9, pal's written-out sum with sa_modern#4067's locals 4 bytes at +8dc. sa_modern#2739 stays open.
 
-**Update (rd3, #4226, 2026-11-27):** #2739 is closed. The 3 to 14 never-freed C2 temporaries come from the controls
+**Update (rd3, sa_modern#4226, 2026-11-27):** sa_modern#2739 is closed. The 3 to 14 never-freed C2 temporaries come from the controls
 block's inlined copy of CRope::DoControlsApply, written as a named crane-test local and one `? true : false` return in
-place of if/return true/return false, with libGTASA's DotProduct text and #4067's locals reverted. It's readable but
+place of if/return true/return false, with libGTASA's DotProduct text and sa_modern#4067's locals reverted. It's readable but
 not libGTASA's text
 ([11-27-0612](2026-11-27-0612-cl-13-an-inlined-functions-return-shape-changes-its-callers-numbering-as-if-return-true-return-false-gives-each-copy-a-return-local-and-one-return-a-c2-temporary.md)).
-The line cites above are from before #4226.
+The line cites above are from before sa_modern#4226.

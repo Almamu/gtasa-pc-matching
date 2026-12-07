@@ -1,16 +1,16 @@
 # 2026-11-24: symptoms from the Camera round 2, the gapped keep maps, the RW declaration homes and the getter pool limits (doc47)
 
-**Done:** I wrote up our six PRs merged since doc46's #4097, and one pass that opened no PR:
+**Done:** I wrote up our six PRs merged since doc46's sa_modern#4097, and one pass that opened no PR:
 
-- merged PRs: cmk2 #4098 (#4061 round 2: six more sites and 12 declaration copies home), dcl3 #4099 (the declaration
+- merged PRs: cmk2 sa_modern#4098 (sa_modern#4061 round 2: six more sites and 12 declaration copies home), dcl3 sa_modern#4099 (the declaration
   scanner's rows classified, five RenderWare declarations and TexturePool.cpp's `_RwD3DDevice` copy home) and aud51
-  #4100 (the audit of #4098: Game.cpp's redundant extern and PedGroup.cpp's include comment);
-- merged while I worked, one short finding each: ordz #4101 (#3750: Android includes in AudioEngine.cpp and font.cpp),
-  rwm #4103 (the three RW #4061 tags gone) and aud52 #4102 (the audit of #4099: barwtyp.h and matfx.h);
-- no PR: tvn (#2730, #2881, #2721 and #2970 against c2t's getter rule; none pays).
+  sa_modern#4100 (the audit of sa_modern#4098: Game.cpp's redundant extern and PedGroup.cpp's include comment);
+- merged while I worked, one short finding each: ordz sa_modern#4101 (sa_modern#3750: Android includes in AudioEngine.cpp and font.cpp),
+  rwm sa_modern#4103 (the three RW sa_modern#4061 tags gone) and aud52 sa_modern#4102 (the audit of sa_modern#4099: barwtyp.h and matfx.h);
+- no PR: tvn (sa_modern#2730, gtasa-windows-matching#12, gtasa-windows-matching#6 and gtasa-windows-matching#14 against c2t's getter rule; none pays).
 
 Almamu's own passes aren't documented here. The branch started on main ad08c65a1 and merged origin/main 9c6ebbe2c
-(#4101 to #4103) before the last three findings. Every line of ours I cite was read on the merged tree. The numbers come
+(sa_modern#4101 to sa_modern#4103) before the last three findings. Every line of ours I cite was read on the merged tree. The numbers come
 from the passes' result files, kits and issue comments, which I re-read: cmk2's model table, il-dump logs and include
 sweep, cmk2's and aud51's cwprobe `--full` maps, cmk2's DWARF-lack lists, dcl3's classification, and tvn's pool comments
 on the four issues.
@@ -28,7 +28,7 @@ New files (`2026-11-24-2113-`):
 - **VC6 windows wrap mod 64 (tools):** rwm's pad sweeps at the home header with the move applied, the windows before
   and after, and the payments (Android's includes, a prototype by its first user).
 - **DWARF decl_file (tools):** aud52's barwtyp.h and matfx.h. A type's decl_file beats the definer's header, which is
-  where #4099 had put `dgGGlobals`.
+  where sa_modern#4099 had put `dgGGlobals`.
 
 Extended:
 
@@ -41,8 +41,8 @@ Extended:
 - 11-24-1647 (include): PedGroup's TaskBasic.h after PedGroup.h, with the keeping positions as aud51 measured them.
   EventHandler's only key is its own `"CompPotPedCollResp"` literal after all 54 includes, so only the headers' total
   moves it.
-- 11-24-1647 (rooms): the table now has the rooms after #4098 beside the ones after #4095, with the RW rooms after
-  #4103 (bamatrix -16..+20, baclump -10..+13, batextur -9..+3, d3d9convrt -31..+22).
+- 11-24-1647 (rooms): the table now has the rooms after sa_modern#4098 beside the ones after sa_modern#4095, with the RW rooms after
+  sa_modern#4103 (bamatrix -16..+20, baclump -10..+13, batextur -9..+3, d3d9convrt -31..+22).
 - 11-24-1647 (getters): tvn's pool map. A direct read drops a pool only next to a pool's edge (UpdateCarOnRails' early
   class had a deficit of 2), so check `slack.py` first. The locals' peak is made of the inliner's kept by-value
   parameters (FindLinkPointer's `CLinkAddress`, SetMoveSpeed's CVector), and writing an inline out lets C2 share
@@ -67,7 +67,7 @@ left as they were.
 
 **Learned:**
 
-- The room round 0 isn't the constraint. The whole 64-shift map is, and three of #4098's units landed outside their
+- The room round 0 isn't the constraint. The whole 64-shift map is, and three of sa_modern#4098's units landed outside their
   rooms with no payment.
 - Where a key is in the unit's body after every include, no include order helps. That decides between paying by
   include order (PedGroup) and paying by total (EventHandler).

@@ -1,9 +1,9 @@
 # 2026-11-12: _rwD3D9CameraClear and _rwD3D9DecompressDXT3 explained with the logging VC6 (na15)
 
-**Done:** after `_rwTextureOpen` (#2050), took the next closest RenderWare drafts. None matched; two have new notes in
+**Done:** after `_rwTextureOpen` (sa_modern#2050), took the next closest RenderWare drafts. None matched; two have new notes in
 their comments:
 - `_rwD3D9CameraClear` (7f7730, 1 byte): bisected the function in place (a block at a time, then a statement at a
-  time) to the swap-chain branch's viewport stores, then read both forms in the logging VC6 (#2047).
+  time) to the swap-chain branch's viewport stores, then read both forms in the logging VC6 (sa_modern#2047).
 - `_rwD3D9DecompressDXT3` (81ea70, 6 bytes): read the allocator's log for its swapped row and texel counters.
 - `_rwD3D9Im2DRenderOpen` (7fb480, 9) and `RwD3D9ChangeVideoMode` (7f8640, 13): claimed and read, not changed.
   Im2DRenderOpen's tail (the NULL test jumping to the success path's epilogue, edx before ecx for the Releases) is

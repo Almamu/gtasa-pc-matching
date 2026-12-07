@@ -1,4 +1,4 @@
-# 2026-11-19: dat4, PedIntelligence.cpp's and GenericGameStorage.cpp's `.data` from Android's definitions (#2746)
+# 2026-11-19: dat4, PedIntelligence.cpp's and GenericGameStorage.cpp's `.data` from Android's definitions (sa_modern#2746)
 
 **Done:**
 - **PedIntelligence.cpp** (item 3 of dat4's list, the `.data` half). The file's `.data` (8d2358-8d239c) has, in

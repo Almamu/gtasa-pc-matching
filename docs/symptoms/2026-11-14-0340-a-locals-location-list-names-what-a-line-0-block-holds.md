@@ -13,10 +13,10 @@ in ../gtasa-android, and look up the block's addresses in them. Each range says 
 there, merged code included:
 - `ProcessCommands0To99`'s global-global float add (block 32b8e2, both `GetPointerToScriptVariable` calls with r1 = 0)
   has `pGlobalVar` in R5 over [32b8ee, 32b8f8), and `pLocalVar` has no range in that run of cases at all. So case 89
-  uses Android's `pGlobalVar`/`pGlobalVar2`, and #1118's `pLocalVar` is there only for cl's operand order.
+  uses Android's `pGlobalVar`/`pGlobalVar2`, and sa_modern#1118's `pLocalVar` is there only for cl's operand order.
 - `CAEPedAudioEntity::Service`'s `bOnBike` goes from `constu 0` to `constu 1` at 399ba0, the first instruction of the
   vehicle block, so the original sets it true there. (That compiles the same here.)
 
 A `DW_AT_const_value` on a local means one value for the whole function. clang only treats a value set in the entry
 block as valid throughout, so other assignments either never happened or were dropped when clang if-converted them
-(`temp_float` in `ProcessCommands700To799`, #1273).
+(`temp_float` in `ProcessCommands700To799`, sa_modern#1273).

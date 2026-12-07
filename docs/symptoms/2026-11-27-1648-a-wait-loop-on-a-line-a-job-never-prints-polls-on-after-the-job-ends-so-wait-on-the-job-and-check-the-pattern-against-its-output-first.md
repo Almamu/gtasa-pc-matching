@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** a background wait written as `until grep -q PATTERN job.out; do sleep 5; done` (or `until [ -e FILE ]`)
-never returns, though the job it waits for has finished. bank's (2026-11-27, #3750's payment menu) ran from 13:50:43Z
+never returns, though the job it waits for has finished. bank's (2026-11-27, sa_modern#3750's payment menu) ran from 13:50:43Z
 until 14:14Z, when its agent stopped it by hand: its pricing batch had written its last line at
 13:50:49Z, but the loop waited for `ControllerConfig.*Pad_B`, and the batch prints the lot first and the unit
 second:
@@ -29,7 +29,7 @@ same worktree while the first ran, and had to kill it (13:34Z): a lost wait invi
 - Don't start a job again because its wait went quiet: look for it first (`ps -eo pid,args | awk '/[c]wprobe/'`,
   unsandboxed where the job runs outside the sandbox, as doc64's file says).
 
-**Seen again** (inc2, 2026-11-27, #4283's gates, from its transcript): `until grep -q "fixed" g/final/times; do sleep
+**Seen again** (inc2, 2026-11-27, sa_modern#4283's gates, from its transcript): `until grep -q "fixed" g/final/times; do sleep
 5; done`, armed at 19:40:31Z, ran until the coordinator had it stopped at 20:30:28Z. The gate script appends pairreg's
 lines, which print `FIXED` in capitals, and `grep -c fixed` on the finished file is 0. Two things made it worse:
 - **Re-armed waits pile up.** A foreground `until grep ...` wait, even one given a 600000 ms timeout, was moved to the
@@ -44,7 +44,7 @@ So before arming a wait, `grep -c` the pattern in a finished copy of the same ou
 and Monitor before handing back. The same round, hld2's `while kill -0 $pid` ran in the sandbox, which can't see an
 unsandboxed job's PID, and returned at once: wait where the job runs, or on a file the job writes last.
 
-**Seen again, as two runs in one worktree** (evh3, 2026-11-28, #4306's gates; zsrv's scratch `fm/evh3/g/`). evh3
+**Seen again, as two runs in one worktree** (evh3, 2026-11-28, sa_modern#4306's gates; zsrv's scratch `fm/evh3/g/`). evh3
 started its gate script unsandboxed with `nohup … &` and saved the PID (`gates.pid`, 3899907). Then it checked the
 job from a sandboxed shell. A sandboxed `kill -0` or `ps` can't see an unsandboxed PID (doc64's
 [11-27-1301](2026-11-27-1301-a-pgrep-f-wait-loop-never-ends-as-it-matches-its-own-shells-command-line-so-wait-on-a-captured-pid.md)),
@@ -55,7 +55,7 @@ so the job looked dead and evh3 started a second run. Both wrote the same build/
 - `--nonmatching` failed with a missing `build/src/src_RenderWare_driver_common_baprocfp.ml.obj`, in the build/ both
   runs were writing.
 
-The whole of `g/final` was invalid. `g/final2`, one clean run (04:19:37-04:28:08Z), is what #4306 reports. The rule
+The whole of `g/final` was invalid. `g/final2`, one clean run (04:19:37-04:28:08Z), is what sa_modern#4306 reports. The rule
 since (2026-11-28):
 
 - Start a long run with the agent's own background task (`run_in_background`), not `nohup … &`. Its notice comes

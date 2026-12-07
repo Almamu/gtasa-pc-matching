@@ -1,4 +1,4 @@
-# 2026-11-19: hd61, `.bss` of nine game files in the original's order (#2746)
+# 2026-11-19: hd61, `.bss` of nine game files in the original's order (sa_modern#2746)
 
 **Done:**
 - hd57's one-or-two-out files:

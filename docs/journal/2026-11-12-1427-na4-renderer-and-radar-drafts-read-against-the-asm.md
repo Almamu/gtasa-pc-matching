@@ -1,12 +1,12 @@
 # 2026-11-12: Renderer and radar drafts read against the asm (na4)
 
 **Done:**
-- `CShadowCamera::MakeGradientRaster` (705d20, #298) matches. PC's isn't Android's: the two colours are function statics
+- `CShadowCamera::MakeGradientRaster` (705d20, sa_modern#298) matches. PC's isn't Android's: the two colours are function statics
   in `.data` (8d5218 = 128, 8d521c = 64), the step is `(float)(endColor - startColor) / Height` added per line, the loop
   runs `y < Height`, the right end is `Width - 1` and the test is `Height < 1`.
-- `CRadar::ClipRadarPoly` (585040, #184) matches, from 372 bytes: `prevClip = beforeClip;` before `num++;`, and the
+- `CRadar::ClipRadarPoly` (585040, sa_modern#184) matches, from 372 bytes: `prevClip = beforeClip;` before `num++;`, and the
   corners copied with `pClipVerts[num++]`. The draft's `__declspec(align(8))` on `radarCorners` isn't needed.
-- `CWorldScan::ScanWorld` (72cae0, #314) stays a draft, 2284 to 1764 bytes: the first loop decrements `NumPoints` after
+- `CWorldScan::ScanWorld` (72cae0, sa_modern#314) stays a draft, 2284 to 1764 bytes: the first loop decrements `NumPoints` after
   shifting the points down (`C3 < NumPoints - 1`), and its first 0x170 bytes match.
 
 **Learned:** three symptom files (2026-11-12-1427-*). Drafts that sweeps have passed over many times can still be off

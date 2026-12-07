@@ -1,6 +1,6 @@
-# 2026-12-04: a car gets one gear-change jolt a gear change at every frame rate (GTA_FIXES, fpsA, #4956)
+# 2026-12-04: a car gets one gear-change jolt a gear change at every frame rate (GTA_FIXES, fpsA, sa_modern#4956)
 
-Part of #4427 and #4956 (item 8: "cars shake and keep braking at ~100 fps, undrivable at 200+"). The reference for
+Part of sa_modern#4427 and sa_modern#4956 (item 8: "cars shake and keep braking at ~100 fps, undrivable at 200+"). The reference for
 these fixes is 25 fps.
 
 **Measured.** A scratch hook on top of `port/linux/tools/scene-hook.patch` (not committed) puts CJ in an Infernus
@@ -9,7 +9,7 @@ these fixes is 25 fps.
 nothing for 10 s. The camera follows the car. Each frame it logs the car's speed, gear, revs, wheel states and
 suspension, its turn speed in its own axes, and a count of the gear-change jolts `CAutomobile::ProcessControl` applies
 (a counter in the scratch tree). The rate is held by `$GTASA_SCENE_FPS`; uncapped is the headless i386 port's own
-rate (2,300-3,200 fps). Main is the port with `GTASA_FIXES` (so #4963's coasting fix and #4965's turn damping are in).
+rate (2,300-3,200 fps). Main is the port with `GTASA_FIXES` (so sa_modern#4963's coasting fix and sa_modern#4965's turn damping are in).
 From 2 s into the throttle to its end:
 
 | rate | main: jolts | main: pitch rate, max | main: nose up, max | fix: jolts | fix: pitch rate | fix: nose up |
@@ -34,10 +34,10 @@ report sets `bAudioChangingGear`, and `CAutomobile::ProcessControl` turns each o
 (`GEARCHANGE_MULT * min(m_fTurnMass, 2500)` at the nose), the "shake" at each gear change.
 
 **The change.** Under `#if defined(GTA_FIXES)`: `m_FramesAgoACLooped` counts the game clock's milliseconds
-(`CTimer::GetTimeElapsedInMilliseconds`, which keeps the frames' fractions since #4943) and the wait is
+(`CTimer::GetTimeElapsedInMilliseconds`, which keeps the frames' fractions since sa_modern#4943) and the wait is
 `AE_MIN_FRAMES_BETWEEN_AC_LOOPS` frames of 25 fps, `AC_LOOP_FRAME_MS` (40) each. `RequestNewPlayerCarEngineSound`'s
 "past the wait" value is the same in ms. At 25 fps nothing changes.
 
-**The rest of item 8.** The "keep braking" is item 7, fixed by #4963: with `GTASA_FIXES=OFF` (PC's code, which also
+**The rest of item 8.** The "keep braking" is item 7, fixed by sa_modern#4963: with `GTASA_FIXES=OFF` (PC's code, which also
 caps the port at PC's ~139 fps through `Idle`), the same Infernus, off the throttle, lost 5.4 m/s² over 2 s at 30 fps,
 8.3 at 60 and 11.1 at 140, its wheels locked on half the frames at 140. On main it's 4.7-4.95 m/s² at every rate.

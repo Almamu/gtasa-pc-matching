@@ -1,4 +1,4 @@
-# 2026-11-21: datB, cheat.cpp's, Pad.cpp's and skeleton.cpp's `.bss`, Gangs.cpp's `.data`, script.cpp's `DbgFlag` (#2746)
+# 2026-11-21: datB, cheat.cpp's, Pad.cpp's and skeleton.cpp's `.bss`, Gangs.cpp's `.data`, script.cpp's `DbgFlag` (sa_modern#2746)
 
 **Done:** five files' sections are the original's and placed. data-map.py had called most of cheat.cpp's and Pad.cpp's
 bytes `count`, but the unnamed labels there are elements of arrays and structs that the code reads at fixed offsets
@@ -17,13 +17,13 @@ bytes `count`, but the unnamed labels there are elements of arrays and structs t
   - With the precompiled header the plain globals come out in reverse order of first touch. cheat.h's inlines touch
     `m_aCheatsActive` first, so it comes after `m_CheatString`.
   - `m_bHasPlayerCheated` and the 4 bytes come after the plain globals, so they take a zero initialiser (class K,
-    #3296). The 4 bytes are Android's `int CCheat::m_nLastScriptBypasstime` (libGTASA's cheat.h:197), now declared in
+    gtasa-windows-matching#16). The 4 bytes are Android's `int CCheat::m_nLastScriptBypasstime` (libGTASA's cheat.h:197), now declared in
     cheat.h. That costs one symbol in carctrl.cpp, Init_overlay.cpp and Stats.cpp. Alone it keeps all three, but
-    together with datA's #3640 (carctrl.h +2, gamelogic.h) Stats.cpp's CStats::ConstructStatLine (55a780) differs by 3
+    together with datA's sa_modern#3640 (carctrl.h +2, gamelogic.h) Stats.cpp's CStats::ConstructStatLine (55a780) differs by 3
     bytes. Measured by top-of-file shifts on the merge, Stats' function matches at -8, -7, -5, -3, -2 and +1 to +3, and
     differs at -6, -4, -1, 0 and +4. carctrl.cpp's 430050 and Init_overlay.cpp's 5bd830 match from -3 to +3. So one
     more symbol in cheat.h pays it: libGTASA's `CCheat::GenerateCheatHashKeys()` (its cheat.h:324, also in Android's
-    header), which no libGTASA unit defines and PC doesn't have, declared as #3499's payments are. Android's
+    header), which no libGTASA unit defines and PC doesn't have, declared as sa_modern#3499's payments are. Android's
     `m_bShowMappings` (cheat.h:199) would cost the same, but libGTASA defines it.
 - **Pad.cpp:** Pad.h's inlines touch `NewKeyState`, `OldKeyState`, `m_bMapPadOneToPadTwo` and the two mouse states, in
   that order.

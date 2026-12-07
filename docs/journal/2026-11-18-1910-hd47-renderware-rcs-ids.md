@@ -1,4 +1,4 @@
-# 2026-11-18: hd47, RenderWare's RCS ids (#2746)
+# 2026-11-18: hd47, RenderWare's RCS ids (sa_modern#2746)
 
 **Done:** 68 files of src/RenderWare have their RCS id (`static const char rcsid[]`, the exe's bytes,
 after their includes, as hd31's bameshop.c), and `data-rows.py rdata` placed 63 sections in 21 runs, 0x1184 bytes of

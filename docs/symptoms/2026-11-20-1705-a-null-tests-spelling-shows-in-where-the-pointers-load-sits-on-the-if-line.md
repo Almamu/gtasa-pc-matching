@@ -10,7 +10,7 @@ undecidable.
 ([11-20-0048](2026-11-20-0048-a-products-member-load-columns-give-its-operand-order.md)), so the gap between the
 branch (the condition's start) and the load is the text written before the name. In
 `CTaskComplexWanderCop::ControlSubTask` (674d80, TaskGoTo.cpp) libGTASA has the load at 4907:13 and the branch at
-4907:10, on a tabbed `\telse if(` line. An r15c splice of each spelling with the original's whitespace (aud7, #3606) gave:
+4907:10, on a tabbed `\telse if(` line. An r15c splice of each spelling with the original's whitespace (aud7, sa_modern#3606) gave:
 
 | text | load column |
 |-|-|
@@ -19,7 +19,7 @@ branch (the condition's start) and the load is the text written before the name.
 | `NULL==m_pTaskToPerform` | 16 |
 | `0==m_pTaskToPerform` | 13 (libGTASA's) |
 
-so aud7 wrote `else if (0 == m_pTaskToPerform)`, same bytes. lds4 (#3612) read two more the same way, each with the
+so aud7 wrote `else if (0 == m_pTaskToPerform)`, same bytes. lds4 (sa_modern#3612) read two more the same way, each with the
 load one column after the test (the `!`'s one character): `CTaskComplexKillPedOnFoot::MakeAbortable` (compare at
 5158:7, load at 5158:8) and `CTaskSimpleFightingControl::ProcessPed` (`cbz` at 1979:5, load at 1979:6, `\tif(!` at one
 tab):
@@ -34,7 +34,7 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 Same bytes for both against ours' `== NULL`. A row with no column for the `!` at all is
 [11-19-1233](2026-11-19-1233-a-test-with-no-not-column-in-libgtasas-row-is-x-equals-false.md)'s `== false`.
 
-**A call's `!` and a local pointer's (erf, #3805).** A `!` in front of a call is a row of its own too: clang puts the
+**A call's `!` and a local pointer's (erf, sa_modern#3805).** A `!` in front of a call is a row of its own too: clang puts the
 branch at the `!`'s column and the call one further, so `if(!f(x))` gives two columns where `if(f(x))` gives one.
 `CWanted::SetPursuitCop` (563060): libGTASA's 1167 has columns 6 and 5, `\tif(!CanCopJoinPursuit(...))`, so our `!`
 stays (without it the head is the one column 6). A pointer local held in a register has no load on the line, so `!p`,

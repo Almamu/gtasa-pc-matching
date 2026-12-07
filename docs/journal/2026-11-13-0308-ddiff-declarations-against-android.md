@@ -11,13 +11,13 @@ things the PC code doesn't have). One moved for real:
 
 Minor or misleading: 6f86a0 79 -> 77 (DerailSpeed, BendyLimit; not kept), 714650 845 -> 806 but more stack offsets.
 
-**Screen hits from #2105** (notes at the top of each comment): 41da30 and 5f3dd0 declare Android's locals already;
+**Screen hits from sa_modern#2105** (notes at the top of each comment): 41da30 and 5f3dd0 declare Android's locals already;
 738b20's and 6513a0's dropped Android locals change nothing; 45f380 has no Android, and its 22 locals don't change
 ScaleAll's inlining; 4caea0's frame is 12 bytes bigger than the original's, so its hit is a count effect.
 
-**PickNextNode (#2104):** the count is the function's own locals, including those of inlined header inlines, not
+**PickNextNode (gtasa-windows-matching#1):** the count is the function's own locals, including those of inlined header inlines, not
 file-level symbols (symptom file of this time). A result local in FindNodePointer moves two of the three a long way
-but matches none; nothing natural found, so #2104 stays. #2099 (535fa0) and #2101 (6f7900): their locals are Android's
+but matches none; nothing natural found, so gtasa-windows-matching#1 stays. sa_modern#2099 (535fa0) and sa_modern#2101 (6f7900): their locals are Android's
 apart from the unused ones, and Android's MIN/m_info.nType forms in 535fa0 don't help; both stay.
 
 **Next:** for count hits, look at header inlines used many times in the function (pathfind.h for carctrl.cpp).

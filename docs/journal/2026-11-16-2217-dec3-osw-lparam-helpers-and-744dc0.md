@@ -3,9 +3,9 @@
 **Done:** the three still-asm stubs of osw.cpp match. Each is appended at the end of the file, so nothing already there
 moves:
 
-- 747130, `bool sub_747130(UInt32 n) { return n & 0x1000000 ? true : false; }` (FAKEMATCH #2929, as 747150).
-- 747140, `UInt32 sub_747140(const Int8 *p) { return (UInt32)p[2] & 0xFF; }` (FAKEMATCH #2929).
-- 744dc0, `char __fastcall sub_744DC0(const char *p) { return *p; }` (FAKEMATCH #2950). It's a thiscall getter of an
+- 747130, `bool sub_747130(UInt32 n) { return n & 0x1000000 ? true : false; }` (FAKEMATCH sa_modern#2929, as 747150).
+- 747140, `UInt32 sub_747140(const Int8 *p) { return (UInt32)p[2] & 0xFF; }` (FAKEMATCH sa_modern#2929).
+- 744dc0, `char __fastcall sub_744DC0(const char *p) { return *p; }` (FAKEMATCH sa_modern#2950). It's a thiscall getter of an
   unknown class's first byte, and `__fastcall` puts the argument in ecx without inventing the class.
 
 **Learned:** why dec1's forms missed (2026-11-16-2123). For 747130, a ternary to `bool` is the only form tried that

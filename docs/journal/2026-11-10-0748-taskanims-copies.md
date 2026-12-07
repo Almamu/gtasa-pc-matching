@@ -1,6 +1,6 @@
 # 2026-11-10: three inline copies other compiled files emit
 
-**Done:** 3 inline copies on #253's list match, compiled from files that already emit them, with no source change:
+**Done:** 3 inline copies on sa_modern#253's list match, compiled from files that already emit them, with no source change:
 
 - 61c150: `?GetAnimFireTime@CWeaponInfo@@QAEM_N@Z`, from TaskAttack.cpp
 - 667690: `??8CPointRoute@@QBE_NABV0@@Z`, from TaskGoTo.cpp

@@ -1,4 +1,4 @@
-# 2026-11-07: CBug and CBugstarInterface (#144)
+# 2026-11-07: CBug and CBugstarInterface (sa_modern#144)
 
 **Done:** all 29 functions of `Game/Bugstar/BugstarInterface.cpp` match, from Android's source with the functions in PC's
 address order (`SendMsg` and `CreateBug` last). `sub_509140` is `CBug::~CBug`, the header's inline destructor with

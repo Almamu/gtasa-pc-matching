@@ -1,6 +1,6 @@
-# 2026-12-01: Linux port: matfx's bump map, dual and env map forms in PC's D3D9 ways (lx30, #4615)
+# 2026-12-01: Linux port: matfx's bump map, dual and env map forms in PC's D3D9 ways (lx30, sa_modern#4615)
 
-Part of #4615, after lx25's #4694 (the mesh rules and the env map's frame). Port code only (`PC D3D9:`), nothing in
+Part of sa_modern#4615, after lx25's sa_modern#4694 (the mesh rules and the env map's frame). Port code only (`PC D3D9:`), nothing in
 `src/`; the matching builds are unchanged.
 
 **The emulator** (`gl2toes2/`): PC's custom pipelines' texture stage 1 (`SHADERFLAG_PCENVMAP`/`PCENVMAP2`) now

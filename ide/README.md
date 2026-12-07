@@ -1,6 +1,6 @@
 # IDE projects
 
-Visual Studio solutions for building the game from the IDE (ROADMAP.md, Phase 3; #3740, #3739, #4839). Each has two
+Visual Studio solutions for building the game from the IDE (ROADMAP.md, Phase 3; sa_modern#3740, sa_modern#3739, sa_modern#4839). Each has two
 configurations (the user's, 2026-12-02):
 
 - **Matching** (Win32 only: there's no 64-bit original): the original's tools from `deps\` (cl 13 for the game, VC6
@@ -16,7 +16,7 @@ configurations (the user's, 2026-12-02):
   Studio compiles and links them itself. No Python, no build events, no custom build steps, nothing generated at build
   time. Build, get `gta_sa.exe`, debug it with its PDB.
 
-**vs2005 has no x64** (the user's decision, 2026-12-03, #4900): Visual C++ 2005 Express, the edition that can still be
+**vs2005 has no x64** (the user's decision, 2026-12-03, sa_modern#4900): Visual C++ 2005 Express, the edition that can still be
 had, has no x64 compiler, and the editions that have one (Standard and up) aren't available, so an x64 configuration
 there could never be built or tested. vs2005's solution and projects have Win32's two configurations alone.
 
@@ -27,7 +27,7 @@ there could never be built or tested. vs2005's solution and projects have Win32'
 | `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | custom build steps running deps\'s tools, the same commands as `ide\matching.targets` | VC8, Win32 only ([no x64](#ide-projects)) |
 | `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: custom build steps running deps\'s tools (cl 13, VC6, ML, RC, LIB, LINK 7.0), the same commands as `ide\matching.targets` ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
 
-**`vs2025/`'s projects are the source** (#4817, the user's decision of 2026-12-03): they're kept by hand, in Visual
+**`vs2025/`'s projects are the source** (sa_modern#4817, the user's decision of 2026-12-03): they're kept by hand, in Visual
 Studio or a text editor, and say what's compiled and how, for every build: tools/build.py and every IDE's Matching read
 the units, compilers, flags and precompiled headers from them, and `tools/gen-ide.py` writes the other folders'
 projects and `matching.targets` from them ([keeping them current](#keeping-them-current)).
@@ -37,15 +37,15 @@ configuration: [A modern compiler](#a-modern-compiler-3741).
 
 ## Matching
 
-### vs2025 and vs2010: MSBuild runs the original tools (#4821)
+### vs2025 and vs2010: MSBuild runs the original tools (sa_modern#4821)
 
 vs2025's and vs2010's Matching (Win32) is MSBuild's own build of the original tools, no NMake and no build.py: both
 `gtasa.vcxproj` import `ide\matching.targets` in Matching only, after the C++ targets, so its `Build`, `Rebuild` and
 `Clean` take the place of the Makefile project's. It's one file for both, as it uses nothing MSBuild 4.0 (VS2010's)
 doesn't have (property functions, `[MSBuild]::Modulo`, `$(MSBuildNodeCount)`, Exec's `EnvironmentVariables`, item
 groups in targets), and it builds on its own too: `msbuild -m ide\matching.targets`. `tools/gen-ide.py` writes it, from the checked-in response files
-(`link\gta_sa.rsp`, #4816, and `link\lib\*.rsp`, #4817) and the canonical projects' Matching settings (`vs2025\`'s
-units, compilers, flags and precompiled headers, #4817), so they can't disagree (`gen-ide.py --check` fails when it's
+(`link\gta_sa.rsp`, sa_modern#4816, and `link\lib\*.rsp`, sa_modern#4817) and the canonical projects' Matching settings (`vs2025\`'s
+units, compilers, flags and precompiled headers, sa_modern#4817), so they can't disagree (`gen-ide.py --check` fails when it's
 stale, as when a response file or a unit's precompiled header changes). Each step is a target with inputs and outputs, so a build redoes only what's out of date:
 
 | Target | Runs | Into |
@@ -55,8 +55,8 @@ stale, as when a response file or a unit's precompiled header changes). Each ste
 | `GtasaUnitJob` (`GtasaUnit` items) | every unit of the response files with build.py's command: cl 13 with `/O2 /Gy /GX /MT /J` and its precompiled header (`/FI` and `/Yu` of `precompiled.h` or of the header its `PrecompiledHeaderFile` names, none where it's `NotUsing`), VC6 with `/O2 /Gy /GX /MT /G5 /Ob2` for RenderWare | `build\src\<stem>.obj`, build.py's names |
 | `GtasaResources` | RC of `src\Game\win\gta_sa.rc` | `build\rsrc\gta_sa.res` |
 | `GtasaArchives` | LIB of each `link\lib\*.rsp`, in `build\link7` | RenderWare's 14 archives |
-| `GtasaLink` | LINK 7.0 of `link\gta_sa.rsp`, in `build\link7`; copied as `build\gta_sa_normal.exe`, the normal exe (LINK's own, #4822) | `build\link7\gta_sa.exe` and its map |
-| `GtasaPatcher` | cl 13 and LINK 7.0 of `tools\postlink\postlink.c` (#4822) with `tools/postlink.py`'s flags (`PATCHER_CL_FLAGS`, `PATCHER_LINK_FLAGS`) | `build\postlink\postlink.exe` |
+| `GtasaLink` | LINK 7.0 of `link\gta_sa.rsp`, in `build\link7`; copied as `build\gta_sa_normal.exe`, the normal exe (LINK's own, sa_modern#4822) | `build\link7\gta_sa.exe` and its map |
+| `GtasaPatcher` | cl 13 and LINK 7.0 of `tools\postlink\postlink.c` (sa_modern#4822) with `tools/postlink.py`'s flags (`PATCHER_CL_FLAGS`, `PATCHER_LINK_FLAGS`) | `build\postlink\postlink.exe` |
 | `GtasaSecurom` | the SecuROM pass (the user's option 2 of 2026-12-03): cl 13 of capstone's x86 disassembler from `thirdparty\prepared\capstone-5.0.9` (capstone 5.0.9 with its C89 patches) and LIB of `capstone.lib`, then cl 13 and LINK 7.0 of `tools\securom\securom.c` with it, with `tools/postlink.py`'s flags (`CAPSTONE_CL_FLAGS`, `SECUROM_CL_FLAGS`, `securom_commands`) | `build\securom\securom.exe` |
 | `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools\postlink\`'s data files), then the SecuROM pass over its output (`securom.exe <exe> <map> . --objects build\src`: capstone's text of cl's code assembled again by deps' ML, with `tools\securom\securom.csv`'s sequences and `asm\securom\`'s bytes), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `link\gta_sa.sha256` |
 
@@ -81,7 +81,7 @@ warnings; a compact exe that isn't `link\gta_sa.sha256`'s fails the build with t
 
 `thirdparty\prepared\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
 `thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by libsource.py (through gen-ide.py) as
-`thirdparty\prepared\jpeg-6b\` is, and compiled from there by `tools\build.py` too (#4817): its `.c` files have to be
+`thirdparty\prepared\jpeg-6b\` is, and compiled from there by `tools\build.py` too (sa_modern#4817): its `.c` files have to be
 next to the changed `png.h`, as cl looks in a file's own folder first.
 
 Tried (lk7, 2026-12-03) with Visual Studio 2026's MSBuild (18.12) on the user's Windows 11 laptop:
@@ -110,7 +110,7 @@ About 2.7 times faster from nothing; the objects of the parallel build (470 unit
 libjpeg's 36, libpng's 14, zlib's 11) are `tools\build.py`'s on the same machine but for the time stamp, `.debug$S`
 and the `.file` record (and so the symbol indexes in relocations and weak externals), and a compile error stops the
 build with cl's message, as one job did. `tools\build.py` itself took 78 s there.
-### vs2005: VCBuild runs the same steps as custom build steps (#4821)
+### vs2005: VCBuild runs the same steps as custom build steps (sa_modern#4821)
 
 VS2005's projects are VCBuild's `.vcproj`, which can't import MSBuild targets, and VS2005 has no cl 13 of its own, so
 its Matching (Win32) is `matching.targets`' steps written as **custom build steps**: every command is the one the
@@ -137,7 +137,7 @@ How VCBuild 8 runs them (tried, below):
 - **Not the project's custom build step.** VCBuild 8 doesn't run a Utility configuration's project-level custom
   build step at all (tried with three one-line projects: the post-build event runs, the project step never does), so
   LIB and LINK are file steps on the response files. vs2002's renderware and gtasa are the same shape for the same
-  reason (#4821, lk14).
+  reason (sa_modern#4821, lk14).
 - **Parallel.** A project's file steps run one at a time; `vcbuild /M<n>` (and the IDE's parallel project builds)
   runs projects at once, here the four libraries, while `gtasa` waits for them. The commands have no `/FD` or `/Zi`,
   so no `vc70.idb` or `.pdb` is shared between them. From nothing: 2 min 58 s one project at a time, 1 min 55 s to
@@ -157,7 +157,7 @@ How VCBuild 8 runs them (tried, below):
 The debugger's command and working directory are in the `.user` file in VS2005: set `build\gta_sa.exe` and `deps\game`
 in the project's Debugging properties.
 
-### What builds where (2026-12-03, #4839)
+### What builds where (2026-12-03, sa_modern#4839)
 
 Every solution builds both of its configurations from its own build engine, with no `build.py` or
 `link7.py`. All on the user's Windows 11 laptop (i7, GTX 1050 and HD 630); "plays" is the scene hook's Grove Street
@@ -166,17 +166,17 @@ at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), r
 | Solution, configuration | Built with | Result |
 |---|---|---|
 | vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
-| vs2025, Normal x64 | the same | **builds and plays** (#4835): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835). Rebuilt without `ddraw.lib` (#4900, ide9): Grove Street again (110 fps, GTX 1050) |
+| vs2025, Normal x64 | the same | **builds and plays** (sa_modern#4835): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835). Rebuilt without `ddraw.lib` (sa_modern#4900, ide9): Grove Street again (110 fps, GTX 1050) |
 | vs2010, Normal Win32 | VS2010's engine and compiler: .NET Framework 4's MSBuild with VC10 SP1 (16.00.40219) and Windows SDK 7.1, both from Microsoft's downloads, [extracted, not installed](#vc10-and-windows-sdk-71-extracted-4839) (ide7) | **builds and plays**: 0 errors, 26 warnings, 56 s from nothing; the exe reached Grove Street (100 fps on the GTX 1050). VC10 **RTM** (16.00.30319, the SDK's own compiler) miscompiles `resmem.c`'s `_rwResHeapAlloc` (the `firstFreeBlock` walk reads the first block's `next` forever) and the game hangs on the first frame of the world: use SP1, as VS2010 SP1 and `deps\vc10` are |
-| vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277), and `dxguid.lib` from the [DirectX SDK (June 2010)](#the-directx-sdk-june-2010-for-x64-4900), extracted, not installed (ide9) | **builds and plays** (#4900): 0 errors, 26 warnings; the exe reached Grove Street (108 fps on the GTX 1050, `D3DX9_43.dll` next to the exe). It links no `ddraw.lib`: `DirectDrawCreateEx` is taken from `DDRAW.DLL` at run time |
+| vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277), and `dxguid.lib` from the [DirectX SDK (June 2010)](#the-directx-sdk-june-2010-for-x64-4900), extracted, not installed (ide9) | **builds and plays** (sa_modern#4900): 0 errors, 26 warnings; the exe reached Grove Street (108 fps on the GTX 1050, `D3DX9_43.dll` next to the exe). It links no `ddraw.lib`: `DirectDrawCreateEx` is taken from `DDRAW.DLL` at run time |
 | vs2005, Normal Win32 | VCBuild 8.00.50727 with VC++ 2005 Express's VC8 (cl 14.00.50727) and VS.NET 2002's Platform SDK from `deps\vc7` (Express has no Platform SDK), the Express's files [admin-extracted](#vc8-from-visual-c-2005-express-extracted-4839) (ide7): `vcbuild /useenv ide\vs2005\gtasa.sln "Normal\|Win32"` | **builds and plays**: 0 errors, 26 warnings, 2 min 30 s from nothing with `/M4`; the exe reached Grove Street (97 fps on the GTX 1050). What VC8 needed is [below](#vc8-from-visual-c-2005-express-extracted-4839) |
-| vs2005, Normal x64 | **dropped** (the user, 2026-12-03, #4900): VC++ 2005 Express has no x64 compiler and the editions that have one aren't available, so vs2005 is Win32 only | |
-| vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
-| vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
-| vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821); VS2005's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
-| vs2002, Matching | VS.NET 2002 on Windows XP (the user, 2026-12-03), before #4839's change | compiled and linked, but the patcher stopped at the import table: VS.NET 2002's compiler tool had compiled the game with options of its own, so the game and libjpeg are now custom build steps running deps' cl 13 (ide8). **Re-tested by the user in VS.NET 2002 on Windows XP after that change: it builds and works**, [below](#vsnet-2002-vs2002-3739) |
+| vs2005, Normal x64 | **dropped** (the user, 2026-12-03, sa_modern#4900): VC++ 2005 Express has no x64 compiler and the editions that have one aren't available, so vs2005 is Win32 only | |
+| vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after sa_modern#4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, sa_modern#4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
+| vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, sa_modern#4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
+| vs2005, Matching | VCBuild 8.00.50727 (lk13, sa_modern#4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821); VS2005's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
+| vs2002, Matching | VS.NET 2002 on Windows XP (the user, 2026-12-03), before sa_modern#4839's change | compiled and linked, but the patcher stopped at the import table: VS.NET 2002's compiler tool had compiled the game with options of its own, so the game and libjpeg are now custom build steps running deps' cl 13 (ide8). **Re-tested by the user in VS.NET 2002 on Windows XP after that change: it builds and works**, [below](#vsnet-2002-vs2002-3739) |
 
-#### VC8 from Visual C++ 2005 Express, extracted (#4839)
+#### VC8 from Visual C++ 2005 Express, extracted (sa_modern#4839)
 
 The Express's files are an administrative install (`msiexec /a vcsetup.msi`, as for lk13's VCBuild), so nothing is
 registered and `$(VCInstallDir)` is unknown to VCBuild: the build ran `vcbuild /useenv` with `VCInstallDir` and
@@ -200,7 +200,7 @@ What VC8 needed of the projects, all for vs2005's Normal only (`tools/gen-ide.py
   other IDEs' Normal defines (only VS2005 SP1's headers and later read those): without them VC8 warned C4996 1,667
   times. The 26 warnings left are the code's own (C4805, C4291, C4355, C4005), the same as VC10's.
 
-#### VC10 and Windows SDK 7.1, extracted (#4839)
+#### VC10 and Windows SDK 7.1, extracted (sa_modern#4839)
 
 VS2010 isn't available, so vs2010's Normal was built by its engine and toolset from Microsoft's own downloads,
 extracted into a test folder, nothing installed: the Windows SDK 7.1 ISO (`GRMSDK_EN_DVD.iso`), whose
@@ -221,7 +221,7 @@ the file tracker wasn't found without the SDK's registry entries, only turns off
 installed none of that is needed. The SDK 7.1 is what VS2010's 7.0A is plus Windows 7 SP1's additions; its
 `kernel32.lib` has the `EncodePointer` and `DecodePointer` that VC10's LIBCMT imports.
 
-#### The DirectX SDK (June 2010) for x64 (#4900)
+#### The DirectX SDK (June 2010) for x64 (sa_modern#4900)
 
 Windows SDK 7.0A and 7.1 have no x64 `dxguid.lib` (nor `ddraw.lib`). vs2010's Normal x64 takes `dxguid.lib` from the
 DirectX SDK (June 2010)'s `Lib\x64`: its `LibraryPath` is VC10's own followed by `$(DXSDK_DIR)Lib\x64`, so that only
@@ -236,9 +236,9 @@ folder holding `Lib\x64`). Tried with Microsoft's `DXSDK_Jun10.exe` (599,455,936
 Windows 8's), so x64 links none: under `GTA_PORT` and `_WIN64`, `osw.cpp`'s `ddrawGetAvailableVidMem` gets
 `DirectDrawCreateEx` from `DDRAW.DLL` with `GetProcAddress`, as `GetDirectXVersion` does, in every IDE's x64.
 
-### x64 (#4835)
+### x64 (sa_modern#4835)
 
-Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with #4834 merged); clang and
+Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with sa_modern#4834 merged); clang and
 `lld-link` build the same configuration with the renderer choice, [`modern.py --link --x64`](#the-64-bit-exe---link---x64-4835). What it takes in
 place of the 32-bit libraries:
 
@@ -261,7 +261,7 @@ place of the 32-bit libraries:
   false, as on a PC without QuickTime: the user track player plays `.mp3` and `.wma` through Windows Media
   (`wmvcore.dll`, which 64-bit Windows has) and `.ogg` and `.wav` with its own decoders; `.aac`, `.m4a` and `.mov`
   aren't played. The movies are DirectShow's (`osw.cpp`), which 64-bit Windows has, so they play.
-- **DirectDraw's import library**: x64 links no `ddraw.lib` (#4900; VS2010's SDKs and the DirectX SDK have no x64
+- **DirectDraw's import library**: x64 links no `ddraw.lib` (sa_modern#4900; VS2010's SDKs and the DirectX SDK have no x64
   one): `ddrawGetAvailableVidMem` (`osw.cpp`) gets `DirectDrawCreateEx` from `DDRAW.DLL` at run time under `GTA_PORT`
   and `_WIN64`, and `ddraw.dll` isn't delay-loaded there.
 - **Direct3D 8's DLL**: `GetDirectXVersion` (`osw.cpp`) tests for DirectX 8 by loading `D3D8.DLL`, which has no
@@ -274,10 +274,10 @@ place of the 32-bit libraries:
   of a 32-bit value to a pointer left (C4312) are values passed through a `void *` (render states, callbacks' data)
   and RenderWare's `0xffffffff` sentinels, which are fine. The car env map plugin's DFF data
   (`CustomCarEnvMapPipeline.cpp`) is PC's 24 bytes with a 32-bit pointer in them: under `GTA_PORT` and `_WIN64` it's
-  read with the pointer left NULL and written with PC's size, as the Linux port's x86-64 build does (#4668); without
+  read with the pointer left NULL and written with PC's size, as the Linux port's x86-64 build does (sa_modern#4668); without
   that, the first car crashed in `RwD3D9SetTexture`.
 
-### EAX and QuickTime on OpenAL Soft and FFmpeg (vs2025, #4835)
+### EAX and QuickTime on OpenAL Soft and FFmpeg (vs2025, sa_modern#4835)
 
 vs2025's Normal takes the Linux port's replacements for them (the user's choice, 2026-12-02), on prebuilt libraries
 in `deps\` (`tools/fetch-deps.py` and `extract-deps.sh`, or the deps zip), linked dynamically: their DLLs are copied
@@ -303,13 +303,13 @@ later read their headers (C99's and C++11's), so vs2010 and vs2005 keep what's a
   Win32 keeps QuickTime 6's `qtmlClient.lib` (there's no official 32-bit LGPL FFmpeg build), so it plays those
   tracks where QuickTime for Windows is installed, as PC does.
 
-Tried on the user's laptop (Visual Studio 2026, 2026-12-02, #4834 merged, the scene hook and a scratch switch that
+Tried on the user's laptop (Visual Studio 2026, 2026-12-02, sa_modern#4834 merged, the scene hook and a scratch switch that
 scans the user tracks and retunes the player's car to the MP3 player): Win32 and x64 build with 0 errors; on the GTX
 1050 and the HD 630 both open OpenAL Soft on the laptop's speakers with "EAX on EFX", and in CJ's house (area 3) the
 reverb goes to EAX's living room at -1200 mB (environment 4) as PC's interiors do. x64 decoded `.m4a` and ADTS `.aac`
 (AAC) tracks; OpenAL Soft's wave writer recorded each track's tone at -26 dB for its 12 s: on the GTX 1050 the two
 in turn for the run's 40 s, on the HD 630 the first, after which the second was opened and stayed silent (one of the
-MP3 player's stalls in PC's own code that the Linux port found, #4696 and #4697, fixed under `GTA_FIXES`, which
+MP3 player's stalls in PC's own code that the Linux port found, sa_modern#4696 and sa_modern#4697, fixed under `GTA_FIXES`, which
 Normal didn't define then). With `GTA_FIXES` in Normal (ide4, the same day) the stall is gone: x64 played the `.m4a`
 and the `.aac` in turn for the whole run on both GPUs (six tracks in 65 s), and Win32 a 48 kHz `.wma` and a 44.1 kHz
 `.ogg` in turn on both GPUs (and the `.wma` with a 44.1 kHz `.wma` on the HD 630), where the build without
@@ -322,9 +322,9 @@ Licences: OpenAL Soft is LGPL-2.1-or-later and BtbN's FFmpeg build LGPL-3.0-or-l
 their licence files are in `deps\openal-soft\build` (`COPYING`, `LICENSE-pffft`) and `deps\ffmpeg-win64\build`
 (`LICENSE.txt`), to ship with them.
 
-## VS.NET 2002: `vs2002/` (#3739)
+## VS.NET 2002: `vs2002/` (sa_modern#3739)
 
-The native solution: VS.NET 2002 builds the matching exe itself, as the original's IDE did (#4821): custom build
+The native solution: VS.NET 2002 builds the matching exe itself, as the original's IDE did (sa_modern#4821): custom build
 steps run `deps\vc7`'s cl 13.00.9466 (VS.NET 2002's own version) on the game and libjpeg and VC6 on RenderWare, LINK
 7.0 links `link\gta_sa.rsp` and LIB makes RenderWare's archives from `link\lib\*.rsp`; VS.NET 2002's own compiler
 tool builds only the patcher and the SecuROM pass. No Python: nothing runs
@@ -333,10 +333,10 @@ tool builds only the patcher and the SecuROM pass. No Python: nothing runs
 
 | Project | Type | Matching |
 |---|---|---|
-| `game` | Utility (`ConfigurationType="10"`) | Every game file of `src\Game\`, a custom build step per file running `deps\vc7\BIN\CL.EXE` from the root with build.py's command line (#4839): the canonical project's flags and include folders (`/nologo /c /O2 /Gy /GX /MT /J /Isrc ...`), the unit's precompiled header as vs2025's project says (`/FI` and `/Yc` of its header for a creator, `/FI` and `/Yu` for a user, nothing for the no-PCH exception's units, #3750), `/Fo` where `link\gta_sa.rsp` names the object (`build\src\<build.py's stem>.obj`), with `INCLUDE` set in the step to `deps\`'s system headers. The precompiled headers go to `build\pch\`, made by their creators: `src\Game\win\event.cpp` (C++'s `gtasa.pch`), `..\pch\precompiled_c.c` (C's) and `..\pch\precompiled_*.cpp` (the other headers'). The creators come first in the project's files (the `Precompiled header` filter, which holds `event.cpp` too), each a step whose outputs are its `.pch` and object, and every user has its `.pch` as an additional dependency, so either order VS.NET 2002 might take (the files' or the outputs'), makes them first. A pre-build event makes `build\src` and `build\pch` |
+| `game` | Utility (`ConfigurationType="10"`) | Every game file of `src\Game\`, a custom build step per file running `deps\vc7\BIN\CL.EXE` from the root with build.py's command line (sa_modern#4839): the canonical project's flags and include folders (`/nologo /c /O2 /Gy /GX /MT /J /Isrc ...`), the unit's precompiled header as vs2025's project says (`/FI` and `/Yc` of its header for a creator, `/FI` and `/Yu` for a user, nothing for the no-PCH exception's units, sa_modern#3750), `/Fo` where `link\gta_sa.rsp` names the object (`build\src\<build.py's stem>.obj`), with `INCLUDE` set in the step to `deps\`'s system headers. The precompiled headers go to `build\pch\`, made by their creators: `src\Game\win\event.cpp` (C++'s `gtasa.pch`), `..\pch\precompiled_c.c` (C's) and `..\pch\precompiled_*.cpp` (the other headers'). The creators come first in the project's files (the `Precompiled header` filter, which holds `event.cpp` too), each a step whose outputs are its `.pch` and object, and every user has its `.pch` as an additional dependency, so either order VS.NET 2002 might take (the files' or the outputs'), makes them first. A pre-build event makes `build\src` and `build\pch` |
 | `libjpeg` | Utility (`"10"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `thirdparty\prepared\jpeg-6b\` the game links, a custom build step each running `deps\vc7\BIN\CL.EXE` with its vs2025 project's flags (`/O2 /Gy /GX /MT /J /TP`) into `build\link7\libjpeg\` |
 | `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with their vs2025 projects' flags into `build\link7\libpng\` and `zlib\`. Then **LIB**, a custom build step on each of the 14 `link\lib\*.rsp` (in the project's `link\lib` filter, last): `LIB.EXE @link\lib\<archive>.rsp` in `build\link7`, its objects the step's dependencies and its archive the output (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when the response file or an object is newer |
-| `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
+| `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (sa_modern#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
 | `capstone` | Static library (`"4"`) | capstone's C library, its x86 disassembler's 13 files of `thirdparty\prepared\capstone-5.0.9\`, compiled by VS.NET 2002's cl 13 with capstone's configuration (`CAPSTONE_HAS_X86`, `CAPSTONE_USE_SYS_DYN_MEM`, `CAPSTONE_X86_ATT_DISABLE`, and `inline=__inline`, `vsnprintf=_vsnprintf` for cl 13's C; `/O2 /W1 /wd4616 /ML`) into `build\ide\vs2002\Matching\capstone.lib` |
 | `securom` | Application (`"1"`) | `tools\securom\securom.c`, the SecuROM pass, compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`) and linked with `capstone.lib` as a console program into `build\ide\vs2002\Matching\securom.exe` (the solution builds it after `capstone`) |
 | `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, a custom build step on `link\gta_sa.rsp` (in the `link` filter, last): `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, its inputs (the objects and archives) the step's dependencies, `build\link7\gta_sa.exe`, its map and its PDB the outputs, redone when the response file or any input is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then the `securom` project's SecuROM pass over that, copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
@@ -348,7 +348,7 @@ and `deps\vc7\BIN`'s CL, ML, RC, LIB and LINK, VS.NET 2002's own versions), by t
 Studio's directories and compiler tool settings don't decide anything; LINK's `LIB` and cl's and RC's `INCLUDE` are
 set in the step to `deps\`'s folders.
 
-**Why the game isn't VS.NET 2002's compiler tool any more** (#4839). Until then `game` and `libjpeg` were static
+**Why the game isn't VS.NET 2002's compiler tool any more** (sa_modern#4839). Until then `game` and `libjpeg` were static
 libraries VS.NET 2002 compiled itself, each file's settings build.py's. The user's VS.NET 2002 on Windows XP built
 the whole solution and LINK linked, but the patcher stopped: "the IAT's +2c is 0x4a41c8, not the dump's
 VirtualProtect ... the link's IAT isn't the dump's imports in its order: 43 slots". The compiler tool runs the
@@ -369,7 +369,7 @@ from `build\link7`, not the project's folder. A custom build step that runs `LIN
 
 **Tried in VS.NET 2002 by the user, and replayed under wine.** The user built the solution in VS.NET 2002 on Windows
 XP (2026-12-03): every project built and LINK linked, and the patcher stopped at the import table because the
-compiler tool's objects weren't build.py's (above). With the game and libjpeg as custom build steps (#4839, journal
+compiler tool's objects weren't build.py's (above). With the game and libjpeg as custom build steps (sa_modern#4839, journal
 2026-12-03, ide8) a scratch script replayed what devenv runs, from an empty `build\`: each project's pre-build event,
 every custom build step and build event as a batch file run by wine's `cmd` from the project's folder (the file
 steps in the order of their outputs and dependencies), and the compiler, librarian and linker tools of `postlink`,
@@ -379,7 +379,7 @@ step's dependencies are made by a step before it. The game's cl command lines ar
 values for a `/Yc` creator (`event.cpp`), a `/Yu` user (`AnimManager.cpp`, of `precompiled_anim.h`) and a no-PCH unit
 (`AnimBlendAssocGroup.cpp`); only the paths are spelled otherwise (build.py compiles in a folder of its own, from
 `build\pch\`'s byte-identical copy of the header, into a `.pch` named by its flags' digest), and build.py puts the
-precompiled header's switches before the `/I` folders. **The user's re-test in VS.NET 2002 on Windows XP (2026-12-03, after #4911) works.**
+precompiled header's switches before the `/I` folders. **The user's re-test in VS.NET 2002 on Windows XP (2026-12-03, after sa_modern#4911) works.**
 (The earlier replay, lk12's, ran the compiler tool's settings as guessed command lines; it matched, VS.NET 2002 didn't.)
 
 What's left for the maintainer on Windows with VS.NET 2002, with what the installer's 442 sample and wizard
@@ -414,7 +414,7 @@ command-line non-matching build with VS.NET 2002's tools is `tools/link7.py --no
 
 ## The post-build step
 
-What no linker gives the game's exe is two C programs that cl 13 and LINK 7.0 build from `deps\` (#4822), so the
+What no linker gives the game's exe is two C programs that cl 13 and LINK 7.0 build from `deps\` (sa_modern#4822), so the
 compact exe's post-build steps run no Python: **the patcher**, `tools/postlink/postlink.c` (`build\postlink\postlink.exe`,
 which `tools/postlink.py` builds when it's missing or its source changed; VS.NET 2002's `postlink` project builds it with
 its own cl 13, matching.targets with deps' cl 13), and **the SecuROM pass**, `tools/securom/securom.c`
@@ -434,12 +434,12 @@ copy build\link7\gta_sa.exe build\gta_sa_normal.exe
 ```
 
 The SecuROM pass reads `tools\securom\securom.csv` (each function's slot size, kind and patched ranges with what
-securom.py found; `rewritten.csv` and `config\functions.csv` had the first until #4886), `asm\securom\` and `link\gta_sa.sha256` from the root it's given, runs `deps\vc7\BIN\ML.EXE` (`--ml` names another)
+securom.py found; `rewritten.csv` and `config\functions.csv` had the first until sa_modern#4886), `asm\securom\` and `link\gta_sa.sha256` from the root it's given, runs `deps\vc7\BIN\ML.EXE` (`--ml` names another)
 on its batch in the exe's folder (`--work` another), and `--compact <the compact exe>` names a slot that differs.
 
 One link gives both exes. The first is the compact exe, held to `link/gta_sa.sha256`, and exits 1 if it isn't
 that, so the IDE reports a failed build; the second is the normal one, LINK's link as it is, with no pass and no check
-(the user's ruling of 2026-12-02, #4822). In order:
+(the user's ruling of 2026-12-02, sa_modern#4822). In order:
 
 | Pass | Program | What it does | From |
 |---|---|---|---|
@@ -450,10 +450,10 @@ that, so the IDE reports a failed build; the second is the normal one, LINK's li
 | truncate | patcher | ends the file where those headers say it ends | the game's headers |
 | securom | `tools/securom/securom.c` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 
-`tools/postlink/`'s files are hand-kept, each saying how it was made: they were written once (#4822) from the dump's
+`tools/postlink/`'s files are hand-kept, each saying how it was made: they were written once (sa_modern#4822) from the dump's
 IAT and delay-load names and the import libraries, and the generator (`postlink.py --regenerate`, imports.py,
 `config/import-tables.csv`) and the patcher's Python twin (`postlink.py --check`, iat.py, fix-pe-header.py) went in
-#4886: the compact exe's sha256 is the check. The patcher's `/noheader` (a fourth argument) leaves the link's own
+sa_modern#4886: the compact exe's sha256 is the check. The patcher's `/noheader` (a fourth argument) leaves the link's own
 headers, for a link with another layout compared by address (check-relocation.py's moved link).
 
 A library member's object is found by its member name (`game:File.obj` is `File.obj` in the folder). Both of
@@ -462,7 +462,7 @@ build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work.
 ## Modding: the symbols file
 
 The command-line builds' links write a symbols file next to their exe, from that link's own output
-(`tools/linksymbols.py`, #4750): Matching's `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (the IDEs' Matching builds, which run no linksymbols.py, write none: their exes
+(`tools/linksymbols.py`, sa_modern#4750): Matching's `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (the IDEs' Matching builds, which run no linksymbols.py, write none: their exes
 are the same, so build.py's files are theirs too),
 `link7.py --nonmatching`'s `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`'s
 `build/modern/gta_sa.symbols.txt` from lld-link's. Each is `address name` lines (a readable name after a tab where the
@@ -481,7 +481,7 @@ says why and fails. Normal runs no tool after its link, so it has no symbols fil
 debugger and for tools that read PDBs (`dumpbin`, DIA, `llvm-pdbutil`), and the linker writes a map with `/MAP` if one
 is wanted (Linker, Debugging, Generate Map File).
 
-## A modern compiler (#3741)
+## A modern compiler (sa_modern#3741)
 
 A command-line build (the IDE projects don't run it: their Normal is Visual Studio's own compiler). For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches; `--link`
 makes a running exe of it ([below](#the-link---link-4684)). `tools/modern.py` compiles every `.cpp` and `.c` of
@@ -500,7 +500,7 @@ that's LLVM's installer's `clang.exe`. It needs only Python 3, clang and `deps\`
 (no warnings), warnings or errors, with its counts and first error, in `build\modern\report.tsv`, in the
 `file(line,col): error: ...` form an IDE's error list reads.
 
-All 467 files compile (2026-11-23, clang 21.1.8): 365 without warnings, 102 with warnings. Before #3741's fixes, 385
+All 467 files compile (2026-11-23, clang 21.1.8): 365 without warnings, 102 with warnings. Before sa_modern#3741's fixes, 385
 compiled. The warnings are cl 13's text that modern compilers frown on but take: a string literal given to a `char *`
 (54 files), switches that leave out enumerators (24), unused values (9), comparisons that are always true or false (8),
 narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang, and why:
@@ -520,17 +520,17 @@ narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang,
 | `-fno-strict-aliasing` | the game reads one type through a pointer to another all over, which cl never took advantage of. The Linux port's switch too |
 | `-ivfsoverlay build/modern/headers.yaml` (not on Windows) | header names matched without case, as on Windows: VC7's headers are `ASSERT.H` and the code says `<assert.h>`, its folders too (`<sys/types.h>` is `SYS\TYPES.H`) |
 | `-g -gcodeview` (`--link` only) | CodeView debug information, for the PDB lld-link writes |
-| `-O2 -fno-builtin-exp2` (`--link --opt` only, #4714) | the optimised exe; the optimiser would make `pow(2, x)` a call of C99's `exp2`, which VC7's LIBCMT hasn't got |
+| `-O2 -fno-builtin-exp2` (`--link --opt` only, sa_modern#4714) | the optimised exe; the optimiser would make `pow(2, x)` a call of C99's `exp2`, which VC7's LIBCMT hasn't got |
 
 Two of deps/'s headers need a fix for clang: VC7's `XSTRING` casts to a dependent type with no `typename` in
 `npos`'s initialiser, which modern compilers refuse; and VC7's x86 `va_start` in `STDARG.H` is the address of the last
 named parameter plus its size, which clang's optimiser breaks once it inlines a variadic function (at `-O2` the
 renderers' `port_snprintf` read the caller's stack as its arguments and faulted on OpenGL's and Vulkan's first shader,
-#4714): the copy has clang's `__builtin_va_start`, `__builtin_va_arg` and `__builtin_va_end` (a `va_list` is a `char *`
+sa_modern#4714): the copy has clang's `__builtin_va_start`, `__builtin_va_arg` and `__builtin_va_end` (a `va_list` is a `char *`
 to both). `modern.py` writes the fixed copies into `build\modern\include\`, ahead of VC7's, at each run
 (`HEADER_FIXES`); deps/ itself is never changed.
 
-**What was fixed in `src/`** (#3741), none of it changing a byte of the matching build (its gates are each PR's):
+**What was fixed in `src/`** (sa_modern#3741), none of it changing a byte of the matching build (its gates are each PR's):
 declarations modern C++ doesn't find (a function declared only as a `friend`, `nvc` in Entity.cpp and
 `RpAnimBlendClumpGetAssociation` in TaskAnims.cpp and PedFight.cpp, which now include RpAnimBlend.h), C calls with no
 prototype (clang 16 and later refuse an implicit declaration: `<string.h>` in batextur.c and baworld.c, baworobj.h in
@@ -561,36 +561,36 @@ clang-cl's exceptions are off unless `/EHsc` is given, which is what's wanted he
 switches without the two `-W` ones (`/external:I` is its own); that hasn't been tried (no MSVC here), and VC7's
 headers may need more of `HEADER_FIXES` for it.
 
-### The link: `--link` (#4684)
+### The link: `--link` (sa_modern#4684)
 
 `python3 tools/modern.py --link` compiles every file and links them with LLVM's `lld-link` into
 `build\modern\gta_sa.exe`: a non-matching game for 32-bit Windows, built by clang, that runs with PC's own D3D9
 renderer, DirectSound and DirectInput (tried under wine into a game, 2026-12-01). `--link --fixes` defines `GTA_FIXES`
 too, into `build\modern-fixes\`. `--link --opt` compiles at clang's `-O2` (the default is `-O0`, for a debugger) into
-`build\modern-opt\` (`build\modern-opt-fixes\` with `--fixes`; #4714: played into the world on D3D9, OpenGL and Vulkan).
+`build\modern-opt\` (`build\modern-opt-fixes\` with `--fixes`; sa_modern#4714: played into the world on D3D9, OpenGL and Vulkan).
 `--port` defines `GTA_PORT` as well, the ports' changes the 64-bit exe has, with `-port` after the folder's name: the
-32-bit release is `--link --opt --fixes --port`, `build\modern-opt-fixes-port\` (#4427). It
+32-bit release is `--link --opt --fixes --port`, `build\modern-opt-fixes-port\` (sa_modern#4427). It
 needs `tools/build.py` run once first (its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
-dialog with the renderer's list, #4686; the objects' order is `link/gta_sa.rsp`'s). `lld-link` is the devenv's,
+dialog with the renderer's list, sa_modern#4686; the objects' order is `link/gta_sa.rsp`'s). `lld-link` is the devenv's,
 or LLVM's Windows installer's `lld-link.exe`, or `--lld-link PATH` / `GTASA_LLD_LINK`. `tools/modernlink.py` has the
 details:
 
 - **Objects.** link7.py --nonmatching's list in its order, with clang's objects of `src/` in cl's place. ML still
   assembles `src/`'s three `.asm` files (RenderWare's x86 maths) and what's left in `asm/` (HASP4), as clang can't
   read MASM. libjpeg 6b, libpng 1.0.12 and zlib 1.1.3 are compiled by clang from `thirdparty/` (their original
-  releases, #2745, with `thirdparty/patches/` applied: `thirdparty/prepared/`'s copies), the members the reference link
+  releases, sa_modern#2745, with `thirdparty/patches/` applied: `thirdparty/prepared/`'s copies), the members the reference link
   linked.
 - **The C runtime is VC7's** `LIBCMT.LIB` and `LIBCPMT.LIB` (with `OLDNAMES.LIB`), as in the cl 13 link: everything
   clang's objects take from a runtime is there, given `modern.py`'s C++ flags (no thread-safe statics, no sized
   delete, no exceptions or RTTI), and `src/` is written against VC7's headers. A modern CRT (the UCRT and MSVC's STL)
-  would need every file compiled against its headers instead, which only the x64 build tries (#4473, #4559), and a
+  would need every file compiled against its headers instead, which only the x64 build tries (sa_modern#4473, sa_modern#4559), and a
   download this build doesn't need. `wincrt0.obj` is taken out of LIBCMT and given first, as lld-link would otherwise
   take `crt0.obj` for `__amsg_exit` before it looks for the entry point.
 - **Libraries.** The Platform SDK's, DirectX 9's, Ogg Vorbis's and EAX's import libraries of `imports.LIBRARIES`,
   `d3dx9.lib`, `dinput8.lib`, QuickTime's, the GUID libraries, and VC7's `DELAYIMP.LIB` for `/DELAYLOAD` of d3d9,
   DINPUT8, DSOUND and DDRAW, all from `deps\`. lld-link writes the import tables itself, as LINK does.
 - **Names.** Every name an object asks for is defined in `src/`, as for LINK's links: one nothing defines is an error
-  (`/ALTERNATENAME`s from `config/aliases/` joined the last nine until they were defined; the folder went with #4873).
+  (`/ALTERNATENAME`s from `config/aliases/` joined the last nine until they were defined; the folder went with sa_modern#4873).
 - **Flags.** link7.py's, without the original's layout: no `/FIXED` or `/FILEALIGN`, so the image can be relocated;
   `/DEBUG` with `build\modern\gta_sa.pdb` from clang's CodeView (`-g -gcodeview`), for a native debugger;
   `/SAFESEH:NO`, as ML's and VC7's objects have no safe-handler tables. The code is clang's `-O0`.
@@ -598,7 +598,7 @@ details:
 lld-link's `link.log` has about 1,900 warnings, all about the old CodeView in VC7's and VC6's objects (`unrecognized
 magic`, `empty symbols subsection`, LIBCMT's PDB missing): their debug information is left out of the PDB.
 
-#### The renderers: D3D9, OpenGL and Vulkan (#4688, #4724)
+#### The renderers: D3D9, OpenGL and Vulkan (sa_modern#4688, sa_modern#4724)
 
 The exe has three renderers, chosen in the device selection dialog's "Renderer" list on every start: PC's Direct3D 9
 (RenderWare's D3D9 driver), **OpenGL**, the Linux port's RWMBR driver (`port/linux/renderer`) with its GL ES 2
@@ -608,12 +608,12 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
 - RWMBR's units are compiled by clang as the Linux port compiles them, with `port/windows/renderer`'s Win32 layer: the
   WGL context on the game's own window (no SDL), Win32 threads for the render queue, D3D9's list of video modes (made
   as RenderWare's D3D9 driver makes it, so that `gta_sa.set`'s index of the resolution is the same mode for every
-  renderer and exe, #4767), with full-screen ones as D3D9 has them (#4725, #4768: the display's mode is changed, at
+  renderer and exe, sa_modern#4767), with full-screen ones as D3D9 has them (sa_modern#4725, sa_modern#4768: the display's mode is changed, at
   `GetRefreshRate`'s rate, and the desktop's comes back when the game loses the focus and at its end; the desktop's own
   size, a failed change or `GTASA_PORT_BORDERLESS=1` is a window without borders over the monitor), and an
   `IDirect3DDevice9` with the gamma ramp and caps `osw.cpp` asks for. `psGrabScreen` (the gallery's photos,
   `RwGrabScreen`) takes the camera raster's pixels, which RWMBR's camera lock reads back from the last frame drawn
-  (#4769). Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
+  (sa_modern#4769). Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
   shaders (`#version 100`); `gl_win32.cpp`, written from `GLES2/gl2.h` at each build, looks every GL ES function up
   in the context, so nothing of `opengl32.dll` is imported and a D3D9 start never loads it.
 - Both drivers define the same names (`_rwDeviceGetHandle`, the D3D9 entry points the game calls, the plugins'
@@ -637,7 +637,7 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
   committed in `thirdparty/vulkan-headers-1.4.357`, or `GTASA_RENDER_INCLUDE`'s), glslc (or a table made elsewhere,
   `GTASA_VULKAN_SPIRV_TABLE`) and a C++ compiler for the host; without them the exe has D3D9 and OpenGL only.
 
-#### On Windows, with LLVM's installer (#4713)
+#### On Windows, with LLVM's installer (sa_modern#4713)
 
 `modern.py --link` (and `--opt`) runs on Windows with no Visual Studio and no Windows SDK: the headers and libraries
 are `deps\`'s (VC7's, its Platform SDK's, DirectX 9's), the C runtime is VC7's LIBCMT, and `deps\`'s ML and RC run
@@ -646,7 +646,7 @@ natively. Windows matches header names without case itself, so there's no VFS ov
 - **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
   tools\build.py`, or the IDE projects' Matching), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
   the resources. That build needs `capstone` (`py -3 -m pip install capstone`), which it checks for before it starts;
-  no GNU ld since #4478.
+  no GNU ld since sa_modern#4478.
 - **LLVM**, from llvm.org's Windows installer (any recent version; clang 21 is what's used on Linux, 23.1.7 was tried
   on Windows): `LLVM-<version>-win64.exe` up to LLVM 22, `LLVM-<version>-win64.msi` from LLVM 23. It has
   `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the installer's
@@ -679,19 +679,19 @@ py -3 tools\modern.py --link --opt       & rem build\modern-opt\gta_sa.exe, -O2
 ```
 
 Visual Studio's own debugger reads lld-link's PDB: open the exe as a project of its own (File, Open, Project/Solution,
-`build\modern\gta_sa.exe`), set its working directory to `deps\game` and start it (#4713's win4 debugged it that way
+`build\modern\gta_sa.exe`), set its working directory to `deps\game` and start it (sa_modern#4713's win4 debugged it that way
 through the IDE projects' former Modern configuration). The first lines `modern.py` prints say which renderers the exe
 got and why one is missing.
 
-### For x86-64: `--x64` (#4421)
+### For x86-64: `--x64` (sa_modern#4421)
 
 `python3 tools/modern.py --x64` compiles the same files for 64-bit Windows (`--target=x86_64-pc-windows-msvc`) into
 `build\modern-x64\`, as a port build: it defines `GTA_PORT`, the switch `src/` uses for what the ports change and no
 matching build defines. It turns on clang's 64-bit warnings (a pointer cast to or from a narrower integer, a 64-bit
 value stored in a 32-bit one) and writes every file's diagnostics to `build\modern-x64\diagnostics.txt`, which is
-the x64 port's inventory of what isn't 64-bit clean (#4421 has it by class and unit).
+the x64 port's inventory of what isn't 64-bit clean (sa_modern#4421 has it by class and unit).
 
-It compiles against a modern C runtime's headers (#4473). VC7's `LIBCMT.LIB` has no x64 build, so a 64-bit link takes
+It compiles against a modern C runtime's headers (sa_modern#4473). VC7's `LIBCMT.LIB` has no x64 build, so a 64-bit link takes
 a modern CRT, and VC7's headers fall short for x64 anyway: they know `_WIN64`, but `SETJMP.H` has no x64 `jmp_buf`,
 which rtpng.c's `png_struct` starts with. The CRT's include folders come ahead of VC7's:
 
@@ -714,13 +714,13 @@ the `.cpp` files keep VC7's. With Visual Studio 2022's folders (its include has 
 The first line `modern.py` prints says which it took. Only wine's has been tried (no Visual Studio here): with it every
 file compiles, rtpng.c included, and the other files' diagnostics are the same as with VC7's headers.
 
-With VC7's C++ headers (the default for the `.cpp` files) every file compiles too since #4835: the one that didn't,
+With VC7's C++ headers (the default for the `.cpp` files) every file compiles too since sa_modern#4835: the one that didn't,
 `CustomCarEnvMapPipeline.cpp`'s 64-bit `static_assert(offsetof(...))`, takes clang's `__builtin_offsetof` under
 `__clang__` (VC7's `offsetof` is a `reinterpret_cast`, which clang won't take as a constant), so cl 13's input is
 unchanged. These objects are an inventory, not linked: the 64-bit exe is `--link --x64`'s, below, which compiles
 against MSVC's own headers.
 
-A port build has no assembly (#4472): x64 takes no `__asm`, and nothing assembles MASM. Under `GTA_PORT`, cpuext.c's
+A port build has no assembly (sa_modern#4472): x64 takes no `__asm`, and nothing assembles MASM. Under `GTA_PORT`, cpuext.c's
 and osw.cpp's cpuid and rdtsc, and d3d9device.c's MXCSR, are compiler intrinsics
 (`src/RenderWare/driver/common/portcpu.h`: MSVC's `<intrin.h>`, or gcc's and clang's `<cpuid.h>` and builtins);
 d3d9device.c gives RenderWare its own C matrix and vector multiplies (bamatrix.c, bavector.c) in place of the three
@@ -729,7 +729,7 @@ precision control and osw.cpp's code-range check are left out. ssematml.c, ssema
 `_rpSkinIntelx86MatrixBlend` compile to nothing there. `--x64` also defines `RWINT32FROMFLOAT`, the SDK's switch for
 rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
 
-#### The 64-bit exe: `--link --x64` (#4835)
+#### The 64-bit exe: `--link --x64` (sa_modern#4835)
 
 `python3 tools/modern.py --link --x64` builds `build\modern-x64-link\gta_sa.exe`, the game for 64-bit Windows built by
 clang and linked by `lld-link`, with the three renderers of the 32-bit clang exe (D3D9, OpenGL, Vulkan) in the same
@@ -747,7 +747,7 @@ left out, as for the 32-bit link) and adds `-fixes` to the folder.
   `AdditionalLibraryDirectories`: `d3dx9.lib` from `Microsoft.DXSDK.D3DX`, OpenAL Soft's and FFmpeg's win64 import
   libraries (`deps\dxsdk-d3dx`, `deps\openal-soft`, `deps\ffmpeg-win64`), `d3d9`, `dinput8`, `dxguid`, `strmiids`,
   `winmm`, `ws2_32`, with `/DELAYLOAD` of `d3d9.dll` and `dinput8.dll`. No `ddraw.lib`: x64 takes `DirectDrawCreateEx`
-  from `DDRAW.DLL` at run time (#4900). The resources are the 32-bit clang exe's `.res`. The DLLs the project copies
+  from `DDRAW.DLL` at run time (sa_modern#4900). The resources are the 32-bit clang exe's `.res`. The DLLs the project copies
   next to its exe (`D3DX9_43.dll`, `OpenAL32.dll`, FFmpeg's four) are copied next to this one. The link warns that
   `EAXDirectSoundCreate8` is defined in the exe (LNK4217), as Normal's does; from a copy without MSVC's `.pdb` files
   it also warns of each library object's missing debug information (70 more).
@@ -792,7 +792,7 @@ the x64 exe loaded in the Win32 one, and the Win32 one's in the x64 one, each at
 - **Matching**: Visual Studio 2010 (vs2010) or 2017 or later (vs2025) with the C++ workload **with its MSVC build
   tools** (the workload's default): Matching compiles nothing with them, but a C++ project still loads the toolset's props,
   and with the workload's required components alone (no MSVC) it stops at `MSB4019: ...
-  Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, #4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
+  Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, sa_modern#4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
   prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
   copies (a piece that's missing is a `GTASA0006` error naming it). **No Python**: the post-link patcher and the
   SecuROM pass are C programs the build itself compiles with deps' cl 13 (capstone's C library from
@@ -804,7 +804,7 @@ else: no compiler is installed, and the project files have no paths of anyone's 
 
 ## Keeping them current
 
-**`vs2025\`'s projects are kept by hand and are the source** (#4817): `gtasa.vcxproj` (the game), `renderware.vcxproj`,
+**`vs2025\`'s projects are kept by hand and are the source** (sa_modern#4817): `gtasa.vcxproj` (the game), `renderware.vcxproj`,
 `zlib.vcxproj`, `libpng.vcxproj` and `libjpeg.vcxproj` (and Normal's `libogg` and `libvorbis`), with their `.filters`.
 Their Matching configuration says, in Visual Studio's own settings, what every build compiles and how:
 
@@ -812,8 +812,8 @@ Their Matching configuration says, in Visual Studio's own settings, what every b
   switches and include folders are the Matching `ItemDefinitionGroup`'s `AdditionalOptions`,
   `PreprocessorDefinitions` and `AdditionalIncludeDirectories`;
 - a game unit uses `Game/precompiled.h`'s precompiled header unless its own metadata says otherwise:
-  `PrecompiledHeader` `NotUsing` (the no-PCH exception, #3750), or `PrecompiledHeaderFile` and `ForcedIncludeFiles`
-  naming another header of `src\Game\` (#3751, #4475). Each such setting has its evidence in an XML comment next
+  `PrecompiledHeader` `NotUsing` (the no-PCH exception, sa_modern#3750), or `PrecompiledHeaderFile` and `ForcedIncludeFiles`
+  naming another header of `src\Game\` (sa_modern#3751, sa_modern#4475). Each such setting has its evidence in an XML comment next
   to it. `src\Game\win\event.cpp` and `ide\pch\`'s units are `Create` (`/Yc` through their `#pragma hdrstop`);
 - `ExcludedFromBuild` leaves a file out of a configuration: the port's audio files out of Matching, asm's and
   RenderWare's `.asm` files (`MASM` items) out of Normal, libpng's upstream files out of Matching and its prepared
@@ -831,7 +831,7 @@ python3 tools/gen-ide.py --check  # exits 1 if they're stale, or if vs2025\'s pr
 
 and commit what changed. `--check` fails when a file of `src/` isn't an item of gtasa's or renderware's project, or an
 item names a file that isn't there. A file the matching link should have also needs its place in `link\gta_sa.rsp`
-(by hand: `link7.py --write-response` went with config/matched/ in #4886), and a RenderWare, zlib or libpng unit its
+(by hand: `link7.py --write-response` went with config/matched/ in sa_modern#4886), and a RenderWare, zlib or libpng unit its
 archive's response file in `link\lib\` (`gen-ide.py --check` holds those to the projects). Changing a unit's precompiled
 header changes the build: it needs the evidence the precompiled-header rulings ask for (the no-PCH exception, the
 standing approval (2) of 2026-11-29), measured as those lists' entries were.
@@ -849,7 +849,7 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
 [What builds where](#what-builds-where-2026-12-03-4839).
 
 - **Normal**, all three solutions with Normal: vs2025 in Visual Studio 2026 (`msbuild gtasa.sln /p:Configuration=Normal`,
-  Win32 and x64, ide1 and ide2, #4839 and #4835), vs2010 with VC10 SP1 (Win32 and x64, x64's `dxguid.lib` from the DirectX
+  Win32 and x64, ide1 and ide2, sa_modern#4839 and sa_modern#4835), vs2010 with VC10 SP1 (Win32 and x64, x64's `dxguid.lib` from the DirectX
   SDK (June 2010), ide9) and vs2005 with VC8 (Win32), each by its own era's build engine (ide7). Each exe reached Grove Street with the
   scene hook. vs2010's projects also build in Visual Studio 2026 with `/p:PlatformToolset=v145` up to the link's
   `legacy_stdio_definitions.lib`, which VC10's C runtime doesn't need.
@@ -857,14 +857,14 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
   vs2010 by `devenv /build` and .NET Framework 4's MSBuild (`ide\matching.targets`), vs2005 by VCBuild 8, vs2002 by its
   steps replayed under wine on Linux; each `build\gta_sa.exe` is `link/gta_sa.sha256`'s.
 - **The error list**: cl's `file(line): error C2065` (a deliberate error in a scratch copy) is an MSBuild error on the
-  file and line in Visual Studio 2026 (win4, #4838), and so are matching.targets' `GTASA0006` errors for missing
+  file and line in Visual Studio 2026 (win4, sa_modern#4838), and so are matching.targets' `GTASA0006` errors for missing
   prerequisites.
 - **Debugging**: F5 in a former configuration started a clang exe in `deps\game` and stopped at a breakpoint in
   `osw.cpp`'s WinMain ([On Windows](#on-windows-with-llvms-installer-4713) has how to do that without the projects).
   Normal's exe needs the game's folder as its working directory, which the projects set for Visual Studio 2010 and
   later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
-Tried in the IDEs themselves by the user (2026-12-03, #4900): VS.NET 2002 on Windows XP (Matching), VS2005 (Normal and
+Tried in the IDEs themselves by the user (2026-12-03, sa_modern#4900): VS.NET 2002 on Windows XP (Matching), VS2005 (Normal and
 Matching) and VS2010 (Normal and Matching) all build and work. Not tried: Visual Studio 2026's Build menu (its
 `devenv /build` is the same build). vs2005's Normal x64 isn't pending: it was dropped (no x64 compiler in VC++ 2005
 Express, [above](#ide-projects)).

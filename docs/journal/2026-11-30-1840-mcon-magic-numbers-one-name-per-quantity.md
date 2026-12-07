@@ -1,10 +1,10 @@
-# 2026-11-30: (mcon) magic numbers: one name per quantity, part A (#4621, part of #4452)
+# 2026-11-30: (mcon) magic numbers: one name per quantity, part A (sa_modern#4621, part of gtasa-windows-matching#32)
 
 ## Why
 
-About 20 agents did #4452 in three waves at once, and each one named constants in its own subsystem's header. So some
+About 20 agents did gtasa-windows-matching#32 in three waves at once, and each one named constants in its own subsystem's header. So some
 quantities ended up with several names. A scanner (the agent's private `scan.py`) listed every numeric `#define` that
-the #4452 commits added and grouped them by value. It found 279 values with more than one name. Most of those are
+the gtasa-windows-matching#32 commits added and grouped them by value. It found 279 values with more than one name. Most of those are
 different quantities that happen to share a value, such as the many `8`s and `0.5f`s, and those stay separate. Only names
 whose uses show the same quantity are merged here. The kept name lives in the most fundamental header that owns it.
 Every use switches to it where its file already reaches that header through its own include lines (checked with
@@ -38,7 +38,7 @@ same.
   NonClipped forms) use the name too. One of those inline bodies now wraps over 4 lines, with the same tokens.
 - **A closest-node search at any distance, `PF_HUGE_DIST` (pathfind.h).** script/3/4/7/9's
   `SCRIPT_NODE_SEARCH_ANY_DISTANCE` uses switch to it, and the script.h name is dropped. script.cpp's two sites were
-  done after #4620 merged.
+  done after sa_modern#4620 merged.
 - **The wander task's directions, `WANDER_NUM_DIRS` (TaskGoTo.h):** gangwars' `GANGWAR_WANDER_NUM_DIRS` is dropped
   (part B does the Task/ copies).
 - **Comment only:** script.h's `ATTACHED_ANIM_GROUP_NAME_LENGTH` is AnimManager.h's `ANIM_GROUP_NAME_LENGTH`, which

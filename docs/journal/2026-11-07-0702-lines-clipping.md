@@ -1,6 +1,6 @@
 # 2026-11-07: CLines::RenderLineWithClipping, more tries
 
-**Done:** another pass at `CLines::RenderLineWithClipping` (#295), the draft #827 left. It still differs in the same 23
+**Done:** another pass at `CLines::RenderLineWithClipping` (sa_modern#295), the draft sa_modern#827 left. It still differs in the same 23
 bytes at the end of its loop, where the original steps the vertex pointer (`add esi, 0x48; dec edi`) before storing the
 second vertex's y. `Lines.cpp` now takes `VertexBuffer` and `TempVertexBuffer` from `Sprite.h` instead of its own copy.
 

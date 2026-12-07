@@ -1,4 +1,4 @@
-# 2026-11-22: #3752 (lib3) baclump.c in Android's order: rwcore's pull order under LINK 7.0
+# 2026-11-22: sa_modern#3752 (lib3) baclump.c in Android's order: rwcore's pull order under LINK 7.0
 
 **Done:** src/RenderWare/world/baclump.c defines its functions in Android's baclump.cpp order (libGTASA's DWARF lines
 agree: the statics from line 218, then the rest from 1450), with its types at their decl_lines' place, ahead of the
@@ -7,7 +7,7 @@ TKLists, and baframe.h with the other includes. rpClumpGlobals moves to baclump.
 110-140), though Android's header has them. Its object now emits its functions exactly as the RW 3.6 SDK's
 baclump.obj and the original (749120-74bf40) have them, and asks for its undefined names in the SDK object's order, so
 LINK pulls rwcore's bapipe, baresour, batkreg, baerr, batkbin and babincam in the original's order. DestroyClumpLight
-and DestroyClumpCamera sit three functions above Android's place, tagged FAKEMATCH (#3856): at Android's,
+and DestroyClumpCamera sit three functions above Android's place, tagged FAKEMATCH (sa_modern#3856): at Android's,
 RpClumpClone's two reloads swap. No byte of the build changes; every gate passed.
 
 `link7.py --compare`, before (origin/main e157a57f5) / after:
@@ -24,4 +24,4 @@ RpClumpClone's two reloads swap. No byte of the build changes; every gate passed
 - It does move the symbol numbers, which RpClumpClone's reload order follows (bucket mod 64): `il-dump.py --grep`
   sweeps a static's place in seconds, and try-func confirms the candidates.
 
-**Next:** the rest of #3752 (LIBCMT's stricmp, DINPUT8's measurement, rwcore given twice) in lib3's other pull request.
+**Next:** the rest of sa_modern#3752 (LIBCMT's stricmp, DINPUT8's measurement, rwcore given twice) in lib3's other pull request.

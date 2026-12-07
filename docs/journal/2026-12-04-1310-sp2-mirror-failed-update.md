@@ -1,4 +1,4 @@
-# 2026-12-04: a mirror whose camera update fails gives the camera back (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: a mirror whose camera update fails gives the camera back (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed an occasional crash when minimizing the game while standing next to a mirror" (SilentPatch for GTA SA, MIT, by
 Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in `CMirrors::BeforeMainRender`
@@ -28,4 +28,4 @@ scratch flag in osw.cpp, as when minimised), calls `BeforeMainRender`, and looks
 
 The probe then put PC's camera back by hand. The game wasn't minimised.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

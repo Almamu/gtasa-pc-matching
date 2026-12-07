@@ -11,7 +11,7 @@ From main at 15f5f517e (merged up to ba8690f71). IDA copy: `~/.cache/gtasa-pc/id
   tuple and sets the symbol's address-taken bit (+5, bit 2; for a split aggregate on every member) for each address
   operand. Folded constant conditions leave their dead blocks in the list, so the prescan still sees `&x` there. Over
   10000 real tuples it also turns part of the global optimiser off (not measured).
-- `globopt_record_param_usage` (10736c34) is the per-parameter "only stored through" record of #2173.
+- `globopt_record_param_usage` (10736c34) is the per-parameter "only stored through" record of sa_modern#2173.
 
 **Checked with the logging compiler** (tiny cases in build/dse/t*.cpp, patcher build/dse/patch.py)
 - Patching the two `or [sym+5], bl` in the prescan to nops removes every store kept by `if (0) f(&p)` (t4: four

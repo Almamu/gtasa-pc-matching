@@ -2,7 +2,7 @@
 
 ## Done
 
-- `CTrain::DoTrainGenerationAndRemoval` (6f7900, #284) stays a draft at 76 bytes. About 30 tries, with the function
+- `CTrain::DoTrainGenerationAndRemoval` (6f7900, sa_modern#284) stays a draft at 76 bytes. About 30 tries, with the function
   compiled both as the drafts' build does and as the matching build would: the SF loop's distance pops y (where the
   original keeps it to the root) whatever the SF block's own code, the pads ahead of the function (0 to 63), where the
   function sits in the file or the compiler flags. What does move it is the main track's loop: with no operator- in its

@@ -13,7 +13,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 
-// The numbers left bare in this file (#4452), Android's literals too: the spread table's -0.05f in steps of 0.005f, and
+// The numbers left bare in this file (gtasa-windows-matching#32), Android's literals too: the spread table's -0.05f in steps of 0.005f, and
 // a flamethrower shot's fires (cars within 4 m every fourth frame, the world within 0.1 m)
 
 static CShotInfo gaShotInfo[MAX_SHOTS];

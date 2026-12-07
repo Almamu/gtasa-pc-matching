@@ -9,7 +9,7 @@ ModelInfo.h and other headers, and make it hold still.
 - Declarations inside the function, or right before it, never changed anything; a binary search over top-level positions
   in Camera.cpp found the boundary at `extern CHandShaker gHandShaker[6];`. Pads ahead of the very first include showed the
   threshold is absolute: the function matches while gHandShaker's symbol number mod 64 is 21-63.
-- Moved the class and the `extern` to Android's place for `gHandShaker` (ahead of `gPlayerPedVisible`) and dropped #1910's
+- Moved the class and the `extern` to Android's place for `gHandShaker` (ahead of `gPlayerPedVisible`) and dropped sa_modern#1910's
   32-declaration pad: 51b120 and 518500 match, with 8 and 10 declarations of room before the copies. Every Camera.cpp
   function compares as before (the same 20 drafts).
 - Took the copies `4f4c00` (`cTransmission::GetGearMaxVel`) and `4f4cb0` (`CVehicle::GetCurrentGear`) with Android's

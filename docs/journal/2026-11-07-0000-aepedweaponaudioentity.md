@@ -1,6 +1,6 @@
 # 2026-11-07: CAEPedWeaponAudioEntity
 
-**Done:** 4 of the 9 functions of `Game/Audio/AEPedWeaponAudioEntity.cpp` (#126): `AddAudioEvent`, `Initialise`, `Terminate`
+**Done:** 4 of the 9 functions of `Game/Audio/AEPedWeaponAudioEntity.cpp` (sa_modern#126): `AddAudioEvent`, `Initialise`, `Terminate`
 and `sub_4e6ae0`, which is `Service`. Android's source was used, with `PC/GameAudioEvents.h`, a partial `AEWeaponAudioEntity.h`
 and `CPedIntelligence::GetTaskSwim`. No FAKEMATCHes.
 

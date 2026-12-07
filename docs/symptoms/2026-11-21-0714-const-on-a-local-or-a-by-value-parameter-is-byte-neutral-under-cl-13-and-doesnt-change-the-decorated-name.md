@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** libGTASA's DWARF has `const` (or pointer-to-const, reference-to-const) on a local or a by-value parameter
 where ours has none, or the other way round, and you can't tell from the bytes which one PC's source had.
 
-**Try:** take the DWARF's qualifier. qul (#3674) did this for 60 of typ's 75 qualifier leads, adding `const` on 35 and
+**Try:** take the DWARF's qualifier. qul (sa_modern#3674) did this for 60 of typ's 75 qualifier leads, adding `const` on 35 and
 removing it on 25, and every one kept the same bytes (whole-file try-func, 0 failed). That included these cases:
 
 - initialised local aggregate arrays, which cl 13 still builds on the stack with `const` (`whitespace[]` in
@@ -43,7 +43,7 @@ written through a reference is a mispairing, not a qualifier. qul skipped five o
 same pairing are in
 [11-21-0401](2026-11-21-0401-libgtasas-dwarf-keeps-typedef-names-so-a-plain-int-there-backs-int-over-int32.md).
 
-**The parameter sweep (prm, #3758).** prm compared every mapped cl 13 function's parameter list with its libGTASA
+**The parameter sweep (prm, sa_modern#3758).** prm compared every mapped cl 13 function's parameter list with its libGTASA
 formal-parameter DIEs directly, with no splice needed: 9,692 functions, including those whose splice never compiled.
 The earlier passes had compared names only (rsw3), or reached only functions whose splice compiled (typ, qul). 15
 functions in 8 files were left (16 signatures, with SetBassEQ's declaration), and all of them landed with the same
@@ -73,7 +73,7 @@ CAE*Channel's `pDirectSound`), and about 145 parameters have another underlying 
 `GxtChar *` for `char *` 48 times, `SArray` for `std::vector`, `OALSource *`). Those change the decorated name, so
 they stay as PC has them.
 
-**The local sweep (loc, #3776).** loc did the same for locals. It paired every local of every mapped cl 13 function
+**The local sweep (loc, sa_modern#3776).** loc did the same for locals. It paired every local of every mapped cl 13 function
 with libGTASA's variable DIEs by name, then the leftovers in order where the type and depth agree and the DWARF's name
 is unused in our function. That covered 9,641 functions, 86 of them through libGTASA's abstract (inline-only)
 subprograms, which no earlier pass had compared, and 28,380 of our 29,400 locals were paired. 89 declarations in 44
@@ -93,15 +93,15 @@ that is mobile's form, not a spelling. There were 2 such cases. `CAccidentManage
 are assigned in a switch.
 
 loc left two DWARF `const` locals that need the declaration merged with its value: GetGroup's `k` and InitSkinned's
-`numBones`. lds11 (#3787) landed both with the same bytes, as `const int k(CMaths::Pow(2.0f, compressedIndex));`
+`numBones`. lds11 (sa_modern#3787) landed both with the same bytes, as `const int k(CMaths::Pow(2.0f, compressedIndex));`
 (VehicleAnimGroupData.cpp:93) and `const int32 numBones = RpSkinGetNumBones(pSkin);` (RpAnimBlendClump.cpp:143).
 The rows' columns pick the spelling
 ([11-22-0207](2026-11-22-0207-a-calls-row-column-is-the-callees-first-character-a-static-calls-class-qualifier-and-a-member-calls-member-name.md)).
-Header declarations had no sweep of their own until hdd's below. prm compared definitions, and aud20 (#3780) fixed only the
+Header declarations had no sweep of their own until hdd's below. prm compared definitions, and aud20 (sa_modern#3780) fixed only the
 two above. Their parameter respellings cost no count symbols (aud20's cwprobe `--full` maps were unchanged), so a
 sweep of every header declaration against libGTASA's declaration DIEs was the lead left.
 
-**The header declaration sweep (hdd, #3794).** hdd walked every function declaration in our headers with libclang and
+**The header declaration sweep (hdd, sa_modern#3794).** hdd walked every function declaration in our headers with libclang and
 paired 9,870 of them with libGTASA's declaration DIEs (the definitions' `DW_AT_specification`). It changed 143
 parameters in 34 headers: 57 typedef or top-level `const` spellings (darkel.h's `Int32`/`UInt32`, World.h, Frontend.h's
 `bool8`/`Int8`, hud.h's `RwBool`, `CMaths::Clamp`'s `const float` to `float`, Shadows.h, Ped.h, ...) and 86 names in 46

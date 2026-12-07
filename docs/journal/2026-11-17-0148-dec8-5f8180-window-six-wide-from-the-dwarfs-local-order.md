@@ -1,7 +1,7 @@
 # 2026-11-17: 5f8180's count window goes from one to six, from the DWARF's local order (dec8)
 
 **Done.** `CPedGroupDefaultTaskAllocatorChat::AllocateDefaultTasks` (5f8180) has its locals in libGTASA's declaration
-order (`membership` and `pGroupIntelligence` first, PedGroup.cpp:541-547 (at a2897472a), as Android's text), where #1601
+order (`membership` and `pGroupIntelligence` first, PedGroup.cpp:541-547 (at a2897472a), as Android's text), where sa_modern#1601
 had put the counters first to reach its one-value window. With that order its window is buckets 0-5 of the constructor's
 symbol number (shifts -7..-2 on bcf011a2f), so the rest moves the constructor there, all with text Android or the DWARF
 has:
@@ -30,6 +30,6 @@ reach EventHandler, Init_overlay, carctrl and train too (pad1's table: +6 to +14
   is ahead of Camera.h in Camera.cpp, so `TheCamera` goes to 7234, in bucket 2 with the constant 2. Not landed.
 
 **Next.** Camera.cpp's unit is now what blocks Ped.h and WeaponInfo.h items: 519810 needs `TheCamera` at 0 mod 64
-here (1 and 63 not measured), with the other Camera pins. CCam's own nullsubs (50e290-50e330, #2909's DWARF candidates)
+here (1 and 63 not measured), with the other Camera pins. CCam's own nullsubs (50e290-50e330, sa_modern#2909's DWARF candidates)
 are declared in Camera.h ahead of `TheCamera`, so a set of them as members could pay for nullsub_367 and
 `IsThrowWeapon` in Camera.cpp; PedGroup has +3 of room for them.

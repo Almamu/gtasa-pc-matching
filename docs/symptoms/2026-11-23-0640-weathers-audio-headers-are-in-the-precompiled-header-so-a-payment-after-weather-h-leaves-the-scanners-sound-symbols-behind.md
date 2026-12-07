@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** a +4 in specialfx.h (the COLMISSION\* colours, #2746) was paid to exactly 64 with backed declarations in
+**Symptom:** a +4 in specialfx.h (the COLMISSION\* colours, sa_modern#2746) was paid to exactly 64 with backed declarations in
 specialfx.h (CLightFxs, m_colDiamondMat, CMirrors' reflection members: 39, the last two mobile-only), weather.h (CWeather's Stored\_\*: 10),
 PC_PlantsMgr.h (the DWARF's two _ProcessEntryCollisionData: 6), tag.h (3) and loadingscreen.h (2). PedGroup.cpp's key
 went from 47937 to 48001, and every count-fragile function kept its bytes under try-func but
@@ -21,7 +21,7 @@ its window is the one value: what's paid ahead of weather.h's include has to be 
 **Try:** for a change ahead of weather.h in the precompiled header, pay all of it ahead of weather.h's include too.
 Walk the precompiled header's includes before choosing: a header's place there is where its first includer puts it,
 not where precompiled.h lists it (matrix.h's is specialfx.h's, Rect.h's is entryexits.h's, after the audio headers).
-Mobile-only declarations don't count (maintainer, #3903). That leaves 51 PC-plausible symbols ahead of weather.h for
+Mobile-only declarations don't count (maintainer, sa_modern#3903). That leaves 51 PC-plausible symbols ahead of weather.h for
 the COLMISSION change (col's journal 2026-11-23-0640 lists them), which isn't enough.
 
 **And:** under the precompiled header, cl emits the copies of two header `static const` aggregates a unit reads in the

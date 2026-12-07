@@ -1,4 +1,4 @@
-# CHeli::ProcessControlInputs (#277)
+# CHeli::ProcessControlInputs (sa_modern#277)
 
 **Done:** `CHeli::ProcessControlInputs` (`6c4830`) matches, reversed from the binary with Android's names. Android
 reads the keyboard through `CHID`; PC has the mouse flying `CPlane::ProcessControlInputs` has (the mouse's x turns

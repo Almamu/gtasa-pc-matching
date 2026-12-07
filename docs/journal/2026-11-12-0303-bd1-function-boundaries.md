@@ -17,8 +17,8 @@ The draft's config/matched row now gives the new size. The draft wasn't accepted
 - asm rows that end without a `ret` or `jmp`. All of them are in config/rewritten.csv, where the crack left junk after
   the `ret`, or in Libraries, or end in a jump table (Radar's DisplayThisBlip).
 - jumps and calls into the middle of a neighbouring row. The only calls are `_rpSkinIntelx86MatrixBlend`'s own
-  subroutines (#1770). The jumps come from jump tables decoded as code, from rewritten functions or from real tail calls.
-- rows starting with a `jmp` into the next row: only 7f1920, which #1770 fixed. Function sizes from the RW36 SDK's
+  subroutines (sa_modern#1770). The jumps come from jump tables decoded as code, from rewritten functions or from real tail calls.
+- rows starting with a `jmp` into the next row: only 7f1920, which sa_modern#1770 fixed. Function sizes from the RW36 SDK's
   d3d9 release libs, against the RenderWare rows: the only differences are matched functions or Game/RwStuff's
   d3d9raster.c, which is the game's own version and not the SDK's.
 

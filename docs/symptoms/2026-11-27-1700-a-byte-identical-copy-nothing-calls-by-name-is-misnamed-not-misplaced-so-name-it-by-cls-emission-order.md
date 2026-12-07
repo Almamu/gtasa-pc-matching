@@ -2,7 +2,7 @@
 
 Family: tools
 
-**Symptom:** cpo's census (seq2, #3750) puts a unit's inline copies out of the original's order, and no source order
+**Symptom:** cpo's census (seq2, sa_modern#3750) puts a unit's inline copies out of the original's order, and no source order
 explains it. AEUserRadioTrackManager.obj has `std::allocator<tUserTrackInfo *>` ahead of `std::allocator<char>` in the
 original, where cl 13 always writes `allocator<char>`'s first: black-box units with `<vector>` (use order, definition
 order, a global of the vector, `<string>` first, `<vector>` in a precompiled header) all give cl's order, because
@@ -22,5 +22,5 @@ our emission order, and keep the renaming where it puts fewer copies out of orde
 out where a row's name has other evidence (PedAttractor.obj's `_Ptr_cat`s follow the element types' declaration order,
 docs/symptoms/2026-11-07-1509-*).
 
-**Measured** (std, #3750): with the source moves of the same PR, AEUserRadioTrackManager.obj 11 → 1 copies out of
+**Measured** (std, sa_modern#3750): with the source moves of the same PR, AEUserRadioTrackManager.obj 11 → 1 copies out of
 order, TimeCycle.obj 4 → 2 (`CColourSet()` and `CTimeCycleBox()`), ColModel.obj 2 → 1. The image doesn't change.

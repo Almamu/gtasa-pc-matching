@@ -11,9 +11,9 @@ almost all with the constant first.
 
 **Learned:**
 - The line table's columns say the original's body is `if (v1 < v2) return v1; else return v2;`, defined after the class
-  at Maths.h:213 and 221 (docs/symptoms/2026-11-14-0741-cmaths-min-*). That body explains the #2396 shape. The return
+  at Maths.h:213 and 221 (docs/symptoms/2026-11-14-0741-cmaths-min-*). That body explains the sa_modern#2396 shape. The return
   temporary keeps the result on the x87 stack to one store after the join, where the ternary makes a conditional store,
-  or a store in each arm with `mov [x], imm`. With Android's text it matches PopCycle's and the occluder's #2396 functions,
+  or a store in each arm with `mov [x], imm`. With Android's text it matches PopCycle's and the occluder's sa_modern#2396 functions,
   the Timer draft, GenerateHeli but for `t`, and ProcessEntityCollision with Android's DotProduct order, and it brings 5f1fa0
   from 2265 bytes to 411.
 - It also makes five matched functions differ: 423000, 429a70, 6b1880, 6e6ef0 and 6f86a0, on operand and x87 order from
@@ -32,6 +32,6 @@ if/else body is the original's by the DWARF, but five matched functions without 
 and the CastShadowEntityXY draft would have to be reworked first. No src change here.
 
 **Next:** switch Maths.h to the out-of-class if/else bodies together with: Android's `MIN` in `CEntity::PreRender` and
-`UpdateAreaDodgyness`, Android's DotProduct order in ProcessEntityCollision, the #2396 locals dropped in PopCycle,
+`UpdateAreaDodgyness`, Android's DotProduct order in ProcessEntityCollision, the sa_modern#2396 locals dropped in PopCycle,
 occlusion and GenerateHeli's `z`, and the five functions above re-matched under the new numbering. That set of edits is the change that was measured
-(also in #2396's comment).
+(also in sa_modern#2396's comment).

@@ -1,6 +1,6 @@
-# #255 part 4: slow-be-dragged-out, bike-jacked, fall-out, auto-driver and boat tasks
+# sa_modern#255 part 4: slow-be-dragged-out, bike-jacked, fall-out, auto-driver and boat tasks
 
-Building on #979, #991 and #1007 (parts 1 to 3), this takes the next seven classes of `TaskCarAccessories.cpp`, 69
+Building on sa_modern#979, sa_modern#991 and sa_modern#1007 (parts 1 to 3), this takes the next seven classes of `TaskCarAccessories.cpp`, 69
 functions: `CTaskComplexCarSlowBeDraggedOut`, `CTaskComplexCarSlowBeDraggedOutAndStandUp` (`CTask_86EF80`),
 `CTaskSimpleBikeJacked` (`CTask_86EFAC`), `CTaskSimpleCarFallOut` (`CTask_86EFD0`), `CTaskSimpleSetPedAsAutoDriver`,
 `CTaskComplexGoToBoatSteeringWheel` (`CTask_86F018`) and `CTaskComplexGetOnBoatSeat` (`CTask_86F044`). 68 match and one
@@ -23,5 +23,5 @@ sites: `sub_4f5ba0` as `CAEVehicleAudioEntity::PlayerAboutToExitVehicleAsDriver`
 `CPed::SetRadioStation`, as #31's part-2 branch declares them. `CTaskSimpleSetPedAsAutoDriver__clone` and `__getId` were
 renamed to their Itanium names across `asm/`, as they failed the name check.
 
-Next: the rest of #255, `CTaskComplexGoToCarDoorAndStandStill`, `CTaskSimpleCreateCarAndGetIn`,
+Next: the rest of sa_modern#255, `CTaskComplexGoToCarDoorAndStandStill`, `CTaskSimpleCreateCarAndGetIn`,
 `CTaskSimpleWaitUntilPedIsOutCar`, `CTaskSimpleWaitUntilPedIsInCar` (`CTask_86F0B8`) and the `sub_`s after them.

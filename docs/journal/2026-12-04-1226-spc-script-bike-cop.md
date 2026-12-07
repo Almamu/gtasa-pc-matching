@@ -1,4 +1,4 @@
-# 2026-12-04: a script's bike cop is a bike cop (GTA_FIXES, from SilentPatch, spC, #5007)
+# 2026-12-04: a script's bike cop is a bike cop (GTA_FIXES, from SilentPatch, spC, sa_modern#5007)
 
 **Done.** SilentPatch's (MIT, by Silent; contributed there by Wesser) "biker cop spawned as a normal cop" fix,
 rewritten as plain source under `GTA_FIXES` in `CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType`
@@ -18,4 +18,4 @@ cop.
 **The change.** Under `#if defined(GTA_FIXES)`, lapdm1 has its own case, giving `COPTYPE_MOTORCYCLE` for a
 `PEDTYPE_COP`; the other models are as before. Without `GTA_FIXES` the case list is PC's.
 
-**Next.** The CREATE_BIRDS command and the mission script fixes on #5007's list.
+**Next.** The CREATE_BIRDS command and the mission script fixes on sa_modern#5007's list.

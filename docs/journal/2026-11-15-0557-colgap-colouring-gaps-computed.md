@@ -1,6 +1,6 @@
 # 2026-11-15: colgap, five colouring gaps worked out with the exact model
 
-**Done.** For 4dfe30, 6cf1a0, 71a220, 4e6550 and 6e1a60 I logged each file with #2451's extra hooks (helpers/idareg
+**Done.** For 4dfe30, 6cf1a0, 71a220, 4e6550 and 6e1a60 I logged each file with sa_modern#2451's extra hooks (helpers/idareg
 hk.py's delete/visit2/block, WITHOUT its `scan` hook, which now collides with patch-c2's own `dropped` hook at 10722f3d;
 patched only this worktree's logging C2.DLL and restored after), read each range's per-block contribution with
 helpers/idareg/pb.py, and recorded the exact requirement in each draft's comment. No draft changed code; none matches.

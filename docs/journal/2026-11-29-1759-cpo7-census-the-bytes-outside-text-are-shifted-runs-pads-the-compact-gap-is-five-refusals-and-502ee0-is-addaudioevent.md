@@ -1,4 +1,4 @@
-# 2026-11-29: #3751 (cpo7) census, the bytes outside `.text`, the compact-over-patched gap, and 502ee0 is AddAudioEvent
+# 2026-11-29: sa_modern#3751 (cpo7) census, the bytes outside `.text`, the compact-over-patched gap, and 502ee0 is AddAudioEvent
 
 **Asked (maintainer):** for the final build from sources and the original tools only (LINK 7.0):
 1. a census of main by cause and owner, with image bytes;
@@ -6,14 +6,14 @@
 3. three next work packages;
 4. anything small and clearly backed, landed on the way.
 
-On #3751:
+On sa_modern#3751:
 - the census, with points 1 and 2: [7259949826](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7259949826);
 - the packages: [7260354499](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7260354499);
-- the landing: #4381.
+- the landing: sa_modern#4381.
 
 ## Done
 
-### Census, main 243b43836 (after #4372)
+### Census, main 243b43836 (after sa_modern#4372)
 
 - build `matches`, and so does the ld relink.
 - seq2: **182 copies** and **4 own functions** (StencilShadows 2, TaskAnims 1, Timer 1).
@@ -22,7 +22,7 @@ On #3751:
 
 The tables by owner and by cause are in the comment. They add up exactly because imgattr2 (below) gives every byte an owner.
 
-Since then, #4376 (watercannon, -2 copies) and own4's #4377 (own 4 → 0) have merged. On main 5b06bb15b it's **179 copies, 0 own, 31,597 / 30,051**.
+Since then, sa_modern#4376 (watercannon, -2 copies) and own4's sa_modern#4377 (own 4 → 0) have merged. On main 5b06bb15b it's **179 copies, 0 own, 31,597 / 30,051**.
 
 ### The bytes outside every object's `.text`: shifted runs' pads, not SecuROM
 
@@ -63,7 +63,7 @@ imgattr's `<other:nontext>` was 4,482 bytes (4,717 counted byte by byte, as some
 
 **Optional, for measurement only:** if the pass wrote its re-encoding even where the only differences are relocated targets, the compact image would stop counting those bytes twice. It isn't needed, since the final link needs 0 refusals anyway.
 
-### Landed: 502ee0 is CAEWaterCannonAudioEntity::AddAudioEvent (gen2's lead, #3750 7259119294)
+### Landed: 502ee0 is CAEWaterCannonAudioEntity::AddAudioEvent (gen2's lead, sa_modern#3750 7259119294)
 
 **Evidence.**
 - 502ee0 was AEWMADecoder.cpp's `Func502ee0` (`ret 8`, unreferenced).
@@ -72,7 +72,7 @@ imgattr's `<other:nontext>` was 4,482 bytes (4,717 counted byte by byte, as some
 
 **The change.**
 - AddAudioEvent is defined at its DWARF place, with a comment.
-- 502ee0's row moves from AEWMADecoder to AEWaterCannonAudioEntity in functions.csv's unit, labels and matched. The symbol is `?AddAudioEvent@CAEWaterCannonAudioEntity@@QAEXHAAVCVector@@@Z`, so tAudioEvent is an int here, as the header has it. This is the #4236 pattern.
+- 502ee0's row moves from AEWMADecoder to AEWaterCannonAudioEntity in functions.csv's unit, labels and matched. The symbol is `?AddAudioEvent@CAEWaterCannonAudioEntity@@QAEXHAAVCVector@@@Z`, so tAudioEvent is an int here, as the header has it. This is the sa_modern#4236 pattern.
 - AEWMADecoder.cpp's Initialise is defined right after FillBuffer, the order AEWaveDecoder.cpp and AEVorbisDecoder.cpp have. Its call to the later GetAudioStreamNumber holds it past `??_G` (502c40), where the original has it (502c60).
 - Both files are PC-only or Android-backed: no FAKEMATCH, no header change, no new include.
 
@@ -94,7 +94,7 @@ imgattr's `<other:nontext>` was 4,482 bytes (4,717 counted byte by byte, as some
 
 ## Next
 
-The three packages (on #3751):
+The three packages (on sa_modern#3751):
 - **WP-I:** stub identities by DWARF in script, phones, AnimManager and TimeCycle. Up to 10 copies, ≈1.7 KB, plus 730 compact-only bytes.
 - **WP-G:** generated members in AEDataStream and AEStaticChannel_PC. 3 copies, ≈700 bytes.
 - **WP-V:** include lines for Vehicle.h's and PtrList.h's copies in TaskCar, Heli and Entity. 3 copies, ≈500-800 bytes.

@@ -1,6 +1,6 @@
-# 2026-12-05: explosions last as long at every frame rate (GTA_FIXES, fpsH, #4956)
+# 2026-12-05: explosions last as long at every frame rate (GTA_FIXES, fpsH, sa_modern#4956)
 
-Part of #4956 (sub-issue of #4427), item 36 of fpsH's audit of systems nobody had reported: explosions end early at high
+Part of sa_modern#4956 (sub-issue of sa_modern#4427), item 36 of fpsH's audit of systems nobody had reported: explosions end early at high
 frame rates, and throw out fires and rockets by the frame.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -40,7 +40,7 @@ rocket 4 m off moved a car 0.53-0.57 m and a ped 3.8-4.0 m at every rate, so tha
 - The count stops at 255 instead of wrapping, so an explosion lasts its time at any rate (nothing reads the count past
   "active" and its first frames).
 - `EXPLOSION_FRAME_MS` (40, PC's frame at its 25 fps): the two chances are drawn only on a frame where the game clock
-  crosses a 40 ms boundary (#5151's form).
+  crosses a 40 ms boundary (sa_modern#5151's form).
 
 At 25 fps the count never reaches 255 and every frame crosses one boundary, so nothing changes.
 

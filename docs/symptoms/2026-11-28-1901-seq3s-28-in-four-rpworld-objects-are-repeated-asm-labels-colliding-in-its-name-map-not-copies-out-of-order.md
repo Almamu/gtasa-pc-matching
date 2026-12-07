@@ -6,7 +6,7 @@ Family: tools
 --compare`'s) reports `other_moved` 28 in 4 objects that aren't cl's, on every main since it was written. The rounds'
 journals carried it as "plus 28 in four rpworld library objects", and
 [11-27-0958](2026-11-27-0958-inline-copies-are-link-7s-hidden-order-21-own-functions-against-about-1076-copies-and-copy-order-changes-no-bytes-so-only-seq3-sees-it.md)
-lists them (d3dxvec2, amdmath, d3dxvec3, d3dxfloat16). They aren't moves. cen9 found it (#3750
+lists them (d3dxvec2, amdmath, d3dxvec3, d3dxfloat16). They aren't moves. cen9 found it (sa_modern#3750
 [7242828193](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7242828193)), and doc72 checked it on
 main 2ba09667f with `fm/doc72/kit/rpw.py`:
 

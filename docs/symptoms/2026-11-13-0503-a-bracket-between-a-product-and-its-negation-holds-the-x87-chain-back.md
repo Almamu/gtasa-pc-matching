@@ -9,7 +9,7 @@ a few instructions early: `imul edx`; `mov eax, edx`; `fchs`; `shr eax, 1fh`; `f
 `fchs`; `fstp`; `fld`; `fadd`; `fstp`; `mov eax, edx`. `CShadows::StoreShadowForPole` (70c750), 45 bytes, with
 `DisplacementX = -((Length * 0.5f) * sun.x);` (and Android's `-(Length * 0.5f * sun.x)` 125 bytes).
 
-**Try:** read the `sched cycle` lines for the x87 instruction that's late. A bracket pseudo-instruction (`#615`,
+**Try:** read the `sched cycle` lines for the x87 instruction that's late. A bracket pseudo-instruction (`sa_modern#615`,
 2026-11-13-0353) is a node in its chain like any other, and here the one between each `fmul` and its `fchs` sat ready
 for six cycles before it was issued (`22/56320@29` from cycle 28 to 35), which let the division's `mov eax, edx` (ready
 at 37) in ahead of the `fchs`. So the bracket to look for is the one whose value is used by the instruction that's

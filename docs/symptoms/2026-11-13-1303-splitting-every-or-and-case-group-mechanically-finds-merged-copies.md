@@ -14,7 +14,7 @@ per test, and for three or more tests also 1+rest and rest+1), and every run of 
 in `break` or `return` as one body per label; compile each variant alone and compare every draft of the file against
 its baseline. 127 variants over the game's drafts (ch20, 2026-11-13) ran in under an hour and gave two matches nobody
 had found by reading: `CVehicleModelInfo::CreateInstance` (4c9680, two stack slots: `GetFrameFromId` from two ifs,
-FAKEMATCH #2238) and `CEntity::IsEntityOccluded` (71fae0, from 1055 bytes to 2: #2244). A variant that halves a big
+FAKEMATCH sa_modern#2238) and `CEntity::IsEntityOccluded` (71fae0, from 1055 bytes to 2: sa_modern#2244). A variant that halves a big
 draft's bytes without matching isn't one of these: `CTrain::ProcessControl` (6f86a0) went from 2927 to 1361 with its
 engine/caboose block split, but the copies don't merge (the original has one `test cl, 18h`), so it was only another
 of that draft's count-sensitive shifts. What the generator doesn't reach: an assignment after an `if` moved into both

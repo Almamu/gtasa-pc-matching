@@ -25,7 +25,7 @@ address computed straight from the counter (2026-11-15-2159), and a dead block's
 The block is folded away later and emits no code. With `vert + 1`, the dead block left 36 bytes (a store scheduled
 elsewhere). With a second pointer local `vert2 = &m_3d[Point * 2 + 1]`, one dead store left 4 bytes: the first x sum's
 loads, whose pointer temporaries both rank `c008` in the commute log. The second dead store turned that sum round too,
-and the function matched (FAKEMATCH #2732). A dead store whose value reads SidesX, SidesY or aPoints brought the
+and the function matched (FAKEMATCH sa_modern#2732). A dead store whose value reads SidesX, SidesY or aPoints brought the
 unrolling back. Where the block sits in the body changed nothing.
 
 **Try:** when the form a loop needs gets it unrolled, add a dead `bool bDebug = false; if (bDebug)` store of a

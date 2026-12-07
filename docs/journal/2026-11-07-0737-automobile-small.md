@@ -1,6 +1,6 @@
 # Automobile.cpp's small functions
 
-#273 is 128 functions, so it goes in parts. This one takes what the classes on `main` already allow without new
+sa_modern#273 is 128 functions, so it goes in parts. This one takes what the classes on `main` already allow without new
 headers: the door and component queries, the heli and plane orders, the fixes, the horn, the pops and the destructor, 59
 functions, with four drafts.
 

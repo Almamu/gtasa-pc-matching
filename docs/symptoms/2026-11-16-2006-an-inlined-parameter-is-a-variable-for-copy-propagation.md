@@ -13,7 +13,7 @@ partial-redundancy pass that also reloads it after calls).
 **Try:** the walk in an inlined static that walks its OWN PARAMETER (`static RwRaster *f(RwRaster *top) { while
 (top->parent != top) top = top->parent; return top; }`, called as `dstTopRaster = f(_RwD3D9CurrentRasterTarget);`):
 the inlined parameter is a variable holding the global's value, so the test moves onto it. rwD3D9RasterCopyQuad (4caae0)
-matched with it (tagged FAKEMATCH #2892, the helper is invented). Plain `static`, `__inline` and `__forceinline` all
+matched with it (tagged FAKEMATCH gtasa-windows-matching#13, the helper is invented). Plain `static`, `__inline` and `__forceinline` all
 work; a helper that walks a COPY of its parameter (`RwRaster *t = p;`), an inline that only returns the global, a
 block-local copy, a parent local, the test written on the global, if/do-while and `for` forms don't. The same lever
 didn't help 4c4570's folded first NULL tests (the tables passed to an inlined search: same code).

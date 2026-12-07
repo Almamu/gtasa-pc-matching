@@ -21,7 +21,7 @@ Once a probe has shown which temporaries decide the operand order, the order nee
 `[tvN+0]` ranks (N mod 4) × 4000h + 8, the higher rank goes first, and a tie keeps source order. A change after the
 early temporary moves only the late one. A change before it moves both. Measure instead of guessing: the hook kit in
 `~/.cache/gtasa-pc/ida/tvorigin/kit` (`tvhook.py` patches build/logging-cl only, `tvlog.py` prints `tvN <- pass, op,
-tuple, line`) lists every late temporary. On #454 it showed that 5f3880 LiesInsideBoundingBox needs one more node
+tuple, line`) lists every late temporary. On sa_modern#454 it showed that 5f3880 LiesInsideBoundingBox needs one more node
 after `pos + 4`'s temporary and 5f3970 IsEntityBlockingTarget needs two. Both now match in Android's text with three
 brackets that libGTASA's columns allow: `if (f2 < (fRadius * fRadius))`, `(pEntity->GetBoundRadius() *
 pEntity->GetBoundRadius() + radius * radius)` and `float obscVal = (radius * 0.5f);`.

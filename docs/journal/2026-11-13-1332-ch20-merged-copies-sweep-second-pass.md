@@ -1,24 +1,24 @@
 # 2026-11-13: the merged-copies sweep, second pass: more generators, one draft closer, the copy constructors (ch20)
 
-Follows 2026-11-13-1304 (#2245, four matches). Nothing matches in this one.
+Follows 2026-11-13-1304 (sa_modern#2245, four matches). Nothing matches in this one.
 
 **Done**
 
 - A second generator over every draft block of the game outside the claimed areas, 217 variants: the statement
   after an `if` chain sunk into every arm (an `else` added where there's none), a last statement common to every arm
   hoisted after the chain, `else if` conditions split at `||`, and `if (A && B) X; else Y;` with `Y` in both places.
-  It finds #2245's `CTaskComplexSmartFleePoint::ControlSubTask` form again (the check that it works) and one draft
+  It finds sa_modern#2245's `CTaskComplexSmartFleePoint::ControlSubTask` form again (the check that it works) and one draft
   that moves a long way:
-- `CTaskSimpleFight::ProcessPed` (629920, #254) from 1278 bytes to 905, 12 lines of an aligned diff from 55: the
+- `CTaskSimpleFight::ProcessPed` (629920, sa_modern#254) from 1278 bytes to 905, 12 lines of an aligned diff from 55: the
   mouse-aim arm at the end has its own `m_bIsInControl = false; return false;`. One of the two differences its
   comment had (the inlined `GetAvailableComboSet`'s block and its shared `mov al, 4`) is gone. Left: `currentCombo`
   is worked out ahead of the chainsaw test in the original, and declared there `pPed` (44) goes over a temporary
   (41) and takes ebp. Still a draft.
-- `pluginEnvAtmCopyConstructorCB` (5d9780) and `pluginEnvMatCopyConstructorCB` (5d9600), #225: ch16's reading measured
+- `pluginEnvAtmCopyConstructorCB` (5d9780) and `pluginEnvMatCopyConstructorCB` (5d9600), sa_modern#225: ch16's reading measured
   with a probe (a store of `offsetInObject` after the `memcpy` gives the original's registers), and the two-`memcpy`
   forms tried: they give both parameters the original's registers and then don't merge, as the destination's
   first range takes edi. Comments only.
-- `MainWndProc` (747eb0, #335): case splits don't do it; its first difference is WM_SIZING's loads, which aren't
+- `MainWndProc` (747eb0, sa_modern#335): case splits don't do it; its first difference is WM_SIZING's loads, which aren't
   nodes of the allocator's log. Comment only.
 
 | Function | The range that was short | The split | Do the bytes decide it? |

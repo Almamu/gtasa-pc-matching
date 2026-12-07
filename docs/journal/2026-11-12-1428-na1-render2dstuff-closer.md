@@ -1,6 +1,6 @@
 # 2026-11-12: Render2dStuff closer, SetupVehicleUpgradeFlags left (na1)
 
-**Done:** the draft `Render2dStuff` (53e230, Main.cpp, #161) goes from 532 bytes off to 27. Two changes:
+**Done:** the draft `Render2dStuff` (53e230, Main.cpp, sa_modern#161) goes from 532 bytes off to 27. Two changes:
 
 - The screen scales are written `180.0f * (RsGlobal.screenHeight / 448.0f)`, the constant first and the scale in
   brackets, as docs/symptoms/2026-11-07-1007 found for Frontend.cpp. The draft had `screenHeight * fScale * 180.0f`

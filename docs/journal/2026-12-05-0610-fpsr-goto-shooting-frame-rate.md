@@ -1,6 +1,6 @@
-# 2026-12-05: peds running while shooting fire as often at every frame rate (GTA_FIXES, fpsR, #4956)
+# 2026-12-05: peds running while shooting fire as often at every frame rate (GTA_FIXES, fpsR, sa_modern#4956)
 
-Part of #4427 and #4956, item O10 of fpsO's second static audit of src/Game (#5167's shape: a random chance drawn every
+Part of sa_modern#4427 and sa_modern#4956, item O10 of fpsO's second static audit of src/Game (sa_modern#5167's shape: a random chance drawn every
 frame). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null renderer,
@@ -32,7 +32,7 @@ whole of a 40 s run at 25.)
 steal (`CTaskComplexFleeAnyMeans`) use it.
 
 **The change.** `GOTO_SHOOTING_FIRE_CHANCE_STEP_MS` (40, PC's frame at its 25 fps): the chance is drawn only on a frame
-where the game clock crosses a 40 ms boundary (#5151's and #5167's form), once every 40 ms at any rate. At 25 fps every
+where the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form), once every 40 ms at any rate. At 25 fps every
 frame crosses one, so nothing changes (the same numbers are drawn in the same order).
 
 cl 13 compiles it (`build.py --nonmatching --fixes`). The matching builds don't define `GTA_FIXES`.

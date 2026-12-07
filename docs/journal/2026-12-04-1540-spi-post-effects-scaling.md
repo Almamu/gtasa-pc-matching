@@ -1,4 +1,4 @@
-# 2026-12-04: the heat haze and the underwater ripple scale to the resolution (GTA_FIXES, from SilentPatch, spI, #5007)
+# 2026-12-04: the heat haze and the underwater ripple scale to the resolution (GTA_FIXES, from SilentPatch, spI, sa_modern#5007)
 
 **Done.** SilentPatch's "the heat haze effect now rescales correctly when changing the resolution in-game" and "the
 underwater ripple effect is now consistent across all resolutions" (SilentPatch for GTA SA, MIT, by Silent, used with
@@ -23,4 +23,4 @@ haze for the new resolution (SilentPatch does the same around the four calls of 
 function gets the same lines. The ripple's frequency is divided by the screen's height over 480 (`SCREEN_HEIGHT /
 DEFAULT_SCREEN_HEIGHT`), as SilentPatch does, so at 640 x 480 nothing changes.
 
-**Next.** The other resolution scaling groups of #5007's Visuals list.
+**Next.** The other resolution scaling groups of sa_modern#5007's Visuals list.

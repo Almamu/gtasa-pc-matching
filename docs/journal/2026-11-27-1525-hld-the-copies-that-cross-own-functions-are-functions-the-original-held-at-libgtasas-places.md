@@ -1,4 +1,4 @@
-# 2026-11-27: #3751 (hld) the copies that cross own functions: functions the original held, at libGTASA's places
+# 2026-11-27: sa_modern#3751 (hld) the copies that cross own functions: functions the original held, at libGTASA's places
 
 **Asked (maintainer, 2026-11-27):** the final build comes from the sources and the original tools alone, LINK 7.0
 linking cl's objects as they are. Take cpo's "holds that cross own functions" class (108 copies) and the 101 copies
@@ -33,7 +33,7 @@ that release the hold without moving own functions, `.bss` or count windows.
     the patched one.
   - Every object's `.bss` symbols are in the same order (bssdump, 0 of 473 differ).
 - AEUserRadioTrackManager's InitializeUtrax (ahead of readSaUtraxDat) and TimeCycle's two `mov eax, ecx; ret` names
-  were found here too, but std's #4259 landed the same change first.
+  were found here too, but std's sa_modern#4259 landed the same change first.
 
 ## Method (scratch `~/.cache/gtasa-maintainer/hld/`)
 
@@ -81,7 +81,7 @@ that release the hold without moving own functions, `.bss` or count windows.
   (11-23-0222). A scratch function ahead of it moves it by one copy; three move it by one too. pchc's.
 - **AnimBlendNode, AnimManager, Entity, QuadTree**: precompiled copies (Quaternion.h, AnimBlendHierarchy.h, Placeable.h's
   matrix calls, Rect.h). pchc's.
-- **EventHandler (33)**: vt1's (#4261).
+- **EventHandler (33)**: vt1's (sa_modern#4261).
 - **Game (4), AEUserRadioTrackManager's allocators**: `<std>` rounds, std's.
 - **MemoryMgr (6)**: GetMemorySize, GetBlockSize and GetBlockId wait in the original, and InternalRealloc,
   RegisterMalloc and RegisterFree with them. They'd wait if they called GetHeapBlockFromMemPtr (declared after them),

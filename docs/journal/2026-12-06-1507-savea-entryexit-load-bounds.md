@@ -1,8 +1,8 @@
 # 2026-12-06: ENTRYEXIT's load bounds the stack's depth and the entry exits' indexes (GTA_FIXES)
 
-A memory-safety fix of PC's own code for #4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
+A memory-safety fix of PC's own code for sa_modern#4427: a value from the save used as a count or an index with no test. The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
-**PC.** `CEntryExitManager::Load` reads `ms_entryExitStackPosn` and that many pool indexes into `ms_entryExitStack` (4), then a list of index, flags and link index ended by -1, each index going to `GetSlot` with no test. fixH's #5391 bounded the stack's push and noted the load's count as left. A broken or edited save wrote past the stack and read the pool's flags past their end; a list with no -1 read on past the file.
+**PC.** `CEntryExitManager::Load` reads `ms_entryExitStackPosn` and that many pool indexes into `ms_entryExitStack` (4), then a list of index, flags and link index ended by -1, each index going to `GetSlot` with no test. fixH's sa_modern#5391 bounded the stack's push and noted the load's count as left. A broken or edited save wrote past the stack and read the pool's flags past their end; a list with no -1 read on past the file.
 
 **Fix.** A depth past `ENTRYEXIT_STACK_SIZE` or a stack entry that isn't in the pool fails the load, as a read error does. A listed index past the pool is skipped, a link past it is none, and the list ends where the file does.
 

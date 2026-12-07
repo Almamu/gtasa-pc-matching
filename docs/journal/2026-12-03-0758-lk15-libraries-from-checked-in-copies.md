@@ -1,6 +1,6 @@
-# 2026-12-03: libjpeg and libpng compiled from checked-in copies, no patching at build time (#4817)
+# 2026-12-03: libjpeg and libpng compiled from checked-in copies, no patching at build time (sa_modern#4817)
 
-**Done** (lk15). The last part of #4817: build.py's compiles of libjpeg, libpng and zlib no longer apply
+**Done** (lk15). The last part of sa_modern#4817: build.py's compiles of libjpeg, libpng and zlib no longer apply
 `thirdparty/patches/` in memory. lk3's question, (A) committed patched files or (B) a Python preparation step, had been
 settled in practice by the IDE work: gen-ide.py already wrote whole prepared copies (`ide/jpeg-6b/`,
 `ide/libpng-1.0.12/`) that every IDE's Matching compiles with no Python. Those copies move to one place both builds

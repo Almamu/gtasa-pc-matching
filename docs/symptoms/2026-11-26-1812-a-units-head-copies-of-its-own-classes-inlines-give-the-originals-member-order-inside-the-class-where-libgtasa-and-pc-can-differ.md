@@ -14,22 +14,22 @@ choice, and say in the comment where PC and libGTASA differ. A move inside a cla
 shows +1 only for the members between the old and new places, and +0 after them (gpd). Measured on four landings, with
 the same bytes and link7 unchanged each time:
 
-- **Physical.h** (mbo, #4201). Set/GetIgnoresExplosions go ahead of Set/GetNeverGoStatic: the copies are 5420b0 <
+- **Physical.h** (mbo, sa_modern#4201). Set/GetIgnoresExplosions go ahead of Set/GetNeverGoStatic: the copies are 5420b0 <
   5420c0, and libGTASA has :187-190. The three damage getters go after FlushCollisionRecords: the copies are 5420f0 <
   542100, and libGTASA has :203, then :211-213 (main's Physical.h:135-140 and :181-186). Moving FlushCollisionRecords up
   instead scored the same, but moving the getters down keeps GetMass (libGTASA's :175) ahead of them as libGTASA does.
   Physical's own plus copies went from 15 to 13.
-- **PedIntelligence.h** (mbo, #4201). GetMentalState and AddTaskSecondaryDuck go ahead of FindTaskEventResponseByType.
+- **PedIntelligence.h** (mbo, sa_modern#4201). GetMentalState and AddTaskSecondaryDuck go ahead of FindTaskEventResponseByType.
   The copies run GetMentalState 5fecb0, AddTaskSecondaryDuck 5fecc0, FindTaskEventResponseByType 5fece0,
   FindTaskDefaultByType 5fed10. libGTASA agrees for AddTaskSecondaryDuck (:1328 < :1369), but has GetMentalState at
   :1419, after them. That is a PC/mobile difference the copy forces, and the comment says so (main's
   PedIntelligence.h:910-914). PedIntelligence's own plus copies went from 34 to 32.
-- **GetPedDecisionMakerTypeInGroup** (aud86's lead, gpd, #4204). #4202 had put its body in the class after the FindTask*
+- **GetPedDecisionMakerTypeInGroup** (aud86's lead, gpd, sa_modern#4204). sa_modern#4202 had put its body in the class after the FindTask*
   bodies, and its copy came out after 5fed10. Just ahead of GetMentalState (main's PedIntelligence.h:915), its copy is at
   the original's 5feca0, between `CDecisionMakerTypes::GetEventIndex`'s (5fec90) and GetMentalState's (5fecb0).
   libGTASA has it at :1314, ahead of the FindTask* members (:1368-1372). PedIntelligence's own plus copies went from 25
   to 24 of 291.
-- **IsBopping** (ibp, #4207): a body libGTASA defines in the `.cpp` goes there, and its copy then comes out at its
+- **IsBopping** (ibp, sa_modern#4207): a body libGTASA defines in the `.cpp` goes there, and its copy then comes out at its
   definition (63c8e0; see
   [per-key shifts](2026-11-26-1812-a-header-edit-moves-only-the-count-keys-that-see-it-so-measure-each-key-with-cwprobe-instead-of-assuming-every-reader-shifts-alike.md)).
 
@@ -43,7 +43,7 @@ another function: LeftShoulder2JustDown in GetLookLeft, CycleWeaponLeftJustDown 
 RightShoulder2JustUp in GetLookLeft; LeftShoulder2JustUp in GetLookRight; DPadUpJustUp in NextStationJustUp;
 DPadDownJustUp in LastStationJustUp; SelectJustDown in CycleCameraModeUpJustDown; ButtonSquareJustDown in JumpJustDown.
 LeftShoulder1Down has no clear user. So the nine were probably Pad.h inlines that those functions called and inlined.
-Moving them is +18 symbols in every Pad.h reader, against ControllerConfig's -6..+6 and Stats' -4..+4 after #4202, and
+Moving them is +18 symbols in every Pad.h reader, against ControllerConfig's -6..+6 and Stats' -4..+4 after sa_modern#4202, and
 pay found three more problems: the callers would have to be rewritten to call them, RightStickJustMoved's real tail
 call argues against an inline, and LeftShoulder1Down in the class would lose its 53edb0 copy. They aren't tagged, so
 they're a lead.

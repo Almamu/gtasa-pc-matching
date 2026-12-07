@@ -1,7 +1,7 @@
 # 2026-11-12: RenderWare near-miss drafts under VC6 (nrw1)
 
 **Done**
-- Took the RenderWare drafts scoring at least 0.95 under VC6 that rw14 hadn't claimed (rw14's #1839 took the 1.0000
+- Took the RenderWare drafts scoring at least 0.95 under VC6 that rw14 hadn't claimed (rw14's sa_modern#1839 took the 1.0000
   ones). 13 matched with `/DNONMATCHING` as they were and match out of their `#ifdef`: `RwTextureStreamRead`,
   `RwTextureStreamWrite`, `_rpSkinSplitDataStreamRead/Write`, `_rpMaterialListStreamRead/Write`, `RpWorldPluginAttach`,
   `_rpUVAnimCustomDataStreamRead`, `RpMaterialStreamRead/Write`, `RxPipelineClone`, `RpLightGetConeAngle`,
@@ -17,7 +17,7 @@
 - Brackets round a product before a subtraction moved an integer test's scheduling under VC6, as under cl 13
   (`RtQuatTransformVectors`).
 - `RwEngineOpen` (7f2f70) matched with `EngineOpen` a plain `static` and `memcpy(RwEngineInstance, ...)`, but rw16 had
-  claimed it first; noted on #363 rather than committed.
+  claimed it first; noted on sa_modern#363 rather than committed.
 
 **Left**
 - `_rwTextureOpen` (7f3ea0, 1 byte), `assignindex` (80b5d0, 2): the `RwEngineInstance` + offset `lea` register order.

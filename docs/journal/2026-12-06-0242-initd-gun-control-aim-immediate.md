@@ -1,6 +1,6 @@
-# 2026-12-06: a script's gun task doesn't start aimed by chance (GTA_FIXES, initD, #4427)
+# 2026-12-06: a script's gun task doesn't start aimed by chance (GTA_FIXES, initD, sa_modern#4427)
 
-An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (#4427, initD).
+An uninitialised read in PC's own code, found by a narrowed fill-byte differential of the Linux port (sa_modern#4427, initD).
 The matching builds don't define `GTA_FIXES`, so their bytes are unchanged.
 
 **Found.** In initC's Ammu-Nation run (entered by its marker), the bullet traces of the shooting range's off-screen

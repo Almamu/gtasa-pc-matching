@@ -1,6 +1,6 @@
-# 2026-11-15: the structure gaps #2583's sweep found, read in block terms (shape)
+# 2026-11-15: the structure gaps sa_modern#2583's sweep found, read in block terms (shape)
 
-**Done:** no code changes; notes on three of the four. #2583's loop-shape sweep had flagged 455000 and 45d760 (arms
+**Done:** no code changes; notes on three of the four. sa_modern#2583's loop-shape sweep had flagged 455000 and 45d760 (arms
 laid out late), 5664a0 (extra list walks) and 457410 (a loop through 457bde). 455000 was skipped (claimed and
 released by idadse 4.4 hours earlier).
 

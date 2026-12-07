@@ -1,4 +1,4 @@
-# 2026-11-19: hd64, handlingMgr.cpp's `.data` from source (#2746)
+# 2026-11-19: hd64, handlingMgr.cpp's `.data` from source (sa_modern#2746)
 
 **Done:**
 - **handlingMgr.cpp** defines Android's `HandlingFilename` (`"HANDLING.CFG"`) and `VehicleNames`, its 210 names the

@@ -1,7 +1,7 @@
-# 2026-11-25: #3750 (ord9) RenderWare's VC6 units in the original's definition order
+# 2026-11-25: sa_modern#3750 (ord9) RenderWare's VC6 units in the original's definition order
 
 **Asked:** ord8's census left 12 functions out of place in four RenderWare units built with VC6 (baimage.c 5,
-palquant.c 3, batextur.c 2, bageomet.c 2). ordr (#4113) had found that reorder.py's better orders for them change code.
+palquant.c 3, batextur.c 2, bageomet.c 2). ordr (sa_modern#4113) had found that reorder.py's better orders for them change code.
 Find what VC6 does and what text gives the original's order with the same code.
 
 **VC6's rule, measured with scratch compiles of the four files (try-func.py and the object's symbol order):**

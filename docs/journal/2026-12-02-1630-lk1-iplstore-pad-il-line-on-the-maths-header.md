@@ -1,8 +1,8 @@
-# 2026-12-02: IplStore's Placeable.h copies in place, through a tagged IL-only Pad.h line on the maths header (#4475, #4829)
+# 2026-12-02: IplStore's Placeable.h copies in place, through a tagged IL-only Pad.h line on the maths header (sa_modern#4475, sa_modern#4829)
 
 **Done:**
-- IplStore.cpp reads `../Core/Pad.h` right after IplStore.h. It's tagged FAKEMATCH #4829 (cleanup + ai, sub-issue of
-  #4475).
+- IplStore.cpp reads `../Core/Pad.h` right after IplStore.h. It's tagged FAKEMATCH sa_modern#4829 (cleanup + ai, sub-issue of
+  sa_modern#4475).
 - The unit goes back from PLACEABLE_PCH_UNITS to MATHS_PCH_UNITS (a `.pch` list change under the standing approval,
   listed with its evidence in build.py).
 - IplStore.obj's run now matches the original's: CVector2D(CVector) 404360, CSimpleTransform::GetTranslate 404380,

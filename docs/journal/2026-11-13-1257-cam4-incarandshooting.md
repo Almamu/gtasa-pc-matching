@@ -10,7 +10,7 @@ with it: `pPlayer0`, added for the FOV dot product's x term, and the block round
 
 **Decided.** The written-out vehicle isn't tagged: the reload is in the asm and only a second expression gives it.
 Which of the two lines had it isn't known. `float RotateCam = 0.0f;` declared at its first use, not first in the
-function as Android has it, is tagged (#2239): at Android's place the frame differs (738 bytes). The rest of the
+function as Android has it, is tagged (sa_modern#2239): at Android's place the frame differs (738 bytes). The rest of the
 function's differences from Android are PC's own code (the sticks, the clamps, no pad reset) or operand orders read
 off the asm, as the draft had them.
 

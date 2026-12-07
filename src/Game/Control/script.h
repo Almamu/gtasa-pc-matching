@@ -872,7 +872,7 @@ public:
     static char *CurrentMissionName();
 };
 
-// #4452: the copies' and ReadInt32FromScript's 4 and 2 are the values' sizes in bytes
+// gtasa-windows-matching#32: the copies' and ReadInt32FromScript's 4 and 2 are the values' sizes in bytes
 inline void CopyUnalignedInt32(void *pDest, void *pSrc)
 {
     memcpy(pDest, pSrc, 4);

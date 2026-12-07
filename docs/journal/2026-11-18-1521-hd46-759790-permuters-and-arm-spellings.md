@@ -1,6 +1,6 @@
 # 2026-11-18: hd46, 759790: three permuters and the arms' spellings (notes only)
 
-**Done:** `_TriStripStripTris` (759790, #346) is still a draft at 88 / 36. I ran three permuters side by side for
+**Done:** `_TriStripStripTris` (759790, sa_modern#346) is still a draft at 88 / 36. I ran three permuters side by side for
 about 85 minutes, about 22,000 variants each. The bases were the draft, the pass-top if/else select and the chain
 assigning cacheOffset. The mutations were hd32's natural ones plus hd44's select and `bestSize = 0` moves, scored by
 masked count first and raw count second. I also compiled each spelling of the chain's inner if/elses on all three bases.

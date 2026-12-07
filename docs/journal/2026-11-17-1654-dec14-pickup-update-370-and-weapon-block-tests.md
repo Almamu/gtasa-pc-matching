@@ -16,5 +16,5 @@ rebuilt from this's slot at 457a8c. Ours has pPlayerPed in ebx from 457981 and s
 - `== true` on the bribe arm's IsSphereTouchingVehicle (283);
 - `!= NULL` on GetTaskJetPack and GetPadFromPlayer, and `== true` on IsDisabled and bDoPreRender (all 281).
 
-**Next:** the same requirement as #3064's notes. pPlayerPed's and tv2048's pieces need to end at the 370 test, so that
+**Next:** the same requirement as sa_modern#3064's notes. pPlayerPed's and tv2048's pieces need to end at the 370 test, so that
 370 can take ebx through the weapon block.

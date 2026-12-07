@@ -11,7 +11,7 @@ the original joins. libGTASA's line table puts every inlined Min at Maths.h:215:
 `\tif (v1 < v2)` / `\t\treturn v1;` / `\treturn v2;` (with or without `else`), and only for that shape. A ternary puts all
 its rows on line 215, whether it's written on one line or split over two.
 
-**Try:** nothing in Maths.h yet (FAKEMATCH #2426). Measured on 53dacaa9a with the if form in Maths.h, using try-func
+**Try:** nothing in Maths.h yet (FAKEMATCH sa_modern#2426). Measured on 53dacaa9a with the if form in Maths.h, using try-func
 --all with and without /DNONMATCHING and mrank's masked counts:
 - Drafts: `CTimer::UpdateVariables` (5618d0) matches with Android's `SetTimeStep(CMaths::Min(..., 3.0f))`. Min alone
   is enough. `ComputeEntityBoundingBoxCornersUncached` (5f1fa0) goes from 186 to 41 (142 with Min alone), and
@@ -27,7 +27,7 @@ its rows on line 215, whether it's written on one line or split over two.
   `Max(step, 1.0f)` turns the compare round) and 6e6ef0 (the Max result stays on the x87 stack for `fld k; fmul st(1)`
   where the original does `fmul k`). Both are Max sites, and Min alone leaves them matching. The rest are operand-order
   ties after the change in the count of temporaries: 429a70, 6ace70 and 6b1880 (these two match with `MIN` at one
-  Android `CMaths::Min`, lines 5016 and 8082, which Android doesn't back), and 6f86a0 (FAKEMATCH #2323's count: 13 bytes
+  Android `CMaths::Min`, lines 5016 and 8082, which Android doesn't back), and 6f86a0 (FAKEMATCH sa_modern#2323's count: 13 bytes
   at best with 0 to 7 probe locals, with or without the three reference locals).
 
 With Min alone, 5 matched functions break (429a70, 55a780, 6ace70, 6b1880, 6f86a0), but that isn't the original's

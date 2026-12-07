@@ -1,6 +1,6 @@
-# 2026-12-02: RenderWare's archives by LIB.EXE from checked-in response files (lk3, #4817, first part)
+# 2026-12-02: RenderWare's archives by LIB.EXE from checked-in response files (lk3, sa_modern#4817, first part)
 
-Part of #3736 (lk2's inventory, items 4 and 5), on #4816's link/gta_sa.rsp. LINK's matching link built RenderWare's
+Part of sa_modern#3736 (lk2's inventory, items 4 and 5), on sa_modern#4816's link/gta_sa.rsp. LINK's matching link built RenderWare's
 13 archives with archives.py from config/archives.csv at every link.
 
 **Done:**
@@ -20,9 +20,9 @@ same bytes as before (f266d2df..., 1f6afc80...), also with `--compiled build/src
 are diffs (thirdparty/patches/*/*.patch) applied in memory, which neither NMAKE nor any of the original's tools can
 apply. Makefile rules need the patched files on disk: either full patched copies of the 7 .c and 2 .h files committed
 next to the diffs (thirdparty/ stays upstream's), or keeping libsource.py's patch step as a preparation step. Asked
-on #4817.
+on sa_modern#4817.
 
-**Rebased onto main by lk4 (after #4826):** cherry-picked unchanged, plus one fix main needed: #4837 quoted the CRT's
+**Rebased onto main by lk4 (after sa_modern#4826):** cherry-picked unchanged, plus one fix main needed: sa_modern#4837 quoted the CRT's
 `/LIBPATH`, and `derive_response` took the quote for the drive letter (`/LIBPATH:..\..\:\home\...`), so
 `--check-response` and `--nonmatching --check` failed on main; it strips the quotes now. LINK's compact and normal
 exes are main's bytes (f82681eb..., 5c577cad...), and its report is main's.

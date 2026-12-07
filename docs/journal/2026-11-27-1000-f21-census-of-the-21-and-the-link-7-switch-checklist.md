@@ -1,28 +1,28 @@
-# 2026-11-27: #3750/#3736 (f21) census of the 21, two placed, and what the LINK 7.0 switch needs
+# 2026-11-27: sa_modern#3750/#3736 (f21) census of the 21, two placed, and what the LINK 7.0 switch needs
 
 **Asked (maintainer, 2026-11-27):** the IDE builds' Matching configuration linked by LINK 7.0, i.e.
 `LINK7_BY_DEFAULT = True`. Census the 21 own functions `link7.py --compare` puts out of place, land what an allowed
 change places, say exactly what each of the rest would need, and prepare (not make) the switch.
 
 **Answer:**
-- **21 → 18** own functions out of place (14 → 12 objects), by two config pull requests, both merged: #4237 names
-  text.cpp's four byte-identical twins in cl's emission order (2), and #4236 makes the empty sub_452F90
+- **21 → 18** own functions out of place (14 → 12 objects), by two config pull requests, both merged: sa_modern#4237 names
+  text.cpp's four byte-identical twins in cl's emission order (2), and sa_modern#4236 makes the empty sub_452F90
   pedpath.cpp's first definition (1). Their journals are 2026-11-27-0920-f21-* and -0930-f21-*. LINK's `.text` bytes
   in place go from 89.83% to 90.26%.
 - **None of the other 18 has an allowed lever.** Six wait on the precompiled header, ten are the original's own holds
   with no text that gives them, and two are the maintainer's calls (below).
-- **#3750 at 0 wouldn't be the switch.** LINK lays out each object's inline copies in cl's order too, and about 1,050
+- **sa_modern#3750 at 0 wouldn't be the switch.** LINK lays out each object's inline copies in cl's order too, and about 1,050
   of those are out of place (l7r, cpo). `build.py --link7` on this tree runs cleanly and doesn't match (477,296 bytes
   differ). Linked with the order emulated (each object's section table in config's order, `--emulate-order`), both
   exes match today.
 
-**Baseline:** origin/main 2a48fd971 (21 of 11736 in 14 of 473), then the same tree with #4236 and #4237 (= main
+**Baseline:** origin/main 2a48fd971 (21 of 11736 in 14 of 473), then the same tree with sa_modern#4236 and sa_modern#4237 (= main
 cd72e873c): build.py `matches` (23343eaae1b8ec10), 18 of 11736 in 12 objects.
 
 ## The 18
 
 ord8's census.py gives the same 18 in the same 12 objects as link7.py. The causes are from cen2, hlb, w7, wnt, uk3 and
-l7r (#3750, #3736), each re-read against the tree; none changed.
+l7r (sa_modern#3750, sa_modern#3736), each re-read against the tree; none changed.
 
 | unit | function (original's address) | kind | what it would need |
 |-|-|-|-|
@@ -37,7 +37,7 @@ l7r (#3750, #3736), each re-read against the tree; none changed.
 | AECollisionAudioEntity.cpp | ReportWaterSplash(CPhysical*) 4dae40 | Magnitude's R2 record; the original held it too (its `.rdata` literal order; DWARF call_line 532) | libGTASA's order plus a hold on PlayBulletHitCollisionSound that nothing gives (uk3) |
 | StencilShadows.cpp | GetStencilShadowDistSq 711160, ...DistSq2 7111f0 | Magnitude's R2 record (binding) and TransformIntoWorldSpace's `.pch` gap | Init, Shutdown and RenderStencilShadows held in the original: three holds, no text (uk3) |
 | Wanted.cpp | WorkOutPolicePresence 5625f0 | libGTASA's order places it only if ClearWantedLevelAndGoOnParole, IsClosestCop and ComputePursuitCopToDisplace wait a pass (w7) | **maintainer:** wnt's fitted order plus an unbacked `#include "Placeable.h"` gives 1 → 0 (zsrv's `fm/wnt/Wanted.e2.cpp`) |
-| PlayerPed.cpp | nullsub_409 60b640 | an empty function in pass 2 (between LOSBlockedBetweenPeds and Compute3rdPersonMouseTarget) | **maintainer:** only a dead call holds it (h0: `LOSBlockedBetweenPeds(NULL, NULL)` gives 0 of 68), #4216's K question |
+| PlayerPed.cpp | nullsub_409 60b640 | an empty function in pass 2 (between LOSBlockedBetweenPeds and Compute3rdPersonMouseTarget) | **maintainer:** only a dead call holds it (h0: `LOSBlockedBetweenPeds(NULL, NULL)` gives 0 of 68), gtasa-windows-matching#18's K question |
 
 For nullsub_409, f21 checked two more things. Nothing in the exe refers to 60b640: there's no pointer to it, and no
 `call` or `jmp` rel32 in `.text`. libGTASA has six PlayerPed.cpp functions that PC lacks between
@@ -89,7 +89,7 @@ So the tools run end to end. What's missing is the objects' order: about 1,050 c
   - `link7.py --matching` to accept it (it refuses `--emulate-*` today);
   - `raw_object`'s `--compiled` branch to permute an IDE's objects too. Today it returns `compiled[stem]` before the
     emulation, so the IDE's Matching wouldn't match without that;
-  - the docs to say the order is still emulated, so #3750 stays open as a source goal.
+  - the docs to say the order is still emulated, so sa_modern#3750 stays open as a source goal.
 
 **Not needed for the flip:** check-relocation.py (ld's moved link), data-coverage.py and the map readers. sw showed
 they read the same build/obj/gta_sa.map after either link.

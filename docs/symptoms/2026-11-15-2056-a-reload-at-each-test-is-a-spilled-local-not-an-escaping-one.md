@@ -6,7 +6,7 @@ Family: locals
 
 **Symptom:** the original reads a local flag from its stack slot at every test (`mov al, [esp+11h]; test al, al`), even
 at two tests with no store or call between them, where the draft keeps it in a register over part of the function. It
-looks as if the flag's address escapes (#2623) or something could write it between the tests.
+looks as if the flag's address escapes (sa_modern#2623) or something could write it between the tests.
 
 **Try:** check the escape first: libGTASA's DWARF location list (a register or const-value list means Android's text
 never takes the address) and the type (`volatile` shows in the DWARF). An escaping local doesn't give that pattern

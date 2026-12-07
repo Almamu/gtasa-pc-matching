@@ -17,11 +17,11 @@ slot, reloaded from the stack); reading it again from the global right after the
 reload from the global and no slot.
 
 **Try:** the local copy, plus a re-read past the pressure if the original reloads from the global there. In 4caea0
-`D3D9RasterClearGeneric` this (with a goto, a volatile read and a two-local numbering pad, FAKEMATCH #2726) took it
+`D3D9RasterClearGeneric` this (with a goto, a volatile read and a two-local numbering pad, FAKEMATCH sa_modern#2726) took it
 from 54 sequence lines to an exact match; without the re-read it was 87 lines off. Read the colour log's `dropped`
 line for the global and its piece weights first (ida/constsplit's splithook.py and lineage.py show the cuts).
 
-Where nothing presses on the registers, the copy can be free. dwl (#3788) gave both `drawPlateTextEE`s Android's
+Where nothing presses on the registers, the copy can be free. dwl (sa_modern#3788) gave both `drawPlateTextEE`s Android's
 `uint8 *pCharset = pLockedCharsetRaster;` (the DWARF's 932 and 1474) in place of reading the file static at each use
 (CustomCarPlateMgr.cpp:397, CustomRoadsignMgr.cpp:924), with the same bytes at 6fdd70 and 6feb70 (renderLicenseplateText and renderRoadsignText, which inline them). So when the DWARF
 has the copy, try it: it costs nothing where it changes no range, and try-func says which case you're in.

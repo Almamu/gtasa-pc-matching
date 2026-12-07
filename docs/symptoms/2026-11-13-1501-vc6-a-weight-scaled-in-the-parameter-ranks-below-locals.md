@@ -12,4 +12,4 @@ later has the higher number.
 **Try:** scale the parameter in place (`scale *= 255.0f;` where the draft had `scaleK = scale * 255.0f;`). Parameters
 are numbered below locals ($3 here against $10), so its product now ranks below the other weight's in every sum, and the
 slot is the parameter's own. `_rpD3D9VertexDeclarationInstV3dMorph` (753b60) went from 60 to 12 bytes this way (then
-matched with three x-blend brackets, FAKEMATCH #2265).
+matched with three x-blend brackets, FAKEMATCH sa_modern#2265).

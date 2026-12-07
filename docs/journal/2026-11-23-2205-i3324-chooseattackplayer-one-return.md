@@ -1,6 +1,6 @@
 # 2026-11-23: i3324, CTaskSimpleFight::ChooseAttackPlayer returns once
 
-**Job:** apply fmo3's form for #3818's ChooseAttackPlayer (624710) tag, posted on #3818, and re-measure.
+**Job:** apply fmo3's form for sa_modern#3818's ChooseAttackPlayer (624710) tag, posted on sa_modern#3818, and re-measure.
 
 - *The form.* libGTASA's epilogue is on 1647:2, the one-tab `return nChosenMove;` at the end, which under r15c means a
   single return statement (fmo2's rule: two or more put the epilogue on the `}`). The ground-target arm, where

@@ -4,7 +4,7 @@ Folded into docs/decompiling.md#count-fragile-functions on 2026-11-15.
 
 Family: locals
 
-**Symptom:** `CCover::Update` (6997e0, #269) matches with 26 or more dead `int zzN = 0;` locals and not with 0 to 25
+**Symptom:** `CCover::Update` (6997e0, sa_modern#269) matches with 26 or more dead `int zzN = 0;` locals and not with 0 to 25
 ([2026-11-12-1540](2026-11-12-1540-valued-locals-sweeps-need-0-to-63-and-can-be-a-threshold.md)). The function's /FAs
 listing shows why it's a threshold. Its C2 temporaries (`tv<n> = -32`) start at:
 

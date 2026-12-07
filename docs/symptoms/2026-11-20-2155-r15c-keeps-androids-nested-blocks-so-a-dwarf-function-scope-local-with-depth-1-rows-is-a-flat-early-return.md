@@ -6,11 +6,11 @@ Family: flow
 the blocks, and libGTASA's DWARF has those locals directly under the subprogram. It looks like a scope detail clang
 might have dropped.
 
-**Try:** compile Android's file unmodified with r15c and compare scopes first (`dwcmp --scopes`). nst2 (#3630) did that
+**Try:** compile Android's file unmodified with r15c and compare scopes first (`dwcmp --scopes`). nst2 (sa_modern#3630) did that
 for the 44 functions dmp2 had flagged: in 38 r15c kept Android's block, so libGTASA's function scope is evidence of
 another structure, and in 6 Android's text already gave libGTASA's scopes (dmp2's text parser had over-flagged them).
 Then read the rows' depth: the tests and the statements after them at depth 1 mean the original returned early and went
-on flat. `CPlayerRelationshipRecorder::RecordRelationshipWithPlayer` (PlayerRelationships.cpp, dmp2 #3625): Android's
+on flat. `CPlayerRelationshipRecorder::RecordRelationshipWithPlayer` (PlayerRelationships.cpp, dmp2 sa_modern#3625): Android's
 nested text gives three lexical blocks libGTASA lacks, and this gives its code and every scope:
 
 ```cpp
@@ -37,7 +37,7 @@ two pointers on one line; the rows' depth tells them apart. `CEntity::RegisterRe
 (CReferences::pEmptyList == NULL)` blocks (tests at 248:5, 265:5, 283:5, their loops at depth 2), not Android's outer
 `if` with nested ones. cl 13 gave the flat form the same bytes in 29 of 30; `CPedGroupIntelligence::AddEvent` is 72
 bytes off at +12 without our `else` (cl keeps the first test's return copy only with it), and
-`CWanted::CanCopJoinPursuit`'s pCopToBeDisplaced in a block 6 bytes off (dmp2): both cl-needs-ours on #3403.
+`CWanted::CanCopJoinPursuit`'s pCopToBeDisplaced in a block 6 bytes off (dmp2): both cl-needs-ours on sa_modern#3403.
 
 Depth needs the file's indent: libGTASA's TaskManager.cpp is 4-space with `if(` (AddSubTasks' 306:5/28 and 313:41), and
 a macro call's row at the macro name's column (TaskGangs.cpp's REGISTER_REFERENCE 4852:2,
@@ -49,7 +49,7 @@ NULL` both the load and the branch are at the condition's first column (LoadZone
 The opposite reading, a block round the rest of a body, is
 [11-14-0233](2026-11-14-0233-a-dwarf-lexical-block-round-the-rest-of-a-body-is-an-if-not-an-early-return.md).
 
-**In a loop, the early exit is a `continue` (erf, #3805).** erf's scan (`fm/erf/scan.py`, see
+**In a loop, the early exit is a `continue` (erf, sa_modern#3805).** erf's scan (`fm/erf/scan.py`, see
 [11-20-1528](2026-11-20-1528-cl-keeps-the-block-order-of-if-x-return-a-else-and-changes-it-for-the-inverted-form.md))
 lists the other direction too: ours deeper, inside an `if (...) {` body (45 functions). Two landed, same bytes.
 `CAnimBlendAssocGroup::CreateAssociations(const char *)` (4ce220) has `pClump` (117) beside `pModelInfo` (106) in the
@@ -70,7 +70,7 @@ with the count still on both paths, as cl needs (AnimBlendAssocGroup.cpp:80-86).
 (54f560), `pLink` (552) at function scope, became `if (m_pMat) return;` and the flat body; its test's sense came from
 the row's one column
 ([11-20-1705](2026-11-20-1705-a-null-tests-spelling-shows-in-where-the-pointers-load-sits-on-the-if-line.md)). erf2
-(#3811) went through the rest of the 45 and landed none: most had body rows already at our depth (the DWARF was
+(sa_modern#3811) went through the rest of the 45 and landed none: most had body rows already at our depth (the DWARF was
 shallower only because LLVM drops a block that holds no variable), mixed offsets or mobile bodies. erf's lead
 `CTaskInteriorSitInChair::ProcessPed` (676d30) went the other way, into `if (pInteriorGroup) { ... }`, with its two
 `&&` tests split into nested ifs by rows 1167/1170 and 1207/1209.
@@ -84,6 +84,6 @@ declaration. So `CLink<CCollisionData *> *pLink;` went to the top and both arms 
 `ClearSpaceForMissionEntity`, `CRope::Update`, `CObject::CObject(CDummy *)`, `DoSunGlare` and
 `CTaskComplexKillCriminal::CreateFirstSubTask` (68dc60) they were already at our depth, and only the variable trees
 differed. erf2's two leads where cl may need ours: `CTaskComplexEnterCar::GetCameraAvoidVehicle` (63a690,
-TaskCar.cpp:224; two early null returns at 1981/1984, a switch at 1990:2 and a return at depth 2, 2006:10, where #2085
+TaskCar.cpp:224; two early null returns at 1981/1984, a switch at 1990:2 and a return at depth 2, 2006:10, where sa_modern#2085
 measured early returns and a switch as differing) and `CTaskComplexUseMobilePhone::MakeAbortable` (634930,
 TaskBasic.cpp:2697; `rt` at function scope with const 0, 5950:20 `rt = ...`, 5961 a plain `if(`).

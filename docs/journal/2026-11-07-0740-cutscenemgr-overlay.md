@@ -1,7 +1,7 @@
 # 2026-11-07: CutsceneMgr_overlay.cpp from source
 
-#106. All 28 of the chunk's own functions still in asm match (`RemoveEverythingBecauseCutsceneDoesntFitInMemory` and
-`LoadEverythingBecauseCutsceneDeletedAllOfIt` were already matched in `CutsceneMgr.cpp` by #509), plus 12 inline copies
+sa_modern#106. All 28 of the chunk's own functions still in asm match (`RemoveEverythingBecauseCutsceneDoesntFitInMemory` and
+`LoadEverythingBecauseCutsceneDeletedAllOfIt` were already matched in `CutsceneMgr.cpp` by sa_modern#509), plus 12 inline copies
 filed under `credits_overlay.cpp`.
 
 **Done**
@@ -13,7 +13,7 @@ filed under `credits_overlay.cpp`.
   `AttachObjectToBone` (inlined in `LoadCutsceneData_loading`), `sub_5B04B0` `AttachObjectToParent` and
   `CCutscene__getCutSceneTimeInMS` `GetCutsceneTimeInMilleseconds`.
 - `sub_5B1980`, `sub_5B1990` and `sub_5B19B0`, filed here, are `CutsceneObject.cpp`'s inline copies, and were accepted from it.
-  `sub_5AF900`..`sub_5AFA40`, filed under `credits_overlay.cpp` (#160, which said they're this file's), are this file's, and
+  `sub_5AF900`..`sub_5AFA40`, filed under `credits_overlay.cpp` (sa_modern#160, which said they're this file's), are this file's, and
   were accepted from it.
 
 **Learned**
@@ -28,9 +28,9 @@ filed under `credits_overlay.cpp`.
 
 **Decided**
 
-- `ms_cutsceneAssociations` isn't defined, as it has a constructor and destructor (PR #548's rule).
-- `LoadCutsceneData_preload` has two FAKEMATCHes, both in #887: `UInt8` casts for the upper-casing's unsigned compare (as
-  #619), and an `else bFoundExtraCol = false;`.
+- `ms_cutsceneAssociations` isn't defined, as it has a constructor and destructor (PR sa_modern#548's rule).
+- `LoadCutsceneData_preload` has two FAKEMATCHes, both in sa_modern#887: `UInt8` casts for the upper-casing's unsigned compare (as
+  sa_modern#619), and an `else bFoundExtraCol = false;`.
 
 **Next**
 

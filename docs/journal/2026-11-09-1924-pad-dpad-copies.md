@@ -5,6 +5,6 @@ so they're recorded there with no new source: `CPad::DPadRightJustDown` (4410e0)
 `DPadDownJustDown` (53eea0) and `DPadLeftJustDown` (53eee0).
 
 **Learned:** their labels (`CPad__DPadUpJustDown`) aren't read by `c++filt`, which is why earlier scans missed them
-(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in #1326).
+(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in sa_modern#1326).
 
 **Left:** the rest of #38, as before.

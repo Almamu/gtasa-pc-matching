@@ -2,7 +2,7 @@
 
 **Done.** `D3D9WorldSectorDefaultInstanceCallback` (75e5e0) matches rpworld.lib's nodeD3D9WorldSectorAllInOne.obj
 (the exe's bytes). Its five vertex-declaration calls each read their source pointer into a local ahead of the call, as
-the pre-light block already did with `color`. One invented part is tagged FAKEMATCH (#2852): the positions' local has
+the pre-light block already did with `color`. One invented part is tagged FAKEMATCH (sa_modern#2852): the positions' local has
 a `{ }` block of its own. A function-scope `pos` assigned again before the tangents' call gives the same bytes, so the
 bytes don't fix its scope.
 

@@ -1,7 +1,7 @@
-# 2026-12-05: (numA) the camera's look controls' numbers named (#4452)
+# 2026-12-05: (numA) the camera's look controls' numbers named (gtasa-windows-matching#32)
 
-Camera.cpp still had the most counted literals after num4's #5003, which took its integers and left the floats to the
-file's tuning comment (#4974-#4978). This takes the floats that carry one meaning across the look controls: the
+Camera.cpp still had the most counted literals after num4's sa_modern#5003, which took its integers and left the floats to the
+file's tuning comment (sa_modern#4974-#4978). This takes the floats that carry one meaning across the look controls: the
 first-person, sniper, aiming and follow cameras' stick, mouse and zoom code, and CamControl's zoom smoothing.
 
 ## Done

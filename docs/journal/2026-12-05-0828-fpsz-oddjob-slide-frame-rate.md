@@ -1,6 +1,6 @@
-# 2026-12-05: the odd-job message slides in and out as fast at every frame rate (GTA_FIXES, fpsZ, #4956)
+# 2026-12-05: the odd-job message slides in and out as fast at every frame rate (GTA_FIXES, fpsZ, sa_modern#4956)
 
-Part of #4427 and #4956, item X32 of fpsX's audit of the HUD code (the list is on #4956). The reference for these fixes
+Part of sa_modern#4427 and sa_modern#4956, item X32 of fpsX's audit of the HUD code (the list is on sa_modern#4956). The reference for these fixes
 is 25 fps.
 
 **The slide.** `CHud::DrawOddJobMessage`'s row `BIG_MESSAGE_6`, one of the odd-job messages, slides in
@@ -22,6 +22,6 @@ and from the start of the slide out to the rest:
 | 300 fps | 0.103 / 0.043 s | 1.196 / 0.510 s |
 | uncapped | 0.009 / 0.004 s | 1.192 / 0.510 s |
 
-**The change.** Under `#if defined(GTA_FIXES)`, by #5137's rules: the share kept a frame (5/6 in, 4/5 out) is a factor
+**The change.** Under `#if defined(GTA_FIXES)`, by sa_modern#5137's rules: the share kept a frame (5/6 in, 4/5 out) is a factor
 a time step of its square root (`CMaths::Pow(..., CTimer::GetTimeStep())`), and the 40 and 30 steps are 20 and 15 a time
 step (a 25 fps frame being 2.0 of time step). At 25 fps the arithmetic is PC's up to the float's last bit.

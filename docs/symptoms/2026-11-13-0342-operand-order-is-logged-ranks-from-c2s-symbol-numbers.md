@@ -14,5 +14,5 @@ the drafts it explained: IsApproachable (5ea220)'s fDot z product loads `w.z` (`
 original loads `n.z` first, so the original's `w.z` had a lower number; PlayerControlFighter (687530)'s squared
 components `$616`, `$709`, `$711` hash to `e730`, `0a10`, `0ad0` after wrapping at 16 bits, hence x, z, y; FightHitCar
 (61d0b0)'s mass is read through a pointer and goes last at `lower` unless bracketed (a `paren` the lowering leaves
-alone, #2055). Check which of a kind (constant, single, computed), the pointer swap or the numbers decides it before
+alone, sa_modern#2055). Check which of a kind (constant, single, computed), the pointer swap or the numbers decides it before
 reordering statements.

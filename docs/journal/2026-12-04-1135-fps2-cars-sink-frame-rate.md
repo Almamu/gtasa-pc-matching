@@ -1,6 +1,6 @@
-# 2026-12-04: a car in the water floats as long at every frame rate (GTA_FIXES, fps2, #4956)
+# 2026-12-04: a car in the water floats as long at every frame rate (GTA_FIXES, fps2, sa_modern#4956)
 
-Part of #4427, found here while following #4956's "deep diving and surfacing": no player report on the list, but a
+Part of sa_modern#4427, found here while following sa_modern#4956's "deep diving and surfacing": no player report on the list, but a
 car driven into the sea goes straight down at high frame rates. The reference for these fixes is 25 fps (the user's
 choice).
 

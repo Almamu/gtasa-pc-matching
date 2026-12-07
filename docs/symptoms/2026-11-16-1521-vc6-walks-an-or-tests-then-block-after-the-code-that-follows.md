@@ -14,7 +14,7 @@ walked.
 flag (`badVersion = (a) || (b); if (badVersion)`), and tag it. An inlined static helper returning the `||`, or
 `if ((a || b) != FALSE)`, give the same bytes; an else-if after the test before it doesn't (fm-2864). A `goto` into the second of two single-comparison ifs gives the same bytes.
 Two plain ifs, one per comparison, walk two blocks and take two turns. In PlaneSectorStreamRead (763310, FAKEMATCH
-#2864) each of the four subtree arms needed its bad-version RWERROR walked between the version test and the read
+gtasa-windows-matching#11) each of the four subtree arms needed its bad-version RWERROR walked between the version test and the read
 (`lea eax, &version`, then the error block's `lea ecx`, then the flags push in edx). That took it from 71 lines to 53,
 and the subtree tests written in the arms to 29. The rest was asm22's empty then-arm in the left world arm's test,
 which keeps that arm's store and test out of the left plane arm's tail (`jne right; jmp fail`). With both, it matches.

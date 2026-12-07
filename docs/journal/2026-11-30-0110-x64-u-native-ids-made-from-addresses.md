@@ -1,4 +1,4 @@
-# 2026-11-30: u_native and s_native, and the ids the game makes from addresses (#4421)
+# 2026-11-30: u_native and s_native, and the ids the game makes from addresses (sa_modern#4421)
 
 **Done:** dma.h has Android's `u_native` and `s_native` (its OSWrapper/arch64define.h): `uintptr_t`/`intptr_t` under
 `GTA_PORT`, and macros for `UInt32`/`Int32` otherwise. The ids the game makes from an address (`(UInt32)this +
@@ -16,5 +16,5 @@ go from 226 to 86. Android keeps `UpdateCoronaCoors(UInt32 ID)` while the corona
 64-bit build an update would never find its corona; the port widens it too (no matching change: both are `UInt32` to
 cl). script3.cpp's `UniqueID` stays `UInt32`, as Android's: a truncated id that every frame makes the same way.
 
-**Next:** class B of #4421's inventory (pointers kept in 32-bit slots: CFileMgr's ids, RenderWare callback data,
+**Next:** class B of sa_modern#4421's inventory (pointers kept in 32-bit slots: CFileMgr's ids, RenderWare callback data,
 VehicleModelInfo's stored materials).

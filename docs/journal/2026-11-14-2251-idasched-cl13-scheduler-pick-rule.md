@@ -11,7 +11,7 @@ CTrailer::SetupSuspensionLines and left notes in their drafts.
 In short: priorities are fixed before issuing; the ready list is priority first, block order second, nothing else; each
 cycle takes at most one integer-or-pseudo node and one x87 node, walking the list from the top again after every pick,
 and they come out in priority order; costly instructions (`fdiv`, `imul`, `movzx`) hold their unit for a few cycles.
-A `#615` bracket node is on the INTEGER unit. None of the three drafts is a tie: 70e1c0 and 70e2d0 need other
+A `sa_modern#615` bracket node is on the INTEGER unit. None of the three drafts is a tie: 70e1c0 and 70e2d0 need other
 dependence edges in the original (four priority nudges reproduce 70e1c0's whole region, so the graph itself differs),
 and 6cf1a0's store crosses a jump, which no region does.
 

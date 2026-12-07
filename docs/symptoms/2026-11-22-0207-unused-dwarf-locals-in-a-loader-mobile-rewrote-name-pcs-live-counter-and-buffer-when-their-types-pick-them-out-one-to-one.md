@@ -8,7 +8,7 @@ ours has a counter and a buffer with other names and types. `CKeyArray::Load` (6
 the DWARF has `C`, `SizeRead` and `CharacterFromFile` (95-97), none of them read by mobile's one-call body.
 
 **Try:** take the DWARF's names and types for PC's live locals, provided each type matches one PC local and no other.
-Mobile kept the declarations and dropped the loop. spl3 (#3768) found this with dwl.py, which reads the DWARF without a
+Mobile kept the declarations and dropped the loop. spl3 (sa_modern#3768) found this with dwl.py, which reads the DWARF without a
 splice
 ([11-21-1436](2026-11-21-1436-a-function-no-sweep-could-splice-is-invisible-to-every-re-sweeps-new-items-so-list-the-never-compared-ones-and-open-them-with-a-view-struct-prelude.md)).
 It landed three loaders with the same bytes: `CKeyArray::Load` (text.cpp:41-45), `CData::Load` (69f5d0, DWARF 410-412,

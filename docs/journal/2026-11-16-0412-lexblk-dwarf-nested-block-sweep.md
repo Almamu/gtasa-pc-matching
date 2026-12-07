@@ -1,6 +1,6 @@
 # lexblk: libGTASA's lexical blocks against the game drafts and frame FAKEMATCHes
 
-A sweep for #2763's lever (a DWARF lexical block that starts after an inlined call or a statement of its own `if` body
+A sweep for sa_modern#2763's lever (a DWARF lexical block that starts after an inlined call or a statement of its own `if` body
 is a nested `{ }` Android's text dropped, and it keeps initialiser temporaries out of escaping locals' slots). No draft
 or frame FAKEMATCH has one this text lacks: every block the DWARF has is in this text already, or the function is
 PC-only. One matched function, Process_DW_HeliChaseCam (51a740), gets its block (below).
@@ -22,9 +22,9 @@ scheduled into the block.
   42de80, 70a960, 6ee5a0, 6e1a60, 58a330, 45f380, and the fleet's (575130, 457410, 40c6b0, 6513a0, 714650, 5d9900,
   6d85f0, 4dfe30, 46b460).
 - Every function with a FAKEMATCH tag in src/Game that has a libGTASA copy (156), through the same check; the frame
-  ones by hand: #2552 (ProcessBuoyancy's splash block is compiled out on Android, so the DWARF has nothing there),
-  #2748 (ProcessLookAroundCam is PC-only), #2739 and #2155 (the blocks are the text's), #1067, #2712, #2658, #2197,
-  #2514, #2238, #2101, #614, #1273 (no nested block missing).
+  ones by hand: sa_modern#2552 (ProcessBuoyancy's splash block is compiled out on Android, so the DWARF has nothing there),
+  gtasa-windows-matching#8 (ProcessLookAroundCam is PC-only), sa_modern#2739 and sa_modern#2155 (the blocks are the text's), sa_modern#1067, sa_modern#2712, sa_modern#2658, sa_modern#2197,
+  sa_modern#2514, sa_modern#2238, sa_modern#2101, sa_modern#614, sa_modern#1273 (no nested block missing).
 - 4c8e60 (claimed on #96): the extra-atomic arm's DWARF-only `RpAtomic *pAtomic1` changes nothing (155 bytes), and
   Android's form without the draft's vecPos locals is 891. Noted in the draft.
 
@@ -32,7 +32,7 @@ scheduled into the block.
 
 In the collision slow-down `if`, libGTASA's block holding `CVector d` starts at d's own subtraction, after the
 `gTimeSlowTime-- < 0` test (the body's earlier statements are outside it; its statics are listed at function level by
-this clang), so d sat in a `{ }` of its own. Added: the function still matches, in the build. FAKEMATCH #2103's
+this clang), so d sat in a `{ }` of its own. Added: the function still matches, in the build. FAKEMATCH sa_modern#2103's
 bracket round src.x's lerp is still needed with it (14 bytes without).
 
 Scripts, kept outside the repo in helpers/lexblk (bstart.py: per-block "what falls into it", cmp.py: each DWARF

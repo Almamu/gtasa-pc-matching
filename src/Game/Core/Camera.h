@@ -303,7 +303,7 @@ public:
     CVector SourceBeforeLookBehind;  // 0x1a8
     CVector Up;  // 0x1b4
     CVector m_arrPreviousVectors[2];  // 0x1c0
-    // the target history's 4 entries, Android's literal, as are CCamera's 3 CCams below (#4452)
+    // the target history's 4 entries, Android's literal, as are CCamera's 3 CCams below (gtasa-windows-matching#32)
     CVector m_aTargetHistoryPos[4];  // 0x1d8
     uint32 m_nTargetHistoryTime[4];  // 0x208
     int32 m_nCurrentHistoryPoints;  // 0x218
@@ -408,14 +408,14 @@ public:
     CEntity *Get_TwoPlayer_AimVector(CVector &vecFront);
     bool Process_DW_DogFightCam(bool bCheckValid);
     bool Process_DW_FishCam(bool bCheckValid);
-    // Was FAKEMATCH #2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
+    // Was FAKEMATCH sa_modern#2909; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on gtasa-windows-matching#16.
     // PC's empty stubs at 50e290-50e3d0, between CCam's members, as CCam members with their
     // placeholder names and int32 parameters for their pops: nothing in the exe refers to them, so their names and
     // parameters are unknown, and some may be the DWARF members above that nothing defines (Process_Circle,
     // Process_Debug, ...), which would make these declarations a pad of their cost (n + 1 each, 59 in all). 50e3c0, the
     // only `ret 0Ch` stub, is taken for ProcessBetaForCar, the only three-argument one; 50e330 (`ret 8`, three
     // candidates) stays a free function. The count is what holds the count-fragile functions (the full list is crU's,
-    // #3697: docs/symptoms/2026-11-21-1049-*) with nullsub_367 and IsThrowWeapon declared
+    // sa_modern#3697: docs/symptoms/2026-11-21-1049-*) with nullsub_367 and IsThrowWeapon declared
     // (docs/symptoms/2026-11-17-0300-*)
     void nullsub_292(int32, int32, int32, int32);
     void nullsub_293(int32, int32, int32, int32);
@@ -458,7 +458,7 @@ public:
 
 // the mouse's horizontal speed's range, from Android's (camera.h:57 and 59 in its DWARF): PC's code loads them from memory.
 // MIN_HORIZONTAL_ACCEL is defined from MAX_HORIZ_MOUSE_ACCEL, which cl doesn't fold, so every file that includes this works
-// it out when the game starts into its own .bss (the first of each file's "Static initializers", 285 of them, #383)
+// it out when the game starts into its own .bss (the first of each file's "Static initializers", 285 of them, sa_modern#383)
 const float MAX_HORIZ_MOUSE_ACCEL = 0.005f;
 const float MIN_HORIZONTAL_ACCEL = MAX_HORIZ_MOUSE_ACCEL / 16.0f;
 
@@ -750,7 +750,7 @@ public:
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
-    // Android declares it with no body; its inline body is below the class (#3962)
+    // Android declares it with no body; its inline body is below the class (sa_modern#3962)
     const CMatrix &GetViewMatrix() const;
     void UpdateViewMatrix() { m_viewMatrix.Update(); }
     CVector *GetGameCamPosition();
@@ -1020,7 +1020,7 @@ public:
 
 // libGTASA inlines every read, and PC's out-of-line copy 70cdd0 lands among Sprite.cpp's functions. Defined here,
 // after the class, it costs every unit reading Camera.h 3 symbols (in the class, 2: gangwars' 443de0 and Stats'
-// 55a780 then differ; #3962)
+// 55a780 then differ; sa_modern#3962)
 inline const CMatrix &CCamera::GetViewMatrix() const
 {
     return m_viewMatrix;

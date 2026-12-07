@@ -11,8 +11,8 @@ left "`??1` after `??_G` sometimes, in definition order other times" open, and p
 ([the merged predictor](2026-11-29-1046-the-merged-order-predictor-gets-318-units-exact-and-its-search-of-every-backed-definition-order-finds-one-gain-which-a-count-window-blocks.md))
 missed 302 placements against our own objects, most of them in these groups.
 
-**Try:** res's six rules (#3750 [7259460021](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259460021),
-the fleet note on #3751 [7259460355](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7259460355);
+**Try:** res's six rules (sa_modern#3750 [7259460021](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259460021),
+the fleet note on sa_modern#3751 [7259460355](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7259460355);
 zsrv's scratch `fm/res/t`, real cl 13 `/O2 /Gy /GX /MT /J` with a `/Yc` `pch.h` and `/Yu`, `kit/bb.sh -p`):
 
 - **R1.** An in-class or implicit virtual `~X` is written right after `??_GX` when nothing the unit emits other than
@@ -86,7 +86,7 @@ chains (`kit/cls.py` lists them).
 
 **What it changed in the searches:** nothing new. pred3's definition-order search on lib4 still finds only Camera's
 count-blocked Syphon move, and pred4's include search on lib4 finds the same copies-only set as sim3 does on today's
-main (carctrl's two, inside #4372, and taskallocator's PedGroup.h, dropped). So the "used up" verdicts for definition
+main (carctrl's two, inside sa_modern#4372, and taskallocator's PedGroup.h, dropped). So the "used up" verdicts for definition
 orders and single include lines stand, now on a model that misses 116 placements instead of 302.
 
 **The next step is running** (res2, zsrv's scratch `fm/res2-result.txt`, not finished when this was written): sim5

@@ -5,7 +5,7 @@ Folded into docs/decompiling.md#the-stack-frame on 2026-11-14.
 Family: locals
 
 **Symptom:** a matching function swaps two stack slots, and one instruction moves with them, at exactly one count of
-declarations ahead of it out of 64. `CTrain::AddNearbyPedAsRandomPassenger` (6f8170), which train.cpp's pad (#1204) is
+declarations ahead of it out of 64. `CTrain::AddNearbyPedAsRandomPassenger` (6f8170), which train.cpp's pad (sa_modern#1204) is
 for: `k` and `pool` change places (`[esp+2Ch]` and `[esp+34h]` in the pool loop), and the two reloads at the loop's
 latch come out as `mov edi, k` / `mov ebx, pool` instead of `mov ebx, pool` / `mov edi, k`.
 
@@ -29,7 +29,7 @@ each, compared function by function):
   number. Any of 63 counts gives it, so the pad only has to keep clear of one.
 - `CTrain::CreateMissionTrain` (6f7550), the function the pad was first made for, no longer moves at any of the 64
   counts: its frame has no tie now (TrackDist 6 references, NumTrainsToBeAdded 4, the two temporaries 3 and 2, one more
-  1), and the offsets #1204 names (`[esp+2Ch]`, `[esp+34h]`) are inside its pTrainsToBeAdded array now. No other
+  1), and the offsets sa_modern#1204 names (`[esp+2Ch]`, `[esp+34h]`) are inside its pTrainsToBeAdded array now. No other
   function of train.cpp moves either (212 listings compared at each count).
 
 **Try:** for a pad like this, sweep with the frame log and look for the constant whose bucket changes at the bad

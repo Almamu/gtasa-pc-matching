@@ -18,14 +18,14 @@ PRs, each with the same bytes (23343eaae1b8ec10) and each audited strictly by a 
 
 | step | PR | change | seq3 | also |
 |-|-|-|-|-|
-| before | #4261 (vt1), #4265 (the maintainer's inc) | EventHandler.cpp's list in copy order with Events.h kept last, for #4242's `.rdata`; Events.h's TaskAttack.h and PedIntelligence.h moved from its top to its tail | 424 | `.rdata` 99.62% after #4294 |
-| 1 | #4301 (evh, aud121) | EventHandler.cpp includes Events.h right after TaskGoTo.h | 424 → 368 (EventHandler 63 → 7) | EventHandler.obj's `.rdata` at the original's layout (85b898 the LeaderExited vtable, 85b8dc OnEscalator's, 85b900 `__real@3f400001`); `.rdata` objects 335 → 336; EventHandler functions at their address 103 → 156 of 263 |
-| 2 | #4303 (evh2, aud122) | Events.h has Vehicle.h ahead of Ped.h, and Wanted.h between Ped.h and PlayerPed.h | 357 → 353 (carai 10 → 6) | carai functions at address 42 → 49 |
-| 3 | #4306 (evh3, aud123) | Events.h's tail drops TaskAttack.h and PedIntelligence.h, and Events.cpp includes them right after Events.h; EventHandler.cpp's Events.h goes right after Ped.h; seven readers get the lines they lost | 353 → 342 (Events 10 → 4, EventHandler 7 → 3, script8 1 → 0) | `.text` in place +0x3a1, objects at address 777 → 778, pairreg 3 fixed and 0 regressed |
+| before | sa_modern#4261 (vt1), sa_modern#4265 (the maintainer's inc) | EventHandler.cpp's list in copy order with Events.h kept last, for sa_modern#4242's `.rdata`; Events.h's TaskAttack.h and PedIntelligence.h moved from its top to its tail | 424 | `.rdata` 99.62% after sa_modern#4294 |
+| 1 | sa_modern#4301 (evh, aud121) | EventHandler.cpp includes Events.h right after TaskGoTo.h | 424 → 368 (EventHandler 63 → 7) | EventHandler.obj's `.rdata` at the original's layout (85b898 the LeaderExited vtable, 85b8dc OnEscalator's, 85b900 `__real@3f400001`); `.rdata` objects 335 → 336; EventHandler functions at their address 103 → 156 of 263 |
+| 2 | sa_modern#4303 (evh2, aud122) | Events.h has Vehicle.h ahead of Ped.h, and Wanted.h between Ped.h and PlayerPed.h | 357 → 353 (carai 10 → 6) | carai functions at address 42 → 49 |
+| 3 | sa_modern#4306 (evh3, aud123) | Events.h's tail drops TaskAttack.h and PedIntelligence.h, and Events.cpp includes them right after Events.h; EventHandler.cpp's Events.h goes right after Ped.h; seven readers get the lines they lost | 353 → 342 (Events 10 → 4, EventHandler 7 → 3, script8 1 → 0) | `.text` in place +0x3a1, objects at address 777 → 778, pairreg 3 fixed and 0 regressed |
 
-Between steps 1 and 2, 368 → 357 is the maintainer's #4302 (inc3). The maintainer's figures are cpo2's seq2, so
-they're on another scale. With #4304 too, main 05fc11ddc is at seq3 **339** (doc68, fresh), which is aud123's
-combined prediction (main + #4304: 339, own 17, 779 objects).
+Between steps 1 and 2, 368 → 357 is the maintainer's sa_modern#4302 (inc3). The maintainer's figures are cpo2's seq2, so
+they're on another scale. With sa_modern#4304 too, main 05fc11ddc is at seq3 **339** (doc68, fresh), which is aud123's
+combined prediction (main + sa_modern#4304: 339, own 17, 779 objects).
 
 What main has now (src/Game/Event/Events.h:18-23, Events.cpp:2-12, EventHandler/EventHandler.cpp:5-23):
 
@@ -65,7 +65,7 @@ What main has now (src/Game/Event/Events.h:18-23, Events.cpp:2-12, EventHandler/
 - Android's EventHandler.cpp include list is no evidence: it has been the same since its first commit, a decompiler's
   list (aud121).
 
-**How strong the evidence is** (aud123, #3750
+**How strong the evidence is** (aud123, sa_modern#3750
 [7234376011](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7234376011)):
 
 - **Strong against the old tail.** Three objects have headers the reader itself includes sitting between Events.h's
@@ -80,7 +80,7 @@ What main has now (src/Game/Event/Events.h:18-23, Events.cpp:2-12, EventHandler/
   brought the in-between headers in first can't be excluded, but it would be contrived, and Events.obj and
   script8.obj together rule out any one fixed tail order holding PedGroup.h, TaskGoTo.h and PedIntelligence.h.
 - **PedGroup.h fails the same test.** Events.obj has CPedGroupIntelligence::GetCurrentEvent at 4abf70, after the task
-  headers' copies, so by Events.obj's standard PedGroup.h isn't in the tail either. #4306 kept it for other readers
+  headers' copies, so by Events.obj's standard PedGroup.h isn't in the tail either. sa_modern#4306 kept it for other readers
   (moving it is +2 in inc2's include model), so the comment's "So the original's Events.h brought in neither"
   (Events.cpp:5) says more than Events.obj alone shows. That's wording.
 - **Some lines only compensate.** The readers' lines in carai, carctrl, script11 and script12 put back the place the
@@ -92,7 +92,7 @@ What main has now (src/Game/Event/Events.h:18-23, Events.cpp:2-12, EventHandler/
 **The rooms it moved** (cwprobe `--full`, evh3, confirmed by aud123): TaskPolice -31..+5 → **-0..+32**, so it has no
 downward room. aud123 found its one bad residue for 68dc60 went from +6 to 63 (that is, -1), so only a net -1 mod 64
 ahead of it breaks it. train -1..+32 → -22..+32, carctrl -16..+11 → -31..+11, gangwars -28..+32 → -12..+32. The rest
-are as before. #4304 compiles no count-fragile unit differently (pcho), so main has these rooms.
+are as before. sa_modern#4304 compiles no count-fragile unit differently (pcho), so main has these rooms.
 
 **What's left** (doc68's maps on main 05fc11ddc):
 
@@ -101,23 +101,23 @@ are as before. #4304 compiles no count-fragile unit differently (pcho), so main 
   - CPools::GetEventPool, 4abd40 and 4abf80;
   - CPedGroupIntelligence::GetCurrentEvent, 4abd50 and 4abf70 (PedGroup.h).
 
-  evh4 claimed PedGroup.h out of the tail (#3750 7234443597), and has to measure TaskPolice's -1 first.
+  evh4 claimed PedGroup.h out of the tail (sa_modern#3750 7234443597), and has to measure TaskPolice's -1 first.
 - **EventHandler.obj, 3:**
   - CAnimBlendStaticAssociation::IsFlagSet and CAnimBlendAssociation::GetBlendDelta come through Ped.h, ahead of
     Events.h, at 4b7ec0/4b7ed0. The original has them at 4b84e0/4b84f0, after Events.h's block.
   - CPedIntelligence::ClearTaskEventResponse is at 4b8580 and the original's at 4b8610. It's a declaration-order
     question inside PedIntelligence.h (vt1's lead).
-- **A comment nit**, carried since #4301 (aud121, aud123): the original's 4b7ec0 is CSimpleTransform::GetTranslate,
+- **A comment nit**, carried since sa_modern#4301 (aud121, aud123): the original's 4b7ec0 is CSimpleTransform::GetTranslate,
   so the comment at EventHandler.cpp:6-7 should say Placeable.h's copies, not CPlaceable's. evh4's claim includes it.
 
 **Since then** (round 16):
 
-- The comment nit and the "neither" wording were fixed in #4311 (evh4).
-- PedGroup.h left Events.h's tail in #4314 (evh5), together with the PedAttractor.h → Pools.h chain break that
+- The comment nit and the "neither" wording were fixed in sa_modern#4311 (evh4).
+- PedGroup.h left Events.h's tail in sa_modern#4314 (evh5), together with the PedAttractor.h → Pools.h chain break that
   GetEventPool needed
   ([the chain file](2026-11-28-0933-a-header-that-includes-another-only-for-an-in-class-body-puts-that-headers-copies-ahead-in-every-reader-so-moving-the-body-to-its-cpp-breaks-the-chain-and-places-the-copies.md)).
   GetCurrentEvent and GetEventPool are at 4abf70 and 4abf80.
-- #4316 (hld3) placed CEventPotentialWalkIntoFire::AffectsPed.
+- sa_modern#4316 (hld3) placed CEventPotentialWalkIntoFire::AffectsPed.
 
 On cd9f04a8d Events.obj has 1 copy out of order and EventHandler.obj 3 (doc69). Events.obj's is CWeather::IsRaining,
 which is precompiled.

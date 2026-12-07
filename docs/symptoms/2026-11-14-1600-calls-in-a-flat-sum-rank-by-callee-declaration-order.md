@@ -11,4 +11,4 @@ count or earlier call changes. CPhysical::GetLightingFromCol (5447b0) calls Blue
 order (`803.6760 / 803.6761 / 803.6762` for Red, Green, Blue declared in that order), sorted highest first, so the
 last-declared callee is called first. The step is 1 per declaration, not 32 per symbol, and the base sits far from the
 0x10000 wrap, so no pad turns it. With a flat sum (libGTASA's columns), the order is set by the header's declaration order
-alone: GetLightingFromCol's Blue, Red, Green needs Green declared before Red (#973, logging compiler on Physical.cpp).
+alone: GetLightingFromCol's Blue, Red, Green needs Green declared before Red (sa_modern#973, logging compiler on Physical.cpp).

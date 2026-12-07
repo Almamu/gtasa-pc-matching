@@ -1,16 +1,16 @@
-# 2026-11-25: #3750 (ord8) LinkList.h's bodies after the classes, and the census of what's left
+# 2026-11-25: sa_modern#3750 (ord8) LinkList.h's bodies after the classes, and the census of what's left
 
-**Asked:** after #4120, list every object still out of place and what each held function waits for, by cause; fix
+**Asked:** after sa_modern#4120, list every object still out of place and what each held function waits for, by cause; fix
 the causes an allowed change can fix (definition order, include order, declaration order in a header where the
 compiles confirm it, Android's order); write down what the rest would need.
 
-**Baseline:** inl2's tree 080bffe28 (#4120 as merged), `matches`. `link7.py --compare`: 187 of 11735 functions out
+**Baseline:** inl2's tree 080bffe28 (sa_modern#4120 as merged), `matches`. `link7.py --compare`: 187 of 11735 functions out
 of place in 82 objects. A scratch `sweep.py` over the game's cl 13 units: 175 (the other 12 are RenderWare's).
 
 ## Done
 
 - **A fresh definition-order search:** `reorder.py --dry-run --rounds 2 --time 90` (Android's order among its
-  candidates) over all 81 objects but Camera.cpp. No better order anywhere: #4120's header moves freed nothing more.
+  candidates) over all 81 objects but Camera.cpp. No better order anywhere: sa_modern#4120's header moves freed nothing more.
 - **LinkList.h in libGTASA's layout.** libGTASA's DWARF defines CLink's Insert and Remove at LinkList.h:75/87 and
   CLinkList's Init, Shutdown, Clear, Insert, InsertSorted and Remove at 99-180, after both classes; ours had them in
   the classes, where Init, Insert and Remove waited to the end of each unit (symptom 2026-11-25-1200). Written after
@@ -32,7 +32,7 @@ of place in 82 objects. A scratch `sweep.py` over the game's cl 13 units: 175 (t
 | cause | functions | units | what it needs |
 |-|-|-|-|
 | a separate object in the original | 8 | Route.cpp 2 (Android's autopilot.cpp), ColStore.cpp 1 (ColTriangle.cpp), conversations.cpp 5 (curves.cpp) | new units for the maintainer (symptom 2026-11-24-2256). conversations.cpp in Android's order puts every CConversation* function in place (scratch compile), so with curves.cpp split out it's 0 |
-| built under an empty precompiled header (pchm) | 40 | Matrix 12, AnimBlendAssociation 4, AnimBlendHierarchy 4, AnimBlendAssocGroup 3, AETwinLoopSoundManager 2, CarFXRenderer 2, CustomBuildingPipeline 2, PC_PlantsMgr_overlay 2, and 1 each in AnimBlendSequence, RpAnimBlendClump, AEWaterCannonAudioEntity, handy, Quaternion, VehicleAnimGroupData, font, credits, TxdLoad | the maintainer's build decision (#3750 comment 7148791932): 40 to 2 (Matrix.cpp's SetUnity and SetRotate(const CQuaternion &)) |
+| built under an empty precompiled header (pchm) | 40 | Matrix 12, AnimBlendAssociation 4, AnimBlendHierarchy 4, AnimBlendAssocGroup 3, AETwinLoopSoundManager 2, CarFXRenderer 2, CustomBuildingPipeline 2, PC_PlantsMgr_overlay 2, and 1 each in AnimBlendSequence, RpAnimBlendClump, AEWaterCannonAudioEntity, handy, Quaternion, VehicleAnimGroupData, font, credits, TxdLoad | the maintainer's build decision (sa_modern#3750 comment 7148791932): 40 to 2 (Matrix.cpp's SetUnity and SetRotate(const CQuaternion &)) |
 | Camera.cpp's count-fragile sides | 16 | Camera.cpp | ordc: the better orders cross 518500/51a740/51b850; three or more honest symbols ahead of 518500's keys |
 | RenderWare's VC6 units | 12 | baimage.c 5, palquant.c 3, batextur.c 2, bageomet.c 2 | ordr: their better orders change code. In baimage.c `_rwImageOpen` and `RwImageDestroy` wait for callees defined later in ours and not in the original, so the original's text there differs |
 | template bodies in the .cpp | 3 | TaskSeekEntity.cpp | libGTASA defines CTaskComplexSeekEntity's members in TaskSeekEntity.h (324-800); moving them is a header change with its own count cost, not measured |
@@ -40,7 +40,7 @@ of place in 82 objects. A scratch `sweep.py` over the game's cl 13 units: 175 (t
 
 ## Gates
 
-On d042e0c29 (#4120 and #4121) with this: `build.py` `matches`, original 23343eaae1b8ec10, patched equals
+On d042e0c29 (sa_modern#4120 and sa_modern#4121) with this: `build.py` `matches`, original 23343eaae1b8ec10, patched equals
 config/gta_sa_patched.sha256, `try-func.py --all` 0 failed, `--nonmatching --link-only` built, check-relocation 0
 bytes with no pointer, `link7.py --nonmatching --check` 0, `gen-ide.py --check` 0, `check-build-tools.py` 0 problems.
 

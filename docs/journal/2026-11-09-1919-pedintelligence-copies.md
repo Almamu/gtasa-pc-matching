@@ -7,6 +7,6 @@ TaskJumpFall.cpp), `CPedIntelligence::GetCurrentEvent` (4abe70), `CEventScripted
 `CEventAcquaintancePedRespect` and `CEventAcquaintancePedDislike` (5ff010, 5ff030, 5ff190, 5ff1b0, from TaskGoTo.cpp).
 
 **Learned:** their labels (`Class__Method`) aren't read by `c++filt`, which is why earlier scans missed them
-(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in #1326).
+(docs/symptoms, `labels-c-plus-plus-filt-cant-read`, in sa_modern#1326).
 
 **Left:** the rest of #55, as before.

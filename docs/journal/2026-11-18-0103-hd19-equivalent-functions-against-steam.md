@@ -4,7 +4,7 @@
 `dual.py --diff`.
 
 - **Dual:** `CPathFind::FindNextNodeWandering` (451b70, Steam's 4557c0, certain), with its `CMaths::Max` written
-  through a file-local ternary helper, tagged `FAKEMATCH (#3153)`. Android's text (`CMaths::Max`, an if/else in Maths.h
+  through a file-local ternary helper, tagged `FAKEMATCH (sa_modern#3153)`. Android's text (`CMaths::Max`, an if/else in Maths.h
   as libGTASA's line table has it) leaves VC10 2 bytes off Steam: the subtraction's x and y loads before `Magnitude()`'s
   sum come the other way round (+c7). Only Steam backs the ternary, so it stays tagged; the likeliest reading is still
   the re-release's header (docs/symptoms/2026-11-14-0927). cl 13 stays equivalent. Recorded with `try-func.py --dual`,
@@ -27,5 +27,5 @@
 with `inline`, so Steam's inlining is either a source change in the re-release or a context our file doesn't have; no
 form found that VC10 inlines and cl 13 doesn't.
 
-**Next:** #3153, a natural form for 451b70's Max, or evidence for 1.0's header. The others need nothing more unless
+**Next:** sa_modern#3153, a natural form for 451b70's Max, or evidence for 1.0's header. The others need nothing more unless
 the Steam map changes.

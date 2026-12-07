@@ -1,4 +1,4 @@
-# 2026-12-04: off the throttle, a bike brakes at high frame rates (#4952, bike1)
+# 2026-12-04: off the throttle, a bike brakes at high frame rates (sa_modern#4952, bike1)
 
 The user, on the Linux port with the frame limiter uncapped: "letting off the gas on an NRG-500 sometimes acts like a
 brake".
@@ -16,7 +16,7 @@ transmission's `TRANSMISSION_SMOOTHER_FRAC` is applied once a frame, but bikes p
 nothing for them.
 
 **Fix** under `GTA_FIXES` (docs/decompiling.md): that friction is multiplied by `GetTimeStep() * 25 / 50`, so at
-25 fps (2.0 of time step, the rate PC's limiter really gave, as for #4799's rain and #4850's doors) nothing changes.
+25 fps (2.0 of time step, the rate PC's limiter really gave, as for sa_modern#4799's rain and sa_modern#4850's doors) nothing changes.
 The user chose 25 fps over 30 (`RsGlobal.maxFPS`) on review. The same line in `ProcessWheel` gets the same fix.
 
 **How it was measured.** A scratch hook on top of `port/linux/tools/scene-hook.patch` (never committed) put CJ on
@@ -60,7 +60,7 @@ These agree with the port's rows to within float rounding. Both 1000 fps wine ru
 before the scene was set up, which happens to the original's runs too (CdStreamSync), so they aren't in the table.
 
 **Reference rate.** The first version kept 30 fps (`RsGlobal.maxFPS`) unchanged. On review the user chose 25 fps,
-as the earlier frame-rate fixes (#4799, #4850, #4923) use, so the constant is `25.0f / 50.0f`. The final version's
+as the earlier frame-rate fixes (sa_modern#4799, sa_modern#4850, sa_modern#4923) use, so the constant is `25.0f / 50.0f`. The final version's
 25 fps run is identical to PC's code at 25 fps, and its 300 fps and uncapped runs follow it to within 0.1 m/s².
 
 A car (Infernus, 411) coasts the same way: with PC's code it goes from 47.6 m/s to 0 in 2 s at 300 fps, against

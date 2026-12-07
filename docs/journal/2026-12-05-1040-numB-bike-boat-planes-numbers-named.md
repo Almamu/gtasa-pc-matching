@@ -1,7 +1,7 @@
-# 2026-12-05: (numB) the bike's, boat's and planes' numbers named (#4452)
+# 2026-12-05: (numB) the bike's, boat's and planes' numbers named (gtasa-windows-matching#32)
 
-Extends num5's #5031 (Bike.cpp's int note, its BIKE_PROCCONT_* names) and num6's #5104 (boat.cpp's int note). The floats
-of all three files stay tuning, under their notes from #4975. One PR for the three, as each has only a few left with a
+Extends num5's sa_modern#5031 (Bike.cpp's int note, its BIKE_PROCCONT_* names) and num6's sa_modern#5104 (boat.cpp's int note). The floats
+of all three files stay tuning, under their notes from sa_modern#4975. One PR for the three, as each has only a few left with a
 meaning.
 
 ## Done
@@ -21,9 +21,9 @@ meaning.
 - Comments: Bike's comedy controls' cycles, the pad shake cut-out and the five collision tries (as the car's); the boat
   gun's clip, the boat's talk timer and the wake test's skip counts; the planes' firing rate in 16ths; each Render's
   removal range.
-- Left bare: Bike.cpp's wheel line subscripts (#5031 explained them by Bike.h's layout); the Vortex's bouncing panel
+- Left bare: Bike.cpp's wheel line subscripts (sa_modern#5031 explained them by Bike.h's layout); the Vortex's bouncing panel
   node (21 is CAR_MISC_B and PLANE_GEAR_L alike, so which one is meant isn't known); the generated planes' random `case`s;
-  the boat's debug handling field `case`; CRGBA components; the boat's flying component's 20 s life (#5244's
+  the boat's debug handling field `case`; CRGBA components; the boat's flying component's 20 s life (sa_modern#5244's
   `FLYING_COMPONENT_LIFE_FEW` is the car's life with few temporary objects; the boat's doesn't count them).
 - `#define`s and existing names only, no new includes. Same bytes.
 

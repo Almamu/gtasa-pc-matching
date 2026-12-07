@@ -9,5 +9,5 @@ out-of-line copy at 62eba0 does. Nothing on `main` uses `Stop` or `GetTimeElapse
 getter stops it even when the condition folds away. The original's out-of-line inline copies (62eb80, 62eba0, 62ebc0, in
 `TaskAttack.cpp`'s range) were what showed the getter's shape.
 
-**Next:** the drafts in open PRs that this fixes, checked against their branches with this header: #978 and #1001
-(668640, 6686a0, 6694e0), #1010 (63ae60, 63aff0, 63b120, 63b2e0) and #1012 (6381a0) can be accepted once it lands.
+**Next:** the drafts in open PRs that this fixes, checked against their branches with this header: sa_modern#978 and sa_modern#1001
+(668640, 6686a0, 6694e0), sa_modern#1010 (63ae60, 63aff0, 63b120, 63b2e0) and sa_modern#1012 (6381a0) can be accepted once it lands.

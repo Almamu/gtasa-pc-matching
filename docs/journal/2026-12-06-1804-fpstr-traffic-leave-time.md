@@ -1,6 +1,6 @@
-# 2026-12-06: on-rails traffic goes haywire at high frame rates on a long-played save (GTA_FIXES, fpsTr, #4956)
+# 2026-12-06: on-rails traffic goes haywire at high frame rates on a long-played save (GTA_FIXES, fpsTr, sa_modern#4956)
 
-Part of #4956, after the reporter's note on #5401: "When I switch the limiter off, the traffic goes haywire" (x86-64,
+Part of sa_modern#4956, after the reporter's note on sa_modern#5401: "When I switch the limiter off, the traffic goes haywire" (x86-64,
 clang Release, `GTA_FIXES`). fps7 (item 42) had measured traffic up to 300 fps and found it the same; fpsDiff and fpsMis
 up to 140. The reference for these fixes is 25 fps.
 
@@ -52,7 +52,7 @@ single precision (RenderWare's `_rwProcessorInitialize`), the ports' SSE too. Th
 start past the clock too; at 30 fps the clock passes it by the next frame, at high rates the car is off its curve for
 several frames. The ports' `ClFtol` note ("an Interp far out of 0-1 ... 3.8e9 and -8.1e9 were seen") was this.
 
-**Fix (GTA_FIXES).** In #5204's block of `ModifySpeed`: on the frames between its 40 ms truncations the car's share of
+**Fix (GTA_FIXES).** In sa_modern#5204's block of `ModifySpeed`: on the frames between its 40 ms truncations the car's share of
 the link, `Interp * TimeToGetToNextLink` (a few thousand ms at most, exact in a float), is rounded and taken off the
 clock in whole milliseconds; the truncation frames keep PC's line, so 25 fps (every frame one) is unchanged. After it,
 and after `GenerateOneRandomCar`'s, a leave time past the clock is the clock. At 25 fps it never was in 38,000 calls,
@@ -67,6 +67,6 @@ Tried in the measuring tree:
 
 **Left.** The truncation frames' float rounding still moves a car up to 4 ms once every 40 ms, as at 25 fps (at 1000
 fps: 43 mm backward steps, 25 a second over ten cars). At 2000 fps the millisecond clock moves every other frame, so
-on-rails cars move every other frame (and `#5204`'s whole-millisecond rounding gives 6 mm backward steps). Both small.
+on-rails cars move every other frame (and `sa_modern#5204`'s whole-millisecond rounding gives 6 mm backward steps). Both small.
 
 Kit (zsrv's scratch): `fpsTr/kit` (`run.sh`, `matrix.sh`, `analyze.py`, `measuring-tree.diff`).

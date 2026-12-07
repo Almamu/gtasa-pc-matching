@@ -1,10 +1,10 @@
 # 2026-11-13: ch15, hud.cpp: DrawCrossHairs matches, DrawHelpText from 0x20 bytes short to 3 bytes
 
-**Done** (#185)
+**Done** (sa_modern#185)
 
 - `CHud::DrawCrossHairs` (58e020) matches, from 26 bytes. Three changes: `GetWeaponInfo`'s argument through
   `GetWeaponType()`; the offsets zeroed in each arm of the size test; the offsets declared at the function's top. The
-  last two and the first two branches' older bent forms are FAKEMATCH #2197 (brackets: #1766). The third branch's
+  last two and the first two branches' older bent forms are FAKEMATCH sa_modern#2197 (brackets: sa_modern#1766). The third branch's
   brackets round HUD_X/HUD_Y came off.
 - `CHud::DrawHelpText` (58b6e0) is a draft 3 bytes off with the original's size and registers (it was 0x20 bytes short):
   `fAlpha` passed to CRGBA and GetRGB with no `alpha` local, and the fade as `200.0f * (timer * 0.001f)`.
@@ -19,7 +19,7 @@
 - A sum's order between one of C2's temporaries and a local goes by the local's pool, and a store in both arms counts
   twice in the frame (2026-11-13-0922-a-sum-of-*).
 - A named byte local can be what keeps a zero register alive for a whole function (2026-11-13-0922-a-named-byte-*).
-- The scheduler issues two nodes a cycle at most, never two x87 ones, and a `#615` takes a slot
+- The scheduler issues two nodes a cycle at most, never two x87 ones, and a `sa_modern#615` takes a slot
   (2026-11-13-0922-the-scheduler-*).
 
 **Decided**

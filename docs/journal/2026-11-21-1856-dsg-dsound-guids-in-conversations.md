@@ -1,9 +1,9 @@
-# 2026-11-21: dsg, dsound.h's 52 GUIDs as conversations.cpp's (#2746)
+# 2026-11-21: dsg, dsound.h's 52 GUIDs as conversations.cpp's (sa_modern#2746)
 
 **Done:**
 - **conversations.cpp (859160-8594a0):** dsound.h's 52 GUIDs, which dxguid-data.csv's rows took from dxguid.obj, come
   from conversations.cpp including `<windows.h>`, `<initguid.h>` and the DirectX 9.0b SDK's dsound.h after its game
-  headers, as #3688 did d3d9.h and ddraw.h in gamelogic.cpp. cl writes them as selectany sections ahead of the file's
+  headers, as sa_modern#3688 did d3d9.h and ddraw.h in gamelogic.cpp. cl writes them as selectany sections ahead of the file's
   MAX_HORIZ_MOUSE_ACCEL, in the exe's order. The rows moved to config/data/Game/Control/conversations.csv; the four
   4-byte rows that split GUID_DSFX_STANDARD_PARAMEQ became one.
 - The audio files' aliases to the old labels (unk_8591e0, GUID_All_Objects, unk_8592d0, unk_859340, unk_859390,

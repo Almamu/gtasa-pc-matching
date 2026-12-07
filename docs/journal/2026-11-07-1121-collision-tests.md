@@ -11,7 +11,7 @@ global with a constructor can't be defined yet. Two asm labels were wrong: 412c7
 row), and the same for `t < ratio` around the colpoint's stores. The `CLinkList<CCollisionData *>` copies that Init,
 Shutdown and CalculateTrianglePlanes use are emitted as soon as those are written as Android has them.
 
-**Decided:** ProcessDiscCollision keeps two locals for the wheel offset's differences, as a FAKEMATCH (#957). The line
+**Decided:** ProcessDiscCollision keeps two locals for the wheel offset's differences, as a FAKEMATCH (sa_modern#957). The line
 triangle tests (TestLineTriangle, ProcessLineTriangle, ProcessVerticalLineTriangle) are drafts that differ only in how the
 switch's cases are scheduled; TestSphereTriangle, ProcessSphereTriangle, TestLineSphere, TestSphereBox and
 CalculateColPointInsideBox are drafts with what differs in their comments.

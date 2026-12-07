@@ -1,6 +1,6 @@
 # 2026-11-10: CAEPedlessSpeechAudioEntity's destructor, AudioEngine.cpp's copy
 
-**Done:** 1 inline copies on #121's list match, compiled from files that already emit them, with no source change:
+**Done:** 1 inline copies on sa_modern#121's list match, compiled from files that already emit them, with no source change:
 
 - 506cc0: `??1CAEPedlessSpeechAudioEntity@@QAE@XZ`, from AudioEngine.cpp
 

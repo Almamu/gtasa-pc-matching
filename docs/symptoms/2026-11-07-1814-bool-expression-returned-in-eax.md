@@ -6,7 +6,7 @@ Family: flow
 
 **Symptom:** a `bool` function ends in `mov eax, 1 / ret` and a single `xor eax, eax / ret` that every failed test jumps
 to, where yours ends in `mov al, 1 / ret` and `xor al, al / ret` (6 bytes shorter, every jump off by a few bytes).
-`CTaskComplexSunbathe::CanSunbathe` (`632140`, #239), from Android's `if (hours >= 10 && hours < 18) { if (IsSunny(w)
+`CTaskComplexSunbathe::CanSunbathe` (`632140`, sa_modern#239), from Android's `if (hours >= 10 && hours < 18) { if (IsSunny(w)
 || IsExtraSunny(w)) return true; } return false;`. Returning only the inner `||` gives `eax` for it but keeps a separate
 `xor al, al` for the hour test.
 

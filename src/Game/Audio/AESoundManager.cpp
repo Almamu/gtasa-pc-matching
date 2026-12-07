@@ -9,7 +9,7 @@
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 
-// The numbers left bare in this file (#4452): the start percentage's 100.0f (a play time given as a percentage of the
+// The numbers left bare in this file (gtasa-windows-matching#32): the start percentage's 100.0f (a play time given as a percentage of the
 // sound's length), as Android writes it, and in SetPosition's GTA_FIXES Doppler clock the milliseconds a second and the
 // unset frame (0xFFFFFFFF). Named since: the flags PlaySound gets, as AEAudioHardware.h's AE_CHANNEL_* (each getter's 0
 // or 1 times its bit)
@@ -498,7 +498,7 @@ float CAESound::GetRelativePlaybackFrequencyWithDoppler()
     // Android's getters, whose returns are in brackets (AESoundManager.h): the original copies each float argument
     // through the x87 (fld/fstp), as an inline's bracketed return gives, where a bare member is copied with mov.
     // m_fDistanceFromCamera goes through its getter too, and the product is the other way round from Android's. The
-    // product is returned in brackets: inlined in Service, its #615 node holds the result's fstp back, so the inlined
+    // product is returned in brackets: inlined in Service, its sa_modern#615 node holds the result's fstp back, so the inlined
     // GetSlowMoFrequencyScalingFactor's flag test is `test byte ptr [m], 10h` there, as in the original
     return (CAEAudioEnvironment::GetDopplerRelativeFrequency(GetDistanceFromCameraLastFrame(), GetDistanceFromCamera(),
                                                             m_TimeLastPositionUpdated, m_TimePositionUpdated,
@@ -553,7 +553,7 @@ void CAESoundManager::PauseManually(Bool8 On)
 // `test byte ptr [m], 10h`.
 // The start-percentage loop's `GetPlayTime() * m_VirtualChannelSoundLengths[i]` multiplies two walking pointers whose
 // commute ranks are (tv number mod 4) * 4000h; unused locals move tv numbers only by 32, so it takes two float paren
-// nodes anywhere in the function (was FAKEMATCH #2340) to put the lengths pointer first, as the original does.
+// nodes anywhere in the function (was FAKEMATCH sa_modern#2340) to put the lengths pointer first, as the original does.
 // (solo33, 2026-11-14) Android's and the DWARF's m_ListenerVolume in place of GetListenerVolume() at the PlaySound
 // block and both arms of the last loop gives the original's order with no brackets (three paren nodes fewer), but the
 // getter's bracketed return is what copies the volume through the x87 into SetChannelVolume's argument: read directly,
@@ -784,7 +784,7 @@ void CAESoundManager::Service()
             {
                 if (m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].m_SoundReference == -1)
                 {
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3473).
+                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#3473).
                     // libGTASA's DWARF has SetSoundReference inlined only at 1083 and 1315, not
                     // here; Android's member store is 5 bytes off at +143
                     m_PhysicallyPlayingSoundList[NextPotentialPhysicalSlot].SetSoundReference(
@@ -838,19 +838,19 @@ void CAESoundManager::Service()
                     if (pTempSound->GetUnpausable())
                     {
                         AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2340).
+                        // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH sa_modern#2340).
                         // brackets round this product and the unpaused arm's, for C2's numbering.
-                        // (tvapply, 2026-11-15) #2579's late-temp log: the lengths pointer (tv2701 bare) is an unroller
+                        // (tvapply, 2026-11-15) sa_modern#2579's late-temp log: the lengths pointer (tv2701 bare) is an unroller
                         // induction expression of the start-percentage loop and the sound's (tv2782) a strength
                         // reduction temp of the same loop, always 81 apart, so the original's order needs only the first
                         // to be 3 mod 4: any net +2 (mod 4) late temps anywhere in the function walk. Android's direct
                         // m_SoundReference reads at its three sites are byte-neutral but -1; its pTempSound-first test,
                         // `<< n` flags, mask test for bit 9, stop-loop arm order and timer stores all change the code
-                        // (brsweep, 2026-11-16) #2736's counts hold here: any float bracket in the function walk is +1,
+                        // (brsweep, 2026-11-16) sa_modern#2736's counts hold here: any float bracket in the function walk is +1,
                         // and brackets inside the start-percentage loop, or round a bare local or constant (-100.0f,
                         // 0.0f, freq as an argument, the volume compare's sides) add none. Exact pairs: either of these
                         // two products with a whole-right-hand-side bracket on `float freq` (or round the lone
-                        // GetListenerVolume() call, #1692's kind). None is backed: line-diff marks freq's bracket as a
+                        // GetListenerVolume() call, sa_modern#1692's kind). None is backed: line-diff marks freq's bracket as a
                         // shift of ours alone (1344:73 is 3 columns short of Android's text, 4 of the bracketed one);
                         // this arm has no rows at all (clang tail-merged it into the unpaused arm, orig 1422-1425), and
                         // the unpaused arm's continuation row (1425:63) fits 8 tabs bare as well as 7 and a bracket.
@@ -868,7 +868,7 @@ void CAESoundManager::Service()
                 else
                 {
                     AEAudioHardware.SetChannelVolume(m_AudioHardwareHandle, i, pTempSound->GetListenerVolume(), FALSE);
-                    // see the unpausable arm (was FAKEMATCH #2340)
+                    // see the unpausable arm (was FAKEMATCH sa_modern#2340)
                     AEAudioHardware.SetChannelFrequencyScalingFactor(
                         m_AudioHardwareHandle, i,
                         (pTempSound->GetRelativePlaybackFrequencyWithDoppler() *

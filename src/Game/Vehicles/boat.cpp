@@ -61,7 +61,7 @@ static RxObjSpace3DVertex KeepWaterOutVertices[KEEP_WATER_OUT_NUM_VERTICES];
 
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's boat.cpp has 161 of their 163 values as literals too, and no name is
-// known for them, so they stay numbers (#4452).
+// known for them, so they stay numbers (gtasa-windows-matching#32).
 // Its ints are Android's literals too: the police chatter's 4.5 s plus a random 4 s, the keep-water-out quad's 6
 // indices and 4 white vertices, the rotor alpha's 150, the gun's 20 rounds, a part's 20 s life, the 3 s at a smaller
 // removal range and the wake's skip count
@@ -939,8 +939,8 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         pComponent->SetTurnMass(25.0f);
         pComponent->SetAirResistance(0.99f);
         pComponent->SetElasticity(0.1f);
-        // A stand-in for text neither binary can recover (was FAKEMATCH #1075), accepted as class K by the
-        // maintainer (#3296, 2026-11-20).
+        // A stand-in for text neither binary can recover (was FAKEMATCH sa_modern#1075), accepted as class K by the
+        // maintainer (gtasa-windows-matching#16, 2026-11-20).
         // Android's 0.008f * 10.0f / 0.75f, which cl folds one bit lower, as in SpawnFlyingComponent
         pComponent->SetBuoyancyConstant(0.10666668f);
 
@@ -1003,7 +1003,7 @@ void CBoat::PruneWakeTrail()
 bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat **apBoatList)
 {
     // Accepted as the original's: RV, PC's own code excludes mobile's form
-    // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
+    // (maintainer, 2026-11-20, gtasa-windows-matching#16; was FAKEMATCH sa_modern#3324).
     // libGTASA's DWARF declares nFoundBoats an int (line 1609); the original keeps it in bl, and an
     // int is 11 bytes off
     UInt8 nFoundBoats = 0;

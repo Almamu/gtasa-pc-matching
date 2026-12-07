@@ -7,7 +7,7 @@ original had it: a column counted by hand from a guessed indent or spacing can't
 the right for a `(`.
 
 **Try:** find a sister row that was never bracketed, with prefix text of the same length, and compare the first
-operator's column (aud12, #3664, for lev's CastShadowEntityXY brackets, #2735). `ForwardTX`'s row (2595) against
+operator's column (aud12, sa_modern#3664, for lev's CastShadowEntityXY brackets, sa_modern#2735). `ForwardTX`'s row (2595) against
 `ForwardTY`'s (2596): the first `*` is at 34 in both, where a leading `(` would put TX's at 35. `SideTX` (2598)
 against `SideTY` (2599): 28/28, and the later columns differ only by `GetRight` against `GetForward` (+2, +4), no
 bracket's shift. For the sums with no sister row, the columns alone: 2607 has `=` at 14, `+` at 23 and `-` at 35,

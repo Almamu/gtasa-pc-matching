@@ -1,6 +1,6 @@
 # 2026-11-10: TaskAttack.cpp's and TaskGoTo.cpp's inline copies
 
-**Done:** 8 `sub_` copies, accepted with no source change (#253):
+**Done:** 8 `sub_` copies, accepted with no source change (sa_modern#253):
 
 | Address | Name | Accepted from | Next named function, and its unit |
 |---|---|---|---|

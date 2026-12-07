@@ -16,7 +16,7 @@ PedTaskRecord.cpp, TaskCollisionResponse.cpp, cargen.cpp and occlusion.cpp.
 
 - 12 that the same rule ties in Camera.cpp's runs (`420b00`, `420bc0`, `420bd0`, `5096c0`, `509720`, `509730`, `5098a0`,
   `509900`-`509930`, `5099c0`), as Camera.cpp's earliest matched real function (`420c40`) makes its place in `.text`
-  uncertain, and 9 of TaskJumpFall.cpp's (`677df0`-`677f10`), held by SalihOPP (#261).
+  uncertain, and 9 of TaskJumpFall.cpp's (`677df0`-`677f10`), held by SalihOPP (sa_modern#261).
 - 37 whose name also has its bytes in an earlier file's run, 12 past a bigger function of another unit, and those in held
   issues or the Audio units.
 - Order within a run, vtables and asm callers settled nothing: see the symptom.

@@ -1,11 +1,11 @@
 # 2026-11-14 23:01 top9: rank 9 of the game drafts, and UpdateCarAI's two pool sites
 
-Re-ranked every cl 13 game draft on main after the GetPosition switch (#2520), CVector form A, the Min/Max switch, the
+Re-ranked every cl 13 game draft on main after the GetPosition switch (sa_modern#2520), CVector form A, the Min/Max switch, the
 Camera/PedGroup DWARF declarations and the removal of the pads, with `tools/rank-drafts.py --part Game` (88 drafts,
-~20 s). Against worklist-8 only six moved: 430050 GenerateOneRandomCar 10 -> 1 masked instructions (#2511),
+~20 s). Against worklist-8 only six moved: 430050 GenerateOneRandomCar 10 -> 1 masked instructions (sa_modern#2511),
 41da30 CCarAI::UpdateCarAI 64 -> 14 (139 -> 8 bytes), 51b850 Process_DW_BirdyCam 95 -> 80, 738b20
 CProjectileInfo::Update 175 -> 172 and 457410 CPickup::Update 284 -> 281 closer; 527fa0 CamControl 650 -> 655 farther;
-512b10 matched in #2520. Every other draft has the same count and bytes as before.
+512b10 matched in sa_modern#2520. Every other draft has the same count and bytes as before.
 
 Worked 41da30 (the others in reach were Camera.cpp's, claimed by idasched/idajmp, or unchanged and already precisely
 blocked in their comments). Its 8 bytes are two slot swaps of GetPosition() pointers at MISSION_APPROACHPLAYER_CLOSE

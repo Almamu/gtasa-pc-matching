@@ -26,4 +26,4 @@ the sibling's registers.
 The same function: `Alpha += YValues * 0.017453292f / 50.0f;` is one multiply under cl (it folds the two constants) and
 two in the original. Any bracket between them keeps them apart; `DEGTORAD(YValues) / 50.0f` is the file's macro
 doing it. `DEGTORAD(XValues * 1.5f) / 19.0f` is three multiplies, as the macro brackets its argument, so Beta's 1.5
-degrees needed brackets of its own (FAKEMATCH #1766).
+degrees needed brackets of its own (FAKEMATCH sa_modern#1766).

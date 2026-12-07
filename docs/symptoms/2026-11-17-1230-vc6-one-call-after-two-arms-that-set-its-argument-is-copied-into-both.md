@@ -11,5 +11,5 @@ where we push edx.
 `if (c) size = a * b; else size = (a2 * b2) << s; RwStreamSkip(stream, size);`. The colour log has one `size`
 range (ecx: the first arm's product register and the second arm's shift count), and the output has the call and its
 tail in both arms, as the exe does, with the second arm's `mov ecx, edx` and the first arm's reload in eax. In 81f360 this fixed the skip
-path's last two hunks. It also changed the colouring outside (rasExt took ebp, 26 off), which #3012's label form on
+path's last two hunks. It also changed the colouring outside (rasExt took ebp, 26 off), which sa_modern#3012's label form on
 the arm's `levelHeight == 0` test put right.

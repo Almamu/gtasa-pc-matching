@@ -1,6 +1,6 @@
 # #93: the rest of WeaponModelInfo.cpp's chunk
 
-**Done.** Almamu's #1149 took CWeaponModelInfo::Init and SetClump and left the rest. The rest of the range isn't
+**Done.** Almamu's sa_modern#1149 took CWeaponModelInfo::Init and SetClump and left the rest. The rest of the range isn't
 CWeaponModelInfo's: `4c9970`-`4cdddf` is RenderWare's D3D9 raster code (the SDK's d3d9raster.c and d3d9texdic.c, plus
 the game's own `RwD3D9IndexBufferCreate` and `_rwD3D9ResourceEntryInstanceDataDestroy`), and `4cdde0`-`4ce0b0` is the
 start of AnimBlendAssocGroup.cpp. The raster code was built with the game's compiler and flags (statics take arguments

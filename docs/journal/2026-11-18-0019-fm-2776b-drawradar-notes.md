@@ -1,6 +1,6 @@
 # 2026-11-18: fm-2776b, CHud::DrawRadar (58a330) FAKEMATCH cleanup (notes only)
 
-**Done:** took #2776 back up and tried forms for all three tagged parts of `CHud::DrawRadar`, checking each with
+**Done:** took sa_modern#2776 back up and tried forms for all three tagged parts of `CHud::DrawRadar`, checking each with
 `try-func.py`. None drops a tag, so the source is unchanged except a dated line in the function's comment.
 
 **Learned:**

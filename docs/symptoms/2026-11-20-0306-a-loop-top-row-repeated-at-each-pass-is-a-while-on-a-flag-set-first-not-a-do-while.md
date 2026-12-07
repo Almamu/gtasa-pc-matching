@@ -8,7 +8,7 @@ libGTASA the test's row sits on the loop's top line and comes again at each pass
 row 1190:2 and ClearThisBigPrint (69ebe0) row 1280:2. A do-while's test row is on its last line, the `while (...)`
 after the closing brace.
 
-**Try:** the `while` on a flag set just ahead of it. dwt3 (#3530) landed both, same bytes, and ClearThisBigPrint's
+**Try:** the `while` on a flag set just ahead of it. dwt3 (sa_modern#3530) landed both, same bytes, and ClearThisBigPrint's
 DWARF flags `bAStringHasBeenCleared` and `bStringsMatch` are const 1, as the `while` form gives:
 
 ```diff

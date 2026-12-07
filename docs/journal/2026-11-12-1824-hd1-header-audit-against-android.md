@@ -71,7 +71,7 @@ every one: these are where Android's form differs from this binary's, for the ma
 ## Learned
 
 - Of the differences with no comment in PC's header, none that changes code is a silent drift: each one either breaks a
-  matched copy or changes nothing. The drifts that cost drafts bytes were already found and fixed (#2000, #2024, #1957).
+  matched copy or changes nothing. The drifts that cost drafts bytes were already found and fixed (sa_modern#2000, sa_modern#2024, sa_modern#1957).
 - Return types of out-of-line functions are mostly neutral in their own bytes, but they still decide callers:
   the `CCullZones` getters as `bool` bring the `CCamera::CamControl` draft 27 instructions closer.
 - The comparison, without a full build per change: compile every recorded source (matching and `/DNONMATCHING`), and
@@ -80,7 +80,7 @@ every one: these are where Android's form differs from this binary's, for the ma
 ## FAKEMATCH candidates
 
 None new. The `? true : false` getters (`IsInCurrentArea`, `TreatAsPlayerForCollisions`, `GetFlag`, `GetHitFallFlagSet`,
-`MakeAbortable`) are needed by matched functions, and the project already treats that form as the natural one (#1957).
+`MakeAbortable`) are needed by matched functions, and the project already treats that form as the natural one (sa_modern#1957).
 
 ## Next
 

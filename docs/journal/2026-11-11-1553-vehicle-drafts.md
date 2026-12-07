@@ -3,7 +3,7 @@
 ## Done
 
 - Matched `CVehicle::HeightAboveCeiling` (6d2600), `CVehicle::DoBoatSplashes` (6dd130) and
-  `CVehicle::BladeColSectorList` (6daf00), three of #22's sixteen drafts. The last two carry FAKEMATCH #1691.
+  `CVehicle::BladeColSectorList` (6daf00), three of #22's sixteen drafts. The last two carry FAKEMATCH sa_modern#1691.
 - Closer drafts: `ProcessWheel` (6d6c00) 1566 bytes off to 8, `ProcessBoatControl` (6dbce0) 62 to 33,
   `UpdateTractorLink` (6e0050) now inlines `CTrailer::NoSupportRequired` without flags (12 bytes off).
 - `CTrailer::NoSupportRequired` is written as an if in Trailer.h; only Vehicle.cpp uses it, and its out-of-line copy
@@ -14,7 +14,7 @@
 
 - Four symptom files: a flag set where the original sets it (BladeColSectorList, ProcessWheel's bDriving), how an if is
   written moves inline weights, an else-if chain placing a shared return, and a product chain in the original's order.
-- The redundant-parentheses search (#1706) helped two drafts here (ProcessWheel, ProcessBoatControl) and none of the
+- The redundant-parentheses search (sa_modern#1706) helped two drafts here (ProcessWheel, ProcessBoatControl) and none of the
   other nine.
 
 ## Next

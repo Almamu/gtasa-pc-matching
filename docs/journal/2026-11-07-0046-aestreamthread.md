@@ -1,7 +1,7 @@
 # 2026-11-07: CAEStreamThread
 
-**Done:** 13 of the 14 functions of `Game/Audio/AEStreamThread.cpp` (#133), and its constructor and destructor
-(`dummy_4F11D0` and `dummy_4F11E0`), which #132 had under `AEStaticChannel_PC.cpp`, and which its claim leaves out. No
+**Done:** 13 of the 14 functions of `Game/Audio/AEStreamThread.cpp` (sa_modern#133), and its constructor and destructor
+(`dummy_4F11D0` and `dummy_4F11E0`), which sa_modern#132 had under `AEStaticChannel_PC.cpp`, and which its claim leaves out. No
 FAKEMATCHes.
 
 **Learned:**

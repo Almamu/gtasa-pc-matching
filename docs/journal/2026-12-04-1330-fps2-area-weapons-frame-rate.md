@@ -1,6 +1,6 @@
-# 2026-12-04: the flamethrower, spray can and extinguisher fire as often at every frame rate (GTA_FIXES, fps2, #4956)
+# 2026-12-04: the flamethrower, spray can and extinguisher fire as often at every frame rate (GTA_FIXES, fps2, sa_modern#4956)
 
-Part of #4427, item 18 of #4956's list: a player reports the spray can and the extinguisher stop working above
+Part of sa_modern#4427, item 18 of sa_modern#4956's list: a player reports the spray can and the extinguisher stop working above
 200 fps. The reference for these fixes is 25 fps (the user's choice).
 
 **Measured.** A scratch hook added to `scene-hook.patch` (not committed) gives CJ a spray can with 5000 rounds at

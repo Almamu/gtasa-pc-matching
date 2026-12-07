@@ -12,4 +12,4 @@ weighted=57` in the render callback's loop (inlined), the other way round from t
 **Try:** don't look for a callee form. `weighted = (early * 1e8 / frequency + 2 * early) / 3` only falls as a site gets
 hotter, so with the callee's body in the file, a cost that inlines it at the cold site inlines it at the hot one too. The
 original either wrote the body out at the cold site, or couldn't see the callee at the hot one (another file), with a
-smaller `early` where it was inlined (#837).
+smaller `early` where it was inlined (sa_modern#837).

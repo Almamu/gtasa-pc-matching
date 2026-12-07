@@ -2,7 +2,7 @@
 
 ## Done
 
-- Nine of baworld's functions that were still in asm (under `RenderWare/driver/d3d9` in functions.csv, #341) match in
+- Nine of baworld's functions that were still in asm (under `RenderWare/driver/d3d9` in functions.csv, sa_modern#341) match in
   `src/RenderWare/world/baworld.c`: `_rpWorldSectorDeinstanceAll`, `_rpWorldSectorDestroyRecurse`,
   `_rpSectorDefaultRenderCallBack`, `_rpWorldForAllGlobalLights`, `_rpWorldFindBBox`,
   `_rpWorldSetupSectorBoundingBoxes`, `RpWorldSectorGetWorld`, `RpWorldRender` and `WorldSectorRender`. The SDK's

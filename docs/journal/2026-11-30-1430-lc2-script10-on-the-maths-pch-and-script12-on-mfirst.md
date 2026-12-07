@@ -1,4 +1,4 @@
-# 2026-11-30: script10.cpp on the maths `.pch` and script12.cpp on the mfirst one (#4475)
+# 2026-11-30: script10.cpp on the maths `.pch` and script12.cpp on the mfirst one (sa_modern#4475)
 
 **Done:** the last copy out of order in script10.obj and in script12.obj is in place, each by moving the unit to
 another of the existing precompiled-header lists, with no change to the unit's text (standing approval (2): measured

@@ -4,7 +4,7 @@
 between `Init` and `GetStatType` (PC compares with 82, `MAX_FLOAT_STATS`). It matches, strings and `gString` included.
 
 **Learned:** its two string literals move the symbol numbers ahead of `ConstructStatLine` (`55a780`), which then differs by one
-`lea`'s base and index (symptom 0815). The #1259 pad at 11 instead of 10 makes the whole build match again.
+`lea`'s base and index (symptom 0815). The sa_modern#1259 pad at 11 instead of 10 makes the whole build match again.
 
 **Decided:** kept the function where Android's file has it and left the pad alone, as the brief says: the pull request says
 what flips and the pad count that fixes it, for the maintainer to re-tune.

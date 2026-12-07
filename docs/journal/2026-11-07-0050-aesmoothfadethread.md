@@ -1,6 +1,6 @@
 # 2026-11-07: AESmoothFadeThread
 
-**Done:** #130, from Android's `Code/Audio/AESmoothFadeThread.cpp`, in `src/Game/Audio/AESmoothFadeThread.cpp` with its
+**Done:** sa_modern#130, from Android's `Code/Audio/AESmoothFadeThread.cpp`, in `src/Game/Audio/AESmoothFadeThread.cpp` with its
 header. Nine match: `Start`, `Stop` (`dummy_4EEA30`), `WaitForExit` (`dummy_4EEA40`), `CancelFade` (`sub_4eea50`),
 `CMaths::Eq` (`dummy_4EEA80`, the out-of-line copy), `SetBufferVolume` (`sub_4eec80`), `Service`, `SmoothFadeProc` and
 `Initialise`. `RequestFade` is a draft.

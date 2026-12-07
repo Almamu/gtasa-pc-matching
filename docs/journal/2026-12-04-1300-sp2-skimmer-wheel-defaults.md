@@ -1,4 +1,4 @@
-# 2026-12-04: Skimmer gets wheel values when its vehicles.ide line has none (GTA_FIXES, from SilentPatch, sp2, #5007)
+# 2026-12-04: Skimmer gets wheel values when its vehicles.ide line has none (GTA_FIXES, from SilentPatch, sp2, sa_modern#5007)
 
 **Done.** SilentPatch's "fixed Skimmer not spawning correctly (and shooting up the sky) on Windows 11 24H2"
 (SilentPatch for GTA SA, MIT, by Silent, used with his permission), rewritten as plain source under `GTA_FIXES` in
@@ -6,7 +6,7 @@
 
 **Cause, in our source.** `LoadVehicleObject` reads a `vehicles.ide` line with one `sscanf` into locals; `wheelClass`
 starts at -1, but `wheelId`, `wheelScale` and `wheelScaleRear` aren't initialised (the original has no stores for
-them, #3296). Skimmer's line (`460, skimmer, ..., plane, ..., 5, 0, 0`) ends before them, like the boats', and the
+them, gtasa-windows-matching#16). Skimmer's line (`460, skimmer, ..., plane, ..., 5, 0, 0`) ends before them, like the boats', and the
 "plane" branch hands them to `SetWheels` anyway: whatever the stack held. The vehicles load one after another from the
 same caller, so as long as nothing between two calls touched that stack, Skimmer got the line before's (topfun's -1,
 0.7, 0.7) and nobody noticed; where the file reading uses more stack (Windows 11 24H2's `fgets`), it gets garbage: a
@@ -28,4 +28,4 @@ standing in for the new system's file reading, and once the scene is ready print
 
 Skimmer's spawn itself wasn't watched.
 
-**Next.** #5007's list.
+**Next.** sa_modern#5007's list.

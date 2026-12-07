@@ -3,7 +3,7 @@
 Family: locals
 
 **Symptom:** two body-less, parameterless `CPad` declarations (`GetLeftArrow`, `GetRightArrow`, for
-`CMenuManager::UserInput`, #811) and the build stops matching at `Process_DW_HeliChaseCam` (51a740) only. `il-dump.py
+`CMenuManager::UserInput`, sa_modern#811) and the build stops matching at `Process_DW_HeliChaseCam` (51a740) only. `il-dump.py
 src/Game/Core/Camera.cpp` reads gHCM at 3 (TheText 28, gHandShaker 39, BUSTED 49), outside its 0-2 / 7-19 window; each
 declaration moves all four by one. One declaration (gHCM 2) matches everywhere.
 

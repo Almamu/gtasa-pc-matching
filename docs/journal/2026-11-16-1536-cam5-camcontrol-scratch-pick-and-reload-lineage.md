@@ -1,6 +1,6 @@
 # 2026-11-16: CamControl's scratch pick, and where its reload order comes from (cam5)
 
-**Done:** `CCamera::CamControl` (527fa0, draft, on top of #2850) went from 8 to 6 in rank-drafts (still 6 with the frame
+**Done:** `CCamera::CamControl` (527fa0, draft, on top of sa_modern#2850) went from 8 to 6 in rank-drafts (still 6 with the frame
 and registers masked). pTargetEntity's store in each innermost arm of the two-player block (invented, marked) gives the
 original's `mov cl, [esi+44h]`. A `{ }` pair renamed bPreviouslyArrested's guard scope (?BKJ@ -> ?BKL@), so its alias
 row changed.

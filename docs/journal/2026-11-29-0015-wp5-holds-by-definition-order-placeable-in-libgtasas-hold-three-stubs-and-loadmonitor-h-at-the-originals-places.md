@@ -1,6 +1,6 @@
-# 2026-11-29: #3751 (wp5) holds by definition order: Placeable's destructor held as libGTASA's, three stubs and LoadMonitor.h at the original's places, and what's left of WP5
+# 2026-11-29: sa_modern#3751 (wp5) holds by definition order: Placeable's destructor held as libGTASA's, three stubs and LoadMonitor.h at the original's places, and what's left of WP5
 
-**Asked (maintainer, cpo5's WP5 brief, #3751 [7247668144](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668144)):**
+**Asked (maintainer, cpo5's WP5 brief, sa_modern#3751 [7247668144](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668144)):**
 holds by libGTASA's definition order in MemoryMgr, Frontend, script12, AEDataStream, Placeable, watercannon, QuadTree,
 hud, Game and script's LoadMonitor row, with TaskAnims and StencilShadows time-boxed. Land backed moves; report an
 invented hold construct with its byte value instead of landing it; write a `.pch` row down for WP6.
@@ -14,7 +14,7 @@ invented hold construct with its byte value instead of landing it; write a `.pch
 ## What moved
 
 Each change is a definition or include fitted to the original's layout (the maintainer's ruling, 2026-11-28 12:43Z,
-#3750), with its comment in the file. Each was found with a trial compile of the unit (cl 13 under the unit's own
+sa_modern#3750), with its comment in the file. Each was found with a trial compile of the unit (cl 13 under the unit's own
 `.pch`, the copies' and own functions' order against the original's addresses, `.bss` order and own functions' bytes
 compared), then built.
 

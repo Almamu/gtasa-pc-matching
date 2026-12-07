@@ -1,4 +1,4 @@
-# 2026-12-03: .mp3 user tracks without QuickTime, typed QuickTime's by the auto scan (ide5, #4857)
+# 2026-12-03: .mp3 user tracks without QuickTime, typed QuickTime's by the auto scan (ide5, sa_modern#4857)
 
 ide4 found that the IDE projects' Normal | Win32 (vs2025; QuickTime kept on Win32) on the user's laptop never played
 an `.mp3` user track, with or without `GTA_FIXES`, where `.wma` and `.ogg` played. QuickTime isn't installed there.
@@ -38,17 +38,17 @@ power each second):
 | Win32 with the fix, `c_440.mp3`, auto scan | 440 for the rest of the run |
 | Win32 with the fix, `c_440.mp3` + `d_660.wma`, auto scan | 660, 440, 660, 440 (11-12 s each) |
 | Win32, ide4's exe (no fix), no auto scan, `sa-utrax.dat` typed 3 as a menu scan writes it | 440 for the rest of the run |
-| x64, `c_440.mp3` + `d_660.wma` | 660, 440, then silence (twice): #4858 |
+| x64, `c_440.mp3` + `d_660.wma` | 660, 440, then silence (twice): sa_modern#4858 |
 | x64, `c_440.mp3` alone | 440 for the whole run (FFmpeg `mp3float`) |
 | x64, `d_660.wma` + `f_440.wma`; `a_440.m4a` + `d_660.wma` | the two in turn for the whole run |
 
-Both platforms built with 0 errors (only the LNK4217 for `EAXDirectSoundCreate8` that #4846 already had).
+Both platforms built with 0 errors (only the LNK4217 for `EAXDirectSoundCreate8` that sa_modern#4846 already had).
 
 **x64:** FFmpeg plays `.mp3` there (`loadQuickTime` is true, so the scan types it QuickTime's and `CAudioFileQT`'s
 FFmpeg port decodes it). Win32 doesn't need another MP3 decoder: wmvcore decodes MP3 on Windows 11, as it did on PC,
 and QuickTime stays Win32's for `.aac`/`.m4a`/`.mov`, as the user chose. New, not fixed here: on x64, after FFmpeg's
 `.mp3` ends, a wmvcore `.wma` doesn't follow and the player goes silent. FFmpeg's `.m4a` followed by the `.wma`
-doesn't stall. Opened as #4858.
+doesn't stall. Opened as sa_modern#4858.
 
 **The original exe** wasn't run with this track. Its user folder is the real My Documents, outside `C:\gtasa-test`.
 Its code is the same as the matching build's, so it has the same order: no `.mp3` without QuickTime when Automatic

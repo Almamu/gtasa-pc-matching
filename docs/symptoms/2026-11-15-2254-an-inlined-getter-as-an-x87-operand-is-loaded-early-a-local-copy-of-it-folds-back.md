@@ -14,5 +14,5 @@ out-of-line copy (4eef40) isn't emitted.
 NormalisedDistance = Distance / NormalisedDistance;`, or a new local or an initialiser). cl 13 copy-propagates the local
 back to the member, so the division gets its memory operand and the scheduler can't hoist the load. The inliner's own
 return value doesn't fold back that way: it stays an x87 register value, and its load is a separate node that the
-scheduler issues ahead of the `fsqrt`. CalculateVolume matched this way, with 4eef40 (FAKEMATCH #2713, since Android has
+scheduler issues ahead of the `fsqrt`. CalculateVolume matched this way, with 4eef40 (FAKEMATCH sa_modern#2713, since Android has
 the one statement).

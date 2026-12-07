@@ -1,8 +1,8 @@
 # 2026-11-23: symptoms from the cpy, rvs, aud37, lds20, pvl, pvl2, flt and swm passes (doc40)
 
-**Done:** I wrote up the rules from cpy #3979, rvs #3980, aud37 #3981, lds20 #3976, pvl #3975, pvl2 #3989 and flt
-#3982, all merged, and from swm's sweep, which opened no PR. doc39's #3990 was still open, so I merged its branch first
-and extended its files. Then I merged origin/main twice: a116e1676 (pvl2's #3989), and at the end dfa9bbb28. Almamu's
+**Done:** I wrote up the rules from cpy sa_modern#3979, rvs sa_modern#3980, aud37 sa_modern#3981, lds20 sa_modern#3976, pvl sa_modern#3975, pvl2 sa_modern#3989 and flt
+sa_modern#3982, all merged, and from swm's sweep, which opened no PR. doc39's sa_modern#3990 was still open, so I merged its branch first
+and extended its files. Then I merged origin/main twice: a116e1676 (pvl2's sa_modern#3989), and at the end dfa9bbb28. Almamu's
 own passes (fmo2, fmo3, i3324, i3473, hdr, lnk6) are his to write up, so they aren't here.
 
 I re-read every libGTASA row I cite with Android's `tools/lines.py --cols` (outputs in
@@ -61,10 +61,10 @@ Extended:
   or I touched, mapping each line through a diff of the two trees (`~/.cache/gtasa-pc/fm/doc40/kit/repoint.py`), and
   checked by hand the ones whose line had changed: Events.cpp's `operator new` is now 4040-4041 and
   GetSpareHasslePosId's `testBits`/`res` 1848-1849. Both were already off before this pass.
-- Three leads I first wrote as open had landed by the second merge: gnr (#4004) found General.h's int
+- Three leads I first wrote as open had landed by the second merge: gnr (sa_modern#4004) found General.h's int
   `GetRandomNumberInRange` cast backed, the opposite of cpy's lead (the header is one tab in, and the cast-free text
-  makes the add a float one), aud38 (#3993) dropped FlyAIPlane's second `HeightDiff = 50.0f;`, and lds21 (#4000) made
-  PlayerControlZelda's jump test one `if`. The files say so. cro5 (#3996) extended flt's instruction matching, and is
+  makes the add a float one), aud38 (sa_modern#3993) dropped FlyAIPlane's second `HeightDiff = 50.0f;`, and lds21 (sa_modern#4000) made
+  PlayerControlZelda's jump test one `if`. The files say so. cro5 (sa_modern#3996) extended flt's instruction matching, and is
   for the next pass.
 
 **Decided:**
@@ -76,5 +76,5 @@ Extended:
 - The early-return rule went into the wrapping-block file, which already has the depth argument it refines. The
   relative-column rule went into the mixed-whitespace file.
 
-**Next:** for the next docs pass, our PRs merged after #3989: aud38 #3993, cro5 #3996, lds21 #4000, aud39 #4002, gnr
-#4004 and lcl #4008, among others.
+**Next:** for the next docs pass, our PRs merged after sa_modern#3989: aud38 sa_modern#3993, cro5 sa_modern#3996, lds21 sa_modern#4000, aud39 sa_modern#4002, gnr
+sa_modern#4004 and lcl sa_modern#4008, among others.

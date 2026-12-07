@@ -45,7 +45,7 @@
 #include "../Core/ModelIds.h"
 #include "../Peds/Gangs.h"
 
-// The numbers left bare in this file (#4452) are Android's literals too: the zone's flashing red (255, alpha 160) and
+// The numbers left bare in this file (gtasa-windows-matching#32) are Android's literals too: the zone's flashing red (255, alpha 160) and
 // the gangs' blip colours, full alpha (CRGBA components, as the earlier passes left them), CreateAttackWave's
 // ferocities 0 to 5, each with its two weapons, and the defenders' four weapons by Enemy % GANGWAR_DEFEND_NUM_WEAPONS
 

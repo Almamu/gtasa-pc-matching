@@ -8,7 +8,7 @@ reference where Android's returns a pointer, an object-like `RADTODEG` where oth
 PC's 8-bit `CMessages` calls, a `int32 fileId` where Android declares `u_native`. A `#define` across the whole prelude
 breaks Android's own uses of the name later in the file, and the function stays uncomparable.
 
-**Try:** give each shim the narrowest scope it needs (p3a #3524, p3b, p3c #3534; kits and READMEs in `fm/p3a`,
+**Try:** give each shim the narrowest scope it needs (p3a sa_modern#3524, p3b, p3c sa_modern#3534; kits and READMEs in `fm/p3a`,
 `fm/p3b`, `fm/p3c`):
 
 - **Our body only.** Define the macro at the prelude's end and splice a postlude (`#line 1 "postlude"`) right after our
@@ -42,6 +42,6 @@ in the prelude) moves that call to the dispatch macro's column, as
 p3a kept the text shims to the 391 that failed. What still fails is mostly DirectSound and D3D9 code, `CMenuManager`'s
 PC fields, mobile signatures, `EndianBuffer` save code and iterator loops. Forms landed through these preludes:
 SteerAICarWithPhysicsTryingToBlockTarget_Stop's DWARF locals, IsStaticPlayerCarEntirelyInside's
-`FindTaskActiveByType`, ProcessCommands800To899's six `GetColModel` (#3524), Fx_c::AddWheelSand and AddWheelDust's
+`FindTaskActiveByType`, ProcessCommands800To899's six `GetColModel` (sa_modern#3524), Fx_c::AddWheelSand and AddWheelDust's
 one inlined `GetVehicleType` per test, DettachEntityFromEntity's unused `vecTemp*`, CPad::Initialise's setters and
-ComputeDeathAnim without `nHitDir` (#3534).
+ComputeDeathAnim without `nHitDir` (sa_modern#3534).

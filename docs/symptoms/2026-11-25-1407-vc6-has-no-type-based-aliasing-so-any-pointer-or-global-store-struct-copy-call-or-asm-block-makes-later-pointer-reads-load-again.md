@@ -5,7 +5,7 @@ Family: locals
 **Symptom:** a RenderWare (VC6) function reads a value through a pointer again where you'd expect it reused, or reuses
 it where the original reads it again, and a tag (a `volatile` read, a copy, an extra pointer) is there to get the
 re-read. Before treating a re-read as invented, check whether VC6 would make it anyway. Seen in round 3's VC6 work on
-#2668, #2715, #2762, #2799 and #3024 (vcv, 2026-11-25, no PR), each proved blocked.
+sa_modern#2668, sa_modern#2715, sa_modern#2762, sa_modern#2799 and gtasa-windows-matching#15 (vcv, 2026-11-25, no PR), each proved blocked.
 
 **Try:** know what kills a value read through a pointer. vcv measured it on minimal files with build.py's RenderWare
 flags (`/O2 /G5 /Ob2`) and the logging C2 (`~/.cache/gtasa-pc/fm/vcv/m/alias.c`, `asm.c`):
@@ -20,7 +20,7 @@ flags (`/O2 /G5 /Ob2`) and the logging C2 (`~/.cache/gtasa-pc/fm/vcv/m/alias.c`,
 - A macro that names its argument twice (`#define SQ(x) ((x) * (x))`) is one load. Only an aliasing store between the
   two uses makes VC6 read it twice.
 
-So a re-read after any of those is natural and needs no tag. In _rpD3D9VertexDeclarationInstWeights (752320, #2668)
+So a re-read after any of those is natural and needs no tag. In _rpD3D9VertexDeclarationInstWeights (752320, sa_modern#2668)
 the reloads of `dst[1]` and `dst[0]` in the byte remainders each come after an inlined `RwFastRealToUInt32`, which is
 an `__asm` block
 ([11-25-1407](2026-11-25-1407-an-inlined-rwfastrealtouint32-is-an-asm-block-so-vc6-treats-it-as-a-call-for-memory-and-the-x87-stack.md)).

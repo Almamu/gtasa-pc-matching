@@ -1,7 +1,7 @@
 # 2026-11-17: s1d, 6513a0's z piece and the call arm's kill
 
 **Done:** CTaskUtilityLineUpPedWithCar::ProcessPed (6513a0) is unchanged (54 in the `try-func --diff` sequence count),
-notes only. #3009's requirement is now explained and narrowed with constsplit's split log plus a new kill-tuple hook.
+notes only. sa_modern#3009's requirement is now explained and narrowed with constsplit's split log plus a new kill-tuple hook.
 
 **Learned:** with Android's `= vecOffset` copy, z's piece has no read in the GetPositionToOpenCarDoor arm because a
 kill right after its def there ends it (2 reads, weight 0; x and y have 3, weight 2). The call causes it (an inline

@@ -1,6 +1,6 @@
-# 2026-12-05: (numH) TaskSeekEntity.cpp's, TaskPolice.cpp's and formation.cpp's numbers named (#4452)
+# 2026-12-05: (numH) TaskSeekEntity.cpp's, TaskPolice.cpp's and formation.cpp's numbers named (gtasa-windows-matching#32)
 
-Three more task files with no #4452 note yet: the seeks, the police tasks and the group formations.
+Three more task files with no gtasa-windows-matching#32 note yet: the seeks, the police tasks and the group formations.
 
 ## Done
 

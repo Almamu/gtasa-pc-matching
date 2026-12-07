@@ -1,6 +1,6 @@
-# 2026-12-02: HASP4 as one ML object with its imports in the IAT's order (lk3, #4820)
+# 2026-12-02: HASP4 as one ML object with its imports in the IAT's order (lk3, sa_modern#4820)
 
-Part of #3736 (lk2's inventory, item 8). HASP4 stays asm (#2745's ruling), but it was one object, and asm/ had it as 77
+Part of sa_modern#3736 (lk2's inventory, item 8). HASP4 stays asm (sa_modern#2745's ruling), but it was one object, and asm/ had it as 77
 (asm/text/00401000_MD5Init.asm to 00403d07_sub_403D07.asm). It called `GetModuleHandleA`, `GetProcAddress` and
 `LoadLibraryA` by the thunks' undecorated labels, which LINK only joined to the import libraries' names by 3 weak
 externals, which `placed_aliases` put after the 77th object, sorted, for KERNEL32's IAT order.
@@ -16,5 +16,5 @@ externals, which `placed_aliases` put after the 77th object, sorted, for KERNEL3
   (relabelling config/import-thunks.csv's rows instead clashed with Kernel32.Lib's there).
 - link7.py: `placed_aliases`' HASP4 case and `aliases_for`'s thunk lookup go.
 
-**Measured:** build.py matches; `link7.py --matching` joins 6 names instead of 9 (the 3 left over are #4819's), with
+**Measured:** build.py matches; `link7.py --matching` joins 6 names instead of 9 (the 3 left over are sa_modern#4819's), with
 the same compact and normal exes as before (f266d2df..., 1f6afc80...).

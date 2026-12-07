@@ -7,7 +7,7 @@ the reader explains it. It comes from a header the reader includes for something
 CPools::GetEventPool (Pools.h) came out at 4abd40 and CPedGroupIntelligence::GetCurrentEvent (PedGroup.h) at 4abd50.
 The original has GetCurrentEvent at 4abf70 and GetEventPool after it, at 4abf80. The chain was:
 
-- PedGroup.h:6 includes PedAttractor.h, for CPedTaskPair (#2500).
+- PedGroup.h:6 includes PedAttractor.h, for CPedTaskPair (sa_modern#2500).
 - PedAttractor.h included Pools.h, for the bodies of CPedAttractor's `operator new` and `operator delete`, which were
   in the class:
 
@@ -17,7 +17,7 @@ The original has GetCurrentEvent at 4abf70 and GetEventPool after it, at 4abf80.
   static void operator delete(void *pVoid) { CPools::GetPedAttractorPool().Delete((CPedAttractor *)pVoid); }
   ```
 
-So every reader of PedGroup.h parsed Pools.h first, and no reader could put Pools.h after it. evh4 (#3750
+So every reader of PedGroup.h parsed Pools.h first, and no reader could put Pools.h after it. evh4 (sa_modern#3750
 [7234928922](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7234928922)) found the chain while
 trying PedGroup.h out of Events.h's tail, which was the open item of
 [doc68's Events.h file](2026-11-28-0514-events-hs-place-in-eventhandler-cpp-and-its-own-tail-follow-the-originals-copy-runs-and-three-include-prs-took-seq3-from-424-to-342.md).
@@ -27,7 +27,7 @@ header no longer needs the include. libGTASA's DWARF declares the two at PedAttr
 PedAttractor.cpp:523 and :530 (libGTASA's lines). Both are strong `T` symbols in armeabi-v7a and arm64, so they're
 plain definitions, not `inline`
 ([doc67's binding file](2026-11-28-0151-libgtasas-symbol-binding-decides-a-cpp-definitions-inline-spelling-a-strong-t-symbol-is-a-plain-definition-and-a-weak-w-one-an-inline.md)).
-evh5's #4314 (merged as 0427f2780) did this:
+evh5's sa_modern#4314 (merged as 0427f2780) did this:
 
 ```cpp
 // PedAttractor.h, no Pools.h
@@ -56,10 +56,10 @@ The two operators' own copies moved too. On main they were inline copies at 5eaf
 PedAttractor.obj's own functions, at the original's **5eafd0/5eafe0**, after HasEmptySlot 5eaf10 and AbortPedTasks
 5eaf60. So cl's own functions went from 11744 to 11746, both of the new ones in place.
 
-Measured by evh5 on main 25d06b28e, and reproduced exactly by aud124 (#3750
+Measured by evh5 on main 25d06b28e, and reproduced exactly by aud124 (sa_modern#3750
 [7235962022](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7235962022)):
 
-| | main | #4314 |
+| | main | sa_modern#4314 |
 |-|-|-|
 | seq3 | 332 | **326** (Events 4 → 2, PedAttractor 5 → 1, nothing else) |
 | `.text` in place | 0x3fa863 | 0x3fa9cd (+0x16a) |
@@ -75,7 +75,7 @@ image's bytes don't change. Moving the body to the .cpp also changed the count o
 ([doc67's hdm file](2026-11-28-0151-a-header-body-moved-to-its-cpp-takes-its-symbols-from-every-reader-so-each-move-frees-count-room-and-shifts-it-between-units.md)),
 and PedGroup.cpp had to pay for it
 ([the next file](2026-11-28-0933-an-include-block-placed-by-a-count-sweep-is-honest-but-not-evidence-of-the-originals-place-so-whether-it-is-steering-is-the-maintainers-call.md)).
-The rooms moved (cwprobe `--full`, joint, against 14af282ad, which #4310-#4313 don't change):
+The rooms moved (cwprobe `--full`, joint, against 14af282ad, which sa_modern#4310-#4313 don't change):
 
 - gangwars -12..+32 → **-31..+0, so no upward room**;
 - train -22..+32 → -31..+17, Init_overlay -18..+32 → -31..+7;
@@ -92,7 +92,7 @@ At +0x20 that chance match was gone. It's the same artifact as the identical get
 seen from the other side: a shift can lose bytes that were never in place. evh4's `inplace.py` (zsrv's scratch
 `fm/evh4/kit/`) splits link7's test per input section over an address range, and that showed it. evh4 modelled
 breaking the chain as a net -2 more (Events 1 → 0, PedGroup 2 → 1), with 4abf70/4abf80 at their addresses, so the
-7 bytes would come back. It said to land the tail drop and the chain break together. #4314 did, and it measured
+7 bytes would come back. It said to land the tail drop and the chain break together. sa_modern#4314 did, and it measured
 +0x16a.
 
 So, before rejecting a move for a small `.text` loss, check the functions at their own address (strict.py or the

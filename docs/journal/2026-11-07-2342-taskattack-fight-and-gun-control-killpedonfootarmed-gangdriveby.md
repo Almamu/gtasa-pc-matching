@@ -1,6 +1,6 @@
 # 2026-11-07: TaskAttack.cpp, the fighting and gun control tasks, CTaskComplexKillPedOnFootArmed and the gang drive-by
 
-**Done:** part 4 of #254, building on #982, #1000 and #1015. Of the 52 functions claimed, 38 match:
+**Done:** part 4 of sa_modern#254, building on sa_modern#982, sa_modern#1000 and sa_modern#1015. Of the 52 functions claimed, 38 match:
 `CTaskSimpleFightingControl` (7 of 8), `CTaskSimpleGunControl` (all 8, with `ChangeFiringTask` at `61f5e0`),
 `CTaskComplexKillPedOnFootArmed` (10 of 12, with `IsPedInLeaderFiringLine` at `621300`, `LineOfSightClearForAttack` at
 `621500` and `CreateSubTask` at `626fc0`) and `CTaskSimpleGangDriveBy` (13 of 14, with `LineOfSightClearForAttack` at
@@ -34,6 +34,6 @@ nothing to place them with.
 - Header lines other open PRs also add were copied from them (`Ped.h`, `PedIntelligence.h`, `player.h`, `Weapon.h`,
   `TaskBasic.h`, `cover.h`, `AnimManager.h`, `TaskTypes.h`).
 
-**Next:** still free in #254: the 10 functions before `CTaskSimpleFight` (they come with `CTaskSimpleFight` and
+**Next:** still free in sa_modern#254: the 10 functions before `CTaskSimpleFight` (they come with `CTaskSimpleFight` and
 `CTaskSimpleUseGun`), `CTaskSimpleFight`, `CTaskSimpleUseGun` and the inline copies at 62eb70–62ec50. The four drafts'
 comments list what was tried.

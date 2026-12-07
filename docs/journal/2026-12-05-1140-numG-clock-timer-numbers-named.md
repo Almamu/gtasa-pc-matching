@@ -1,6 +1,6 @@
-# 2026-12-05: (numG) the clock's, timer's, time cycle's and controls' numbers named (#4452)
+# 2026-12-05: (numG) the clock's, timer's, time cycle's and controls' numbers named (gtasa-windows-matching#32)
 
-Clock.cpp/.h, Timer.cpp/.h, TimeCycle.h and ControllerConfig.cpp had no #4452 note yet (TimeCycle.cpp has num1's float
+Clock.cpp/.h, Timer.cpp/.h, TimeCycle.h and ControllerConfig.cpp had no gtasa-windows-matching#32 note yet (TimeCycle.cpp has num1's float
 note). This names what has a meaning and puts the note on the rest.
 
 ## Done
@@ -11,7 +11,7 @@ note). This names what has a meaning and puts the note on the rest.
   used through Clock.cpp (NormaliseGameClock, GetGameClockMinutesUntil, Update, OffsetClockByADay, Initialise) and in
   GetMinutesSinceMidnight's hours.
 - Timer.h, invented: `TIMER_MS_PER_STEP` (a time step's 20 ms, and GetCyclesPerFrame's frame), `TIMER_MAX_FRAME_MS`
-  (the clipped clock's 300 ms clamp, in the #4937 GTA_FIXES branch and PC's alike: same value and meaning, behaviour
+  (the clipped clock's 300 ms clamp, in the sa_modern#4937 GTA_FIXES branch and PC's alike: same value and meaning, behaviour
   unchanged), `TIMER_MIN_TIME_STEP`, `TIMER_MAX_TIME_STEP` and SetTimeStep's `TIMER_LEAST_TIME_STEP`.
 - TimeCycle.h, invented: `TIMECYCLE_MAX_BOXES` (AddOne's boxes) and `TIMECYCLE_NUM_STORED_VALUES` (the ring of sun
   directions and ped shadow values, with TimeCycle.cpp's definitions and `& (TIMECYCLE_NUM_STORED_VALUES - 1)` for

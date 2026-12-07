@@ -1,7 +1,7 @@
-# 2026-12-05: melee peds block as often at every frame rate (GTA_FIXES, fpsO, #4956)
+# 2026-12-05: melee peds block as often at every frame rate (GTA_FIXES, fpsO, sa_modern#4956)
 
-Part of #4427 and #4956, item O3 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
-#5167's, a random chance drawn every frame, here an AI decision). The reference for these fixes is 25 fps.
+Part of sa_modern#4427 and sa_modern#4956, item O3 of fpsO's second static audit of src/Game (shapes the first audit missed; this one is
+sa_modern#5167's, a random chance drawn every frame, here an AI decision). The reference for these fixes is 25 fps.
 
 **Measured.** A scratch test block on `scene-hook.patch` (not committed) in the headless i386 Linux port (null
 renderer, game data from a retail install). At LS airport's south runway an unarmed ped (male01, a mission character so
@@ -33,7 +33,7 @@ ped waits 2 s on average for a block at 25 fps and 0.17 s at 300. `CalcMoveComma
 16, a side step 1 in 64 each way) are drawn every frame too.
 
 **The change.** `FIGHT_CONTROL_ROLL_FRAME_MS` (40, PC's frame at its 25 fps): the block chance, and the shuffle and side
-step chances, are drawn only on a frame where the game clock crosses a 40 ms boundary (#5151's and #5167's form), once
+step chances, are drawn only on a frame where the game clock crosses a 40 ms boundary (sa_modern#5151's and sa_modern#5167's form), once
 every 40 ms at any rate. At 25 fps every frame crosses one, so nothing changes (the same numbers are drawn in the same
 order).
 

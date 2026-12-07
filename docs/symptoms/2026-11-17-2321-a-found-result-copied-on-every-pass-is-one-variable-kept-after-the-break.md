@@ -10,5 +10,5 @@ assign it (not `Found`) in the not-found arm and at the tail. Keep the other dec
 it costs the locals count (in CCarCtrl::PickNextNodeRandomly, 42de80, 734 bytes, the same as removing the pad). Both
 namings match there: `TempLink` throughout (Android's loop text unchanged, `TempLink = NewLink;` in the turn-around,
 `NewLink = TempLink;` at the tail; FoundNewLink unused), or `FoundNewLink` in the loops (TempLink unused). The code
-was kept with TempLink, which changes fewer of Android's lines. That removed the three copies of FAKEMATCH #3014; its
+was kept with TempLink, which changes fewer of Android's lines. That removed the three copies of FAKEMATCH sa_modern#3014; its
 pad and loop 1's clear order are still needed (the clears in Android's order cost 2 bytes at 42e103 either way).

@@ -8,10 +8,10 @@ on the other side of an own function than in the original, and the bytes after t
 CPlaceable::TransformIntoWorldSpace's two copies and the CPtrListSingleLink/DoubleLink Add/Remove copies; the
 original has those copies at 5334e0-5336b0 and SetModelIndexNoCreate after them, at 533700. Main's Entity.cpp was in
 the exe's address order (config/functions.csv from 532a90 on), which earlier order passes chose to get the own order
-right (ord1-ord11, #3765 ... #4146, and others; aud110 read each one's log).
+right (ord1-ord11, sa_modern#3765 ... sa_modern#4146, and others; aud110 read each one's log).
 
-**Try:** write the unit's definitions in libGTASA's DWARF `decl_line` order (zsrv's hld, #4266; audited by aud110,
-#3750 7222842311). The exe's order is cl 13's *emission* order: pass 1's functions in definition order, then the held
+**Try:** write the unit's definitions in libGTASA's DWARF `decl_line` order (zsrv's hld, sa_modern#4266; audited by aud110,
+sa_modern#3750 7222842311). The exe's order is cl 13's *emission* order: pass 1's functions in definition order, then the held
 ones (a function defined ahead of a callee waits for a later pass,
 [11-27-1301](2026-11-27-1301-cl-13s-later-passes-walk-held-items-in-definition-order-so-a-later-passs-clone-run-gives-the-headers-class-order-and-a-held-g-gives-its-constructors-place.md)).
 A `.cpp` written in that order defines every held function after its callees, so nothing is held: the own order
@@ -19,7 +19,7 @@ comes out the same, but the copies the original wrote ahead of its held function
 `.cpp` is the original's source, so its definition lines bring back the original's holds:
 
 ```cpp
-// Entity.cpp after #4266, libGTASA's order: SetModelIndexNoCreate (libGTASA's Entity.cpp:220) is defined
+// Entity.cpp after sa_modern#4266, libGTASA's order: SetModelIndexNoCreate (libGTASA's Entity.cpp:220) is defined
 // ahead of HasPreRenderEffects (libGTASA's :943), which it calls, so it waits a pass, as in the original
 void CEntity::SetModelIndexNoCreate(uint32 index)      // Entity.cpp:133
 {
@@ -36,7 +36,7 @@ and overloads are matched by parameter types. 136 definitions moved in 11 units 
 Population, Sprite, fluff, font, Automobile, Bmx, Trailer), whole definitions only: aud110 checked the item multisets,
 `#if` contexts, the non-function items' order and the file-scope data (same symbols, offsets and guards).
 
-| main → #4266 | 87a1aff91 (hld) | e4982f36a (aud110) |
+| main → sa_modern#4266 | 87a1aff91 (hld) | e4982f36a (aud110) |
 |-|-|-|
 | copies out of order (seq3) | 588 → 576 | 569 → 557 |
 | own functions out of place | 18 = 18 | 18 = 18 |
@@ -55,7 +55,7 @@ Where DWARF order didn't help, the hold isn't `.cpp` order: hld dropped 17 units
 it reverses FreeStaticMatrix and `CMatrix(float)`), QuadTree (InSector at libGTASA's :355 holds GetAllMatching and
 ForAllMatching, 2 → 4), and Physical, FileLoader_overlay and handy (their DWARF order needs file-scope constants moved).
 AESoundManager's 16 are precompiled copies placed by the `.pch` offset, Pad's 7 are nine CPad accessors that are
-in-class inlines in libGTASA's Pad.h:508-540 and out of line on PC (Pad.cpp:51 on, #1614), and AudioEngine's 5 are
+in-class inlines in libGTASA's Pad.h:508-540 and out of line on PC (Pad.cpp:51 on, sa_modern#1614), and AudioEngine's 5 are
 user-declared in-class constructors (header placement). The maintainer's hld
 ([its entry](../journal/2026-11-27-1525-hld-the-copies-that-cross-own-functions-are-functions-the-original-held-at-libgtasas-places.md),
-#4263) found the same cause in Vehicle, Object, setpieces, fxEmitter, TexturePool and BugstarInterface.
+sa_modern#4263) found the same cause in Vehicle, Object, setpieces, fxEmitter, TexturePool and BugstarInterface.

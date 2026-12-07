@@ -11,7 +11,7 @@ falling out of a short block that only reloads a register (`mov ebx, [esp+14h]`)
 Seen in `CPickup::Update` (457410): the empty-slot arm (the 1500 ms test, `PlayerCanPickUpThisWeaponTypeAtThisMoment`)
 sits after the bribe test's `jmp 0x457cd4` in the original and jumps back to `if (bPickedUp)` at 457bde.
 
-**Why:** at `order regs` both are in reverse postorder (#2564), so the arm sits right before the join. The layout
+**Why:** at `order regs` both are in reverse postorder (sa_modern#2564), so the arm sits right before the join. The layout
 pass (`10761e35`) then pulls a block up behind an unconditional `jmp` to it (`pull L<n> after jmp@<line>` in the
 logging compiler's `blocks` lines) only when nothing falls into it, and the blocks in between go down behind the
 pulled code's next `jmp`. In the original the arm's last block ends in a `jmp` (its other path is threaded to the

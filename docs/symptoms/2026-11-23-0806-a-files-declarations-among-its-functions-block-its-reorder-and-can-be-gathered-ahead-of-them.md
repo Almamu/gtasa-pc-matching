@@ -3,7 +3,7 @@
 Family: tools
 
 **Symptom:** `reorder.py` finds no better order for a file (or one that only gets a few functions back), while its
-model, with the placement rule off, predicts far fewer out of place. Camera.cpp after #3916: 82 out of place, the
+model, with the placement rule off, predicts far fewer out of place. Camera.cpp after sa_modern#3916: 82 out of place, the
 neighbour search 70 predicted (and that order flipped ProcessArrestCamOne), the rule off 19. The rule keeps a function
 below every non-function item declaring a name it uses, and Camera.cpp had 222 of them (class CIdleCam,
 CHeliCamSettings, enums, `#define`s, externs and its data definitions) among its functions, so CIdleCam's members

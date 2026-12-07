@@ -21,9 +21,9 @@ original has late was asked for only through OLDNAMES, so use the old spelling (
 `strupr`, `getcwd`, `chdir`) in every object before the original's first direct reference; a library's member coming
 before LIBCMT's first says that library was the first default library. A 64-bit division that config/aliases joined
 to `__aulldiv` (`__alldiv,_div64`) is an unsigned one in the source (AEWMADecoder.cpp's duration). LIBCMT went from
-218 of 216 members, 195 in order, to 215 of 215, 210 in order (214 once D3DX's strings no longer pull its shader members early, #3843).
+218 of 216 members, 195 in order, to 215 of 215, 210 in order (214 once D3DX's strings no longer pull its shader members early, sa_modern#3843).
 
-**And `_stricmp` from AnimManager.cpp (lib3, #3752):** the original's `stricmp.obj` (8229b6) is between `_ctype.obj`
+**And `_stricmp` from AnimManager.cpp (lib3, sa_modern#3752):** the original's `stricmp.obj` (8229b6) is between `_ctype.obj`
 (8226d6, VehicleModelInfo's `isdigit`) and `memmove.obj` (822a20, UserTracks.cpp's copy of `char_traits<char>::move`,
 at 4f2f40 in the original too, ahead of its `_stricmp` callers). So an object between VehicleModelInfo.cpp and
 UserTracks.cpp asked for `__stricmp` itself. From VehicleModelInfo.cpp up to UserTracks.cpp, four objects ask for a stricmp at all.

@@ -1,11 +1,11 @@
 # Near-miss vehicle drafts, second pass
 
-Game/Vehicles drafts scoring 0.70-0.95 (after #1785). Five now match:
+Game/Vehicles drafts scoring 0.70-0.95 (after sa_modern#1785). Five now match:
 
 - `CTrain::FindCoorsFromPositionOnTrack` (6f59e0): parentheses round train.h's `CTrainNode::GetCoorsX/Y/Z` returns, then
   Android's text.
 - `CHeli::TestSniperCollision` (6c6890): Android's distance test, and GetRandomTrueFalse's result in a bool local
-  (FAKEMATCH #1793; the if/return form of the getter in General.h also matches it but breaks 355 bytes elsewhere).
+  (FAKEMATCH sa_modern#1793; the if/return form of the getter in General.h also matches it but breaks 355 bytes elsewhere).
 - `CCarGenerator::Setup` (6f2e50): `bWaitUntilFarFromPlayer = false` after NextGen's timer read keeps its own byte store;
   a one-move-at-a-time statement-order search did the rest.
 - `CCarGenerator::CheckForBlockage` (6f32e0): parentheses round cargen.h's GetX/Y/Z returns and Android's

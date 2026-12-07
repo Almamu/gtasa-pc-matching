@@ -1,4 +1,4 @@
-# dupetail: #2551's written-out tails on the register-tie and rotation drafts
+# dupetail: sa_modern#2551's written-out tails on the register-tie and rotation drafts
 
 From main at 4edafbcb6. Notes only: no draft moved to a match.
 
@@ -22,7 +22,7 @@ per-range contributions) and try-func diffs.
   AfterSimpleCarAlign copy (WAIT_FOR_DOOR's shape) and `return CreateSubTask(...)` arms are worse.
 - 629920 `CTaskSimpleFight::ProcessPed` (currentCombo first): tv1182 lives in the SWING blocks and the end arms, and
   pPed moves the same way in all of them; the 3 points have to come from blocks where only pPed and the zero live.
-- 738b20 not tried (its gap is an inliner weight, #2457, and it's 172 masked off).
+- 738b20 not tried (its gap is an inliner weight, sa_modern#2457, and it's 172 masked off).
 
 **Tools** (worktree build/idareg/, copies of helpers/idareg with W= this worktree): blks.py lists each colour block's
 referenced ranges by name; multi651.sh, multi695.sh, multi629.sh run variant files through the logging compile;

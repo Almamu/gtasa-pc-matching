@@ -12,7 +12,7 @@ block colder than the function's top (the table's 0.7 for one `if` is really 0.5
 - `c` = the callee's `cost78`, less 1, less each argument's bonus (5 for a constant or an address, such as a local's
   address or the hidden return slot; 2 for any other value copied in; 0 for one the call's IL doesn't copy), less 3 when
   the result is compared with a constant, less 10 when the callee itself calls nothing. A call's result as an argument is
-  a value (2), where a named local passed by reference is an address (5): that's #2053's "a call as argument costs 3
+  a value (2), where a named local passed by reference is an address (5): that's sa_modern#2053's "a call as argument costs 3
   more". So `early` takes only the values those sums give: `operator-` (cost 37, no calls, hidden return slot) is 11 with
   two addresses and 14 with one call result, never 13.
 - `early` is `c` for a function with external linkage. For a `static` one, it's `c - c / (2 * sites)`, or `c / 3` with one

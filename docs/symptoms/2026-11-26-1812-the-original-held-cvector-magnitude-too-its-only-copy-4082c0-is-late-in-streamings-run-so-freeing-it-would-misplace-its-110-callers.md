@@ -16,7 +16,7 @@ lie in streaming.cpp's run (config/matched credits 4082c0 to ColSphere.cpp, but 
   Magnitude2D 406d50, `operator-=` 406d70, MagnitudeSqr 406da0, then `CCamera::GetMatrix` 406dc0.
 - Magnitude is late. It comes after the held template records (CLinkList and CLink at 408160-408270, CPool's GetSize
   and GetSlot at 4081a0-4082a0). The CTxdStore and CModelInfo copies follow it, and pass 2 starts at InitImageList,
-  4083c0. Our streaming.obj emits the same sequence, with Magnitude at #168, after the templates.
+  4083c0. Our streaming.obj emits the same sequence, with Magnitude at sa_modern#168, after the templates.
 - With MagnitudeSqr defined ahead of Magnitude, or Magnitude defined after the class, the copy would be at the head,
   near 406d50 or 406dc0. So the original's order fits only an in-class Magnitude calling an after-class MagnitudeSqr.
   That is libGTASA's layout, and ours.

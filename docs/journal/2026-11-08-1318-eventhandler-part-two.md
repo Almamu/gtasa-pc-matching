@@ -1,6 +1,6 @@
 # CEventHandler, part two
 
-#88, after #919. 43 more functions match: the event dispatcher (`ComputeEventResponseTask`), `HandleEvents`,
+#88, after sa_modern#919. 43 more functions match: the event dispatcher (`ComputeEventResponseTask`), `HandleEvents`,
 `SetEventResponseTask` and 40 response functions.
 
 - The dispatcher's jump table names every placeholder: each event type's case calls its response, so the `sub_` labels

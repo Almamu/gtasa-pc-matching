@@ -1,6 +1,6 @@
 # 2026-11-13: CTaskSimpleSwim::ProcessControlInput matches (ch13)
 
-**Done** (#264, Game/Task/TaskPlayer.cpp): `CTaskSimpleSwim::ProcessControlInput` (688a90, 2992 bytes) matches. It
+**Done** (sa_modern#264, Game/Task/TaskPlayer.cpp): `CTaskSimpleSwim::ProcessControlInput` (688a90, 2992 bytes) matches. It
 was 0x18 bytes short with pPlayerPed and pPad swapped from the start.
 
 **Learned:** read against the asm statement by statement, four statements weren't the draft's (or Android's):
@@ -24,4 +24,4 @@ CPed (Ped.h), beside the friend lines already there. The full build matches with
 tags: the four statements are the asm's, and the direct read is as natural as the getter (the PR says where it differs
 from Android).
 
-**Next:** #264's other drafts (`ProcessPlayerWeapon` is rewritten).
+**Next:** sa_modern#264's other drafts (`ProcessPlayerWeapon` is rewritten).

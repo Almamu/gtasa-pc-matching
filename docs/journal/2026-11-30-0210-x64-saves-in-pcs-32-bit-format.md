@@ -1,6 +1,6 @@
-# 2026-11-30: the ports' saves in PC's 32-bit format (#4421, class D)
+# 2026-11-30: the ports' saves in PC's 32-bit format (sa_modern#4421, class D)
 
-**Done:** the user's decision on #4421 was that the ports read and write PC's 32-bit save format, so saves move between
+**Done:** the user's decision on sa_modern#4421 was that the ports read and write PC's 32-bit save format, so saves move between
 the PC exe and the ports. Under `GTA_PORT`, the five structures PC writes whole go through 32-bit serialise
 structures in src/Game/Core/Arch64Serialize.h (Android's file name: its arm64 build does the same). That header is
 read only by port builds. The structures:

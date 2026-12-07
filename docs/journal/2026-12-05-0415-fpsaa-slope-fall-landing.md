@@ -1,12 +1,12 @@
-# 2026-12-05: a fall onto steep ground costs the same at every frame rate (GTA_FIXES, fpsAA, #4956)
+# 2026-12-05: a fall onto steep ground costs the same at every frame rate (GTA_FIXES, fpsAA, sa_modern#4956)
 
-Part of #4956: a leftover of fpsAud2's second audit. From 60 fps, half the 4 to 8 m drops onto a 50 degree slope cost
-CJ nothing, where 25 fps costs 5 health. This was in PC's code and stayed after #5189 and #5229. The reference for these
+Part of sa_modern#4956: a leftover of fpsAud2's second audit. From 60 fps, half the 4 to 8 m drops onto a 50 degree slope cost
+CJ nothing, where 25 fps costs 5 health. This was in PC's code and stayed after sa_modern#5189 and sa_modern#5229. The reference for these
 fixes is 25 fps.
 
 **How it was measured.** A measuring tree of main with the scene hook (scratch, not committed): headless i386 with the
 null renderer and null audio, address randomisation off, every frame exactly 1000/R ms of game time. Two runs of one
-build give identical logs. A runtime switch puts PC's code back for #5189 and #5229, so "PC" and "main" come from one
+build give identical logs. A runtime switch puts PC's code back for sa_modern#5189 and sa_modern#5229, so "PC" and "main" come from one
 binary. CJ is let go 4, 6 and 8 m above the slopes near the Vinewood sign, then left for 4 s. That's 10 points 1 m
 apart along the contour of ground with gradients 0.8, 1.2 and 1.5 (39, 50 and 56 degrees). A test block logs every
 health drop, and every leg-line touchdown in `CPed::ProcessEntityCollision` with the fall and collapse anims' state.
@@ -23,7 +23,7 @@ Each table cell counts drops that cost 5 health, out of 30 (10 points from each 
 None of these drops cost 10, in any build.
 
 **Cause.** A ped who touches down with the fall anim on takes 15 (5 health for CJ). That's the second landing check in
-`CPed::ProcessEntityCollision`, with the collapse anim's first 35 ms counting too since #5189 and #5229. The check runs
+`CPed::ProcessEntityCollision`, with the collapse anim's first 35 ms counting too since sa_modern#5189 and sa_modern#5229. The check runs
 when the ped's leg line, from his middle to 1 m below it, meets the ground. On steep ground his body's collision spheres
 can meet the slope first, so he's held on it, his feet 0.1 to 0.3 m above the ground.
 

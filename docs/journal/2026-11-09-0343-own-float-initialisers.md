@@ -1,4 +1,4 @@
-# 2026-11-09: the files' own float initialisers (#383)
+# 2026-11-09: the files' own float initialisers (sa_modern#383)
 
 **Done:** the float-store static initialisers that aren't the shared header-constant blocks: 58 of the 70 found by the
 feasibility pass, in seven units, each accepted by its `_$E[global]` key. AEVehicleAudioEntity.cpp (38) and
@@ -16,5 +16,5 @@ guard words (TaskGoTo's `ControlSubTask` `$S13` to `$S15`, Shadows' `CastShadowE
 with guards2.py.
 
 **Left:** `850440` and `850460` (their constants are only read by `CCamera::Init`'s asm, which functions.csv files under
-Init_overlay.cpp, and that file's header block isn't placed either); `84ca90`-`84cb10` (#1179) and `854310`-`854390`
+Init_overlay.cpp, and that file's header block isn't placed either); `84ca90`-`84cb10` (sa_modern#1179) and `854310`-`854390`
 (on `main`) were header blocks after all.
