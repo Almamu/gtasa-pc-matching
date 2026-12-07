@@ -331,6 +331,9 @@ static float DrunkRotation = 0.0f;
 #define FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP 0.5f
 // PC's 25 fps frame in time step, for the follow cameras' least turn speeds (fPedBetaSpeedMin and the car's)
 #define FOLLOW_CAM_REFERENCE_TIME_STEP 2.0f
+// the aim camera's mouse look holds for the rest of the 40 ms of the game clock the mouse last moved in (#4956): PC's
+// frame at its 25 fps, so a frame with no mouse counts in between is still the mouse's, as at 25 fps
+#define AIM_CAM_MOUSE_FRAME_MS 40
 // CameraColDetAndReact's least move for a zoom-out and its largest step, a time step's share of PC's per-frame values
 // (#4956): all of them in a frame of 32 ms (1.6 of time step) or more, so PC's 25 and 30 fps keep them
 #define CAM_COL_ZOOM_OUT_SHARE_PER_TIME_STEP 0.625f
@@ -2785,6 +2788,34 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         }
         else
         {
+#if defined(GTA_FIXES)
+            // as Process_AimWeapon's (#4956, GTA_FIXES): the stick's speeds are eased a time step, and the frame turns by
+            // them times its time step (below), so uneven frames turn evenly; at 25 fps nothing changes
+            if (bAttachedToEntity)
+            {
+                StickBetaOffset = fStickX / PAD_STICK_RANGE;
+                StickBetaOffset =
+                    StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / CAM_LOOK_RATE_FOV));
+                StickAlphaOffset = fStickY / PAD_STICK_RANGE;
+                StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / CAM_LOOK_RATE_FOV));
+            }
+            else
+            {
+                float fSignX = 1.0f;
+                float fSignY = 1.0f;
+
+                if (fStickX < 0.0f)
+                    fSignX = -1.0f;
+                if (fStickY < 0.0f)
+                    fSignY = -1.0f;
+
+                float fSensitivityX = (fStickX * fStickX * CAM_LOOK_STICK_X_SQ_SCALE);
+                float fSensitivityY = (fStickY * fStickY * CAM_LOOK_STICK_Y_SQ_SCALE);
+                StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * fSignX;
+                StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * fSignY;
+            }
+
+#else
             if (bAttachedToEntity)
             {
                 StickBetaOffset = fStickX / PAD_STICK_RANGE;
@@ -2810,6 +2841,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
             }
 
+#endif
+
             static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
             static float M16_1STPERSON_STICK_RATE_DOWN = 0.5f;
 
@@ -2822,8 +2855,13 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
             BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
             AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
+#if defined(GTA_FIXES)
+            StickBetaOffset = BetaSpeed * CTimer::GetTimeStep();
+            StickAlphaOffset = AlphaSpeed * CTimer::GetTimeStep();
+#else
             StickBetaOffset = BetaSpeed;
             StickAlphaOffset = AlphaSpeed;
+#endif
         }
 
         Beta += StickBetaOffset;
@@ -11357,6 +11395,24 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         }
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The mouse turns the aim
+    // camera only on a frame with mouse counts. Every other frame goes the pad's way, where the driver's free aim in a
+    // car (a drive-by) adds the frame's time to its idle count, which only the stick or a shot resets, and from 5 s of
+    // it pulls the aim back round to the car's heading. At 25 fps a mouse moving 150 counts a second gives every frame
+    // counts; at 225 fps a third of the frames have none, so a drive-by's mouse turn of 47 degrees a second slowed to 27,
+    // to 11 at 300 fps, and uncapped the aim didn't turn at all. A frame with no counts within the 40 ms of the game
+    // clock the mouse last moved in (PC's 25 fps frame) is now the mouse's too, as it is at 25 fps, where nothing
+    // changes
+    static UInt32 MouseLastMovedFrame = (UInt32)-1;  // the 40 ms of the game clock the mouse last moved in
+    bool bMouseMoved =
+        CPad::GetPad(0)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(0)->GetAmountMouseMoved().y != 0.0f;
+    if (bMouseMoved)
+        MouseLastMovedFrame = CTimer::GetTimeInMilliseconds() / AIM_CAM_MOUSE_FRAME_MS;
+    else if (CTimer::GetTimeInMilliseconds() / AIM_CAM_MOUSE_FRAME_MS == MouseLastMovedFrame)
+        bMouseMoved = true;
+#endif
+
     if (pPed->GetWeaponLockOnTarget())
     {
         CVector vecDelta = vecWeaponTargetPos - vecTargetCoords;
@@ -11416,8 +11472,12 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         AlphaSpeed = 0.0f;
         BetaSpeed = 0.0f;
     }
+#if defined(GTA_FIXES)
+    else if (CCamera::m_bUseMouse3rdPerson && !CPad::GetPad(0)->DisablePlayerControls && bMouseMoved)
+#else
     else if (CCamera::m_bUseMouse3rdPerson && !CPad::GetPad(0)->DisablePlayerControls &&
              (CPad::GetPad(0)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(0)->GetAmountMouseMoved().y != 0.0f))
+#endif
     {
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         float fFOVScale = FOV * 0.0125f;
@@ -11445,8 +11505,19 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         static float AIM_WEAPON_STICK_RATE_DOWN = 0.8f;
         float fRate = AIM_WEAPON_STICK_RATE_DOWN;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC eases the stick's turn
+        // for the frame (its speed times the frame's time step) into BetaSpeed and AlphaSpeed and turns by them, so
+        // each frame's turn is partly the frames before's: with uneven frames (a short one after a long one) the turn
+        // came out uneven, and a held stick's steady turn wobbled 0.03 degrees off a smooth path at 210-265 fps with
+        // frames of +-25% (0.002 at 225 fps with even frames). The speeds are now eased a time step and the frame turns
+        // by them times its time step; with even frames that's PC's turn, and at 25 fps nothing changes
+        StickBetaOffset = ((5.0f / 70.0f) * (FOV * 0.0125f)) * CMaths::Abs(fStickX) * fStickX * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
+        StickAlphaOffset = ((FOV * 0.0125f) * (3.0f / 70.0f)) * CMaths::Abs(fStickY) * fStickY * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
+#else
         StickBetaOffset = ((5.0f / 70.0f) * (FOV * 0.0125f)) * CMaths::Abs(fStickX) * fStickX * CTimer::GetTimeStep() * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
         StickAlphaOffset = ((FOV * 0.0125f) * (3.0f / 70.0f)) * CMaths::Abs(fStickY) * fStickY * CTimer::GetTimeStep() * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
+#endif
 
         if (CMaths::Abs(fStickX) < 2.0f && CMaths::Abs(fStickY) < 2.0f)
             fRate = AIM_WEAPON_STICK_RATE_UP;
@@ -11455,8 +11526,13 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         float fOneMinusRate = 1.0f - fRate;
         BetaSpeed = fRate * BetaSpeed + fOneMinusRate * StickBetaOffset;
         AlphaSpeed = fRate * AlphaSpeed + fOneMinusRate * StickAlphaOffset;
+#if defined(GTA_FIXES)
+        StickBetaOffset = BetaSpeed * CTimer::GetTimeStep();  // the speeds are a time step's (above)
+        StickAlphaOffset = AlphaSpeed * CTimer::GetTimeStep();
+#else
         StickBetaOffset = BetaSpeed;
         StickAlphaOffset = AlphaSpeed;
+#endif
 
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)
         {
