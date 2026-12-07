@@ -211,7 +211,11 @@ public:
     float distStartFOVZoom;  // 0x48
     float distTooFar;  // 0x4c
     int32 targetLOSFramestoReject;  // 0x50
+#if defined(GTA_FIXES)
+    float targetLOSCounter;  // 0x54: the target's blocked calls by the time step (#4956, IsTargetValid)
+#else
     int32 targetLOSCounter;  // 0x54
+#endif
     int32 zoomState;  // 0x58
     float zoomFrom;  // 0x5c
     float zoomTo;  // 0x60
@@ -335,6 +339,9 @@ static float DrunkRotation = 0.0f;
 #define FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP 0.5f
 // PC's 25 fps frame in time step, for the follow cameras' least turn speeds (fPedBetaSpeedMin and the car's)
 #define FOLLOW_CAM_REFERENCE_TIME_STEP 2.0f
+// the idle camera's count of calls with its target out of sight (targetLOSCounter), a time step (#4956): 1 a call at
+// PC's 25 fps, a frame being 2.0 of time step
+#define IDLE_CAM_LOS_COUNT_PER_TIME_STEP 0.5f
 // the aim camera's mouse look holds for the rest of the 40 ms of the game clock the mouse last moved in (#4956): PC's
 // frame at its 25 fps, so a frame with no mouse counts in between is still the mouse's, as at 25 fps
 #define AIM_CAM_MOUSE_FRAME_MS 40
@@ -1209,8 +1216,21 @@ bool CIdleCam::IsTargetValid(CEntity *pTest)
 
             if (!bLOSClear)
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The idle camera
+                // counts the calls that find its target out of sight: over 10 it zooms back out, at 14 it stops
+                // following the target and over 14 it turns back to CJ. It's called two or three times a frame, so a
+                // target hidden behind something was given up after 280 ms at 25 fps, 117 at 60, 50 at 140, 23 at 300
+                // and at once uncapped. The count goes by the time step, 1 a call at 25 fps, so the times are 25 fps's at
+                // every rate, and at 25 fps nothing changes
+                float fCountBefore = targetLOSCounter;
+                targetLOSCounter += IDLE_CAM_LOS_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+                if (fCountBefore > targetLOSFramestoReject)
+                    return false;
+#else
                 if (targetLOSCounter++ > targetLOSFramestoReject)
                     return false;
+#endif
             }
         }
 
