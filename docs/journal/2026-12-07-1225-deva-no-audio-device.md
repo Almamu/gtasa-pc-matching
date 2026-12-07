@@ -20,7 +20,7 @@ follow the monotonic clock).
 
 **Checked** (x86-64 headless, OpenAL Soft 1.24.3, fpsF's save, put in a car with the radio): no sink at the start, one
 loaded 40 s in. Before: the crash above, every time. After: the save loads, 30 fps in silence with the radio's track
-running (play time 84.6 s at 40 s), then "an audio device is there: sinkA (23 buffers)" 0.1 s after the sink, sound
+running (play time 84.6 s at 40 s), then "an audio device is there: sinkA (23 buffers)" 0.3 s after the sink, sound
 from the mixer within 2 s, the track in step; the main menu the same with no save. A normal start (sinks there) and
 every #5500 scenario (sinks removed and back mid-radio, mid-cutscene, ambience, menu, 12 flaps) behave as with #5500.
 

@@ -1030,7 +1030,7 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   once a second the watcher tries the default output again. When one appears, it opens it with the same attributes,
   gives every buffer its source (volume, pitch and EAX send as set), plays those that are playing and loads the reverb.
   Measured with no sink at the start, one loaded 40 s in: the game loads fpsF's save and plays at 30 fps in silence,
-  the radio's track running on, and 0.1 s after the sink 23 buffers get their sources and the sound plays. The movies'
+  the radio's track running on, and 0.3 s after the sink (the watcher tries once a second) 23 buffers get their sources and the sound plays. The movies'
   own device still fails without an output, and they play on the monotonic clock (below). `ALSOFT_DRIVERS=null` runs
   the game silently with a device, as before.
 - **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
