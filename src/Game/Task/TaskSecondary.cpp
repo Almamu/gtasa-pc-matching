@@ -34,9 +34,7 @@
 // (TaskSecondary.cpp:708-717), the same values in the same order. DUCK_MIN_MOVE_SPEED is defined at its own line
 // (1979), by SetMoveAnim, as the original's .rdata has it after CTaskSimpleDuck::ms_nLengthOfDuck (870a8c, 870a90).
 static const float DEFAULT_PICKUP_SLIDE_SPEED = 0.1f;
-#if defined(GTA_FIXES)
 #define PICKUP_SLIDE_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
-#endif
 static const float DEFAULT_PUTDOWN_TIME = 0.6f;
 static const float DEFAULT_PUTDOWN_TIME_05 = 11.0f / 30.0f;
 static const float DEFAULT_PUTDOWN_TIME_105 = 13.0f / 30.0f;
@@ -395,7 +393,6 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
       m_pAnim(NULL),
       m_bIsFirstTime(true)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_fHeadingOffset as the task pool's
     // slot held it in this constructor and the next (Android's too); only the third sets it, and ProcessPed's first
     // frame works it out from the entity's heading. SetPedPosition reads it before that frame: a script's
@@ -404,7 +401,6 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     // slot's old float. ProcessPed then keeps that turn as the offset, and a NaN made the object's matrix and speed NaN
     // (DRIV2: a snatched package counted as lost at sea, so the mission failed). It starts at 0, as in the third
     m_fHeadingOffset = 0.0f;
-#endif
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;
 
@@ -430,10 +426,8 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
       m_bDontDropWhenAnimDone(false),
       m_pAnim(NULL)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page): as in the constructor above
     m_fHeadingOffset = 0.0f;
-#endif
     if (pVecOffset)
         m_vecAttachOffset = *pVecOffset;
 
@@ -588,7 +582,6 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
             {
                 CVector vecTargetPos = m_pHoldEntity->GetMatrix() * *pTaskPickUp->GetTargetOffset();
                 vecTargetPos -= pPed->GetPosition();
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The extracted
                 // velocity is the distance the animation moves the ped this frame (CPed divides it by the time step
                 // into a speed), and PC adds the slide to it as a speed, the gap over the time step: so each frame CJ
@@ -603,12 +596,6 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
                 pPed->m_extractedVelocity.x += fDotProd * fSlideShare;
                 fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
                 pPed->m_extractedVelocity.y += fDotProd * fSlideShare;
-#else
-                float fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetRight());
-                pPed->m_extractedVelocity.x += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
-                fDotProd = DotProduct(vecTargetPos, pPed->GetMatrix().GetForward());
-                pPed->m_extractedVelocity.y += fDotProd / CTimer::GetTimeStep() * DEFAULT_PICKUP_SLIDE_SPEED;
-#endif
 
                 vecTargetPos = m_pHoldEntity->GetPosition() - pPed->GetPosition();
                 pPed->SetDesiredHeading(CMaths::ATan2(-vecTargetPos.x, vecTargetPos.y));

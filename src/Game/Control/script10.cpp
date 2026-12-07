@@ -151,15 +151,11 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
         {
             pTask =
                 new CTaskSimpleAffectSecondaryBehaviour(true, TASK_SECONDARY_PARTIAL_ANIM, pTaskSecond);
-#if defined(GTA_FIXES)
             // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
             if (CTaskSequences::ms_iActiveSequence >= 0)
                 CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
             else
                 delete pTask;
-#else
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-#endif
         }
     }
 }
@@ -487,7 +483,6 @@ void CScriptsForBrains::StartOrRequestNewStreamedScriptBrain(UInt8 ScriptBrainIn
 void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEntity *pEntity,
                                                     Bool8 bPedCreatedAtAttractor)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). An object's brain starts as soon as the object
     // is made if its script is already loaded (StartOrRequestNewStreamedScriptBrain), whatever its activation range, so
     // in a casino, with the machines' and tables' scripts still loaded, dozens of brains can start in one frame. The
@@ -497,7 +492,6 @@ void CScriptsForBrains::StartNewStreamedScriptBrain(UInt8 ScriptBrainIndex, CEnt
     // ped goes without, as when its chance roll fails
     if (CTheScripts::pIdleScripts == NULL)
         return;
-#endif
     CRunningScript *pNewOne =
         CTheScripts::StreamedScripts.StartNewStreamedScript(ScriptBrainArray[ScriptBrainIndex].StreamedScriptIndex);
     pNewOne->ScriptBrainType = ScriptBrainArray[ScriptBrainIndex].TypeOfBrain;

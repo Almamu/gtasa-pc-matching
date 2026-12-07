@@ -70,7 +70,6 @@ void CAudioEngine::Service()
     AEAmbienceTrackManager.Service(TrackPlayTime);
     AERadioTrackManager.Service(TrackPlayTime);
 
-#if defined(GTA_FIXES)
     // A memory-safety fix of PC's own code (#4427, ubG; GTA_FIXES: the wiki's Fixes page): InitialisePostLoading
     // calls Service before it makes m_pGlobalWeaponAudioEntity, so after a load PC calls ServiceAmbientGunFire on
     // NULL. Mostly it reads no member there, but in LA's weather region, on a frame its ambient gunfire is due
@@ -79,10 +78,6 @@ void CAudioEngine::Service()
     // entity. It's also undefined for every compiler. The gunfire waits for the entity, made a moment later
     if (FindPlayerPed(0) && m_pGlobalWeaponAudioEntity)
         m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
-#else
-    if (FindPlayerPed(0))
-        m_pGlobalWeaponAudioEntity->ServiceAmbientGunFire();
-#endif
 
     m_CollisionAudioEntity.Service();
 
@@ -239,7 +234,6 @@ void CAudioEngine::Restart()
 
 void CAudioEngine::Shutdown()
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4910): WinMain shuts the audio down at every exit, but it's initialised only at
     // GS_INIT_ONCE (CGame::InitialiseCoreDataAfterRW), after the logo and intro movies. A window closed during the
     // movies gets here with nothing initialised, and the frontend events below read m_pAudioEventVolumes, still NULL
@@ -247,7 +241,6 @@ void CAudioEngine::Shutdown()
     // and there's nothing to shut down
     if (!CAEAudioEntity::m_pAudioEventVolumes)
         return;
-#endif
     if (IsRadioOn())
         AERadioTrackManager.StopRadio(NULL, true);
     else if (IsAmbienceTrackActive())

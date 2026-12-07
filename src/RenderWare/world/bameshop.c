@@ -304,7 +304,6 @@ static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader,
                 {
                     RxVertexIndex *testInds = &oldIndices[inIndex * 3];
 
-#if defined(GTA_FIXES)
                     /* A fix of PC's own shifts (#4427, ubF; GTA_FIXES: the wiki's Fixes page): `1 << 31`, for the
                      * 32nd vertex of each word, overflows a signed int, which is undefined in C. The tags are bits of
                      * an RwUInt32, so the shifts are unsigned; cl's shl gives the same bits */
@@ -316,16 +315,6 @@ static RpMesh *SortPolygonsInTriListMesh(RpMesh *mesh, RpMeshHeader *meshHeader,
                         vertexTagBuffer[testInds[0] >> 5] |= 1U << (testInds[0] & 31);
                         vertexTagBuffer[testInds[1] >> 5] |= 1U << (testInds[1] & 31);
                         vertexTagBuffer[testInds[2] >> 5] |= 1U << (testInds[2] & 31);
-#else
-                    if ((testInds[0] & testInds[1] & testInds[2]) != TRISTRIPTAKENINDEX &&
-                        !(vertexTagBuffer[testInds[0] >> 5] & (1 << (testInds[0] & 31))) &&
-                        !(vertexTagBuffer[testInds[1] >> 5] & (1 << (testInds[1] & 31))) &&
-                        !(vertexTagBuffer[testInds[2] >> 5] & (1 << (testInds[2] & 31))))
-                    {
-                        vertexTagBuffer[testInds[0] >> 5] |= 1 << (testInds[0] & 31);
-                        vertexTagBuffer[testInds[1] >> 5] |= 1 << (testInds[1] & 31);
-                        vertexTagBuffer[testInds[2] >> 5] |= 1 << (testInds[2] & 31);
-#endif
 
                         *indices++ = testInds[0];
                         *indices++ = testInds[1];

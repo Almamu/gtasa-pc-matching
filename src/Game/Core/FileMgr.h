@@ -47,10 +47,8 @@ public:
     static uint32 GetDVDLayer1Start() { return ms_layerStart; }
     // declared without a body in Android; AEUserRadioTrackManager.cpp has the copy (4f2f70)
     static char *GetCurrentDirectory() { return ms_dirName; }
-#if defined(GTA_FIXES)
     // the game's folder, with its separator: CAETrackLoader::GetDataStream's fix (#4427)
     static const char *GetRootDirectory() { return ms_rootDirName; }
-#endif
 private:
     static int32 ms_dualLayer;
     static uint32 ms_layerStart;

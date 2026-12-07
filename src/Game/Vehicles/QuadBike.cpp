@@ -138,10 +138,8 @@ void CQuadBike::ProcessControl()
 static const float QUAD_INAIR_ROTF = 0.0015f;
 static const float QUAD_INAIR_ROTLIM = 0.03f;
 static const float QUAD_INAIR_MOUSE_MULT = 0.01f;
-#if defined(GTA_FIXES)
 // the time step of PC's 25 fps frame, the frame the mouse's movement is scaled to in the air (#4956)
 static const float QUAD_INAIR_MOUSE_TIME_STEP = 2.0f;
-#endif
 
 // PC's mouse steering: these sit just before CQuadBike's vtable, and nothing says what they were called
 // real name unknown: named from its use in the mouse steering of ProcessControlInputs (was flt_871ad8)
@@ -298,14 +296,9 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
             {
                 float fStickX = pPad->GetSteeringLeftRight() * (1.0f / PAD_STICK_RANGE);
 
-#if defined(GTA_FIXES)
                 // Fix from SilentPatch (MIT, by Silent): only with Steer with Mouse on, as in CAutomobile::ProcessAI
                 if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f)
-#else
-                if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
-#endif
                 {
-#if defined(GTA_FIXES)
                     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The mouse's
                     // movement this frame stands in for the stick, and the torque below is the stick times the time
                     // step: a movement of the hand spread over more frames turned the quad less, 18% as far at 140 fps
@@ -315,10 +308,6 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
                         1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT *
                                                      (QUAD_INAIR_MOUSE_TIME_STEP /
                                                       CMaths::Max(0.01f, CTimer::GetTimeStep()))));
-#else
-                    fStickX =
-                        CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));
-#endif
                 }
 
                 if (GetIsHandbrakeOn())

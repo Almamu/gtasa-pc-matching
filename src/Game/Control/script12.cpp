@@ -1206,14 +1206,12 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case COMMAND_START_NEW_STREAMED_SCRIPT:
     {
         CRunningScript *pNewOne;
-#if defined(GTA_FIXES)
         // all the scripts running: this one waits on this command (CTheScripts::AllScriptsRunning)
         if (CTheScripts::AllScriptsRunning())
         {
             PCPointer -= sizeof(Int16);
             return 1;
         }
-#endif
         CollectParameters(1);
         ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
         pNewOne = CTheScripts::StreamedScripts.StartNewStreamedScript(ScriptParams[0]);

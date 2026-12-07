@@ -2042,7 +2042,6 @@ void CStreaming::MakeSpaceFor(int32 bytes)
     }
 }
 
-#if defined(GTA_FIXES)
 #include "fluff.h"
 
 // An escalator's owner deletes the escalator's step objects with its RwObject (CEntity::DeleteRwObject ->
@@ -2060,7 +2059,6 @@ static bool EntityOwnsActiveEscalator(CEntity *pEntity)
     }
     return false;
 }
-#endif
 
 CLink<CEntity *> *CStreaming::AddEntity(CEntity *pEntity)
 {
@@ -2073,13 +2071,9 @@ CLink<CEntity *> *CStreaming::AddEntity(CEntity *pEntity)
         CLink<CEntity *> *pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
         while (pLastLink != ms_rwObjectInstances.GetFirst())
         {
-#if defined(GTA_FIXES)
             // never an escalator's owner with its steps out: deleting its RwObject deletes them, perhaps pEntity
             if (!pLastLink->item->m_nFlags.bImBeingRendered && !pLastLink->item->m_nFlags.bStreamingDontDelete &&
                 !EntityOwnsActiveEscalator(pLastLink->item))
-#else
-            if (!pLastLink->item->m_nFlags.bImBeingRendered && !pLastLink->item->m_nFlags.bStreamingDontDelete)
-#endif
             {
                 pLastLink->item->DeleteRwObject();
                 break;

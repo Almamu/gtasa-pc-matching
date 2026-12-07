@@ -2137,7 +2137,6 @@ bool CTaskSimpleClimb::ProcessPed(CPed *pPed)
         else if (fDiff < CLIMB_TARGET_NEAR_DIST_SQR)
         {
             pPed->SetIsStanding(false);
-#if defined(GTA_FIXES)
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Near the hold
             // position PC moves the ped the whole gap in one frame, as a speed of the gap over the time step. Where
             // the hold position lies in the ground (a grab at a wall about 2 m high), the ground stops him every frame
@@ -2147,9 +2146,6 @@ bool CTaskSimpleClimb::ProcessPed(CPed *pPed)
             // CLIMB_HOLD_TIME_STEP, so a frame closes the time step's share of a 25 fps frame's move; at 25 fps and
             // below nothing changes
             pPed->m_vecMoveSpeed = vecDiff / CMaths::Max(CTimer::GetTimeStep(), CLIMB_HOLD_TIME_STEP);
-#else
-            pPed->m_vecMoveSpeed = vecDiff / CTimer::GetTimeStep();
-#endif
             pPed->m_vecMoveSpeed += vecSpeedOfHandHold;
 
             if (!m_pAnim->IsFlagSet(ABA_FLAG_ISPLAYING) && m_nHeightForAnim == CLIMB_STANDUP)
@@ -2564,7 +2560,6 @@ bool CTaskSimpleClimb::TestForVault(CPed *pPed, CVector &vecHoldPos, float fHold
     vecTargetPos.y += CMaths::Cos(fHoldHeading) * ms_fAtEdgeOffsetHorz;
     vecTargetPos.z += ms_fAtEdgeOffsetVert;
 
-#if defined(GTA_FIXES)
     // A change to PC's behaviour at the user's request (#4956, GTA_FIXES: the wiki's Fixes page). ScanToGrab turns the
     // vault col model by the ped's matrix, which ProcessPed only turns to the hold heading at the end of the climb's
     // first frame. When the ped is already near the hold position on that frame, PC tested along his run heading: at
@@ -2578,11 +2573,6 @@ bool CTaskSimpleClimb::TestForVault(CPed *pPed, CVector &vecHoldPos, float fHold
         !m_pClimbEnt->GetIsTypeVehicle() && !ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, false, true, &vecTargetPos);
     pPed->GetMatrix() = matPed;
     return bVault;
-#else
-    if (!m_pClimbEnt->GetIsTypeVehicle() && !ScanToGrab(pPed, vecTemp, fTemp, nTemp, false, false, true, &vecTargetPos))
-        return true;
-    return false;
-#endif
 }
 
 bool CTaskSimpleClimb::TestForStandUp(CPed *pPed, CVector &vecHoldPos, float fHoldHeading)
@@ -3080,16 +3070,10 @@ bool CTaskSimpleJetPack::ProcessPed(CPed *pPed)
             else if (m_fThrustStrafe < -JETPACK_DEAD_STRAFE_LIMIT)
                 m_fThrustStrafe = -JETPACK_DEAD_STRAFE_LIMIT;
 
-#if defined(GTA_FIXES)
             // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase)
             pPed->m_fDesiredHeading += JETPACK_TURN_RATE *
                                        CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() * HALFPI / 1000.0f) *
                                        CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
-#else
-            pPed->m_fDesiredHeading += JETPACK_TURN_RATE *
-                                       CMaths::Sin(CTimer::GetTimeInMilliseconds() * HALFPI / 1000.0f) *
-                                       CGeneral::GetRandomNumberInRange(0.0f, 1.0f) * CTimer::GetTimeStep();
-#endif
 
             if (pPed->GetPlayerData())
                 pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
@@ -3227,15 +3211,11 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
         }
     }
 
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): hovering on the keyboard and mouse. The pad hovers with look behind (both
     // look buttons) in the branch below, but with the mouse camera this branch was always taken in the air, so the
     // keyboard had no way to hover. Holding look behind (next and previous weapon, Q and E by default) now hovers there
     // too
     if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding() && !pPad->GetLookBehindForCar())
-#else
-    if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
-#endif
     {
         m_nThrustStop = 0;
         if (pPad->GetBrake())
@@ -3466,19 +3446,12 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-#if defined(GTA_FIXES)
                 // the clock's low 24 bits (#4956, CTimer::GetTimeInMillisecondsForPhase): the hovering jetpack's
                 // nozzles circle twice a second, and at 27.6 hours of play their angle was out by up to 8 degrees
                 fXRot = CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
                 fYRot = CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
-#else
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
-                        JETPACK_NOZZLE_WOBBLE_ANGLE;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
-                        JETPACK_NOZZLE_WOBBLE_ANGLE;
-#endif
             }
             else
             {
@@ -3498,17 +3471,10 @@ void CTaskSimpleJetPack::RenderJetPack(CPed *pPed)
             pos = pNozzleMatrix->pos;
             if (m_nThrustStop)
             {
-#if defined(GTA_FIXES)
                 fXRot = CMaths::Sin(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         -JETPACK_NOZZLE_WOBBLE_ANGLE;
                 fYRot = CMaths::Cos(CTimer::GetTimeInMillisecondsForPhase() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
                         JETPACK_NOZZLE_WOBBLE_ANGLE;
-#else
-                fXRot = CMaths::Sin(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
-                        -JETPACK_NOZZLE_WOBBLE_ANGLE;
-                fYRot = CMaths::Cos(CTimer::GetTimeInMilliseconds() / JETPACK_STATIC_NOZZLE_ROTATE_PERIOD) *
-                        JETPACK_NOZZLE_WOBBLE_ANGLE;
-#endif
             }
             else
             {

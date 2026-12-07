@@ -113,12 +113,10 @@ enum ePedState
 #define PED_FADE_OUT_STEP 8  // real name unknown
 #define PED_FADE_IN_STEP 16  // real name unknown
 #define PED_BLEED_DRAW_DIST_SQR 2500.0f  // real name unknown
-#if defined(GTA_FIXES)
 // a bleeding ped's countdown (BleedingFrames) steps once every PED_BLEED_FRAME_MS of the game clock, and a pool is
 // dropped once every PED_BLEED_POOL_MS (#4956): PC's frame at its 25 fps, and its four frames
 #define PED_BLEED_FRAME_MS 40
 #define PED_BLEED_POOL_MS 160
-#endif
 #define PED_DRUGGED_CHAT_PERIOD 16384  // real name unknown
 #define PED_CAR_BOX_CLEARANCE 0.355f  // real name unknown
 // CPed::PositionAttachedPed: a ped attached to a FIRELA with its offset's z more than this far down rides the ladder's
@@ -292,11 +290,9 @@ enum
 #define PED_BLOODY_FOOTPRINT_HALF_WIDTH 0.14f  // real name unknown
 #define PED_BLOODY_FOOTPRINT_LIFETIME 3000  // real name unknown
 #define PED_BLOODY_FOOTPRINT_STEP 20  // real name unknown
-#if defined(GTA_FIXES)
 // the count's extra step a frame (CPed::PlayFootSteps) comes once every this many ms of the game clock (#4956): PC's frame
 // at its 25 fps
 #define PED_BLOODY_FOOTPRINT_FRAME_MS 40
-#endif
 
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
@@ -621,9 +617,7 @@ public:
     bool DoesRenderAndPreRenderThroughVehicle() { return GetPedState() == PED_DRIVING; }
 };
 
-#if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
-#endif
 
 // 0x18c bytes (CPed::Save writes it with that size): Android's without the heading and the ped flags, laid out in
 // another order. Here, after CPed, where libGTASA's DWARF declares it (Ped.h:549) and Android's Ped.h has it
@@ -633,12 +627,8 @@ public:
     CVector m_Position;  // 0x00
     float m_nHealth;  // 0x0c
     float m_nArmour;  // 0x10
-#if !defined(GTA_PORT)
-    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS];  // 0x14
-#else
     // the ports save PC's 32-bit CWeapon (Arch64Serialize.h, #4421)
     CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
-#endif
     UInt8 m_CharCreatedBy;  // 0x180
     int8 m_nCurrentWeapon;  // 0x181
     uint8 m_nAreaCode;  // 0x182

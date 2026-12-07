@@ -106,7 +106,6 @@ private:
 // defined in fx.cpp
 extern Fx_c g_fx;
 
-#if defined(GTA_FIXES)
 // A fix of PC's own frame-rate dependence (#4956): PC's emitters add their particles once a frame, so many or by a
 // chance a frame, so the smoke, dust and splashes thicken with the frame rate (a bike's idling exhaust gives four
 // times as many particles at 120 fps as at 25). The fixes keep PC's count a frame at its default frame limiter's 25 fps,
@@ -121,6 +120,3 @@ uint32 FxFrameCounter();
 int32 FxParticlesThisFrameAlong(float particlesPerMeter, const CVector &moveSpeed, const void *pOwner);
 // the frame counter the emitters' tests of one frame in two, four or eight go by: PC's, or with the fixes FxFrameCounter
 #define FX_FRAME_COUNTER FxFrameCounter()
-#else
-#define FX_FRAME_COUNTER CTimer::m_FrameCounter
-#endif

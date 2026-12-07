@@ -6,11 +6,9 @@
 // for LANE_WIDTH, in the place of Android's LANEWIDTH (below)
 #include "carctrl.h"
 
-#if defined(GTA_FIXES)
 // ModifySpeed's TimeToLeaveLink (#4956): truncated as PC's once in this many milliseconds of the game clock, PC's 25 fps
 // frame
 #define RAILS_LEAVE_TRUNCATE_MS 40
-#endif
 
 // ModifySpeed's lane offsets use carctrl.h's LANE_WIDTH: libGTASA's columns give them a 10-character name (their `*`
 // at column 35), the length of LANE_WIDTH, the same 5.4f (was Android's LANEWIDTH)
@@ -56,7 +54,6 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
                               DIRB_TO_FLT(pNewLink->DirXb) * InvertDirNewLink,
                               DIRB_TO_FLT(pNewLink->DirYb) * InvertDirNewLink);
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). TimeToLeaveLink is whole
     // milliseconds and PC truncates the exact time, which puts the car up to a millisecond of its link further on.
     // SlowCarOnRailsDownForTrafficAndLights calls this every frame while an on-rails car speeds up or slows down, so
@@ -75,7 +72,6 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     // share of its link is taken off the clock in whole milliseconds, and a time past the clock is the clock
     if (CTimer::GetTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS !=
         CTimer::GetPreviousTimeInMilliseconds() / RAILS_LEAVE_TRUNCATE_MS)
-#if defined(GTA_PORT)
         // the ports (#4427, ubG): a time past 2^31 (an Interp far out of 0-1 makes one: 3.8e9 and -8.1e9 were seen)
         // keeps PC's low 32 bits of __ftol2's 64-bit integer (dma.h's ClFtol), where x86's 32-bit conversion gives
         // 0x80000000 and arm64 saturates
@@ -83,19 +79,8 @@ void CAutoPilot::ModifySpeed(float NewSpeed)
     else
         TimeToLeaveLink =
             CTimer::GetTimeInMilliseconds() - (Int32)ClFtol(CMaths::Floor(Interp * TimeToGetToNextLink + 0.5f));
-#else
-        TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
-    else
-        TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - (Int32)CMaths::Floor(Interp * TimeToGetToNextLink + 0.5f);
-#endif
     if ((Int32)(CTimer::GetTimeInMilliseconds() - TimeToLeaveLink) < 0)
         TimeToLeaveLink = CTimer::GetTimeInMilliseconds();
-#elif defined(GTA_PORT)
-    // the ports (#4427, ubG): PC's low 32 bits, as above
-    TimeToLeaveLink = (Int32)ClFtol(CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink);
-#else
-    TimeToLeaveLink = CTimer::GetTimeInMilliseconds() - Interp * TimeToGetToNextLink;
-#endif
 }
 
 void CAutoPilot::RemoveOnePathNode()

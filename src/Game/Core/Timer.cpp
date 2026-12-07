@@ -41,11 +41,8 @@ static bool gTimerRunning;
 static uint64 oldTimerValue;
 static uint64 suspendTimerValue;
 TimerDefinition timerDef;
-#if defined(GTA_FIXES)
 // UpdateVariables' least time step, 0.01, in milliseconds (a step is 20 ms): 0.2 ms, 5,000 frames a second (#4956)
 static const double LEAST_TIME_STEP_MILLISECONDS = 0.01 * 20.0;
-#endif
-#if defined(GTA_FIXES)
 // The fractions of a millisecond the clocks have still to add (#4937, UpdateVariables): m_snTimeInMilliseconds',
 // m_snTimeInMillisecondsNonClipped's and m_snTimeInMillisecondsPauseMode's
 static double gTimeFraction;
@@ -58,7 +55,6 @@ uint32 CTimer::ms_nTimeElapsedInMilliseconds;
 uint32 CTimer::ms_nTimeElapsedInMillisecondsNonClipped;
 float CTimer::ms_fTimeStepOfElapsed;
 float CTimer::ms_fTimeStepNonClippedOfElapsed;
-#endif
 
 uint64 GetPerformanceTime()
 {
@@ -99,12 +95,10 @@ void CTimer::Initialise()
     gSuspendDepth = 0;
     gTimerRunning = false;
     game_FPS = 0.0f;
-#if defined(GTA_FIXES)
     gTimeFraction = gTimeFractionNonClipped = gTimeFractionPauseMode = 0.0;
     gElapsedFraction = gElapsedFractionNonClipped = 0.0;
     ms_nTimeElapsedInMilliseconds = ms_nTimeElapsedInMillisecondsNonClipped = 0;
     ms_fTimeStepOfElapsed = ms_fTimeStepNonClippedOfElapsed = -1.0f;
-#endif
 
     if (QueryPerformanceFrequency(&frequency))
     {
@@ -142,7 +136,6 @@ void CTimer::Update()
 
     uint64 time = timerDef.GetTime();
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). UpdateVariables gives a frame
     // shorter than its least time step (0.01) that step, so from about 5,000 fps on everything on the time step ran
     // ahead of real time: a cutscene's clock, camera path and animations ran ahead of its audio (Sweet's Girl's first
@@ -155,7 +148,6 @@ void CTimer::Update()
         while ((double)(time - oldTimerValue) < leastElapsed)
             time = timerDef.GetTime();
     }
-#endif
 
     float timeElapsed;
 
@@ -165,7 +157,6 @@ void CTimer::Update()
         timeElapsed *= ms_fTimeScale;
 
     oldTimerValue = time;
-#if defined(GTA_FIXES)
     {
         // as UpdateVariables' clocks: the fraction carried to the next frame
         double pauseModeMilliseconds = timeElapsed / timerDef.millisecondRatio + gTimeFractionPauseMode;
@@ -173,9 +164,6 @@ void CTimer::Update()
         gTimeFractionPauseMode = pauseModeMilliseconds - wholeMilliseconds;
         m_snTimeInMillisecondsPauseMode += wholeMilliseconds;
     }
-#else
-    m_snTimeInMillisecondsPauseMode += (timeElapsed / timerDef.millisecondRatio);
-#endif
 
     if (m_UserPause || m_CodePause)
         timeElapsed = 0.0f;
@@ -198,7 +186,6 @@ void CTimer::UpdateVariables(float timeElapsed)
 {
     float millisecondsElapsed = (timeElapsed / timerDef.millisecondRatio);
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4937, GTA_FIXES: docs/decompiling.md). PC adds each frame's time to
     // the clocks as whole milliseconds and drops the fraction: m_snTimeInMilliseconds by the conversion before the
     // clamp, m_snTimeInMillisecondsNonClipped (and the pause-mode clock in Update) by the float sum's conversion back,
@@ -227,19 +214,12 @@ void CTimer::UpdateVariables(float timeElapsed)
             gTimeFraction = clippedMilliseconds - wholeMilliseconds;
         m_snTimeInMilliseconds += wholeMilliseconds;
     }
-#else
-    m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
-    ms_fTimeStepNonClipped = millisecondsElapsed / TIMER_MS_PER_STEP;
-
-    m_snTimeInMilliseconds += MIN(TIMER_MAX_FRAME_MS, (uint32)millisecondsElapsed);
-#endif
 
     if (ms_fTimeStepNonClipped < TIMER_MIN_TIME_STEP && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
         ms_fTimeStepNonClipped = TIMER_MIN_TIME_STEP;
 
     ms_fOldTimeStep = ms_fTimeStep;
     SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, TIMER_MAX_TIME_STEP));
-#if defined(GTA_FIXES)
     // GetTimeElapsedInMilliseconds' whole milliseconds for this frame (#4943): those of the time step (with its 60 ms
     // clamp, its minimum and the slow motion's scale, as the countdowns have always gone by it) and the fraction left
     // from the frames before; the new fraction is kept for the next. A pause (SetTimeStep's least step) gives 0
@@ -254,7 +234,6 @@ void CTimer::UpdateVariables(float timeElapsed)
         gElapsedFractionNonClipped = milliseconds - ms_nTimeElapsedInMillisecondsNonClipped;
         ms_fTimeStepNonClippedOfElapsed = ms_fTimeStepNonClipped;
     }
-#endif
 }
 
 void CTimer::Suspend()

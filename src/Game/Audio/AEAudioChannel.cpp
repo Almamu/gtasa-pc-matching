@@ -153,13 +153,9 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
     }
     else
     {
-#if defined(GTA_PORT)
         // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a frequency past 65535
         // (271013 seen) wraps
         SetFrequency((UInt16)ClFtol(m_originalFrequency * fScalingFactor));
-#else
-        SetFrequency(m_originalFrequency * fScalingFactor);
-#endif
 
         if (m_bPaused)
         {

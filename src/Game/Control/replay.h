@@ -10,9 +10,7 @@
 #include "../Core/Pools.h"
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
-#if defined(GTA_PORT)
 #include "../Core/Arch64Serialize.h"
-#endif
 
 class CPed;
 class CVehicle;
@@ -192,15 +190,11 @@ public:
     uint8 m_nType;  // 0x0: the packet type
     bool8 m_bInRemoteVehicle;  // 0x1: the player's in a remote-controlled vehicle (turns the look-around camera off)
     uint8 _pad2[2];
-#if !defined(GTA_PORT)
-    CMatrix m_Matrix;  // 0x4: the camera's matrix
-#else
     // the ports' (#4421): PC's 32-bit CMatrix (Arch64Serialize.h). With 64-bit pointers a CMatrix is 0x50 bytes and
     // 8-aligned, which put m_vecPlayerCoors at 0x58, past the packet's REPLAY_PACKET_CAMERA_SIZE: the clock and weather
     // packets recorded after it overwrote it, so the replay's camera looked at a point made of their bytes and
     // TriggerPlayback loaded the scene around it
     CMatrixSerialize m_Matrix;
-#endif
     CVector m_vecPlayerCoors;  // 0x4c: the player's position, which the replay camera looks at
 };
 
@@ -353,7 +347,6 @@ public:
 #define REPLAY_PACKET_TRAIN_SIZE 0x4c  // real name unknown
 #define REPLAY_PACKET_PLAYER_CLOTHES_SIZE 0x78  // real name unknown
 
-#if defined(GTA_PORT)
 // the ports (#4421): each packet's class fills exactly the bytes the recording and playback step over, whatever the
 // pointers' size
 static_assert(sizeof(CPacketVehicleUpdate) == REPLAY_PACKET_VEHICLE_SIZE, "the vehicle packet's size");
@@ -373,7 +366,6 @@ static_assert(sizeof(CPacketMisc) == REPLAY_PACKET_MISC_SIZE, "the misc packet's
 static_assert(sizeof(CPacketDeletedVehicle) == REPLAY_PACKET_DELETED_VEHICLE_SIZE, "the deleted vehicle packet's size");
 static_assert(sizeof(CPacketDeletedPed) == REPLAY_PACKET_DELETED_PED_SIZE, "the deleted ped packet's size");
 static_assert(sizeof(CPacketPlayerClothes) == REPLAY_PACKET_PLAYER_CLOTHES_SIZE, "the player clothes packet's size");
-#endif
 
 // RecordThisFrame's room: what it counts before the vehicles', peds' and traces' packets, what it adds when it checks
 // the buffer, and the bytes it keeps free at a buffer's end (RecordVehicleDeleted and RecordPedDeleted keep them too)
@@ -443,10 +435,8 @@ static_assert(sizeof(CPacketPlayerClothes) == REPLAY_PACKET_PLAYER_CLOTHES_SIZE,
 #define REPLAY_LOOK_AROUND_MAX_DIST 15.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_MIN_DIST 3.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_FRAMES 60  // real name unknown
-#if defined(GTA_FIXES)
 // the time step of PC's 25 fps frame, what REPLAY_LOOK_AROUND_FRAMES' frames are counted in (#4956)
 #define REPLAY_LOOK_AROUND_FRAME_TIME_STEP 2.0f
-#endif
 #define REPLAY_LOOK_AROUND_ZOOM_SCALE 2.0f  // real name unknown
 #define REPLAY_LOOK_AROUND_MIN_PITCH 0.1f  // real name unknown
 #define REPLAY_LOOK_AROUND_MAX_PITCH 1.5f  // real name unknown

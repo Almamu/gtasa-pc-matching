@@ -189,14 +189,12 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
         {
             pTempEntry->ClockIndex = NewClockIndex;
             pTempEntry->bCountDown = bCountdown;
-#if defined(GTA_FIXES)
             // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). Only Init (at a new game or load) sets a
             // timer's SecsToStartBeeping, to ONSCREEN_TIMER_BEEP_SECS; a script's SET_TIMER_BEEP_COUNTDOWN_TIME changes
             // it and neither ClearClock nor this (nor Android's) sets it back. After a driving school test (DSKOOL sets
             // 3 s) or FINALEB (32 s), every later mission's countdown beeped over that many seconds rather than 12.
             // A new timer starts at the default; a script sets its own after displaying it, as both of those do
             pTempEntry->SecsToStartBeeping = ONSCREEN_TIMER_BEEP_SECS;
-#endif
             if (pTextKey)
                 strncpy(pTempEntry->ClockTextKey, pTextKey, ONSCREEN_TEXT_KEY_LENGTH);
             else

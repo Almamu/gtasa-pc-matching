@@ -1622,14 +1622,10 @@ void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*fac
 
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
-#if defined(GTA_PORT)
             // the ports (#4427, ubG): the decision files' chances go up to 1000, which PC's __ftol2 wraps into the
             // byte (500 is 244, 1000 is 232; dma.h's ClFtol). Clang 21-23 vectorise this loop in
             // LoadDecisionMaker with saturating packs (packssdw, packuswb), on i386 and x86-64, which made them 255
             m_probs[i][j] = (uint8)ClFtol(probs[i][j]);
-#else
-            m_probs[i][j] = (uint8)probs[i][j];
-#endif
 
         for (j = 0; j < 2; j++)
             m_bools[i][j] = bools[i][j] != 0;
@@ -1683,12 +1679,8 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
         m_tasks[iEmptySlot] = (CTaskTypes::eTaskType)iTaskType;
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
-#if defined(GTA_PORT)
             // the ports (#4427, ubG): PC's bits, as Set
             m_probs[iEmptySlot][j] = (uint8)ClFtol(pProbs[j]);
-#else
-            m_probs[iEmptySlot][j] = (uint8)pProbs[j];
-#endif
         for (j = 0; j < 2; j++)
             m_bools[iEmptySlot][j] = pBools[j];
     }
@@ -2227,19 +2219,12 @@ void CDecisionMakerTypesFileLoader::UnloadDecisionMaker(const int iDecisionMaker
 // PC keeps the healths in bytes, so the car health tests against 600 never pass
 void CMentalState::Process(const CPed &ped)
 {
-#if defined(GTA_PORT)
     // the ports (#4427, ubG): healths of 256 and more wrap into the bytes on PC (a car's 1000 is 232; dma.h's
     // ClFtol), where arm64 saturates them
     m_iHealth = (uint8)ClFtol(ped.m_nHealth);
 
     if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
         m_iCarHealth = (uint8)ClFtol(ped.m_pMyVehicle->m_nHealth);
-#else
-    m_iHealth = (uint8)ped.m_nHealth;
-
-    if (ped.m_nPedFlags.bInVehicle && ped.m_pMyVehicle)
-        m_iCarHealth = (uint8)ped.m_pMyVehicle->m_nHealth;
-#endif
 
     if (!ped.m_nPedFlags.bInVehicle)
     {
@@ -2632,10 +2617,8 @@ void CEventScanner::ScanForEventsNow(const CPed &ped, const int iScanType)
 }
 
 
-#if defined(GTA_FIXES)
 // the step a burning ped whose task won't abort is dealt its fire damage in (#4956): PC's 25 fps frame, 40 ms
 #define ON_FIRE_DAMAGE_FRAME_MS 40
-#endif
 
 void CEventScanner::ScanForEvents(CPed &ped)
 {
@@ -2684,7 +2667,6 @@ void CEventScanner::ScanForEvents(CPed &ped)
             if (!ped.IsPlayer() && (pCurrentTask = pedIntelligence.GetTaskActiveSimplest()) != NULL &&
                 !pCurrentTask->MakeAbortable(&ped, CTask::ABORT_PRIORITY_URGENT, &event))
             {
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC deals 5 a frame
                 // to a burning ped whose task won't abort (a fall, a get-up), so the faster the frame rate the faster
                 // it burns: knocked down and set alight, a 1000-health ped lost 282 while down at 25 fps, 661 at 60 and
@@ -2695,10 +2677,6 @@ void CEventScanner::ScanForEvents(CPed &ped)
                 if (nSteps > 0)
                     CWeapon::GenerateDamageEvent(&ped, ped.m_pFire->m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER,
                                                  nSteps * 5, PED_SPHERE_CHEST, 0);
-#else
-                CWeapon::GenerateDamageEvent(&ped, ped.m_pFire->m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER, 5,
-                                             PED_SPHERE_CHEST, 0);
-#endif
             }
             else
             {
@@ -3431,15 +3409,12 @@ bool8 CPedIntelligence::AreFriends(const CPed &ped1, const CPed &ped2)
                : FALSE;
 }
 
-#if defined(GTA_FIXES)
 // the step the static counter and the frames without a collision are counted in (#4956): PC's 25 fps frame, 40 ms
 #define STATIC_COUNTER_FRAME_MS 40
-#endif
 
 // Counts the frames a ped going somewhere stays near the place it last collided at.
 void CPedIntelligence::ProcessStaticCounter()
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC counts both counters below in
     // frames: a ped walking into a wall is "stuck" (ms_iStaticCounterStuckCount, 30; 8 for gang followers) 2.3 s after
     // the contact at 25 fps but 0.11 s at 300, and gives up its walk and plays its hit-wall anim each time (twice in
@@ -3447,7 +3422,6 @@ void CPedIntelligence::ProcessStaticCounter()
     // up once for every 40 ms of the game clock the frame passed, PC's frame at its 25 fps
     const uint32 nSteps = CTimer::GetTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS -
                           CTimer::GetPreviousTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS;
-#endif
     CTask *pTaskSimplest = GetTaskActiveSimplest();
     if (pTaskSimplest && CTask::IsGoToTask(pTaskSimplest))
     {
@@ -3463,11 +3437,7 @@ void CPedIntelligence::ProcessStaticCounter()
             }
             else
             {
-#if defined(GTA_FIXES)
                 m_iNumFramesWithoutCollision += nSteps;
-#else
-                m_iNumFramesWithoutCollision++;
-#endif
                 if (m_iNumFramesWithoutCollision == 0xffffffff)
                     m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
             }
@@ -3483,11 +3453,7 @@ void CPedIntelligence::ProcessStaticCounter()
                 float fMagSqr = vDiff.MagnitudeSqr();
                 if (fMagSqr < ms_iStaticCountColPosToleranceSqr)
                 {
-#if defined(GTA_FIXES)
                     m_iStaticCounter += nSteps;
-#else
-                    m_iStaticCounter++;
-#endif
                 }
                 else
                 {
@@ -3498,11 +3464,7 @@ void CPedIntelligence::ProcessStaticCounter()
         }
         else
         {
-#if defined(GTA_FIXES)
             m_iNumFramesWithoutCollision += nSteps;
-#else
-            m_iNumFramesWithoutCollision++;
-#endif
             if (m_iNumFramesWithoutCollision == 0xffffffff)
                 m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
             m_iStaticCounter = 0;
@@ -3510,11 +3472,7 @@ void CPedIntelligence::ProcessStaticCounter()
     }
     else
     {
-#if defined(GTA_FIXES)
         m_iNumFramesWithoutCollision += nSteps;
-#else
-        m_iNumFramesWithoutCollision++;
-#endif
         if (m_iNumFramesWithoutCollision == 0xffffffff)
             m_iNumFramesWithoutCollision = ms_iNumCollisionFramesTolerance;
         m_iStaticCounter = 0;

@@ -121,13 +121,9 @@ bool CUserTracksStuff::readSaUtraxDat()
     CFileMgr::SetDirMyDocuments();
     s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
     CFileMgr::SetDir("");
-#if defined(GTA_PORT)
     // the ports': a FILE pointer above 2 GB (on 32-bit Linux, one from a thread's malloc arena: the stream thread's) is
     // negative as an s_native; PC's heap is below it
     if (!file)
-#else
-    if (file <= 0)
-#endif
         return false;
 
     Int32 size = CFileMgr::GetTotalSize(file);
@@ -153,11 +149,7 @@ char *CUserTracksStuff::GetTrackPath(Int32 TrackID)
     CFileMgr::SetDirMyDocuments();
     s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
     CFileMgr::SetDir("");
-#if defined(GTA_PORT)
     if (!file)  // as in readSaUtraxDat
-#else
-    if (file < 0)
-#endif
         return NULL;
 
     char *pPath = new char[m_pTrackInfo[TrackID].m_nPathLength + 1];
@@ -281,7 +273,6 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
-#if defined(GTA_FIXES)
     // PC's media scan at startup (AEAudioHardwarePC.cpp's, with the auto scan on) runs before InitializeUtrax, which is
     // what gives .mp3 to Windows Media when QuickTime isn't there, so that scan types an .mp3 QuickTime's and, without
     // QuickTime, it's never played (only a scan from the menu, after InitializeUtrax, types it Windows Media's): such a
@@ -297,7 +288,6 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
             delete[] pTypePath;
         }
     }
-#endif
     if (TrackID < 0 || TrackID >= m_nNumTracks || !m_bDecoderAvailable[m_pTrackInfo[TrackID].m_nType])
         return NULL;
 

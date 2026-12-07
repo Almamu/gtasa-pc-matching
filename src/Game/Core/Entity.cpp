@@ -37,9 +37,7 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "../Control/replay.h"
 #include "../Control/script.h"
 #include "../Effects/fx.h"
-#if defined(GTA_FIXES)
 #include "../Effects/fxManager.h"
-#endif
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Renderer/Coronas.h"
@@ -481,12 +479,10 @@ void CEntity::DeleteRwObject()
 {
     if (m_pRwObject)
     {
-#if defined(GTA_FIXES)
         // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): effects made on the entity's own
         // matrix (GetRwMatrix: a car's or helicopter's explosion, a gunshot's flash and smoke) would go on reading it
         // after its frame is freed here, as when a blown-up car is deleted while its explosion still plays
         g_fxMan.DetachFromMatrices(GetRwMatrix(), 1);
-#endif
         if (RwObjectGetType(m_pRwObject) == rpATOMIC)
         {
             RpAtomic *pAtomic = (RpAtomic *)m_pRwObject;
@@ -497,7 +493,6 @@ void CEntity::DeleteRwObject()
         else if (RwObjectGetType(m_pRwObject) == rpCLUMP)
         {
             RpClump *pClump = (RpClump *)m_pRwObject;
-#if defined(GTA_FIXES)
             // A memory-safety fix of PC's own code (#4427, found by the sanitizer run): effects attached to one of the
             // clump's bones (a gang member's exhale) would go on reading its matrices after they're freed here
             if (IsClumpSkinned(pClump))
@@ -506,7 +501,6 @@ void CEntity::DeleteRwObject()
                 if (pHierarchy)
                     g_fxMan.DetachFromMatrices(RpHAnimHierarchyGetMatrixArray(pHierarchy), pHierarchy->numNodes);
             }
-#endif
             if (IsClumpSkinned(pClump))
                 RpClumpForAllAtomics(pClump, AtomicRemoveAnimFromSkinCB, NULL);
             RpClumpDestroy(pClump);
@@ -685,7 +679,6 @@ void CEntity::PreRender()
             }
         }
 
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC adds
         // MI_ALPHA_FADE_IN_STEP (16) to a newly streamed model's alpha each frame, so a building's or tree's
         // high-detail model fades in over its LOD in 0.64 s at 25 fps and in 0.05 s at 300 fps, where it pops in.
@@ -697,9 +690,6 @@ void CEntity::PreRender()
                                          CTimer::GetPreviousTimeInMilliseconds() / MI_ALPHA_FADE_IN_FRAME_MS));
         pBaseModel->SetAlpha(
             (uint8)CMaths::Min(MI_ALPHA_OPAQUE, pBaseModel->GetAlpha() + MI_ALPHA_FADE_IN_STEP * FadeSteps));
-#else
-        pBaseModel->IncreaseAlpha();
-#endif
 
         if (pAtomicModel)
             UpdateAtomicDNColours(pAtomicModel->GetAtomic(), false);

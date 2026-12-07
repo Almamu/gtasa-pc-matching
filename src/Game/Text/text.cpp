@@ -48,23 +48,6 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
     Int32 SizeRead;
     Char CharacterFromFile;
 
-#if !defined(GTA_PORT)
-    Count = Bytes / sizeof(CKeyEntry);
-
-    pBuffer = new CKeyEntry[Count];
-
-    for (C = 0; C < Bytes; C++)
-    {
-        if (!LoadFromMemoryCard)
-            SizeRead = CFileMgr::Read(FileId, &CharacterFromFile, 1);
-
-        if (SizeRead != 1)
-            return false;
-
-        ((char *)pBuffer)[C] = CharacterFromFile;
-        (*pNumCharsRead)++;
-    }
-#else
     // the ports' (#4421): the file's entries are PC's 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider;
     // read as such and widened entry by entry, as Android's arm64 build does
     UInt32 Entry[2];
@@ -82,7 +65,6 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
         pBuffer[C].TextHashKey = Entry[1];
         *pNumCharsRead += sizeof(Entry);
     }
-#endif
 
     return true;
 }
@@ -394,7 +376,6 @@ void CText::Load(bool8 bKeepMissionText)
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
-#if defined(GTA_FIXES)
     // PC reads the language's GXT without checking it opened: a language whose file isn't in text\ crashes in the
     // first read of the null FILE. The US release has american.gxt and spanish.gxt only, so a gta_sa.set saved by a
     // European copy in French, German or Italian crashes it at start. English then, and m_PrefsLanguage with it, so
@@ -405,7 +386,6 @@ void CText::Load(bool8 bKeepMissionText)
         sprintf(Filename, "AMERICAN.GXT");
         FileId = CFileMgr::OpenFile(Filename, "rb");
     }
-#endif
 
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
@@ -468,7 +448,6 @@ void CText::Load(bool8 bKeepMissionText)
     }
 }
 
-#if defined(GTA_FIXES)
 // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). LoadMissionPackText and LoadMissionText keep the
 // mission title's big-message rows (ClearAllMessagesDisplayedByGame(true)) and then free the mission text those
 // messages may point into: a side mission's end message ("Taxi mission over", "Paramedic mission ended") is still up
@@ -501,7 +480,6 @@ static void CopyBigMessagesOutOfMissionText(char *pMissionText, Int32 MissionTex
         }
     }
 }
-#endif
 
 void CText::LoadMissionPackText()
 {
@@ -522,9 +500,7 @@ void CText::LoadMissionPackText()
 
     CFileMgr::SetDir("");
 
-#if defined(GTA_FIXES)
     CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
-#endif
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();
 
@@ -623,9 +599,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
     Char CheckName[10];
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
-#if defined(GTA_FIXES)
     CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
-#endif
 
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();
