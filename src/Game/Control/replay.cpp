@@ -1816,6 +1816,42 @@ static bool bPlaybackClockStarted;
 static uint32 PlaybackClockTime;
 static uint32 PlaybackShownTime;
 
+// Whether the buffers hold a frame of the player that CreatePlayerPed can make him from (#4427, TriggerPlayback): in
+// the order a playback reads them, the first new ped packet is the player's, and an update of that ped comes after
+// it. Our name
+static bool HasPlayerFrame()
+{
+    int32 Recording;
+    for (Recording = 0; Recording < REPLAY_NUM_BUFFERS; Recording++)
+    {
+        if (aBufferStates[Recording] == REPLAY_BUFFER_RECORDING)
+            break;
+    }
+    int32 PlayerIndex = -1;
+    for (int32 i = 1; i <= REPLAY_NUM_BUFFERS; i++)
+    {
+        int32 Slot = (Recording + i) % REPLAY_NUM_BUFFERS;
+        if (!aBufferStates[Slot])
+            continue;
+        uint8 *pBuffer = CReplay::Buffers[Slot];
+        for (uint32 Offset = 0; pBuffer[Offset] != REPLAY_PACKET_END;
+             Offset += CReplay::FindSizeOfPacket(pBuffer[Offset]))
+        {
+            if (pBuffer[Offset] == REPLAY_PACKET_NEW_PED && PlayerIndex < 0)
+            {
+                CPacketNewPed *pPacket = (CPacketNewPed *)&pBuffer[Offset];
+                if (pPacket->field_4 != PEDTYPE_PLAYER1)
+                    return false;
+                PlayerIndex = pPacket->field_1;
+            }
+            else if (pBuffer[Offset] == REPLAY_PACKET_PED_UPDATE && PlayerIndex >= 0 &&
+                     ((CPacketPedUpdate *)&pBuffer[Offset])->m_nIndex == PlayerIndex)
+                return true;
+        }
+    }
+    return false;
+}
+
 // TriggerPlayback, FinishPlayback and InitialisePoolConversionTables are defined ahead of functions they call
 // (StoreStuffInMem, RestoreStuffFromMem and the two conversion tables), and StoreStuffInMem calls the held
 // StorePlayerInfoVariables, so all four wait, which is where the original writes them (45f050-4600f0).
@@ -1827,6 +1863,15 @@ static uint32 PlaybackShownTime;
 void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
 {
     if (Mode != REPLAY_MODE_RECORD)
+        return;
+    // A fix of PC's own (#4427). PC started a playback whatever the buffers held, and CreatePlayerPed, finding no frame
+    // of the player, left CWorld::Players[0].pPed NULL: CCamera::Restore crashed on it a few lines on. replay.rep's
+    // buffers hold no such frame when they are each only an end packet (a file of zeros, or one F2 saved from emptied
+    // buffers), which PlayReplayFromHD's walk takes as whole, so F3 crashed the game every time; and the buffers in
+    // memory hold none for up to REPLAY_RECORD_INTERVAL ms after CReplay::Init empties them in play (the script's
+    // BUILD_PLAYER_MODEL), until Update records the next frame, which F1 or F2 can fall in above 38 fps. The playback
+    // doesn't start, and the replay records on, as when F1 is pressed with replays off
+    if (!HasPlayerFrame())
         return;
 
     EndSnapShot();
@@ -2167,6 +2212,13 @@ void PlayReplayFromHD()
             aBufferStates[i] = REPLAY_BUFFER_UNUSED;
         CFileMgr::CloseFile(fid);
         CFileMgr::SetDir("");
+        // (fix, #4427) whole buffers with no frame of the player play nothing either (TriggerPlayback wouldn't start),
+        // and start the recording again as above
+        if (!HasPlayerFrame())
+        {
+            CReplay::EmptyReplayBuffer();
+            return;
+        }
         CReplay::TriggerPlayback(REPLAY_CAM_MODE_RECORDED, 0.0f, 0.0f, 0.0f, false);
         CReplay::bPlayingBackFromFile = true;
         CReplay::bAllowLookAroundCam = true;
