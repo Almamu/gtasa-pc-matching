@@ -309,16 +309,10 @@
     <ClCompile Include="..\..\src\Game\Audio\AEWeatherAudioEntity.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\src\Game\Audio\AEWMADecoder.cpp">
-      <Filter>src\Game\Audio</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\AudioEngine.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\AudioEngineInit_overlay.cpp">
-      <Filter>src\Game\Audio</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\src\Game\Audio\AudioFileQT.cpp">
       <Filter>src\Game\Audio</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\audiozones.cpp">

@@ -3,8 +3,8 @@
 
 | Asset | What it is |
 |---|---|
-| `gtasa-pc-@VERSION@-windows-x86.zip` | Windows, 32-bit: the clang exe (Direct3D 9, OpenGL and Vulkan), with its PDB. Copy into your game's folder |
-| `gtasa-pc-@VERSION@-windows-x64.zip` | Windows, 64-bit: the x64 exe (the same three renderers), its PDB, and the D3DX 9, OpenAL Soft and FFmpeg DLLs it loads |
+| `gtasa-pc-@VERSION@-windows-x86.zip` | Windows, 32-bit: the exe (Direct3D 9, OpenGL and Vulkan), its PDB, and the D3DX 9, OpenAL Soft and FFmpeg DLLs it loads. Copy into your game's folder |
+| `gtasa-pc-@VERSION@-windows-x64.zip` | Windows, 64-bit: the same, for x64 |
 | `gtasa-pc-@VERSION@-linux-x86-64.tar.xz` | Linux x86-64: the port (SDL2, GL ES 2 or Vulkan, OpenAL, FFmpeg), on Ubuntu 24.04's libraries (README.txt lists them) |
 | `gtasa-pc-@VERSION@-linux-i386.tar.xz` | Linux i386: the same, 32-bit (needs your GPU's 32-bit driver) |
 | `gtasa-pc-@VERSION@-linux-aarch64.tar.xz` | Linux aarch64 (arm64): built and started on GitHub's arm64 runner (Mesa's software renderers); **untested on real hardware** |
