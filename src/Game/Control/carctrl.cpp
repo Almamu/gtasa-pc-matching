@@ -2231,8 +2231,16 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
     default:
         SlowCarOnRailsDownForTrafficAndLights(pVehicle);
 
-        if (((Int64)CTimer::GetTimeInMilliseconds()) >=
-            (pVehicle->AutoPilot.TimeToLeaveLink + pVehicle->AutoPilot.TimeToGetToNextLink))
+        // A fix of PC's own (#4427, wrapA): PC tests `(Int64)now >= TimeToLeaveLink + TimeToGetToNextLink`, the clock
+        // widened to 64 bits against the link's end as a sum of two Int32s. TimeToLeaveLink holds the clock, so once
+        // the saved clock passes 2^31 ms (24.9 days of play, and a save from then on loads into it) the end is
+        // negative and the test is true every frame for the next 24.9 days: each car on rails takes a new link every
+        // frame, its TimeToLeaveLink runs ahead of the clock and Interp's unsigned `now - TimeToLeaveLink` comes out
+        // near 2^32, so ambient traffic jumps along and off its paths and piles up and burns. The link's end is now
+        // compared as the clock's signed difference, PC's answer below 2^31 and right across 2^31 and 2^32; every
+        // way onto the rails sets TimeToLeaveLink from the clock (the generation, ModifySpeed)
+        if ((Int32)(CTimer::GetTimeInMilliseconds() - ((UInt32)pVehicle->AutoPilot.TimeToLeaveLink +
+                                                       (UInt32)pVehicle->AutoPilot.TimeToGetToNextLink)) >= 0)
         {
             PickNextNodeAccordingStrategy(pVehicle);
         }
