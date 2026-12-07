@@ -1360,6 +1360,10 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
 // the share of a ped's speed along a surface that its friction takes a time step (#4956): all of it a frame at PC's
 // 25 fps, a frame of 2.0 of time step
 #define PED_FRICTION_SHARE_PER_TIME_STEP 0.5f
+// friction's sparks (#4956): PC's frame at 30 fps, the fastest rate the fix leaves as PC's, in the game clock's whole
+// milliseconds and as a time step (1000/30 ms less the clock's millisecond, so a 30 fps frame of 33 ms is one)
+#define FRICTION_SPARKS_FRAME_MS 33
+#define FRICTION_SPARKS_FRAME_TIME_STEP 1.6f
 #endif
 
 bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
@@ -1460,7 +1464,26 @@ bool CPhysical::ApplyFriction(float fAdhesiveLimit, CColPoint &colPoint)
                             CVector vec = CrossProduct(colPoint.GetNormal(), m_vecMoveSpeed);
                             vec.Normalise();
 
+#if defined(GTA_FIXES)
+                            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC
+                            // makes TWEAK_FRICTION_NUM_SPARKS (8) sparks at each point that scrapes, once a frame: 240
+                            // a second at 30 fps, 8,000 at 1,000. At high frame rates one car scraping a wall took all
+                            // 1,000 of the effects' particles, so no other effect (smoke, blood, dust, an explosion's
+                            // fire) could show while it went on. Here a frame shorter than a 30 fps frame gets its share
+                            // of 8 a FRICTION_SPARKS_FRAME_MS, one each time the game clock passes an eighth of it (as
+                            // FxParticlesThisFrame shares out a 25 fps frame's count), so the count a second stays 30
+                            // fps's. The frame's own time step is the non-clipped one: ProcessCollision's steps change
+                            // GetTimeStep(). At 25 and 30 fps nothing changes
+                            Int64 now = CTimer::GetTimeInMilliseconds();
+                            Int64 previous = CTimer::GetPreviousTimeInMilliseconds();
+                            int32 numSparks = TWEAK_FRICTION_NUM_SPARKS;
+                            if (CTimer::GetTimeStepNonClipped() < FRICTION_SPARKS_FRAME_TIME_STEP)
+                                numSparks = (int32)(now * TWEAK_FRICTION_NUM_SPARKS / FRICTION_SPARKS_FRAME_MS -
+                                                    previous * TWEAK_FRICTION_NUM_SPARKS / FRICTION_SPARKS_FRAME_MS);
+                            for (int32 i = 0; i < numSparks; i++)
+#else
                             for (int32 i = 0; i < TWEAK_FRICTION_NUM_SPARKS; i++)
+#endif
                             {
                                 CVector sparkPos = colPoint.GetPosition() + CGeneral::GetRandomNumberInRange(
                                                                                 -2.0f * TWEAK_FRICTION_SPARK_DIRECTION,
