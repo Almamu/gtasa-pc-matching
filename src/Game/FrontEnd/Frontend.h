@@ -200,8 +200,9 @@ enum
 
 // the settings' ranges. The brightness (m_field3c) runs from 0 to BRIGHTNESS_MAX in steps of BRIGHTNESS_STEP, and the
 // gamma is it / BRIGHTNESS_GAMMA_SCALE; the volumes from 0 to VOLUME_MAX in steps of VOLUME_STEP; the draw distance
-// (m_PrefsLOD) from LOD_MIN to LOD_MAX in LOD_NUM_STEPS steps; the mouse's speed in MOUSE_ACCEL_NUM_STEPS steps of
-// MAX_HORIZ_MOUSE_ACCEL
+// (m_PrefsLOD) from LOD_MIN to LOD_MAX in LOD_NUM_STEPS steps; the mouse's speed (CCamera::m_fMouseAccelHorzntl) in
+// MOUSE_ACCEL_SLIDER_POSITIONS places up to MAX_HORIZ_MOUSE_ACCEL, MOUSE_ACCEL_STEPS_PER_DOUBLING of them to each
+// doubling (CMenuManager::CheckSliderMovement)
 #define BRIGHTNESS_MAX 384.0f  // real name unknown
 #define BRIGHTNESS_STEP 24.19f  // real name unknown
 #define BRIGHTNESS_GAMMA_SCALE 512.0f  // real name unknown
@@ -211,7 +212,8 @@ enum
 #define LOD_MAX 1.8f  // real name unknown
 #define LOD_NUM_STEPS 16.0f  // real name unknown
 #define LOD_RANGE 0.875f  // real name unknown: LOD_MAX - LOD_MIN, which the slider divides by
-#define MOUSE_ACCEL_NUM_STEPS 15.0f  // real name unknown
+#define MOUSE_ACCEL_SLIDER_POSITIONS 16  // the fix's own (#5525)
+#define MOUSE_ACCEL_STEPS_PER_DOUBLING 3.0f  // the fix's own (#5525)
 
 // the settings' defaults (SetDefaultPreferences): the brightness and its gamma (BRIGHTNESS_DEFAULT /
 // BRIGHTNESS_GAMMA_SCALE), the draw distance and the mouse's speed
