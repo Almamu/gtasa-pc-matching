@@ -1220,6 +1220,42 @@ bool PortWindowIsShiftDown(bool right)
     return keys[right ? SDL_SCANCODE_RSHIFT : SDL_SCANCODE_LSHIFT] != 0;
 }
 
+// The layouts PC's defaults are written for, told apart by the characters at four of a US keyboard's places: Q, Y, the
+// minus beside 0 and the semicolon (an X server's, Wayland's and macOS's layouts alike):
+// - AZERTY, French and Belgian: A where US has Q;
+// - QWERTZ (Z where US has Y): German and Austrian with their ß beside 0, Swiss German with ' there and ö at the
+//   semicolon, Swiss French with ' there and é at the semicolon (Windows' Swiss French is LANG_FRENCH); other QWERTZ
+//   layouts (Czech, Hungarian...) are their own languages on PC, so English's defaults;
+// - Spanish (Spain's and Latin America's) with ñ at the semicolon, Italian with ò.
+// A layout of another language with the same keys there gives English's defaults (Canadian French, which Windows calls
+// LANG_FRENCH, looks like US English's here)
+PortKeyboardLayout PortWindowKeyboardLayout()
+{
+    if (!SDL_WasInit(SDL_INIT_VIDEO))
+        return PORT_LAYOUT_UNKNOWN;
+    SDL_Keycode q = SDL_GetKeyFromScancode(SDL_SCANCODE_Q);
+    SDL_Keycode y = SDL_GetKeyFromScancode(SDL_SCANCODE_Y);
+    SDL_Keycode minus = SDL_GetKeyFromScancode(SDL_SCANCODE_MINUS);
+    SDL_Keycode semicolon = SDL_GetKeyFromScancode(SDL_SCANCODE_SEMICOLON);
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "SDL2: keyboard layout's Q, Y, minus and semicolon: 0x%x 0x%x 0x%x 0x%x\n", (unsigned)q,
+                (unsigned)y, (unsigned)minus, (unsigned)semicolon);
+    if (q == SDLK_a)
+        return PORT_LAYOUT_FRENCH;
+    if (y == SDLK_z) {
+        if (minus == 0xdf || (minus == SDLK_QUOTE && semicolon == 0xf6))
+            return PORT_LAYOUT_GERMAN;
+        if (minus == SDLK_QUOTE && semicolon == 0xe9)
+            return PORT_LAYOUT_FRENCH;
+        return PORT_LAYOUT_OTHER;
+    }
+    if (semicolon == 0xf1)
+        return PORT_LAYOUT_SPANISH;
+    if (semicolon == 0xf2)
+        return PORT_LAYOUT_ITALIAN;
+    return PORT_LAYOUT_OTHER;
+}
+
 void PortWindowSwap(bool vsync)
 {
     if (!context)

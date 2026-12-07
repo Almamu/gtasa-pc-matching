@@ -135,6 +135,18 @@ void PortWindowSetRelativeMouse(bool relative);
 // for the exclusive mouse, since PC's per-frame re-centring of the cursor can't keep it in a window on Wayland (#5357)
 void PortWindowHoldMouse(bool hold);
 bool PortWindowIsShiftDown(bool right);
+// The keyboard layout's language, as far as its keys tell it (SDL has no layout name): what PC's psInitialize takes from
+// the layout's language (GetKeyboardLayout) for the default bindings and the key names. UNKNOWN without a keyboard
+enum PortKeyboardLayout
+{
+    PORT_LAYOUT_UNKNOWN,
+    PORT_LAYOUT_OTHER,
+    PORT_LAYOUT_FRENCH,
+    PORT_LAYOUT_GERMAN,
+    PORT_LAYOUT_ITALIAN,
+    PORT_LAYOUT_SPANISH,
+};
+PortKeyboardLayout PortWindowKeyboardLayout();
 
 // ---- pads (the window layer's: SDL2's game controllers and joysticks, or none headless) ----
 //
