@@ -432,6 +432,30 @@ DWORD WINAPI GetFileSize(HANDLE file, LPDWORD sizeHigh)
 
 BOOL WINAPI DeleteFileA(LPCSTR name) { return unlink(ResolvePath(name).c_str()) == 0; }
 
+// rename() replaces the file at the new name at once: a reader sees the old file or the new one, never a part of it.
+// MOVEFILE_WRITE_THROUGH: the file's data on the disk before the rename, as Windows' returns only once the move is
+// flushed (the saves, GenericGameStorage_overlap.cpp's FinishSaveFile)
+BOOL WINAPI MoveFileExA(LPCSTR from, LPCSTR to, DWORD flags)
+{
+    std::string source = ResolvePath(from), target = ResolvePath(to);
+    if (flags & MOVEFILE_WRITE_THROUGH) {
+        int fd = open(source.c_str(), O_RDONLY);
+        if (fd >= 0) {
+            fsync(fd);
+            close(fd);
+        }
+    }
+    if (!(flags & MOVEFILE_REPLACE_EXISTING) && access(target.c_str(), F_OK) == 0) {
+        lastError = FromErrno(EEXIST);
+        return FALSE;
+    }
+    if (rename(source.c_str(), target.c_str()) != 0) {
+        lastError = FromErrno(errno);
+        return FALSE;
+    }
+    return TRUE;
+}
+
 // A file's attributes as Win32 has them: a folder, or a plain file. stat follows symbolic links, which stand for the
 // Windows shell's shortcuts here (a link to a folder is a folder)
 static DWORD AttributesOf(const std::string &path)

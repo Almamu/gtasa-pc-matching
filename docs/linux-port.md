@@ -963,6 +963,14 @@ software path), the banks' sample rates through `CAEStaticChannel::SetAudioData`
 48000 Hz stereo stream on its two 0x60000-byte slots, and `CAEStreamingChannel`'s play times, which the cutscenes and
 the radio follow. PC's bank and track loaders and its Vorbis decoder are generic code and read PC's data unchanged.
 
+- **In the background** (the window without the focus or minimised) the audio stops as on PC: `WM_ACTIVATE`'s
+  `PauseAllSounds` (the port's focus event, osw_linux.cpp) sets every channel's frequency to 0, and the stream thread
+  pauses the stream and services nothing while `IsForeground` is false (`CAEStreamThread::MainLoop`). The main loop
+  draws nothing and sleeps 100 ms a turn (WinMain's `Sleep(100)`), so the game uses next to no CPU. Quitting in the
+  background used to hang: `CAudioEngine::Shutdown` waited for an ambience track (an interior's, a club's) to stop,
+  which only the stream thread does, so a game closed from a task bar, killed from a terminal or ended with the
+  session spun on one core for ever. It only asks the track to stop there now (#4427, lifeA; PC's code has the same
+  wait).
 - **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
   buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
   the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.
@@ -1022,6 +1030,25 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
 - Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
   stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
+  off, the sound server's last sink removed), OpenAL Soft disconnects the device (`ALC_CONNECTED` false) and stops
+  every source. Until devA the port stayed so: silent until the game was restarted, even once the output was back,
+  and the stream's track stood still (the radio, the cutscene's and the ambience's play times froze; the streaming
+  channel sat in `STREAM_STATUS_STARTING`). No hang, no crash, no CPU spin: the game ran on at 30 fps. Now
+  `Device::Watch`, a thread of the device's, checks `ALC_CONNECTED` every 20 ms; while the device is lost it plays
+  each buffer silently (its callback run on the clock at its rate and pitch, the output dropped, so cursors, loops,
+  the ends of sounds and the stream's refills and play times go on as heard), and `GetStatus` reports a buffer
+  played and not stopped as playing, as DirectSound's software buffers do. Once a second it reopens the device on the
+  default output (`alcReopenDeviceSOFT`, OpenAL Soft 1.22 or later; `alcResetDeviceSOFT`, which tries to reconnect
+  since 1.20, before that), then plays the buffers that are playing again, and the silent clock runs until the new
+  output's mixer starts (`ALC_DEVICE_CLOCK_SOFT` moves: about 1.5 s on a fresh PulseAudio null sink). Measured on the
+  x86-64 port with OpenAL Soft 1.24.3 on a private PulseAudio of null sinks, fpsF's save, `pactl` removing every
+  sink for 10 to 20 s and loading one back: in a car with the radio, mid-cutscene (SWEET1's), with the safehouse's
+  ambience and in the menu, the device is reopened within a second of the sink, and the sound plays again from where
+  the track would have been once the output starts (1.7 to 1.9 s on a fresh null sink).
+  With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
+  lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
+  (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
@@ -1090,6 +1117,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 - **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
   translated as `gtaTranslateKey` translates Windows' virtual keys (the shift keys through `gtaTranslateShiftKey`).
   SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
+  A key's code is its unshifted character in the layout, as `MapVirtualKeyA` gives it to PC (a letter in capitals):
+  AZERTY's Z key is `Z` and its number row `& é " ' ( - è _ ç à`, which PC's French defaults bind (`é`, the 2 key, to
+  the sub-missions). SDL 3's default gives that row as digits, so the port asks it (`SDL_KEYCODE_OPTIONS`) for only
+  its other default, Latin letters on a non-Latin layout; classic SDL 2 gives digits there. A number-row key whose
+  character is past Latin-1 (Czech's, Lithuanian's) is its digit, where it would have no code at all (#4427).
 - **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
   `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
   buttons from SDL's relative motion. The wheel turns as the device does, positive away from the player, as
@@ -1219,6 +1251,18 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
   `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
   caches, are debug or Android code PC never reaches.
+- **A save is written whole or not at all** (#4427, lifeA): `CGenericGameStorage::GenericSave` writes `GTASAsfN.b.tmp`
+  beside the slot's file and puts it in its place only once it's whole (`MoveFileExA` with `MOVEFILE_WRITE_THROUGH`:
+  win32.cpp's is an `fsync` and a `rename`). PC wrote over the slot's file, so a save cut short (the game killed with
+  SIGKILL or SIGHUP, which SDL doesn't turn into a quit, a crash, the power gone, a full disk) left a short file the menu
+  shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
+  SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
+  reads after the frame, and a save is written within one frame.
+- **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
+  full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
+  compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
+  menu listed the empty file as a save, and loading it started a new game. `PopulateSlotInfo` took a short file's
+  mission name and date from the uninitialised stack.
 - **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
   with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
   folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
@@ -1226,8 +1270,9 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `InitUserDirectories` for the user folder.
 - **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
   game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
-  `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion) and the CD stream's IMG archives
-  (cdstream_linux.cpp). The IMG archives' entries are already looked up without case (`CDirectory::FindItem`'s
+  `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion), `MoveFileExA` (a save put in its
+  place) and the CD stream's IMG archives (cdstream_linux.cpp). The IMG archives' entries are already looked up
+  without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
 - **Matches kept** (#4427, hitchA). A path whose case differs from the disk's is matched one folder at a time, each a
