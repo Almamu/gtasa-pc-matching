@@ -1166,6 +1166,14 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   (no client warps there; SDL 3 only turns the warps into relative mode itself when two come within 30 ms, which the
   30 fps limit's frames don't, and not again after a focus change). The menu, and the window losing the focus, free
   it; while it's held the game's warps only say where the cursor goes when it's freed.
+  Every count reaches the game, at every frame rate (#5525, measured: XTest counts on X11, a virtual pointer's on
+  Wayland's locked pointer through sdl2-compat over SDL 3, 30 fps to uncapped). `SDL_GetRelativeMouseState` sums a
+  frame's motion, and sdl2-compat's integer mouse mode keeps fractions of a count (a touchpad's, 0.25 or 0.3 an
+  event) until they make a whole one, so nothing is lost or rounded away. Each count turns the camera by PC's fixed
+  step, the same at every frame rate: 2.5 × FOV / 80 × the menu's Mouse Sensitivity across (0.0055 rad, 0.31°, on
+  foot at the default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
+  as one step of that size. The menu's slider goes down to an eighth of the default; with the mouse's DPI raised to
+  match, the steps get that much finer for the same turn.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
