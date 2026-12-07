@@ -5,8 +5,9 @@ in fuzzA's results comment on #4427.
 
 **Done.** `CUserTracksStuff::readSaUtraxDat` and the code that uses its tracks (`GetNextTrackID`, `GetTrackPath`,
 `CreateDecoder`) were fuzzed with libFuzzer inside the running i386 and x86-64 ports (clang, ASan and UBSan, the null
-renderer). The seeds were the `sa-utrax.dat`/`sa-ufiles.dat` pairs that real scans wrote. Before the change this gave
-about 3.2 million inputs on x86-64 and 2.6 million on i386. Then 75 hand-made damaged pairs were run on each build, before
+renderer). The seeds were the `sa-utrax.dat`/`sa-ufiles.dat` pairs that real scans wrote. On main it crashed in each
+build's first minutes. With this change it ran 30 minutes per build, 4.1 million inputs on x86-64 and 3.8 million on
+i386, with no finding. Then 75 hand-made damaged pairs were run on each build, before
 and after: each of a track's offset, length and type set to -1, 0, 5, 100000, INT_MAX and INT_MIN, on the first and the
 last track, in the radio and the random play modes; `sa-ufiles.dat` cut short or empty; `sa-utrax.dat` cut mid-track.
 
