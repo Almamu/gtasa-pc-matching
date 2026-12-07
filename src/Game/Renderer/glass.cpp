@@ -85,7 +85,10 @@ void CFallingGlassPane::Update()
     const float SLOMO = 1.0f;
     const float WINDSCREENSLOMO = 0.35f;
 
-    if (CTimer::GetTimeInMilliseconds() >= TimeOfActivation)
+    // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() >= TimeOfActivation`, so a pane waiting to
+    // fall when the clock wrapped at 2^32 ms (49.7 days, which a save carries on) hung in the air until it came back
+    // round. Now the signed difference
+    if ((Int32)(CTimer::GetTimeInMilliseconds() - TimeOfActivation) >= 0)
     {
         if (bWindScreen)
         {
@@ -883,8 +886,10 @@ void CGlass::BreakGlassPhysically(CVector Coors, float Radius)
     CColSphere Sphere;
     CVector RelCoors;
 
-    if (CTimer::GetTimeInMilliseconds() < LastTimeGlassBroken + GLASS_BREAK_PHYSICALLY_INTERVAL &&
-        CTimer::GetTimeInMilliseconds() >= LastTimeGlassBroken)
+    // PC: `GetTimeInMilliseconds() < LastTimeGlassBroken + GLASS_BREAK_PHYSICALLY_INTERVAL && GetTimeInMilliseconds()
+    // >= LastTimeGlassBroken`, the same as the unsigned time since it below the clock's wrap at 2^32 ms, and right
+    // across it (#4427, wrapA)
+    if (CTimer::GetTimeInMilliseconds() - LastTimeGlassBroken < GLASS_BREAK_PHYSICALLY_INTERVAL)
     {
         return;
     }

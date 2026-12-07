@@ -645,7 +645,11 @@ void CObject::PreRender()
     if (m_nObjectFlags.bCalculateLighting)
         GetLightingFromCollisionBelow();
 
-    if (m_burnTimer > CTimer::GetTimeInMilliseconds())
+    // A fix of PC's own (#4427, wrapA): PC tests `m_burnTimer > GetTimeInMilliseconds()`, the burn's end as a time on
+    // the clock, so a plant burning when the clock wrapped at 2^32 ms (49.7 days, which a save carries on) smoked on
+    // until it came back round, and one set alight in the 10 s before it didn't smoke. Now the signed difference; 0
+    // is "not burning"
+    if (m_burnTimer != 0 && (Int32)(m_burnTimer - CTimer::GetTimeInMilliseconds()) > 0)
         DoBurnEffect();
 
     // ME (#3296): libGTASA's function-local static `scale` (980) belongs to mobile's shadow block for models 1265 and
@@ -662,8 +666,11 @@ void CObject::PreRender()
             // OBJECT_FADE_OUT_STEP off a fading object's alpha each frame, so it's gone in 0.64 s at 25 fps and in
             // 0.05 s at 300 fps. Here once for every 40 ms of the game clock the frame starts (PC's 25 fps frame), so
             // at 25 fps nothing changes
-            alpha -= OBJECT_FADE_OUT_STEP * (int32)(CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
-                                                    CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS);
+            // (#4427, wrapA) None when the quotients' difference is negative, as CEntity's model fade does: on the
+            // frame the clock wraps at 2^32 ms (49.7 days) it was about -107 million, and the alpha went up by about
+            // 1.7 billion instead of down, so the object never faded out
+            alpha -= OBJECT_FADE_OUT_STEP * MAX(0, (int32)(CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
+                                                           CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS));
             if (alpha < 0)
                 alpha = 0;
 

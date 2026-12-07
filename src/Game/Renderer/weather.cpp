@@ -553,7 +553,9 @@ void CWeather::Update()
         LightningBurst = LightningFlash = false;
     }
 
-    if (WhenToPlayLightningSound != 0 && CTimer::GetTimeInMilliseconds() > WhenToPlayLightningSound)
+    // PC: `GetTimeInMilliseconds() > WhenToPlayLightningSound`, so thunder due when the clock wrapped at 2^32 ms
+    // (49.7 days) didn't come until the next lightning (#4427, wrapA): the signed difference
+    if (WhenToPlayLightningSound != 0 && (Int32)(CTimer::GetTimeInMilliseconds() - WhenToPlayLightningSound) > 0)
     {
         m_WeatherAudioEntity.AddAudioEvent(AUDIO_EVENT_THUNDER);
 

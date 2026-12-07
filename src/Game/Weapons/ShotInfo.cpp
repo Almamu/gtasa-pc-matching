@@ -32,7 +32,7 @@ void CShotInfo::Initialise()
         gaShotInfo[i].m_vecShotVelocity = CVector(0.0f, 0.0f, 0.0f);
         gaShotInfo[i].m_fShotRadius = 1.0f;
         gaShotInfo[i].m_pEntShotOwner = NULL;
-        gaShotInfo[i].m_fTimeExpires = 0.0f;
+        gaShotInfo[i].m_fTimeExpires = 0;
     }
 
     float fRandValue = -0.05f;
@@ -95,7 +95,15 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
         gaShotInfo[i].m_vecShotVelocity *= pWeaponInfo->GetWeaponSpeed();
 
     gaShotInfo[i].m_pEntShotOwner = pEntShotOwner;
-    gaShotInfo[i].m_fTimeExpires = (int32)(pWeaponInfo->GetWeaponLifeSpan() + CTimer::GetTimeInMilliseconds());
+    // A fix of PC's own (#4427, wrapA). PC keeps the end as a float, `(int32)(life span + clock)`, and Update ends the
+    // shot once it's below the clock. From 2^31 ms of game clock (24.9 days, which a save carries on) that int32 is
+    // negative (PC's __ftol2 keeps the low 32 bits; x86's own conversion gives 0x80000000), so every flamethrower,
+    // spray can and extinguisher shot ended on its first update and reached nothing past the muzzle, until the clock
+    // wrapped at 2^32. The end is now the clock's own time, compared as the signed difference (right across the wrap
+    // too). It's PC's float's own value, rounded as PC's float rounds it, and Update rounds the clock as PC's float
+    // compare did, so below 2^31 ms every shot ends on PC's frame
+    gaShotInfo[i].m_fTimeExpires =
+        CTimer::FloatTimeToClock(pWeaponInfo->GetWeaponLifeSpan() + CTimer::GetTimeInMilliseconds());
 
     return true;
 }
@@ -120,7 +128,8 @@ void CShotInfo::Update()
         pWeaponInfo = CWeaponInfo::GetWeaponInfo(pShotInfo->m_eShotType, WEAPONSKILL_STD);
         int32 nFlags = pWeaponInfo->GetWeaponFlags();
 
-        if (pShotInfo->m_fTimeExpires < CTimer::GetTimeInMilliseconds())
+        // PC: `m_fTimeExpires < GetTimeInMilliseconds()`, both as floats (AddShot, #4427)
+        if ((Int32)(CTimer::GetTimeInMillisecondsAsFloat() - pShotInfo->m_fTimeExpires) > 0)
             pShotInfo->m_bShotActive = false;
 
         if (nFlags & WEAPONINFO_SLOWSDOWN)

@@ -7246,11 +7246,20 @@ void CAutomobile::SetBusDoorTimer(uint32 nTime, uint8 nStatus)
 
 void CAutomobile::ProcessAutoBusDoors()
 {
-    if (m_nBusDoorTimer > CTimer::GetTimeInMilliseconds())
+    // A fix of PC's own (#4427, wrapA). PC compares the doors' end with the clock as plain numbers
+    // (`m_nBusDoorTimer > GetTimeInMilliseconds()`, `GetTimeInMilliseconds() > m_nBusDoorTimer - 500`), so doors open
+    // when the clock wrapped at 2^32 ms (49.7 days, which a save carries on) stayed as they were until a stop set
+    // them again, and doors opened in the second before it shut at once. Those are now signed differences while the
+    // doors run (m_nBusDoorStart set), and PC's own tests otherwise: the timer doubles as the gear change's countdown,
+    // a small number, in other cars
+    if (m_nBusDoorStart != 0 ? (Int32)(m_nBusDoorTimer - CTimer::GetTimeInMilliseconds()) > 0
+                             : m_nBusDoorTimer > CTimer::GetTimeInMilliseconds())
     {
         float fRatioOpen;
 
-        if (m_nBusDoorTimer > 0 && CTimer::GetTimeInMilliseconds() > m_nBusDoorTimer - 500)
+        if (m_nBusDoorTimer > 0 &&
+            (m_nBusDoorStart != 0 ? (Int32)(CTimer::GetTimeInMilliseconds() - (m_nBusDoorTimer - 500)) > 0
+                                  : CTimer::GetTimeInMilliseconds() > m_nBusDoorTimer - 500))
         {
             if (!IsDoorMissing(FRONT_LEFT_DOOR) && !(m_nGettingInFlags & 1))
             {
@@ -7299,7 +7308,13 @@ void CAutomobile::TankControl()
     if (GetModelIndex() == MODEL_RCTIGER && GetStatus() == STATUS_PLAYER_REMOTE)
     {
         if (CPad::GetPad(0)->CarGunJustDown() &&
-            CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + TIGER_GUNFIRE_RATE)
+            // PC: `GetTimeInMilliseconds() > TimeOfLastShotFired + TIGER_GUNFIRE_RATE`, which after the clock's wrap at
+            // 2^32 ms (49.7 days) kept an RC Tiger that fired before it from firing until the clock came back round
+            // (#4427, wrapA; FireFixedMachineGuns' reload stores a time ahead of the clock): the signed difference, and
+            // PC's own test for 0, a new vehicle's
+            (TimeOfLastShotFired == 0
+                 ? CTimer::GetTimeInMilliseconds() > TIGER_GUNFIRE_RATE
+                 : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > (Int32)TIGER_GUNFIRE_RATE))
         {
             CWeapon tempWeapon(WEAPONTYPE_MINIGUN, 5000);  // the ammo, as FirePlaneGuns' guns
             CVector vecFirePos = TIGER_GUN_POS;
@@ -7379,8 +7394,12 @@ void CAutomobile::TankControl()
 
             if (pPad->CarGunJustDown())
             {
-                if (CTimer::GetTimeInMilliseconds() >
-                    CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired + TANK_GUN_RELOAD_TIME)
+                // PC: `GetTimeInMilliseconds() > LastTimeBigGunFired + TANK_GUN_RELOAD_TIME`, so after the clock's
+                // wrap at 2^32 ms (49.7 days, which a save carries on) the player's Rhino couldn't fire once it had
+                // before it, until the clock came back round (#4427, wrapA). The time since the last shell (only ever
+                // stored as the clock's time) is the unsigned difference, the same below the wrap
+                if (CTimer::GetTimeInMilliseconds() - CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired >
+                    TANK_GUN_RELOAD_TIME)
                 {
                     CWorld::Players[CWorld::PlayerInFocus].LastTimeBigGunFired = CTimer::GetTimeInMilliseconds();
 

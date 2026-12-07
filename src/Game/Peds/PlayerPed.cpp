@@ -559,7 +559,11 @@ void CPlayerPed::ProcessControl()
         {
             if (GetPlayerData()->m_nStandStillTimer == 0)
                 GetPlayerData()->m_nStandStillTimer = CTimer::GetTimeInMilliseconds() + 500;
-            else if (CTimer::GetTimeInMilliseconds() > (UInt32)GetPlayerData()->m_nStandStillTimer)
+            // A fix of PC's own (#4427, wrapA): PC tests `now > m_nStandStillTimer` here (and the adrenaline's end and
+            // the recruit lock's timer the same way below), so once the game clock (saved with the game) wrapped to 0
+            // after 2^32 ms (49.7 days) a time from before the wrap stayed ahead of it for 49.7 days (and one that
+            // overflowed was behind it at once). CTimer::HasPassed takes the clock's signed difference
+            else if (CTimer::HasPassed((UInt32)GetPlayerData()->m_nStandStillTimer))
                 GetPlayerData()->m_bStoppedMoving = true;
         }
         else
@@ -982,7 +986,7 @@ void CPlayerPed::SetRealMoveAnim()
 
     if (GetPlayerData()->m_bAdrenaline)
     {
-        if (CTimer::GetTimeInMilliseconds() > GetPlayerData()->m_AdrenalineEndTime &&
+        if (CTimer::HasPassed(GetPlayerData()->m_AdrenalineEndTime) &&  // PC: now > end (#4427)
             !CCheat::IsCheatActive(CCheat::ADRENALINE_CHEAT))
         {
             GetPlayerData()->m_bAdrenaline = false;
@@ -2011,7 +2015,8 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
             }
         }
     }
-    else if (m_pMouseLockOnRecruitPed && m_iMouseLockOnRecruitTimer < CTimer::GetTimeInMilliseconds())
+    // PC: timer < now (#4427)
+    else if (m_pMouseLockOnRecruitPed && CTimer::HasPassed((uint32)m_iMouseLockOnRecruitTimer))
     {
         m_pMouseLockOnRecruitPed = NULL;
     }

@@ -1995,7 +1995,10 @@ bool CTaskUtilityLineUpPedWithCar::ProcessPed(CPed *pPed, CVehicle *pVehicle, CA
     else if (m_nZFlag == 0)
         vecOffset.z = m_fGroundZCoord + fZBlend * (vecOffset.z - m_fGroundZCoord);
 
-    if (CTimer::GetTimeInMilliseconds() < m_iBlendTime)
+    // A fix of PC's own (#4427, wrapA): PC tests `now < m_iBlendTime`, so once the game clock (saved with the game)
+    // wrapped to 0 after 2^32 ms (49.7 days) a line-up started just before the wrap blended on for 49.7 days, and one
+    // whose end overflowed snapped. CTimer::HasReached takes the clock's signed difference
+    if (!CTimer::HasReached((uint32)m_iBlendTime))
     {
         CVector vecDiffToBlend;
         float fDesiredHeading = CGeneral::LimitRadianAngle(pPed->m_fDesiredHeading);

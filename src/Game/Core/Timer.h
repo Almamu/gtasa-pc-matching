@@ -138,6 +138,32 @@ public:
     // on. Its low 24 bits are exact in a float, as PC's other phases mask the clock first (the pick-ups' `& 2047`, the
     // water's): PC's value below 2^24 ms, and past it a phase that jumps once every 4.7 hours
     static uint32 GetTimeInMillisecondsForPhase() { return m_snTimeInMilliseconds & TIMER_PHASE_MASK; }
+    // PC's float times as times on the clock (#4427, wrapA). PC keeps some ends in floats, and compares the clock with
+    // them as a float, which past 2^24 ms rounds both to the float's step (8 ms at 27.6 hours of play). These are those
+    // floats' own values, PC's below 2^31 ms, and past it they go on and wrap with the clock at 2^32, where PC's
+    // conversions to a signed int went negative (a float of 2^32 is 0 here)
+    static uint32 FloatTimeToClock(float fTime) { return (uint32)(Int64)fTime; }
+    static uint32 GetTimeInMillisecondsAsFloat() { return FloatTimeToClock((float)m_snTimeInMilliseconds); }
+    // Whether the game clock is past `time`, a time on it (#4427, wrapA): PC's `GetTimeInMilliseconds() > time`, but
+    // as the clock's signed difference from it, which stays right across the clock's wrap to 0 after 2^32 ms (49.7
+    // days; it is saved with the game), where a time from before the wrap stayed ahead of the clock for 49.7 days and
+    // one that overflowed was behind it at once. That's PC's answer for any time within 24.8 days of the clock; 0,
+    // which PC's members start at for "none", is always past, as it is in PC's test
+    static bool HasPassed(uint32 time) { return time == 0 || (int32)(m_snTimeInMilliseconds - time) > 0; }
+    // PC's `GetTimeInMilliseconds() >= time`, as HasPassed
+    static bool HasReached(uint32 time) { return time == 0 || (int32)(m_snTimeInMilliseconds - time) >= 0; }
+    // How many `stepMs` steps of the game clock this frame passed (#4427, wrapA): `now / stepMs - previous / stepMs`,
+    // which the frame-rate fixes (#4956) count PC's 25 fps frames by, but across the clock's wrap to 0 after 2^32 ms
+    // (49.7 days; it is saved with the game) too, where that difference came out about -2^32 / stepMs on the one frame.
+    // A clock that went back (a replay's end) gives what the plain difference gives
+    static uint32 GetStepsElapsed(uint32 stepMs)
+    {
+        uint64 now = m_snTimeInMilliseconds;
+        const uint32 previous = m_snPreviousTimeInMilliseconds;
+        if (m_snTimeInMilliseconds < previous && previous - m_snTimeInMilliseconds > 0x80000000u)
+            now += 0x100000000ull;
+        return (uint32)(now / stepMs - previous / stepMs);
+    }
     static bool GetIsSlowMotionActive();
     static void StartUserPause();
     static void EndUserPause();

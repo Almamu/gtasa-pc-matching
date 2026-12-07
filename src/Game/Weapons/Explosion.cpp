@@ -55,7 +55,7 @@ void CExplosion::ClearAllExplosions()
         gaExplosion[i].m_fGroundZ = 0.0f;
         gaExplosion[i].m_pEntExplosionOwner = NULL;
         gaExplosion[i].m_pExplodingEntity = NULL;
-        gaExplosion[i].m_TimeExpires = 0.0f;
+        gaExplosion[i].m_TimeExpires = 0;
         gaExplosion[i].m_cExplosionActive = false;
         gaExplosion[i].m_ParticleTimer = 0.0f;
         gaExplosion[i].m_bMakeSound = true;
@@ -165,7 +165,10 @@ void CExplosion::Update()
 
         if (pExplosion->m_ActivationTime)
         {
-            if (CTimer::GetTimeInMilliseconds() > pExplosion->m_ActivationTime)
+            // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > m_ActivationTime`, so a delayed
+            // explosion waiting when the clock wraps at 2^32 ms (49.7 days, which a save carries on) never went off,
+            // and one whose delay passed 2^32 went off at once. The delay left is now the signed difference
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - pExplosion->m_ActivationTime) > 0)
             {
                 pExplosion->m_ActivationTime = 0;
                 if (pExplosion->m_fExplosionForce != 0.0f)
@@ -190,7 +193,11 @@ void CExplosion::Update()
         float fRad = pExplosion->m_fExplosionPropagationRate * CTimer::GetTimeStep();
         pExplosion->m_fExplosionRadius += fRad;
         CVector Temp = pExplosion->m_vecExplosionPosition;
-        int32 nTimeLeft = pExplosion->m_TimeExpires - CTimer::GetTimeInMilliseconds();
+        // (#4427, wrapA) PC keeps the end as a float and takes the clock from it as floats, so when the clock wrapped
+        // at 2^32 ms (49.7 days, which a save carries on) an explosion going on then ended at once. The end is now a
+        // time on the clock, the float's own value, and the time left the signed difference from the clock rounded as
+        // PC's float rounded it (to the float's step past 2^24 ms): PC's time left below 2^31 ms
+        int32 nTimeLeft = (int32)(pExplosion->m_TimeExpires - CTimer::GetTimeInMillisecondsAsFloat());
 
         switch (pExplosion->m_eExplosionType)
         {
@@ -381,7 +388,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_GRENADE_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_GRENADE_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         FxSystem_c *fxSysPtr = NULL;
@@ -417,7 +425,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_MOLOTOV_RADIUS;
             pExplosion->m_fExplosionForce = 0.0f;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_MOLOTOV_TIME;
+        pExplosion->m_TimeExpires = CTimer::FloatTimeToClock(
+            (float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_MOLOTOV_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         float TempZ = CWorld::FindGroundZFor3DCoord(vecExplosionPosition.x, vecExplosionPosition.y,
@@ -467,7 +476,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_ROCKET_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_ROCKET_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         if (ExplosionType == EXP_TYPE_ROCKET_WEAK)
@@ -510,7 +520,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_CAR_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_CAR_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_CAR_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_CAR_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
         pExplosion->m_ParticleTimer = (int32)CTimer::GetTimeInMilliseconds();
 
@@ -552,7 +563,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_HELI_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_HELI_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_HELI_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_HELI_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
         pExplosion->m_ParticleTimer = (int32)CTimer::GetTimeInMilliseconds();
 
@@ -589,7 +601,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_MINE_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_MINE_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         CVector Temp = vecExplosionPosition;
@@ -611,7 +624,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_MINE_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_MINE_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         if (pExplosion->m_bMakeSound)
@@ -630,7 +644,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_MINE_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_MINE_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         FxSystem_c *fxSysPtr = NULL;
@@ -666,7 +681,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_SMALL_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_SMALL_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         FxSystem_c *fxSysPtr = NULL;
@@ -702,7 +718,8 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
             pExplosion->m_fExplosionRadius = EXPLOSION_SMALL_RADIUS;
             pExplosion->m_fExplosionForce = EXPLOSION_SMALL_FORCE;
         }
-        pExplosion->m_TimeExpires = CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME;
+        pExplosion->m_TimeExpires =
+            CTimer::FloatTimeToClock((float)(CTimer::GetTimeInMilliseconds() + ActivationDelay + EXPLOSION_TIME));
         pExplosion->m_fExplosionPropagationRate = EXPLOSION_PROPAGATION_RATE;
 
         FxSystem_c *fxSysPtr = NULL;

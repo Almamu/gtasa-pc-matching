@@ -539,7 +539,10 @@ void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float Bass
             m_RequestedSettings.MusicTrackIndices[i] = -1;
         }
     }
-    else if (m_StationTrackingList[Station].GameTimeWhenStoppedMs < 0 || !TrackRadioStation(Station, bSkipTrack))
+    // A fix of PC's own (#4427, wrapA): PC tests the stop time `< 0` for "never stopped" (-1). It holds the game
+    // clock, which is saved, as an Int32, so from 2^31 ms (24.9 days of play) every stop time was negative and each
+    // station started over at a random place instead of where it would have got to. -1 itself is the test now
+    else if (m_StationTrackingList[Station].GameTimeWhenStoppedMs == -1 || !TrackRadioStation(Station, bSkipTrack))
     {
         ChooseTracksForStation(m_RequestedSettings.StationID);
         m_RequestedSettings.PlayTime = CAEAudioUtility::GetRandomNumberInRange(0, 300000);
@@ -572,7 +575,11 @@ void CAERadioTrackManager::StartRadio(tVehicleAudioSettings *pSettings)
         CurrentTimeMs = CTimer::GetTimeInMilliseconds();
         if (m_bUseRadioAutoRetune && m_nLastVehicleStationID >= 0 &&
             m_nLastVehicleStationID != pSettings->RadioStation && m_nLastVehicleStationID != RS_OFF &&
-            m_nLastVehicleStationID != RS_POLICE_BAND && CurrentTimeMs <= m_nLastVehicleExitTimeMs + 60000)
+            m_nLastVehicleStationID != RS_POLICE_BAND &&
+            // PC: `now <= exit + 60000` (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) an exit
+            // from before it read as under a minute ago for up to 49.7 days; the time since the exit (unsigned) gives
+            // PC's answer below the wrap and stays right across it
+            CurrentTimeMs - m_nLastVehicleExitTimeMs <= 60000)
         {
             if (m_nLastVehicleExitGameClockHours >= 0 && m_nLastVehicleExitGameClockDays >= 0)
             {
@@ -624,7 +631,10 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
         m_StationTrackingList[m_ActiveSettings.StationID].GameClockDaysWhenStopped = CClock::GetGameClockDays();
         m_StationTrackingList[m_ActiveSettings.StationID].GameClockHoursWhenStopped = CClock::GetGameClockHours();
 
-        if (m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs >= 0 &&
+        // PC tests the start `>= 0` for "not started" (-1), on the pause-mode clock held as an Int32, which is negative
+        // from 2^31 ms of the game running (24.9 days): no listening time counted for the favourite station stat from
+        // then on (#4427, wrapA). -1 itself is the test now
+        if (m_StationTrackingList[m_ActiveSettings.StationID].GameTimeWhenStartedMs != -1 &&
             m_ActiveSettings.StationID != RS_POLICE_BAND && m_ActiveSettings.StationID != RS_OFF)
         {
             m_nStationListenTimes[m_ActiveSettings.StationID] +=
@@ -853,7 +863,11 @@ void CAERadioTrackManager::DisplayRadioStationName()
             m_bDisplayNewStationName = false;
         }
 
-        if (CTimer::GetTimeInMilliseconds() < m_nStationNameDisplayEndTimeMs)
+        // PC: `now < end`, the end set 2500 ms ahead (0 before any). Across the game clock's 2^32 wrap (49.7 days of
+        // play) an end from before it was above the clock again (the name on screen for up to 49.7 days) and one
+        // overflowing past it came out small (no name) (#4427, wrapA). The time since the end's start, unsigned, is
+        // PC's answer below the wrap (0 isn't shown) and right across it
+        if (CTimer::GetTimeInMilliseconds() - (m_nStationNameDisplayEndTimeMs - 2500) < 2500)
         {
             // the station the pending retunes land on, wrapping round past RS_OFF (PC doesn't skip the MP3 player)
             CurrentStationID = m_RequestedSettings.StationID + m_nRetunesPending;
@@ -1392,8 +1406,11 @@ void CAERadioTrackManager::CheckForStationRetune()
                 PlayStartDelayTimeMs = 4000;
             else
                 PlayStartDelayTimeMs = 2000;
-            if (CurrentTimeMs > m_nLastRetuneTimeMs + 1500 &&
-                CurrentTimeMs > m_nLastPlayStartTimeMs + PlayStartDelayTimeMs)
+            // PC: `now > last + 1500 && now > start + delay` (#4427, wrapA): after the game clock's 2^32 wrap (49.7
+            // days of play) the station's start from before it held every retune back for up to 49.7 days (the radio
+            // stuck on the retune static). The times since them (unsigned) give PC's answer and stay right across it
+            if (CurrentTimeMs - m_nLastRetuneTimeMs > 1500 &&
+                CurrentTimeMs - m_nLastPlayStartTimeMs > PlayStartDelayTimeMs)
             {
                 StartRadio(NewStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
                 m_nRetunesPending = 0;
@@ -1425,7 +1442,7 @@ void CAERadioTrackManager::CheckForStationRetuneDuringPause()
         else
             AudioEngine.StopRadio(NULL, true);
         AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_RADIO_RETUNE_START, 0.0f, 1.0f);
-        if (CTimer::GetCurrentTimeInPauseMode() > m_nRetuneTimeMs + 700)
+        if (CTimer::GetCurrentTimeInPauseMode() - m_nRetuneTimeMs > 700)  // PC: now > retune + 700 (#4427, wrapA)
         {
             StartRadio(m_nRetuneStationID, m_ActiveSettings.BassSetting, m_ActiveSettings.BassFactor, false);
             m_nRetuneStationID = -1;
@@ -1461,7 +1478,10 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
 
     // PC works in whole milliseconds where Android has floats
     CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-    TrackingTimeMs = MAX(CurrentTimeMs - m_StationTrackingList[Station].GameTimeWhenStoppedMs, 7000);
+    // the time since the stop as PC's 32-bit difference, unsigned so it doesn't overflow an Int32 once the clock passes
+    // 2^31 ms (#4427, wrapA); always under 5 game hours here
+    TrackingTimeMs =
+        MAX((Int32)((UInt32)CurrentTimeMs - (UInt32)m_StationTrackingList[Station].GameTimeWhenStoppedMs), 7000);
     if (bSkipTrack)
         TrackingTimeMs = MAX(TrackingTimeMs, m_StationTrackingList[Station].TrackingPeriodsMs[0] + 1);
 

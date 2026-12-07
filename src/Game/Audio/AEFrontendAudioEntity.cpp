@@ -731,7 +731,10 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             if (PlayTime > 0)
             {
                 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                if (CurrentTimeMs > m_nResprayStartTimeMs + 1900)
+                // A fix of PC's own (#4427, wrapA): PC tests `now > start + 1900` (and the timer beep's `+ 100`); the
+                // game clock is saved and wraps to 0 after 2^32 ms (49.7 days of play), and a sound started just
+                // before the wrap was cut at once. Tested as the time since the start (unsigned), PC's answer below it
+                if ((UInt32)CurrentTimeMs - m_nResprayStartTimeMs > 1900)
                     pSound->StopSoundAndForget();
             }
             break;
@@ -739,7 +742,7 @@ void CAEFrontendAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             if (PlayTime > 0)
             {
                 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-                if (CurrentTimeMs > m_nLastFrontendTimerCountTimeMs + 100)
+                if ((UInt32)CurrentTimeMs - m_nLastFrontendTimerCountTimeMs > 100)  // PC: now > last + 100
                     pSound->StopSoundAndForget();
             }
             break;

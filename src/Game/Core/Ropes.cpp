@@ -567,7 +567,12 @@ void CRope::Update()
     float DistToCam = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
     if (DistToCam < 200.0f)
     {
-        if (!bUpdatedThisFrame && CTimer::GetTimeInMilliseconds() > TimeToBeKeptAliveTill)
+        // PC: `GetTimeInMilliseconds() > TimeToBeKeptAliveTill`, so a rope kept alive when the clock wrapped at 2^32 ms
+        // (49.7 days, which a save carries on) hung its loose end in the air for good (#4427, wrapA): the signed
+        // difference; 0, "not kept alive", keeps PC's own test
+        if (!bUpdatedThisFrame &&
+            (TimeToBeKeptAliveTill == 0 ? CTimer::GetTimeInMilliseconds() > 0
+                                        : (Int32)(CTimer::GetTimeInMilliseconds() - TimeToBeKeptAliveTill) > 0))
         {
             aSpeeds[0].z -= CTimer::GetTimeStep() * 0.0015f;
             aCoors[0] += aSpeeds[0] * CTimer::GetTimeStep();

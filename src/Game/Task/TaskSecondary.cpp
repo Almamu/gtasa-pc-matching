@@ -1085,7 +1085,12 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
         switch (m_pSubTask->GetTaskType())
         {
         case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-            if (CTimer::GetTimeInMilliseconds() > m_nStartTime + MAX_GOTO_TIME)
+            // A fix of PC's own (#4427, wrapA): PC tests `now > m_nStartTime + MAX_GOTO_TIME` here, and the pick-up's
+            // and the duck's ends the same way below, so once the game clock (saved with the game) wrapped to 0 after
+            // 2^32 ms (49.7 days) a start from before the wrap kept the time-out from ever firing (a ped walking or
+            // ducking for good), and an end that overflowed fired at once. The time since the start is the clock's
+            // unsigned difference, PC's answer wherever PC's is right
+            if (CTimer::GetTimeInMilliseconds() - m_nStartTime > MAX_GOTO_TIME)
             {
                 m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
                 return NULL;
@@ -1122,7 +1127,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
         case CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY:
             if (!((CTaskSimpleHoldEntity *)m_pSubTask)->GetIsAnimPlaying() &&
                 !((CTaskSimpleHoldEntity *)m_pSubTask)->GetIsFinished() &&
-                CTimer::GetTimeInMilliseconds() > m_nStartTime + MAX_PICKUP_TIME)
+                CTimer::GetTimeInMilliseconds() - m_nStartTime > MAX_PICKUP_TIME)  // PC: now > start + max (#4427)
             {
                 m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
                 return NULL;
@@ -1339,7 +1344,8 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
     if (m_bIsInControl)
     {
         m_nCountDownFrames = DUCK_IN_CONTROL_COUNTDOWN_FRAMES;
-        if (m_nLengthOfDuck > 0 && CTimer::GetTimeInMilliseconds() > m_nStartTime + m_nLengthOfDuck)
+        // PC: now > start + length (#4427, wrapA; ControlSubTask's note in CTaskComplexGoPickUpEntity)
+        if (m_nLengthOfDuck > 0 && CTimer::GetTimeInMilliseconds() - m_nStartTime > m_nLengthOfDuck)
             MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
     }
     else

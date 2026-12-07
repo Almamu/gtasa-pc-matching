@@ -528,8 +528,10 @@ void CProjectileInfo::Update()
                         float fx, fy, fz;
 
                         // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
-                        if (CTimer::GetTimeInMilliseconds() >
-                            pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)
+                        // PC: `GetTimeInMilliseconds() > m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT`, which
+                        // goes wrong across the clock's wrap at 2^32 (#4427: the end's test below)
+                        if ((Int32)(CTimer::GetTimeInMilliseconds() -
+                                    (pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)) > 0)
                         {
                             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The
                             // 1 in 10 chance of a choking damage event (1 health each, CWorld::SetPedsChoking) is
@@ -581,7 +583,14 @@ void CProjectileInfo::Update()
                     }
                 }
 
-                if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires && pProjInfo->m_fTimeExpires > 0)
+                // A fix of PC's own (#4427, wrapA). PC tests `GetTimeInMilliseconds() > m_fTimeExpires`, the end as
+                // a time on the clock, which wraps to 0 after 2^32 ms (49.7 days, which a save carries on): a grenade,
+                // molotov, tear gas canister or rocket in flight when it wrapped never reached its end (a grenade lying
+                // still never went off, a rocket flew on until it hit something), and one thrown in the last seconds
+                // before it, whose end passed 2^32, went off at once, in the thrower's hand. The time left is now the
+                // signed difference, PC's answer for any end within 24.8 days; 0 is still "no end" (a satchel charge)
+                if (pProjInfo->m_fTimeExpires > 0 &&
+                    (Int32)(CTimer::GetTimeInMilliseconds() - pProjInfo->m_fTimeExpires) > 0)
                 {
                     // a satchel charge never goes off by itself: past its time it waits for the detonator, and when the
                     // player has no detonator left its time is cleared, so it's updated as a plain projectile again

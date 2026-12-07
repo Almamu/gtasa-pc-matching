@@ -1011,10 +1011,14 @@ FxQuality_e Fx_c::GetFxQuality()
 // emitters don't all add theirs on the same frame
 int32 FxParticlesThisFrame(int32 countPerFrame, const void *pOwner)
 {
-    Int64 offset = ((u_native)pOwner >> 4) % FX_FRAME_MS;
-    Int64 now = CTimer::GetTimeInMilliseconds() + offset;
-    Int64 previous = CTimer::GetPreviousTimeInMilliseconds() + offset;
-    return (int32)(now * countPerFrame / FX_FRAME_MS - previous * countPerFrame / FX_FRAME_MS);
+    // (#4427, wrapA) Counted from the previous time's place in its FX_FRAME_MS step and the frame's signed time, the
+    // same count: the two times' own products differed by about countPerFrame * 2^32 / 40 on the frame the clock
+    // wrapped at 2^32 ms (49.7 days, which a save carries on), and as an int32 that could be about 100 million
+    // particles, a frozen frame
+    UInt32 offset = (UInt32)(((u_native)pOwner >> 4) % FX_FRAME_MS);
+    Int64 phase = (CTimer::GetPreviousTimeInMilliseconds() + offset) % FX_FRAME_MS;
+    Int64 elapsed = (Int32)(CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds());
+    return (int32)((phase + elapsed) * countPerFrame / FX_FRAME_MS - phase * countPerFrame / FX_FRAME_MS);
 }
 
 // the frame counter as it would be at 25 fps (#4956): the 25 fps frames of the game clock. The emitters' tests of one

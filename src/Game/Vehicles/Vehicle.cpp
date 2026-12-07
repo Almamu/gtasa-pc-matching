@@ -2361,7 +2361,10 @@ bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
         float fSpeedSqr = m_vecMoveSpeed.x * m_vecMoveSpeed.x + m_vecMoveSpeed.y * m_vecMoveSpeed.y;
         if (GetVehicleType() == VEHICLE_TYPE_PLANE || GetVehicleType() == VEHICLE_TYPE_HELI ||
             (GetBaseVehicleType() == VEHICLE_TYPE_CAR && GetMatrix().GetUp().z < 0.3f &&
-             m_LastCollisionTime > CTimer::GetTimeInMilliseconds() - 1000))
+             // PC: `m_LastCollisionTime > GetTimeInMilliseconds() - 1000`, which after the clock's wrap at 2^32 ms
+             // held for a collision from before it until the clock came back round (#4427, wrapA): the time since is
+             // now the unsigned difference (the stamp is only ever the clock's time)
+             CTimer::GetTimeInMilliseconds() - m_LastCollisionTime < 1000))
         {
             if (fSpeedSqr < 0.1f)
             {
@@ -4150,8 +4153,11 @@ void CVehicle::UpdateClumpAlpha()
     // vehicle fading out by 8 and in by 16 each frame, so the fades take 1.28 s and 0.64 s at 25 fps, 0.11 s and
     // 0.05 s at 300 fps, and new cars pop in. Here the step is taken once for every 40 ms of the game clock the frame
     // starts (PC's 25 fps frame), so at 25 fps, where every frame starts one, nothing changes
-    int32 FadeSteps = CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
-                      CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS;
+    // (#4427, wrapA) None when the quotients' difference is negative, as CEntity's model fade does: on the frame the
+    // clock wraps at 2^32 ms (49.7 days) it was about -107 million, a fading-out vehicle's alpha went up by about 860
+    // million and never got back to 0, so the vehicle was never removed (and a fading-in one stayed invisible)
+    int32 FadeSteps = MAX(0, (int32)(CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
+                                     CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS));
     if (m_nVehicleFlags.bFadeOut)
     {
         alpha -= 8 * FadeSteps;
@@ -6381,7 +6387,13 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
         uint32 time_ms = CTimer::GetTimeInMilliseconds();
         CPlane *plane = (CPlane *)this;
 
-        if (pad->CarGunJustDown() == 1 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 2000)
+        // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > TimeOfLastShotFired + 2000`, so after
+        // the clock wrapped at 2^32 ms (49.7 days, which a save carries on) a Hydra that had fired before it dropped no
+        // flares until the clock came back round. The time since is now the signed difference (FireFixedMachineGuns'
+        // reload stores a time ahead of the clock); 0, a new vehicle's, keeps PC's own test
+        if (pad->CarGunJustDown() == 1 &&
+            (TimeOfLastShotFired == 0 ? CTimer::GetTimeInMilliseconds() > 2000
+                                      : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > 2000))
         {
             CVector vecFirePos = GetPosition();
             CVector vecOffset;
@@ -6544,9 +6556,17 @@ void CVehicle::FirePlaneGuns()
     // and 12.4. Here the gap is counted in 40 ms steps of the game clock (PC's frame at its 25 fps): a round once the
     // steps started since the last one outnumber the whole steps in the time between rounds, as at 25 fps (signed, as
     // the Hydra's flares and FireFixedMachineGuns' reload set TimeOfLastShotFired too)
-    if (GetPlaneNumGuns() != 0 && (Int32)(CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS -
-                                          TimeOfLastShotFired / PLANE_GUNS_FRAME_MS) >
-                                      (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS))
+    // (#4427, wrapA) The steps are counted from the start of the last round's step as a signed difference, the same
+    // count (now's step less the last round's step is more than n when the time from the last round's step start
+    // reaches (n + 1) steps), so it stays right when the clock wraps at 2^32 ms (49.7 days, which a save carries on),
+    // where the two quotients' difference went negative and a plane that fired before it couldn't fire its guns
+    // until the clock came back round; 0, a new vehicle's, keeps the steps since 0 (right past 2^31 too)
+    if (GetPlaneNumGuns() != 0 &&
+        (TimeOfLastShotFired == 0
+             ? CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS > GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS
+             : (Int32)(CTimer::GetTimeInMilliseconds() -
+                       (TimeOfLastShotFired - TimeOfLastShotFired % PLANE_GUNS_FRAME_MS)) >=
+                   (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS + 1) * PLANE_GUNS_FRAME_MS))
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
@@ -6632,7 +6652,12 @@ void CVehicle::FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
 
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > iLastTime + rate` here, in
+    // FireHeatSeakingMissile and in PossiblyDropFreeFallBombForPlayer, so after the clock wrapped at 2^32 ms (49.7
+    // days, which a save carries on) a vehicle that had fired that ordnance before it couldn't fire it again until the
+    // clock came back round. The time since the last one (only ever stored as the clock's time) is now the unsigned
+    // difference, the same below the wrap
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() - iLastTime > GetPlaneOrdnanceRateOfFire(iType))
     {
         eWeaponType iWeaponType = WEAPONTYPE_ROCKETLAUNCHER;
         // bDualCannons doesn't start false: libGTASA's DWARF has it const 1, which r15c gives without the initialiser
@@ -6742,7 +6767,8 @@ CEntity *CVehicle::ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExi
 void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    // PC: `GetTimeInMilliseconds() > iLastTime + rate` (FireUnguidedMissile's note, #4427)
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() - iLastTime > GetPlaneOrdnanceRateOfFire(iType))
     {
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);
@@ -6772,7 +6798,8 @@ void CVehicle::FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, boo
 void CVehicle::PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate)
 {
     uint32 iLastTime = iType == ORDNANCE_TYPE_PRIMARY ? m_LastTimePrimaryFired : m_LastTimeSecondaryFired;
-    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() > iLastTime + GetPlaneOrdnanceRateOfFire(iType))
+    // PC: `GetTimeInMilliseconds() > iLastTime + rate` (FireUnguidedMissile's note, #4427)
+    if (!bUseFiringRate || CTimer::GetTimeInMilliseconds() - iLastTime > GetPlaneOrdnanceRateOfFire(iType))
     {
         CVector vecFirePos = GetPosition();
         CVector vecOffset = GetPlaneOrdnancePosition(iType);

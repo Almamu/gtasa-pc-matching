@@ -69,7 +69,7 @@ public:
     float m_fExplosionPropagationRate;
     CEntity *m_pEntExplosionOwner;
     CEntity *m_pExplodingEntity;
-    float m_TimeExpires;
+    UInt32 m_TimeExpires;  // the clock's time it ends (#4427, wrapA): a float in PC, see CExplosion::Update
     float m_DamagePercentage;
     uint8 m_cExplosionActive;
     uint8 m_nTriggerExplosionSfx;

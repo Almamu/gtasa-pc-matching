@@ -80,6 +80,10 @@ UInt16 CarAIGetOutOfCarTimerAfterFrame(UInt16 timer)
 
     Int64 now = CTimer::GetTimeInMilliseconds();
     Int64 previous = CTimer::GetPreviousTimeInMilliseconds();
+    // across the game clock's wrap to 0 after 2^32 ms too (#4427, wrapA), where the difference came out about -3.58e9
+    // and added a random-looking 0-65535 to the timer on the one frame
+    if (now < previous && previous - now > 0x80000000LL)
+        now += 0x100000000LL;
     return (UInt16)(timer + now * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN -
                     previous * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN);
 }
@@ -1394,8 +1398,11 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
             if ((Int32)(CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeNotStuck) > StuckDur)
             {
-                if (CTimer::GetTimeInMilliseconds() <
-                    pVehicle->AutoPilot.LastTimeWeStartedTempActReverse + CARAI_REVERSE_RETRY_TIME)
+                // PC: now < last + CARAI_REVERSE_RETRY_TIME (#4427, wrapA): a reverse started before the game
+                // clock's wrap past 2^32 ms read as recent for 49.7 days. The time since is the clock's unsigned
+                // difference
+                if (CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeWeStartedTempActReverse <
+                    CARAI_REVERSE_RETRY_TIME)
                     pVehicle->AutoPilot.WhatToTryForReverse =
                         (pVehicle->AutoPilot.WhatToTryForReverse + 1) % CARAI_NUM_REVERSE_TRIES;
                 else
