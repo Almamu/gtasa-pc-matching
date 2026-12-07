@@ -2005,7 +2005,10 @@ void CReplay::RestoreStuffFromMem()
     }
 
     memcpy(&TheCamera, pStoredCam, sizeof(CCamera));
-    delete pStoredCam;
+    // A fix of PC's own (#4427): PC freed the copy with a plain delete, but StoreStuffInMem allocates it as an array
+    // (new uint8[]), which only delete[] may free (undefined behaviour; AddressSanitizer stops on it at the end of
+    // every replay)
+    delete[] pStoredCam;
     pStoredCam = NULL;
     RestorePlayerInfoVariables();
 
