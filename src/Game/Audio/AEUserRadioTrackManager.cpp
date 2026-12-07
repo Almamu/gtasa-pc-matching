@@ -219,10 +219,43 @@ bool CUserTracksStuff::readSaUtraxDat()
         CFileMgr::CloseFile(file);
         return false;
     }
-    m_nNumTracks = (UInt32)size / sizeof(tUserTrackInfo);
-    m_pTrackInfo = (tUserTrackInfo *)CMemoryMgr::Malloc(size, 0);
-    CFileMgr::Read(file, (char *)m_pTrackInfo, size);
+    // A fix of PC's own bug (#4427): PC took the tracks as the file had them. A damaged sa-utrax.dat (changed by
+    // another tool, or beside an sa-ufiles.dat cut short by a crash or a full disk) gave a type past
+    // m_bDecoderAvailable, which CreateDecoder reads on the stream thread (a crash when the radio picked a user
+    // track), and a path's length or offset that GetTrackPath allocated and read with (a negative length ran its read
+    // past the path's block). The tracks are taken up to the first that a scan can't have written (no path, a path
+    // outside sa-ufiles.dat, or a type the scan doesn't give); with none, there are no tracks, as with no file, until
+    // the next scan. PC's whole tracks of a scan are all taken, as before
+    tUserTrackInfo *pTrackInfo = size > 0 ? (tUserTrackInfo *)CMemoryMgr::Malloc(size, 0) : NULL;
+    UInt32 numTracks = 0;
+
+    if (pTrackInfo && CFileMgr::Read(file, (char *)pTrackInfo, size) == size)
+    {
+        char *pFilesPath = UserFilePath("sa-ufiles.dat");
+        s_native files = CFileMgr::OpenFile(pFilesPath, "rb");
+        delete[] pFilesPath;
+        Int32 filesSize = files ? CFileMgr::GetTotalSize(files) : 0;
+        if (files)
+            CFileMgr::CloseFile(files);
+        while (numTracks < (UInt32)size / sizeof(tUserTrackInfo))
+        {
+            const tUserTrackInfo &Info = pTrackInfo[numTracks];
+            if (Info.m_nPathOffset < 0 || Info.m_nPathLength <= 0 ||
+                Info.m_nPathLength > filesSize - Info.m_nPathOffset || Info.m_nType <= USER_TRACK_NONE ||
+                Info.m_nType >= NUM_USER_TRACK_TYPES)
+                break;
+            numTracks++;
+        }
+    }
     CFileMgr::CloseFile(file);
+    if (numTracks == 0)
+    {
+        if (pTrackInfo)
+            CMemoryMgr::Free(pTrackInfo);
+        return false;
+    }
+    m_nNumTracks = numTracks;
+    m_pTrackInfo = pTrackInfo;
     return true;
 }
 
@@ -242,8 +275,15 @@ char *CUserTracksStuff::GetTrackPath(Int32 TrackID)
     char *pPath = new char[m_pTrackInfo[TrackID].m_nPathLength + 1];
 
     CFileMgr::Seek(file, m_pTrackInfo[TrackID].m_nPathOffset, SEEK_SET);
-    CFileMgr::Read(file, pPath, m_pTrackInfo[TrackID].m_nPathLength);
+    Int32 read = CFileMgr::Read(file, pPath, m_pTrackInfo[TrackID].m_nPathLength);
     CFileMgr::CloseFile(file);
+    // (fix) no path when sa-ufiles.dat is shorter than the track says (changed since readSaUtraxDat checked it): PC
+    // took the bytes the read left as they were
+    if (read != m_pTrackInfo[TrackID].m_nPathLength)
+    {
+        delete[] pPath;
+        return NULL;
+    }
     pPath[m_pTrackInfo[TrackID].m_nPathLength] = '\0';
     return pPath;
 }
