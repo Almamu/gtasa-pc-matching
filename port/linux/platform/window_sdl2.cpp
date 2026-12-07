@@ -1007,8 +1007,12 @@ bool PortWindowPollEvent(PortEvent *event)
             return true;
         }
         case SDL_MOUSEWHEEL:
-            // DirectInput's lZ is in WHEEL_DELTA units (120 a notch)
-            wheelSinceRead += sdl.wheel.y * 120;
+            // DirectInput's lZ is in WHEEL_DELTA units (120 a notch), and turns as the wheel does: positive away from the
+            // player. Under the system's "natural" scrolling (macOS's default, and a Wayland compositor's setting) SDL
+            // gives the content's direction instead, the wheel's reversed, and says so (SDL_MOUSEWHEEL_FLIPPED); the port
+            // turned it into a notch the other way, so the weapon, the sniper's zoom, the radio and the map's zoom went
+            // backwards. The wheel's own direction, as DirectInput reads it (#4427)
+            wheelSinceRead += (sdl.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -sdl.wheel.y : sdl.wheel.y) * 120;
             break;
         // hot-plug (#4641): a pad offered to the game was unplugged, or a game controller that isn't one yet was
         // plugged in (SDL also sends these for the devices there at start, which are pads already)
