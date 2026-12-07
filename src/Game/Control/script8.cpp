@@ -1762,11 +1762,25 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
         UniqueID = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CTheScripts::GetActualScriptThingIndex(UniqueID, SCRIPT_THING_PED_GROUP);
         const int iGroupID = CPedGroups::AddGroup();
-        CPedGroups::ms_groups[iGroupID].GetGroupIntelligence()->SetDefaultTaskAllocatorType(iDefaultTaskType);
-        CPedGroups::ms_groups[iGroupID].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
-        ScriptParams[0] = CTheScripts::GetNewUniqueScriptThingIndex(iGroupID, SCRIPT_THING_PED_GROUP);
+        // A fix of PC's own out-of-bounds write (#4427, the wiki's Fixes page). AddGroup gives -1 when all 8 groups are
+        // taken (the player's, the gangs' random groups and the missions'), and PC, as Android, went on with
+        // ms_groups[-1]: in PC's .bss its default task allocator pointer is ms_followAnyMeansAllocator's vtable and its
+        // created-by byte ms_sitInLeaderCarAllocator's, so the next group with either allocator called through a
+        // broken vtable, and ScriptReferenceIndex[-1]'s add went into PedGeometryAnalyser.cpp's data. The script got
+        // -1 all the same (the reference index ORed with -1). Now only that is done: nothing is written, -1 goes to
+        // the script and not to the mission's cleanup, and the group commands that test the index skip it
+        if (iGroupID >= 0)
+        {
+            CPedGroups::ms_groups[iGroupID].GetGroupIntelligence()->SetDefaultTaskAllocatorType(iDefaultTaskType);
+            CPedGroups::ms_groups[iGroupID].SetGroupCreatedBy(CPedGroup::MISSION_GROUP);
+            ScriptParams[0] = CTheScripts::GetNewUniqueScriptThingIndex(iGroupID, SCRIPT_THING_PED_GROUP);
+        }
+        else
+        {
+            ScriptParams[0] = -1;
+        }
         StoreParameters(1);
-        if (IsThisAMissionScript)
+        if (IsThisAMissionScript && ScriptParams[0] != -1)
             CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_PEDGROUP);
         return 0;
     }
