@@ -34,7 +34,7 @@
 #include "../Task/TaskManager.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (8499e0-849a80, #383)
 #include "../Vehicles/handlingMgr.h"
-// The DirectX 9.0b SDK's dsound.h (#3339's way to deps; the Platform SDK's prerelease one has another
+// The DirectX dsound.h (the Windows SDK's; the Platform SDK's prerelease one has another
 // IID_IDirectSoundCaptureFXAec): its 52 GUIDs, as <initguid.h> makes them (selectany), are the original's, ahead of its
 // MAX_HORIZ_MOUSE_ACCEL (859160-8594a0), GUID_DSCFX_SYSTEM_NS first and CLSID_DirectSound last, cl's reverse
 // definition order. After the game's headers, as the precompiled header writes the file's data last defined first
@@ -43,7 +43,7 @@
 #ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
-#include "../../../deps/dx90bsdk/sdk/Include/dsound.h"
+#include <dsound.h>
 // GUID_NULL (859150, dsound.h's DS3DALG_DEFAULT): the 16 zeros ahead of dsound.h's GUIDs, so after them. No DirectX
 // 9.0b, Platform or WMF SDK header defines it as data (CGuid.h only declares it extern, ks.h has it only as a
 // DEFINE_GUIDSTRUCT; Uuid.lib's copy would be with the libraries' data). Written out, spelling unknown (aud98, #2746)

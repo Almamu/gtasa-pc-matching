@@ -1,7 +1,7 @@
 #include <windows.h>
-#include <prerelease/ddraw.h>
-#include <prerelease/dsound.h>
-#include <prerelease/evcode.h>
+#include <ddraw.h>
+#include <dsound.h>
+#include <evcode.h>
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include "../../RenderWare/driver/common/portcpu.h"
 // Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855f00-855fa0, #383); Camera.h first
 // for MIN_HORIZONTAL_ACCEL's place among them
@@ -37,19 +37,19 @@
 #include "../Audio/AEAudioHardware.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Control/replay.h"
-// The DirectX 9.0b SDK's strmif.h (#3339's way to deps): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
+// Direct3D 9's strmif.h (the Windows SDK's): its one EXTERN_GUID, IID_IAMFilterGraphCallback, is defined
 // wherever it's included (selectany, with or without <initguid.h>), and the original's file has it ahead of its
 // MAX_HORIZ_MOUSE_ACCEL (874738). After the game's headers, as the precompiled header writes the file's data last
 // defined first. Nothing reads it
-#include "../../../deps/dx90bsdk/sdk/Include/strmif.h"
+#include <strmif.h>
 // The original's file defines control.h's 18 GUIDs and uuids.h's 370 (ksuuids.h's among them) at 872ef8-874738,
 // between its AppClassName string and IID_IAMFilterGraphCallback, in its .rdata's run: the DirectX 9.0b SDK's
 // control.h and uuids.h read under INITGUID after strmif.h give exactly those, in that order (cl writes the last
 // defined first, so control.h's come last), and uuids.h leaves out its DirectDraw GUIDs as ddraw.h came in first.
 // strmiids.lib has the same GUIDs, which LINK would pull and put among the libraries' data
 #include <initguid.h>
-#include "../../../deps/dx90bsdk/sdk/Include/control.h"
-#include "../../../deps/dx90bsdk/sdk/Include/uuids.h"
+#include <control.h>
+#include <uuids.h>
 
 #include "../Renderer/PostEffects.h"
 
