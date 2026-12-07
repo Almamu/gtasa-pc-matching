@@ -1274,6 +1274,15 @@ GPU copy (`OpenGLCopyCameraToTexture`, both backends) takes its columns from the
 after a change to a wider mode the stride was the first mode's, and the columns past it kept an old frame (a dark band
 right of 800 at 1024x768, on GL and Vulkan alike, #4719).
 
+The menu's resolution is a number in the mode list, in gta_sa.set as on PC (`m_PrefsResolution`), and the list is the
+display's: another display, a list with one size more (an SDL that reports another mode) or a gta_sa.set from PC (whose
+list is D3D9's, with 16-bit modes) gives the number another size, or none. So the ports keep the mode's size beside it
+in settings.ini's `[GTA:San Andreas]` `VideoMode` (`1280x1024x32`), written whenever a mode is set (`psSelectDevice`,
+the menu's `CSettings__SetCurrentVideoMode`), and the selection window (with or without its window) takes the menu's
+number while it is still that size, else the number of that size in the list, else 800x600x32 as on a first start;
+gta_sa.set then gets the new number. With no saved size yet the number is taken as it is, as before. gta_sa.set keeps
+PC's layout: PC itself still reads a port's number in its own list (PC's psSelectDevice takes it as it is).
+
 How a unit gets through:
 
 - `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
