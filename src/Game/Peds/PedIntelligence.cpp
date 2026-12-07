@@ -1601,7 +1601,7 @@ void CDecision::SetDefault()
     int i;
     for (i = 0; i < MAX_NUM_CHOICES; i++)
     {
-        m_tasks[i] = (CTaskTypes::eTaskType)-1;
+        m_tasks[i] = -1;
 
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
@@ -1618,7 +1618,7 @@ void CDecision::Set(int *pTasks, float (*probs)[4], int (*bools)[2], float (*fac
     int i;
     for (i = 0; i < MAX_NUM_CHOICES; i++)
     {
-        m_tasks[i] = (CTaskTypes::eTaskType)pTasks[i];
+        m_tasks[i] = pTasks[i];
 
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
@@ -1676,7 +1676,7 @@ void CDecision::Add(const int iTaskType, float *pProbs, int *pBools)
 
     if (iEmptySlot != -1)
     {
-        m_tasks[iEmptySlot] = (CTaskTypes::eTaskType)iTaskType;
+        m_tasks[iEmptySlot] = iTaskType;
         int j;
         for (j = 0; j < CEventSource::MAX_NUM_EVENT_SOURCES; j++)
             // the ports (#4427, ubG): PC's bits, as Set

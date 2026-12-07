@@ -509,7 +509,13 @@ public:
         MAX_NUM_CHOICES = 6
     };
 private:
-    CTaskTypes::eTaskType m_tasks[MAX_NUM_CHOICES];  // 0x00
+    // the choices' task types (CTaskTypes::eTaskType), -1 for an empty choice. PC declares them as eTaskType; ints
+    // here, as the enum can't hold every value they take: SetDefault's and the decision files' -1 (MSVC's enums are
+    // ints, but clang and GCC give this enum, with no negative value, an unsigned type of range 0-2047), and the
+    // decision files' 7930784 (R_Tough.ped and R_Weak.ped, event 16's sixth choice, which no event source picks). A
+    // value outside an enum's range is undefined (UBSan's report on every start), and clang's -fstrict-enums made
+    // Add's empty-choice test always fail. Same size and values as PC's
+    int m_tasks[MAX_NUM_CHOICES];  // 0x00
     uint8 m_probs[MAX_NUM_CHOICES][4];  // 0x18: per event source (CEventSource's EVENT_SOURCE_*)
     bool m_bools[MAX_NUM_CHOICES][2];  // 0x30: whether the response applies on foot, in a vehicle
 public:
