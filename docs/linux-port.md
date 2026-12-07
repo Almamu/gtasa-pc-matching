@@ -1258,11 +1258,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
-- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
-  with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
-  folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
-  which the kernel resolves to the folder itself: `getcwd` (the compat header's) does it for the data folder,
-  `InitUserDirectories` for the user folder.
+- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder with a folder
+  name appended, and a save's full name (`CGenericGameStorage::ms_LoadFileName`). A folder whose path is longer than
+  64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open, which the kernel resolves to the folder
+  itself: `getcwd` (the compat header's) does it for the data folder, `InitUserDirectories` for the user folder.
+  PC's buffers were 128 and 100 bytes, filled with `strcpy`, `strcat` and `sprintf`; since #4427 (pathA) they're
+  `MAX_PATH` long and filled with bounded copies, for the Windows exes, which give the game the user's documents folder
+  as it is (a save's name passed 100 bytes from a user folder of 89, and every load ran over the names after it).
 - **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
   game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
   `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion), `MoveFileExA` (a save put in its
