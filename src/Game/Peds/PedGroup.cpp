@@ -2925,6 +2925,15 @@ int32 CPedGroups::AddGroup()
             iGroupID = i;
             ms_activeGroups[i] = true;
             ms_groups[i].Flush();
+#if defined(GTA_FIXES)
+            // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). Only CPedGroupMembership's constructor
+            // sets m_fMaxSeparation (to ms_fMaxSeparation, 60 m); Flush doesn't, nor do Android's. A script's
+            // SET_GROUP_SEPARATION_RANGE (MUSIC5 gives its two groups 300 m) stayed in the slot when the mission's
+            // cleanup removed the group, so a group made there later by another mission's CREATE_GROUP kept members up
+            // to 300 m from their leader before they left it, rather than 60. A new group starts at the default, as one
+            // the constructor made does (the player's still gets ms_fPlayerGroupMaxSeparation when he recruits)
+            ms_groups[i].GetGroupMembership()->SetMaxSeparation(CPedGroupMembership::ms_fMaxSeparation);
+#endif
             break;
         }
     }
