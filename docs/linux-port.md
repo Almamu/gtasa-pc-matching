@@ -1298,8 +1298,8 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
 A distribution's package puts the game's files under `/usr/share`, and Flatpak, Snap and AppImage mount them
 read-only; so is Program Files on Windows for a game run without administrator rights (Windows redirects such writes
 to the VirtualStore only for a 32-bit exe whose manifest gives no execution level, as PC's had none; never for the x64
-exe). The ports never write into the data folder or the folder they were started in (#4427, roA). Every file the game, the
-port and the renderers write, with where it goes:
+exe). The ports never write into the data folder or the folder they were started in (#4427, roA), and the Windows exes
+only when nothing else can be written (below). Every file the game, the port and the renderers write, with where it goes:
 
 | file | who writes it | folder |
 |---|---|---|
@@ -1329,6 +1329,18 @@ settings, the stats, a photo, a user-tracks scan with tracks, a replay, Vulkan's
 nothing was opened for writing outside it and the cache folder; with one under a read-only parent, nothing was
 written anywhere (before: `gta_sa.set`, `stats.html` and `replay.rep` were written into a writable data folder, and
 failed with `EACCES` in a read-only one).
+
+**On Windows** (#4427, wdatA), `InitUserDirectories` (osw.cpp) chooses the user folder once, at start: the first of
+the registry's documents folder ("Shell Folders\Personal", PC's), the shell's (`SHGetFolderPathA(CSIDL_PERSONAL)`,
+when the registry has none or another), `%LOCALAPPDATA%` (`CSIDL_LOCAL_APPDATA`), and the game's `data` folder (PC's
+fallback, by its full name), in which "GTA San Andreas User Files" (`data` itself for the last) can be made and a file
+written (`gta_sa.wtest`, made and deleted at once). PC took the registry's, or `data` when it had none or (since
+#5507) one too long: a game in Program Files can't write `data` without administrator rights (no VirtualStore for the
+x64 exe, nor for an exe whose manifest gives an execution level, as `link`'s and Visual Studio's asInvoker do), so
+every save and the settings failed, silently since #5518. When none can be written, a message box at start lists the
+folders, and the writers fail as above. Checked with a MinGW probe of the function's own text under Wine 11.0 (a
+private prefix, the game folder a read-only "Program Files" one): the registry's documents folder is still taken
+when it works; a missing, too long or stale value takes the shell's; read-only documents take `%LOCALAPPDATA%`.
 
 ### Languages
 
