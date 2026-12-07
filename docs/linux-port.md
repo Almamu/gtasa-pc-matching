@@ -723,7 +723,10 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   closet, nothing selected or drawn). The build runs on the render queue's thread while the game's thread loads: the
   114 compiled-in sets took 204 ms on GL and 144 ms on Vulkan (SPIR-V) with every cache cold, 42 and 23 ms warm
   (radeonsi and RADV, RX 5700). The Metal backend compiles every set in the background itself (#5171) and is left out.
-  `$GTASA_PORT_SHADER_PREBUILD=0` turns the list and the build off.
+  `$GTASA_PORT_SHADER_PREBUILD=0` turns the list and the build off. A damaged or huge list costs no more than a missing
+  one (fuzzA's fuzzing, #4427): each line carries a check of its set, a line that fails it or names a bit no PC draw
+  sets (a detail texture, the water shader, the 2D gamma boost) is dropped, the list holds at most 1,200 sets
+  (`scache.txt`'s cap), and a list with dropped lines is written again without them.
 - **GL's program binaries** (#4427, pipeA; `rq/es2/RQES2Shader.cpp`): with GL ES 3.0's `glGetProgramBinary` (or
   `GL_OES_get_program_binary`) and at least one binary format, each linked program's binary is kept in the cache
   folder's `gl/<driver>/<key>.bin`, and a later start loads it with `glProgramBinary` instead of compiling. The folder
