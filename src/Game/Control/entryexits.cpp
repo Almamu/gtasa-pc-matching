@@ -301,8 +301,14 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
 
     CEntryExit *p_newEntryExit = mp_poolEntryExits->New();
 
+    // A fix of PC's own (#4427, the wiki's Fixes page). PC returned 0 here, a valid index, when the pool was full, as
+    // Android does. CEntity::CreateEffects tests for -1, so each refused add (burglary houses' doors streaming in, up
+    // to 200 times in 95 game minutes of play) went on with entry 0, LSPD's front door, and switched it off if the
+    // entry it links to (the station's inside) was off. The game's scripts switch both sides by name, so that never
+    // happened in play; with only the inside switched off, the next refusal left the front door closed, in saves too.
+    // A full pool gives no index now, and the callers skip their work on -1
     if (p_newEntryExit == NULL)
-        return 0;
+        return -1;
 
     if (flags & EEFLAG_BURGLARY_HOUSE)
     {
