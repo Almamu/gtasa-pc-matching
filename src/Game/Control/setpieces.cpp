@@ -42,14 +42,6 @@ void CSetPieces::AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D Activ
         aSetPieces[NumSetPieces].SetHelperPoint1(HelperPoint1);
         aSetPieces[NumSetPieces].SetGenerationCoors2(GenerationCoors2);
         aSetPieces[NumSetPieces].SetHelperPoint2(HelperPoint2);
-#if defined(GTA_FIXES)
-        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). Only CSetPiece's constructor sets
-        // LastActivationTime to 0; Init (at a restart) resets only the count, and neither this nor Android's sets it.
-        // main.scm's start adds all 209 set pieces again at a New Game, whose clock starts at 0, so after a game of 27.6
-        // hours (fpsF's "Los Sepulcros" save) a New Game from the pause menu kept 67 of them waiting for that game's
-        // times, up to 27.4 hours of the new one. A new set piece is ready at once, as at the first start
-        aSetPieces[NumSetPieces].LastActivationTime = 0;
-#endif
         NumSetPieces++;
     }
 }

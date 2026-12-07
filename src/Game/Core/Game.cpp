@@ -234,50 +234,6 @@ bool CGame::Initialise(const char *pDatFile)
 
 void CGame::ReInitGameObjectVariables()
 {
-#if defined(GTA_FIXES)
-    // Fix from SilentPatch (MIT, by Silent): a New Game (or a load) started from a game in progress keeps these from
-    // that game, as nothing below sets them again: they're only set at the start (static initialisers, CCarCtrl::Init,
-    // CGarages::Init) or by the scripts. So the girlfriends' "keep weapons after wasted/busted", free resprays and
-    // bombs, the ambulance and fire truck timers (in milliseconds of the old game's clock,
-    // which starts at 0 again, so none came for as long as the old game had run), the mad driver timer, the "To stop
-    // Carl..." help text shown once, and the stats' running counters (skills levelled up sooner) carried over. A load
-    // sets the saved ones again after this
-    CGameLogic::bPenaltyForDeathApplies = true;
-    CGameLogic::bPenaltyForArrestApplies = true;
-    CGarages::RespraysAreFree = false;
-    CGarages::BombsAreFree = false;
-    CCarCtrl::LastTimeAmbulanceCreated = 0;
-    CCarCtrl::LastTimeFireTruckCreated = 0;
-    CCarCtrl::TimeNextMadDriverChaseCreated =
-        CGeneral::GetRandomNumberInRange(MAD_DRIVER_CHASE_MIN_TIME, MAD_DRIVER_CHASE_MAX_TIME);
-    CPlayerPed::bHasDisplayedPlayerQuitEnterCarHelpText = false;
-    CStats::m_CycleSkillCounter = 0;
-    CStats::m_SwimUnderWaterCounter = 0;
-    CStats::m_WeaponCounter = 0;
-    CStats::m_LastWeaponTypeFired = 0;
-    CStats::m_DeathCounter = 0;
-    CStats::m_MaxHealthCounter = 0;
-    CStats::m_AddToHealthCounter = 0;
-#endif
-#if defined(GTA_FIXES)
-    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). A mission's script switches these, and only
-    // CMissionCleanup::Process, at the mission's end, puts them back. A load or a New Game chosen from the pause menu
-    // while a mission runs ends its script without that cleanup (CTheScripts::Init only empties the list), and nothing
-    // here, in ShutDownForRestart or in the save sets them, so the next game kept them until a mission of its own
-    // ended: CRASH4's gang war training and gang wars on missions, MAF4's military zones with no wanted level, no
-    // ambient crime after MUSIC3, MUSIC5, SWEET1B or TWAR7, no remote detonation after ZERO2 or ZERO4, and the SAM
-    // sites and the pause menu in widescreen as a mission left them. Android saves the two gang war flags in its gang
-    // war block, where PC's has no room, so each game starts with the values a new process has (the cleanup's)
-    CGangWars::bTrainingMission = false;
-    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
-    CCullZones::bMilitaryZonesDisabled = false;
-    g_LoadMonitor.EnableAmbientCrime();
-    CVehicle::bDisableRemoteDetonation = false;
-    CVehicle::bDisableRemoteDetonationOnContact = false;
-    CObject::bArea51SamSiteDisabled = false;
-    CObject::bAircraftCarrierSamSiteDisabled = true;
-    FrontEndMenuManager.bPauseWhenInWidescreen = false;
-#endif
 
     TheCamera.Init();
 
@@ -368,11 +324,6 @@ void CGame::ReInitGameObjectVariables()
 
     if (!FrontEndMenuManager.WantsToLoad)
     {
-#if defined(GTA_FIXES)
-        // Fix from SilentPatch (MIT, by Silent): a New Game gets the text IPLs' pickups, car generators and stunt
-        // jumps back (a load has them in the save, and its stunt jumps would be added twice)
-        CFileLoader::ReloadSceneEntriesForNewGame();
-#endif
         CCranes::InitCranes();
 
         CTheScripts::StartTestScript();

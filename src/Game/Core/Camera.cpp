@@ -179,31 +179,14 @@ public:
 
     CEntity *pTarget;  // 0x00
     CVector positionToSlerpFrom;  // 0x04
-#if defined(GTA_FIXES)
-    // A fix of PC's own precision late in the game (#4956, GTA_FIXES: the wiki's Fixes page). PC keeps the idle
-    // camera's times as floats of the game clock and works its turns and zooms out from the clock as a float. The
-    // clock is saved, and past 2^24 ms (4.7 hours of play) a float holds it only to 2 ms, 8 ms at 27.6 hours and 256 ms
-    // at 40 days: the camera's 2 s turns and 1 s zooms then went in steps of that much, frames apart at high frame
-    // rates and at every rate late on. Its times are the clock's whole milliseconds (as the -1 PC starts them at, which
-    // as an unsigned difference is PC's one more than the clock), and each time since one is an integer difference
-    // before it's a float: below 2^24 ms, PC's floats to the bit
-    UInt32 timeSlerpStarted;  // 0x10
-#else
     float timeSlerpStarted;  // 0x10
-#endif
     float slerpDuration;  // 0x14
     CVector lastIdlePos;  // 0x18
     float slerpTime;  // 0x24
     float timeControlsIdleForIdleToKickIn;  // 0x28
-#if defined(GTA_FIXES)
-    UInt32 timeIdleCamStarted;  // 0x2c
-    int32 lastFrameProcessed;  // 0x30
-    UInt32 timeLastTargetSelected;  // 0x34
-#else
     float timeIdleCamStarted;  // 0x2c
     int32 lastFrameProcessed;  // 0x30
     float timeLastTargetSelected;  // 0x34
-#endif
     float timeMinimumToLookAtSomething;  // 0x38
     float timeTargetEntityWasLastVisible;  // 0x3c
     float timeToConsiderNonVisibleEntityAsOccluded;  // 0x40
@@ -211,19 +194,11 @@ public:
     float distStartFOVZoom;  // 0x48
     float distTooFar;  // 0x4c
     int32 targetLOSFramestoReject;  // 0x50
-#if defined(GTA_FIXES)
-    float targetLOSCounter;  // 0x54: the target's blocked calls by the time step (#4956, IsTargetValid)
-#else
     int32 targetLOSCounter;  // 0x54
-#endif
     int32 zoomState;  // 0x58
     float zoomFrom;  // 0x5c
     float zoomTo;  // 0x60
-#if defined(GTA_FIXES)
-    UInt32 timeZoomStarted;  // 0x64
-#else
     float timeZoomStarted;  // 0x64
-#endif
     float zoomNearest;  // 0x68
     float zoomFarthest;  // 0x6c
     float curFOV;  // 0x70
@@ -231,11 +206,7 @@ public:
     bool bForceAZoomOut;  // 0x78
     bool bHasZoomedIn;  // 0x79
     float timeBeforeNewZoomIn;  // 0x7c
-#if defined(GTA_FIXES)
-    UInt32 timeLastZoomIn;  // 0x80
-#else
     float timeLastZoomIn;  // 0x80
-#endif
     float increaseMinimumTimeFactorforZoomedIn;  // 0x84
     float degreeShakeIdleCam;  // 0x88
     float shakeBuildUpTime;  // 0x8c
@@ -317,50 +288,9 @@ float INIT_SYPHON_Z_OFFSET = -0.5f;
 float MAX_ANGLE_BEFORE_AIMWEAPON_JUMPCUT = 30.0f;
 bool TEST_FOLLOW_CAR_USING_FOLLOW_PED_CODE = true;
 static float DrunkRotation = 0.0f;
-#if defined(GTA_FIXES)
-// the drunk camera's sway a time step (#4956): 5 degrees a frame at PC's 25 fps, a frame being 2.0 of time step
-#define DRUNK_ROTATION_PER_TIME_STEP 2.5f
-// the camera shake's random offset is drawn again on each new 40 ms of the game clock: PC's frame at its 25 fps
-#define CAM_SHAKE_FRAME_MS 40
-// the hand shakers' kick and twitch come on each new 40 ms of the game clock (#4956): PC's frame at its 25 fps
-#define HAND_SHAKER_FRAME_MS 40
-// the cam man's count of calls with its view blocked, a time step (#4956): 1 a call at PC's 25 fps, a frame being 2.0
-// of time step
-#define CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP 0.5f
-// the other cinematic cameras' counts of calls (the heli chase's view lost, its locked look-at and its slowed swing past
-// a building, the birdy's and the plane cameras' blocked views), a time step (#4956): 1 a call at PC's 25 fps, a frame
-// being 2.0 of time step
-#define CINEY_CAM_COUNT_PER_TIME_STEP 0.5f
-// SET_HEADING_FOR_ATTACHED_PLAYER's turn a time step (#4956): the script's step a frame at PC's 25 fps, a frame being
-// 2.0 of time step
-#define ATTACHED_HEADING_STEP_PER_TIME_STEP 0.5f
-// the follow cameras' least turn (gAlphaTol, gBetaTol), a time step (#4956): their 0.0001 rad a frame at PC's 25 fps,
-// a frame being 2.0 of time step
-#define FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP 0.5f
-// PC's 25 fps frame in time step, for the follow cameras' least turn speeds (fPedBetaSpeedMin and the car's)
-#define FOLLOW_CAM_REFERENCE_TIME_STEP 2.0f
-// the idle camera's count of calls with its target out of sight (targetLOSCounter), a time step (#4956): 1 a call at
-// PC's 25 fps, a frame being 2.0 of time step
-#define IDLE_CAM_LOS_COUNT_PER_TIME_STEP 0.5f
-// the aim camera's mouse look holds for the rest of the 40 ms of the game clock the mouse last moved in (#4956): PC's
-// frame at its 25 fps, so a frame with no mouse counts in between is still the mouse's, as at 25 fps
-#define AIM_CAM_MOUSE_FRAME_MS 40
-// CameraColDetAndReact's least move for a zoom-out and its largest step, a time step's share of PC's per-frame values
-// (#4956): all of them in a frame of 32 ms (1.6 of time step) or more, so PC's 25 and 30 fps keep them
-#define CAM_COL_ZOOM_OUT_SHARE_PER_TIME_STEP 0.625f
-#endif
 // The camera's turn toward SET_HEADING_FOR_ATTACHED_PLAYER's heading this frame, in Process_M16_1stPerson and
 // Process_AimWeapon
-#if defined(GTA_FIXES)
-// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns an attached player's
-// camera by the script's step once a frame, so the faster the frame rate, the faster CJ swung round: CASINO9's
-// 120 degree turns at 9 degrees a step took 0.56 s at 25 fps, 0.10 s at 140 and 0.05 s at 300. The step is now per
-// time step, 25 fps's a frame, so the turns take 25 fps's time at every rate; at 25 fps nothing changes
-#define ATTACHED_HEADING_STEP \
-    (CTheScripts::fCameraHeadingStepWhenPlayerIsAttached * CTimer::GetTimeStep() * ATTACHED_HEADING_STEP_PER_TIME_STEP)
-#else
 #define ATTACHED_HEADING_STEP CTheScripts::fCameraHeadingStepWhenPlayerIsAttached
-#endif
 // the DWARF's Camera.cpp:294 (Android's 225), between DrunkRotation (272) and gCinematicModeSwitchDir (297)
 CCamera TheCamera;
 int8 gCinematicModeSwitchDir = 1;
@@ -521,13 +451,7 @@ static TweakFloat TWOPLAYER_LOCKON_TRACKCAP = 0.01f;
 // order; here they stay ahead of the arrest cameras' enum, where they were when ProcessDWBustedCam1 came before it
 int32 nUsingWhichCamera = 0;
 CPed *pStoredCopPed = NULL;
-#if defined(GTA_FIXES)
-// the clock's whole milliseconds (#4956, CIdleCam's timeSlerpStarted): ProcessDWBustedCam1's swing in to the arrest
-// went in steps of what a float holds of the clock late in the game
-static UInt32 gTimeDWBustedCamStarted = 0;
-#else
 static float gTimeDWBustedCamStarted = 0.0f;
-#endif
 
 // the original defines M16_1STPERSON_SOFTLIMIT_ANG ... fCameraNearClipMult here: defined ahead of TWOPLAYER_ above
 
@@ -1146,25 +1070,14 @@ void CIdleCam::Reset(bool bResetControls)
     pTarget = NULL;
     positionToSlerpFrom = CVector(0.0f, 0.0f, 0.0f);
     lastIdlePos = CVector(0.0f, 0.0f, 0.0f);
-#if defined(GTA_FIXES)
-    // PC's -1 in the clock's milliseconds (#4956, CIdleCam's timeSlerpStarted)
-    timeSlerpStarted = (UInt32)-1;
-    timeIdleCamStarted = (UInt32)-1;
-    timeLastTargetSelected = (UInt32)-1;
-#else
     timeSlerpStarted = -1.0f;
     timeIdleCamStarted = -1.0f;
     timeLastTargetSelected = -1.0f;
-#endif
 
     zoomState = ZOOMED_OUT;
     zoomFrom = -1.0f;
     zoomTo = -1.0f;
-#if defined(GTA_FIXES)
-    timeZoomStarted = (UInt32)-1;
-#else
     timeZoomStarted = -1.0f;
-#endif
 
     timeTargetEntityWasLastVisible = -1.0f;
     bForceAZoomOut = false;
@@ -1173,11 +1086,7 @@ void CIdleCam::Reset(bool bResetControls)
     targetLOSCounter = 0;
     bHasZoomedIn = false;
 
-#if defined(GTA_FIXES)
-    timeLastZoomIn = (UInt32)-1;
-#else
     timeLastZoomIn = -1.0f;
-#endif
     slerpTime = 1.0f;
 
     if (bResetControls)
@@ -1216,21 +1125,8 @@ bool CIdleCam::IsTargetValid(CEntity *pTest)
 
             if (!bLOSClear)
             {
-#if defined(GTA_FIXES)
-                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The idle camera
-                // counts the calls that find its target out of sight: over 10 it zooms back out, at 14 it stops
-                // following the target and over 14 it turns back to CJ. It's called two or three times a frame, so a
-                // target hidden behind something was given up after 280 ms at 25 fps, 117 at 60, 50 at 140, 23 at 300
-                // and at once uncapped. The count goes by the time step, 1 a call at 25 fps, so the times are 25 fps's at
-                // every rate, and at 25 fps nothing changes
-                float fCountBefore = targetLOSCounter;
-                targetLOSCounter += IDLE_CAM_LOS_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-                if (fCountBefore > targetLOSFramestoReject)
-                    return false;
-#else
                 if (targetLOSCounter++ > targetLOSFramestoReject)
                     return false;
-#endif
             }
         }
 
@@ -1244,11 +1140,7 @@ void CIdleCam::ProcessTargetSelection()
 {
     CEntity *pPlayer = FindPlayerPed();
 
-#if defined(GTA_FIXES)
-    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
     float time = CTimer::GetTimeInMilliseconds();
-#endif
     float tDelta = time - timeLastTargetSelected;
     if (zoomState != ZOOMED_OUT && targetLOSCounter <= 0)
         tDelta /= increaseMinimumTimeFactorforZoomedIn;
@@ -1363,11 +1255,7 @@ void CIdleCam::FinaliseIdleCamera(float curAngleX, float curAngleZ, float shakeD
 
 float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
 {
-#if defined(GTA_FIXES)
-    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
     float time = CTimer::GetTimeInMilliseconds();
-#endif
 
     CVector targetToLookAtPos;
     GetLookAtPositionOnTarget(pTarget, &targetToLookAtPos);
@@ -1407,11 +1295,7 @@ float CIdleCam::ProcessSlerp(float *pAngX, float *pAngZ)
 
 void CIdleCam::ProcessFOVZoom(float t)
 {
-#if defined(GTA_FIXES)
-    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
     float time = CTimer::GetTimeInMilliseconds();
-#endif
 
     bool bInFOVZoomRange = false;
     float localZoomNearest = zoomNearest;
@@ -1601,11 +1485,7 @@ void CIdleCam::SetTargetPlayer()
 
 void CIdleCam::SetTarget(CEntity *pEntity)
 {
-#if defined(GTA_FIXES)
-    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
     float time = CTimer::GetTimeInMilliseconds();
-#endif
 
     if (pTarget)
     {
@@ -2041,15 +1921,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             if (bUsingMouse)
             {
                 StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#if defined(GTA_FIXES)
-                // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the mouse's vertical axis
-                // takes the horizontal sensitivity, the one the menu's slider sets and the settings file keeps. PC
-                // multiplied it by m_fMouseAccelVertical, fixed at its 0.0015 default, so the vertical speed never
-                // followed the slider (and at the slider's default 0.0025 it was 60% of the horizontal one)
-                StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#else
                 StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
-#endif
             }
             else
             {
@@ -2358,13 +2230,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#if defined(GTA_FIXES)
-            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
-            // Process_1rstPersonPedOnPC
-            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#else
             StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
-#endif
         }
         else
         {
@@ -2376,17 +2242,9 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         }
     }
 
-#if defined(GTA_FIXES)
-    // Fix from SilentPatch (MIT, by Silent): the vertical axis isn't locked while the screen fades in (or is faded
-    // out). PC also pulled the camera's pitch back to its default then, so moving the mouse up or down did nothing
-    // during every fade-in (after a cutscene, entering a building, a respawn); the script's own control lock still
-    // does
-    if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
-#else
     if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN &&
          CDraw::FadeValue > nFadeControlThreshhold) ||
         CDraw::FadeValue > 200 || CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
-#endif
     {
         if (Alpha < fDefaultAlphaOrient - 0.05f)
             StickAlphaOffset = 0.05f;
@@ -2797,13 +2655,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         if (bUsingMouse)
         {
             float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-#if defined(GTA_FIXES)
-            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
-            // Process_1rstPersonPedOnPC
-            float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
-#else
             float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
-#endif
             StickBetaOffset = fStickX * fSensitivityX;
             StickAlphaOffset = fSensitivityY * fStickY;
 
@@ -2812,34 +2664,6 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         }
         else
         {
-#if defined(GTA_FIXES)
-            // as Process_AimWeapon's (#4956, GTA_FIXES): the stick's speeds are eased a time step, and the frame turns by
-            // them times its time step (below), so uneven frames turn evenly; at 25 fps nothing changes
-            if (bAttachedToEntity)
-            {
-                StickBetaOffset = fStickX / PAD_STICK_RANGE;
-                StickBetaOffset =
-                    StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / CAM_LOOK_RATE_FOV));
-                StickAlphaOffset = fStickY / PAD_STICK_RANGE;
-                StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / CAM_LOOK_RATE_FOV));
-            }
-            else
-            {
-                float fSignX = 1.0f;
-                float fSignY = 1.0f;
-
-                if (fStickX < 0.0f)
-                    fSignX = -1.0f;
-                if (fStickY < 0.0f)
-                    fSignY = -1.0f;
-
-                float fSensitivityX = (fStickX * fStickX * CAM_LOOK_STICK_X_SQ_SCALE);
-                float fSensitivityY = (fStickY * fStickY * CAM_LOOK_STICK_Y_SQ_SCALE);
-                StickBetaOffset = fSensitivityX * ((FOV * 0.0125f) * 0.0571428575f) * fSignX;
-                StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * fSignY;
-            }
-
-#else
             if (bAttachedToEntity)
             {
                 StickBetaOffset = fStickX / PAD_STICK_RANGE;
@@ -2865,7 +2689,6 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                 StickAlphaOffset = fSensitivityY * ((FOV * 0.0125f) * 0.0714285746f) * CTimer::GetTimeStep() * fSignY;
             }
 
-#endif
 
             static float M16_1STPERSON_STICK_RATE_UP = 0.8f;
             static float M16_1STPERSON_STICK_RATE_DOWN = 0.5f;
@@ -2879,13 +2702,8 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
 
             BetaSpeed = StickBetaOffset * (1.0f - fRate) + fRate * BetaSpeed;
             AlphaSpeed = fRate * AlphaSpeed + (1.0f - fRate) * StickAlphaOffset;
-#if defined(GTA_FIXES)
-            StickBetaOffset = BetaSpeed * CTimer::GetTimeStep();
-            StickAlphaOffset = AlphaSpeed * CTimer::GetTimeStep();
-#else
             StickBetaOffset = BetaSpeed;
             StickAlphaOffset = AlphaSpeed;
-#endif
         }
 
         Beta += StickBetaOffset;
@@ -3218,13 +3036,7 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#if defined(GTA_FIXES)
-            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
-            // Process_1rstPersonPedOnPC
-            StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelHorzntl;
-#else
             StickAlphaOffset = fStickY * (FOV / CAM_LOOK_RATE_FOV) * CCamera::m_fMouseAccelVertical;
-#endif
         }
         else
         {
@@ -3557,12 +3369,8 @@ bool CCam::ProcessDWBustedCam1(CPed *pHandyCopPointer, bool bIsFirstTime)
     {
         static float gTimeToStartDWBustedMotion = 0.0f;
         static float gTimeToApplyMotion = 1000.0f;
-#if defined(GTA_FIXES)
-        float timeExpired = CTimer::GetTimeInMilliseconds() - gTimeDWBustedCamStarted;
-#else
         float time = CTimer::GetTimeInMilliseconds();
         float timeExpired = time - gTimeDWBustedCamStarted;
-#endif
         float timeInMotion = timeExpired - gTimeToStartDWBustedMotion;
 
         {
@@ -3984,25 +3792,6 @@ void CCam::ProcessPedsDeadBaby()
     if (TheCamera.pTargetEntity->GetIsTypePed())
     {
         ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
-#if defined(GTA_FIXES)
-        // A fix of PC's own bug (#4741, GTA_FIXES: docs/decompiling.md): a dead ped's spine bone can end up level with
-        // or a few millimetres under the ground's collision (on the steps of County General's walkway: spine at 12.893,
-        // collision at 12.900). AvoidTheGeometry's line from the spine to the camera, 2 m up, then hits the ground at
-        // its start (the triangle test is two-sided), so the camera goes to the ground, and from there its rise and
-        // waft tests, spheres that touch the ground, never let it go: the whole WASTED sequence is drawn from the
-        // ground plane, looking down at what's under the world, a flat screen of the fog colour. A surface over the
-        // spine, up to 0.25 m, now lifts it 0.1 m over that surface (where a lying ped's spine is, 0.1 m over the
-        // ground), so the line starts above it
-        {
-            CColPoint colPoint;
-            CEntity *pHitEntity = NULL;
-            CWorld::pIgnoreEntity = TheCamera.pTargetEntity;
-            if (CWorld::ProcessLineOfSight(PlayerPosition + CVector(0.0f, 0.0f, 0.25f), PlayerPosition, colPoint,
-                                           pHitEntity, true, false, false, true, false, false, true, false))
-                PlayerPosition.z = colPoint.GetPosition().z + 0.1f;
-            CWorld::pIgnoreEntity = NULL;
-        }
-#endif
     }
     else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
     {
@@ -7004,14 +6793,8 @@ void CCamera::HandleCameraMotionForDuckingDuringAim(CPed *pPed, CVector *pSource
 
 void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
 {
-#if defined(GTA_FIXES)
-    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
-    m_vectorMoveStartTime = CTimer::GetTimeInMilliseconds();
-    m_vectorMoveDuration = time;
-#else
     m_vectorMoveStartTime = CTimer::GetTimeInMilliseconds();
     m_vectorMoveEndTime = m_vectorMoveStartTime + time;
-#endif
     m_vectorMoveFrom = *pFrom;
     m_vectorMoveTo = *pTo;
     m_bVectorMoveSmoothEnds = bSetSmoothEnds;
@@ -7019,14 +6802,8 @@ void CCamera::VectorMoveLinear(CVector *pTo, CVector *pFrom, float time, bool bS
 
 void CCamera::VectorTrackLinear(CVector *pTo, CVector *pFrom, float time, bool bSetSmoothEnds)
 {
-#if defined(GTA_FIXES)
-    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
-    m_vectorTrackStartTime = CTimer::GetTimeInMilliseconds();
-    m_vectorTrackDuration = time;
-#else
     m_vectorTrackStartTime = CTimer::GetTimeInMilliseconds();
     m_vectorTrackEndTime = m_vectorTrackStartTime + time;
-#endif
     m_vectorTrackFrom = *pFrom;
     m_vectorTrackTo = *pTo;
     m_bVectorTrackSmoothEnds = bSetSmoothEnds;
@@ -7041,26 +6818,14 @@ void CCamera::AddShakeSimple(float durationMs, int32 shakeCamId, float degreeOfS
 {
     m_DegreeHandShake = degreeOfShake;
     m_CurShakeCam = shakeCamId;
-#if defined(GTA_FIXES)
-    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
-    m_shakeStartTime = CTimer::GetTimeInMilliseconds();
-    m_shakeDuration = durationMs;
-#else
     m_shakeStartTime = CTimer::GetTimeInMilliseconds();
     m_shakeEndTime = m_shakeStartTime + durationMs;
-#endif
 }
 
 void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
 {
-#if defined(GTA_FIXES)
-    // the start in the clock's milliseconds and the length (#4956, Camera.h's m_vectorTrackStartTime)
-    m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
-    m_FOVLerpDuration = time;
-#else
     m_FOVLerpStartTime = CTimer::GetTimeInMilliseconds();
     m_FOVLerpEndTime = m_FOVLerpStartTime + time;
-#endif
     m_FOVLerpStart = from;
     m_FOVLerpEnd = to;
     m_bFOVLerpSmoothEnds = bSetSmoothEnds;
@@ -7068,17 +6833,6 @@ void CCamera::LerpFOV(float from, float to, float time, bool bSetSmoothEnds)
 
 void CCamera::InitialiseScriptableComponents()
 {
-#if defined(GTA_FIXES)
-    // none running: a length of -1 ms is over at once (#4956, Camera.h's m_vectorTrackStartTime)
-    m_vectorTrackStartTime = 0;
-    m_vectorTrackDuration = -1.0f;
-
-    m_shakeStartTime = 0;
-    m_shakeDuration = -1.0f;
-
-    m_FOVLerpDuration = -1.0f;
-    m_FOVLerpStartTime = 0;
-#else
     m_vectorTrackStartTime = -1.0f;
     m_vectorTrackEndTime = -1.0f;
 
@@ -7088,7 +6842,6 @@ void CCamera::InitialiseScriptableComponents()
     // the end before the start, where Android's sets the start first
     m_FOVLerpEndTime = -1.0f;
     m_FOVLerpStartTime = -1.0f;
-#endif
     m_FOVLerpStart = 0.0f;
     m_FOVLerpEnd = 0.0f;
 
@@ -7096,13 +6849,8 @@ void CCamera::InitialiseScriptableComponents()
     m_bFOVLerpSmoothEnds = true;
     m_bVectorMoveSmoothEnds = true;
 
-#if defined(GTA_FIXES)
-    m_vectorMoveStartTime = 0;
-    m_vectorMoveDuration = -1.0f;
-#else
     m_vectorMoveStartTime = -1.0f;
     m_vectorMoveEndTime = -1.0f;
-#endif
 
     m_bPersistFOV = false;
     m_bPersistCamPos = false;
@@ -7115,22 +6863,12 @@ void CCamera::InitialiseScriptableComponents()
 
 void CCamera::ProcessVectorTrackLinear()
 {
-#if defined(GTA_FIXES)
-    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
-    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_vectorTrackStartTime);
-    if (elapsed <= m_vectorTrackDuration)
-    {
-        float t = elapsed / m_vectorTrackDuration;
-        ProcessVectorTrackLinear(t);
-    }
-#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorTrackEndTime)
     {
         float t = (curTime - m_vectorTrackStartTime) / (m_vectorTrackEndTime - m_vectorTrackStartTime);
         ProcessVectorTrackLinear(t);
     }
-#endif
     else if (m_bPersistCamLookAt)
     {
         m_bVectorTrackScript = true;
@@ -7157,22 +6895,12 @@ void CCamera::ProcessVectorTrackLinear(float t)
 
 void CCamera::ProcessVectorMoveLinear()
 {
-#if defined(GTA_FIXES)
-    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
-    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_vectorMoveStartTime);
-    if (elapsed <= m_vectorMoveDuration)
-    {
-        float t = elapsed / m_vectorMoveDuration;
-        ProcessVectorMoveLinear(t);
-    }
-#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_vectorMoveEndTime)
     {
         float t = (curTime - m_vectorMoveStartTime) / (m_vectorMoveEndTime - m_vectorMoveStartTime);
         ProcessVectorMoveLinear(t);
     }
-#endif
     else if (m_bPersistCamPos)
     {
         m_bVectorMoveScript = true;
@@ -7199,42 +6927,22 @@ void CCamera::ProcessVectorMoveLinear(float t)
 
 void CCamera::ProcessShake()
 {
-#if defined(GTA_FIXES)
-    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
-    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_shakeStartTime);
-    if (elapsed <= m_shakeDuration)
-    {
-        float t = elapsed / m_shakeDuration;
-        ProcessShake(t);
-    }
-#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_shakeEndTime)
     {
         float t = (curTime - m_shakeStartTime) / (m_shakeEndTime - m_shakeStartTime);
         ProcessShake(t);
     }
-#endif
 }
 
 void CCamera::ProcessFOVLerp()
 {
-#if defined(GTA_FIXES)
-    // the milliseconds since the start, an exact integer, over the length (#4956, Camera.h's m_vectorTrackStartTime)
-    float elapsed = (float)(CTimer::GetTimeInMilliseconds() - m_FOVLerpStartTime);
-    if (elapsed <= m_FOVLerpDuration)
-    {
-        float t = elapsed / m_FOVLerpDuration;
-        ProcessFOVLerp(t);
-    }
-#else
     float curTime = CTimer::GetTimeInMilliseconds();
     if (curTime <= m_FOVLerpEndTime)
     {
         float t = (curTime - m_FOVLerpStartTime) / (m_FOVLerpEndTime - m_FOVLerpStartTime);
         ProcessFOVLerp(t);
     }
-#endif
     else if (m_bPersistFOV)
     {
         m_bFOVScript = true;
@@ -7603,33 +7311,12 @@ void CHandShaker::Process(float degree)
     if (ang.z > 0.0f)
         rDelta.z *= -1.0f;
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The shake's angle moves by
-    // its velocity times the frame's time, but PC kicks the velocity back towards the middle every frame, with no time
-    // in it, and draws a random twitch on a chance a frame that grows as the frame shortens (twitchFreq times the
-    // frame's share of 33 ms, so one in 23 at 25 fps, one in 3 at 140 fps and never from about 250 fps). So the idle
-    // camera's and the cinematic cameras' hand-held sway was a slow wander of about 0.5 degrees at 25 fps, a jitter of
-    // 46-96 twitches a second at 140 fps, and stopped dead from 300 fps (0.002 degrees). Here the kick and the twitch
-    // come once in each new 40 ms of the game clock (PC's 25 fps frame), with 25 fps's chance, so every rate sways as
-    // 25 fps does and at 25 fps nothing changes
-    bool bNewFrame = CTimer::GetTimeInMilliseconds() / HAND_SHAKER_FRAME_MS !=
-                     CTimer::GetPreviousTimeInMilliseconds() / HAND_SHAKER_FRAME_MS;
-    if (bNewFrame)
-        vel += rDelta;
-#else
     vel += rDelta;
-#endif
 
     float timeExpiredScale = CTimer::GetTimeElapsedInMillisecondsNonClipped() / HAND_SHAKER_TUNED_FRAME_MS;
-#if defined(GTA_FIXES)
-    int32 twitch = twitchFreq * (HAND_SHAKER_FRAME_MS / HAND_SHAKER_TUNED_FRAME_MS);
-
-    if (bNewFrame && CGeneral::GetRandomNumberInRange(1, twitch) == 2)
-#else
     int32 twitch = twitchFreq*timeExpiredScale;
 
     if (CGeneral::GetRandomNumberInRange(1, twitch) == 2)
-#endif
     {
         vel += CVector(CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
                        CGeneral::GetRandomNumberInRange(-twitchVel, twitchVel),
@@ -7733,21 +7420,13 @@ public:
     float heliRollScale;  // 0x38
     float heliClip;  // 0x3c
     bool gbLockDest;  // 0x40
-#if defined(GTA_FIXES)
-    float gLockDestTimeOut;  // 0x44: a count of calls by the time step (#4956, Process_DW_HeliChaseCam)
-#else
     int32 gLockDestTimeOut;  // 0x44
-#endif
     int32 gLockDestHeliTimeoutDefault;  // 0x48
     CVector gLockedDest;  // 0x4c
     int32 numAttemptsToFindAValidOne;  // 0x58
     bool gbHeliCollided;  // 0x5c
     int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
-#if defined(GTA_FIXES)
-    float gFramesBeenOutOfSight;  // 0x64: a count of calls by the time step (#4956, Process_DW_HeliChaseCam)
-#else
     int32 gFramesBeenOutOfSight;  // 0x64
-#endif
     float gHeliDistFOVZoomMore;  // 0x68
     float gHeliDistFOVZoomMoreMax;  // 0x6c
     float gLessFOV;  // 0x70
@@ -8054,11 +7733,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     {
         static CVector SlowPos;
         static float slowDownDegree = 0.5f;
-#if defined(GTA_FIXES)
-        static float gTimeSlowTime = 100;
-#else
         static int32 gTimeSlowTime = 100;
-#endif
 
         if (!pS->gbHeliCollided)
         {
@@ -8067,14 +7742,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
             SlowPos = src;
         }
 
-#if defined(GTA_FIXES)
-        // the slowed swing past a building ends after the same time at every rate (see the view's count below)
-        bool bSlowTimeOver = gTimeSlowTime < 0.0f;
-        gTimeSlowTime -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (bSlowTimeOver)
-#else
         if (gTimeSlowTime-- < 0)
-#endif
         {
             src = DWCineyCamLastPos;
             gbExitCam[camId] = true;
@@ -8110,20 +7778,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
                 pS->gZoomBackOutTimeEnd = curTime + pS->gZoomBackOutSpeed;
             }
 
-#if defined(GTA_FIXES)
-            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as #5209's for the cam
-            // man. The heli chase camera counts its calls: with its view of the car blocked for 60 more calls than it
-            // has been clear, it gives the car up and looks at where it was for 30 more calls before it ends the shot,
-            // and past a building it swings slowly for 100. The cinematic camera calls it twice a frame, so it gave the
-            // car up after a blocked view of 1.24 s at 25 fps, 0.52 s at 60, 0.2 s at 140, 0.1 s at 300 and 17 ms
-            // uncapped, and ended the shot 0.6 s / 0.25 / 0.11 / 0.05 s / 8 ms later: at high frame rates every pole or
-            // corner between it and the car cut the shot. The counts go by the time step, 1 a call at 25 fps, so the
-            // times are 25 fps's at every rate, and at 25 fps nothing changes
-            pS->gFramesBeenOutOfSight -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-            if (pS->gFramesBeenOutOfSight < 0.0f)
-#else
             if (pS->gFramesBeenOutOfSight-- == 0)
-#endif
             {
                 pS->gLockedDest = dst;
                 pS->gbLockDest = true;
@@ -8131,24 +7786,14 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
         }
         else
         {
-#if defined(GTA_FIXES)
-            if ((pS->gFramesBeenOutOfSight += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep()) >
-                pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar)
-#else
             if (++pS->gFramesBeenOutOfSight > pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar)
-#endif
                 pS->gFramesBeenOutOfSight = pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar;
         }
     }
     else
     {
         dst = pS->gLockedDest;
-#if defined(GTA_FIXES)
-        pS->gLockDestTimeOut -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (pS->gLockDestTimeOut < 0.0f)
-#else
         if (pS->gLockDestTimeOut-- == 0)
-#endif
         {
             gbExitCam[camId] = true;
             return false;
@@ -8214,11 +7859,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     int32 camId = MODE_DW_CAM_MAN - MODE_DW_HELI_CHASE;
     static CVector persistantLampPostPos;
     static int32 gTimeOutDefault = 100;
-#if defined(GTA_FIXES)
-    static float timeout = gTimeOutDefault;
-#else
     static int32 timeout = gTimeOutDefault;
-#endif
 
     if (gDWLastModeForCineyCam != MODE_DW_CAM_MAN || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
@@ -8342,32 +7983,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
                                                                     false, false, false, false, false);
     CWorld::pIgnoreEntity = NULL;
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The cam man gives up on its
-    // lamp post once its view of the car has been blocked on 100 more calls than it has been clear, and the cinematic
-    // camera calls it twice a frame (the camera's own pass and the cinematic camera's test of its mode): a view blocked
-    // for 2 s at 25 fps, 0.36 s at 140, 0.17 s at 300 and a few milliseconds uncapped. So at high frame rates its shots
-    // were cut short whenever a pole, a tree or a building's corner came between it and the car (on an 89 s drive
-    // through Los Santos with every cinematic shot the cam man's, 3 of 10 shots ended on the timeout at 25 fps, after
-    // 5.7 s on average, and 8 of 12 uncapped, after 3.5 s). Here the count goes by the time step, 1 a call at 25 fps,
-    // so it gives up after the same blocked time at every rate, and at 25 fps nothing changes
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeout -= CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeout < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeout > gTimeOutDefault)
-            timeout = gTimeOutDefault;
-        else
-            timeout += CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeout-- == 0)
@@ -8381,7 +7996,6 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
         if (timeout++ > gTimeOutDefault)
             timeout = gTimeOutDefault;
     }
-#endif
 
     float tmLen = targetMotion.Magnitude();
     static float tmMul = 8.0f;
@@ -8428,11 +8042,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     int32 camId = MODE_DW_BIRDY - MODE_DW_HELI_CHASE;
     static CVector persistantLampPostPosBirdy[2];
     static int32 gTimeOutDefault = 30;
-#if defined(GTA_FIXES)
-    static float timeout = gTimeOutDefault;
-#else
     static int32 timeout = gTimeOutDefault;
-#endif
 
     if (gDWLastModeForCineyCam != MODE_DW_BIRDY || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
@@ -8589,29 +8199,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                                                                     false, false, false, false, false);
     CWorld::pIgnoreEntity = NULL;
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as the cam man's (#5209). The
-    // birdy gives up on its lamp post once its view of the car has been blocked for 30 more calls than it has been
-    // clear, and the cinematic camera calls it twice a frame: a blocked view of 0.64 s at 25 fps, 0.11 s at 140, 53 ms
-    // at 300 and 10 ms uncapped. The count goes by the time step, 1 a call at 25 fps, so it gives up after 25 fps's
-    // time at every rate, and at 25 fps nothing changes
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeout -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeout < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeout > gTimeOutDefault)
-            timeout = gTimeOutDefault;
-        else
-            timeout += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeout-- == 0)
@@ -8625,7 +8212,6 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         if (timeout++ > gTimeOutDefault)
             timeout = gTimeOutDefault;
     }
-#endif
 
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 0.3f, 0.0f);
     return true;
@@ -8746,31 +8332,8 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneSpotter = 100;
-#if defined(GTA_FIXES)
-    static float timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
-#else
     static int32 timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
-#endif
 
-#if defined(GTA_FIXES)
-    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeoutPlaneSpotter -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeoutPlaneSpotter < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeoutPlaneSpotter > gTimeOutDefaultPlaneSpotter)
-            timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
-        else
-            timeoutPlaneSpotter += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneSpotter-- == 0)
@@ -8784,7 +8347,6 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         if (timeoutPlaneSpotter++ > gTimeOutDefaultPlaneSpotter)
             timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
     }
-#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -8904,31 +8466,8 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam1 = 100;
-#if defined(GTA_FIXES)
-    static float timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
-#else
     static int32 timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
-#endif
 
-#if defined(GTA_FIXES)
-    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeoutPlaneCam1 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeoutPlaneCam1 < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeoutPlaneCam1 > gTimeOutDefaultPlaneCam1)
-            timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
-        else
-            timeoutPlaneCam1 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam1-- == 0)
@@ -8942,7 +8481,6 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         if (timeoutPlaneCam1++ > gTimeOutDefaultPlaneCam1)
             timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
     }
-#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -9054,31 +8592,8 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam2 = 100;
-#if defined(GTA_FIXES)
-    static float timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
-#else
     static int32 timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
-#endif
 
-#if defined(GTA_FIXES)
-    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeoutPlaneCam2 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeoutPlaneCam2 < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeoutPlaneCam2 > gTimeOutDefaultPlaneCam2)
-            timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
-        else
-            timeoutPlaneCam2 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam2-- == 0)
@@ -9092,7 +8607,6 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
         if (timeoutPlaneCam2++ > gTimeOutDefaultPlaneCam2)
             timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
     }
-#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -9178,31 +8692,8 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam3 = 100;
-#if defined(GTA_FIXES)
-    static float timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
-#else
     static int32 timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
-#endif
 
-#if defined(GTA_FIXES)
-    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
-    if (!bLineOfSightToVehicleIsClear)
-    {
-        timeoutPlaneCam3 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-        if (timeoutPlaneCam3 < 0.0f)
-        {
-            gbExitCam[camId] = true;
-            return false;
-        }
-    }
-    else
-    {
-        if (timeoutPlaneCam3 > gTimeOutDefaultPlaneCam3)
-            timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
-        else
-            timeoutPlaneCam3 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
-    }
-#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam3-- == 0)
@@ -9216,7 +8707,6 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         if (timeoutPlaneCam3++ > gTimeOutDefaultPlaneCam3)
             timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
     }
-#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -9363,11 +8853,7 @@ extern float fUnusedCamControl3;
 
 void CIdleCam::Run()
 {
-#if defined(GTA_FIXES)
-    UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
     float time = CTimer::GetTimeInMilliseconds();
-#endif
 
     ProcessTargetSelection();
 
@@ -10504,31 +9990,12 @@ bool CCamera::CameraColDetAndReact(CVector *pSource, CVector *pVecTargetCoords)
         CVector d = *pSource - gCamPosCached;
         float len = d.MagnitudeSqr();
 
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Once a collision has
-        // pulled the camera in, PC lets it back out only on frames where it moved more than 0.01 m since the last
-        // one, at most 0.05 of its distance a frame: 0.25 m/s at 25 fps, but 5 m/s at 500 fps, 10 at 1000 and 20 at
-        // 2000. So at high frame rates a camera pulled in by a wall stayed close to CJ walking, running or driving
-        // slowly, for good (and a script's IS_CHAR_ON_SCREEN saw less: SMOKE3's Big Smoke behind it never got on
-        // the bike). Both are now so much a time step, a 32 ms frame's; frames of 32 ms or more (PC's 25 and 30
-        // fps) keep PC's values to the bit
-        float zoomOutShare = CMaths::Min(1.0f, CTimer::GetTimeStep() * CAM_COL_ZOOM_OUT_SHARE_PER_TIME_STEP);
-        float minMove = gSpeedToConsiderZoomOut * zoomOutShare;
-        if (len > minMove * minMove)
-#else
         if (len > gSpeedToConsiderZoomOut * gSpeedToConsiderZoomOut)
-#endif
         {
             float moveDelta = gpCamColVars->speedZoomOut * CTimer::GetTimeStep();
             float amountToMove = moveDelta * (dist - gCurDistForCam);
-#if defined(GTA_FIXES)
-            float maxMove = gMaxAmountToZoomOutCurDistTForCamCollision * zoomOutShare;
-            if (amountToMove > maxMove)
-                amountToMove = maxMove;
-#else
             if (amountToMove > gMaxAmountToZoomOutCurDistTForCamCollision)
                 amountToMove = gMaxAmountToZoomOutCurDistTForCamCollision;
-#endif
 
             gCurDistForCam += amountToMove;
         }
@@ -10648,22 +10115,8 @@ void CCam::Process()
                 CVector vecNewPosEstimate, vecNewTrendEstimate;
                 float fTimeScaledLevelSmooth, fTimeScaledTrendSmooth;
 
-#if defined(GTA_FIXES)
-                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The camera follows
-                // the player through a level-and-trend estimate of their position (the aim camera, also when aiming
-                // on the jet pack, and the follow camera with the pad), but PC skips it and takes the position itself
-                // when the time step is under 0.2 (frames shorter than 4 ms, above 250 fps), and its trend is a step's
-                // move only from 50 fps down (the divide by at least 1). From 50 to 250 fps the camera fell behind a
-                // moving player (at 20 m/s: 0.11 m at 60 fps, 0.47 m at 140, 0.59 m at 225), and with frames of
-                // about 4 ms, as at 200-300 fps, it caught up in one frame each time one was short: jumps of up to
-                // 0.65 m, 20 a second. Now the estimate runs at every frame rate and its trend is a time step's move;
-                // at 50 fps and below (a time step of 1 or more) neither test changes anything
-                if ((vecPedPosEst - vecTargetPedPos).MagnitudeSqr() > 3.0f * 3.0f || Using3rdPersonMouseCam() ||
-                    TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront)
-#else
                 if ((vecPedPosEst - vecTargetPedPos).MagnitudeSqr() > 3.0f * 3.0f || CTimer::GetTimeStep() < 0.2f ||
                     Using3rdPersonMouseCam() || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront)
-#endif
                 {
                     vecNewPosEstimate = vecTargetPedPos;
                     vecNewTrendEstimate = CVector(0.0f, 0.0f, 0.0f);
@@ -10687,16 +10140,9 @@ void CCam::Process()
                         (1.0f - fTimeScaledLevelSmooth) * (vecPedPosEst + vecPedPosTrend * CTimer::GetTimeStep());
                     vecNewPosEstimate.z = vecTargetPedPos.z;
 
-#if defined(GTA_FIXES)
-                    // the move a time step (see above); the timer's least step keeps a paused frame's 0 from dividing
-                    vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) /
-                                              CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep()) +
-                                          (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
-#else
                     vecNewTrendEstimate = fTimeScaledTrendSmooth * (vecNewPosEstimate - vecPedPosEst) /
                                               CMaths::Max(1.0f, CTimer::GetTimeStep()) +
                                           (1.0f - fTimeScaledTrendSmooth) * vecPedPosTrend;
-#endif
                     vecNewTrendEstimate.z = 0.0f;
                 }
 
@@ -11585,23 +11031,6 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         }
     }
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The mouse turns the aim
-    // camera only on a frame with mouse counts. Every other frame goes the pad's way, where the driver's free aim in a
-    // car (a drive-by) adds the frame's time to its idle count, which only the stick or a shot resets, and from 5 s of
-    // it pulls the aim back round to the car's heading. At 25 fps a mouse moving 150 counts a second gives every frame
-    // counts; at 225 fps a third of the frames have none, so a drive-by's mouse turn of 47 degrees a second slowed to 27,
-    // to 11 at 300 fps, and uncapped the aim didn't turn at all. A frame with no counts within the 40 ms of the game
-    // clock the mouse last moved in (PC's 25 fps frame) is now the mouse's too, as it is at 25 fps, where nothing
-    // changes
-    static UInt32 MouseLastMovedFrame = (UInt32)-1;  // the 40 ms of the game clock the mouse last moved in
-    bool bMouseMoved =
-        CPad::GetPad(0)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(0)->GetAmountMouseMoved().y != 0.0f;
-    if (bMouseMoved)
-        MouseLastMovedFrame = CTimer::GetTimeInMilliseconds() / AIM_CAM_MOUSE_FRAME_MS;
-    else if (CTimer::GetTimeInMilliseconds() / AIM_CAM_MOUSE_FRAME_MS == MouseLastMovedFrame)
-        bMouseMoved = true;
-#endif
 
     if (pPed->GetWeaponLockOnTarget())
     {
@@ -11662,22 +11091,12 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         AlphaSpeed = 0.0f;
         BetaSpeed = 0.0f;
     }
-#if defined(GTA_FIXES)
-    else if (CCamera::m_bUseMouse3rdPerson && !CPad::GetPad(0)->DisablePlayerControls && bMouseMoved)
-#else
     else if (CCamera::m_bUseMouse3rdPerson && !CPad::GetPad(0)->DisablePlayerControls &&
              (CPad::GetPad(0)->GetAmountMouseMoved().x != 0.0f || CPad::GetPad(0)->GetAmountMouseMoved().y != 0.0f))
-#endif
     {
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         float fFOVScale = FOV * 0.0125f;
-#if defined(GTA_FIXES)
-        // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
-        // Process_1rstPersonPedOnPC
-        fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * CCamera::m_fMouseAccelHorzntl;
-#else
         fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * CCamera::m_fMouseAccelVertical;
-#endif
         fStickX = (vecMouseMovement.x * -2.5f) * fFOVScale * CCamera::m_fMouseAccelHorzntl;
 
         BetaSpeed = 0.0f;
@@ -11695,19 +11114,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         static float AIM_WEAPON_STICK_RATE_DOWN = 0.8f;
         float fRate = AIM_WEAPON_STICK_RATE_DOWN;
 
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC eases the stick's turn
-        // for the frame (its speed times the frame's time step) into BetaSpeed and AlphaSpeed and turns by them, so
-        // each frame's turn is partly the frames before's: with uneven frames (a short one after a long one) the turn
-        // came out uneven, and a held stick's steady turn wobbled 0.03 degrees off a smooth path at 210-265 fps with
-        // frames of +-25% (0.002 at 225 fps with even frames). The speeds are now eased a time step and the frame turns
-        // by them times its time step; with even frames that's PC's turn, and at 25 fps nothing changes
-        StickBetaOffset = ((5.0f / 70.0f) * (FOV * 0.0125f)) * CMaths::Abs(fStickX) * fStickX * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
-        StickAlphaOffset = ((FOV * 0.0125f) * (3.0f / 70.0f)) * CMaths::Abs(fStickY) * fStickY * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
-#else
         StickBetaOffset = ((5.0f / 70.0f) * (FOV * 0.0125f)) * CMaths::Abs(fStickX) * fStickX * CTimer::GetTimeStep() * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
         StickAlphaOffset = ((FOV * 0.0125f) * (3.0f / 70.0f)) * CMaths::Abs(fStickY) * fStickY * CTimer::GetTimeStep() * AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS;
-#endif
 
         if (CMaths::Abs(fStickX) < 2.0f && CMaths::Abs(fStickY) < 2.0f)
             fRate = AIM_WEAPON_STICK_RATE_UP;
@@ -11716,13 +11124,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         float fOneMinusRate = 1.0f - fRate;
         BetaSpeed = fRate * BetaSpeed + fOneMinusRate * StickBetaOffset;
         AlphaSpeed = fRate * AlphaSpeed + fOneMinusRate * StickAlphaOffset;
-#if defined(GTA_FIXES)
-        StickBetaOffset = BetaSpeed * CTimer::GetTimeStep();  // the speeds are a time step's (above)
-        StickAlphaOffset = AlphaSpeed * CTimer::GetTimeStep();
-#else
         StickBetaOffset = BetaSpeed;
         StickAlphaOffset = AlphaSpeed;
-#endif
 
         if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver != pPed)
         {
@@ -11954,11 +11357,7 @@ bool CIdleCam::Process()
 
     if (IsItTimeForIdleCam())
     {
-#if defined(GTA_FIXES)
-        UInt32 time = CTimer::GetTimeInMilliseconds();  // whole milliseconds (#4956, timeSlerpStarted)
-#else
         float time = CTimer::GetTimeInMilliseconds();
-#endif
         pCam = &TheCamera.Cams[TheCamera.ActiveCam];
         if (lastFrameProcessed < CTimer::m_FrameCounter - 1)
         {
@@ -12228,21 +11627,9 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as #5434's in
-    // Process_FollowCar_SA. The turn left to make is made a speed a time step by dividing by the time step, but PC
-    // divides by at least 1, a 50 fps frame. The turn left is itself the swing's share of a frame (and the
-    // camera-behind button's), so the shorter the frame, the slower the pad's camera swung round behind the player:
-    // CJ running square to the camera, it turned 125 degrees a second at 25 and 30 fps, 44 at 144 and 13 at 500; the
-    // camera-behind button left 20 degrees of 120 after a second at 25 and 30 fps, 84 at 144 and 110 at 500. Dividing
-    // by the time step itself (at least the timer's least one) gives 25 fps's swing at every rate; frames of 20 ms or
-    // more (PC's 25 and 30 fps) are unchanged
-    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep());
-#else
     // RV (#3296): libGTASA inlines CMaths::Max here (3513, Android's text; FollowCar's line has it too), but it gives
     // other bytes here (522d40 differs) (mth, 2026-11-21)
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
-#endif
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
     static float HEADING_TOWARD_PLAYER_FOR_ALPHA = HALFPI;
@@ -12368,26 +11755,11 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fCamControlBetaSpeed < -fDiffCap)
         fCamControlBetaSpeed = -fDiffCap;
 
-#if defined(GTA_FIXES)
-    float fReferenceMult = CMaths::Pow(PEDCAM_SET[nType].fDiffBetaRate, FOLLOW_CAM_REFERENCE_TIME_STEP);
-    float fBetaSpeedAtReference = (1.0f - fReferenceMult) * fCamControlBetaSpeed + fReferenceMult * BetaSpeed;
-#endif
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
     // real name unknown: named from its use in CCam::Process_FollowPed_SA (was unk_8cce7c)
     static float fPedBetaSpeedMin = 0.0001f;
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The turn speed eases toward
-    // the stick's (and the swing behind the player's) by 1 - fDiffBetaRate^timestep a frame, and PC stops it whenever
-    // it's under fPedBetaSpeedMin. From rest, a frame's first step is that small share of the stick's speed: the
-    // shorter the frame, the smaller, so it was stopped again each frame and never got going: a sixth of the right
-    // stick turned the camera 3.5 degrees a second at 25 and 60 fps and not at all from 140 fps, a third of it 58
-    // degrees a second up to 300 fps and not at all uncapped. The test is now on the speed a 25 fps frame would have
-    // left, so at 25 fps nothing changes
-    if (CMaths::Abs(fBetaSpeedAtReference) < fPedBetaSpeedMin)
-#else
     if (CMaths::Abs(BetaSpeed) < fPedBetaSpeedMin)
-#endif
         BetaSpeed = 0.0f;
 
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
@@ -12463,26 +11835,12 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     static float gBetaTol = 0.0001f;
 
     float dA = gOldAlpha - Alpha;
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC holds the angles still
-    // when they'd turn less than 0.0001 rad in a frame, and drops that turn. That's a turn of 0.0025 rad/s at 25 fps,
-    // but the faster the frame rate, the faster a turn it holds: the pad's slow turns, the camera's swing behind the
-    // player or the car and its pitch stood still on some frames and moved on others (stop-start), or not at all:
-    // a slow pad turn of 3.5 degrees a second is under 0.0001 rad a frame from about 600 fps. The least turn is now
-    // per time step, 25 fps's a frame, so the same speed is held at every rate; at 25 fps nothing changes
-    if (CMaths::Abs(dA) < gAlphaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
-#else
     if (CMaths::Abs(dA) < gAlphaTol)
-#endif
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
-#if defined(GTA_FIXES)
-    if (CMaths::Abs(dB) < gBetaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
-#else
     if (CMaths::Abs(dB) < gBetaTol)
-#endif
         Beta = gOldBeta;
     gOldBeta = Beta;
 
@@ -12811,17 +12169,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fTargetBeta < Beta - PI)
         fTargetBeta += TWOPI;
 
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The turn left to make is
-    // made a speed a time step by dividing by the time step, but PC divides by at least 1, a 50 fps frame. The turn
-    // left is itself the swing's share of a frame, so the shorter the frame, the slower the camera swung round behind
-    // a car: from 40 degrees off, 5 degrees were left after 4 s at 25 and 30 fps, 18 at 144, 31 at 500, and at
-    // 2000 fps (or at 500 at 2 m/s) the camera didn't swing at all. Dividing by the time step itself (at least the
-    // timer's least one) gives 25 fps's swing at every rate; frames of 20 ms or more (PC's 25 and 30 fps) are unchanged
-    float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(TIMER_MIN_TIME_STEP, CTimer::GetTimeStep());
-#else
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
-#endif
 
     float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
 
@@ -12908,20 +12256,10 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     // libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
     // off
     int16 ModelIndex = pVehicle->GetModelIndex();
-#if defined(GTA_FIXES)
-    // Fix from SilentPatch (MIT, by Silent): the firela's ladder takes the stick's up and down (Automobile.cpp's
-    // ProcessControl), so the camera doesn't, as for the other vehicles with moving parts
-    if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER ||
-        ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM || ModelIndex == MODEL_HYDRA ||
-        ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR ||
-        ModelIndex == MODEL_FIRELA)
-        StickAlphaOffset = 0.0f;
-#else
     if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER ||
         ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM || ModelIndex == MODEL_HYDRA ||
         ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
         StickAlphaOffset = 0.0f;
-#endif
     else if (ModelIndex == MODEL_RCTIGER ||
              pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && (pVehicle->hFlagsLocal & HF_HYDRAULICS_INSTALLED))
     {
@@ -12950,14 +12288,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         StickAlphaOffset *= 0.5f;
 
     bool bUsingMouse = false;
-#if defined(GTA_FIXES)
-    // Fix from SilentPatch (MIT, by Silent): the mouse doesn't turn the car camera while it looks behind, left or
-    // right. The stick's offsets are cleared then (above), but PC's mouse look below set them again, so moving the
-    // mouse while looking back still moved the camera (up and down, as SilentPatch describes it)
-    if (CCamera::m_bUseMouse3rdPerson && DirectionIsLooking == LOOKING_FORWARD && !pPad->DisablePlayerControls)
-#else
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
-#endif
     {
         float fStickY = pPad->GetAmountMouseMoved().y * 2.0f;
         float fStickX = pPad->GetAmountMouseMoved().x * -2.0f;
@@ -13039,20 +12370,11 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     else if (fCamControlBetaSpeed < -fDiffCap)
         fCamControlBetaSpeed = -fDiffCap;
 
-#if defined(GTA_FIXES)
-    // as Process_FollowPed_SA's (#4956, GTA_FIXES): the least speeds are tested on what a 25 fps frame would leave
-    float fReferenceMult = CMaths::Pow(CARCAM_SET[nType].fDiffBetaRate, FOLLOW_CAM_REFERENCE_TIME_STEP);
-    float fBetaSpeedAtReference = (1.0f - fReferenceMult) * fCamControlBetaSpeed + fReferenceMult * BetaSpeed;
-#endif
     BetaSpeed = (1.0f - fDiffMult) * fCamControlBetaSpeed + fDiffMult * BetaSpeed;
 
     // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8ccebc)
     static float fCarBetaSpeedMin = 0.0001f;
-#if defined(GTA_FIXES)
-    if (CMaths::Abs(fBetaSpeedAtReference) < fCarBetaSpeedMin)
-#else
     if (CMaths::Abs(BetaSpeed) < fCarBetaSpeedMin)
-#endif
         BetaSpeed = 0.0f;
 
     if (bUsingMouse)
@@ -13081,9 +12403,6 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         }
     }
 
-#if defined(GTA_FIXES)
-    float fAlphaSpeedAtReference = (1.0f - fReferenceMult) * StickAlphaOffset + fReferenceMult * AlphaSpeed;
-#endif
     AlphaSpeed = (1.0f - fDiffMult) * StickAlphaOffset + fDiffMult * AlphaSpeed;
 
     if (StickAlphaOffset > 0.0f)
@@ -13096,11 +12415,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     // real name unknown: named from its use in CCam::Process_FollowCar_SA (was unk_8cceb4)
     static float fCarAlphaSpeedMin = 0.0001f;
-#if defined(GTA_FIXES)
-    if (CMaths::Abs(fAlphaSpeedAtReference) < fCarAlphaSpeedMin)
-#else
     if (CMaths::Abs(AlphaSpeed) < fCarAlphaSpeedMin)
-#endif
         AlphaSpeed = 0.0f;
 
     if (bUsingMouse)
@@ -13131,21 +12446,12 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     static float gBetaTol = 0.0001f;
 
     float dA = gOldAlpha - Alpha;
-#if defined(GTA_FIXES)
-    // as Process_FollowPed_SA's (#4956, GTA_FIXES): the least turn is per time step, 25 fps's a frame
-    if (CMaths::Abs(dA) < gAlphaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
-#else
     if (CMaths::Abs(dA) < gAlphaTol)
-#endif
         Alpha = gOldAlpha;
     gOldAlpha = Alpha;
 
     float dB = gOldBeta - Beta;
-#if defined(GTA_FIXES)
-    if (CMaths::Abs(dB) < gBetaTol * CTimer::GetTimeStep() * FOLLOW_CAM_ANGLE_TOL_PER_TIME_STEP)
-#else
     if (CMaths::Abs(dB) < gBetaTol)
-#endif
         Beta = gOldBeta;
     gOldBeta = Beta;
 
@@ -15612,15 +14918,7 @@ void CCamera::Process()
         FinalUp = CrossProduct(Right, FinalFront);
         FinalUp.Normalise();
 
-#if defined(GTA_FIXES)
-        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns the drunk
-        // camera's sway 5 degrees each frame, so it circles with the frame rate: once in 2.9 s at 25 fps, about 4
-        // times a second at 300 fps and a blur uncapped ("Cleaning the Hood"'s scene with the dope pusher, played
-        // drunk). Here it turns so much a time step, PC's 5 degrees a frame at its 25 fps, so at 25 fps nothing changes
-        DrunkRotation += DRUNK_ROTATION_PER_TIME_STEP * CTimer::GetTimeStep();
-#else
         DrunkRotation += 5.0f;
-#endif
     }
 
     TestTempRight = CrossProduct(FinalUp, FinalFront);
@@ -15642,20 +14940,7 @@ void CCamera::Process()
     CurrentShakeForce = MIN(CurrentShakeForce, CAM_SHAKE_MAX_FORCE);
     CurrentShakeForce = MAX(CurrentShakeForce, 0.0f);
     const float blur_delta = CurrentShakeForce;
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The shake's strength and
-    // length are on the game clock, but PC moves the camera to a new random offset every frame, so a shake was a
-    // 25-a-second jolt at 25 fps and a vibration at 300 fps and uncapped. Here a new offset is drawn only on a frame
-    // that starts a new 40 ms of the game clock (PC's 25 fps frame) and is kept until then, so at 25 fps, where
-    // every frame starts one, nothing changes
-    static UInt32 ShakeRandom;
-    if (CTimer::GetTimeInMilliseconds() / CAM_SHAKE_FRAME_MS !=
-        CTimer::GetPreviousTimeInMilliseconds() / CAM_SHAKE_FRAME_MS)
-        ShakeRandom = CGeneral::GetRandomNumber();
-    Random = ShakeRandom;
-#else
     Random = CGeneral::GetRandomNumber();
-#endif
     CurrentShakeForce *= 0.1f;
     // three 4-bit fields of the random number, each centred on 7, shake the three axes
     m_cameraMatrix.tx += CurrentShakeForce * ((Random & 0xF) - 7);

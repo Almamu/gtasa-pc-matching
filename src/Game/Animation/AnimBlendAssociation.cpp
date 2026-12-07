@@ -108,14 +108,6 @@ CAnimBlendAssociation::CAnimBlendAssociation()
       m_pAnimBlendNodes(NULL),
       m_pAnimBlendHierarchy(NULL)
 {
-#if defined(GTA_FIXES)
-    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). No constructor sets m_pCBData (Android's
-    // neither), only SetFinishCallback and SetDeleteCallback do, so a new association held what its heap block held.
-    // CTaskSimpleRunNamedAnim::ProcessPed takes an association with callback data as another task's and finishes at
-    // once: a ped's named anim (a sequence's next idle, say) was skipped when the block's old bytes weren't zero. A new
-    // association has none
-    m_pCBData = NULL;
-#endif
     ClearListLink(&m_list);
 }
 
@@ -131,9 +123,6 @@ CAnimBlendAssociation::CAnimBlendAssociation(RpClump *pClump, CAnimBlendHierarch
       m_cbType(ABCB_NONE),
       m_pAnimBlendNodes(NULL)
 {
-#if defined(GTA_FIXES)
-    m_pCBData = NULL;  // a new association has no callback data (the first constructor's comment)
-#endif
     ClearListLink(&m_list);
 
     Init(pClump, pAnimBlendHierarchy);
@@ -148,9 +137,6 @@ CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendAssociation &assoc)
       m_cbType(ABCB_NONE),
       m_pAnimBlendNodes(NULL)
 {
-#if defined(GTA_FIXES)
-    m_pCBData = NULL;  // a new association has no callback data (the first constructor's comment)
-#endif
     ClearListLink(&m_list);
 
     Init(assoc);
@@ -167,9 +153,6 @@ CAnimBlendAssociation::CAnimBlendAssociation(CAnimBlendStaticAssociation &assoc)
       m_cbType(ABCB_NONE),
       m_pAnimBlendNodes(NULL)
 {
-#if defined(GTA_FIXES)
-    m_pCBData = NULL;  // a new association has no callback data (the first constructor's comment)
-#endif
     ClearListLink(&m_list);
 
     Init(assoc);

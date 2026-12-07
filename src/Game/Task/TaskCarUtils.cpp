@@ -364,21 +364,10 @@ CVector CCarEnterExit::GetPositionToOpenCarDoor(const CVehicle &vehicle, const i
     }
     else
     {
-#if defined(GTA_FIXES)
-        // Fix from SilentPatch (MIT, by Silent, contributed by B1ack_Wh1te): a van's rear doors are lined up for with
-        // no seat offset, as CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor (bIsVan) has them, so the
-        // ped doesn't jump sideways when the animation starts. PC compared the handling's animation group, which counts
-        // from ANIM_VEH_STD, with 101, ANIM_VEH_VAN's own number, which no vehicle's group is
-        if (vehicle.pHandling->AnimGroup + ANIM_VEH_STD == ANIM_VEH_VAN && (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR))
-            fWideVehicleXBlendOffset = 0.0f;
-        else
-            fWideVehicleXBlendOffset = vehicle.pHandling->fSeatOffsetDist;
-#else
         if (vehicle.pHandling->AnimGroup == ANIM_VEH_VAN && (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR))
             fWideVehicleXBlendOffset = 0.0f;
         else
             fWideVehicleXBlendOffset = vehicle.pHandling->fSeatOffsetDist;
-#endif
 
         int iOffsetType;
         if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_RF)
@@ -772,17 +761,6 @@ int CCarEnterExit::ComputePassengerIndexFromCarDoor(const CVehicle &vehicle, con
     return -1;
 }
 
-#if defined(GTA_FIXES)
-// A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): PC reads
-// pPassengers[ComputePassengerIndexFromCarDoor(...)] with the index -1 for a door with no passenger seat (the driver's
-// door, a bike's or tandem seat's front ones, or 0 for "any seat"). That's undefined, though in PC's CVehicle the
-// pointer before pPassengers is pDriver, so PC gets the driver. This gives the same ped by name
-CPed *CCarEnterExit::ComputePassengerFromCarDoor(const CVehicle &vehicle, const int iDoor)
-{
-    const int iPassengerIndex = ComputePassengerIndexFromCarDoor(vehicle, iDoor);
-    return iPassengerIndex >= 0 ? vehicle.pPassengers[iPassengerIndex] : vehicle.pDriver;
-}
-#endif
 
 bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehicle, const int iEnterCarStartTime,
                                            CTask *pSubTask)
@@ -2294,17 +2272,7 @@ CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pV
         break;
     case CAR_WINDSCREEN:
         vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-#if defined(GTA_FIXES)
-        // Fix from SilentPatch (MIT, by Silent, contributed by B1ack_Wh1te): CJ jumping on a bike from the front stays
-        // at the seat's height. CCarEnterExit::GetPositionToOpenCarDoor, where he lines up for it, takes the
-        // animation's offset's height off the seat's (it negates the offset's z), but this, which keeps him lined up
-        // while the animation plays, added it, so he was pulled that far the other way and sank into the bike
-        vecPositionToRunAnim.x = vecAnimationOffset.x + vecLocalSeatPosition.x;
-        vecPositionToRunAnim.y = vecAnimationOffset.y + vecLocalSeatPosition.y;
-        vecPositionToRunAnim.z = vecLocalSeatPosition.z - vecAnimationOffset.z;
-#else
         vecPositionToRunAnim = vecAnimationOffset + vecLocalSeatPosition;
-#endif
         break;
     default:
         vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();

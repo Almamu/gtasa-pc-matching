@@ -70,11 +70,6 @@ public:
     Bool16 m_bRequestedStopped;
     float m_fHeadroom;
     Int16 m_nLength;
-#if defined(GTA_FIXES)
-    // the play time's fraction of a millisecond, in 1/65536 (UpdatePlayTime, #4956): in the tail padding, so the
-    // structure's size is PC's
-    UInt16 m_nPlayTimeFraction;
-#endif
     CAESound() { m_pPhysicalEntity = NULL; }
     CAESound(Int16, Int16, CAEAudioEntity *, CVector, float, float, float, float, UInt8, UInt16, float);
     CAESound(CAESound &);

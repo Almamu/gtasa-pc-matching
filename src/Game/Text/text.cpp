@@ -48,7 +48,6 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
     Int32 SizeRead;
     Char CharacterFromFile;
 
-#if !defined(GTA_PORT)
     Count = Bytes / sizeof(CKeyEntry);
 
     pBuffer = new CKeyEntry[Count];
@@ -64,25 +63,6 @@ bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead
         ((char *)pBuffer)[C] = CharacterFromFile;
         (*pNumCharsRead)++;
     }
-#else
-    // the ports' (#4421): the file's entries are PC's 8 bytes, a 32-bit offset and the key, where CKeyEntry is wider;
-    // read as such and widened entry by entry, as Android's arm64 build does
-    UInt32 Entry[2];
-
-    Count = Bytes / sizeof(Entry);
-
-    pBuffer = new CKeyEntry[Count];
-
-    for (C = 0; C < Count; C++)
-    {
-        if (CFileMgr::Read(FileId, (char *)Entry, sizeof(Entry)) != sizeof(Entry))
-            return false;
-
-        pBuffer[C].pData = (char *)(u_native)Entry[0];
-        pBuffer[C].TextHashKey = Entry[1];
-        *pNumCharsRead += sizeof(Entry);
-    }
-#endif
 
     return true;
 }
@@ -394,18 +374,6 @@ void CText::Load(bool8 bKeepMissionText)
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
-#if defined(GTA_FIXES)
-    // PC reads the language's GXT without checking it opened: a language whose file isn't in text\ crashes in the
-    // first read of the null FILE. The US release has american.gxt and spanish.gxt only, so a gta_sa.set saved by a
-    // European copy in French, German or Italian crashes it at start. English then, and m_PrefsLanguage with it, so
-    // LoadMissionText, the menu and CLocalisation follow the text in use (and gta_sa.set saves it)
-    if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
-    {
-        FrontEndMenuManager.m_PrefsLanguage = LANGUAGE_ENGLISH;
-        sprintf(Filename, "AMERICAN.GXT");
-        FileId = CFileMgr::OpenFile(Filename, "rb");
-    }
-#endif
 
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
@@ -468,40 +436,6 @@ void CText::Load(bool8 bKeepMissionText)
     }
 }
 
-#if defined(GTA_FIXES)
-// A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). LoadMissionPackText and LoadMissionText keep the
-// mission title's big-message rows (ClearAllMessagesDisplayedByGame(true)) and then free the mission text those
-// messages may point into: a side mission's end message ("Taxi mission over", "Paramedic mission ended") is still up
-// when the next one loads its text. CMessages::Display then reads the freed block every frame until the message's
-// time is up, and InsertNumberInString and InsertPlayerControlKeysInString copy it, unbounded, into their 400-byte
-// stack buffers. PC's heap mostly leaves the old text in place, so PC shows the old message to its end; a heap that
-// reuses or scribbles on freed blocks (glibc with MALLOC_PERTURB_, ASan) overruns the stack. The kept messages are
-// copied out of the block before it goes, so they show what PC shows, for as long
-static char KeptBigMessageText[NUM_BIG_MESSAGE_ROWS][CMessages::MAX_NUM_BIG_MESSAGES][2][MAX_MESSAGE_LENGTH];
-
-static void CopyBigMessagesOutOfMissionText(char *pMissionText, Int32 MissionTextSize)
-{
-    for (Int32 Row = 0; Row < NUM_BIG_MESSAGE_ROWS; Row++)
-    {
-        for (Int32 Slot = 0; Slot < CMessages::MAX_NUM_BIG_MESSAGES; Slot++)
-        {
-            CQueuedMessage &Message = CMessages::BIGMessages[Row][Slot];
-            char **ppText[2] = {&Message.pMessage, &Message.pShortMessage};
-
-            for (Int32 Which = 0; Which < 2; Which++)
-            {
-                char *pText = *ppText[Which];
-                if (pText != NULL && pMissionText != NULL && pText >= pMissionText &&
-                    pText < pMissionText + MissionTextSize)
-                {
-                    CMessages::GxtStringCopy(KeptBigMessageText[Row][Slot][Which], pText, MAX_MESSAGE_LENGTH);
-                    *ppText[Which] = KeptBigMessageText[Row][Slot][Which];
-                }
-            }
-        }
-    }
-}
-#endif
 
 void CText::LoadMissionPackText()
 {
@@ -522,9 +456,6 @@ void CText::LoadMissionPackText()
 
     CFileMgr::SetDir("");
 
-#if defined(GTA_FIXES)
-    CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
-#endif
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();
 
@@ -623,9 +554,6 @@ void CText::LoadMissionText(char *pMissionTextStem)
     Char CheckName[10];
 
     CMessages::ClearAllMessagesDisplayedByGame(true);
-#if defined(GTA_FIXES)
-    CopyBigMessagesOutOfMissionText(MissionTextData.pBuffer, MissionTextData.Count);
-#endif
 
     MissionTextKeyArray.Unload();
     MissionTextData.Unload();

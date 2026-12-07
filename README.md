@@ -1,5 +1,8 @@
 # gtasa-pc-matching
 
+> **This is the matching decompilation only:** the code that builds GTA San Andreas PC 1.0's exe byte for byte. The bug fixes (`GTA_FIXES`), the Linux, macOS and 64-bit Windows ports (`GTA_PORT`), the fixed scripts and the releases are in [Almamu/sa_modern](https://github.com/Almamu/sa_modern), which merges this repository as its upstream. Parts of this README describe those and are being trimmed.
+
+
 [![Decompiled](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)
 [![Matching](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe/matching.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)
 [![Functions](https://decompilati.onl/badge/grand-theft-auto-san-andreas-compact-exe/functions.svg)](https://decompilati.onl/projects/grand-theft-auto-san-andreas-compact-exe)

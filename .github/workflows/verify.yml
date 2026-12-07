@@ -55,17 +55,6 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # the scripts' base (scm/base-commit of the scm/sources submodule) still compiles to the 1.0 main.scm and
-      # script.img (#5055): the game's files aren't here, so against scm/originals.sha256's sha256 of them with the
-      # bytes after their string arguments' ends zeroed (README, "The scripts")
-      - name: The scripts' base compiles to the 1.0 files
-        if: steps.changes.outputs.build == 'true'
-        timeout-minutes: 15
-        run: |
-          git submodule update --init scm/compiler scm/sources
-          python3 tools/build-scm.py --check | tee "$RUNNER_TEMP/scm.log"
-          grep -qx matches "$RUNNER_TEMP/scm.log"
-
       - uses: ./.github/actions/toolchain
         if: steps.changes.outputs.build == 'true'
 

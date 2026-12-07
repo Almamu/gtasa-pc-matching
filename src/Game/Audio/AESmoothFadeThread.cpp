@@ -9,19 +9,6 @@
 // hundredths of a dB (* 0.01f, * 100.0f), the 0.01 dB that counts as there, and the decibel conversions (10 to the dB
 // / 20, 20 log10)
 
-#if defined(GTA_PORT) && defined(__GNUC__)
-// the ports (#4427, armA): the game's thread (RequestFade) and the fade thread (SmoothFadeProc's Service) share
-// m_fadeRequests with no lock. A request's fields are stored, then its state; the other thread tests the state, then
-// reads the fields. x86 makes stores visible to another core in program order and doesn't reorder loads with loads,
-// so PC's thread never sees a state before the fields it guards. arm64 (Apple Silicon: the macOS port, the aarch64
-// Linux port) does both unless told not to, so a new ACTIVE could be read with the slot's last request's duration,
-// time and finishing volume (and finish at once, stopping the new source if that one stopped its own), and the slot's
-// NULL source, stored before its IDLE, could land after the next request's source (the slot then never ends, and its
-// AddRef and channel count leak). These fences give the stores and loads PC's order. The game's other threads hand
-// over under locks (the stream thread's critical section, the CD stream's mutex)
-#define AE_FADE_RELEASE() __atomic_thread_fence(__ATOMIC_RELEASE)
-#define AE_FADE_ACQUIRE() __atomic_thread_fence(__ATOMIC_ACQUIRE)
-#endif
 
 CAESmoothFadeThread::CAESmoothFadeThread()
     : m_Thread(INVALID_HANDLE_VALUE),
@@ -130,9 +117,6 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
 
     if (foundSlot)
     {
-#if defined(GTA_PORT) && defined(__GNUC__)
-        AE_FADE_ACQUIRE();  // the slot's IDLE read above, before its source is stored
-#endif
         if (m_fadeRequests[slot].state == AE_FADE_STATE_ACTIVE)
         {
             if (m_fadeRequests[slot].shouldStop)
@@ -169,9 +153,6 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
 
         m_fadeRequests[slot].duration = duration;
         m_fadeRequests[slot].timeRequested = m_currentTime;
-#if defined(GTA_PORT) && defined(__GNUC__)
-        AE_FADE_RELEASE();  // the request's fields before its ACTIVE
-#endif
         m_fadeRequests[slot].state = AE_FADE_STATE_ACTIVE;
     }
 
@@ -212,9 +193,6 @@ void CAESmoothFadeThread::Service()
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource)
         {
-#if defined(GTA_PORT) && defined(__GNUC__)
-            AE_FADE_ACQUIRE();  // the ACTIVE read, before the request's fields
-#endif
             if (m_currentTime >= m_fadeRequests[i].timeRequested)
             {
                 if (m_currentTime - m_fadeRequests[i].timeRequested >= m_fadeRequests[i].duration)
@@ -237,9 +215,6 @@ void CAESmoothFadeThread::Service()
                         m_fadeRequests[i].oalSource->Release();
 
                     m_fadeRequests[i].oalSource = NULL;
-#if defined(GTA_PORT) && defined(__GNUC__)
-                    AE_FADE_RELEASE();  // the NULL source before the IDLE
-#endif
                     m_fadeRequests[i].state = AE_FADE_STATE_IDLE;
                 }
                 else
@@ -256,18 +231,12 @@ void CAESmoothFadeThread::Service()
         }
         else if (m_fadeRequests[i].state == AE_FADE_STATE_CANCELLED)
         {
-#if defined(GTA_PORT) && defined(__GNUC__)
-            AE_FADE_ACQUIRE();  // the CANCELLED read (stored after the request's ACTIVE), before its source
-#endif
             g_numSoundChannelsUsed--;
 
             if (m_fadeRequests[i].oalSource)
                 m_fadeRequests[i].oalSource->Release();
 
             m_fadeRequests[i].oalSource = NULL;
-#if defined(GTA_PORT) && defined(__GNUC__)
-            AE_FADE_RELEASE();  // the NULL source before the IDLE
-#endif
             m_fadeRequests[i].state = AE_FADE_STATE_IDLE;
         }
     }

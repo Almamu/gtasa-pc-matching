@@ -14,10 +14,6 @@
 #define TIMER_MIN_TIME_STEP 0.01f  // real name unknown
 #define TIMER_MAX_TIME_STEP 3.0f  // real name unknown
 #define TIMER_LEAST_TIME_STEP 0.00001f  // real name unknown
-#if defined(GTA_FIXES)
-// the game clock's bits a float holds exactly, GetTimeInMillisecondsForPhase's (#4956): 2^24 ms, 4.7 hours
-#define TIMER_PHASE_MASK 0xFFFFFF
-#endif
 // The numbers left bare in this header (#4452) are the milliseconds a second, as Android has them
 
 // GTA_FIXES' frame-rate fixes take PC's default frame limiter's 25 fps as their reference (the user's choice,
@@ -38,14 +34,6 @@ public:
     static uint32 m_snPPPPreviousTimeInMilliseconds;
     static uint32 m_snPreviousTimeInMillisecondsNonClipped;
     static uint32 m_snTimeInMillisecondsPauseMode;
-#if defined(GTA_FIXES)
-    // the frame's whole milliseconds of the time step and of the unclipped one, their fractions carried (#4943,
-    // GetTimeElapsedInMilliseconds), and the steps they were worked out for
-    static uint32 ms_nTimeElapsedInMilliseconds;
-    static uint32 ms_nTimeElapsedInMillisecondsNonClipped;
-    static float ms_fTimeStepOfElapsed;
-    static float ms_fTimeStepNonClippedOfElapsed;
-#endif
     static float game_FPS;
     static float ms_fSlowMotionScale;
     static float ms_fTimeScale;
@@ -82,41 +70,15 @@ public:
     // shape 10 columns on, its name's extra length. Android's text has no cast. The cast is one compiler temporary,
     // which CTaskSimpleGunControl::ProcessPed (625270) needs for its MagnitudeSqr's z,x,y operand order (op's T512 on
     // #4475); without it that order is x,y,z.
-#if defined(GTA_FIXES)
-    // A fix of PC's own frame-rate dependence (#4943, GTA_FIXES: docs/decompiling.md). PC's value is the time step
-    // truncated to whole milliseconds, so every per-frame countdown and counter that adds or takes it (the HUD's
-    // message timers, task and vehicle timers, CStats' counters, the scripts' onscreen clock, about a hundred sites)
-    // lost each frame's fraction and ran slow at high frame rates: 1% at 30 fps, 4% at 60, 10% at 300, 30% at 630.
-    // UpdateVariables now works out each frame's whole milliseconds once, carrying the fraction to the next frame as
-    // the clocks do (#4937), so their sum follows the time step. While something else has set the time step (the
-    // collision's sub-steps in CPhysical, a replay or a loaded game's restore), PC's value of that step is given
-    static uint32 GetTimeElapsedInMilliseconds()
-    {
-        if (ms_fTimeStep == ms_fTimeStepOfElapsed)
-            return ms_nTimeElapsedInMilliseconds;
-        return (uint32)((ms_fTimeStep / TIMER_STEPS_PER_SECOND) * 1000.0f);
-    }
-#else
     static uint32 GetTimeElapsedInMilliseconds() { return (uint32)((ms_fTimeStep / TIMER_STEPS_PER_SECOND) * 1000.0f); }
-#endif
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
     // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the
     // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
     // (inl4, #3751)
-#if defined(GTA_FIXES)
-    // as GetTimeElapsedInMilliseconds (#4943), for the unclipped time step
-    static uint32 GetTimeElapsedInMillisecondsNonClipped()
-    {
-        if (ms_fTimeStepNonClipped == ms_fTimeStepNonClippedOfElapsed)
-            return ms_nTimeElapsedInMillisecondsNonClipped;
-        return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND) * 1000.0f;
-    }
-#else
     static uint32 GetTimeElapsedInMillisecondsNonClipped()
     {
         return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND) * 1000.0f;
     }
-#endif
     // GetTimeScale's body ahead of SetTimeScale's: the original's copies in cheat.cpp's run are GetTimeScale (4383e0)
     // then SetTimeScale (4383f0). libGTASA declares SetTimeScale first (Timer.h:88, GetTimeScale :89) but defines it
     // after the class (:115). Defined after the class here, it changes PedGroup's count-fragile 5f8180 (9 bytes), so
@@ -146,15 +108,6 @@ public:
     static uint32 GetCurrentTimeInCycles();
     static uint32 GetCurrentTimeInMilleseconds() { return GetCurrentTimeInCycles() / GetCyclesPerMillisecond(); }
     static uint32 GetCurrentTimeInPauseMode() { return m_snTimeInMillisecondsPauseMode; }
-#if defined(GTA_FIXES)
-    // A fix of PC's own precision late in the game (#4956, GTA_FIXES: the wiki's Fixes page): the game clock for a
-    // sine's phase. PC puts the whole clock in a float there, and the clock is saved: past 2^24 ms (4.7 hours of play)
-    // a float holds it only to 2 ms, 8 ms at 27.6 hours and 256 ms at 40 days, and the phase's own float (the clock
-    // times its rate) loses more, so the wobble went in steps, frames apart at high frame rates and at every rate late
-    // on. Its low 24 bits are exact in a float, as PC's other phases mask the clock first (the pick-ups' `& 2047`, the
-    // water's): PC's value below 2^24 ms, and past it a phase that jumps once every 4.7 hours
-    static uint32 GetTimeInMillisecondsForPhase() { return m_snTimeInMilliseconds & TIMER_PHASE_MASK; }
-#endif
     static bool GetIsSlowMotionActive();
     static void StartUserPause();
     static void EndUserPause();

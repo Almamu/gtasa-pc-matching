@@ -143,16 +143,6 @@
     </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\port\linux\audio\dsound_openal.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
-      <ForcedIncludeFiles Condition="'$(Configuration)'=='Normal'"></ForcedIncludeFiles>
-      <AdditionalIncludeDirectories Condition="'$(Configuration)'=='Normal'">$(MSBuildProjectDirectory)\..\..\deps\openal-soft\build\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
-    <ClCompile Include="..\..\port\linux\audio\usertracks_ffmpeg.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
-      <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
-      <AdditionalIncludeDirectories Condition="'$(Configuration)'=='Normal'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\deps\ffmpeg-win64\build\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendClumpData.cpp" />
