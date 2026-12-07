@@ -748,6 +748,16 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   compiles two small shaders with it (`WarmShaderCompiler`, #4427 hitchA), which pays it at start-up, off the render
   queue's thread. glslang keeps the tables while a compiler lives: one made and released for the warm-up would free
   them again.
+- **Pipelines made before play** (#4427, pipeA; `RQVKState.cpp`, `RQVKCache.cpp`): each pipeline a draw makes is noted
+  in the cache folder's `vulkan/pipelines.txt`, a line in words that hold between starts and devices (its shader's
+  flags and modules' SPIR-V keys, the topology, depth, sample count, blend, colour mask and vertex layout); the ones a
+  play-through made are compiled in (`RQVKPipelineDefaults.h`). When a shader is built (`rqBuildShader`, which the
+  shader list's build runs for every set as the renderer opens, [above](#the-renderer-portlinuxrenderer)), the list's
+  pipelines of that shader (a builder's set by its flags, a custom shader by its modules' keys) are made by a thread of
+  their own, into the same `VkPipelineCache`, and the render queue's thread takes them into its map at a draw that
+  misses and at each swap. A draw that comes before its pipeline is ready makes it as before (the thread's copy is then
+  destroyed unused). Entries of another sample count's back buffer are left out. So a cold start (the first one, or the
+  first after a driver update changes the `pipelineCacheUUID`) makes its pipelines while the game loads, not in play.
 - **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
   queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
   pipelines made, with the time in each.
@@ -807,9 +817,7 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   frames: [x86-64](#x86-64)); the journal has the table and a free play (cutscene, photo, driving, save, cross-loads).
 - **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, #4680): its portability subset has no
   triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
-  become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
-  frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
-  pipelines' vertex-layout variants.
+  become lists there; and `VK_EXT_vertex_input_dynamic_state` to cut the pipelines' vertex-layout variants.
 
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`

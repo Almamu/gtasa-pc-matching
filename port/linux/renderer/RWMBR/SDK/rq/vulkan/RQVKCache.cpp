@@ -8,8 +8,12 @@
 //   pipelineCacheUUID changes with the driver); loaded at the start if its header is the device's, saved when new
 //   pipelines were made (at most every 300 frames, and at the end).
 //
+// - pipelines.txt: the pipelines the draws made (#4427, pipeA), a line each in words that don't change between starts
+//   or devices (RQVKState.cpp's PipelineEntry), which a start makes before play, with the compiled-in ones
+//   (RQVKPipelineDefaults.h). A line is appended when a draw makes a pipeline the list doesn't have.
+//
 // Files are written to a temporary name and renamed, so a crash never leaves half a file under the real one.
-// $GTASA_PORT_VULKAN_CACHE=0 turns both off.
+// $GTASA_PORT_VULKAN_CACHE=0 turns them off (the pipeline list's compiled-in entries too).
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,7 +31,10 @@
 #include <unistd.h>
 #endif
 
+#include <algorithm>
+
 #include "RQVK.h"
+#include "RQVKPipelineDefaults.h"
 #include "../../../../../platform/platform.h"
 
 namespace vk {
@@ -37,7 +44,9 @@ VkPipelineCache pipelineCache;
 namespace {
 
 bool enabled;
-std::string folder, spirvFolder, pipelinePath;
+std::string folder, spirvFolder, pipelinePath, listPath;
+const char kListHeader[] = "gtasa-pc vulkan pipelines 1";
+std::vector<std::string> pipelineList;  // the list's lines, sorted (CacheNotePipeline looks a line up)
 size_t savedSize;
 bool pipelinesDirty;
 int lastSaveFrame;
@@ -125,11 +134,59 @@ void CacheInit()
     }
     savedSize = data.size();
     if (enabled)
-        fprintf(stderr, "renderer: Vulkan caches in %s (pipeline cache %lu bytes)\n", folder.c_str(),
-                (unsigned long)data.size());
+    {
+        for (unsigned i = 0; i < sizeof(kDefaultPipelines) / sizeof(kDefaultPipelines[0]); i++)
+            if (kDefaultPipelines[i][0])
+                pipelineList.push_back(kDefaultPipelines[i]);
+        listPath = folder + "/pipelines.txt";
+        FILE *file = fopen(listPath.c_str(), "r");
+        bool current = false;
+        if (file)
+        {
+            char line[512];
+            // a list of another format is written again from the start
+            current = fgets(line, sizeof(line), file) && strncmp(line, kListHeader, strlen(kListHeader)) == 0;
+            while (current && fgets(line, sizeof(line), file))
+            {
+                size_t length = strlen(line);
+                while (length && (line[length - 1] == '\n' || line[length - 1] == '\r'))
+                    line[--length] = '\0';
+                if (length)
+                    pipelineList.push_back(line);
+            }
+            fclose(file);
+        }
+        std::sort(pipelineList.begin(), pipelineList.end());
+        pipelineList.erase(std::unique(pipelineList.begin(), pipelineList.end()), pipelineList.end());
+        if (!current && (file = fopen(listPath.c_str(), "w")) != NULL)
+        {
+            fprintf(file, "%s\n", kListHeader);
+            fclose(file);
+        }
+    }
+    if (enabled)
+        fprintf(stderr, "renderer: Vulkan caches in %s (pipeline cache %lu bytes, %lu pipelines listed)\n",
+                folder.c_str(), (unsigned long)data.size(), (unsigned long)pipelineList.size());
 }
 
 void CachePipelineMade() { pipelinesDirty = true; }
+
+const std::vector<std::string> &CachePipelineList() { return pipelineList; }
+
+void CacheNotePipeline(const std::string &entry)
+{
+    if (!enabled)
+        return;
+    std::vector<std::string>::iterator at = std::lower_bound(pipelineList.begin(), pipelineList.end(), entry);
+    if (at != pipelineList.end() && *at == entry)
+        return;
+    pipelineList.insert(at, entry);
+    FILE *file = fopen(listPath.c_str(), "a");
+    if (!file)
+        return;
+    fprintf(file, "%s\n", entry.c_str());
+    fclose(file);
+}
 
 void CacheSave(int frame, bool force)
 {

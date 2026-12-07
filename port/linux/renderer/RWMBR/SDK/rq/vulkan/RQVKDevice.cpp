@@ -651,6 +651,7 @@ void Present()
     }
     if (statsEnabled)
         PrintStats();
+    WarmDrain();  // the warm-up thread's pipelines into the map, for the cache's save (RQVKState.cpp)
     CacheSave(frameNumber, false);
     frameNumber++;
     UpdateGammaTable();
@@ -1767,6 +1768,7 @@ void RQ_Command_rqInit(char *&qData)
 void RQ_Command_rqShutdown(char *&qData)
 {
     vkDeviceWaitIdle(vk::device);
+    vk::WarmStop();  // before the save: the thread's pipelines are in the cache too
     vk::CacheSave(0, true);
 #if !defined(GTASA_VULKAN_SPIRV_TABLE)
     if (vk::shaderWarmUp)
