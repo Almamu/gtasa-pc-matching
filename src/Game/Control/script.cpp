@@ -1854,7 +1854,11 @@ void CStuckCarCheck::Process()
             {
                 if (pVehicle->pDriver)
                 {
-                    if (TimeStep > Cars[loop].LastChecked + Cars[loop].CheckTime)
+                    // A fix of PC's own (#4427, wrapA): PC tests `TimeStep > LastChecked + CheckTime`, so once the
+                    // clock wrapped past 2^32 ms (49.7 days) a car added before it was never checked again for 49.7
+                    // days: IS_CAR_STUCK and the stuck warp kept their last answer. The time since LastChecked, an
+                    // unsigned difference, is PC's answer otherwise (its -1 at the start too)
+                    if (TimeStep - (UInt32)Cars[loop].LastChecked > (UInt32)Cars[loop].CheckTime)
                     {
                         const CVector &NewPos = pVehicle->GetPosition();
                         DiffVec = NewPos - Cars[loop].LastPos;

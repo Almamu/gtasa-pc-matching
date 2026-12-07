@@ -71,7 +71,11 @@ void CSetPieces::Update()
 
 void CSetPiece::Update()
 {
-    if (LastActivationTime == 0 || CTimer::GetTimeInMilliseconds() > LastActivationTime + SETPIECE_REACTIVATE_TIME)
+    // A fix of PC's own (#4427, wrapA): PC tests only `now > LastActivationTime + SETPIECE_REACTIVATE_TIME`, so a set
+    // piece that went off before the clock wrapped past 2^32 ms (49.7 days) stayed off for 49.7 days. The clock's signed
+    // difference counts too; PC's own test still holds for a time far behind
+    if (LastActivationTime == 0 || CTimer::GetTimeInMilliseconds() > LastActivationTime + SETPIECE_REACTIVATE_TIME ||
+        (Int32)(CTimer::GetTimeInMilliseconds() - (LastActivationTime + SETPIECE_REACTIVATE_TIME)) > 0)
     {
         CAutomobile *pCar1, *pCar2;
         CCopPed *pCopPed1, *pCopPed2;
