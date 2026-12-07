@@ -963,6 +963,14 @@ software path), the banks' sample rates through `CAEStaticChannel::SetAudioData`
 48000 Hz stereo stream on its two 0x60000-byte slots, and `CAEStreamingChannel`'s play times, which the cutscenes and
 the radio follow. PC's bank and track loaders and its Vorbis decoder are generic code and read PC's data unchanged.
 
+- **In the background** (the window without the focus or minimised) the audio stops as on PC: `WM_ACTIVATE`'s
+  `PauseAllSounds` (the port's focus event, osw_linux.cpp) sets every channel's frequency to 0, and the stream thread
+  pauses the stream and services nothing while `IsForeground` is false (`CAEStreamThread::MainLoop`). The main loop
+  draws nothing and sleeps 100 ms a turn (WinMain's `Sleep(100)`), so the game uses next to no CPU. Quitting in the
+  background used to hang: `CAudioEngine::Shutdown` waited for an ambience track (an interior's, a club's) to stop,
+  which only the stream thread does, so a game closed from a task bar, killed from a terminal or ended with the
+  session spun on one core for ever. It only asks the track to stop there now (#4427, lifeA; PC's code has the same
+  wait).
 - **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
   buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
   the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.
