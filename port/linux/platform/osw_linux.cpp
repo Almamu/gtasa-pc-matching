@@ -465,9 +465,12 @@ extern "C" char **GetVideoModeStringArray_()
 // resize comes at the next message loop, and never while full screen, so the camera's resize is done here, as the
 // WM_SIZE would; a windowed resize event of the same size then changes nothing. Without it the front buffer kept the
 // old mode's size under a larger camera (#4637)
+static void SaveVideoModeSize(RwInt32 mode);  // below, with the start-up's selection
+
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
 {
     RwD3D9ChangeVideoMode(Mode);
+    SaveVideoModeSize(Mode);
     RwVideoMode vm;
     if (bRWInitialised && RwEngineGetVideoModeInfo(&vm, RwEngineGetCurrentVideoMode())) {
         RwRect rect = {0, 0, vm.width, vm.height};
@@ -528,6 +531,32 @@ RwInt32 dialogMode = -1;
 // back from it, since SaveSettings writes the controls too and before that they're still the defaults
 bool dialogModeToSave;
 
+// gta_sa.set keeps the menu's resolution as PC does, as a number in the mode list (m_PrefsResolution), and that list is
+// the display's: another display, another SDL or a PC's gta_sa.set (D3D9's list, with 16-bit modes) gives the number
+// another size or none. PC's psSelectDevice takes the number as it is. The ports keep the mode's size beside it in
+// settings.ini ([GTA:San Andreas] VideoMode, "<width>x<height>x<depth>"), written whenever a mode is set, and find the
+// number again by that size: the menu's own number while it's still that size, else the size's number in this list,
+// else none (800x600, as a first start). Without a saved size (no start of this build since) the number is taken as it is
+const char VIDEO_MODE_SETTING[] = "VideoMode";
+
+int SavedVideoMode(const PortVideoMode *modes, int numModes)
+{
+    const RwInt32 mode = FrontEndMenuManager.m_PrefsResolutionDisp;
+    char saved[32] = "";
+    int width, height, depth;
+    if (PortSettingsGetString(SETTINGS_SECTION, VIDEO_MODE_SETTING, saved, sizeof(saved)) &&
+        sscanf(saved, "%dx%dx%d", &width, &height, &depth) == 3) {
+        if (mode > 0 && mode < numModes && modes[mode].width == width && modes[mode].height == height &&
+            modes[mode].depth == depth)
+            return mode;
+        for (int i = 0; i < numModes; i++)
+            if (modes[i].width == width && modes[i].height == height && modes[i].depth == depth)
+                return i;
+        return -1;
+    }
+    return mode > 0 && mode < numModes ? mode : -1;
+}
+
 // a display's modes, labelled as Resolutions (osw.cpp) labels PC's, with the menu's resolution selected (else 800x600)
 void ListDialogModes(PortSelectionDialog *dialog)
 {
@@ -545,8 +574,9 @@ void ListDialogModes(PortSelectionDialog *dialog)
         if (modes[i].width == 800 && modes[i].height == 600 && dialog->mode == 0)
             dialog->mode = i;
     }
-    if (FrontEndMenuManager.m_PrefsResolutionDisp > 0 && FrontEndMenuManager.m_PrefsResolutionDisp < dialog->numModes)
-        dialog->mode = FrontEndMenuManager.m_PrefsResolutionDisp;
+    const int saved = SavedVideoMode(modes, dialog->numModes);
+    if (saved >= 0)
+        dialog->mode = saved;
 }
 
 }  // namespace
@@ -666,6 +696,17 @@ static void PortRendererStarted()
     PortSettingsSetString(SETTINGS_SECTION, "RendererStarting", "");
 }
 
+// the mode's size beside gta_sa.set's number for it (SavedVideoMode)
+static void SaveVideoModeSize(RwInt32 mode)
+{
+    RwVideoMode vm;
+    if (mode < 0 || mode >= RwEngineGetNumVideoModes() || !RwEngineGetVideoModeInfo(&vm, mode))
+        return;
+    char size[32];
+    snprintf(size, sizeof(size), "%dx%dx%d", vm.width, vm.height, vm.depth);
+    PortSettingsSetString(SETTINGS_SECTION, VIDEO_MODE_SETTING, size);
+}
+
 RwBool psSelectDevice()
 {
     RwVideoMode vm;
@@ -701,6 +742,7 @@ RwBool psSelectDevice()
     FrontEndMenuManager.CurrentOption = 0;
     if (!RwEngineSetVideoMode(GcurSelVM))
         return FALSE;
+    SaveVideoModeSize(GcurSelVM);
     if (vm.flags & rwVIDEOMODEEXCLUSIVE) {
         RsGlobal.screenWidth = vm.width;
         RsGlobal.screenHeight = vm.height;
