@@ -1092,7 +1092,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
 - **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
   `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
-  buttons from SDL's relative motion. The cooperative level is PC's: leaving the menu for the game in a full-screen
+  buttons from SDL's relative motion. The wheel turns as the device does, positive away from the player, as
+  DirectInput's count: SDL's wheel under the system's "natural" scrolling (macOS's default, a Wayland compositor's
+  setting), which comes reversed and marked `SDL_MOUSEWHEEL_FLIPPED`, is turned back (#4427). The cooperative level is PC's: leaving the menu for the game in a full-screen
   mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
   relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
   Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
@@ -1245,6 +1247,15 @@ language screen, in PC's order, under PC's English entry and above Back. The loc
 `gta_sa.set`'s saved language wins, as on PC. The German and French rules are PC's: French text sets
 `CLocalisation::SetFrenchGame` (as PC's menu does), German text plays the normal game, since PC's German game is
 chosen by `m_SystemLanguage`, which this exe never sets.
+
+The **keyboard's language** is another setting: PC takes it from the keyboard layout's language (`GetKeyboardLayout`,
+`m_PrefsKeyboardLanguage`), and it picks the default bindings (`InitDefaultControlConfiguration`: Z, Q, S, D to walk
+on a French layout, Z and Y swapped on a German one) and two key names. SDL names no
+layout, so the ports read it from the characters at four of a US keyboard's places (`PortWindowKeyboardLayout`): A at
+Q is French (AZERTY: French, Belgian), Z at Y is German with ß beside 0 (German, Austrian) or Swiss German (' there, ö
+at the semicolon), and Swiss French with é at the semicolon; ñ at the semicolon is Spanish, ò Italian, anything else
+English, as PC's other languages are. Canadian French looks like US English there, where Windows calls it French. The
+headless build, with no keyboard, takes the locale's (#4427).
 
 Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32-bit Windows release too):
 - `CText::Load` doesn't check that the language's file opened: a `gta_sa.set` saved in French, German or Italian

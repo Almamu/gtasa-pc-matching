@@ -1007,8 +1007,12 @@ bool PortWindowPollEvent(PortEvent *event)
             return true;
         }
         case SDL_MOUSEWHEEL:
-            // DirectInput's lZ is in WHEEL_DELTA units (120 a notch)
-            wheelSinceRead += sdl.wheel.y * 120;
+            // DirectInput's lZ is in WHEEL_DELTA units (120 a notch), and turns as the wheel does: positive away from the
+            // player. Under the system's "natural" scrolling (macOS's default, and a Wayland compositor's setting) SDL
+            // gives the content's direction instead, the wheel's reversed, and says so (SDL_MOUSEWHEEL_FLIPPED); the port
+            // turned it into a notch the other way, so the weapon, the sniper's zoom, the radio and the map's zoom went
+            // backwards. The wheel's own direction, as DirectInput reads it (#4427)
+            wheelSinceRead += (sdl.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -sdl.wheel.y : sdl.wheel.y) * 120;
             break;
         // hot-plug (#4641): a pad offered to the game was unplugged, or a game controller that isn't one yet was
         // plugged in (SDL also sends these for the devices there at start, which are pads already)
@@ -1214,6 +1218,42 @@ bool PortWindowIsShiftDown(bool right)
 {
     const Uint8 *keys = SDL_GetKeyboardState(NULL);
     return keys[right ? SDL_SCANCODE_RSHIFT : SDL_SCANCODE_LSHIFT] != 0;
+}
+
+// The layouts PC's defaults are written for, told apart by the characters at four of a US keyboard's places: Q, Y, the
+// minus beside 0 and the semicolon (an X server's, Wayland's and macOS's layouts alike):
+// - AZERTY, French and Belgian: A where US has Q;
+// - QWERTZ (Z where US has Y): German and Austrian with their ß beside 0, Swiss German with ' there and ö at the
+//   semicolon, Swiss French with ' there and é at the semicolon (Windows' Swiss French is LANG_FRENCH); other QWERTZ
+//   layouts (Czech, Hungarian...) are their own languages on PC, so English's defaults;
+// - Spanish (Spain's and Latin America's) with ñ at the semicolon, Italian with ò.
+// A layout of another language with the same keys there gives English's defaults (Canadian French, which Windows calls
+// LANG_FRENCH, looks like US English's here)
+PortKeyboardLayout PortWindowKeyboardLayout()
+{
+    if (!SDL_WasInit(SDL_INIT_VIDEO))
+        return PORT_LAYOUT_UNKNOWN;
+    SDL_Keycode q = SDL_GetKeyFromScancode(SDL_SCANCODE_Q);
+    SDL_Keycode y = SDL_GetKeyFromScancode(SDL_SCANCODE_Y);
+    SDL_Keycode minus = SDL_GetKeyFromScancode(SDL_SCANCODE_MINUS);
+    SDL_Keycode semicolon = SDL_GetKeyFromScancode(SDL_SCANCODE_SEMICOLON);
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "SDL2: keyboard layout's Q, Y, minus and semicolon: 0x%x 0x%x 0x%x 0x%x\n", (unsigned)q,
+                (unsigned)y, (unsigned)minus, (unsigned)semicolon);
+    if (q == SDLK_a)
+        return PORT_LAYOUT_FRENCH;
+    if (y == SDLK_z) {
+        if (minus == 0xdf || (minus == SDLK_QUOTE && semicolon == 0xf6))
+            return PORT_LAYOUT_GERMAN;
+        if (minus == SDLK_QUOTE && semicolon == 0xe9)
+            return PORT_LAYOUT_FRENCH;
+        return PORT_LAYOUT_OTHER;
+    }
+    if (semicolon == 0xf1)
+        return PORT_LAYOUT_SPANISH;
+    if (semicolon == 0xf2)
+        return PORT_LAYOUT_ITALIAN;
+    return PORT_LAYOUT_OTHER;
 }
 
 void PortWindowSwap(bool vsync)
