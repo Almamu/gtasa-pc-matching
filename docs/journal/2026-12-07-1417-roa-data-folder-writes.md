@@ -25,7 +25,8 @@ run put `gta_sa.set` and `stats.html` into the real install. On PC it's the same
 User Files" can't be made. A cancelled user-tracks scan (`CancelScan`) deletes `sa-ufiles.dat` and `sa-utrax.dat` the
 same way. The saves (full paths), the scan's own files (full paths since #5467) and the port's files (settings.ini,
 data-folder, the hang watchdog's reports, the Vulkan caches) never went there. The saving of a replay crashed when
-`replay.rep` couldn't be opened; that's a separate fix.
+`replay.rep` couldn't be opened (a read-only user folder too): repA's #5516 fixes that, and the change here makes
+`SaveReplayToHD` return before its open when the user folder isn't current, so it doesn't depend on it.
 
 **Decided.** `SetDirMyDocuments` returns whether the user folder is the current one, and `SaveSettings`,
 `SaveStatsToFile`, `SaveReplayToHD`, the gallery's photo and `CancelScan` write or delete nothing when it isn't. The
@@ -33,4 +34,5 @@ readers after it (`gta_sa.set`, the mission packs, `sa-utrax.dat`) are left as P
 changes nothing there. On the ports, `PortUserDirectory` says once on stderr when the user folder can't be made or
 written. Windows keeps PC's "data" fallback for a documents folder the registry doesn't give.
 
-**Next.** The replay's crash on a file that can't be written.
+**Next.** The test variables' files (`GTASA_PORT_SCREENSHOT`, `GTASA_PORT_VULKAN_SHADER_LOG`,
+`GTASA_PORT_SELECT_SHOT`): a relative name is the data folder's, which a read-only one can't take.
