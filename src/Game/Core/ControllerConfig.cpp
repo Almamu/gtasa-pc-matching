@@ -153,6 +153,23 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
                                sizeof(CControllerConfig));
             }
         }
+
+        // PC took each binding as the file has it, and checks only the action numbers above. A damaged gta_sa.set
+        // with a key above 0x7fffffff crashed every start (GetIsKeyboardKeyDown reads kAscii below the array): a key,
+        // button or order that its way of control can't have is left unbound
+        for (ControlNum = KEYBOARD; ControlNum < MAX_WAYS_OF_CONTROL; ControlNum++)
+        {
+            const UInt32 Highest = ControlNum == MOUSE       ? (UInt32)SECOND_MS_X_BUTTON
+                                   : ControlNum == JOY_STICK ? (UInt32)JOYBUTTON_SIXTEEN
+                                                             : (UInt32)rsNULL;
+            for (ControllerAction = 0; ControllerAction < NUM_OF_CONTROLLER_ACTIONS; ControllerAction++)
+            {
+                const CControllerConfig &Config = ControlsManager.ConfigurationForAction[ControllerAction][ControlNum];
+                if (Config.m_uiActionInitiator > Highest || (UInt32)Config.m_uiSetOrder > (UInt32)FOURTH)
+                    ControlsManager.ClearSettingsAssociatedWithAction((e_ControllerAction)ControllerAction,
+                                                                      (eControllerType)ControlNum);
+            }
+        }
     }
 
     return true;
