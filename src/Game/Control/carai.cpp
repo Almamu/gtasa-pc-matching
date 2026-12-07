@@ -64,6 +64,32 @@ float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
     return pVehicle->AutoPilot.AISwitchToStraightLineDistance + CARAI_SWITCH_DIST_FAR_MARGIN;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A police car ramming or blocking
+// the player (MISSION_RAMPLAYER_CLOSE and MISSION_BLOCKPLAYER_CLOSE here, CCarCtrl's blocking car) counts how long
+// he has been stopped in GetOutOfCarTimer, and its crew gets out to arrest him once it passes 2500. PC adds the time
+// step times 1000/60 a frame to the 16-bit counter, which drops the fraction each frame: 33 a frame at 25 fps, 27 at
+// 30, 2 at 300, and nothing at all from about 834 fps, where a frame's share is under one. So the crew got out after
+// 3.0 s at 25 fps and 3.1 at 30, but 4.2 at 300, and never above 834 fps: the cops sat in their cars by a stopped
+// player for good. Here a frame shorter than a 30 fps frame adds its share of the game clock's milliseconds
+// (CARAI_OUT_OF_CAR_TIMER_MS_NUM / _DEN of them, PC's 1000/60 a time step), shared out as the clock passes them, so
+// the timer keeps the clock's time and the crew gets out after 3.0 s. At 25 and 30 fps nothing changes
+UInt16 CarAIGetOutOfCarTimerAfterFrame(UInt16 timer)
+{
+    if (CTimer::GetTimeStep() >= CARAI_OUT_OF_CAR_TIMER_PC_TIME_STEP)
+#if defined(GTA_PORT)
+        return (UInt16)ClFtol(timer + CTimer::GetTimeStep() * (1000.0f / 60.0f));
+#else
+        return timer + CTimer::GetTimeStep() * (1000.0f / 60.0f);
+#endif
+
+    Int64 now = CTimer::GetTimeInMilliseconds();
+    Int64 previous = CTimer::GetPreviousTimeInMilliseconds();
+    return (UInt16)(timer + now * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN -
+                    previous * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN);
+}
+#endif
+
 void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
 {
     if (pVehicle->GetIsLawEnforcer())
@@ -782,7 +808,10 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_RAM_PLAYER_STOPPED_SPEED)
-#if defined(GTA_PORT)
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956): CarAIGetOutOfCarTimerAfterFrame
+                    pVehicle->GetOutOfCarTimer = CarAIGetOutOfCarTimerAfterFrame(pVehicle->GetOutOfCarTimer);
+#elif defined(GTA_PORT)
                     // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); the timer wraps past
                     // 65535
                     pVehicle->GetOutOfCarTimer =
@@ -848,7 +877,10 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             {
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_BLOCK_PLAYER_STOPPED_SPEED)
-#if defined(GTA_PORT)
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956): CarAIGetOutOfCarTimerAfterFrame
+                    pVehicle->GetOutOfCarTimer = CarAIGetOutOfCarTimerAfterFrame(pVehicle->GetOutOfCarTimer);
+#elif defined(GTA_PORT)
                     // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); the timer wraps past
                     // 65535
                     pVehicle->GetOutOfCarTimer =
