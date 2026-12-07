@@ -1360,6 +1360,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
   spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
   through as they are.
+- **Matches kept** (#4427, hitchA). A path whose case differs from the disk's is matched one folder at a time, each a
+  directory listing, and the game asks for some of them over and over: with the frame limit off or above 30,
+  `FrameLimitInUse`'s `IsBeatInfoPresent` reads the playing stream's track header twice a frame
+  (`AUDIO\STREAMS\AMBIENCE` and the like, on disk `audio/streams/`: six listings a frame, 57 us), and `CFileMgr::SetDir`
+  goes into `DATA`, `TEXT` or `data\decision\allowed` for each load. `ResolvePath` keeps what each such path (a
+  relative one with the current folder) was found as, and gives it again after one `access()`; a file that's gone is
+  matched again, and a path that wasn't found isn't kept. A path that's on disk as spelled returns before the cache, and
+  a kept match follows the walk's rule for the user's own names (above: a component on disk as spelled first): it's
+  dropped once a component the game spelled otherwise appears as spelled (`Saves` made beside `saves`).
 
 ### Packaging: the data folder can be read-only
 
