@@ -61,6 +61,14 @@ static DWORD WINAPI ShortThread(LPVOID parameter)
     return 0;
 }
 
+// runs until *parameter is set
+static DWORD WINAPI WaitingThread(LPVOID parameter)
+{
+    while (!*(volatile int *)parameter)
+        Sleep(1);
+    return 0;
+}
+
 // the process's mapped size in KB (/proc/self/status VmSize)
 static long MappedKb()
 {
@@ -116,6 +124,16 @@ static void CheckThreads()
     for (int i = 0; i < 1000 && ran < 66; i++)
         Sleep(10);
     CHECK(ran == 66);
+
+    // a wait with a time limit (#4427, lifeB: the game's end waiting for a stopped user track scan) ends after it
+    // while the thread runs, and at once when it has ended
+    volatile int go = 0;
+    HANDLE waiting = CreateThread(NULL, 0, WaitingThread, (LPVOID)&go, 0, NULL);
+    CHECK(WaitForSingleObject(waiting, 50) == WAIT_TIMEOUT);
+    go = 1;
+    CHECK(WaitForSingleObject(waiting, 5000) == WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(waiting, 0) == WAIT_OBJECT_0);
+    CHECK(CloseHandle(waiting));
 }
 
 int main()

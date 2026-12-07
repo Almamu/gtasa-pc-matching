@@ -114,6 +114,45 @@ static char *UserFilePath(const char *pName)
     return pPath;
 }
 
+// A fix of PC's own bug (#4427). PC's scan wrote sa-ufiles.dat and then sa-utrax.dat straight over the last scan's,
+// and nothing stopped it when the game quit. A quit in the middle of it (the menu's Quit after leaving the scan's
+// screen, the window closed, a logout's SIGTERM; or the game killed or crashing) left sa-ufiles.dat cut short beside
+// the last scan's sa-utrax.dat, whose tracks past its end were read as garbage paths and never played, until the next
+// scan. Here the scan writes both to files of their own beside them, which replace them only once both are whole, and
+// the game's end stops a scan still running and waits a moment for its thread (Func4f2fb0). A stopped scan leaves the
+// last one's files as they were. The files are PC's, byte for byte
+static volatile bool gbStopScan;  // the fix's own
+#define USER_TRACKS_SCAN_STOP_WAIT 5000  // the fix's own: how long the game's end waits for a stopped scan, in ms
+
+// the fix's own: the last scan's files replaced by the new, whole ones, or (whole false) the new ones thrown away. The
+// old sa-utrax.dat goes first, so that a stop between the two moves leaves no tracks rather than its tracks over the
+// new sa-ufiles.dat
+static bool ReplaceScanFiles(bool whole)
+{
+    char *pFiles = UserFilePath("sa-ufiles.dat");
+    char *pFilesTemp = UserFilePath("sa-ufiles.dat.tmp");
+    char *pTracks = UserFilePath("sa-utrax.dat");
+    char *pTracksTemp = UserFilePath("sa-utrax.dat.tmp");
+    bool bReplaced = false;
+
+    if (whole)
+    {
+        DeleteFileA(pTracks);
+        bReplaced = MoveFileExA(pFilesTemp, pFiles, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) &&
+                    MoveFileExA(pTracksTemp, pTracks, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    }
+    if (!bReplaced)
+    {
+        DeleteFileA(pFilesTemp);
+        DeleteFileA(pTracksTemp);
+    }
+    delete[] pFiles;
+    delete[] pFilesTemp;
+    delete[] pTracks;
+    delete[] pTracksTemp;
+    return bReplaced;
+}
+
 CUserTracksStuff::CUserTracksStuff()
 {
     m_pTrackInfo = NULL;
@@ -132,6 +171,12 @@ CUserTracksStuff::~CUserTracksStuff()
 // AudioEngine's Shutdown calls it
 void CUserTracksStuff::Func4f2fb0()
 {
+    // the fix's (see gbStopScan): a scan still running stops at its next file, and the game waits for its thread
+    if (m_nScanState == USER_TRACKS_SCAN_RUNNING)
+    {
+        gbStopScan = true;
+        WaitForSingleObject(m_hThread, USER_TRACKS_SCAN_STOP_WAIT);
+    }
     if (m_bTracksLoaded && m_pTrackInfo)
         CMemoryMgr::Free(m_pTrackInfo);
     unloadWmvcore();
@@ -464,7 +509,7 @@ Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo 
             numTracks++;
             *pOffset += length;
         }
-    } while (FindNextFileA(hFind, &FindData));
+    } while (!gbStopScan && FindNextFileA(hFind, &FindData));  // the fix's stop (see gbStopScan)
     FindClose(hFind);
     }
     return numTracks;
@@ -480,8 +525,9 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     std::vector<tUserTrackInfo *> tracks;
 
     // this thread's files and folder by their full paths, without moving the current folder (see UserFilesFolder). The
-    // folder's path is PC's, separators and all, so sa-ufiles.dat holds the same paths
-    char *pFilesPath = UserFilePath("sa-ufiles.dat");
+    // folder's path is PC's, separators and all, so sa-ufiles.dat holds the same paths. Both files are written beside
+    // the last scan's, which they replace once both are whole (see gbStopScan)
+    char *pFilesPath = UserFilePath("sa-ufiles.dat.tmp");
     s_native file = CFileMgr::OpenFile(pFilesPath, "wb");
     delete[] pFilesPath;
 
@@ -495,19 +541,26 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     Int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
     delete[] pPath;
     CFileMgr::CloseFile(file);
-    pFilesPath = UserFilePath("sa-utrax.dat");
-    file = CFileMgr::OpenFile(pFilesPath, "wb");
+    pFilesPath = UserFilePath("sa-utrax.dat.tmp");
+    file = gbStopScan ? 0 : CFileMgr::OpenFile(pFilesPath, "wb");
     delete[] pFilesPath;
-    if (numTracks == 1)
-        CFileMgr::Write(file, (char *)tracks[0], sizeof(tUserTrackInfo));
-    for (UInt32 i = 0; i < tracks.size(); i++)
+    if (file)
     {
-        CFileMgr::Write(file, (char *)tracks[i], sizeof(tUserTrackInfo));
-        delete tracks[i];
+        if (numTracks == 1)
+            CFileMgr::Write(file, (char *)tracks[0], sizeof(tUserTrackInfo));
+        for (UInt32 i = 0; i < tracks.size(); i++)
+            CFileMgr::Write(file, (char *)tracks[i], sizeof(tUserTrackInfo));
+        CFileMgr::CloseFile(file);
     }
-    CFileMgr::CloseFile(file);
-    FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
-    pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
+    for (UInt32 i = 0; i < tracks.size(); i++)
+        delete tracks[i];
+    if (ReplaceScanFiles(file && !gbStopScan))
+    {
+        FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
+        pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
+    }
+    else
+        pUserTracks->m_nScanState = USER_TRACKS_SCAN_FAILED;
     CoUninitialize();
     return 0;
 }
