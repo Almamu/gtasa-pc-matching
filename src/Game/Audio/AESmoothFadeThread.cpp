@@ -23,6 +23,20 @@
 #define AE_FADE_ACQUIRE() __atomic_thread_fence(__ATOMIC_ACQUIRE)
 #endif
 
+// A fix of PC's own race (#4427, tsanA). PC's fade thread ends and steps requests while the game's thread and the
+// stream thread make, change and cancel them (RequestFade, SetBufferVolume, CancelFade), with no lock between any of
+// the three:
+// - a request moved on to a stop (RequestFade on a slot already fading that buffer) while the fade thread was ending it
+//   lost the stop, as the thread had read the old shouldStop; if its ACTIVE landed after the thread's IDLE, the slot
+//   stayed ACTIVE with a NULL source for good;
+// - a cancel landing while the thread ended a stopping request let that Stop come after the caller's own Stop and Play
+//   (CAEStreamingChannel::Play restarting a stopping stream), stopping the new track;
+// - a step's SetVolume could land after SetBufferVolume's;
+// - two threads' requests could take the same free slot, one overwriting the other (its AddRef leaked).
+// The fade thread's pass and every look at the requests now hold this lock, taken for microseconds. It's set up with
+// the object, as SetBufferVolume is called before Initialise
+static CRITICAL_SECTION FadeRequestsLock;
+
 CAESmoothFadeThread::CAESmoothFadeThread()
     : m_Thread(INVALID_HANDLE_VALUE),
       unk_4(0),
@@ -33,6 +47,7 @@ CAESmoothFadeThread::CAESmoothFadeThread()
 {
     m_currentTime = 0;
     m_nSmoothFades = 0;
+    InitializeCriticalSection(&FadeRequestsLock);
 }
 
 CAESmoothFadeThread::~CAESmoothFadeThread()
@@ -69,11 +84,13 @@ void CAESmoothFadeThread::CancelFade(IDirectSoundBuffer *oalSource)
     if (m_bSmoothFadesDisabled)
         return;
 
+    EnterCriticalSection(&FadeRequestsLock);
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
             m_fadeRequests[i].state = AE_FADE_STATE_CANCELLED;
     }
+    LeaveCriticalSection(&FadeRequestsLock);
 }
 
 // volDiff's difference is bracketed: without the brackets cl stores it right after the switch's first compare, where
@@ -106,6 +123,7 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         return true;
     }
 
+    EnterCriticalSection(&FadeRequestsLock);
     for (int i = 0; i < m_nSmoothFades; i++)
     {
         if (m_fadeRequests[i].state == AE_FADE_STATE_IDLE)
@@ -136,7 +154,10 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         if (m_fadeRequests[slot].state == AE_FADE_STATE_ACTIVE)
         {
             if (m_fadeRequests[slot].shouldStop)
+            {
+                LeaveCriticalSection(&FadeRequestsLock);
                 return true;
+            }
         }
         else
         {
@@ -175,22 +196,25 @@ bool CAESmoothFadeThread::RequestFade(IDirectSoundBuffer *oalSource, float finis
         m_fadeRequests[slot].state = AE_FADE_STATE_ACTIVE;
     }
 
+    LeaveCriticalSection(&FadeRequestsLock);
     return foundSlot;
 }
 
 void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer *oalSource, float volume)
 {
+    EnterCriticalSection(&FadeRequestsLock);
     if (!m_bSmoothFadesDisabled)
     {
         for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
         {
             if (m_fadeRequests[i].state == AE_FADE_STATE_ACTIVE && m_fadeRequests[i].oalSource == oalSource)
             {
-                if (m_fadeRequests[i].shouldStop)
+                if (m_fadeRequests[i].shouldStop || volume == m_fadeRequests[i].finishVol ||
+                    CMaths::Eq(m_fadeRequests[i].finishVol, volume, 0.01f))
+                {
+                    LeaveCriticalSection(&FadeRequestsLock);
                     return;
-
-                if (volume == m_fadeRequests[i].finishVol || CMaths::Eq(m_fadeRequests[i].finishVol, volume, 0.01f))
-                    return;
+                }
 
                 m_fadeRequests[i].state = AE_FADE_STATE_CANCELLED;
                 break;
@@ -199,6 +223,7 @@ void CAESmoothFadeThread::SetBufferVolume(IDirectSoundBuffer *oalSource, float v
     }
 
     oalSource->SetVolume((LONG)(volume * 100.0f));
+    LeaveCriticalSection(&FadeRequestsLock);
 }
 
 void CAESmoothFadeThread::Service()
@@ -206,6 +231,7 @@ void CAESmoothFadeThread::Service()
     float currentVol;
     LONG volume = 0;
 
+    EnterCriticalSection(&FadeRequestsLock);
     m_currentTime = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
@@ -271,6 +297,7 @@ void CAESmoothFadeThread::Service()
             m_fadeRequests[i].state = AE_FADE_STATE_IDLE;
         }
     }
+    LeaveCriticalSection(&FadeRequestsLock);
 }
 
 DWORD CAESmoothFadeThread::SmoothFadeProc(LPVOID param)
