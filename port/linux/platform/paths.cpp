@@ -256,8 +256,25 @@ const char *PortGameUserDirectory()
     return folder.c_str();
 }
 
+const char *PortStartDirectory()
+{
+    static std::string folder;
+    if (folder.empty())
+        folder = CurrentDirectory();
+    return folder.c_str();
+}
+
+std::string PortStartPath(const char *name)
+{
+    if (name[0] == '/')
+        return name;
+    return std::string(PortStartDirectory()) + "/" + name;
+}
+
 bool PortSelectDataDirectory(int *argc, char **argv)
 {
+    // the starting folder, before the data folder is changed to (PortStartDirectory)
+    PortStartDirectory();
     // the user folder first: a relative $GTASA_USER_DIR is the starting folder's
     PortUserDirectory();
 

@@ -280,6 +280,10 @@ def build(args):
     folders = [path_of(folder) for folder in project.split_list(definitions.get("AdditionalLibraryDirectories", ""))]
     libraries = project.split_list(definitions.get("AdditionalDependencies", "")) + DEFAULT_LIBRARIES
     delayed = project.split_list(definitions.get("DelayLoadDLLs", ""))
+    # the project's manifest files (Visual Studio's Manifest AdditionalManifestFiles: gta_sa.manifest, the UTF-8 code
+    # page), merged by link into the one it embeds with its own UAC part
+    manifests = [path_of(path) for path in project.split_list(
+        projects["gtasa"].definitions.get("Manifest", {}).get("AdditionalManifestFiles", ""))]
     exe = os.path.join(output, "gta_sa.exe")
     flags = ["/NOLOGO", f"/MACHINE:{'X64' if arch == 'x64' else 'X86'}", "/SUBSYSTEM:WINDOWS", "/INCREMENTAL:NO",
              "/OPT:REF", "/OPT:ICF", "/DYNAMICBASE", "/NXCOMPAT", "/DEBUG:FULL", f"/PDB:{exe[:-4]}.pdb",
@@ -287,10 +291,12 @@ def build(args):
     if arch == "x86":
         flags += ["/SAFESEH:NO", "/LARGEADDRESSAWARE"]
     flags += [f"/LIBPATH:{folder}" for folder in folders] + [f"/DELAYLOAD:{name}" for name in delayed]
+    flags += ["/MANIFEST:EMBED"] + [f"/MANIFESTINPUT:{path}" for path in manifests]
     rsp = os.path.join(output, "link.rsp")
     with open(rsp, "w", encoding="utf-8", newline="\r\n") as f:
         quoted = [f'{flag.split(":", 1)[0]}:"{flag.split(":", 1)[1]}"'
-                  if flag.startswith(("/OUT:", "/MAP:", "/PDB:", "/LIBPATH:")) else flag for flag in flags]
+                  if flag.startswith(("/OUT:", "/MAP:", "/PDB:", "/LIBPATH:", "/MANIFESTINPUT:"))
+                  else flag for flag in flags]
         f.write("\n".join(quoted + [f'"{path}"' for path in objects] + libraries) + "\n")
     result = toolchain.run("link", ["@" + rsp])
     log = result.stdout + result.stderr
