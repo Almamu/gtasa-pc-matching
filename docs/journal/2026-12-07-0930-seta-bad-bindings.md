@@ -16,8 +16,9 @@ out-of-range menu value loads it and plays into a game.
 
 One case crashed. `CControllerConfigManager::LoadSettings` checks only the action numbers, and takes each binding as
 the file has it. One keyboard binding of 0xe45e0055 (any value from 0x80000000 that lands outside mapped memory) made
-`GetIsKeyboardKeyDown` read `kAscii` 470 MB below the array. That crashed every start in game state 2, before the menu
-where the binding could be changed: signal 11 on i386 and x86-64, both on PC's code. 255 random bindings did the same.
+`GetIsKeyboardKeyDown` read `kAscii` some 460 MB below the array. That crashed every start in game state 2, before the
+menu where the binding could be changed: signal 11 on i386 and x86-64, both on PC's code. A file with all 236 bindings
+random (107 of them at 0x80000000 or above) did the same.
 
 **Fixed** (`ControllerConfig.cpp`, plain code): after the bindings are read, any whose key, button or order its way of
 control can't have is cleared, as `ClearSettingsAssociatedWithAction` clears it. The limits are: keys up to `rsNULL`,
