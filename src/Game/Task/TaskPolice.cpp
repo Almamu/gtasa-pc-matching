@@ -906,7 +906,12 @@ bool CTaskComplexKillCriminal::MakeAbortable(CPed *pPed, const int iPriority, co
                 if (pEvent->GetSourceEntity() && pEvent->GetSourceEntity()->GetType() == ENTITY_TYPE_PED &&
                     !((CPed *)pEvent->GetSourceEntity())->IsPlayer() && m_pCopPed)
                 {
-                    if (m_pCopPed->AddCriminalToKill((CPed *)pEvent->GetSourceEntity()) &&
+                    // A fix of PC's own (#4427, the wiki's Fixes page). AddCriminalToKill gives the criminal's slot (0
+                    // to 4) or -1 when it won't take him (a mission ped, a cop, medic or firefighter, a dead ped, or
+                    // all 5 slots taken), and PC, as Android, tested it as a bool: a refused ped counted as taken, so
+                    // ChangeTarget could abort the cop's attack on foot before finding the ped wasn't one of his
+                    // criminals, and one taken into slot 0 counted as refused, so the cop didn't turn on him
+                    if (m_pCopPed->AddCriminalToKill((CPed *)pEvent->GetSourceEntity()) >= 0 &&
                         (iEvent == CEventTypes::EVENT_DAMAGE || iEvent == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON))
                     {
                         if (m_pCriminal)
