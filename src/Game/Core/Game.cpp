@@ -259,6 +259,25 @@ void CGame::ReInitGameObjectVariables()
     CStats::m_MaxHealthCounter = 0;
     CStats::m_AddToHealthCounter = 0;
 #endif
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). A mission's script switches these, and only
+    // CMissionCleanup::Process, at the mission's end, puts them back. A load or a New Game chosen from the pause menu
+    // while a mission runs ends its script without that cleanup (CTheScripts::Init only empties the list), and nothing
+    // here, in ShutDownForRestart or in the save sets them, so the next game kept them until a mission of its own
+    // ended: CRASH4's gang war training and gang wars on missions, MAF4's military zones with no wanted level, no
+    // ambient crime after MUSIC3, MUSIC5, SWEET1B or TWAR7, no remote detonation after ZERO2 or ZERO4, and the SAM
+    // sites and the pause menu in widescreen as a mission left them. Android saves the two gang war flags in its gang
+    // war block, where PC's has no room, so each game starts with the values a new process has (the cleanup's)
+    CGangWars::bTrainingMission = false;
+    CGangWars::bCanTriggerGangWarWhenOnAMission = false;
+    CCullZones::bMilitaryZonesDisabled = false;
+    g_LoadMonitor.EnableAmbientCrime();
+    CVehicle::bDisableRemoteDetonation = false;
+    CVehicle::bDisableRemoteDetonationOnContact = false;
+    CObject::bArea51SamSiteDisabled = false;
+    CObject::bAircraftCarrierSamSiteDisabled = true;
+    FrontEndMenuManager.bPauseWhenInWidescreen = false;
+#endif
 
     TheCamera.Init();
 
