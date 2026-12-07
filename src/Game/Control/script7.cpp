@@ -966,7 +966,12 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
     case COMMAND_FIRE_HUNTER_GUN:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        if (CTimer::GetTimeInMilliseconds() > pVehicle->TimeOfLastShotFired + 150)
+        // A fix of PC's own (#4427, wrapA): PC tests only `now > TimeOfLastShotFired + 150`, so a Hunter that had fired
+        // before the clock wrapped past 2^32 ms (49.7 days) couldn't fire again for 49.7 days. The clock's signed
+        // difference counts too (TimeOfLastShotFired can be ahead, FireFixedMachineGuns' reload); PC's own test still
+        // holds for a vehicle's 0
+        if (CTimer::GetTimeInMilliseconds() > pVehicle->TimeOfLastShotFired + 150 ||
+            (Int32)(CTimer::GetTimeInMilliseconds() - (pVehicle->TimeOfLastShotFired + 150)) > 0)
         {
             CWeapon tempWeapon(WEAPONTYPE_MINIGUN, 5000);
             CVector vecFirePos = CAutomobile::vecHunterGunPos;

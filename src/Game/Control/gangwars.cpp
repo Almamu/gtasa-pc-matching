@@ -270,7 +270,11 @@ void CGangWars::Update()
         }
         break;
     case GW_CLEARINGSTREETS:
-        if (CTimer::GetTimeInMilliseconds() > TimeStarted + GANGWAR_WAVE_DELAY)
+        // A fix of PC's own (#4427, wrapA): PC tests `now > TimeStarted + GANGWAR_WAVE_DELAY`. TimeStarted is saved,
+        // and the clock wraps to 0 after 2^32 ms (49.7 days) or starts again from 1 when a save's is over 4140000000
+        // (savegame_overlay.cpp), so a war waiting then stalled for 49.7 days (or the next wave came at once when the
+        // sum came out past the wrap). The time since TimeStarted, an unsigned difference, is PC's answer otherwise
+        if (CTimer::GetTimeInMilliseconds() - TimeStarted > GANGWAR_WAVE_DELAY)
         {
             if (CreateAttackWave(MAX(0, WarFerocity), 0))
             {
@@ -299,7 +303,8 @@ void CGangWars::Update()
         }
         break;
     case GW_WAIT_FOR_WAVE2:
-        if (CTimer::GetTimeInMilliseconds() > TimeStarted + GANGWAR_WAVE_DELAY)
+        // PC: `now > TimeStarted + GANGWAR_WAVE_DELAY`, as above (#4427)
+        if (CTimer::GetTimeInMilliseconds() - TimeStarted > GANGWAR_WAVE_DELAY)
         {
             if (CreateAttackWave(MAX(0, WarFerocity + 1), 1))
             {
@@ -328,7 +333,8 @@ void CGangWars::Update()
         }
         break;
     case GW_WAIT_FOR_WAVE3:
-        if (CTimer::GetTimeInMilliseconds() > TimeStarted + GANGWAR_WAVE_DELAY)
+        // PC: `now > TimeStarted + GANGWAR_WAVE_DELAY`, as above (#4427)
+        if (CTimer::GetTimeInMilliseconds() - TimeStarted > GANGWAR_WAVE_DELAY)
         {
             if (CreateAttackWave(MAX(0, WarFerocity + 2), 2))
             {
