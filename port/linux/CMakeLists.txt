@@ -175,6 +175,21 @@ if(GTASA_PORT_SANITIZE)
   target_link_options(gtasa_port_flags INTERFACE ${GTASA_SANITIZE_OPTIONS})
   message(STATUS "Linux port: AddressSanitizer and UndefinedBehaviorSanitizer")
 endif()
+# GTASA_PORT_TSAN: clang's ThreadSanitizer on everything the port compiles, for a test build in a folder of its own
+# (docs/linux-port.md#sanitizers); off by default, 64-bit only (-DGTASA_PORT_ARCH=x86_64 or aarch64), and not with
+# GTASA_PORT_SANITIZE. Run it with port/linux/tests/tsan.supp, the races looked at and found harmless
+option(GTASA_PORT_TSAN "Build with ThreadSanitizer (a 64-bit test build)" OFF)
+if(GTASA_PORT_TSAN)
+  if(GTASA_PORT_SANITIZE)
+    message(FATAL_ERROR "GTASA_PORT_TSAN and GTASA_PORT_SANITIZE can't be on together")
+  endif()
+  if(GTASA_PORT_ARCH STREQUAL "i386")
+    message(FATAL_ERROR "GTASA_PORT_TSAN needs a 64-bit build (-DGTASA_PORT_ARCH=x86_64 or aarch64)")
+  endif()
+  target_compile_options(gtasa_port_flags INTERFACE -fsanitize=thread -fno-omit-frame-pointer)
+  target_link_options(gtasa_port_flags INTERFACE -fsanitize=thread)
+  message(STATUS "Linux port: ThreadSanitizer")
+endif()
 # macOS: PLATFORM_LINUX names the shared POSIX layer (src/'s few tests of it mean "a port, no DirectX SDK"), and
 # PLATFORM_MACOS the Apple parts on top (docs/macos-port.md#platform-layer)
 if(APPLE)
