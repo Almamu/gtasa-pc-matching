@@ -35,12 +35,12 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\libjpeg\</IntDir>
-    <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
+    <IncludePath>$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\libjpeg\</IntDir>
-    <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
+    <IncludePath>$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <ClCompile>

@@ -281,8 +281,8 @@ nix-shell nix/linux-port-shell.nix --arg withXvfb true \
   --run 'python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed'
 ```
 
-It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). The RenderWare 3.6 SDK headers come
-from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: built with the x86-64 glibc headers and
+It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). RenderWare's public headers are
+`src/RenderWare/include`'s ([renderware-headers.md](renderware-headers.md); `GTASA_RW_INCLUDE` to take others). Phase 1 was measured without the nix shell: built with the x86-64 glibc headers and
 linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
 fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
 pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
@@ -2387,8 +2387,9 @@ Grove Street at 1.8 fps (lavapipe under qemu) for 15 minutes with no crash.
 
 `.github/workflows/linux-port.yml` (#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
 `nix/linux-port-shell.nix` or the workflow, and by hand (`workflow_dispatch`), on `ubuntu-24.04`. It's separate from
-`verify.yml`, whose `gates` stays the one required check. No secrets and no game files: the SDK headers (RenderWare,
-EAX 4.0, DirectX) come from the public toolchain zip, checked against `tools/deps-zip.sha256`.
+`verify.yml`, whose `gates` stays the one required check. No secrets, no game files and no SDK: RenderWare's
+headers are `src/RenderWare/include`'s, and the DirectX names the game's units use are the port's stand-ins
+(`port/linux/include`).
 
 - `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
   (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
@@ -2656,7 +2657,7 @@ shell's binary cache, none of them in the tree.
 | a movie decoder for MPEG-1 (`movies/Logo.mpg`, `GTAtitles.mpg`): pl_mpeg (one header), or FFmpeg's libavcodec/libavformat | osw.cpp's DirectShow movies | no (`AND_PlayMovie`; its Linux port stubs it) | pl_mpeg MIT, vendored; FFmpeg LGPL-2.1+ | pl_mpeg: none needed; FFmpeg `libavcodec-dev:i386` (Debian), `lib32-ffmpeg` (Arch) |
 | (optional) mpg123 or dr_mp3 | MP3 user tracks, in place of QuickTime | yes (mpg123 1.13.3) | LGPL-2.1 / public domain | `libmpg123-dev:i386`, `lib32-mpg123` |
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
-| RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
+| RenderWare 3.6's public headers | rwcore.h, rpworld.h ... | its own RWMBR headers | sa_modern's own (`src/RenderWare/include`, since 2026-12-07; the SDK's before) | none: in the tree |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
 | Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev:i386` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
 | (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |

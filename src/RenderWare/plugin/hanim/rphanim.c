@@ -3,7 +3,7 @@
 
 #include <rwcore.h>
 #include <rpworld.h>
-#include "RenderWare/tool/anim/rtanim.h"
+#include <rtanim.h>
 #include <rphanim.h>
 /* RwFrameGetRootMacro */
 #include "RenderWare/src/baframe.h"

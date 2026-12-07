@@ -66,11 +66,12 @@ endif()
 message(STATUS "Linux port: ${GTASA_PORT_ARCH}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# RenderWare 3.6's public headers (rwcore.h, rpworld.h ...): the SDK's, as the matching build uses. They're the
-# d3d9 ones until the port has its GL platform's (docs/linux-port.md#renderer)
-set(GTASA_RW_INCLUDE "${ROOT}/deps/rw36/RW36/Graphics/rwsdk/include/d3d9" CACHE PATH "RenderWare 3.6 SDK headers")
+# RenderWare 3.6's public headers (rwcore.h, rpworld.h ...): sa_modern's own (src/RenderWare/include,
+# docs/renderware-headers.md), the d3d9 platform's as the Windows builds read them; the port's renderer sits on them
+# through renderer/rwmbr_pc.h
+set(GTASA_RW_INCLUDE "${ROOT}/src/RenderWare/include" CACHE PATH "RenderWare 3.6's public headers")
 if(NOT EXISTS "${GTASA_RW_INCLUDE}/rwcore.h")
-  message(FATAL_ERROR "No rwcore.h in GTASA_RW_INCLUDE (${GTASA_RW_INCLUDE}): fetch deps/ (tools/fetch-deps.py) or set it")
+  message(FATAL_ERROR "No rwcore.h in GTASA_RW_INCLUDE (${GTASA_RW_INCLUDE})")
 endif()
 
 # macOS: Homebrew's OpenAL Soft is keg-only (macOS has its own, older OpenAL framework), so its pkg-config folder is

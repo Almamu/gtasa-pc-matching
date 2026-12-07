@@ -19,10 +19,6 @@
 #include <initguid.h>
 #include <shlguid.h>
 #include <shlobj.h>
-// the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
-// definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
-// pointers start its .data (8cbab8)
-#include "../../../deps/wmfsdk9/sdk/include/wmsdk.h"
 #endif
 #include <stdio.h>
 #include <string.h>
