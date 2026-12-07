@@ -2100,6 +2100,23 @@ bool CReplay::FastForwardToTime(uint32 Time)
     return true;
 }
 
+// Whether a buffer read from replay.rep is one the replay can walk: packet by packet, with FindSizeOfPacket's sizes,
+// to its end packet, within the buffer (#4427, PlayReplayFromHD)
+static bool IsReplayBufferWhole(uint8 *pBuffer)
+{
+    uint32 Offset = 0;
+    while (Offset < REPLAY_BUFFER_SIZE)
+    {
+        if (pBuffer[Offset] == REPLAY_PACKET_END)
+            return true;
+        uint32 Size = CReplay::FindSizeOfPacket(pBuffer[Offset]);
+        if (Size == 0)
+            return false;  // not a packet type
+        Offset += Size;
+    }
+    return false;
+}
+
 void PlayReplayFromHD()
 {
     CFileMgr::SetDirMyDocuments();
@@ -2114,9 +2131,28 @@ void PlayReplayFromHD()
             return;
         }
 
+        // A fix of PC's own (#4427). PC read buffers for as long as the file had bytes, with no limit, and took the
+        // last one read, whole or not, as the one being recorded. A replay.rep cut short after its header (a full
+        // disk, a crash while it was written) set the state before aBufferStates, and TriggerPlayback then looked for a
+        // buffer in use for ever: the game hung. A file of more than REPLAY_NUM_BUFFERS buffers was read on past Buffers'
+        // end, over the replay's other globals. A buffer cut short kept the bytes of the replay recorded before after
+        // its end, and a byte there that isn't a packet type (FindSizeOfPacket's 0) held every walk of the buffers on
+        // it for ever. Here at most REPLAY_NUM_BUFFERS buffers are read, each whole and walkable to its end packet; the
+        // replay plays those read before the first that isn't, and a file with none plays nothing. A replay.rep that
+        // PC's SaveReplayToHD wrote whole reads as before
         int32 i = 0;
-        while (CFileMgr::Read(fid, (char *)CReplay::Buffers[i], REPLAY_BUFFER_SIZE))
+        while (i < REPLAY_NUM_BUFFERS &&
+               CFileMgr::Read(fid, (char *)CReplay::Buffers[i], REPLAY_BUFFER_SIZE) == REPLAY_BUFFER_SIZE &&
+               IsReplayBufferWhole(CReplay::Buffers[i]))
             aBufferStates[i++] = REPLAY_BUFFER_FULL;
+        if (i == 0)
+        {
+            // nothing to play: the buffers the file was read into start the recording again
+            CFileMgr::CloseFile(fid);
+            CFileMgr::SetDir("");
+            CReplay::EmptyReplayBuffer();
+            return;
+        }
         aBufferStates[i - 1] = REPLAY_BUFFER_RECORDING;
         for (; i < REPLAY_NUM_BUFFERS; i++)
             aBufferStates[i] = REPLAY_BUFFER_UNUSED;
