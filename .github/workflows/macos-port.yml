@@ -8,9 +8,8 @@
 # macOS assets, gtasa-pc-universal and gtasa-pc-universal-dsym.
 #
 # verify.yml runs it on every pull request (workflow_call), as part of its `gates`, the required check; it runs by hand
-# too. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
-# EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain), checked against
-# tools/deps-zip.sha256.
+# too. It needs no secrets, no game files and no SDK: everything it compiles against is in the repository (RenderWare's
+# headers are src/RenderWare/include's, docs/renderware-headers.md) or Homebrew's.
 name: macos-port
 
 on:
@@ -59,29 +58,6 @@ jobs:
           brew install sdl2 openal-soft ffmpeg libvorbis libogg pkgconf shaderc spirv-cross
           brew list --versions sdl2 sdl2-compat sdl3 openal-soft ffmpeg libvorbis libogg pkgconf shaderc spirv-cross || true
           sw_vers; uname -m; cmake --version | head -1; clang --version | head -1
-
-      - name: Restore the toolchain zip
-        id: zip
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/gtasa-deps/gtasa-buildtools.zip
-          key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
-
-      # only the SDK headers the port's units include are taken out of it: RenderWare's, EAX 4.0's eax.h (the audio
-      # device units) and the DirectX SDK's
-      - name: The SDK headers
-        run: |
-          zip=~/gtasa-deps/gtasa-buildtools.zip
-          mkdir -p ~/gtasa-deps
-          if [ ! -f "$zip" ]; then
-            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
-          fi
-          if ! echo "$(cat tools/deps-zip.sha256)  $zip" | shasum -a 256 --check --status; then
-            echo "::error::gtasa-buildtools.zip doesn't match tools/deps-zip.sha256 (sha256 $(shasum -a 256 "$zip" | cut -d' ' -f1))"
-            exit 1
-          fi
-          unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*' 'deps/eax40/include/*' 'deps/dx90bsdk/sdk/Include/*'
-          ls deps/rw36/RW36/Graphics/rwsdk/include/d3d9/rwcore.h
 
       - name: Configure
         run: cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}

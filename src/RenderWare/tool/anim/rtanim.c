@@ -2,7 +2,7 @@
 
 #include <rwcore.h>
 #include <rpcriter.h>
-#include "RenderWare/tool/anim/rtanim.h"
+#include <rtanim.h>
 /* RWERROR: rpdbgerr.h's release one, with the animation toolkit's ID from this folder's rpplugin.h */
 #include <rpdbgerr.h>
 

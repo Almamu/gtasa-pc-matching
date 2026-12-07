@@ -21,54 +21,33 @@ cd sa_modern
 
 On Windows, clone with `git clone -c core.longpaths=true ...`: some of `docs/journal`'s file names are long.
 
-Every build needs a few SDK headers and libraries in `deps/` (gitignored: nothing of it is ever committed):
-RenderWare 3.6's SDK headers, the DirectX 9.0b SDK, EAX's `eax.h`, and for the Windows exes VS.NET 2002's C runtime,
-headers and `rc.exe`, the Platform SDK, QuickTime 6 and the Ogg Vorbis SDK (and for x64, D3DX9, OpenAL Soft and
-FFmpeg). No game files.
-
-**The prepared zip**, [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip?v=b0b471995898c6ea75ee4750be2c8bfc3e3439a063eb51770ea87e9ca369638d) (136,589,353 bytes)
-holds all of it, already unpacked, as `tools/package-deps.py` makes it (with the matching build's compilers too, which
-nothing here uses). It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
-in [tools/deps-zip.sha256](tools/deps-zip.sha256), which changes whenever the zip is updated, so check against the
-one in your checkout. The download names the zip by the start of that sha256 (`?v=`), as the server's cache keeps the
-plain URL's old copy for a long time:
-
-```sh
-curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
-echo "$(cat tools/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
-unzip gtasa-buildtools.zip        # in the repository's root: its paths start with deps/
-```
-
-On Windows, download it into the repository's root, compare `(Get-FileHash gtasa-buildtools.zip).Hash` with
-`tools\deps-zip.sha256` in PowerShell (case aside) and `Expand-Archive gtasa-buildtools.zip -DestinationPath .`.
-
-Or `tools/fetch-deps.py` downloads each piece from a public copy of its original release and checks its sha256, and
-`tools/extract-deps.sh` unpacks it (bash: on Windows, from MSYS2): `python3 tools/fetch-deps.py && bash
-tools/extract-deps.sh`. [tools/README.md](tools/README.md) lists every tool.
-
-zlib, libpng, libjpeg, libogg, libvorbis and the Khronos and Vulkan headers aren't in `deps/`: their releases' files are
-committed in `thirdparty/` ([docs/third-party.md](docs/third-party.md)).
+Nothing needs an SDK of the original's time: RenderWare 3.6's public headers are sa_modern's own
+(`src/RenderWare/include`, [docs/renderware-headers.md](docs/renderware-headers.md)), and zlib, libpng, libjpeg,
+libogg, libvorbis and the Khronos and Vulkan headers are their releases' files, committed in `thirdparty/`
+([docs/third-party.md](docs/third-party.md)). The Windows exes take D3DX9, OpenAL Soft and FFmpeg as prebuilt
+libraries from their publishers (`tools/windows_libs.py` downloads them into `build/windows-libs/` and checks each
+against its sha256); the Linux and macOS ports, the system's or Homebrew's packages. No game files.
 
 ## Building
 
 | Platform | Build | Output |
 |---|---|---|
-| Windows x86 | `python3 tools/modern.py --link --opt` (on Linux or Windows, clang and lld-link; wine on Linux for `rc.exe`) | `build/modern-opt/gta_sa.exe` |
-| Windows x64 | `python3 tools/modern.py --link --x64 --opt` (clang, against Visual Studio's MSVC and the Windows SDK), or `ide/vs2025/gtasa.sln`'s Normal x64 in Visual Studio | `build/modern-x64-opt/gta_sa.exe` |
+| Windows x86 | `python tools/windows.py --arch x86` (Visual Studio 2019 or later, its C++ workload and a Windows 10/11 SDK), or `ide/vs2025/gtasa.sln`'s Normal Win32 in Visual Studio | `build/windows-x86/gta_sa.exe` |
+| Windows x64 | `python tools/windows.py --arch x64`, or `ide/vs2025/gtasa.sln`'s Normal x64 | `build/windows-x64/gta_sa.exe` |
 | Linux i386, x86-64 | CMake: [Linux port](#linux-port) | `build/linux/gta_sa` |
 | macOS | CMake with Homebrew's libraries: [docs/macos-port.md](docs/macos-port.md#building) | `build/macos/gtasa-pc.app` |
 
-**Windows, with clang.** `tools/modern.py --link` compiles `src/` with clang as a Windows compiler and links it with
-lld-link into an exe with three renderers chosen at every start (Direct3D 9, OpenGL and Vulkan), with its PDB and
-symbols file; `--opt` compiles at `-O2`, without it at `-O0` for a debugger (`build/modern/`). The 32-bit exe's C
-runtime is VC7's from `deps/`; the 64-bit one's is MSVC's (`--msvc` and `--winsdk` on Linux, found by itself on
-Windows). On Linux the nix shell has what it needs: `nix-shell nix/ci-shell.nix --run 'python3 tools/modern.py --link
---opt'` (or the devenv: `direnv allow` or `devenv shell`). On Windows, Python for Windows and LLVM's installer;
-Vulkan's shaders want the Vulkan SDK's glslc (or a SPIR-V table made elsewhere). [ide/README.md](ide/README.md#a-modern-compiler-3741)
-has the details.
+**Windows, from the command line.** `tools/windows.py` builds what the releases ship: ide/vs2025's units compiled by
+Visual Studio's MSVC with the Windows SDK and linked into an exe with three renderers chosen at every start (Direct3D
+9, OpenGL and Vulkan), its PDB and symbols file, and the DLLs it loads next to it (D3DX9_43, OpenAL Soft's OpenAL32 and
+FFmpeg's). It finds Visual Studio by itself (or run it from a Developer Command Prompt), and fetches
+`build/windows-libs/` first. Vulkan's shaders want the Vulkan SDK's glslc, or a SPIR-V table made on another host
+(`tools/vkspirv.py --out FILE`, then `GTASA_VULKAN_SPIRV_TABLE=FILE`); without either the exe has D3D9 and OpenGL.
+[ide/README.md](ide/README.md) has the details.
 
-**Windows, in Visual Studio.** `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026), configuration Normal, Win32 or
-x64: the game built by Visual Studio's own compiler, D3D9 only ([ide/README.md](ide/README.md)).
+**Windows, in Visual Studio.** Run `python tools/windows_libs.py` once, then open `ide/vs2025/gtasa.sln` (Visual
+Studio 2019 to 2026), configuration Normal, Win32 or x64: the game built by Visual Studio's own compiler with the same
+libraries, D3D9 only ([ide/README.md](ide/README.md)).
 
 `tools/playtest.py` plays a Windows build under wine with scripted keys, and
 `port/linux/tools/side-by-side.py` plays scenes and saves through the scene hook (`port/linux/tools/scene-hook.patch`)
@@ -83,8 +62,7 @@ and SDL2 for the window, keys, mouse and pads. i386 is the main target; x86-64 a
 
 **What you need:** your own copy of the game (1.0, the Windows install's folder: `models/gta3.img`, `data/gta.dat`,
 `audio/`, `movies/` ...). Nothing of the game is downloaded or committed. To build: clang with multilib, CMake,
-pkg-config, the RenderWare SDK headers from `deps/` ([Getting started](#getting-started)
-gives them), and SDL2, GL ES 2 through EGL (Mesa, or your GPU's 32-bit driver), OpenAL Soft, libvorbis and FFmpeg,
+pkg-config, and SDL2, GL ES 2 through EGL (Mesa, or your GPU's 32-bit driver), OpenAL Soft, libvorbis and FFmpeg,
 all 32-bit for i386.
 
 **Build**, in the nix shell (it fetches the 32-bit toolchain and libraries; `--arg x64 true` and
@@ -188,8 +166,8 @@ information.
 
 | Asset | What it is | Debug information |
 |---|---|---|
-| `gtasa-pc-<version>-windows-x86.zip` | the clang exe (`tools/modern.py --link --opt`, built on Linux from the toolchain zip): Direct3D 9, OpenGL and Vulkan | `gta_sa.pdb` in the zip |
-| `gtasa-pc-<version>-windows-x64.zip` | the 64-bit exe (`modern.py --link --x64 --opt`, on a Windows runner with its Visual Studio's MSVC and Windows SDK), with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft and FFmpeg (their licences in `licences/`) | `gta_sa.pdb` in the zip |
+| `gtasa-pc-<version>-windows-x86.zip` | the 32-bit exe (`tools/windows.py --arch x86`, on a Windows runner with its Visual Studio's MSVC and Windows SDK): Direct3D 9, OpenGL and Vulkan, with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft and FFmpeg (their licences in `licences/`) | `gta_sa.pdb` in the zip |
+| `gtasa-pc-<version>-windows-x64.zip` | the 64-bit exe (`tools/windows.py --arch x64`), the same way | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-linux-{x86-64,i386,aarch64}.tar.xz` | the Linux port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg), built from Ubuntu 24.04's packages and loading them from the system (its `README.txt` lists them); aarch64 is built and started on GitHub's arm64 runner only, untested on real hardware | `gtasa-pc-<version>-linux-<arch>-debug.tar.xz`: `gta_sa.debug` |
 | `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |
 | `SHA256SUMS` | every asset's SHA-256 | |
@@ -234,7 +212,7 @@ version of one) says where its own functions and data are: for a modding framewo
 
 | Build | Exe | Symbols file | Read from |
 |---|---|---|---|
-| clang (`modern.py --link`, `--x64`) | `build/modern/gta_sa.exe` (`build/modern-opt/`, `build/modern-x64-opt/`...) | `gta_sa.symbols.txt` next to it | lld-link's map |
+| MSVC (`tools/windows.py`) | `build/windows-x86/gta_sa.exe`, `build/windows-x64/gta_sa.exe` | `gta_sa.symbols.txt` next to it | link's map |
 | Linux port, i386 and x86-64 (CMake) | `build/linux/gta_sa`, `build/linux64/gta_sa` | `gta_sa.symbols.txt` next to it | the ELF's symbol table |
 
 The format is one `address name` line a symbol, sorted by address, then, after a tab, the readable name where the
@@ -247,9 +225,9 @@ naming the build:
 008cd800 ?ms_lodDistScale@CRenderer@@1MA	protected: static float CRenderer::ms_lodDistScale
 ```
 
-Addresses are where the link put each symbol at the base on that line. A `relocatable` exe (the clang ones,
+Addresses are where the link put each symbol at the base on that line. A `relocatable` exe (the Windows ones,
 /DYNAMICBASE) or a `PIE` one (the Linux port, base 0) can be loaded elsewhere: at run time a symbol is at
-`the module's real base + (address - base)`. Names are the linker's, so they differ between compilers: clang's
+`the module's real base + (address - base)`. Names are the linker's, so they differ between compilers: MSVC's
 decorated names on Windows (`?Initialise@CGame@@SA_NPBD@Z`, a C name without its underscore), Itanium ones in the
 Linux port (`_ZN5CGame10InitialiseEPKc`). A symbol one build hasn't got just isn't in its file. Left out, as they
 aren't names: IDA's placeholders (`sub_`, `unk_`...), names with a `$`, string and float constants, and the linker's
@@ -298,12 +276,12 @@ with `LD_PRELOAD`: [docs/linux-port.md](docs/linux-port.md#modding-the-symbols-f
 **Other tools.** The same file loads into:
 
 - **IDA**: in the Python bar (`File > Script command`),
-  `import ida_name; [ida_name.set_name(int(a, 16), n, ida_name.SN_NOCHECK | ida_name.SN_NOWARN | ida_name.SN_FORCE) for a, n in (l.split()[:2] for l in open(r"build/modern-opt/gta_sa.symbols.txt") if not l.startswith("#"))]`
+  `import ida_name; [ida_name.set_name(int(a, 16), n, ida_name.SN_NOCHECK | ida_name.SN_NOWARN | ida_name.SN_FORCE) for a, n in (l.split()[:2] for l in open(r"build/windows-x86/gta_sa.symbols.txt") if not l.startswith("#"))]`
   (give the file's full path; SN_FORCE adds a suffix to the few statics that share a name).
 - **Ghidra**: its `ImportSymbolsScript.py` (Script Manager) reads `name address [f|l]`, the other column order: swap
   the two columns first (`awk '!/^#/ {print $2, $1}' gta_sa.symbols.txt`).
 
-The clang exes have a PDB too (`gta_sa.pdb`), with types, statics and line numbers.
+The Windows exes have a PDB too (`gta_sa.pdb`), with types, statics and line numbers.
 
 ## Contributing
 
@@ -337,8 +315,8 @@ It doesn't cover, and nothing here grants any right to:
   Take-Two Interactive. None of the game's files are in this repository; you need your own copy to play what you build.
 - **Third-party libraries in `thirdparty/`.** zlib, libpng and libjpeg are their original releases under their own
   licences, kept with them.
-- **The toolchain.** What goes in `deps/` (VS.NET 2002's and VC6's compilers, the DirectX, RenderWare, QuickTime, Windows
-  Media, Ogg Vorbis and EAX SDKs) belongs to its publishers and is under their terms; it's used only to build.
+- **The Windows exes' prebuilt libraries.** D3DX9 (Microsoft's), OpenAL Soft (LGPL) and FFmpeg (LGPL), downloaded from
+  their publishers by `tools/windows_libs.py` and shipped beside the releases' exes with their licences.
 
 This is an unofficial fan project, not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or any of
 those publishers.

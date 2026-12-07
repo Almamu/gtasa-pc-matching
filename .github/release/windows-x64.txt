@@ -1,5 +1,5 @@
-gtasa-pc for Windows, 64-bit (sa_modern's x64 build)
-===================================================================================
+gtasa-pc for Windows, 64-bit (sa_modern's MSVC build)
+=====================================================
 
 No game files are included but the scripts (data/script, below). You need your own copy of Grand
 Theft Auto: San Andreas 1.0 for PC.
@@ -17,10 +17,12 @@ The DLLs next to it are what it loads that Windows hasn't got:
 - OpenAL32.dll: OpenAL Soft 1.25.2 (LGPL-2.1-or-later, licences/), the game's sound with its EAX
   reverb on any sound card.
 - avformat, avcodec, avutil and swresample: FFmpeg 8.1 (BtbN's LGPL build, licences/), for the user
-  tracks (.mp3, .aac, .m4a).
+  tracks (.mp3, .wma, .ogg, .aac, .m4a).
 
-The renderer is chosen in the device selection dialog at every start: Direct3D 9, OpenGL or Vulkan.
-It has the fixes of PC's own bugs. Saves move between this, the 32-bit exe and PC's.
+The renderer is chosen in the device selection dialog at every start: Direct3D 9 (PC's), OpenGL or
+Vulkan (the Linux port's renderer). It has the fixes of PC's own bugs and the ports' changes. Saves move
+between this, the 32-bit exe and PC's. It's built by MSVC (Visual Studio's compiler, with the Windows
+SDK); it isn't the byte-matching exe.
 
 Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
 French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
@@ -31,6 +33,7 @@ it's there (from a European copy), else the US GTAtitles.mpg.
 
 Debug information: gta_sa.pdb, with types, statics and line numbers. Keep it next to gta_sa.exe and
 Visual Studio, x64dbg or WinDbg find it on their own; IDA asks for it when the exe is loaded.
+gta_sa.symbols.txt lists every function's and variable's address, for a modding framework.
 
 This build is the project's own work under the GNU GPL, version 3 or later (LICENSE.txt). The game,
 its data and RenderWare belong to their owners; this is an unofficial fan project.

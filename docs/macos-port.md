@@ -86,7 +86,6 @@ On a Mac with Xcode's command line tools and Homebrew:
 
 ```sh
 brew install cmake pkgconf sdl2 openal-soft ffmpeg libvorbis libogg shaderc spirv-cross
-python3 tools/fetch-deps.py   # or from the public toolchain zip: deps/rw36/RW36/Graphics/rwsdk, deps/eax40/include, deps/dx90bsdk/sdk/Include
 cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/macos -j8
 build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc --data "/path/to/GTA San Andreas"
@@ -122,7 +121,7 @@ there (a clone of the repo, the builds, a copy of the user's PC game files), wit
 Homebrew already had `sdl2` (sdl2-compat 2.32.10 on `sdl3` 3.4.22), `libvorbis` and `libogg`. Installed for the port:
 `cmake`, `ninja`, `pkgconf`, `openal-soft` (1.25.2, keg-only: CMake finds it) and `ffmpeg` (9.1; the Mac's
 `ffmpeg-full` is keg-only and pkg-config doesn't see it), and `spirv-cross` for the Metal backend's shaders (#4680).
-The SDK headers came from the public toolchain zip, as CI takes them. Xcode's `metal` compiler isn't installed
+(The SDK headers came from the toolchain zip then; since 2026-12-07 nothing does.) Xcode's `metal` compiler isn't installed
 (`xcodebuild -downloadComponent MetalToolchain` would fetch it): nothing needs it, as Metal compiles MSL source at run
 time.
 
@@ -365,9 +364,8 @@ These were run on the user's Mac (M4 Pro, macOS 27.2.1) without opening a window
 ## CI
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**`, `src/**`, `thirdparty/**` or the
-workflow, and by hand (`workflow_dispatch`). It was manual only while macOS waited (2026-12-01 to 2026-12-04). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
-game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against
-`tools/deps-zip.sha256`.
+workflow, and by hand (`workflow_dispatch`). It was manual only while macOS waited (2026-12-01 to 2026-12-04). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets, no
+game files and no SDK: RenderWare's headers are `src/RenderWare/include`'s ([renderware-headers.md](renderware-headers.md)).
 
 - `build (arm64)` on `macos-15` (GitHub has retired `macos-14`: a job on it is refused as "not supported") and
   `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build, the `.app`'s layout, load commands and

@@ -34,6 +34,26 @@ DSFXParamEq aBassEqParams[3][2] = {
 // microseconds (never across a decode)
 static CRITICAL_SECTION PlayTimeLock;
 
+// A fix of the ports' (#4427, armB). The stream thread (CAEStreamThread::Service) hands a new track to the game's
+// thread with no lock: PrepareStream stores the decoder in m_pCurrentStream and fills the buffer, SetReady finds one
+// there, and both then store STREAM_STATUS_READY in m_trackStatus; the game's thread reads it (GetTrackPlayTime, each
+// frame) and only then calls Play, which reads the decoder (its vptr, its rate) and starts the buffer the mixer reads.
+// x86 makes stores visible to another core in program order and doesn't reorder loads with loads, so PC's game thread
+// never meets a READY before the stream it announces. arm64 (Apple Silicon: the macOS port, the aarch64 Linux port)
+// does both unless told not to: Play could read the deleted decoder's pointer or a decoder not yet set up, and the
+// mixer the buffer's old bytes. These fences give the stores and loads PC's order, as AESmoothFadeThread.cpp's do for
+// the fade requests. The other hand-overs between these threads are ordered already: PlayTrack's request crosses
+// under the stream thread's critical section, the play time under PlayTimeLock, a refill's bytes reach the mixer after
+// the stream thread's next GetCurrentPosition (the port's buffer lock), and what Play hands back (the loop flag, the
+// rate) is what the stream thread already has
+#if defined(__GNUC__)
+#define AE_STREAM_RELEASE() __atomic_thread_fence(__ATOMIC_RELEASE)
+#define AE_STREAM_ACQUIRE() __atomic_thread_fence(__ATOMIC_ACQUIRE)
+#else
+#define AE_STREAM_RELEASE()
+#define AE_STREAM_ACQUIRE()
+#endif
+
 // Android's, with PC's DirectSound and no numBuffered
 CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 channelID)
     : CAEAudioChannel(pDirectSound, channelID, 48000, 16),
@@ -361,10 +381,6 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
         m_pDirectSoundBuffer->Unlock(pAudio, dwBytes, NULL, 0);
     }
 
-    if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING &&
-        m_trackStatus != STREAM_STATUS_PAUSED)
-        m_trackStatus = STREAM_STATUS_READY;
-
     m_lastSlot = 0;
     // A fix of PC's own bug (#4956): UpdatePlayTime reckons the play time from the slot the cursor was in at the last
     // refill (m_lastWrittenSlot), but a new stream kept the track before's. The whole buffer was filled above with the
@@ -384,11 +400,24 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
 
     m_pDirectSoundBuffer->SetCurrentPosition(0);
 
+    // A fix of PC's own race (#4427, armB): PC stores READY before the rate is set and the cursor goes back to the
+    // start (above), so a Play the game's thread made in between started the buffer at the last track's place until
+    // the SetCurrentPosition landed. READY is stored last, after the release fence that publishes all of it with the
+    // decoder and the buffer (see AE_STREAM_RELEASE)
+    if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING &&
+        m_trackStatus != STREAM_STATUS_PAUSED)
+    {
+        AE_STREAM_RELEASE();  // the decoder, the buffer, the rate and the cursor before the READY
+        m_trackStatus = STREAM_STATUS_READY;
+    }
+
     return 0;
 }
 
 void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
 {
+    AE_STREAM_ACQUIRE();  // the READY the game's thread read (GetTrackPlayTime), before the stream it announces
+
     if (m_pCurrentStream && m_pDirectSoundBuffer)
     {
         SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
@@ -498,7 +527,10 @@ void CAEStreamingChannel::SetReady()
         m_trackStatus = STREAM_STATUS_STOPPED;
     }
     if (m_trackStatus == STREAM_STATUS_STOPPED && m_pCurrentStream)
+    {
+        AE_STREAM_RELEASE();  // the decoder (a stream switch's, FillBuffer) before the READY
         m_trackStatus = STREAM_STATUS_READY;
+    }
 }
 
 // PC's has no test for STREAM_STATUS_PAUSED

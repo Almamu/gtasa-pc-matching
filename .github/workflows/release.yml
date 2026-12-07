@@ -4,16 +4,15 @@
 # made; delete the draft afterwards).
 #
 # Every build has the fixes of PC's own bugs and the ports' changes (sa_modern has no switch for them), and ships its
-# debug information. No game files are in any of
-# them but the scripts compiled from source (the scm job, below), nor downloaded: the toolchain is the public zip
-# (.github/actions/toolchain, tools/deps-zip.sha256) and the libraries the system's or Homebrew's.
+# debug information. No game files are in any of them but the scripts compiled from source (the scm job, below), nor
+# downloaded, and no SDK but the runners' own: the Windows exes' prebuilt libraries (D3DX, OpenAL Soft, FFmpeg) come
+# from their publishers by tools/windows_libs.py, each checked against its sha256, and the ports' from the system's or
+# Homebrew's packages.
 #
-# - windows-x86: the clang exe (tools/modern.py --link --opt; D3D9, OpenGL and Vulkan), built on Linux from the
-#   toolchain zip, zipped with its PDB and symbols file.
-# - windows-x64: the 64-bit clang exe (tools/modern.py --link --x64 --opt, ide/vs2025's Normal|x64 units) on a
-#   Windows runner, against its Visual Studio's MSVC and Windows SDK, with its PDB and the DLLs it loads (D3DX9_43,
-#   OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the spirv job's (glslc on Linux), as
-#   the Windows runner has no Vulkan SDK (tools/vkspirv.py, GTASA_VULKAN_SPIRV_TABLE).
+# - windows (x86 and x64): tools/windows.py on a Windows runner, MSVC and the Windows SDK of its Visual Studio
+#   (ide/vs2025's Normal units, with the renderer choice: D3D9, OpenGL and Vulkan), zipped with its PDB, symbols file,
+#   the DLLs it loads (D3DX9_43, OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the
+#   spirv job's (glslc on Linux), as Visual Studio has no glslc (tools/vkspirv.py, GTASA_VULKAN_SPIRV_TABLE).
 # - linux: the port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg) for x86-64, i386 and aarch64, built from a clean Ubuntu
 #   24.04's packages as linux-port.yml's "Ubuntu's packages" builds are (aarch64 natively, on GitHub's arm64 runner),
 #   checked as they are (a start with no game files, the GL ES and Vulkan renderers' starts on llvmpipe/lavapipe),
@@ -51,7 +50,6 @@ defaults:
 
 env:
   NIX_BUILD_SHELL: bash  # else nix-shell fetches a whole nixpkgs channel for bashInteractive
-  GTASA_OBJ_CACHE: /tmp/gtasa-obj-cache
 
 jobs:
   version:
@@ -100,47 +98,7 @@ jobs:
           path: ${{ runner.temp }}/scm
           retention-days: 7
 
-  windows-x86:
-    needs: [version, scm]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 180
-    env:
-      NAME: gtasa-pc-${{ needs.version.outputs.version }}-windows-x86
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: ./.github/actions/toolchain
-
-      - name: The clang exe
-        timeout-minutes: 90
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/modern.py --link --opt'
-
-      - uses: actions/download-artifact@v4
-        with:
-          name: scm
-          path: ${{ runner.temp }}/${{ env.NAME }}
-
-      - name: The package
-        run: |
-          out=build/modern-opt
-          nix-shell nix/ci-shell.nix --run "llvm-readobj --coff-imports $out/gta_sa.exe" \
-            | grep -E '^ *Name: .*\.(dll|DLL)' | sort -u | tee "$RUNNER_TEMP/imports.txt"
-          dir="$RUNNER_TEMP/$NAME"
-          mkdir -p "$dir"
-          cp "$out/gta_sa.exe" "$out/gta_sa.pdb" "$out/gta_sa.symbols.txt" "$dir/"
-          cp .github/release/windows-x86.txt "$dir/README.txt"
-          cp LICENSE "$dir/LICENSE.txt"
-          (cd "$RUNNER_TEMP" && zip -qr9 "$NAME.zip" "$NAME")
-          ls -l "$dir" "$RUNNER_TEMP/$NAME.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-windows-x86
-          path: ${{ runner.temp }}/${{ env.NAME }}.zip
-          retention-days: 7
-
-  # the Vulkan renderer's SPIR-V table for windows-x64 (glslc, which the Windows runner hasn't got): the same tree's
+  # the Vulkan renderer's SPIR-V table for the Windows exes (glslc, which Visual Studio hasn't got): the same tree's
   spirv:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -157,12 +115,17 @@ jobs:
           path: ${{ runner.temp }}/vk_spirv_table.cpp
           retention-days: 7
 
-  windows-x64:
+  windows:
     needs: [version, spirv, scm]
+    name: windows (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86, x64]
     runs-on: windows-2025
     timeout-minutes: 120
     env:
-      NAME: gtasa-pc-${{ needs.version.outputs.version }}-windows-x64
+      NAME: gtasa-pc-${{ needs.version.outputs.version }}-windows-${{ matrix.arch }}
     steps:
       # docs/journal has file names longer than Windows' 260 characters under the runner's folder
       - run: git config --global core.longpaths true
@@ -170,44 +133,22 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Restore the toolchain zip
-        uses: actions/cache/restore@v4
+      # the prebuilt libraries' downloads (tools/windows_libs.py checks each against its sha256 either way)
+      - uses: actions/cache@v4
         with:
-          path: ~/gtasa-deps/gtasa-buildtools.zip
-          key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
-
-      - name: The toolchain
-        run: |
-          zip=~/gtasa-deps/gtasa-buildtools.zip
-          mkdir -p ~/gtasa-deps
-          if [ ! -f "$zip" ]; then
-            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
-          fi
-          if ! echo "$(cat tools/deps-zip.sha256)  $zip" | sha256sum --check --status; then
-            echo "::error::gtasa-buildtools.zip doesn't match tools/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
-            exit 1
-          fi
-          7z x -y -bd -bso0 "$(cygpath -w "$zip")"
-          ls deps
+          path: build/windows-libs/downloads
+          key: windows-libs-${{ hashFiles('tools/windows_libs.py') }}
 
       - uses: actions/download-artifact@v4
         with:
           name: vk-spirv-table
           path: ${{ runner.temp }}/spirv
 
-      - name: The tools
-        run: |
-          python --version
-          python -m pip install --quiet pefile
-          llvm="/c/Program Files/LLVM/bin"
-          "$llvm/clang" --version | head -1
-          "$llvm/lld-link" --version
-
-      - name: The 64-bit clang exe
+      - name: The exe
         timeout-minutes: 90
         env:
           GTASA_VULKAN_SPIRV_TABLE: ${{ runner.temp }}\spirv\vk_spirv_table.cpp
-        run: python tools/modern.py --link --x64 --opt
+        run: python tools/windows.py --arch ${{ matrix.arch }}
 
       - uses: actions/download-artifact@v4
         with:
@@ -216,24 +157,24 @@ jobs:
 
       - name: The package
         run: |
-          out=build/modern-x64-opt
-          "/c/Program Files/LLVM/bin/llvm-readobj" --coff-imports "$out/gta_sa.exe" | grep -E '^ *Name: ' | sort -u
+          out=build/windows-${{ matrix.arch }}
+          libs=build/windows-libs
+          dumpbin=$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe | tail -1)
+          "$dumpbin" -nologo -dependents "$out/gta_sa.exe" | grep -i '\.dll' | sort -u
           dir="$RUNNER_TEMP/$NAME"
           mkdir -p "$dir/licences"
-          cp "$out/gta_sa.exe" "$out/gta_sa.pdb" "$dir/"
-          [ -f "$out/gta_sa.symbols.txt" ] && cp "$out/gta_sa.symbols.txt" "$dir/"
-          # the DLLs modernx64.py copied next to the exe (the project's CopyFileToFolders)
-          cp "$out"/*.dll "$dir/"
-          cp deps/openal-soft/build/COPYING "$dir/licences/OpenAL-Soft-COPYING.txt"
-          [ -f deps/openal-soft/build/LICENSE-pffft ] && cp deps/openal-soft/build/LICENSE-pffft "$dir/licences/OpenAL-Soft-LICENSE-pffft.txt"
-          cp deps/ffmpeg-win64/build/LICENSE.txt "$dir/licences/FFmpeg-LICENSE.txt"
-          cp .github/release/windows-x64.txt "$dir/README.txt"
+          cp "$out/gta_sa.exe" "$out/gta_sa.pdb" "$out/gta_sa.symbols.txt" "$out"/*.dll "$dir/"
+          cp "$libs/openal-soft/COPYING" "$dir/licences/OpenAL-Soft-COPYING.txt"
+          cp "$libs/openal-soft/LICENSE-pffft" "$dir/licences/OpenAL-Soft-LICENSE-pffft.txt"
+          cp "$libs/ffmpeg-${{ matrix.arch }}/LICENSE.txt" "$dir/licences/FFmpeg-LICENSE.txt"
+          cp "$libs/d3dx/LICENSE.txt" "$dir/licences/D3DX9-LICENSE.txt"
+          cp .github/release/windows-${{ matrix.arch }}.txt "$dir/README.txt"
           cp LICENSE "$dir/LICENSE.txt"
           (cd "$RUNNER_TEMP" && 7z a -tzip -mx=9 -bd -bso0 "$NAME.zip" "$NAME")
           ls -l "$dir" "$RUNNER_TEMP/$NAME.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: release-windows-x64
+          name: release-windows-${{ matrix.arch }}
           path: ${{ runner.temp }}/${{ env.NAME }}.zip
           retention-days: 7
 
@@ -296,26 +237,6 @@ jobs:
             libvulkan-dev$a libshaderc-dev$a mesa-vulkan-drivers$a
           clang --version | head -1; cmake --version | head -1
           pkg-config --modversion sdl2 glesv2 egl openal vorbisfile libavformat libavcodec libswresample vulkan shaderc
-
-      - name: Restore the toolchain zip
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/gtasa-deps/gtasa-buildtools.zip
-          key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
-
-      # only the SDK headers the port's units include: RenderWare's, EAX 4.0's eax.h and the DirectX SDK's
-      - name: The SDK headers
-        run: |
-          zip=~/gtasa-deps/gtasa-buildtools.zip
-          mkdir -p ~/gtasa-deps
-          if [ ! -f "$zip" ]; then
-            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
-          fi
-          if ! echo "$(cat tools/deps-zip.sha256)  $zip" | sha256sum --check --status; then
-            echo "::error::gtasa-buildtools.zip doesn't match tools/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
-            exit 1
-          fi
-          unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*' 'deps/eax40/include/*' 'deps/dx90bsdk/sdk/Include/*'
 
       - name: Configure
         run: |
@@ -388,7 +309,7 @@ jobs:
     uses: ./.github/workflows/macos-port.yml
 
   release:
-    needs: [version, scm, windows-x86, windows-x64, linux, macos]
+    needs: [version, scm, windows, linux, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:

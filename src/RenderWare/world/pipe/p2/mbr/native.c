@@ -1,5 +1,5 @@
 /* Direct3D 9's C interfaces (the DirectX 9 SDK's), first as in d3d9dxttex.c */
-#include "../../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#include <d3d9.h>
 #include <rwcore.h>
 #include <stdint.h>
 #include <rpworld.h>
