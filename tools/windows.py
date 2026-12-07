@@ -189,7 +189,8 @@ def unit_options(toolchain, unit, extra_includes):
     settings = unit.settings
     cpp = source.endswith(".cpp") or settings.get("CompileAs") == "CompileAsCpp"
     options = toolchain.options(cpp)
-    options.defines = project.split_list(settings.get("PreprocessorDefinitions", ""))
+    # osw.cpp's renderer choice calls windowsrender.py's dispatcher (the IDE build, D3D9 only, has none)
+    options.defines = project.split_list(settings.get("PreprocessorDefinitions", "")) + ["GTASA_RENDER_SETS"]
     options.includes = [path_of(folder) for folder in project.split_list(settings.get("AdditionalIncludeDirectories",
                                                                                          ""))] + extra_includes
     options.forced = [path_of(path) for path in project.split_list(settings.get("ForcedIncludeFiles", ""))]
