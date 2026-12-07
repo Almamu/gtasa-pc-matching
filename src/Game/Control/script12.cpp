@@ -2220,7 +2220,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         {
             const int iCopy = CDecisionMakerTypes::GetDecisionMakerTypes()->CopyDecisionMaker(iDecisionMakerIndex, 0,
                                                                                               IsThisAMissionScript);
-            TempID = CTheScripts::GetNewUniqueScriptThingIndex(iCopy, SCRIPT_THING_DECISION_MAKER);
+            // -1 when the decision makers are taken: PC wrote ScriptReferenceIndex[-1] (#4427, see AddDecisionMaker)
+            TempID = iCopy >= 0 ? CTheScripts::GetNewUniqueScriptThingIndex(iCopy, SCRIPT_THING_DECISION_MAKER) : -1;
             ScriptParams[0] = TempID;
             if (IsThisAMissionScript)
             {
