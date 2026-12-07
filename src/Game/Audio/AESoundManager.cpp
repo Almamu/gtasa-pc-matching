@@ -8,10 +8,8 @@
 #include "../Core/Timer.h"
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
-#if defined(GTA_FIXES)
 // the Doppler shift's shortest interval (CAESound::SetPosition, #4923): PC's 25 fps frame, 40 ms
 static const UInt32 AE_DOPPLER_MIN_INTERVAL_MS = 40;
-#endif
 
 // The numbers left bare in this file (#4452): the start percentage's 100.0f (a play time given as a percentage of the
 // sound's length), as Android writes it, and in SetPosition's GTA_FIXES Doppler clock the milliseconds a second and the
@@ -196,6 +194,7 @@ void CAESound::NewVPSLentry()
     SetPhysicallyPlaying(FALSE);
     SetRequestedStopped(FALSE);
     SetAudioHardwareAware(FALSE);
+    m_nPlayTimeFraction = 0;
 
     m_fHeadroom = AEAudioHardware.GetSoundHeadroom(m_SoundID, m_BankSlotID);
 
@@ -265,7 +264,6 @@ void CAESound::SetPosition(CVector position)
 {
     CVector PositionRelativeToCamera;  // unused: libGTASA's DWARF declares it here, with no location
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4923, GTA_FIXES: docs/decompiling.md). The Doppler shift
     // (GetRelativePlaybackFrequencyWithDoppler) is the change in distance from the camera between the last two frames
     // over the change in CTimer's whole milliseconds between them. At PC's frame limiter that's 33-40 ms. With the
@@ -276,14 +274,20 @@ void CAESound::SetPosition(CVector position)
     // and the reference is kept at least AE_DOPPLER_MIN_INTERVAL_MS old: a frame that long or longer makes the last
     // frame the reference, as PC does; a shorter one moves the reference along towards the last frame, to that long
     // ago. At 25 fps nothing changes.
+    // (winA) The steps are added up in integers, in 2^-32 ms. As a double the sum was a float on the Windows fixes
+    // build, whose x87 runs in RenderWare's single precision: past 2^24 ms of play in one session (4.7 hours) it went
+    // in steps of 2 ms and more, and a frame under half a step added nothing, so TimeNow stood still and no sound had
+    // any Doppler shift (from 9 hours at 1000 fps, 37 at 144). A time step times 2^32 is a whole number for any step
+    // from 2^-9 up (the least is 0.01), so every build adds each frame's milliseconds exactly: TimeNow is the sum rounded
     static UInt32 DopplerClockFrame = 0xFFFFFFFF;
-    static double DopplerClockMs = 0.0;
+    static UInt64 DopplerClock = 0;  // 2^-32 ms
     if (DopplerClockFrame != CTimer::m_FrameCounter)
     {
         DopplerClockFrame = CTimer::m_FrameCounter;
-        DopplerClockMs += CTimer::GetTimeStepNonClipped() * (1000.0 / TIMER_STEPS_PER_SECOND);
+        DopplerClock += (UInt64)((Int64)(CTimer::GetTimeStepNonClipped() * 4294967296.0f) *
+                                 (Int64)(1000.0f / TIMER_STEPS_PER_SECOND));
     }
-    UInt32 TimeNow = (UInt32)(DopplerClockMs + 0.5);
+    UInt32 TimeNow = (UInt32)((DopplerClock + 0x80000000) >> 32);
 
     if (m_FramePositionLastUpdated == 0)
     {
@@ -332,41 +336,6 @@ void CAESound::SetPosition(CVector position)
 
         m_TimePositionUpdated = TimeNow;
     }
-#else
-    if (m_FramePositionLastUpdated == 0)
-    {
-        m_PositionLastFrame = position;
-        m_Position = position;
-
-        m_fDistanceFromCamera = (position - TheCamera.GetPosition()).Magnitude();
-
-        m_fDistanceFromCameraLastFrame = m_fDistanceFromCamera;
-
-        m_FramePositionLastUpdated = CTimer::m_FrameCounter;
-        m_TimeLastPositionUpdated = m_TimePositionUpdated = CTimer::GetTimeInMilliseconds();
-    }
-    else if (CTimer::m_FrameCounter != m_FramePositionLastUpdated)
-    {
-        m_PositionLastFrame = m_Position;
-        m_fDistanceFromCameraLastFrame = m_fDistanceFromCamera;
-        m_TimeLastPositionUpdated = m_TimePositionUpdated;
-
-        m_Position = position;
-
-        m_fDistanceFromCamera = (position - TheCamera.GetPosition()).Magnitude();
-
-        m_FramePositionLastUpdated = CTimer::m_FrameCounter;
-        m_TimePositionUpdated = CTimer::GetTimeInMilliseconds();
-    }
-    else
-    {
-        m_Position = position;
-
-        m_fDistanceFromCamera = (position - TheCamera.GetPosition()).Magnitude();
-
-        m_TimePositionUpdated = CTimer::GetTimeInMilliseconds();
-    }
-#endif
 }
 
 Bool16 CAESound::GetUncancellable()
@@ -494,7 +463,21 @@ void CAESound::UpdatePlayTime(Int16 VirtualChannelSoundLength, Int16 VirtualChan
         return;
     }
 
-    m_nPlayTime = m_nPlayTime + m_RelativePlaybackFrequency * TimeElapsed;
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A virtual sound (one with no
+    // physical channel) moves on by its pitch times the frame's milliseconds, and PC kept only the whole milliseconds
+    // each frame. At frames of 0 or 1 ms (1,000 fps and over) a sound pitched below 1 never moved, so it never ended
+    // and held one of the 300 sounds for good: with traffic in the rain they filled up within about 15 s and no other sound
+    // could start (CJ's footsteps went silent); at 300 fps such a raindrop lasted 590 ms instead of 430. Here the
+    // fraction is kept for the next frame (in 1/65536 ms), so the time is the same at every frame rate; the whole
+    // milliseconds wrap as PC's do. At 25 fps the time is ahead of PC's by the fraction PC dropped, under 1 ms
+    {
+        float fPlayTime = m_nPlayTime + m_nPlayTimeFraction * (1.0f / 65536.0f) +
+                          m_RelativePlaybackFrequency * TimeElapsed;
+        Int32 nWhole = (Int32)fPlayTime;
+        m_nPlayTime = (Int16)nWhole;
+        float fFraction = fPlayTime - nWhole;
+        m_nPlayTimeFraction = fFraction > 0.0f ? (UInt16)(fFraction * 65535.0f) : 0;
+    }
 
     if (m_nPlayTime >= VirtualChannelSoundLength)
     {

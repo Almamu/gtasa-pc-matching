@@ -64,6 +64,26 @@ float CCarAI::FindSwitchDistanceFar(CVehicle *pVehicle)
     return pVehicle->AutoPilot.AISwitchToStraightLineDistance + CARAI_SWITCH_DIST_FAR_MARGIN;
 }
 
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A police car ramming or blocking
+// the player (MISSION_RAMPLAYER_CLOSE and MISSION_BLOCKPLAYER_CLOSE here, CCarCtrl's blocking car) counts how long
+// he has been stopped in GetOutOfCarTimer, and its crew gets out to arrest him once it passes 2500. PC adds the time
+// step times 1000/60 a frame to the 16-bit counter, which drops the fraction each frame: 33 a frame at 25 fps, 27 at
+// 30, 2 at 300, and nothing at all from about 834 fps, where a frame's share is under one. So the crew got out after
+// 3.0 s at 25 fps and 3.1 at 30, but 4.2 at 300, and never above 834 fps: the cops sat in their cars by a stopped
+// player for good. Here a frame shorter than a 30 fps frame adds its share of the game clock's milliseconds
+// (CARAI_OUT_OF_CAR_TIMER_MS_NUM / _DEN of them, PC's 1000/60 a time step), shared out as the clock passes them, so
+// the timer keeps the clock's time and the crew gets out after 3.0 s. At 25 and 30 fps nothing changes
+UInt16 CarAIGetOutOfCarTimerAfterFrame(UInt16 timer)
+{
+    if (CTimer::GetTimeStep() >= CARAI_OUT_OF_CAR_TIMER_PC_TIME_STEP)
+        return (UInt16)ClFtol(timer + CTimer::GetTimeStep() * (1000.0f / 60.0f));
+
+    Int64 now = CTimer::GetTimeInMilliseconds();
+    Int64 previous = CTimer::GetPreviousTimeInMilliseconds();
+    return (UInt16)(timer + now * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN -
+                    previous * CARAI_OUT_OF_CAR_TIMER_MS_NUM / CARAI_OUT_OF_CAR_TIMER_MS_DEN);
+}
+
 void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
 {
     if (pVehicle->GetIsLawEnforcer())
@@ -73,7 +93,6 @@ void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
                                               FindPlayerWanted()->PoliceBackOff() || CCullZones::NoPolice())))
         {
             CCarCtrl::JoinCarWithRoadSystem(pVehicle);
-#if defined(GTA_FIXES)
             // Fix from SilentPatch (MIT, by Silent): a biker cop's drive-by ends with the chase. UpdateCarAI gives a
             // police bike's driver a sequence of entering the bike and a gang drive-by at the player, and nothing
             // cancelled it when the bike went back to cruising, so biker cops kept shooting at the player with no
@@ -85,7 +104,6 @@ void CCarAI::BackToCruisingIfNoWantedLevel(CVehicle *pVehicle)
                     ((CTaskComplexSequence *)pTaskPrimary)->Contains(CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY))
                     pTaskPrimary->MakeAbortable(pDriver, CTask::ABORT_PRIORITY_URGENT, NULL);
             }
-#endif
             pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
             pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
             pVehicle->m_nVehicleFlags.bSirenOrAlarm = false;
@@ -782,7 +800,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_RAM_PLAYER_STOPPED_SPEED)
-                    pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+                    // A fix of PC's own frame-rate dependence (#4956): CarAIGetOutOfCarTimerAfterFrame
+                    pVehicle->GetOutOfCarTimer = CarAIGetOutOfCarTimerAfterFrame(pVehicle->GetOutOfCarTimer);
                 else
                     pVehicle->GetOutOfCarTimer = 0;
 
@@ -841,7 +860,8 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
             {
                 if (FindPlayerVehicle() &&
                     FindPlayerVehicle()->GetMoveSpeed().Magnitude() < CARAI_BLOCK_PLAYER_STOPPED_SPEED)
-                    pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+                    // A fix of PC's own frame-rate dependence (#4956): CarAIGetOutOfCarTimerAfterFrame
+                    pVehicle->GetOutOfCarTimer = CarAIGetOutOfCarTimerAfterFrame(pVehicle->GetOutOfCarTimer);
                 else
                     pVehicle->GetOutOfCarTimer = 0;
 
@@ -1570,15 +1590,11 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
     if (pVehicle->m_nVehicleFlags.bSirenOrAlarm)
     {
-#if defined(GTA_FIXES)
         // the fast siren's chance is 1 in 256 of PC's 25 fps frames, 40 ms of the game clock (#4956,
         // CAutomobile::ReduceHornCounter)
         if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
             CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS &&
             ((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
-#else
-        if (((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
-#endif
             pVehicle->m_cHorn = CARAI_SIREN_HORN_TIME;
     }
 

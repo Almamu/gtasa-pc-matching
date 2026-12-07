@@ -492,6 +492,9 @@ CRunningScript *CStreamedScripts::StartNewStreamedScript(int32 StreamedScriptInd
     if (pStartOfStreamedScript)
     {
         pNewOne = CTheScripts::StartNewScript(pStartOfStreamedScript);
+        // all the scripts running (CTheScripts::AllScriptsRunning): none started, so not counted as a user
+        if (pNewOne == NULL)
+            return NULL;
         pNewOne->BaseAddressOfThisScript = pStartOfStreamedScript;
         pNewOne->bIsThisAStreamedScript = TRUE;
         SetNumUsersOfStreamedScript(StreamedScriptIndex, GetNumUsersOfStreamedScript(StreamedScriptIndex) + 1);
@@ -951,7 +954,11 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         else
         {
             pTask = new CTaskSimpleSetKindaStayInSamePlace(ScriptParams[1] != 0);
-            CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES): see CRunningScript::GivePedScriptedTask
+            if (CTaskSequences::ms_iActiveSequence >= 0)
+                CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
+            else
+                delete pTask;
         }
     }
         return 0;
@@ -1172,7 +1179,6 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_BIRDS:
         CollectParameters(8);
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): the six coordinates are floats in the script, as every other
         // command's, but PC converted their bits as integers (fild), so the birds were made millions of units away
         // and never seen (no birds in "Ice Cold Killa", main.scm's only user)
@@ -1182,14 +1188,6 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[3];
         YComponent = *(float *)&ScriptParams[4];
         ZComponent = *(float *)&ScriptParams[5];
-#else
-        NewX = ScriptParams[0];
-        NewY = ScriptParams[1];
-        NewZ = ScriptParams[2];
-        XComponent = ScriptParams[3];
-        YComponent = ScriptParams[4];
-        ZComponent = ScriptParams[5];
-#endif
         TempVec = CVector(NewX, NewY, NewZ);
         vecTarget = CVector(XComponent, YComponent, ZComponent);
         CBirds::CreateNumberOfBirds(TempVec, vecTarget, ScriptParams[6], ScriptParams[7], false);
@@ -1583,7 +1581,6 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent /= TIMER_STEPS_PER_SECOND;
         YComponent /= TIMER_STEPS_PER_SECOND;
         ZComponent /= TIMER_STEPS_PER_SECOND;
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC adds the spin once a
         // frame, and LA1FIN2 ("End of the Line") calls this every frame for 800 ms to flip the Ballas' backup van
         // when it's shot, so the faster the frame rate, the harder it tumbles: peak 4.9 rad/s at 25 fps, 38 at 140 and
@@ -1592,7 +1589,6 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
         YComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
         ZComponent *= CTimer::GetTimeStep() * SCRIPT_CAR_SPIN_PER_TIME_STEP;
-#endif
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         TempVec.x += VelocityVector.x;
@@ -1611,7 +1607,6 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC scales the rotation
         // speed it sets by the frame's time step, so the faster the frame rate, the slower the car spins: 2.0 times
         // the asked speed at 25 fps, 1.7 at 30, 0.35 at 140, 0.15 at 300. Every use in main.scm sets it once, as a
@@ -1620,11 +1615,6 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent *= SCRIPT_ONE_OFF_TIME_STEP;
         YComponent *= SCRIPT_ONE_OFF_TIME_STEP;
         ZComponent *= SCRIPT_ONE_OFF_TIME_STEP;
-#else
-        XComponent *= CTimer::GetTimeStep();
-        YComponent *= CTimer::GetTimeStep();
-        ZComponent *= CTimer::GetTimeStep();
-#endif
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         if (pVehicle->m_nFlags.bIsStatic)

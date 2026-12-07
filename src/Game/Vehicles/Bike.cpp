@@ -77,11 +77,9 @@ static const float FALLTHRESHOLD_EASY = 20.0f;
 static const float BIKE_FRONT_SCALE_MULT = 7.0f;
 static const float BIKE_FRONT_MULT = 0.6f;
 static const float BIKE_SIDE_MULT = 0.45f;
-#if defined(GTA_FIXES)
 // a stopped bike's speed is zeroed at most once in this many ms of the game clock: PC did it once a frame, and its
 // frames were 40 ms (25 fps) (#4956, fps5)
 static const uint32 BIKE_STOP_INTERVAL_MS = 40;
-#endif
 static const float BIKE_BOTTOM_MULT = 0.05f;
 static const float BIKE_TOP_MULT = 1.5f;
 static const float BIKE_TOP_UPSIDEDOWN_MULT = 5.0f;
@@ -234,6 +232,14 @@ CBike::CBike(int nModelIndex, UInt8 CreatedBy)
 
     m_nFixLeftHand = 0;
     m_nFixRightHand = 0;
+    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_nTestPedCollision as the vehicle
+    // pool's slot held it (Android's constructor too). ProcessControl counts it 0, 1, 2 while the player rides, and
+    // sets it 0 otherwise; ProcessEntityCollision adds the rider's collision only at 2, and at 1 a rider who already
+    // touches something sends it back to 0, so the rider's body doesn't push the bike about when he's put on it against
+    // a wall. A bike the player got on before ProcessControl had once run without him (a new bike he's warped onto)
+    // kept the slot's old byte: above 2 it stays there, and the rider's collision counted from the first frame. It
+    // starts at 0
+    m_nTestPedCollision = 0;
 
     m_fMass = pHandling->fMass;
     m_fTurnMass = pHandling->fTurnMass;
@@ -279,6 +285,18 @@ CBike::CBike(int nModelIndex, UInt8 CreatedBy)
         m_aWheelRatios[i] = 1.0f;
         m_aRatioHistory[i] = 1.0f;
         m_aWheelCounts[i] = 0.0f;
+        // A fix of PC's own read of a contact never made (#4427, soakD; GTA_FIXES: the wiki's Fixes page): for a few
+        // frames after a wheel leaves the ground, ProcessControl takes its contact from the wheel's second line when
+        // neither line touches, though only the first may ever have touched. That contact was then whatever the pool
+        // slot held before (another vehicle's members), so it starts as flat ground of the default surface
+        m_aWheelColPoints[i].SetPosition(0.0f, 0.0f, 0.0f);
+        m_aWheelColPoints[i].SetNormal(0.0f, 0.0f, 1.0f);
+        m_aWheelColPoints[i].SetSurfaceTypeA(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeA(0);
+        m_aWheelColPoints[i].SetSurfaceTypeB(SURFACE_TYPE_DEFAULT);
+        m_aWheelColPoints[i].SetPieceTypeB(0);
+        m_aWheelColPoints[i].SetLightingB(0);
+        m_aWheelColPoints[i].SetDepth(0.0f);
     }
 
     nNoOfContactWheels = 0;
@@ -568,15 +586,11 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
                             {
                                 if (((CVehicle *)pEnt)->pDriver)
                                 {
-#if defined(GTA_FIXES)
                                     // Fix from SilentPatch (MIT, by Silent): the generic crash lines when the rider
                                     // has none for a bike (CJ has no CRASH_BIKE lines, so he never commented on a bike
                                     // crash)
                                     if (pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false) < 0)
                                         pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 1.0f, false, false, false);
-#else
-                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false);
-#endif
                                 }
                             }
                         }
@@ -773,13 +787,9 @@ void CBike::SetRemoveAnimFlags(CPed *pPed)
 
 void CBike::ReduceHornCounter()
 {
-#if defined(GTA_FIXES)
     // PC's 25 fps frames, 40 ms of the game clock (#4956, CAutomobile::ReduceHornCounter)
     if (m_cHorn > 0 && CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
             CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
-#else
-    if (m_cHorn > 0)
-#endif
         m_cHorn--;
 }
 
@@ -1074,7 +1084,6 @@ void CBike::ProcessControl()
             fDistanceLimit = 0.005f;
         }
 
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the still test that puts
         // a bike with no rider to sleep is 25 fps's whatever the frame, as CAutomobile::ProcessControl's (its comment)
         float fAverageKept = CMaths::Pow(STATIC_TEST_AVERAGE_KEPT, CTimer::GetTimeStep() / STATIC_TEST_FRAME_TIME_STEP);
@@ -1088,24 +1097,14 @@ void CBike::ProcessControl()
             if (CTimer::GetTimeInMilliseconds() / STATIC_TEST_FRAME_MS !=
                 CTimer::GetPreviousTimeInMilliseconds() / STATIC_TEST_FRAME_MS)
                 m_nNoOfStaticFrames++;
-#else
-        m_vecAverageMoveSpeed = (m_vecAverageMoveSpeed + m_vecMoveSpeed) / 2.0f;
-        m_vecAverageTurnSpeed = (m_vecAverageTurnSpeed + m_vecTurnSpeed) / 2.0f;
-
-        // each MagnitudeSqr() bracketed, as libGTASA's columns show (docs/symptoms/2026-11-14-1327-*)
-        if (((m_vecAverageMoveSpeed.MagnitudeSqr()) <= CMaths::Sqr(fMoveSpeedLimit * CTimer::GetTimeStep()) &&
-             (m_vecAverageTurnSpeed.MagnitudeSqr()) <= CMaths::Sqr(fTurnSpeedLimit * CTimer::GetTimeStep()) &&
-             GetDistanceTravelled() < fDistanceLimit) ||
-            bForceStatic)
-        {
-            m_nNoOfStaticFrames++;
-#endif
             if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
                 {
                     if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
-                        m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
+                        // a bike put to sleep stays asleep through the frames that don't count (#5401), as a car does
+                        // (CAutomobile::ProcessControl's comment)
+                        m_nNoOfStaticFrames = STATIC_TEST_ASLEEP_FRAMES;
 
                     bSkipPhysics = true;
 
@@ -1214,9 +1213,7 @@ void CBike::ProcessControl()
 
         Bool bPreviouslyInWater = m_nPhysicalFlags.bIsInWater;
 
-#if defined(GTA_FIXES)
         NoteBodyAgainstWall();  // the tyres' sideways share against a wall (CVehicle::ProcessBikeWheel, #4956)
-#endif
         CPhysical::ProcessControl();
 
         m_fAirResistance = fDragCoefficient;
@@ -1553,17 +1550,12 @@ void CBike::ProcessControl()
             }
             else
             {
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the front wheel
                 // off the ground (a wheelie, a jump) slowed by 0.95 a frame and, here, turned by its spin a frame, so
                 // at 300 fps it stopped in 0.15 s, not 1.8. Pow(0.9746794, time step) and the spin a half time step
                 // are PC's values a frame at its 25 fps, so at 25 fps nothing changes
                 m_aWheelAngularVelocity[0] *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
                 m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep() * 0.5f;
-#else
-                m_aWheelAngularVelocity[0] *= 0.95f;
-                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0];
-#endif
             }
         }
 
@@ -1650,7 +1642,6 @@ void CBike::ProcessControl()
                 m_aWheelAngularVelocity[1] = 0.0f;
             else if (fDriveForce != 0.0f)
             {
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): the rear wheel
                 // off the ground spins up with the throttle so much a time step, PC's 0.1 (back, 0.05) a frame at its
                 // 25 fps
@@ -1664,18 +1655,6 @@ void CBike::ProcessControl()
                     if (m_aWheelAngularVelocity[1] > -1.0f)
                         m_aWheelAngularVelocity[1] += WHEEL_AIR_SPIN_BACK_PER_TIME_STEP * CTimer::GetTimeStep();
                 }
-#else
-                if (fDriveForce > 0.0f)
-                {
-                    if (m_aWheelAngularVelocity[1] < 1.0f)
-                        m_aWheelAngularVelocity[1] -= 0.1f;
-                }
-                else
-                {
-                    if (m_aWheelAngularVelocity[1] > -1.0f)
-                        m_aWheelAngularVelocity[1] += 0.05f;
-                }
-#endif
             }
 
             m_aWheelPitchAngles[1] += m_aWheelAngularVelocity[1] * CTimer::GetTimeStep();
@@ -1747,14 +1726,9 @@ void CBike::ProcessControl()
             }
             else
             {
-#if defined(GTA_FIXES)
                 // the front wheel off the ground slowed per time step, as above (#4956)
                 m_aWheelAngularVelocity[0] *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
                 m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
-#else
-                m_aWheelAngularVelocity[0] *= 0.95f;
-                m_aWheelPitchAngles[0] += m_aWheelAngularVelocity[0] * CTimer::GetTimeStep();
-#endif
             }
         }
 
@@ -1960,7 +1934,6 @@ void CBike::ProcessControl()
         m_vecMoveFriction = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnFriction = CVector(0.0f, 0.0f, 0.0f);
     }
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, fps5): a bike under fStoppedSpeed with no gas has its move speed
     // (and its yaw speed) zeroed, once a frame. Its roll and pitch speeds are kept, so between two stops the springs,
     // the rider's stabiliser and the tyres turn it about its centre of mass while it can't move. At 25 fps a roll dies
@@ -1975,12 +1948,6 @@ void CBike::ProcessControl()
              CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
              CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
              !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
-#else
-    else if (!bSkipPhysics && (GetGasPedal() == 0.0f || GetStatus() == STATUS_WRECKED) &&
-             CMaths::Abs(m_vecMoveSpeed.x) < fStoppedSpeed && CMaths::Abs(m_vecMoveSpeed.y) < fStoppedSpeed &&
-             CMaths::Abs(m_vecMoveSpeed.z) < fStoppedSpeed &&
-             !(GetDamageImpulseMagnitude() > 0.0f && GetDamageEntity() == FindPlayerPed()))
-#endif
     {
         m_vecMoveSpeed = CVector(0.0f, 0.0f, 0.0f);
         m_vecTurnSpeed.z = 0.0f;
@@ -3185,15 +3152,13 @@ void CBike::PlayCarHorn()
         return;
     if (m_cHorn != 0)
         return;
-#if defined(GTA_FIXES)
-    // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, CAutomobile::ReduceHornCounter)
-    if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS ==
-        CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
-        return;
-#endif
     if (m_NoHornCount > 0)
     {
-        m_NoHornCount--;
+        // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956,
+        // CAutomobile::ReduceHornCounter); only the count waits for a new 40 ms (fpsAud4, CAutomobile::PlayCarHorn)
+        if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+            m_NoHornCount--;
         return;
     }
 
@@ -3503,14 +3468,12 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     else if (fReqLeanLeft < -1.0f)
         fReqLeanLeft = -1.0f;
 
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent, contributed by Wesser): no steering lean while the rider walks the bike
     // back, does a drive-by or nearly stands (under the foot-down speed): those animations blend the steering ones
     // out (fBlendMult), so the rider doesn't steer, but PC still eased m_fAnimLeanLeft towards the full lean, and the
     // Quadbike's handlebars (CQuadBike::PreRender) turn by it, left turned while the rider's hands weren't
     if (pAnimWalkBack || pAnimDriveBy || CMaths::Abs(fForwardSpeed) < PED_BIKE_FOOTDOWN_SPEED)
         fReqLeanLeft = 0.0f;
-#endif
 
     float fLeanLeftRate_Timed = CMaths::Pow(PED_BIKE_LEANLEFT_RATE, CTimer::GetTimeStep());
 

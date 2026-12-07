@@ -1,7 +1,12 @@
-gtasa-pc for Windows, 64-bit (the x64 build of the gtasa-pc-matching decompilation)
+gtasa-pc for Windows, 64-bit (sa_modern's x64 build)
 ===================================================================================
 
-No game files are included. You need your own copy of Grand Theft Auto: San Andreas 1.0 for PC.
+No game files are included but the scripts (data/script, below). You need your own copy of Grand
+Theft Auto: San Andreas 1.0 for PC.
+
+The game's scripts with fixes are in data/script (main.scm and script.img, compiled from source; the
+release notes list the fixes). Copying this folder into the game's replaces the game's own two: keep
+a copy of yours first (data/script/README.txt).
 
 Install: copy everything here (gta_sa.exe, gta_sa.pdb and the DLLs) into your game's folder. Keep a
 copy of your own gta_sa.exe first: this one replaces it. 64-bit Windows 10 or later.
@@ -15,7 +20,14 @@ The DLLs next to it are what it loads that Windows hasn't got:
   tracks (.mp3, .aac, .m4a).
 
 The renderer is chosen in the device selection dialog at every start: Direct3D 9, OpenGL or Vulkan.
-GTA_FIXES (the fixes of PC's own bugs) is on. Saves move between this, the 32-bit exe and PC's.
+It has the fixes of PC's own bugs. Saves move between this, the 32-bit exe and PC's.
+
+Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
+French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
+folder into your game's text folder: Options > Language then lists every language whose file is
+there, and the Windows user language picks its language at the first start when its file is there (else English).
+The game asks for movies/GTAtitlesGER.mpg on a French or German Windows: it plays it when
+it's there (from a European copy), else the US GTAtitles.mpg.
 
 Debug information: gta_sa.pdb, with types, statics and line numbers. Keep it next to gta_sa.exe and
 Visual Studio, x64dbg or WinDbg find it on their own; IDA asks for it when the exe is loaded.

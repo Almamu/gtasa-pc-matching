@@ -3,14 +3,14 @@
 # with a version) it's a dry run: the same builds, uploaded as the run's artifacts and as a draft release (no tag is
 # made; delete the draft afterwards).
 #
-# Every build has GTA_FIXES on, as the ports' default, and ships its debug information. No game files are in any of
-# them, nor downloaded: the toolchain is the public zip (.github/actions/toolchain, tools/deps-zip.sha256) and the
-# libraries the system's or Homebrew's.
+# Every build has the fixes of PC's own bugs and the ports' changes (sa_modern has no switch for them), and ships its
+# debug information. No game files are in any of
+# them but the scripts compiled from source (the scm job, below), nor downloaded: the toolchain is the public zip
+# (.github/actions/toolchain, tools/deps-zip.sha256) and the libraries the system's or Homebrew's.
 #
-# - windows-x86: the clang exe (tools/modern.py --link --opt --fixes; D3D9, OpenGL and Vulkan), built on Linux from
-#   the toolchain zip after a matching build (whose objects' order, assembled asm/ and resources it links), zipped with
-#   its PDB and symbols file.
-# - windows-x64: the 64-bit clang exe (tools/modern.py --link --x64 --opt --fixes, ide/vs2025's Normal|x64 units) on a
+# - windows-x86: the clang exe (tools/modern.py --link --opt; D3D9, OpenGL and Vulkan), built on Linux from the
+#   toolchain zip, zipped with its PDB and symbols file.
+# - windows-x64: the 64-bit clang exe (tools/modern.py --link --x64 --opt, ide/vs2025's Normal|x64 units) on a
 #   Windows runner, against its Visual Studio's MSVC and Windows SDK, with its PDB and the DLLs it loads (D3DX9_43,
 #   OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the spirv job's (glslc on Linux), as
 #   the Windows runner has no Vulkan SDK (tools/vkspirv.py, GTASA_VULKAN_SPIRV_TABLE).
@@ -20,6 +20,9 @@
 #   then split: the binary without its DWARF (its symbol table kept) and a .gnu_debuglink to gta_sa.debug, which is
 #   the -debug tarball's.
 # - macos: macos-port.yml as a reusable workflow: the universal Metal .app (signed ad hoc), and its dSYM.
+# - scm: the game's scripts compiled from source (README, "The scripts"): scm/sources' pinned commit, its fixes on the
+#   PC 1.0 base, after checking that the base still compiles to the 1.0 files. Every archive above has the fixed
+#   main.scm and script.img in data/script, the only game files any of them has (the user's approval, #5055).
 #
 # Then one job gathers the assets, named gtasa-pc-<version>-<platform>-<arch>.{zip,tar.xz} (and -debug), writes
 # SHA256SUMS and the notes, and makes the release (gh release create).
@@ -73,8 +76,32 @@ jobs:
           echo "draft=$draft" >> "$GITHUB_OUTPUT"
           echo "release $GIVEN of ${{ github.sha }} (draft: $draft)" >> "$GITHUB_STEP_SUMMARY"
 
+  scm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: The scripts
+        run: |
+          git submodule update --init scm/compiler scm/sources
+          python3 tools/build-scm.py --check | tee "$RUNNER_TEMP/scm.log"
+          grep -qx matches "$RUNNER_TEMP/scm.log"
+          python3 tools/build-scm.py
+          mkdir -p "$RUNNER_TEMP/scm/data/script"
+          cp build/scm/main.scm build/scm/script.img "$RUNNER_TEMP/scm/data/script/"
+          cp .github/release/scripts.txt "$RUNNER_TEMP/scm/data/script/README.txt"
+          ls -l "$RUNNER_TEMP/scm/data/script"
+          { echo "scripts: sa_scm_sources $(cat build/scm/commit.txt)"; sha256sum build/scm/main.scm build/scm/script.img; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scm
+          path: ${{ runner.temp }}/scm
+          retention-days: 7
+
   windows-x86:
-    needs: version
+    needs: [version, scm]
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -86,30 +113,19 @@ jobs:
 
       - uses: ./.github/actions/toolchain
 
-      # the clang exe links what the matching build made: its assembled asm/ (HASP4), its resources and link/'s order
-      - name: The matching build
-        timeout-minutes: 75
-        run: |
-          nix-shell nix/ci-shell.nix --run 'python3 tools/build.py' | tee "$RUNNER_TEMP/build.log"
-          grep -qx matches "$RUNNER_TEMP/build.log"
-
-      # the decompilation's progress, for the notes
-      - name: The progress report
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/report.py --summary' | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: report
-          path: build/report.json
-          retention-days: 7
-
       - name: The clang exe
-        timeout-minutes: 60
-        run: nix-shell nix/ci-shell.nix --arg modern true --run 'python3 tools/modern.py --link --opt --fixes'
+        timeout-minutes: 90
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/modern.py --link --opt'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: scm
+          path: ${{ runner.temp }}/${{ env.NAME }}
 
       - name: The package
         run: |
-          out=build/modern-opt-fixes
-          nix-shell nix/ci-shell.nix --arg modern true --run "llvm-readobj --coff-imports $out/gta_sa.exe" \
+          out=build/modern-opt
+          nix-shell nix/ci-shell.nix --run "llvm-readobj --coff-imports $out/gta_sa.exe" \
             | grep -E '^ *Name: .*\.(dll|DLL)' | sort -u | tee "$RUNNER_TEMP/imports.txt"
           dir="$RUNNER_TEMP/$NAME"
           mkdir -p "$dir"
@@ -134,7 +150,7 @@ jobs:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
       - name: The SPIR-V table
-        run: nix-shell nix/ci-shell.nix --arg modern true --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
       - uses: actions/upload-artifact@v4
         with:
           name: vk-spirv-table
@@ -142,13 +158,13 @@ jobs:
           retention-days: 7
 
   windows-x64:
-    needs: [version, spirv]
+    needs: [version, spirv, scm]
     runs-on: windows-2025
     timeout-minutes: 120
     env:
       NAME: gtasa-pc-${{ needs.version.outputs.version }}-windows-x64
     steps:
-      # docs/ has file names longer than Windows' 260 characters under the runner's folder (README, Getting started)
+      # docs/journal has file names longer than Windows' 260 characters under the runner's folder
       - run: git config --global core.longpaths true
       - uses: actions/checkout@v4
         with:
@@ -182,7 +198,7 @@ jobs:
       - name: The tools
         run: |
           python --version
-          python -m pip install --quiet pefile capstone
+          python -m pip install --quiet pefile
           llvm="/c/Program Files/LLVM/bin"
           "$llvm/clang" --version | head -1
           "$llvm/lld-link" --version
@@ -191,11 +207,16 @@ jobs:
         timeout-minutes: 90
         env:
           GTASA_VULKAN_SPIRV_TABLE: ${{ runner.temp }}\spirv\vk_spirv_table.cpp
-        run: python tools/modern.py --link --x64 --opt --fixes
+        run: python tools/modern.py --link --x64 --opt
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: scm
+          path: ${{ runner.temp }}/${{ env.NAME }}
 
       - name: The package
         run: |
-          out=build/modern-x64-opt-fixes
+          out=build/modern-x64-opt
           "/c/Program Files/LLVM/bin/llvm-readobj" --coff-imports "$out/gta_sa.exe" | grep -E '^ *Name: ' | sort -u
           dir="$RUNNER_TEMP/$NAME"
           mkdir -p "$dir/licences"
@@ -217,7 +238,7 @@ jobs:
           retention-days: 7
 
   linux:
-    needs: version
+    needs: [version, scm]
     name: linux (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -299,12 +320,18 @@ jobs:
       - name: Configure
         run: |
           cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo -DGTASA_PORT_ARCH=${{ matrix.cmake-arch }} \
-            -DGTASA_FIXES=ON -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_VULKAN=on \
+            -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_VULKAN=on \
             -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
 
       - name: Build
         timeout-minutes: 90
         run: cmake --build build/linux -j "$(nproc)" 2>&1 | grep -vE '^\[ *[0-9]+%\] Building'
+
+      # into the workspace: in a container job ${{ runner.temp }} is the host's path, not the container's $RUNNER_TEMP
+      - uses: actions/download-artifact@v4
+        with:
+          name: scm
+          path: scm-artifact
 
       # the binary as it ships: without its DWARF (the symbol table kept, for backtraces), which goes to
       # gta_sa.debug, named by a .gnu_debuglink (with its CRC) that gdb follows to the file beside it
@@ -319,6 +346,7 @@ jobs:
           objcopy --strip-debug --add-gnu-debuglink=gta_sa.debug gta_sa
           mv gta_sa.debug "$RUNNER_TEMP/debug/$NAME/"
           cp "$GITHUB_WORKSPACE/.github/release/linux.txt" README.txt
+          cp -r "$GITHUB_WORKSPACE/scm-artifact/data" .
           cp "$GITHUB_WORKSPACE/LICENSE" LICENSE.txt
           file gta_sa; ls -l . "$RUNNER_TEMP/debug/$NAME"
           readelf --string-dump=.gnu_debuglink gta_sa
@@ -360,7 +388,7 @@ jobs:
     uses: ./.github/workflows/macos-port.yml
 
   release:
-    needs: [version, windows-x86, windows-x64, linux, macos]
+    needs: [version, scm, windows-x86, windows-x64, linux, macos]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -382,25 +410,37 @@ jobs:
           merge-multiple: true
       - uses: actions/download-artifact@v4
         with:
-          name: report
-          path: ${{ runner.temp }}/report
-      - uses: actions/download-artifact@v4
-        with:
           name: gtasa-pc-universal
           path: ${{ runner.temp }}/macos
       - uses: actions/download-artifact@v4
         with:
           name: gtasa-pc-universal-dsym
           path: ${{ runner.temp }}/macos
+      - uses: actions/download-artifact@v4
+        with:
+          name: scm
+          path: ${{ runner.temp }}/scm
 
       - name: The assets
         run: |
           cp "$RUNNER_TEMP/macos/gtasa-pc-universal.zip" "dist/gtasa-pc-$VERSION-macos-universal.zip"
           cp "$RUNNER_TEMP/macos/gtasa-pc-universal-dsym.zip" "dist/gtasa-pc-$VERSION-macos-universal-debug.zip"
+          # the scripts beside the .app (macos-port.yml's zip is the .app alone)
+          (cd "$RUNNER_TEMP/scm" && zip -qr9 "$GITHUB_WORKSPACE/dist/gtasa-pc-$VERSION-macos-universal.zip" data)
           expected="windows-x86.zip windows-x64.zip macos-universal.zip macos-universal-debug.zip"
           for arch in x86-64 i386 aarch64; do expected="$expected linux-$arch.tar.xz linux-$arch-debug.tar.xz"; done
           for asset in $expected; do
             [ -f "dist/gtasa-pc-$VERSION-$asset" ] || { echo "::error::no gtasa-pc-$VERSION-$asset"; exit 1; }
+          done
+          # every player archive has the fixed scripts, the same files
+          for asset in windows-x86.zip windows-x64.zip macos-universal.zip linux-x86-64.tar.xz linux-i386.tar.xz linux-aarch64.tar.xz; do
+            case "$asset" in
+              *.zip) list=$(unzip -Z1 "dist/gtasa-pc-$VERSION-$asset") ;;
+              *) list=$(tar -tJf "dist/gtasa-pc-$VERSION-$asset") ;;
+            esac
+            for f in main.scm script.img; do
+              grep -qE "(^|/)data/script/$f\$" <<< "$list" || { echo "::error::no data/script/$f in gtasa-pc-$VERSION-$asset"; exit 1; }
+            done
           done
           (cd dist && sha256sum gtasa-pc-* > SHA256SUMS)
           cat dist/SHA256SUMS
@@ -408,8 +448,9 @@ jobs:
 
       - name: The notes
         run: |
+          git submodule update --init scm/sources  # the script fixes' list
           to="${{ github.sha }}"
-          python3 tools/release-notes.py "$VERSION" --to "$to" --report "$RUNNER_TEMP/report/report.json" \
+          python3 tools/release-notes.py "$VERSION" --to "$to" \
             --repo "${{ github.repository }}" -o "$RUNNER_TEMP/notes.md"
           cat .github/release/notes-assets.md >> "$RUNNER_TEMP/notes.md"
           sed -i "s/@VERSION@/$VERSION/g" "$RUNNER_TEMP/notes.md"

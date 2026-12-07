@@ -7,8 +7,7 @@ with the renderer choice of the 32-bit clang exe (modernrender.py: D3D9, OpenGL,
   libpng, libjpeg, libogg, libvorbis; port/linux/audio's OpenAL Soft DirectSound and FFmpeg user tracks), each with
   its project's defines, include folders, forced include, /J and CompileAs, as clang's flags. The system headers are
   the IncludePath MSBuild gives that configuration: Visual Studio's MSVC include folder and the Windows SDK's ucrt, um
-  and shared, then the project's own additions (DirectX 9.0b's SDK headers for D3DX's, the Platform SDK's). GTA_FIXES
-  is the project's, kept only with --fixes, as for the 32-bit link. The C++ files are C++14 with exceptions and RTTI,
+  and shared, then the project's own additions (DirectX 9.0b's SDK headers for D3DX's, the Platform SDK's). The C++ files are C++14 with exceptions and RTTI,
   MSVC's defaults (the 32-bit link's VC7 LIBCMT limits aren't needed with a modern CRT).
 - **The C runtime is MSVC's**, static (the project's RuntimeLibrary MultiThreaded: libcmt, libcpmt, libvcruntime and
   the UCRT's libucrt), and the import libraries are the Windows SDK's, both x64. VC7's LIBCMT has no x64 build.
@@ -18,8 +17,8 @@ with the renderer choice of the 32-bit clang exe (modernrender.py: D3D9, OpenGL,
   (d3d9.dll, dinput8.dll). There's no ddraw.lib: x64 takes DirectDrawCreateEx from DDRAW.DLL at run time (#4900).
   The DLLs the project copies next to its exe (CopyFileToFolders: D3DX9_43.dll, OpenAL32.dll, FFmpeg's) are copied
   next to this one.
-- **The resources** are the 32-bit clang exe's (build.compile_resources(nonmatching=True): VC7's rc.exe, the device
-  selection dialog with the renderer list); a .res has no machine.
+- **The resources** are the 32-bit clang exe's (modernlink.compile_resources: VC7's rc.exe, the device selection
+  dialog with the renderer list); a .res has no machine.
 
 Where MSVC and the SDK are: --msvc (or GTASA_MSVC) is the MSVC toolset folder (`VC\\Tools\\MSVC\\<version>`, with
 include and lib\\x64), --winsdk (or GTASA_WINSDK) the Windows SDK's (`Windows Kits\\10`, with Include\\<version> and
@@ -31,7 +30,7 @@ and Lib\\<version>\\{ucrt,um}\\x64 are read). Their headers' names are matched w
 overlay, and their libraries through a folder of lower-case links (lld-link looks for kernel32.lib, the SDK has
 kernel32.Lib).
 
-It writes build/modern-x64-link/gta_sa.exe (build/modern-x64-opt/ with --opt, -fixes added with --fixes), its PDB,
+It writes build/modern-x64-link/gta_sa.exe (build/modern-x64-opt/ with --opt), its PDB,
 map, link.rsp, link.log and symbols file (linksymbols.py), and report.tsv with each file's result.
 """
 import collections
@@ -44,8 +43,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build  # noqa: E402
 import linksymbols  # noqa: E402
+import modernlink  # noqa: E402
 import modernrender  # noqa: E402
 import project  # noqa: E402
 import vc7  # noqa: E402
@@ -174,15 +173,11 @@ class Toolset:
 
 # ---- compiling ----
 
-def settings_flags(settings, fixes):
+def settings_flags(settings):
     """A unit's project settings as clang's flags: (flags, cpp)."""
     flags = []
     for define in project.split_list(settings.get("PreprocessorDefinitions", "")):
-        if define == "GTA_FIXES" and not fixes:
-            continue
         flags.append("-D" + define)
-    if fixes:
-        flags.append("-DGTA_FIXES")
     options = settings.get("AdditionalOptions", "").split()
     if "/J" in options:
         flags.append("-funsigned-char")
@@ -283,8 +278,7 @@ def lower_case_libraries(toolset, extra, output):
 def build_exe(clang, linker, args, opt_flags):
     """Compiles the Normal|x64 units and links them, with the renderers, into the output folder's gta_sa.exe."""
     toolset = Toolset(find_msvc(args.msvc), *find_winsdk(args.winsdk, args.winsdk_version))
-    output = os.path.join(ROOT, "build", "modern-x64-" + ("opt" if args.opt else "link") +
-                          ("-fixes" if args.fixes else ""))
+    output = os.path.join(ROOT, "build", "modern-x64-" + ("opt" if args.opt else "link"))
     obj = os.path.join(output, "obj")
     os.makedirs(obj, exist_ok=True)
     print(f"x64 C runtime and SDK: {toolset.describe()}")
@@ -306,7 +300,7 @@ def build_exe(clang, linker, args, opt_flags):
         source = os.path.join(ROOT, *unit.path.split("/"))
         cpp = source.endswith(".cpp") or unit.settings.get("CompileAs") == "CompileAsCpp"
         target = os.path.join(obj, stem(source) + ".obj")
-        commands.append((source, base + (CPP_FLAGS if cpp else C_FLAGS) + settings_flags(unit.settings, args.fixes) +
+        commands.append((source, base + (CPP_FLAGS if cpp else C_FLAGS) + settings_flags(unit.settings) +
                          system_flags + ["-c", "-o", target, source]))
         objects.append(target)
     results = compile_all(commands, args.jobs)
@@ -319,7 +313,7 @@ def build_exe(clang, linker, args, opt_flags):
             first = errors[0].replace("\t", " ") if errors else ""
             f.write(f"{os.path.relpath(source, ROOT)}\t{status}\t{len(warnings)}\t{len(errors)}\t{first}\n")
             if errors:
-                print(build.tail(text, 2000), end="")
+                print(modernlink.tail(text, 2000), end="")
     print(f"{len(results)} files: {counts['compiles']} compile, {counts['warnings']} compile with warnings, "
           f"{counts['errors']} don't compile ({os.path.relpath(os.path.join(output, 'report.tsv'), ROOT)})")
     if counts["errors"]:
@@ -327,7 +321,7 @@ def build_exe(clang, linker, args, opt_flags):
 
     # the renderers (modernrender.py): the D3D9 units' objects renamed as the D3D9 set's, RWMBR's set after them
     def compile_flags(cpp):
-        defines = [flag for flag in settings_flags(units[0].settings, args.fixes) if flag.startswith("-D")]
+        defines = [flag for flag in settings_flags(units[0].settings) if flag.startswith("-D")]
         return base + (CPP_FLAGS if cpp else C_FLAGS) + defines + [
             "-isystem", os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")] + \
             system_flags
@@ -340,7 +334,7 @@ def build_exe(clang, linker, args, opt_flags):
     objects = [renamed.get(path, path) for path in objects] + render[len(d3d9):]
 
     # the resources: the 32-bit clang exe's .res (no machine in it)
-    objects.append(build.compile_resources(nonmatching=True))
+    objects.append(modernlink.compile_resources())
 
     link_definitions = project.projects(*CONFIGURATION)["gtasa"].definitions.get("Link", {})
     extra = [path_of(folder) for folder in project.split_list(link_definitions.get("AdditionalLibraryDirectories",
@@ -363,7 +357,7 @@ def build_exe(clang, linker, args, opt_flags):
     with open(os.path.join(output, "link.log"), "w") as f:
         f.write(log)
     if result.returncode:
-        print(build.tail(log, 4000), end="")
+        print(modernlink.tail(log, 4000), end="")
         sys.exit("lld-link failed")
     warnings = [line for line in log.splitlines() if "warning" in line]
     print(f"linked {os.path.relpath(exe, ROOT)} ({len(objects)} objects, {len(warnings)} warnings in link.log)")

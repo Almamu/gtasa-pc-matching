@@ -692,7 +692,6 @@ void CRope::Update()
                     // products bracketed)
                     if (m_pWinchCarriedObject)
                     {
-#if defined(GTA_FIXES)
                         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns
                         // the carried object a tenth of the way a frame, so a car the magnet or a crane holds 60 degrees
                         // off the rope's line hangs along it (within 10 degrees) after 0.76 s at 25 fps, 0.14 s at 140
@@ -712,20 +711,6 @@ void CRope::Update()
                         pWeightPhys->GetMatrix().xz = (fTurn * NewMatrix.xz) + ((1.0f - fTurn) * OriginalMatrix.xz);
                         pWeightPhys->GetMatrix().yz = (fTurn * NewMatrix.yz) + ((1.0f - fTurn) * OriginalMatrix.yz);
                         pWeightPhys->GetMatrix().zz = (fTurn * NewMatrix.zz) + ((1.0f - fTurn) * OriginalMatrix.zz);
-#else
-                        CMatrix OriginalMatrix(pWeightPhys->GetMatrix());
-                        pWeightPhys->GetMatrix().ForceUpVector(-Diff);
-                        CMatrix NewMatrix(pWeightPhys->GetMatrix());
-                        pWeightPhys->GetMatrix().xx = (0.1f * NewMatrix.xx) + (0.9f * OriginalMatrix.xx);
-                        pWeightPhys->GetMatrix().yx = (0.1f * NewMatrix.yx) + (0.9f * OriginalMatrix.yx);
-                        pWeightPhys->GetMatrix().zx = (0.1f * NewMatrix.zx) + (0.9f * OriginalMatrix.zx);
-                        pWeightPhys->GetMatrix().xy = (0.1f * NewMatrix.xy) + (0.9f * OriginalMatrix.xy);
-                        pWeightPhys->GetMatrix().yy = (0.1f * NewMatrix.yy) + (0.9f * OriginalMatrix.yy);
-                        pWeightPhys->GetMatrix().zy = (0.1f * NewMatrix.zy) + (0.9f * OriginalMatrix.zy);
-                        pWeightPhys->GetMatrix().xz = (0.1f * NewMatrix.xz) + (0.9f * OriginalMatrix.xz);
-                        pWeightPhys->GetMatrix().yz = (0.1f * NewMatrix.yz) + (0.9f * OriginalMatrix.yz);
-                        pWeightPhys->GetMatrix().zz = (0.1f * NewMatrix.zz) + (0.9f * OriginalMatrix.zz);
-#endif
                     }
                     else
                         pWeightPhys->GetMatrix().ForceUpVector(-Diff);
@@ -757,7 +742,6 @@ void CRope::Update()
             }
             else
             {
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Once the magnet or
                 // a crane lets go (ReleasePickedUpObject), it picks nothing up for 60 frames, 2.4 s at PC's 25 fps; at
                 // 140 fps that's 0.43 s, and a car dropped from a Leviathan's magnet 25 m up had fallen under 2 m by
@@ -769,10 +753,6 @@ void CRope::Update()
                         CTimer::GetPreviousTimeInMilliseconds() / ROPE_WINCH_DISABLED_FRAME_MS)
                         m_WinchDisabled--;
                 }
-#else
-                if (m_WinchDisabled)
-                    m_WinchDisabled--;
-#endif
                 else
                 {
                     bool bPickUpCars = false;

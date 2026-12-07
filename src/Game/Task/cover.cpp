@@ -569,7 +569,9 @@ bool CCover::FindCoordinatesCoverPoint(CCoverPoint *pCoverPoint, CPed *pPed, CVe
 
 UInt8 CCover::FindDirFromVector(CVector Dir)
 {
-    return CMaths::ATan2(-Dir.x, Dir.y) * (COVER_DIRS_PER_TURN / TWOPI);
+    // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a negative angle
+    // (down to -64) wraps into the byte, where arm64 makes it 0
+    return (UInt8)ClFtol(CMaths::ATan2(-Dir.x, Dir.y) * (COVER_DIRS_PER_TURN / TWOPI));
 }
 
 CVector CCover::FindVectorFromDir(UInt8 Dir)

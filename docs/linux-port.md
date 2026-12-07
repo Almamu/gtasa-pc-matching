@@ -1,11 +1,12 @@
 # The Linux port
 
-A native **Linux x32** (i386) build of the PC game, with **CMake**, alongside the matching builds. It is a separate
-effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (user, 2026-11-30):
+A native **Linux** build of the PC game (i386, x86-64 and aarch64), with **CMake**. (Until the split of 2026-12-07 it
+was built alongside the matching builds and changed nothing they built; the matching decompilation is
+[gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matching)'s now, and sa_modern's `src/` holds the
+fixes and the ports' changes without switches.)
 
-- **Compact and NormalMatching stay byte for byte.** Their gates are unchanged. The port's switch is `PLATFORM_LINUX`,
-  defined only by `port/linux/CMakeLists.txt`. Its stand-in headers (`port/linux/include/`) are only on that build's
-  search path, so cl 13 and VC6 see `src/` exactly as before.
+- **The port's switch is `PLATFORM_LINUX`**, defined only by `port/linux/CMakeLists.txt`. Its stand-in headers
+  (`port/linux/include/`) are only on that build's search path.
 - **Android's render and audio code** (`../gtasa-android/src`, the only source we may copy from) supplies the GL and
   OpenAL layers. It is ported **as close to the PC original as possible**: Android's visual and behavioural changes are
   left out (see [What not to take from Android](#what-not-to-take-from-android)).
@@ -13,8 +14,8 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 
 Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
 
-The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) page, and the fixes of
-PC's own bugs the ports turn on by default (`GTA_FIXES`) on its [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
+The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/sa_modern/wiki/Port-fixes) page, and the fixes of
+PC's own bugs (once under `GTA_FIXES`, now always built) on its [Fixes](https://github.com/Almamu/sa_modern/wiki/Fixes) page.
 
 ## Status (2026-12-01)
 
@@ -239,7 +240,7 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
-| `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`); a file call given `INVALID_HANDLE_VALUE`, NULL, a closed handle or another kind of handle fails with `ERROR_INVALID_HANDLE` as Windows does (live handles are listed; #4758: `ReadTrackHeader` reads from a failed open), tested by `ctest --test-dir build/linux` (`tests/win32_handles.cpp`); `GTASA_PORT_TRACE` logs each failed `CreateFileA` |
+| `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), a thread is a detached pthread whose stack goes when it ends, as Windows', whether or not its handle is closed (#4427: the user track scan never closes its thread's handle, and each scan kept 8 MB mapped), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`); a file call given `INVALID_HANDLE_VALUE`, NULL, a closed handle or another kind of handle fails with `ERROR_INVALID_HANDLE` as Windows does (live handles are listed; #4758: `ReadTrackHeader` reads from a failed open), tested by `ctest --test-dir build/linux` (`tests/win32_handles.cpp`); `GTASA_PORT_TRACE` logs each failed `CreateFileA` |
 | `hang_watchdog.cpp` | (Windows' "not responding" and a debugger) | the [hang watchdog](#if-the-game-hangs): a report of every thread's backtrace and wait when the main thread makes no progress for 10 s, or on SIGQUIT/SIGUSR1 (#4843) |
 | `aliases.cpp` | `config/aliases/` (until #4873) | functions the matching build links to another's code: `CMessages::AddMessage`'s GxtChar overload (`CAEMP3BankLoader`'s constructor and destructor until #4819, `CPed::GetWantedLevel` until #5305) |
 
@@ -390,6 +391,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   the frame limiter on (and on loading screens), and D3D9's `_rwD3D9RasterShowRaster` resets the device with
   `D3DPRESENT_INTERVAL_ONE` for it. The port's `_rwOpenGLRasterShowRaster` hands the flag to the swap, which sets
   `SDL_GL_SetSwapInterval` on the render queue's thread: adaptive (-1) where the driver has it, else 1; 0 without it.
+  Under `GTA_FIXES` the flip in play always has it (below, "The flip never tears").
 - **The frame limiter's wait sleeps** (#4654): osw.cpp's loop spins until `1000 / RsGlobal.maxFPS` ms have gone since
   the timer's last update; the port's (`osw_linux.cpp`) sleeps through all but the last millisecond of it.
 - **Where the frame rate's ceiling is PC's own** (#4654): `Idle` (53e920) waits until `MIN_FRAME_TIME` (14) ms have
@@ -407,11 +409,38 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped) (the entry shows the number, or `FEM_OFF`), and the main loop starts each frame 1000 /
   limit ms after the one before on `CLOCK_MONOTONIC` (a sleep, then a spin through the last millisecond or two);
   uncapped doesn't wait, nor does `Idle`. gta_sa.set keeps PC's on/off byte (on is 30, off any other limit), and the
-  limit itself is settings.ini's `FrameLimit`. The limiter no longer turns vsync on (only the loading screens do, as
-  with PC's limiter off). The alternation was what the user saw as the camera flickering and lagging:
+  limit itself is settings.ini's `FrameLimit`. The limiter no longer turns vsync on by itself; the flip's vsync is
+  chosen from the limit and the display's refresh rate (the next point). The alternation was what the user saw as the camera flickering and lagging:
   `CCam::Process_FollowPed_SA`'s camera trails the player by an amount that depends on the time step, so with time
   steps of 0.05 and 0.75 in turn it was 6 cm nearer and farther every frame. `-DGTASA_FIXES=OFF` gives PC's pacing
   back. `GTASA_PORT_FRAMELIMITER` still sets the on/off byte (on: 30; off: settings.ini's limit, else uncapped).
+- **The flip never tears** (`GTA_FIXES`, 2026-12-05): #4932 asked for vsync only on the loading screens, so in play
+  Vulkan presented IMMEDIATE and GL swapped with interval 0, and the picture tore (the user's report: RADV, RX 5700 XT;
+  `MESA_VK_WSI_PRESENT_MODE=fifo` stopped it). PC's limiter had its vsync from the flip (`D3DPRESENT_INTERVAL_ONE`).
+  Now `osw_linux.cpp`'s `PlayFlipFlags` (and osw.cpp's, for the Windows builds) always passes
+  `rwRASTERFLIPWAITVSYNC` in play, and adds the port's `PORT_RASTERFLIPMAILBOX` (platform.h) when the frame limit is
+  above the refresh rate of the window's display (`PortWindowRefreshRate`: SDL's current mode of that display, so a
+  mode change or a move to another display counts from the next frame; 60 when it isn't known) or uncapped. A
+  replay's playback or a beat counts as its 30. Movie frames (`movie/dshow_ffmpeg.cpp`) wait for the refresh too.
+
+  | frame limit | Vulkan | GL (Linux, Windows) | Metal | D3D9 (Windows) |
+  | --- | --- | --- | --- | --- |
+  | at or below the refresh | FIFO (FIFO_RELAXED where there) | interval -1 where there, else 1 | `displaySyncEnabled` | `D3DPRESENT_INTERVAL_ONE` |
+  | above it, or uncapped | MAILBOX where there, else as above | as above: capped at the refresh | as above: capped at the refresh | as above: capped at the refresh |
+  | loading screens | as at or below | as at or below | as at or below | as at or below |
+
+  IMMEDIATE is never chosen in play. #4932's timer pacing is unchanged and still sets each frame's start. With FIFO
+  at a limit equal to the refresh, the two don't alternate short and long frames. Measured on RADV against an
+  emulated 60 Hz FIFO display (Mesa's software WSI on Xvfb never blocks), 99.7% of the time steps at 60 were within
+  0.5 ms of 16.67, as with no vsync. Pacing by the vsync alone (uncapped with FIFO) was worse: presents 0.6 and 33 ms
+  apart in bursts (docs/journal/2026-12-05-1624-vsyncA-never-tear-in-game.md). GL has no mailbox,
+  and neither does `CAMetalLayer` or RenderWare's D3D9 (no D3D9Ex flip model), so above the refresh they run at the
+  refresh. Windows' GL takes `WGL_EXT_swap_control_tear`'s -1 where the driver lists it. `$GTASA_PORT_VSYNC` (both
+  ports and the Windows builds): `0` is PC's flip without vsync (it tears; for a test), `1` always waits for the
+  refresh (FIFO, never MAILBOX), anything else is the automatic choice. `$GTASA_PORT_TRACE` prints `the flip in play,
+  frame limit N, refresh N Hz: vsync` (or `vsync, mailbox`) when it changes, Vulkan's `present mode ...` with the
+  driver's modes at each swapchain, GL's `swap interval N`, Metal's `displaySyncEnabled`. Without `GTA_FIXES` the flip
+  is PC's.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
@@ -426,7 +455,8 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
-  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
+  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). A relative name is the data folder's (the
+  render thread writes them; the game's thread moves the current folder for its loads). With `GTASA_PORT_SCREENSHOT_WINDOW` set
   they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
   driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
   (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
@@ -707,7 +737,8 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Back buffer and swap:** as `glue/rwmbr_gl.cpp`'s, an image at the video mode (RGBA8, D24S8 or D32S8), drawn to the
   swapchain image scaled with its aspect kept, always through PC's gamma ramp table (the identity's when it's the
   identity; `glue/rwmbr_os.cpp` keeps the table for both backends). FIFO with the flip's vsync (FIFO_RELAXED where
-  there is one), IMMEDIATE or MAILBOX without. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
+  there is one), MAILBOX where there is one when the flip also has `PORT_RASTERFLIPMAILBOX` (a frame limit above the
+  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
 - **Shaders** (`RQVKShader.cpp`): `RQES2ShaderBuilder.cpp` writes the same GLSL ES for the same flags; it's turned into
   GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
   `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to
@@ -976,7 +1007,7 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   every DirectSound and EAX call at Grove Street, with CJ walking a loop and looking round, gave Room -10000
   throughout, and the same calls replayed through `dsound_openal.cpp` with EAX on and off differ no more than two EAX-off
   replays do (`eaxtail.py` with Room -10000: identical, tail silent). What the trace showed instead is PC's own
-  frame-rate dependence (GTA_FIXES, docs/decompiling.md): with the frame limiter off, `SetFrequency` on a speech
+  frame-rate dependence (GTA_FIXES, now always built): with the frame limiter off, `SetFrequency` on a speech
   line jumped by a median 18 cents (90th percentile 82, up to 2 semitones) from one frame to the next, back and forth
   on 30% of frames, as `CAESound`'s Doppler speed came from the integer milliseconds between frames 0-2 ms apart.
   Fixed, the steps are 0.6 cents (90th percentile 3.6) with no back-and-forth; at 30 fps they were under 4 cents
@@ -1065,6 +1096,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
   relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
   Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
+  The port's play holds the mouse that way too, in a window or full screen (`PortWindowHoldMouse`, #5357): PC keeps
+  the cursor in by re-centring it each frame (`Idle`'s `RsMouseSetPos`), which a window can't count on under Wayland
+  (no client warps there; SDL 3 only turns the warps into relative mode itself when two come within 30 ms, which the
+  30 fps limit's frames don't, and not again after a focus change). The menu, and the window losing the focus, free
+  it; while it's held the game's warps only say where the cursor goes when it's freed.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
@@ -1193,6 +1229,29 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
 
+### Languages
+
+PC 1.0's US exe offers **English and Spanish** in Options > Language (`aScreens`'s language screen has those two
+entries), and its files have only `american.gxt` and `spanish.gxt`. The code handles all five languages
+(`ProcessPCMenuOptions`'s `MENUOPT_LANGUAGE_*`, `CText::Load`'s file names, `InitialiseChangedLanguageSettings`), but
+only a `gta_sa.set` written by another copy can pick French, German or Italian there. `InitialiseLanguage` (osw.cpp)
+takes Spanish for a Spanish user and English for everyone else; a French or German system (`OS_Language`, the system
+language) gets `movies\GTAtitlesGER.mpg` for the title movie.
+
+The ports (`GTA_PORT`, Frontend_PC.cpp's `InitialiseLanguages`) offer **every language whose GXT is in `text/`**:
+copy `french.gxt`, `german.gxt` and `italian.gxt` from a European copy into the game's `text/` and they appear in the
+language screen, in PC's order, under PC's English entry and above Back. The locale (`LC_ALL`, `LC_MESSAGES`, `LANG`:
+`fr`, `de`, `it`, `es`; the user's language on Windows) picks its language when its file is there, else English.
+`gta_sa.set`'s saved language wins, as on PC. The German and French rules are PC's: French text sets
+`CLocalisation::SetFrenchGame` (as PC's menu does), German text plays the normal game, since PC's German game is
+chosen by `m_SystemLanguage`, which this exe never sets.
+
+Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32-bit Windows release too):
+- `CText::Load` doesn't check that the language's file opened: a `gta_sa.set` saved in French, German or Italian
+  crashes the US release's files at start (the first read of a null `FILE`). It loads English then.
+- The title movie: `GTAtitlesGER.mpg` on a French or German system whether it's there or not (PC's graph fails, a
+  black screen until a key; the port skipped the movie). `GTAtitles.mpg` then.
+
 ### Video modes
 
 PC offers only full-screen (exclusive) modes, from its D3D9 adapter, and starts in 800x600x32 (`psSelectDevice`). The
@@ -1236,7 +1295,7 @@ How a unit gets through:
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so the x86-64 build ([x86-64](#x86-64)) needs no other switch.
   `GTA_FIXES` (CMake's `GTASA_FIXES`, on by default) for the fixes of PC's own bugs, which aren't port adaptations
-  ([the list](decompiling.md#fixes-gta_fixes)).
+  ([the list](https://github.com/Almamu/sa_modern/wiki/Fixes)).
 - Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
   (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
   clang `-fdelayed-template-parsing` and `-fno-strict-return` (cl returns what's in eax from a function that ends
@@ -1311,6 +1370,21 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
     RYDER2, SMOKE2, CRASH1 and CESAR1 (in a Savanna) each run 60 s of game time from their start at 30 and at 140 fps
     with no crash, cutscenes skipped. TRUTH1 and SYN1 run too, but their markers are in areas the save hasn't opened:
     four stars, and TRUTH1's CJ is killed (the mission ends, as it would on PC).
+- **Repeatable runs** (#4427, initE): two runs repeat frame for frame only if the building pool sits at the same
+  address. When the world is made, `CEntity::CreateEffects` seeds `rand()` with `day + this` for each entry-exit that
+  closes on a coin toss (`EEFLAG_RANDOMLY_CLOSED`: eight LA houses, models 3589, 3646, 3648 and 3649), and every
+  `rand()` number after that follows the seed. This is PC's own design, not a read of unset memory (Android seeds from
+  the address too). With ASLR, each launch closes a different set of those houses and starts a different random
+  sequence.
+  - **For a differential run** (one build with two settings, or two builds, compared frame by frame): run both under
+    `setarch -R` (gdb turns ASLR off by itself), with the same preloads and the same sanitizer options, and compare the
+    `rand()` state at the first logged frame. Two builds keep the pool in one place only if what they allocate before
+    `CPools::Initialise` is the same.
+  - **If the two states differ** but their low 12 bits agree, the pool moved by whole pages: something allocated
+    before `CPools::Initialise` changed.
+  - **What moves the pool:** the environment's size doesn't, and neither do CPU pinning or concurrent runs. That held
+    on the i386 ASan build from 1 byte to 130 KB of environment and for pads of 1 to 16 bytes, and on the plain i386
+    and x86-64 builds at 1 byte and at 60 KB. One extra 1 MB mapping made before `main` does.
 - **Windows**: tools/playtest.py's recipe (its prefix functions, now importable): a wine prefix of its own under
   `--work` (never `~/.wine`), sound into ALSA's null device, the logos and movies skipped in a throwaway copy of the exe,
   on a private Xvfb of 800x600 (an explicit display from :200 up; playtest.py no longer uses `-displayfd`) with openbox
@@ -1557,8 +1631,9 @@ DWM's own flip model ("full-screen optimizations"), and DWM knows that frame. Th
   `VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT` on the swapchain, plus its instance extension
   `VK_KHR_get_surface_capabilities2`, each only when the loader and device list it. The window stays the monitor's
   size. A driver without the extension behaves as before, and the trace (`$GTASA_PORT_TRACE`) says
-  `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is unchanged: FIFO (or FIFO_RELAXED) with the
-  frame limiter's vsync, IMMEDIATE or MAILBOX without it. DWM's own independent flip can still take a composed
+  `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is the Linux port's: FIFO (or FIFO_RELAXED)
+  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE or MAILBOX without
+  vsync (only without `GTA_FIXES`, or with `$GTASA_PORT_VSYNC=0`). DWM's own independent flip can still take a composed
   swapchain, and capture sees that.
 - **OpenGL** has no such request, so its window isn't the monitor's size. It starts one row above the monitor's top
   edge, a row that is off the screen. The drawable (`PortWindowGetDrawableSize`) is the rest of the window, the
@@ -2254,10 +2329,10 @@ The audit (what is x86-only, and what each became):
 | `long double` | none | |
 | Fused multiply-add | all float code | `-ffp-contract=off` |
 | Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. So are (#4670) the health added to the stats when health is over the maximum (the health pickup in pickups.cpp, eating in `CStats::IncrementStat`: PC's wrap raises max health at once) and `DRAW_CORONA`'s id west or south of -3000 (script3.cpp). The others are times, sizes and counters that aren't negative, and colours: fxInfo.cpp's come from effects.fxp's keys, all 0 to 255, and Lines.cpp's interpolate between colours |
-| Float to `int` out of range | any | x86 gives 0x80000000, arm64 saturates (and NaN gives 0); only for values that are already wrong |
+| Float to an integer out of range | any | x86 gives 0x80000000 for a 32-bit integer and keeps the low bits of that for a narrower one, arm64 saturates (and NaN gives 0), and every clang (21-23, i386 and x86-64) vectorises some narrowing conversions with saturating packs (`cvttps2dq`, `packssdw`, `packuswb`). cl keeps the low bits of `__ftol2`'s 64-bit integer. Each conversion UBSan saw out of range with a finite value (#4427, ubG) goes through `dma.h`'s `ClFtol` under `GTA_PORT`, which gives PC's bits on every target: the decision makers' chances (500 and 1000 in a byte, saturated to 255 by the vectorised `CDecision::Set`), the compressed quaternions, translations and matrices, the health bytes, timecyc.dat's doubled alphas, cover and car generator headings, sound frequencies and play times, colours, the replay's packing and `TimeToLeaveLink` past 2^31. The NaN and infinity ones are left: they come only from positions that are already wrong (#5379), and narrower types get PC's 0 from x86 anyway |
 | Flush to zero | RenderWare's D3D9 device sets MXCSR.FTZ | not in the port on any architecture: PC's own float code was x87, which FTZ doesn't touch. arm64's counterpart is FPCR.FZ, for a denormal path that is ever slow on Apple Silicon; nothing measured needs it |
 | `%d` given a float | `Stats.cpp`'s weight in kilograms (`sprintf("%dkgs", inum1 * 0.4536f)`) | i386 passes the double on the stack and `%d` reads its low dword, which PC shows (a large or 0 number); x86-64 and arm64 pass it in a vector register and `%d` reads an unrelated integer register. Under `GTA_PORT` the low dword is passed as an int (#4670), so every target prints PC's number |
-| Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop |
+| Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop. The fade thread's requests (`AESmoothFadeThread.cpp`) cross with no lock: a request's fields, then its state, read in that order by the other thread, which x86 keeps and arm64 needn't. Release and acquire fences there under `GTA_PORT` (#4427, armA) |
 | `realloc` moving a block | `FxMemoryPool_c::Optimise` | PC's heap shrinks in place; glibc under qemu-user moved the 1 MB pool (macOS's malloc can too) and the blueprints dangled: the ports leave it, as Android's empty Optimise does |
 
 Measured (2026-11-30): every unit compiles for aarch64 with no error and the game links, with SDL2, GL ES 2 (RWMBR),
@@ -2716,4 +2791,4 @@ OpenAL, skipped on a key, a click or a pad button as PC's are.
 ## Milestone
 
 The proposal: a GitHub milestone **"Linux port (separate)"**, with the tracking issue and one issue per phase, and a
-one-line pointer in ROADMAP.md to this page. It isn't one of the IDE milestones 1-3.
+one-line pointer in the README to this page. It isn't one of the IDE milestones 1-3.

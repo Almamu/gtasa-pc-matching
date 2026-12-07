@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Writes a release's notes (Markdown) from git's history and GitHub's pull requests: release.yml's changelog.
 
-usage: release-notes.py [VERSION] [--to REF] [--from REF | --since DATE] [--report REPORT.JSON] [--repo OWNER/NAME]
+usage: release-notes.py [VERSION] [--to REF] [--from REF | --since DATE] [--repo OWNER/NAME]
                         [--no-gh] [-o FILE]
 
 What changed between the previous release's tag and --to (default HEAD), one line per pull request (main's history is
 squash merges, each subject its pull request's title ending in "(#N)"), grouped:
 
-- **Fixes**: what's under GTA_FIXES, the fixes of PC's own bugs every release build has on: a title that names
-  GTA_FIXES or SilentPatch, or a change that adds a GTA_FIXES switch to src/ or port/. Those from SilentPatch say so.
+- **Fixes**: the fixes of PC's own bugs (every build has them; until 2026-12-07 they were under GTA_FIXES): a title
+  that starts with "Fix" or names GTA_FIXES or SilentPatch, or a change that adds a GTA_FIXES switch or a fix's
+  comment ("Fix from SilentPatch", "a fix of PC's own") to src/ or port/. Those from SilentPatch say so.
 - **Port changes**: the Linux, macOS and Windows ports and the renderers: a change to port/ or nix/linux-port-shell.nix,
   or a title that names a port (Linux, macOS, Metal, Vulkan, OpenGL, x64...).
-- **Build and tools**: tools/ (but count-windows.csv, which decompilation changes move), .github/, nix/, devenv, and
-  ide/ when nothing of src/ changed with it (gen-ide.py's projects follow every new file).
-- **Decompilation**: the matching build's upkeep (precompiled headers, copies, count windows, FAKEMATCH, .bss) and
-  everything else (src/, asm/, docs/ and their notes), summed up as a count, with the decompilation's
-  progress from --report (tools/report.py's report.json of the release's build) when it's given.
+- **Build and tools**: tools/, .github/, nix/, devenv, and ide/ when nothing of src/ changed with it.
+- **Decompilation**: everything else (src/, docs/ and their notes, and the merges of the matching decompilation,
+  Almamu/gtasa-windows-matching, this repository's upstream), summed up as a count.
+
+- **Script fixes**: the fixes in the shipped `data/script/main.scm` and `script.img` (README, "The scripts"): every
+  commit of the `scm/sources` submodule (Almamu/sa_scm_sources) after `scm/base-commit`, each linked, when the
+  submodule is checked out (CI: `git submodule update --init scm/sources`); all of them, as every release ships them.
 
 The previous release is the newest tag `v*` reachable from --to's parent (so --to may be the new tag itself). With no
 earlier tag (the first release), the notes cover what came since the Linux port began, #4428 (2026-11-30): the ports'
@@ -40,14 +43,20 @@ FIRST_START_PR = 4428
 PR_SUFFIX = re.compile(r"\s*\(#(\d+)\)$")
 # an agent's prefix, "#5007 (spH): ", "#4421 (x64): " or "#4956: ": the tracking issue and the agent's name
 PREFIX = re.compile(r"^(?:#\d+(?:,\s*#\d+)*\s*)?(?:\([^)]*\)\s*)?:\s+")
-FIX_TITLE = re.compile(r"GTA_FIXES|SilentPatch")
+FIX_TITLE = re.compile(r"^(?:#\d+(?:,\s*#\d+)*\s*)?(?:\([^)]*\)\s*)?:?\s*Fix(es)?\b|GTA_FIXES|SilentPatch")
+# what a fix adds to src/ or port/: the old switch, or the comments a fix has at its code
+FIX_LINE = re.compile(r"GTA_FIXES|Fix from SilentPatch|[Aa] fix of PC's own")
 PORT_TITLE = re.compile(r"\b(Linux|macOS|Mac|Metal|Vulkan|OpenGL|GL ES|SDL2?|renderers?|x64|x86-64|arm64|aarch64|"
                         r"Windows|port|ports|FFmpeg|OpenAL)\b")
 BUILD_PATHS = (".github/", "nix/", "tools/", "devenv")
 PORT_PATHS = ("port/", "nix/linux-port-shell.nix")
-NOT_BUILD = ("tools/count-windows.csv",)
-# the matching build's own upkeep, which changes tools/ or ide/ for the decompilation's sake: counted with it
-DECOMPILATION_TITLE = re.compile(r"precompiled header|\.pch\b|\bcopies\b|count window|FAKEMATCH|\.bss\b")
+# the matching decompilation's own upkeep (before the split, and in upstream's merges): counted with it
+DECOMPILATION_TITLE = re.compile(r"precompiled header|\.pch\b|\bcopies\b|count window|FAKEMATCH|\.bss\b|"
+                                 r"^Merge .*gtasa-windows-matching")
+# the scripts' sources (submodule) and their base, for the script fixes
+SCM_SOURCES = os.path.join(ROOT, "scm", "sources")
+SCM_BASE = os.path.join(ROOT, "scm", "base-commit")
+SCM_FIX_PREFIX = re.compile(r"^Fix:\s*")
 # a GitHub release's body is at most 125,000 characters
 MAX_BODY = 120000
 
@@ -89,12 +98,16 @@ def changed_files(sha):
 
 
 def adds_fix_switch(sha):
-    """Whether the commit adds a GTA_FIXES switch to src/ or port/."""
+    """Whether the commit adds a GTA_FIXES switch or a fix's comment to src/ or port/ (not for a merge)."""
+    if len(git("rev-list", "--parents", "-n", "1", sha).split()) > 2:
+        return False
     diff = git("show", "--format=", "--unified=0", sha, "--", "src", "port")
-    return any(line.startswith("+") and "GTA_FIXES" in line for line in diff.splitlines())
+    return any(line.startswith("+") and FIX_LINE.search(line) for line in diff.splitlines())
 
 
 def classify(subject, files, sha):
+    if DECOMPILATION_TITLE.search(subject) and subject.startswith("Merge"):
+        return "decompilation"
     if FIX_TITLE.search(subject) or adds_fix_switch(sha):
         return "fixes"
     if any(path.startswith(PORT_PATHS) for path in files) or PORT_TITLE.search(subject):
@@ -102,7 +115,7 @@ def classify(subject, files, sha):
     touches_src = any(path.startswith(("src/", "asm/")) for path in files)
     if DECOMPILATION_TITLE.search(subject):
         return "decompilation"
-    if any(path.startswith(BUILD_PATHS) and path not in NOT_BUILD for path in files):
+    if any(path.startswith(BUILD_PATHS) for path in files):
         return "build"
     if not touches_src and any(path.startswith("ide/") for path in files):
         return "build"
@@ -149,16 +162,25 @@ def gh_titles(numbers, repo_url, first_date):
     return {pr["number"]: pr["title"] for pr in json.loads(result.stdout) if pr["number"] in wanted}
 
 
-def progress(path):
-    """The decompilation's progress line from tools/report.py's report.json, or None."""
-    try:
-        with open(path) as f:
-            measures = json.load(f)["measures"]
-    except (OSError, ValueError, KeyError):
+def script_fixes():
+    """[(sha, subject)] of the scm/sources commits after scm/base-commit, oldest first; None if the submodule isn't
+    checked out."""
+    if not os.path.exists(os.path.join(SCM_SOURCES, ".git")) or not os.path.exists(SCM_BASE):
         return None
-    functions = f"{int(measures['matched_functions']):,} of {int(measures['total_functions']):,} functions"
-    code = 100.0 * float(measures["matched_code"]) / float(measures["total_code"])
-    return f"{functions} and {code:.2f}% of the code byte-matching"
+    # the commits after the original PC 1.0 source (tag pc_1.00): the base was squash-merged together with the
+    # first fix (scm/base-commit is the base's own commit, tagged v1.0-base, off master), so master's first commit
+    # after pc_1.00 is the base and SYND4's fix, then one squashed commit per fix
+    result = subprocess.run(["git", "-C", SCM_SOURCES, "log", "--reverse", "--format=%H%x00%s", "0cd6863b8c4f4f431da5187298c7e547bd300673..HEAD"],
+                            capture_output=True, text=True)
+    if result.returncode:
+        return None
+    return [tuple(line.split("\0")) for line in result.stdout.splitlines() if line]
+
+
+def scm_repository():
+    url = subprocess.run(["git", "config", "-f", os.path.join(ROOT, ".gitmodules"), "submodule.scm/sources.url"],
+                         capture_output=True, text=True).stdout.strip()
+    return re.sub(r"\.git$", "", url)
 
 
 def main():
@@ -168,7 +190,6 @@ def main():
     start = parser.add_mutually_exclusive_group()
     start.add_argument("--from", dest="start", help="the previous release's ref (default: the newest v* tag before --to)")
     start.add_argument("--since", help="a date to start from instead of a ref (git log --since)")
-    parser.add_argument("--report", help="tools/report.py's report.json of the release's build, for the progress line")
     parser.add_argument("--repo", help="OWNER/NAME (default: gh's, else the origin remote's)")
     parser.add_argument("--no-gh", action="store_true", help="git's data only")
     parser.add_argument("-o", "--output", help="write the notes here (default: stdout)")
@@ -215,21 +236,31 @@ def main():
 
     out = [f"# gtasa-pc {version}", "",
            f"{scope}: {len(entries)} pull requests and commits.", "",
-           "Built from this release's commit by `.github/workflows/release.yml`, every build with `GTA_FIXES` on. No "
-           "game files are included: install your own copy of *Grand Theft Auto: San Andreas* 1.0 for PC and point the "
+           "Built from this release's commit by `.github/workflows/release.yml`, every build with the fixes of PC's own bugs. No "
+           "game files are included but the game's scripts, compiled from source with their fixes (`data/script`): install your own copy of *Grand Theft Auto: San Andreas* 1.0 for PC and point the "
            "build at it (the README's [Releases](" + repo_url + "#releases) section says how, and how to use each "
            "build's debug files).", ""]
-    sections = [("fixes", "Fixes (`GTA_FIXES`)"), ("port", "Port changes (Linux, macOS, Windows, renderers)"),
+    sections = [("fixes", "Fixes"), ("port", "Port changes (Linux, macOS, Windows, renderers)"),
                 ("build", "Build and tools")]
     for kind, heading in sections:
         if groups[kind]:
             out += [f"## {heading} ({len(groups[kind])})", ""] + groups[kind] + [""]
+        if kind == "fixes":
+            fixes = script_fixes()
+            if fixes is None:
+                print("scm/sources isn't checked out: no script fixes listed", file=sys.stderr)
+            elif fixes:
+                url = scm_repository()
+                out += [f"## Script fixes (`data/script`) ({len(fixes)})", "",
+                        "The fixed `main.scm` and `script.img` in every archive, compiled from "
+                        f"[sa_scm_sources]({url}) (README, [The scripts]({repo_url}#the-scripts-mainscm-and-scriptimg)):",
+                        ""]
+                out += [f"- {SCM_FIX_PREFIX.sub('', subject)} ([{sha[:9]}]({url}/commit/{sha}))" for sha, subject in fixes]
+                out += [""]
     out += ["## Decompilation", ""]
     count = len(groups["decompilation"])
-    line = f"{count} pull requests of decompilation, matching and their notes"
-    measured = progress(args.report) if args.report else None
-    if measured:
-        line += f"; the decompilation now has {measured}"
+    line = (f"{count} pull requests and merges of the decompilation and its notes (the matching decompilation is "
+            "[gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matching))")
     out += [line + ". [Progress on decompilati.onl](https://decompilati.onl/projects/"
             "grand-theft-auto-san-andreas-compact-exe).", ""]
     text = "\n".join(out)

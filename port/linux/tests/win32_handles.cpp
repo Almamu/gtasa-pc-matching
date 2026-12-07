@@ -1,6 +1,7 @@
 // The Win32 shim's file calls given a handle that isn't an open file (#4758): INVALID_HANDLE_VALUE (a failed
 // CreateFileA's), NULL, a closed handle, another kind of handle. Each fails with ERROR_INVALID_HANDLE as on Windows,
-// where it used to crash (CAETrackLoader::ReadTrackHeader reads from a stream whose open failed). Run by ctest.
+// where it used to crash (CAETrackLoader::ReadTrackHeader reads from a stream whose open failed). And the threads'
+// handles (CheckThreads). Run by ctest.
 #include <windows.h>
 
 #include <stdio.h>
@@ -51,6 +52,65 @@ static void CheckBadHandle(HANDLE handle)
     CHECK(GetLastError() == invalidHandle);
 }
 
+static DWORD WINAPI ShortThread(LPVOID parameter)
+{
+    Sleep(1);
+    *(volatile int *)parameter += 1;
+    return 0;
+}
+
+// the process's mapped size in KB (/proc/self/status VmSize)
+static long MappedKb()
+{
+    long kb = -1;
+    char line[128];
+    FILE *status = fopen("/proc/self/status", "r");
+    while (status && fgets(line, sizeof(line), status))
+        if (sscanf(line, "VmSize: %ld", &kb) == 1)
+            break;
+    if (status)
+        fclose(status);
+    return kb;
+}
+
+// threads (#4427, audA): a thread's stack is freed when it ends, whether or not its handle is ever closed, as on
+// Windows; the user track scan never closes its thread's handle (CUserTracksStuff::startUtraxThread), and each scan's
+// 8 MB stack stayed mapped. A handle closed before or after its thread ends, and waited on, works as Windows' does
+static void CheckThreads()
+{
+    volatile int ran = 0;
+    long before = MappedKb();
+    for (int i = 0; i < 64; i++) {
+        // never waited on or closed, as the scan's
+        HANDLE thread = CreateThread(NULL, 0, ShortThread, (LPVOID)&ran, 0, NULL);
+        CHECK(thread != NULL);
+        while (ran < i + 1)
+            Sleep(1);
+    }
+    Sleep(50);  // each has returned: let them end
+    long grown = MappedKb() - before;
+    CHECK(ran == 64);
+    // 64 kept stacks were 512 MB; glibc keeps a few ended threads' stacks for reuse
+    CHECK(grown < 64 * 1024);
+    if (grown >= 64 * 1024)
+        fprintf(stderr, "win32_handles: 64 ended threads left %ld KB mapped\n", grown);
+
+    // closed while it runs, then it ends; closed once it has ended; a closed handle is no longer one
+    HANDLE early = CreateThread(NULL, 0, ShortThread, (LPVOID)&ran, CREATE_SUSPENDED, NULL);
+    CHECK(early != NULL);
+    CHECK(ResumeThread(early) == 1);
+    CHECK(CloseHandle(early));
+    HANDLE late = CreateThread(NULL, 0, ShortThread, (LPVOID)&ran, 0, NULL);
+    CHECK(WaitForSingleObject(late, INFINITE) == WAIT_OBJECT_0);
+    CHECK(WaitForSingleObject(late, INFINITE) == WAIT_OBJECT_0);  // an ended thread stays signalled
+    CHECK(CloseHandle(late));
+    SetLastError(0);
+    CHECK(!CloseHandle(late) && GetLastError() == invalidHandle);
+    for (int i = 0; i < 100 && ran < 66; i++)
+        Sleep(10);
+    CHECK(ran == 66);
+}
+
 int main()
 {
     char folder[] = "/tmp/win32-handles-XXXXXX";
@@ -95,6 +155,8 @@ int main()
     SetLastError(0);
     CHECK(!FindClose(find) && GetLastError() == invalidHandle);
     CHECK(!FindNextFileA(INVALID_HANDLE_VALUE, &data) && GetLastError() == invalidHandle);
+
+    CheckThreads();
 
     CHECK(DeleteFileA("test.dat"));
     chdir("/");

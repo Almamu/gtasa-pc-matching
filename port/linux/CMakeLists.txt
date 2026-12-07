@@ -161,15 +161,9 @@ endforeach()
 
 set(PORT_INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(gtasa_port_flags INTERFACE)
-# PLATFORM_LINUX: the OS-specific code; GTA_PORT: the portable, architecture-dependent forms #4421 puts under it
-# (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
-target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
-# GTA_FIXES: the fixes of PC's own bugs (docs/decompiling.md, "Fixes (GTA_FIXES)"), on by default in the ports;
-# -DGTASA_FIXES=OFF builds PC's behaviour, bugs included
-option(GTASA_FIXES "Define GTA_FIXES: the fixes of PC's own bugs" ON)
-if(GTASA_FIXES)
-  target_compile_definitions(gtasa_port_flags INTERFACE GTA_FIXES)
-endif()
+# PLATFORM_LINUX: the OS-specific code. The fixes of PC's own bugs and the ports' changes are always built (sa_modern
+# has no GTA_FIXES or GTA_PORT switch any more: src/ holds only those forms)
+target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX NOASM)
 # GTASA_PORT_SANITIZE: clang's or gcc's AddressSanitizer and UndefinedBehaviorSanitizer on everything the port compiles,
 # for a test build in a folder of its own (docs/linux-port.md#sanitizers); off by default. Errors are reported and the
 # run goes on (ASAN_OPTIONS=halt_on_error=0); -fno-sanitize=return, as PC's vorbisCloseCB ends without a return

@@ -1,43 +1,35 @@
-"""The link of modern.py's objects into a non-matching gta_sa.exe for 32-bit Windows (#4684, #3741): `modern.py --link`.
+"""The link of modern.py's objects into gta_sa.exe for 32-bit Windows (#4684, #3741): `modern.py --link`.
 
-What's linked is what link7.py --nonmatching links, with clang's objects in cl's place:
+What's linked:
 
-- **The objects**: the checked-in response file's (link/gta_sa.rsp) in its order, RenderWare's archives' members where
-  the archive comes (link7.response_layout, #4869), every file of src/ as clang compiled it
-  (modern.py's build/modern/obj/, by build.py's stem), src/'s three .asm files (RenderWare's x86 maths) and what's left
-  in asm/ (HASP4's code and data) as ML writes them, the resources as build.py's rc.exe writes them with NONMATCHING
-  defined (build/rsrc-nonmatching/gta_sa.res: the device selection dialog with the renderer's list, #4686; lld-link
-  converts it itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
+- **The objects**: every file of src/ as clang compiled it (modern.py's build/modern/obj/), in their names' order, then
+  EXTRA_UNITS: the units only this build has. Nothing else of the original's link is needed: the order doesn't
+  matter, and HASP4's code (the original's dongle check, which nothing in src/ calls) isn't linked.
 - **libjpeg, libpng and zlib** compiled by clang from thirdparty/ (their original releases, #2745) with the game's
-  patches applied: the files the matching build compiles (libsource.files, thirdparty/prepared/'s copies for libjpeg
-  and libpng, #4817), and their tools/libraries/libraries.csv flags as clang's (thirdparty_objects):
-  the members the response file and RenderWare's archives name, given as objects.
-- **The libraries** as archives, searched as LINK searches them: d3dx9.lib, DirectInput's, QuickTime's and the GUID
-  libraries from deps/, the import libraries of IMPORT_LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and
-  EAX's), DELAYIMP for /DELAYLOAD, and the C runtime last.
-- **The C runtime is VC7's** LIBCMT and LIBCPMT, with OLDNAMES, as the cl 13 link has (CRT_LIBRARIES): modern.py's C++
-  flags keep clang's objects to what VC7's runtime has (no thread-safe statics, no sized delete, no exceptions or
-  RTTI), and src/ is written against VC7's headers. A modern CRT (the UCRT) would need VC7's STL and CRT headers
-  replaced for every file, which only the x64 build does (#4473, #4559). The objects' own /DEFAULTLIB (clang's
-  lower-case libcmt.lib, cl's LIBCMT.LIB) are dropped with /NODEFAULTLIB and the libraries given by path, which finds
-  them on a file system that has case.
-- **The renderers** (modernrender.py, #4688): the D3D9 units' objects are renamed copies, and RWMBR's OpenGL renderer
-  and the dispatcher between them come after EXTRA_UNITS.
-- **Every name is defined in src/**, as for LINK's links: a name an object asks for that nothing defines is an error
-  for lld-link too, and it needs defining in src/. (Until #4873 such names were joined by /ALTERNATENAME to what the
-  matching link had at their config/aliases/ label's address, as link7.py's weak externals did for LINK; none was
-  left to join.)
+  patches applied (libsource.py: thirdparty/prepared/'s copies for libjpeg and libpng), each with the defines the
+  game's build gives it (THIRDPARTY_FLAGS), into an archive of its own, so that only what the game uses comes in.
+- **The resources**: src/Game/win/gta_sa.rc compiled by deps/'s VC7 rc.exe (compile_resources): the device selection
+  dialog with the renderer's list (#4686) and the icon. lld-link converts the .res itself, as cvtres would.
+- **The libraries** as archives: d3dx9.lib, DirectInput's, QuickTime's and the GUID libraries from deps/, the import
+  libraries of IMPORT_LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and EAX's), DELAYIMP for /DELAYLOAD,
+  and the C runtime last.
+- **The C runtime is VC7's** LIBCMT and LIBCPMT, with OLDNAMES (CRT_LIBRARIES): modern.py's C++ flags keep clang's
+  objects to what VC7's runtime has (no thread-safe statics, no sized delete, no exceptions or RTTI), and src/ is
+  written against VC7's headers. A modern CRT (the UCRT) would need VC7's STL and CRT headers replaced for every file,
+  which only the x64 build does (#4473, #4559). The objects' own /DEFAULTLIB (clang's lower-case libcmt.lib) are
+  dropped with /NODEFAULTLIB and the libraries given by path, which finds them on a file system that has case.
+- **The renderers** (modernrender.py, #4688): the D3D9 units' objects are renamed copies, and RWMBR's OpenGL and
+  Vulkan renderer and the dispatcher between them come after EXTRA_UNITS.
 
 The linker is LLVM's lld-link (--lld-link, GTASA_LLD_LINK, else lld-link on the PATH: the devenv has it; else the one
-next to clang or in LLVM's Windows installer's folder, which has lld-link.exe, #4713), which reads cl's, VC6's, ML's and clang's objects and VC7's libraries. The flags are
-link7.py's but for the original's layout (no /FIXED or /FILEALIGN: the image is relocatable, as a debugger or a mod
-loader may want) and with /DEBUG's PDB next to the exe, for native debugging. /SAFESEH:NO, as ML's and VC7's objects
-have no safe exception handler tables.
+next to clang or in LLVM's Windows installer's folder, which has lld-link.exe, #4713), which reads clang's objects and
+VC7's libraries. The image is relocatable (no /FIXED), as a debugger or a mod loader may want, with /DEBUG's PDB next
+to the exe. /SAFESEH:NO, as VC7's objects have no safe exception handler tables.
 
-It writes build/modern/gta_sa.exe (build/modern-fixes/ with --fixes, build/modern-opt/ with --opt), its map and PDB,
-and link.rsp, the command line, and the exe's symbols file from that map, gta_sa.symbols.txt (linksymbols.py, #4750).
+It writes build/modern/gta_sa.exe (build/modern-opt/ with --opt), its map and PDB, and link.rsp, the command line,
+and the exe's symbols file from that map, gta_sa.symbols.txt (linksymbols.py, #4750).
 """
-import collections
+import hashlib
 import os
 import re
 import shutil
@@ -45,15 +37,13 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build  # noqa: E402
-import libraries  # noqa: E402
 import libsource  # noqa: E402
-import link7  # noqa: E402
 import linksymbols  # noqa: E402
 import modernrender  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = vc7.ROOT
+FULL_OUTPUT = bool(os.environ.get("GTASA_FULL_OUTPUT"))
 # the units only this build links, after src/'s, as files of the repository modern.py compiles with src/'s flags (their
 # own -I given in EXTRA_INCLUDES). The renderers (#4688) aren't among them: modernrender.py compiles those with the
 # Linux port's flags
@@ -75,6 +65,33 @@ FLAGS = ["/NOLOGO", "/MACHINE:X86", "/SUBSYSTEM:WINDOWS", "/ENTRY:WinMainCRTStar
 PATH_FLAGS = ("/OUT:", "/MAP:", "/PDB:")
 # lld-link's undefined symbol error, with /DEMANGLE:NO: "undefined symbol: name"
 UNDEFINED = re.compile(r"undefined symbol: (\S+)$", re.M)
+# the libraries of thirdparty/ the game links, as the game's build compiled them: libjpeg as C++ with the game's
+# unsigned char, libpng with RenderWare's options (and zlib's headers, libsource.INCLUDES)
+THIRDPARTY_FLAGS = {
+    "libjpeg": (["-funsigned-char"], True),
+    "libpng": (["-DPNG_USER_MEM_SUPPORTED", "-DPNG_NO_STDIO", "-DPNG_NO_PROGRESSIVE_READ", "-DPNG_NO_WRITE_tIME"], False),
+    "zlib": ([], False),
+}
+# the archives of deps/ the game takes code from (D3DX, DirectInput's GUIDs, QuickTime's movie player, DirectShow's
+# GUIDs, the Platform SDK's)
+ARCHIVES = ["dx90bsdk/sdk/Lib/d3dx9.lib", "dx90bsdk/sdk/Lib/dxguid.lib", "dx90bsdk/sdk/Lib/strmiids.lib",
+            "qt6sdk/QT6 SDK (Win)/Interfaces & Libraries/QTDevWin/Libraries/qtmlClient.lib", "vc7/PLATFORMSDK/lib/Uuid.Lib"]
+# the import libraries the game's imports come from, by folder of deps/
+IMPORT_LIBRARIES = [
+    ("vc7/PLATFORMSDK/lib", ["AdvAPI32.Lib", "Gdi32.Lib", "Kernel32.Lib", "Ole32.Lib", "User32.Lib", "WinMM.Lib",
+                             "WS2_32.Lib"]),
+    ("dx90bsdk/sdk/Lib", ["d3d9.lib", "ddraw.lib", "dinput8.lib", "dsound.lib"]),
+    ("oggvorbis-win32sdk-1.0.1/lib", ["vorbisfile.lib"]),
+    ("eax-unified/lib", ["eax.lib"]),
+]
+RESOURCE_SCRIPT = os.path.join(ROOT, "src", "Game", "win", "gta_sa.rc")
+RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
+RESOURCE_FOLDER = os.path.join(ROOT, "build", "rsrc")
+
+
+def tail(text, size):
+    """The end of a tool's output to print: all of it with GTASA_FULL_OUTPUT."""
+    return text if FULL_OUTPUT else text[-size:]
 
 
 def lld_link(given, clang=None):
@@ -87,127 +104,116 @@ def lld_link(given, clang=None):
     return path
 
 
-def clang_flags(row):
-    """A library of thirdparty/'s cl flags as its canonical project has them (libsource.matching), as clang's: its
-    defines, /J and /TP. The rest (/O2, /G5, /Gy, /MT...) are cl's code generation, which clang's own flags stand for."""
-    flags, cpp = [], False
-    for flag in libsource.matching(row["library"]).flags:
-        if flag.startswith("/D"):
-            flags.append("-D" + flag[2:])
-        elif flag == "/J":
-            flags.append("-funsigned-char")
-        elif flag == "/TP":
-            cpp = True
-    return flags, cpp
+def compile_resources():
+    """The resources' .res: the script compiled by deps/'s VC7 rc.exe, with the icon copied next to it first. Done again
+    only when the script or the icon changed. The x64 exe links the same .res (a .res has no machine)."""
+    resource = os.path.join(RESOURCE_FOLDER, "gta_sa.res")
+    os.makedirs(RESOURCE_FOLDER, exist_ok=True)
+    with open(RESOURCE_SCRIPT, "rb") as f:
+        script = f.read()
+    with open(RESOURCE_ICON, "rb") as f:
+        icon = f.read()
+    digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
+    stamp = resource + ".sha256"
+    if os.path.exists(resource) and os.path.exists(stamp) and open(stamp).read() == digest:
+        return resource
+    for name, data in (("gta_sa.rc", script), ("gta_sa.ico", icon)):
+        with open(os.path.join(RESOURCE_FOLDER, name), "wb") as f:
+            f.write(data)
+    for path in (stamp, resource):
+        if os.path.exists(path):
+            os.remove(path)
+    result = vc7.run("RC.EXE", ["/fo", "gta_sa.res", "gta_sa.rc"], RESOURCE_FOLDER)
+    if result.returncode or not os.path.exists(resource):
+        sys.exit(f"rc.exe failed on {os.path.relpath(RESOURCE_SCRIPT, ROOT)}: {result.stdout[-1500:]}")
+    with open(stamp, "w") as f:
+        f.write(digest)
+    return resource
 
 
-def thirdparty_objects(compile_flags, folder, wanted):
-    """Compiles with clang the members wanted names ({library: {member}}) of the libraries of thirdparty/, from the
-    files libsource.files gives (the matching build's: upstream's with the game's patches and headers), into
-    folder/<library>/. Gives {(library, member): object}."""
-    rows = libraries.libraries()
-    found = {}
-    for library, members in sorted(wanted.items()):
-        row = rows[library]
-        files = libsource.files(row)
-        # its include folders' headers (libpng's zlib), next to its own files
-        for include in libsource.matching(library).includes:
+def thirdparty_archives(linker, compile_flags, folder):
+    """Compiles libjpeg, libpng and zlib with clang from libsource.py's files into folder/<library>/, each into an
+    archive (lld-link /lib). Gives the archives."""
+    found = []
+    for library, (extra, cpp) in sorted(THIRDPARTY_FLAGS.items()):
+        files = libsource.files(library)
+        for include in libsource.INCLUDES.get(library, []):
             for name, data in libsource.read_folder(include).items():
                 if name.endswith(".h"):
                     files.setdefault(name, data)
         source = os.path.join(folder, library, "source")
         output = os.path.join(folder, library, "obj")
         shutil.rmtree(source, ignore_errors=True)
+        shutil.rmtree(output, ignore_errors=True)
         os.makedirs(source)
-        os.makedirs(output, exist_ok=True)
+        os.makedirs(output)
         for name, data in files.items():
             with open(os.path.join(source, name), "wb") as f:
                 f.write(data)
-        extra, cpp = clang_flags(row)
-        jobs = []
-        for member in sorted(members):
-            name = libsource.source_name(member)
-            if name not in files:
-                sys.exit(f"{library} has no source {name}")
-            target = os.path.join(output, member)
-            jobs.append((member, compile_flags(cpp) + extra + [f"-I{source}", "-c", "-o", target,
-                                                               os.path.join(source, name)]))
-            found[library, member] = target
-        for member, command in jobs:
+        objects = []
+        for name in libsource.sources(library):
+            target = os.path.join(output, name[:-2] + ".obj")
+            command = compile_flags(cpp) + extra + [f"-I{source}", "-c", "-o", target, os.path.join(source, name)]
             result = subprocess.run(command, capture_output=True, text=True, errors="replace")
             if result.returncode:
                 print(result.stderr[-3000:], end="")
-                sys.exit(f"{library}'s {libsource.source_name(member)} didn't compile with clang")
+                sys.exit(f"{library}'s {name} didn't compile with clang")
+            objects.append(target)
+        archive = os.path.join(folder, library, library + ".lib")
+        result = subprocess.run([linker, "/lib", "/nologo", f"/out:{archive}"] + objects, capture_output=True,
+                                text=True, errors="replace")
+        if result.returncode:
+            print(result.stdout + result.stderr, end="")
+            sys.exit(f"lld-link /lib failed on {library}")
+        found.append(archive)
     return found
 
 
-def assembled(source, folder):
-    """A .asm file of src/ as ML writes it, into folder."""
-    stem = source.replace("/", "_")[:-4]
-    os.makedirs(folder, exist_ok=True)
-    result = vc7.run("ML.EXE", vc7.ML_FLAGS + [f"/Fo{stem}.obj", vc7.winpath(os.path.join(ROOT, source))], folder)
-    if result.returncode:
-        sys.exit(result.stdout)
-    return os.path.join(folder, stem + ".obj")
-
-
 def inputs(objects_folder, output, compile_flags):
-    """(objects, archives): what lld-link is given, in the checked-in response file's order (link7.response_layout,
-    #4869), and the archives of deps/ it searches."""
-    order, given_libraries = link7.response_layout()
-    compiled = {}
-    for name in os.listdir(objects_folder):
-        if name.endswith(".obj"):
-            compiled[name[:-4]] = os.path.join(objects_folder, name)
-    asm_sources = {source.replace("/", "_")[:-4]: source for source in link7.ASM_SOURCES}
-    rows = libraries.libraries()
-    wanted = collections.defaultdict(set)
-    for kind, *rest in order:
-        if kind == "member":
-            wanted[rest[0]].add(rest[1])
-    thirdparty = thirdparty_objects(compile_flags, os.path.join(output, "thirdparty"), wanted)
-    objects, used = [], set()
-    # the libraries of deps/ the response file has but the import libraries (import_libraries), DELAYIMP and the C
-    # runtime, which link() gives
-    plain = {os.path.normcase(os.path.normpath(path)) for path in import_libraries() + [DELAYIMP] + CRT_LIBRARIES}
-    archives = [path for path in given_libraries if os.path.normcase(os.path.normpath(path)) not in plain]
-    for kind, *rest in order:
-        if kind == "member":
-            objects.append(thirdparty[rest[0], rest[1]])
-        elif kind == "res":
-            # the non-matching builds' resources: the device selection dialog with the renderer's choice (#4686)
-            build.compile_resources(nonmatching=True)
-            objects.append(os.path.join(build.RESOURCE_NONMATCHING_FOLDER, "gta_sa.res"))
-        elif kind == "file":
-            # asm/'s: HASP4's code and data, as ML wrote them for build.py
-            objects.append(rest[0])
-        elif kind == "asm":
-            objects.append(assembled(asm_sources[rest[0]], os.path.join(output, "asm")))
-        elif rest[0] in compiled:
-            objects.append(compiled[rest[0]])
-            used.add(rest[0])
-        else:
-            sys.exit(f"no object of clang's for {rest[0]} in {os.path.relpath(objects_folder, ROOT)}: run modern.py")
-    for source in EXTRA_UNITS:
-        stem = source.replace("/", "_").rsplit(".", 1)[0]
-        objects.append(compiled[stem])
-        used.add(stem)
+    """The objects lld-link is given: src/'s and EXTRA_UNITS' (the D3D9 set's renamed), the renderers' and the
+    resources."""
+    compiled = {name[:-4]: os.path.join(objects_folder, name) for name in sorted(os.listdir(objects_folder))
+                if name.endswith(".obj")}
+    extra = [source.replace("/", "_").rsplit(".", 1)[0] for source in EXTRA_UNITS]
+    objects = [path for stem, path in compiled.items() if stem not in extra] + [compiled[stem] for stem in extra]
     # the renderers (modernrender.py, #4688): the D3D9 units' objects as the D3D9 set's, and RWMBR's set after them
     d3d9 = [compiled[source.replace("/", "_").rsplit(".", 1)[0]] for source in modernrender.D3D9_UNITS]
     render = modernrender.objects(compile_flags(True)[0], compile_flags, objects_folder, output, d3d9,
                                   [path for path in objects if path not in d3d9])
     renamed = dict(zip(d3d9, render[:len(d3d9)]))
     objects = [renamed.get(path, path) for path in objects] + render[len(d3d9):]
-    left = sorted(set(compiled) - used)
-    if left:
-        print(f"{len(left)} objects of clang's not linked, as the reference link has nothing of theirs: "
-              f"{', '.join(left[:5])}{', ...' if len(left) > 5 else ''}")
-    return objects, archives
+    # the resources: the device selection dialog with the renderer's choice (#4686)
+    return objects + [compile_resources()]
+
+
+def members(path):
+    """An archive's members, as (name, data), with their long names, but for the import objects, which hold no code."""
+    with open(path, "rb") as f:
+        data = f.read()
+    if not data.startswith(b"!<arch>\n"):
+        sys.exit(f"{path} isn't an archive")
+    position, names = 8, b""
+    while position + 60 <= len(data):
+        header = data[position:position + 60]
+        name = header[:16].rstrip()
+        size = int(header[48:58])
+        body = data[position + 60:position + 60 + size]
+        position += 60 + size + (size & 1)
+        if name == b"//":
+            names = body
+        elif name == b"/":
+            continue
+        elif name[:1] == b"/" and name[1:].isdigit():
+            start = int(name[1:])
+            end = min(i for i in (names.find(b"\0", start), names.find(b"/\n", start), len(names)) if i >= 0)
+            yield names[start:end].decode("latin-1"), body
+        elif body[:4] != b"\0\0\xff\xff":
+            yield name.decode("latin-1").rstrip("/"), body
 
 
 def startup(output):
     """LIBCMT's STARTUP member, written into output."""
-    for name, data in libraries.members(CRT_LIBRARIES[0]):
+    for name, data in members(CRT_LIBRARIES[0]):
         if name == STARTUP:
             path = os.path.join(output, "wincrt0.obj")
             with open(path, "wb") as f:
@@ -216,18 +222,12 @@ def startup(output):
     sys.exit(f"{os.path.relpath(CRT_LIBRARIES[0], ROOT)} has no {STARTUP}")
 
 
-# the import libraries LINK takes the game's imports from, by folder of deps/ (imports.py's until #4886)
-IMPORT_LIBRARIES = [
-    ("vc7/PLATFORMSDK/lib", ["AdvAPI32.Lib", "Gdi32.Lib", "Kernel32.Lib", "Ole32.Lib", "User32.Lib", "WinMM.Lib",
-                             "WS2_32.Lib"]),
-    ("dx90bsdk/sdk/Lib", ["d3d9.lib", "ddraw.lib", "dinput8.lib", "dsound.lib"]),
-    ("oggvorbis-win32sdk-1.0.1/lib", ["vorbisfile.lib"]),
-    ("eax-unified/lib", ["eax.lib"]),
-]
+def deps_path(path):
+    return os.path.join(ROOT, "deps", *path.split("/"))
 
 
 def import_libraries():
-    return [os.path.join(ROOT, "deps", folder, name) for folder, names in IMPORT_LIBRARIES for name in names]
+    return [deps_path(f"{folder}/{name}") for folder, names in IMPORT_LIBRARIES for name in names]
 
 
 def run(linker, objects, libraries_, flags, output):
@@ -265,11 +265,10 @@ def without_type_servers(libraries_, output):
 
 def link(linker, objects_folder, output, compile_flags):
     """Links build/modern's objects into output/gta_sa.exe."""
-    if not os.path.exists(os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")):
-        sys.exit("no build/rsrc/gta_sa.res: run tools/build.py first")
-    objects, archives = inputs(objects_folder, output, compile_flags)
+    objects = inputs(objects_folder, output, compile_flags)
     objects.insert(0, startup(output))
-    libs = without_type_servers(link7.library_order([], archives + import_libraries(), True) + [DELAYIMP] +
+    archives = thirdparty_archives(linker, compile_flags, os.path.join(output, "thirdparty"))
+    libs = without_type_servers(archives + [deps_path(path) for path in ARCHIVES] + import_libraries() + [DELAYIMP] +
                                 CRT_LIBRARIES, output)
     exe = os.path.join(output, "gta_sa.exe")
     flags = FLAGS + [f"/OUT:{exe}", f"/MAP:{exe[:-4]}.map", "/DEBUG", f"/PDB:{exe[:-4]}.pdb"]
@@ -277,7 +276,7 @@ def link(linker, objects_folder, output, compile_flags):
     with open(os.path.join(output, "link.log"), "w") as f:
         f.write(log)
     if code:
-        print(build.tail(log, 3000), end="")
+        print(tail(log, 3000), end="")
         names = sorted(set(UNDEFINED.findall(log)))
         if names:
             sys.exit(f"lld-link failed: {len(names)} names nothing defines, which need defining in src/")

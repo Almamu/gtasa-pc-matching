@@ -3,9 +3,7 @@
 #include "AEAudioUtility.h"
 #include "AESmoothFadeThread.h"
 #include <string.h>
-#if defined(GTA_PORT)
 #include <stdint.h>
-#endif
 
 // The numbers left bare in this file (#4452): the wave format's (48000 Hz, 16-bit stereo, 4 bytes a frame, 192000
 // bytes a second), the silence buffer's 0x8000 bytes, the 0x10001 that keeps both channels' samples off zero, the
@@ -335,6 +333,13 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
         m_trackStatus = STREAM_STATUS_READY;
 
     m_lastSlot = 0;
+    // A fix of PC's own bug (#4956): UpdatePlayTime reckons the play time from the slot the cursor was in at the last
+    // refill (m_lastWrittenSlot), but a new stream kept the track before's. The whole buffer was filled above with the
+    // cursor at the start of slot 0, which is what 0 stands for. A 1 left by the track before (the radio's or a
+    // cutscene's, about half the time) put the play time a slot ahead (3072 ms on a 32 kHz track) until the cursor had
+    // reached slot 1 and the next once-a-second read. The lowrider and dance minigames' beats are read from that play
+    // time: their first arrows ran past early, were judged missed, and came round again when the time jumped back
+    m_lastWrittenSlot = 0;
 
     SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
 
@@ -392,12 +397,8 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
             while (read < dwSize)
             {
                 m_pCurrentStream->SetCursor(1);
-#if !defined(GTA_PORT)
-                read += m_pCurrentStream->FillBuffer((void *)((unsigned long)pBuf + read), dwSize - read);
-#else
                 // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
                 read += m_pCurrentStream->FillBuffer((void *)((uintptr_t)pBuf + read), dwSize - read);
-#endif
             }
         }
         else if (m_pNextStream)
@@ -408,21 +409,13 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
                     delete m_pCurrentStream;
                 m_pCurrentStream = m_pNextStream;
                 m_pNextStream = NULL;
-#if !defined(GTA_PORT)
-                read += m_pCurrentStream->FillBuffer((void *)((unsigned long)pBuf + read), dwSize - read);
-#else
                 // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
                 read += m_pCurrentStream->FillBuffer((void *)((uintptr_t)pBuf + read), dwSize - read);
-#endif
             }
             else
             {
-#if !defined(GTA_PORT)
-                memset((void *)((unsigned long)pBuf + read), 0, dwSize - read);
-#else
                 // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
                 memset((void *)((uintptr_t)pBuf + read), 0, dwSize - read);
-#endif
                 read = dwSize;
                 m_bSilenced = true;
             }
@@ -599,7 +592,6 @@ void CAEStreamingChannel::Service()
             CAEStreamingDecoder *tempStream = m_pNextStream;
             m_pNextStream = NULL;
             m_trackStatus = STREAM_STATUS_PAUSED;
-#if defined(GTA_FIXES)
             // A fix of PC's own bug (#4696): PC's (4f2550) calls Stop(false) here, which asks the smooth fade thread
             // to fade the buffer out over 35 ms and stop it at the end. The Play below doesn't cancel that fade (it
             // only does for STREAM_STATUS_STOPPING, and the status is PAUSED), so the fade stops the buffer after it
@@ -608,9 +600,6 @@ void CAEStreamingChannel::Service()
             // at once, with any fade on it cancelled, as Play and SetReady stop a stopping buffer
             AESmoothFadeThread.CancelFade(m_pDirectSoundBuffer);
             m_pDirectSoundBuffer->Stop();
-#else
-            Stop(false);
-#endif
             PrepareStream(tempStream, 0, false);
             Play(0, 0, 1.0f);
             return;

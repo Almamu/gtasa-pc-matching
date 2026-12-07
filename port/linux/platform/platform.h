@@ -131,6 +131,9 @@ void PortWindowGetMouseState(PortMouseState *state);
 // DirectInput's exclusive mouse (DISCL_EXCLUSIVE, which PC asks for in play in a full-screen mode): relative mode, the
 // cursor hidden and kept in the window; else the free cursor of the menus
 void PortWindowSetRelativeMouse(bool relative);
+// The game's play (osw_linux.cpp's main loop: in play, the menu not open, the window in front): relative mode too, as
+// for the exclusive mouse, since PC's per-frame re-centring of the cursor can't keep it in a window on Wayland (#5357)
+void PortWindowHoldMouse(bool hold);
 bool PortWindowIsShiftDown(bool right);
 
 // ---- pads (the window layer's: SDL2's game controllers and joysticks, or none headless) ----
@@ -164,6 +167,15 @@ bool PortPadGetInfo(int pad, PortPadInfo *info);
 bool PortPadGetState(int pad, PortPadState *state);
 // what the camera's raster shows when the frame ends (RwCameraShowRaster): the GL context's swap
 void PortWindowSwap(bool vsync);
+// The flip's own flag in play under GTA_FIXES with a frame limit above the display's refresh rate, or none
+// (osw_linux.cpp's PlayFlipFlags; docs/linux-port.md, "The flip never tears"): always with rwRASTERFLIPWAITVSYNC, so
+// the picture never tears. Vulkan presents MAILBOX for it where the driver has that mode, which doesn't wait for the
+// refresh; every other present (Vulkan without MAILBOX, GL's swap interval, Metal's displaySyncEnabled, D3D9's
+// D3DPRESENT_INTERVAL_ONE) waits for the refresh as rwRASTERFLIPWAITVSYNC asks. osw.cpp has its own copy
+#define PORT_RASTERFLIPMAILBOX 0x100
+// the refresh rate (Hz) of the display the window is on, as it is now (a mode change or a move to another display
+// shows at the next call): 0 when it isn't known (the headless layer, a display that doesn't say)
+int PortWindowRefreshRate();
 // The renderer's GL ES 2.0 context on the window (24-bit depth, 8-bit stencil): false for the headless layer
 bool PortWindowCreateGLContext();
 // makes it current on the calling thread (RWMBR's render queue draws on its own), or no context there

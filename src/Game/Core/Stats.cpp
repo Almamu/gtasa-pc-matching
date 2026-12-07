@@ -213,13 +213,9 @@ void CStats::IncrementStat(UInt16 index, float amount)
                     pPlayer->TimeLastEaten = 0;
                 }
                 pPlayer->pPed->m_nHealth += amount;
-#if defined(GTA_PORT)
                 // the ports (#4670): with health over the maximum the amount is negative, which cl's __ftol2 wraps
                 // to a huge count (pickups.cpp's health pickup has the same); arm64 would make it 0
                 UpdateStatsAddToHealth((uint32)(Int64)amount);
-#else
-                UpdateStatsAddToHealth(amount);
-#endif
                 break;
             }
             default:
@@ -276,7 +272,12 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
     {
         // Through Int16: where an integer reaches here inlined (RegisterFastestTime's first SetStatValue), the
         // original stores it sign-extended from 16 bits (sxth), which only an int16 conversion folds to.
-        StatTypesInt[index - FIRST_INT_STAT] = (Int16)NewValue;
+        // A fix of PC's own truncation (#4427, GTA_FIXES: the wiki's Fixes page). StatTypesInt is 32-bit, and the save
+        // keeps all 32 bits, but PC stores the value through 16: past 32767 it wraps negative. main.scm's insane stunt
+        // bonus registers MAX_JUMP_SPINS in degrees (REGISTER_INT_STAT, SetNewRecordStat), so a jump of 91 turns or
+        // more shows a negative record, and every later jump beats it. Here the whole value is kept, as
+        // IncrementStat keeps its sum
+        StatTypesInt[index - FIRST_INT_STAT] = (Int32)NewValue;
         CheckForStatsMessage();
     }
 }
@@ -1169,28 +1170,10 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
                     // sit at :45, which only a one-column macro puts together (r15c, conversion/multiply/inum1:
                     // `(Int32)(inum1 * 0.4536f)` :42/:49/:43, `(Int32)(0.4536f * inum1)` :42/:51/:53). Android's
                     // order, as before #3889.
-#if defined(GTA_FIXES)
                     // Fix from SilentPatch (MIT, by Silent): the weight in kg shows as a whole number. PC passed
                     // %d the product, a double, so it showed the double's low dword: 0 or a multiple of 2^29 (the
                     // ports' branch below shows the same). %.0f shows the product rounded, as meant
                     sprintf(gString2, "%.0fkgs", inum1 * 0.4536f);
-#elif defined(GTA_PORT)
-                {
-                    // the ports (#4670): the original's %d is given a double. On i386 it reads the double's low dword
-                    // from the stack, which is what PC shows (its x87 rounds the product to float: D3D9 sets single
-                    // precision); the 64-bit ABIs pass the double in a vector register, and %d reads an unrelated
-                    // integer one. So the low dword is passed as an int, on every target
-                    union
-                    {
-                        double asDouble;
-                        UInt32 asDwords[2];
-                    } weight;
-                    weight.asDouble = (float)(inum1 * 0.4536f);
-                    sprintf(gString2, "%dkgs", (Int32)weight.asDwords[0]);
-                }
-#else
-                    sprintf(gString2, "%dkgs", inum1 * 0.4536f);
-#endif
                 else
                     sprintf(gString2, "%dlbs", inum1);
                 break;
@@ -1204,13 +1187,9 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
                 break;
             case NUMBER_IS_FEET:
                 fnum1 = *(float *)NumberPtr;
-#if defined(GTA_FIXES)
                 // Fix from SilentPatch (MIT, by Silent): metres to feet by a foot's real length, 0.3048 m; PC took
                 // 0.3 m, which made every distance in feet 1.6% too long
                 sprintf(gString2, "%.2fft", fnum1 / 0.3048f);
-#else
-                sprintf(gString2, "%.2fft", fnum1 / 0.3f);
-#endif
                 break;
             case NUMBER_IS_MILES:
                 fnum1 = *(float *)NumberPtr;
@@ -1671,7 +1650,6 @@ void CStats::UpdateSexAppealStat()
     SetStatValue(SEX_APPEAL, Sex_Appeal_Total);
 }
 
-#if defined(GTA_FIXES)
 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The exercise counter (fat and
 // muscle) and the driving, flying and bike skill counters are whole numbers, and PC adds a rate times the frame's
 // milliseconds to them once a frame, cutting off the fraction each time. At 25 fps's 40 ms frames nothing is cut, but
@@ -1688,7 +1666,6 @@ static void AddToStatCounter(UInt32 &Counter, float Amount, float &Fraction)
     Fraction = Amount - Whole;
     Counter += Whole;
 }
-#endif
 
 void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
 {
@@ -1721,12 +1698,8 @@ void CStats::UpdateFatAndMuscleStats(uint32 nExerciseRate)
         }
     }
     else
-#if defined(GTA_FIXES)
         AddToStatCounter(m_FatCounter, CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10.0f,
                          FatCounterFraction);
-#else
-        m_FatCounter += CTimer::GetTimeElapsedInMilliseconds() * nExerciseRate / 10;
-#endif
 
     if (m_MaxHealthCounter > StatReactionValue[STAT_TIMELIMIT_MAX_HEALTH] * 1000.0f)
     {
@@ -1869,19 +1842,11 @@ void CStats::UpdateStatsWhenDriving(CVehicle *pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > DRIVING_FAST_STAT_SPEED || (pCar && pCar->nNoOfContactWheels == 0))
-#if defined(GTA_FIXES)
             AddToStatCounter(m_DrivingCounter, DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              DrivingCounterFraction);
-#else
-            m_DrivingCounter += DRIVING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
         else if (fSpeed > DRIVING_STD_STAT_SPEED)
-#if defined(GTA_FIXES)
             AddToStatCounter(m_DrivingCounter, DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              DrivingCounterFraction);
-#else
-            m_DrivingCounter += DRIVING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
     }
 }
 
@@ -1908,19 +1873,11 @@ void CStats::UpdateStatsWhenFlying(CVehicle *pVehicle)
     {
         float fSpeed = pVehicle->m_vecMoveSpeed.Magnitude();
         if (fSpeed > FLYING_FAST_STAT_SPEED || pVehicle->GetMatrix().GetUp().z < 0.0f)
-#if defined(GTA_FIXES)
             AddToStatCounter(m_FlyingCounter, FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              FlyingCounterFraction);
-#else
-            m_FlyingCounter += FLYING_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
         else if (fSpeed > FLYING_STD_STAT_SPEED)
-#if defined(GTA_FIXES)
             AddToStatCounter(m_FlyingCounter, FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              FlyingCounterFraction);
-#else
-            m_FlyingCounter += FLYING_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
     }
 }
 
@@ -1945,19 +1902,11 @@ void CStats::UpdateStatsWhenOnMotorBike(CBike *pBike)
         float fSpeed = pBike->m_vecMoveSpeed.Magnitude();
         if (fSpeed > MOTORBIKE_FAST_STAT_SPEED ||
             (pBike->nNoOfContactWheels < 3 && fSpeed > MOTORBIKE_STD_STAT_SPEED_MIN))
-#if defined(GTA_FIXES)
             AddToStatCounter(m_BikeCounter, MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              BikeCounterFraction);
-#else
-            m_BikeCounter += MOTORBIKE_FAST_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
         else if (fSpeed > MOTORBIKE_STD_STAT_SPEED)
-#if defined(GTA_FIXES)
             AddToStatCounter(m_BikeCounter, MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds(),
                              BikeCounterFraction);
-#else
-            m_BikeCounter += MOTORBIKE_STD_STAT_RATE * CTimer::GetTimeElapsedInMilliseconds();
-#endif
     }
 }
 

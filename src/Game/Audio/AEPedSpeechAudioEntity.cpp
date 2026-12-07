@@ -41,10 +41,8 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
-#if defined(GTA_FIXES)
 // AddSayEvent's fallback for CJ's weather replies (SilentPatch's): GetSoundAndBankIDs takes the CD mood while it's set
 static bool s_bForceCJMoodCD = false;
-#endif
 
 // The numbers left bare in this file (#4452) are Android's literals too, with no name known: random ranges (the
 // conversation types 1-10, of which 1-4 have three exchanges, 5-8 two and 9-10 one; the first next-play times, 3 to
@@ -218,7 +216,6 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     }
 
     SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): CJ's weather replies are recorded only in his CD and CF moods, and the
     // moods' fallbacks (GetNextMoodToUse) lead to CR, never to CD, so in any other mood he said nothing. Those two
     // replies fall back to the CD mood
@@ -230,7 +227,6 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
         SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
         s_bForceCJMoodCD = false;
     }
-#endif
     if (SoundVariation < 0)
         return -1;
 
@@ -610,7 +606,6 @@ Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
     return -1;
 }
 
-#if defined(GTA_FIXES)
 // Fix from SilentPatch (MIT, by Silent): the speech tables' misfiled and unlinked lines, fixed once at start-up
 // (idempotent: StaticInitialise may run again).
 // - Lines under the wrong context of a ped type's table: moved where the game looks, for any voice that has lines in
@@ -710,7 +705,6 @@ void CAEPedSpeechAudioEntity::FixSpeechLookups()
     SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_RIFA, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_SFR);
     SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_DA_NANG, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_DNB);
 }
-#endif
 
 Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
 {
@@ -722,7 +716,6 @@ Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
             if (!strcmp(pString, gGenSpeechVoiceLookup[i]))
                 return i;
         }
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): peds.ide and this table spell two voices differently, so the models
         // had none and never spoke: BMYPIMP's VOICE_GEN_BMYPI is VOICE_GEN_BYMPI here (the model's name has BMY), and
         // WMYSGRD's VOICE_GEN_WMYSGRAD is VOICE_GEN_WMYSGRD here (as its sound bank, SPC_GA_WMYSGRD). Either spelling
@@ -731,7 +724,6 @@ Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
             return VOICE_GEN_BYMPI;
         if (!strcmp(pString, "VOICE_GEN_WMYSGRAD"))
             return VOICE_GEN_WMYSGRD;
-#endif
         return -1;
     case PED_TYPE_EMG:
         for (int i = 0; i < VOICE_EMG_END; i++)
@@ -2001,11 +1993,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         case PED_TYPE_PLAYER:
             if (PedTypeSpecificSpeechContext > CONTEXT_PLY_END)
                 return -1;
-#if defined(GTA_FIXES)
             MoodToUse = s_bForceCJMoodCD ? (Int16)MOOD_CD : GetCurrentCJMood();  // AddSayEvent's weather fallback
-#else
-            MoodToUse = GetCurrentCJMood();
-#endif
             while (true)
             {
                 VoiceToUse = GetVoiceForMood(MoodToUse);

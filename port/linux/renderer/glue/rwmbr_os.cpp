@@ -372,30 +372,57 @@ bool PortRendererScreenshotName(int frame, char *name, unsigned size)
     return PortTakeScreenshotRequest(name, size);  // a test pad file's "screenshot <file>"
 }
 
+namespace {
+
+// the folder the game started in: its data folder, which main changes to before RenderWare opens (the Windows exe's
+// working folder). Taken on the game's thread when RenderWare first opens (PortRendererOpen), before the render
+// queue's thread starts
+char startFolder[4096];
+
+}  // namespace
+
+void PortRendererFullPath(const char *name, char *path, unsigned size)
+{
+    bool full = name[0] == '/' || name[0] == '\\' || (name[0] && name[1] == ':');
+    if (full || !startFolder[0])
+        snprintf(path, size, "%s", name);
+    else
+        snprintf(path, size, "%s/%s", startFolder, name);
+}
+
 void PortRendererWriteScreenshot(const char *name, int frame, const char *what, int width, int height,
                                  const unsigned char *pixels)
 {
-    FILE *file = fopen(name, "wb");
+    char path[sizeof(startFolder) + 256];
+    PortRendererFullPath(name, path, sizeof(path));
+    FILE *file = fopen(path, "wb");
     if (file) {
         fprintf(file, "P6\n%d %d\n255\n", width, height);
         for (int y = height - 1; y >= 0; y--)
             for (int x = 0; x < width; x++)
                 fwrite(pixels + ((size_t)y * width + x) * 4, 1, 3, file);
         fclose(file);
-        fprintf(stderr, "renderer: frame %d's %s written to %s\n", frame, what, name);
+        fprintf(stderr, "renderer: frame %d's %s written to %s\n", frame, what, path);
     }
 }
 
 namespace {
 
-// the flip's rwRASTERFLIPWAITVSYNC (#4654), set by the main thread between the render queue's finish and its
-// rqSwapBuffers: the next finish waits for that swap, so it's never set again while a swap reads it
+// the flip's rwRASTERFLIPWAITVSYNC (#4654) and PORT_RASTERFLIPMAILBOX (platform.h), set by the main thread between
+// the render queue's finish and its rqSwapBuffers: the next finish waits for that swap, so they're never set again
+// while a swap reads them
 bool swapVsync;
+bool swapMailbox;
 
 }  // namespace
 
-void PortRendererSetSwapVsync(bool vsync) { swapVsync = vsync; }
+void PortRendererSetSwapFlags(RwInt32 flags)
+{
+    swapVsync = (flags & rwRASTERFLIPWAITVSYNC) != 0;
+    swapMailbox = swapVsync && (flags & PORT_RASTERFLIPMAILBOX) != 0;
+}
 bool PortRendererSwapVsync() { return swapVsync; }
+bool PortRendererSwapMailbox() { return swapMailbox; }
 
 // ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
 //
@@ -562,6 +589,13 @@ const char *PortRendererDescription() { return rendererDescription; }
 // which comes here (_rwOpenGLOpen)
 bool PortRendererOpen()
 {
+#if defined(_WIN32)
+    if (!startFolder[0] && !GetCurrentDirectoryA(sizeof(startFolder), startFolder))
+        startFolder[0] = '\0';
+#else
+    if (!startFolder[0] && !realpath(".", startFolder))
+        startFolder[0] = '\0';
+#endif
     // opened again after a close: the queue already runs on this thread (PortRendererClose)
     if (renderQueue)
         return true;

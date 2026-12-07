@@ -1,65 +1,53 @@
 #!/usr/bin/env python3
-r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
+r"""Compiles the game and RenderWare with clang for Windows, and links the exes the releases ship.
 
-usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
-       modern.py --link [--opt] [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
-       modern.py --link --x64 [--msvc DIR] [--winsdk DIR [--winsdk-version V]] [--opt] [--fixes] [...]
+usage: modern.py [--x64 [--crt DIR ...]] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+       modern.py --link [--opt] [--lld-link PATH] [--clang PATH] [--jobs N]
+       modern.py --link --x64 [--msvc DIR] [--winsdk DIR [--winsdk-version V]] [--opt] [...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
-i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
-the same headers build.py gives cl: src/, RenderWare's SDK headers and deps/'s VC7, Platform SDK and DirectX 9 headers
-(vc7.SYSTEM_INCLUDES), never the installed Visual Studio's or Windows SDK's. The game's files get build.py's char
-unsigned (/J) and its precompiled header as a forced include, and every file NONMATCHING. C++ is compiled so that the
-objects need nothing VC7's LIBCMT doesn't have (CPP_FLAGS). The objects go to build/modern/obj/, and
-build/modern/report.tsv has each file's result: compiles (no warnings), warnings, or errors, with the counts and its
-first error. It prints the totals, the most common errors and the warnings' flags, and exits 1 if any file failed.
---show prints the command lines instead, for an IDE or a script of one's own.
+i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version),
+against src/, RenderWare's SDK headers and deps/'s VC7, Platform SDK and DirectX 9 headers (vc7.SYSTEM_INCLUDES),
+never the installed Visual Studio's or Windows SDK's. The game's files get char unsigned (/J, as the original's) and
+its precompiled header as a forced include. C++ is compiled so that the objects need nothing VC7's LIBCMT doesn't
+have (CPP_FLAGS). The objects go to build/modern/obj/, and build/modern/report.tsv has each file's result: compiles
+(no warnings), warnings, or errors, with the counts and its first error. It prints the totals, the most common
+errors and the warnings' flags, and exits 1 if any file failed. --show prints the command lines instead, for an IDE
+or a script of one's own.
 
-The matching build doesn't use any of it: cl 13 and VC6 still compile what's linked, and a fix made for clang must
-leave what they compile unchanged. ide/README.md says how a modder uses it and what a full modern link still needs.
+--x64 compiles the same files for x86-64 instead (`--target x86_64-pc-windows-msvc`, #4421) into build/modern-x64/,
+with clang's 64-bit warnings on (X64_FLAGS: pointers cast to and from narrower integers, 64-bit values made 32-bit),
+and writes every file's diagnostics to build/modern-x64/diagnostics.txt: what isn't 64-bit clean.
 
---x64 compiles the same files for x86-64 instead (`--target x86_64-pc-windows-msvc`, #4421) into build/modern-x64/, as a
-port build (GTA_PORT defined: the switch no matching build defines), with clang's 64-bit warnings on (X64_FLAGS:
-pointers cast to and from narrower integers, 64-bit values made 32-bit), and writes every file's diagnostics to
-build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clean.
-
---fixes defines GTA_FIXES as well: the fixes of PC's own bugs, which no matching build has (docs/decompiling.md,
-"Fixes (GTA_FIXES)"; build.py --nonmatching --fixes for cl's non-matching build).
-
---link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, a non-matching exe for
-32-bit Windows that runs with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's
-linked and how (VC7's LIBCMT is its C runtime). It has OpenGL too, the Linux port's RWMBR renderer, chosen in the
-device selection dialog (#4688): tools/modernrender.py builds it. It needs tools/build.py run first, whose rc.exe gives the
-resources (the objects' order is link/gta_sa.rsp's). With --fixes, the objects and the exe go to
-build/modern-fixes/ instead, so both builds can be kept.
+--link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, the exe for 32-bit
+Windows, with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's linked and how
+(VC7's LIBCMT is its C runtime). It has OpenGL and Vulkan too, the Linux port's RWMBR renderer, chosen in the device
+selection dialog (#4688): tools/modernrender.py builds it. The resources are compiled by deps/'s VC7 rc.exe.
 
 --link compiles at clang's -O0, for native debugging. --opt (#4714) compiles at -O2 instead (with the same debug
-information), into build/modern-opt/ (build/modern-opt-fixes/ with --fixes): the optimised exe, checked at run time.
-OPT_FLAGS has what clang's optimiser may not take advantage of in the game's code, each with its evidence.
+information), into build/modern-opt/: the release's exe. OPT_FLAGS has what clang's optimiser may not take advantage
+of in the game's code, each with its evidence.
 
---link --x64 (#4835) builds the 64-bit Windows exe instead: the IDE's Normal x64 (ide/vs2025's Normal|x64 units and
-settings, tools/project.py) compiled by clang and linked by lld-link against MSVC's x64 C runtime and the Windows
-SDK's import libraries, with the same three renderers, into build/modern-x64-link/ (build/modern-x64-opt/ with --opt,
--fixes added with --fixes). tools/modernx64.py says what's compiled and linked and where MSVC and the SDK are found
-(--msvc, --winsdk; on Windows as MSBuild finds them).
+--link --x64 (#4835) builds the 64-bit Windows exe instead: ide/vs2025's Normal|x64 units and settings
+(tools/project.py) compiled by clang and linked by lld-link against MSVC's x64 C runtime and the Windows SDK's
+import libraries, with the same three renderers, into build/modern-x64-link/ (build/modern-x64-opt/ with --opt).
+tools/modernx64.py says what's compiled and linked and where MSVC and the SDK are found (--msvc, --winsdk; on
+Windows as MSBuild finds them).
 
-An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
-takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
-holds). --crt (or GTASA_CRT, folders separated by os.pathsep) gives its include folders, which come ahead of VC7's:
-Visual Studio 2022's `VC\Tools\MSVC\<version>\include` and the Windows SDK's `Include\<version>\ucrt`. Without
---crt, wine's own (`include/wine/msvcrt` next to the `wine` on the PATH: the devenv has it) is taken, a CRT of C
-headers only. A CRT without its C++ library (no <new> in its folders, as wine's) is given to the C files only, as
-VC7's C++ library is written for VC7's CRT headers: the game's .cpp files keep VC7's. `--crt none` keeps VC7's
-everywhere.
+An x64 compile without --link takes a modern C runtime's headers (#4473): VC7's headers fall short for x64
+(SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct holds). --crt (or GTASA_CRT, folders separated by
+os.pathsep) gives its include folders, which come ahead of VC7's: Visual Studio 2022's `VC\Tools\MSVC\<version>\include`
+and the Windows SDK's `Include\<version>\ucrt`. Without --crt, wine's own (`include/wine/msvcrt` next to the `wine`
+on the PATH: the devenv has it) is taken, a CRT of C headers only. A CRT without its C++ library (no <new> in its
+folders, as wine's) is given to the C files only, as VC7's C++ library is written for VC7's CRT headers: the game's
+.cpp files keep VC7's. `--crt none` keeps VC7's everywhere.
 
 On Linux and macOS the headers' file names are matched without case, as cl matches them on Windows (VC7's are upper
 case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include folders that's case-insensitive.
 
 On Windows (#4713) it runs with Python for Windows and LLVM's own installer: clang.exe, lld-link.exe and
 llvm-objcopy.exe are taken from the PATH, else from the installer's folder (its registry key's, or
-%ProgramFiles%\LLVM\bin), and no overlay is needed. deps/'s VC7 tools (ML, RC) run directly, and nothing else of
-Visual Studio's is needed. No IDE project runs it: their Normal configuration is the IDE's own compiler, with nothing
-else run (ide/README.md).
+%ProgramFiles%\LLVM\bin), and no overlay is needed. deps/'s VC7 rc.exe runs directly (under wine elsewhere).
 """
 import argparse
 import collections
@@ -72,7 +60,6 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build
 import modernlink
 import modernx64
 import vc7
@@ -85,10 +72,14 @@ OVERLAY = os.path.join(OUTPUT, "headers.yaml")
 # deps/'s headers with what a modern compiler refuses in them fixed, written by fixed_headers() ahead of the others
 FIXED = os.path.join(OUTPUT, "include")
 PRECOMPILED = os.path.join(SRC, "Game", "precompiled.h")
+# the game's own include folders: src/, RenderWare's SDK headers and the Ogg Vorbis SDK's
+INCLUDES = [SRC, os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9"),
+            os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "include")]
+RENDERWARE = "RenderWare"
 # Visual Studio 2022's compiler (17.10) as the one being stood in for: _MSC_VER 1940, and its language rules
 MSVC_VERSION = "19.40"
 FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility",
-         f"-fms-compatibility-version={MSVC_VERSION}", "-DNONMATCHING",
+         f"-fms-compatibility-version={MSVC_VERSION}",
          # RenderWare's headers' own switch for their one __asm clang can't read (rwplcore.h's RwFastRealToUInt32Inline,
          # `DWord Ptr`): its C form instead
          "-DNOASM",
@@ -107,7 +98,7 @@ FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility
 # C++14, MSVC 2022's default, without what needs a newer CRT than VC7's LIBCMT, which a link would take: thread-safe
 # statics' _Init_thread_header and its TLS, C++14's sized operator delete (??3@YAXPAXI@Z), and the unwinding tables'
 # __CxxFrameHandler3 (VC7's is __CxxFrameHandler; the game throws and catches nothing, and VC7's STL headers leave out
-# their try blocks without _CPPUNWIND). And no RTTI, as cl 13's default (build.py gives no /GR). -fno-strict-return:
+# their try blocks without _CPPUNWIND). And no RTTI, as cl 13's default (the original has none). -fno-strict-return:
 # cl returns what's in eax from a non-void function that ends without a return (AEVorbisDecoder.cpp's vorbisCloseCB,
 # whose original returns what Close leaves there), where clang's C++ takes the end as unreachable and traps (ud2), as
 # the Linux port found (port/linux/CMakeLists.txt)
@@ -117,16 +108,15 @@ CPP_FLAGS = ["-xc++", "-std=c++14", "-fno-threadsafe-statics", "-fno-sized-deall
 # RwUInt32 *: the same 32 bits to cl) is a warning to cl and to clang 21 (the devenv's), an error to clang 23 (LLVM's
 # Windows installer 23.1.7, #4713): made a warning again
 C_FLAGS = ["-xc", "-Wno-error=incompatible-pointer-types"]
-# --x64 (#4421): a port build (GTA_PORT: what src/ changes for the ports, never defined by a matching build), and what
-# isn't 64-bit clean in it: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
+# --x64 (#4421): what isn't 64-bit clean: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
 # difference) stored in a 32-bit one
 X64_TARGET = "--target=x86_64-pc-windows-msvc"
 # RWINT32FROMFLOAT: the SDK's own switch for rwplcore.h's other __asm, int32fromreal's x87 fistp in truncating mode,
 # which leaves RwInt32FromRealMacro its C cast, the same truncation (#4472: a port build has no __asm; with NOASM
 # above, none is left in RenderWare's headers)
-X64_FLAGS = ["-DGTA_PORT", "-DRWINT32FROMFLOAT", "-Wpointer-to-int-cast", "-Wint-to-pointer-cast",
+X64_FLAGS = ["-DRWINT32FROMFLOAT", "-Wpointer-to-int-cast", "-Wint-to-pointer-cast",
              "-Wvoid-pointer-to-int-cast", "-Wshorten-64-to-32"]
-# build.py's GAME_FLAGS: the game's char is unsigned
+# the game's char is unsigned (the original's /J)
 GAME_FLAGS = ["-funsigned-char"]
 # --x64's modern CRT (modern_crt()): its folders ahead of VC7's, the ones after every other (what it includes that
 # deps/'s headers don't have: wine's msvcrt headers take <sal.h> from wine's windows folder), and whether the C++ files
@@ -249,16 +239,16 @@ def modern_crt(given):
 
 
 def is_renderware(source):
-    return build.RENDERWARE in os.path.relpath(source, ROOT).replace(os.sep, "/").split("/")
+    return RENDERWARE in os.path.relpath(source, ROOT).replace(os.sep, "/").split("/")
 
 
 def include_folders(source=None):
-    """(src/, the other folders): build.py's -I folders, then cl's INCLUDE ones in its order, with --x64's modern CRT
+    """(src/, the other folders): INCLUDES, then cl's INCLUDE ones in its order, with --x64's modern CRT
     ahead of them where a source gets it (any source when none is given). All but src/ are given as system headers, so
     that what clang warns of in deps/'s headers isn't counted."""
     crt = CRT if source is None or CRT_CPP or source.endswith(".c") else []
     after = CRT_AFTER if crt else []
-    return build.INCLUDES[:1], build.INCLUDES[1:] + [FIXED] + crt + list(vc7.SYSTEM_INCLUDES) + after
+    return INCLUDES[:1], INCLUDES[1:] + [FIXED] + crt + list(vc7.SYSTEM_INCLUDES) + after
 
 
 def write_overlay():
@@ -346,7 +336,6 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
     parser.add_argument("--x64", action="store_true", help="compile for x86-64 into build/modern-x64/ (#4421)")
-    parser.add_argument("--fixes", action="store_true", help="define GTA_FIXES: the fixes of PC's own bugs")
     parser.add_argument("--crt", action="append", metavar="DIR",
                         help="--x64: a modern CRT's include folder, ahead of VC7's (default: GTASA_CRT, else wine's; "
                              "none: VC7's)")
@@ -392,9 +381,8 @@ def main():
         FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
         if args.opt:
             FLAGS = FLAGS + OPT_FLAGS
-        if args.fixes or args.opt:
-            suffix = ("-opt" if args.opt else "") + ("-fixes" if args.fixes else "")
-            OUTPUT = os.path.join(ROOT, "build", "modern" + suffix)
+        if args.opt:
+            OUTPUT = os.path.join(ROOT, "build", "modern-opt")
             REPORT = os.path.join(OUTPUT, "report.tsv")
             OVERLAY = os.path.join(OUTPUT, "headers.yaml")
             FIXED = os.path.join(OUTPUT, "include")
@@ -409,8 +397,6 @@ def main():
         crt = modern_crt(args.crt)
     elif args.crt:
         sys.exit("--crt is for --x64: the x86 build's CRT is VC7's LIBCMT")
-    if args.fixes:
-        FLAGS = FLAGS + ["-DGTA_FIXES"]
     given = args.clang or vc7.llvm_tool("clang")
     if not given or not shutil.which(given):
         sys.exit(f"{given or 'clang'} isn't there: install clang (any recent one; on Windows LLVM's installer, which "

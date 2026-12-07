@@ -2492,7 +2492,13 @@ void CTaskComplexBeInGroup::MonitorSecondaryGroupTask(CPed *pPed)
 
     // PC has no `iSecondarySlot >= 0` test here
     CTask *pTaskSecondaryPerformed;
-    pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+    // A fix of PC's own read (#4427, ubF; GTA_FIXES: the wiki's Fixes page): a ped the group has no secondary task for
+    // gets slot -1, and PC reads m_tasksSecondary[-1], which is undefined. In PC's CTaskManager that's the last primary
+    // task, m_tasks[TASK_PRIORITY_DEFAULT], so it reads that by name (Android tests the slot and takes NULL)
+    if (iSecondarySlot >= 0)
+        pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskSecondary(iSecondarySlot);
+    else
+        pTaskSecondaryPerformed = pPed->GetPedIntelligence()->GetTaskManager().GetTask(TASK_PRIORITY_DEFAULT);
 
     if (m_pTaskSecondaryGroup && m_pTaskSecondaryGroup == pTaskSecondaryGroup && 0 == pTaskSecondaryPerformed)
     {
@@ -3219,13 +3225,9 @@ IKChain_c *CTaskSimpleIKChain::GetIKChain()
 bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
 {
     int32 currTime = CTimer::GetTimeInMilliseconds();
-#if defined(GTA_FIXES)
     // GetTimeElapsedInMilliseconds' whole milliseconds, the fraction carried (#4943), where PC truncates the time step
     // here itself: the blend's step towards its target time on the game clock lagged at high frame rates
     int32 timeStep = CTimer::GetTimeElapsedInMilliseconds();
-#else
-    int32 timeStep = (int32)(CTimer::GetTimeStepInSeconds() * 1000.0f);
-#endif
 
     if (m_pIKChain == NULL)
     {

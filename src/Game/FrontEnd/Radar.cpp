@@ -756,17 +756,12 @@ int32 CRadar::SetCoordBlip(eBlipType BlpType, CVector vecPosition, UInt32 nColou
 {
     UInt32 Index = 0;
 
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The trace is read before the bound is tested, so
     // with every trace in use the loop reads ms_RadarTrace[NUM_RADAR_TRACES], past the table. That read is undefined
     // behaviour, and clang 22 and 23 (-O2, -O3) take it as proof that a free trace is always found: they drop the bound
     // and the test below, and write the new blip over whatever follows the table. The bound first
     while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
         Index++;
-#else
-    while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
-        Index++;
-#endif
 
     if (Index < NUM_RADAR_TRACES)
     {
@@ -809,14 +804,9 @@ int32 CRadar::SetEntityBlip(eBlipType BlpType, Int32 IndexInPool, UInt32 nColour
 {
     UInt32 Index = 0;
 
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as SetCoordBlip's: the bound first
     while (Index < NUM_RADAR_TRACES && ms_RadarTrace[Index].bTrackingBlip)
         Index++;
-#else
-    while (ms_RadarTrace[Index].bTrackingBlip && Index < NUM_RADAR_TRACES)
-        Index++;
-#endif
 
     if (Index < NUM_RADAR_TRACES)
     {
@@ -1500,7 +1490,13 @@ int32 CRadar::ClipRadarPoly(CVector2D *pClipVerts, const CVector2D *pVerts)
                         }
                     }
                     temp = pClipVerts[num];
-                    for (j = prevClip; j != afterClip; j = (j + 1) & 3)
+                    // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). When the search above finds no
+                    // edge that leaves the radar (once in five minutes of driving with UBSan and ASan), prevClip
+                    // is still -1 and the loop's first corner is radarCorners[-1]: the 8 bytes of stack below
+                    // the array, a stray vertex in the tile's polygon. That read is undefined behaviour and its value is
+                    // whatever the build left there (clang 21's and clang 23's frames differ). The loop starts at the
+                    // first corner then, where PC's goes next; the other corners are PC's
+                    for (j = prevClip != -1 ? prevClip : 0; j != afterClip; j = (j + 1) & 3)
                         pClipVerts[num++] = radarCorners[j];
                     pClipVerts[num] = temp;
                 }
@@ -2232,7 +2228,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                 WorldPosition.y -= CMaths::Sin(DEGTORAD(airstrip_table[airstrip_location].direction)) * offset_pos;
                 TransformRealWorldPointToRadarSpace(radarPt, CVector2D(WorldPosition));
 
-#if defined(GTA_FIXES)
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The light moves
                 // RUNWAY_LIGHT_STEP along the runway in a call more than RUNWAY_LIGHT_TIME (3) ms after its last step,
                 // and in every call while it's off the radar (DrawBlips calls this twice a frame), so up to about
@@ -2243,10 +2238,6 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         CTimer::GetPreviousTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS &&
                     (radarPt.Magnitude() >= RADAR_BLIP_EDGE ||
                      GETTIMEINMILLISECONDS() - RunwayLightCounter > RUNWAY_LIGHT_TIME))
-#else
-                if (radarPt.Magnitude() >= RADAR_BLIP_EDGE ||
-                    GETTIMEINMILLISECONDS() - RunwayLightCounter > RUNWAY_LIGHT_TIME)
-#endif
                 {
                     offset_pos += RUNWAY_LIGHT_STEP;
                     if (offset_pos > airstrip_table[airstrip_location].length)
@@ -2615,7 +2606,6 @@ void CRadar::DrawBlips()
                 radarPt, CVector2D(CVector(FrontEndMenuManager.m_field70, FrontEndMenuManager.m_field74, 0.0f)));
             LimitRadarPoint(radarPt);
             TransformRadarPointToScreenSpace(screenPt, radarPt);
-#if defined(GTA_FIXES)
             // Fix from SilentPatch (MIT, by Silent): the map screen's cursor is clamped to the map and scales to the
             // resolution. screenPt is on the 640 x 448 screen here, but LimitToMap clamps a point on this one (its
             // other callers scale theirs first), so at any other resolution the bounds were the wrong size for the
@@ -2629,15 +2619,6 @@ void CRadar::DrawBlips()
             CSprite2d::DrawRect(
                 CRect(0.0f, screenPt.y - SCALE_HUD_Y(1.0f), RsGlobal.screenWidth, screenPt.y + SCALE_HUD_Y(1.0f)),
                 HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-#else
-            LimitToMap(&screenPt.x, &screenPt.y);
-            CSprite2d::DrawRect(
-                CRect(SCALE_HUD_X(screenPt.x) - 1.0f, 0.0f, SCALE_HUD_X(screenPt.x) + 1.0f, RsGlobal.screenHeight),
-                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-            CSprite2d::DrawRect(
-                CRect(0.0f, SCALE_HUD_Y(screenPt.y) - 1.0f, RsGlobal.screenWidth, SCALE_HUD_Y(screenPt.y) + 1.0f),
-                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-#endif
         }
     }
 
@@ -2720,14 +2701,9 @@ void CRadar::DrawBlips()
                     FindPlayerVehicle(Player)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
                     FindPlayerVehicle(Player)->GetModelIndex() == MODEL_VORTEX)
                 {
-#if defined(GTA_FIXES)
                     // Fix from SilentPatch (MIT, by Silent): PC drew every player's arrow at player 0's position (0
                     // here, not Player), so in two player mode both arrows sat on the first player
                     CVector PlayerCoors = FindPlayerCentreOfWorldForMap(Player);
-#else
-                    // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
-                    CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);
-#endif
                     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(PlayerCoors));
                     LimitRadarPoint(radarPt);
                     TransformRadarPointToScreenSpace(screenPt, radarPt);

@@ -159,7 +159,6 @@ void IKChain_c::MoveBonesToTarget()
         float dot = RwV3dDotProduct(&boneToTarget, &boneToEffector);
         if (dot < 0.997f)
         {
-#if defined(GTA_FIXES)
             // A fix of PC's own bug (#4843): RwV3dNormalize's square root table leaves the two vectors up to 1.2e-4 off
             // unit length, so when the target is within a degree or so of straight behind the bone (opposite the
             // effector) their dot product can be below -1, and acos gives a NaN. The NaN angle makes the bone node's
@@ -168,9 +167,6 @@ void IKChain_c::MoveBonesToTarget()
             // from the hand (CWeapon::FireInstantHit's line of sight from NaN to NaN, which hung the game before
             // #4845). The dot is held at -1, as CPedIK::ExtractYawAndPitchWorld holds its own
             float angle = CMaths::ACos(MAX(dot, -1.0f)) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
-#else
-            float angle = CMaths::ACos(dot) * (180.0f / PI) * m_speed * pCurrNode->GetSpeed();
-#endif
 
             RwV3d rotAxis;
             RwV3dCrossProduct(&rotAxis, &boneToEffector, &boneToTarget);

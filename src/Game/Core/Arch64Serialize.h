@@ -5,7 +5,6 @@
 // what PC's own code writes (CPed::Save's 0x18c, the others' sizeof on cl 13).
 #pragma once
 
-#if defined(GTA_PORT)
 
 #include <stddef.h>
 #include <string.h>
@@ -154,4 +153,3 @@ inline UInt8 *ScriptPointerFromPC(fakePtr Pointer, UInt8 *pScriptSpace, u_native
     return pScriptSpace + (Pointer - PC_SCRIPT_SPACE);
 }
 
-#endif

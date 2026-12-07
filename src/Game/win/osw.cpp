@@ -8,9 +8,7 @@
 #include <rwcore.h>
 #include <rwplcore.h>
 #include <stdio.h>
-#if defined(GTA_PORT)
 #include "../../RenderWare/driver/common/portcpu.h"
-#endif
 // Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
@@ -110,18 +108,11 @@ psGlobalType PsGlobal;
 DWORD dwAvailVideoMemory;
 // real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
 RwUInt32 dwTotalVideoMemory;
-#if defined(GTA_PORT)
 // MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
 SIZE_T dwAvailVirtualMemory;
 SIZE_T dwTotalVirtualMemory;
 SIZE_T dwAvailPhysMemory;
 SIZE_T dwTotalPhysMemory;
-#else
-DWORD dwAvailVirtualMemory;
-DWORD dwTotalVirtualMemory;
-DWORD dwAvailPhysMemory;
-DWORD dwTotalPhysMemory;
-#endif
 extern "C"
 {
 DWORD DXVersion;
@@ -400,25 +391,32 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
     return TRUE;
 }
 
-#if defined(GTA_FIXES)
 int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
 
-// The frame limit's wait (#4932, GTA_FIXES; PC's is the main loop's test of CTimer's time since its last update and
-// Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
-// starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
-// and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
-// isn't followed by a burst of short ones. Uncapped: no wait. A replay's playback and a dance's or lowrider's beat
-// keep PC's 30 at most, as PC's limiter does with the limiter off
-static void WaitForFrameLimit()
+// The frame limit in use (#4932, GTA_FIXES): the menu's, 0 uncapped. A replay's playback and a dance's or lowrider's
+// beat keep PC's 30 at most, as PC's limiter does with the limiter off
+static int32 FrameLimitInUse()
 {
-    static LARGE_INTEGER frequency;
-    static LONGLONG next;
-    LARGE_INTEGER now;
     int32 limit = GetFrameLimit();
 
     if ((limit == 0 || limit > RsGlobal.maxFPS) &&
         (CReplay::Mode == REPLAY_MODE_PLAYBACK || AudioEngine.IsBeatInfoPresent()))
         limit = RsGlobal.maxFPS;
+    return limit;
+}
+
+// The frame limit's wait (#4932, GTA_FIXES; PC's is the main loop's test of CTimer's time since its last update and
+// Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
+// starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
+// and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
+// isn't followed by a burst of short ones. Uncapped: no wait
+static void WaitForFrameLimit()
+{
+    static LARGE_INTEGER frequency;
+    static LONGLONG next;
+    LARGE_INTEGER now;
+    int32 limit = FrameLimitInUse();
+
     QueryPerformanceCounter(&now);
     if (limit <= 0)
     {
@@ -445,22 +443,85 @@ static void WaitForFrameLimit()
     }
     next += period;
 }
-#endif
+
+// The port renderers' flag for a present that doesn't tear and doesn't wait for the refresh, given with
+// rwRASTERFLIPWAITVSYNC (the ports' platform.h has it): Vulkan's MAILBOX where the driver has it. RenderWare's D3D9
+// driver doesn't know it and sees rwRASTERFLIPWAITVSYNC (D3DPRESENT_INTERVAL_ONE); GL's swap interval is 1 or -1
+#define PORT_RASTERFLIPMAILBOX 0x100
+
+// The refresh rate (Hz) of the display the game's window is on, read again once a second (a mode change, the window
+// moved to another monitor); 0 when the display doesn't say (EnumDisplaySettings' 0 and 1 are the hardware's default)
+static int DisplayRefreshRate()
+{
+    static int rate;
+    static DWORD readAt;
+    DWORD now = GetTickCount();
+
+    if (readAt == 0 || now - readAt >= 1000)
+    {
+        MONITORINFOEXA monitor;
+        DEVMODEA mode;
+
+        rate = 0;
+        monitor.cbSize = sizeof(monitor);
+        memset(&mode, 0, sizeof(mode));
+        mode.dmSize = sizeof(mode);
+        if (GetMonitorInfoA(MonitorFromWindow((HWND)PSGLOBAL(m_field0), MONITOR_DEFAULTTOPRIMARY), &monitor) &&
+            EnumDisplaySettingsA(monitor.szDevice, ENUM_CURRENT_SETTINGS, &mode) && mode.dmDisplayFrequency > 1)
+            rate = (int)mode.dmDisplayFrequency;
+        readAt = now ? now : 1;
+    }
+    return rate;
+}
+
+// The flip outside the loading screens (GTA_FIXES), which never tears. PC's frame limiter had its vsync from the flip
+// (rwRASTERFLIPWAITVSYNC, D3D9's D3DPRESENT_INTERVAL_ONE); #4932's limit is WaitForFrameLimit's and left the flip
+// without it, which tore (the ports' Vulkan presented IMMEDIATE, GL swapped with interval 0; the user's report,
+// 2026-12-05). A limit at or below the display's refresh rate waits for the refresh; one above it, or none, adds
+// PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its limit, while D3D9 and GL wait
+// for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known).
+// $GTASA_PORT_VSYNC, as in the Linux port (osw_linux.cpp): 0 is PC's flip without vsync (it tears; for a test), 1
+// always waits for the refresh, anything else (auto) chooses as above
+static RwUInt32 PlayFlipFlags()
+{
+    static int chosen = -1;  // 0, 1, 2 (auto)
+    int32 limit;
+    int refresh;
+    RwUInt32 flags;
+
+    if (chosen < 0)
+    {
+        const char *vsync = getenv("GTASA_PORT_VSYNC");
+
+        chosen = 2;
+        if (vsync && strcmp(vsync, "0") == 0)
+            chosen = 0;
+        else if (vsync && strcmp(vsync, "1") == 0)
+            chosen = 1;
+    }
+    if (chosen == 0)
+        return 0;
+    flags = rwRASTERFLIPWAITVSYNC;
+    limit = FrameLimitInUse();
+    refresh = DisplayRefreshRate();
+    if (refresh <= 0)
+        refresh = 60;
+    if (chosen == 2 && (limit <= 0 || limit > refresh))
+        flags |= PORT_RASTERFLIPMAILBOX;
+    return flags;
+}
 
 void psCameraShowRaster(RwCamera *camera)
 {
-#if defined(GTA_FIXES)
-    // the limit is kept by WaitForFrameLimit (#4932): vsync only for the loading screens, as with PC's limiter off
+    // the limit is kept by WaitForFrameLimit (#4932); the loading screens wait for the refresh as on PC, and play
+    // presents as PlayFlipFlags says, never tearing
     if (CLoadingScreen::IsActive())
-#else
-    if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
-#endif
     {
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     }
     else
     {
-        RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
+        RwCameraShowRaster(camera, PSGLOBAL(m_field0), PlayFlipFlags());
     }
 }
 
@@ -561,22 +622,18 @@ RwImage *psGrabScreen(RwCamera *camera)
 
             locked.pBits = (RwUInt8 *)locked.pBits + locked.Pitch;
         }
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): the copy of the front buffer is unlocked and released. PC returns
         // with the surface still locked and never releases it, so every grab (a photo with the camera, the gallery's
         // JPegCompressScreen; a screenshot, RwGrabScreen) leaked a system-memory surface of the display mode's size
         // (8 MB at 1920x1080)
         surface->UnlockRect();
         surface->Release();
-#endif
         return image;
     }
 
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): released when there's no image too
     surface->UnlockRect();
     surface->Release();
-#endif
     return NULL;
 }
 
@@ -678,7 +735,7 @@ HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
     DDSCAPS2 caps;
     HRESULT hr;
 
-#if defined(GTA_PORT) && defined(_WIN64)
+#if defined(_WIN64)
     // the ports' (#4900): DirectDrawCreateEx from DDRAW.DLL at run time, as GetDirectXVersion gets it, so that x64
     // links no ddraw.lib (Windows SDK 7.0A/7.1, VS2010's, and the DirectX SDK have no x64 one)
     typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID *, void **, REFIID, IUnknown *);
@@ -711,7 +768,7 @@ HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
     caps.dwCaps = DDSCAPS_VIDEOMEMORY;
     hr = ddraw->GetAvailableVidMem(&caps, total, available);
     ddraw->Release();
-#if defined(GTA_PORT) && defined(_WIN64)
+#if defined(_WIN64)
     FreeLibrary(ddrawDll);
 #endif
 
@@ -755,7 +812,7 @@ DWORD GetDirectXVersion()
 
     ddraw->Release();
 
-#if defined(GTA_PORT) && defined(_WIN64)
+#if defined(_WIN64)
     // the ports' (#4835): Direct3D 8 never had a 64-bit DLL (64-bit Windows has D3D8.DLL in SysWOW64 only), so a
     // 64-bit process can't load it on any Windows: the test is left out, and D3D9.DLL's below decides
     d3d8Dll = NULL;
@@ -800,16 +857,6 @@ DWORD GetDirectXVersion()
 
 char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
 {
-#if !defined(GTA_PORT)
-    __asm
-    {
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-#else
     // the ports' (#4472): cpuid as an intrinsic
     {
         unsigned int regs[4];
@@ -819,7 +866,6 @@ char *GetCPUVendor() // real name unknown: named from what it does (PC only) (wa
         memcpy(cpuVendor + 4, &regs[3], 4);
         memcpy(cpuVendor + 8, &regs[2], 4);
     }
-#endif
 
     return cpuVendor;
 }
@@ -829,21 +875,12 @@ DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (
 {
     DWORD features;
 
-#if !defined(GTA_PORT)
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-    }
-#else
     {
         unsigned int regs[4];
 
         _rwPortCPUID(1, regs);
         features = regs[3];
     }
-#endif
 
     return features;
 }
@@ -853,30 +890,12 @@ DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC
 {
     DWORD features;
 
-#if !defined(GTA_PORT)
-    __asm
-    {
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-    }
-#else
     {
         unsigned int regs[4];
 
         _rwPortCPUID(0x80000001, regs);
         features = regs[3];
     }
-#endif
 
     return features;
 }
@@ -885,31 +904,6 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
 {
     DWORD features;
 
-#if !defined(GTA_PORT)
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-#else
     {
         unsigned int regs[4];
 
@@ -922,7 +916,6 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
         memcpy(cpuVendor + 4, &regs[3], 4);
         memcpy(cpuVendor + 8, &regs[2], 4);
     }
-#endif
 }
 
 RwBool checkDirectSound()
@@ -1106,7 +1099,6 @@ extern "C" char **GetVideoModeStringArray_()
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
 {
     RwD3D9ChangeVideoMode(Mode);
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): the heat haze is set up again for the new resolution. PC sets up the post
     // effects before the screen's new size is in RsGlobal, and HeatHazeFXInit, which sizes the haze's scan and render
     // squares by the HUD scale, does nothing while the haze's type is the one it last set up, so after a change of
@@ -1115,11 +1107,6 @@ extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
     RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
     CPostEffects::m_HeatHazeFXTypeLast = -1;
     CPostEffects::SetupBackBufferVertex();
-#else
-    CPostEffects::SetupBackBufferVertex();
-    RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
-    RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
-#endif
 }
 
 RwUInt8 isCurrentModeFullscreen()
@@ -1132,7 +1119,6 @@ RwUInt8 isCurrentModeFullscreen()
 }
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
-#if defined(NONMATCHING)
 // The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
 // NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
 // offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
@@ -1408,7 +1394,6 @@ static void RendererChanged(HWND hWndRenderer)
         SendMessageA(hWndRenderer, CB_SETCURSEL, selectedRenderer, 0);
     }
 }
-#endif
 
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -1444,7 +1429,6 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
         GcurSelVM = RwEngineGetCurrentVideoMode();
     }
 
-#if defined(NONMATCHING)
     // no saved resolution (the menu's 0, a first start): 800x600x32, psSelectDevice's own choice without the dialog
     if (FrontEndMenuManager.m_PrefsResolutionDisp == 0)
     {
@@ -1463,13 +1447,10 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
             }
         }
     }
-#endif
 
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
-#if defined(NONMATCHING)
     RendererList(GetDlgItem(hDlg, IDC_RENDERER_LIST));
     ShowRendererNote(hDlg);
-#endif
     SetFocus(hWndDevice);
 }
 
@@ -1523,13 +1504,11 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
             return TRUE;
 
-#if defined(NONMATCHING)
         case IDC_RENDERER_LIST:
             if (HIWORD(wParam) == CBN_SELCHANGE)
                 RendererChanged(GetDlgItem(hDlg, IDC_RENDERER_LIST));
 
             return TRUE;
-#endif
 
         case IDOK:
             if (HIWORD(wParam) == BN_CLICKED)
@@ -1538,10 +1517,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                 RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
                 GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
-#if defined(NONMATCHING)
                 WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
                 WriteRegistryDword("Adapter", uiAdapter);
-#endif
                 EndDialog(hDlg, TRUE);
             }
 
@@ -1704,16 +1681,6 @@ RwBool psSelectDevice()
 
         uiAdapter = RwEngineGetCurrentSubSystem();
 
-#if !defined(GTA_PORT)
-        __asm
-        {
-            mov edx, dword ptr dwTimeStampHigh
-            mov eax, dword ptr dwTimeStampLow
-            rdtsc
-            mov dword ptr dwTimeStampHigh, edx
-            mov dword ptr dwTimeStampLow, eax
-        }
-#else
         // the ports' (#4472): rdtsc as an intrinsic
         {
             unsigned long long timeStamp = _rwPortReadTimeStamp();
@@ -1721,10 +1688,8 @@ RwBool psSelectDevice()
             dwTimeStampHigh = (RwUInt32)(timeStamp >> 32);
             dwTimeStampLow = (RwUInt32)timeStamp;
         }
-#endif
     }
 
-#if defined(NONMATCHING)
     // the non-matching builds show the dialog on every start, with the renderer's list (#4686), where PC shows it
     // only with more than one adapter; its adapter and renderer are the saved ones, its mode the menu's (gta_sa.set),
     // and the choices are saved again on OK
@@ -1779,20 +1744,6 @@ RwBool psSelectDevice()
 
         RwEngineGetVideoModeInfo(&vm, GcurSelVM);
     }
-#else
-    if (monitorCount > 1)
-    {
-        bMultipleMonitors = TRUE;
-
-        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(IDD_DEVICE_SELECTION), hWnd, DialogFunc, 0))
-            return FALSE;
-
-        if (!RwEngineSetSubSystem(uiAdapter))
-            return FALSE;
-
-        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
-    }
-#endif
     else
     {
         bMultipleMonitors = FALSE;
@@ -2021,7 +1972,13 @@ void InitialiseLanguage()
         break;
     }
 
-    FrontEndMenuManager.m_PrefsLanguage = language == LANG_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
+    // the ports: the user's language when its GXT is in text\ (Frontend_PC.cpp's InitialiseLanguages, which also lists
+    // the languages there in the language screen), where PC's US exe takes Spanish or English
+    InitialiseLanguages(language == LANG_FRENCH    ? LANGUAGE_FRENCH
+                        : language == LANG_GERMAN  ? LANGUAGE_GERMAN
+                        : language == LANG_ITALIAN ? LANGUAGE_ITALIAN
+                        : language == LANG_SPANISH ? LANGUAGE_SPANISH
+                                                   : LANGUAGE_ENGLISH);
 
     TheText.Unload(false);
     TheText.Load(false);
@@ -2118,67 +2075,10 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     UInt32 *range[2];
     UInt32 sum;
 
-#if !defined(GTA_PORT)
-    range[0] = NULL;
-    range[1] = NULL;
-
-    __asm
-    {
-    startLabel:
-        push eax
-        push ebx
-#if defined(__clang__)
-        // clang leaves `offset label` an undefined __MSASMLABEL_ symbol; lea gives it the same address
-        lea eax, startLabel
-#else
-        mov eax, offset startLabel
-#endif
-        lea ebx, range[0]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-    }
-
-    if (nCodeCheckEnabled != 0)
-    {
-        __asm
-        {
-            push eax
-            push ebx
-            push ecx
-            lea ebx, nCodeCheckEnabled
-            mov eax, 0x937502A4
-            mov ecx, 0xCC2F0AB3
-            call dword ptr [GetCurrentThread]
-            pop ecx
-            pop ebx
-            pop eax
-        }
-    }
-
-    __asm
-    {
-    endLabel:
-        push eax
-        push ebx
-#if defined(__clang__)
-        lea eax, endLabel
-#else
-        mov eax, offset endLabel
-#endif
-        lea ebx, range[4]
-        mov dword ptr [ebx], eax
-        pop ebx
-        pop eax
-    }
-
-    sum = SumCodeDwords(range[0], range[1]);
-#else
     // the ports' (#4472): no code-range check, which reads the exe's own code and calls SecuROM's API
     (void)range;
     sum = 0;
     (void)sum;
-#endif
 }
 
 void MessageLoop()
@@ -2201,7 +2101,6 @@ void MessageLoop()
 
 RwBool isAlreadyRunning()
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4894): the original (below) brings the other instance's window to the front, or, when
     // it finds the event but no window, PSGLOBAL(m_field0): this process's own window, which doesn't exist yet, read
     // through RsGlobal.ps, which is still NULL (RsEventHandler(rsINITIALIZE) sets it after this), so it crashes. That
@@ -2236,27 +2135,6 @@ RwBool isAlreadyRunning()
     }
 
     return FALSE;
-#else
-    CreateEventA(NULL, FALSE, TRUE, AppClassName);
-
-    if (GetLastError() == ERROR_ALREADY_EXISTS)
-    {
-        HWND window = FindWindowA(AppClassName, RsGlobal.appName);
-
-        if (window)
-        {
-            SetForegroundWindow(window);
-        }
-        else
-        {
-            SetForegroundWindow((HWND)PSGLOBAL(m_field0));
-        }
-
-        return TRUE;
-    }
-
-    return FALSE;
-#endif
 }
 
 void isAnisotropySupported()
@@ -2877,31 +2755,6 @@ RwBool psInitialize()
 
     gGameState = GS_START_UP;
 
-#if !defined(GTA_PORT)
-    __asm
-    {
-        mov eax, 1
-        cpuid
-        mov features, edx
-        mov eax, 0x80000000
-        cpuid
-        cmp eax, 0x80000000
-        jbe noExtended
-        mov eax, 0x80000001
-        cpuid
-        mov features, edx
-        jmp done
-    noExtended:
-        xor eax, eax
-        mov features, eax
-    done:
-        xor eax, eax
-        cpuid
-        mov dword ptr cpuVendor, ebx
-        mov dword ptr cpuVendor + 4, edx
-        mov dword ptr cpuVendor + 8, ecx
-    }
-#else
     // the ports' (#4472): cpuid as an intrinsic, as ReadCPUInfo
     {
         unsigned int regs[4];
@@ -2915,7 +2768,6 @@ RwBool psInitialize()
         memcpy(cpuVendor + 4, &regs[3], 4);
         memcpy(cpuVendor + 8, &regs[2], 4);
     }
-#endif
 
     version.dwOSVersionInfoSize = sizeof(version);
     GetVersionExA(&version);
@@ -2983,6 +2835,16 @@ RwBool psInitialize()
     TheText.Unload(false);
 
     return TRUE;
+}
+
+// whether a movie the title sequence asks for is there (GTA_FIXES: the localised titles, below)
+static bool IntroMovieExists(const char *file)
+{
+    FILE *f = fopen(file, "rb");
+    if (!f)
+        return false;
+    fclose(f);
+    return true;
 }
 
 void CreateVideoPlayer(int cmdShow, const char *file)
@@ -3615,12 +3477,10 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             gtaTranslateShiftKey(&ck, TRUE);
         }
 
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): the system keys go on to DefWindowProcA too, so Alt+F4 closes the
         // game. PC kept every key message from Windows, so Alt+F4 never became WM_CLOSE
         if (message == WM_SYSKEYDOWN)
             break;
-#endif
         return 0;
     }
 
@@ -3639,11 +3499,9 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             gtaTranslateShiftKey(&ck, FALSE);
         }
 
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): to DefWindowProcA, as WM_SYSKEYDOWN above
         if (message == WM_SYSKEYUP)
             break;
-#endif
         return 0;
     }
 
@@ -3856,10 +3714,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
 
-#if defined(NONMATCHING)
     // a restart for another renderer (#4688): the old process gone first
     WaitForRestartedProcess();
-#endif
 
     if (isAlreadyRunning())
     {
@@ -3906,25 +3762,19 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
                                                   FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
-#if defined(NONMATCHING)
     // the saved renderer's driver, before RenderWare starts (#4688)
     SelectSavedRenderer();
-#endif
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
         DestroyWindow((HWND)PSGLOBAL(m_field0));
-#if defined(NONMATCHING)
         // a renderer that didn't start (no OpenGL 4.1, say): why, now and in the next start's dialog; after the
         // window's gone, which would hide the message
         RendererStartFailed();
-#endif
         RsEventHandler(rsTERMINATE, NULL);
         return FALSE;
     }
-#if defined(NONMATCHING)
     RendererStarted();
-#endif
 
     if (bMultipleMonitors)
     {
@@ -4084,7 +3934,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     ReleaseVideoPlayer();
 
-                    if (FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN)
+                    // PC plays GTAtitlesGER.mpg on a French or German Windows whether it's there or not: the US
+                    // release has GTAtitles.mpg only, and its graph fails, a black screen until a key is pressed.
+                    // The titles the files have then
+                    if ((FrontEndMenuManager.OS_Language == LANG_FRENCH || FrontEndMenuManager.OS_Language == LANG_GERMAN) &&
+                        IntroMovieExists("movies\\GTAtitlesGER.mpg"))
                     {
                         CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
                     }
@@ -4165,26 +4019,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                 case GS_PLAYING_GAME:
                 {
-#if defined(GTA_FIXES)
                     if (bRWInitialised)  // the frame limit (#4932)
                     {
                         WaitForFrameLimit();
                         RsEventHandler(rsIDLE, (void *)TRUE);
                     }
-#else
-                    float cycles = (float)CTimer::GetCurrentTimeInCycles();
-                    float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
-
-                    if (bRWInitialised)
-                    {
-                        if ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
-                             !AudioEngine.IsBeatInfoPresent()) ||
-                            1000.0f / RsGlobal.maxFPS < ms)
-                        {
-                            RsEventHandler(rsIDLE, (void *)TRUE);
-                        }
-                    }
-#endif
 
                     break;
                 }

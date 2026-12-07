@@ -102,7 +102,6 @@ void CFallingGlassPane::Update()
             MoveSpeed.z -= GLASS_PANE_GRAVITY * CTimer::GetTimeStep();
         }
 
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC turns the pane's axes
         // by Spin once a frame, so the faster the frame rate, the faster a falling pane spun: 3.3 radians a second at
         // 25 fps, 19.5 at 140 and 44 at 300. And as the step adds a little to each axis's length every time, the more
@@ -123,20 +122,6 @@ void CFallingGlassPane::Update()
         Matrix.xz += vec.x;
         Matrix.yz += vec.y;
         Matrix.zz += vec.z;
-#else
-        CVector vec = CrossProduct(Spin, Matrix.GetRight());
-        Matrix.xx += vec.x;
-        Matrix.yx += vec.y;
-        Matrix.zx += vec.z;
-        vec = CrossProduct(Spin, Matrix.GetForward());
-        Matrix.xy += vec.x;
-        Matrix.yy += vec.y;
-        Matrix.zy += vec.z;
-        vec = CrossProduct(Spin, Matrix.GetUp());
-        Matrix.xz += vec.x;
-        Matrix.yz += vec.y;
-        Matrix.zz += vec.z;
-#endif
 
         if (Matrix.GetTranslate().z < GroundZ)
         {

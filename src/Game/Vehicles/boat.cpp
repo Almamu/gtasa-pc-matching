@@ -361,7 +361,6 @@ void CBoat::ProcessControl()
     if (m_nPhysicalFlags.bRenderScorched)
     {
         if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
-#if defined(GTA_FIXES)
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), the twin of
             // CAutomobile::ProcessBuoyancy's. A burnt-out boat loses its buoyancy by so much a frame, not a time step,
             // until it sinks, so the faster the frame rate, the sooner the wreck goes down: a Speeder's went 1 m under
@@ -369,9 +368,6 @@ void CBoat::ProcessControl()
             // PC's m_fMass * 0.001 * PHYSICAL_GRAVITY a frame at its 25 fps (a frame of 2.0 of time step) is half that,
             // 0.0005, a time step; at 25 fps nothing changes
             m_fBuoyancyConstant += m_fMass * -0.0005f * PHYSICAL_GRAVITY * CTimer::GetTimeStep();
-#else
-            m_fBuoyancyConstant += m_fMass * -0.001f * PHYSICAL_GRAVITY;
-#endif
     }
 
     if (FindPlayerPed()->GetWantedLevel() > 0)
@@ -481,14 +477,10 @@ void CBoat::ProcessControl()
     }
     else if (m_fEngineSpeed > 0.0f)
     {
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). With the engine off PC
         // slows the propeller by 0.95 a frame, so it stopped in 1.8 s at 25 fps and 0.15 s at 300. Here by
         // Pow(0.9746794, time step), PC's 0.95 a frame at its 25 fps, so at 25 fps nothing changes
         m_fEngineSpeed *= CMaths::Pow(WHEEL_AIR_SPIN_SLOW_PER_TIME_STEP, CTimer::GetTimeStep());
-#else
-        m_fEngineSpeed *= 0.95f;
-#endif
     }
 
     float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;
@@ -785,11 +777,9 @@ static const float BOAT_MOUSE_STEER_RETURN_LIMIT = 0.5f;
 // real name unknown: named from its use in the mouse steering of CBoat::ProcessControlInputs (was fConst_872198)
 static const float BOAT_MOUSE_STEER_RETURN_RATE = 0.985f;
 
-#if defined(GTA_FIXES)
 // the brake pedal's smoothing a time step (#4956): PC keeps 0.9 of the pedal's way to the pad a frame at its 25 fps,
 // per time step its square root (a 25 fps frame being 2.0 of time step)
 #define BOAT_BRAKE_PEDAL_KEEP_PER_TIME_STEP 0.9486833f
-#endif
 
 // PC's: Android steers with GetNewSteeringAmt (touch), and PC with the mouse, as CAutomobile::ProcessControlInputs
 // does, the steering angle goes with the square of fSteer, and the pad number is clamped after it is stored
@@ -799,7 +789,6 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
     if (CtrlNum > 3)
         nPadNum = 3;
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC moves the brake pedal (the
     // boat's brake and reverse) 0.1 of its way to the pad a frame, not a time step, so the higher the frame rate, the
     // sooner it's down: it took 0.88 s to reach 90% at 25 fps and 0.07 s at 300, and a Speeder backing off from 18 m/s
@@ -813,12 +802,6 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
     m_fBrakePedal = MIN(MAX(m_fBrakePedal, 0.0f), 1.0f);
 
     if (m_fBrakePedal < 0.05f && fBrake * 0.1f < 0.05f)
-#else
-    m_fBrakePedal += (CPad::GetPad(CtrlNum)->GetBrake() / 255.0f - m_fBrakePedal) * 0.1f;
-    m_fBrakePedal = MIN(MAX(m_fBrakePedal, 0.0f), 1.0f);
-
-    if (m_fBrakePedal < 0.05f)
-#endif
     {
         m_fBrakePedal = 0.0f;
         m_fGasPedal = CPad::GetPad(CtrlNum)->GetAccelerate() / 255.0f;
@@ -1097,6 +1080,8 @@ void CBoat::AddWakePoint(CVector pos)
             i = MIN(m_nNumWakeCoords, BOAT_MISSION_LAST_WAKE_POINT);
         else
             i = MIN(m_nNumWakeCoords, BOAT_LAST_WAKE_POINT);
+        // whether the shift below moves every counted point on one (it stops at the trail's last point)
+        bool bWakeTrailGrows = m_nNumWakeCoords <= i;
 
         // a while, not Android's for: libGTASA has the step on its own line at the body's end (1521:5), the test
         // at 1516:3
@@ -1113,7 +1098,14 @@ void CBoat::AddWakePoint(CVector pos)
         m_fWakePtCounters[0] = WAKE_LIFETIME;
         m_fWakeBoatSpeed[0] = boatSpeed;
 
-        if (m_nNumWakeCoords < NUM_BOAT_WAKE_POINTS)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The shift above keeps a mission boat's
+        // trail to 21 points (BOAT_MISSION_LAST_WAKE_POINT) and a random boat's to 16 (BOAT_LAST_WAKE_POINT), but PC
+        // (and Android) count it up to 32 all the same. Each frame PruneWakeTrail cuts the count back to the first
+        // point with no time left, the one past the trail, and then this counted it in again: so RenderBoatWakes and
+        // IsVertexAffectedByWake read a point no add ever wrote (the constructor sets only the times), whatever the
+        // vehicle pool's slot held before, and drew the trail's last segment out to it. The count now grows only while
+        // the shift moves every counted point; the player's boat (all 32 points) is unchanged
+        if (m_nNumWakeCoords < NUM_BOAT_WAKE_POINTS && bWakeTrailGrows)
             m_nNumWakeCoords++;
     }
 }
