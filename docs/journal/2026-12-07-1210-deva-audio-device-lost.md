@@ -21,10 +21,11 @@ second it reopens the device on the default output (`alcReopenDeviceSOFT`; `alcR
 the buffers that are playing again, and runs the silent clock on until the new output's mixer starts
 (`ALC_DEVICE_CLOCK_SOFT` moving: 1.7 s on a fresh null sink), so the radio's play time doesn't stall.
 
-**Checked** after: in all four situations the sound is back within 0.1 s of the reopen and plays from where it would
+**Checked** after: in all four situations the device is reopened within a second of a sink coming back (0.1 s in
+these runs), the mixer reads again 1.7 to 1.9 s later (the null sink's start), and the sound plays from where it would
 have been (the radio's track 20 s on after 20 s without a sink, the cutscene's in step with the cutscene); 12 removals
-and returns 1.5 and 2.5 s apart in a car, 12 reopens, nothing stuck; 30 fps throughout, no frame over 46 ms after the
-start, no hang report.
+and returns 1.5 and 2.5 s apart in a car, 12 reopens, nothing stuck; 30 fps throughout, frame times as without the
+removal (the longest 75 ms, at the cutscene's load, as in the run before the fix), no hang report.
 
 **Learned.** With another sink left, or the default sink changed, PulseAudio moves the stream itself (OpenAL Soft
 opens the default without `PA_STREAM_DONT_MOVE`): the device is never lost, the radio plays on (before and after
