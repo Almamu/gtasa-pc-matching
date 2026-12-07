@@ -92,6 +92,9 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         CCarGenerator *CurrCarGen;
 
         CollectParameters(2);
+        // -1 from a CREATE_CAR_GENERATOR that failed: PC switched generator 65535 (#4427, see CreateCarGenerator)
+        if (ScriptParams[0] < 0)
+            return 0;
         CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
         if (ScriptParams[1] == 0)
             CurrCarGen->SwitchOff();
