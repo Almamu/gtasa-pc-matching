@@ -26,7 +26,11 @@
 #include "../OSWrapper/OS_BASE/OS/OSSystem.h"
 #include "../OSWrapper/OS_BASE/OS/OSThread.h"
 #include "../RWMBR/SDK/rq/RenderQueue.h"
+#include "../RWMBR/SDK/rq/RQBackend.h"
 #include "renderer_glue.h"
+
+// gl2toes2/ImplShader.cpp's (PC): the shader list's sets built before the game asks for them
+void emu_ShaderListPrebuild();
 
 // ---- what Android's other units define and the driver reads ----
 
@@ -612,6 +616,12 @@ bool PortRendererOpen()
     renderQueue->QueueCommand(rqInit);
     renderQueue->ApplyQueued();
     renderQueue->Flush();
+    // PC (#4427, pipeA): the shaders of the sets the cache folder's list and the compiled-in one name, queued now, so
+    // the render queue's thread builds them (GL's programs, Vulkan's SPIR-V and pipelines) while the game starts,
+    // not at the first draw that needs each in play. The Metal backend compiles every set in the background itself
+    // (rq/metal/RQMTLShader.mm, #5171)
+    if (!RQBackendWantsMetalWindow())
+        emu_ShaderListPrebuild();
     return true;
 }
 
