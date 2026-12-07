@@ -1110,9 +1110,19 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     {
         fadeRatio = 0.0f;
     }
-    else
+    else if (lodEnd > lodStart)
     {
         fadeRatio = 1.0f - (m_fxSysPtr->m_distToCam - lodStart) / (lodEnd - lodStart);
+    }
+    else
+    {
+        // A fix of PC's own (#4427, castA). PC took the arm above here too: when an emitter's LOD start and end are
+        // the same (effects.fxp's heat hazes, 10 and 10 m, fire_large's 15 and 15) and its system is exactly that far
+        // from the camera, that's 0 / 0, a NaN fade, and m_particleCount became NaN. A NaN count never emits again
+        // (no test or conversion below brings it back) until the emitter is reset, so a burning car's or a burning
+        // ped's heat haze stopped for the rest of the fire. At that distance the fade is full, as the arm above gives
+        // at lodStart
+        fadeRatio = 1.0f;
     }
 
     m_particleCount += rateMult * (fadeRatio * emissionInfo.count);
