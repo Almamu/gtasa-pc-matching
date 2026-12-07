@@ -1,4 +1,6 @@
 #include <windows.h>
+// SHGetFolderPathA, for the user folder when the registry's documents folder can't be used (InitUserDirectories)
+#include <shlobj.h>
 #include <ddraw.h>
 #include <dsound.h>
 #include <evcode.h>
@@ -288,6 +290,71 @@ void CreateDirectoryIfMissing(const char *path) // real name unknown: named from
     }
 }
 
+// The user folder ("GTA San Andreas User Files": the saves, gta_sa.set, stats.html, replay.rep, Gallery, User Tracks).
+// (fix) PC took the documents folder from the registry's Explorer "Shell Folders" key ("Personal") and made the user
+// folder in it. With no such value (or, since #5507, one too long for the user folder's paths) it gave "data", the
+// game's own data folder by a name relative to the current folder, and it gave the documents' user folder even when it
+// couldn't be made. The game is usually in Program Files, which a player who isn't an administrator can't write: the
+// x64 exe never (Windows' UAC virtualisation is for 32-bit processes only), and no exe with a manifest asking for an
+// execution level (link's and Visual Studio's asInvoker) either. Every save, the settings, stats.html, the replay and
+// the gallery's photos then failed, and since #5518 the writers skip silently when CFileMgr::SetDirMyDocuments
+// fails (#4427, wdatA). A documents folder that couldn't be written (Controlled Folder Access, a redirected folder
+// that is offline, its permissions) did the same.
+// Here the first of these where the user folder can be made and a file written in it is taken, once:
+// 1. PC's: the registry's "Personal";
+// 2. the shell's documents folder (SHGetFolderPathA), when the registry has no "Personal" or another one;
+// 3. the local application data folder: %LOCALAPPDATA%\GTA San Andreas User Files;
+// 4. PC's "data", in the game's folder, which an install outside Program Files can write.
+// Where PC's documents folder works it is the one taken, as PC's. When none can be written, the player is told once,
+// and the documents' user folder is given (or "data" with no documents folder at all), where the writes then fail.
+// The folders under it are made on every call, as PC made them
+static const char gUserFilesName[] = "\\GTA San Andreas User Files"; // the fix's own: PC's literal, once
+
+// the fix's own: whether pFolder's user folder fits with its "User Tracks" (the longest of PC's folder names) in a
+// MAX_PATH path, as #5507's check; then its name in pUserFiles (MAX_PATH long). pName is appended to pFolder
+static bool UserFolderName(char *pUserFiles, const char *pFolder, const char *pName)
+{
+    if (!pFolder[0] || strlen(pFolder) + strlen(pName) + sizeof("\\User Tracks") > MAX_PATH)
+        return false;
+
+    strcpy(pUserFiles, pFolder);
+    strcat(pUserFiles, pName);
+    return true;
+}
+
+// the fix's own: makes pUserFiles and its Gallery and User Tracks if missing, as PC did on every call (pGallery and
+// pUserTracks get their names)
+static void MakeUserFolders(const char *pUserFiles, char *pGallery, char *pUserTracks)
+{
+    CreateDirectoryIfMissing(pUserFiles);
+
+    strcpy(pGallery, pUserFiles);
+    strcat(pGallery, "\\Gallery");
+    CreateDirectoryIfMissing(pGallery);
+
+    strcpy(pUserTracks, pUserFiles);
+    strcat(pUserTracks, "\\User Tracks");
+    CreateDirectoryIfMissing(pUserTracks);
+}
+
+// the fix's own: whether a file can be made in pFolder (made and deleted at once; nothing is left)
+static bool CanWriteInFolder(const char *pFolder)
+{
+    char path[MAX_PATH];
+
+    if (snprintf(path, sizeof(path), "%s\\gta_sa.wtest", pFolder) >= (int)sizeof(path))
+        return false;
+
+    HANDLE file = CreateFileA(path, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                              FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, NULL);
+
+    if (file == INVALID_HANDLE_VALUE)
+        return false;
+
+    CloseHandle(file);
+    return true;
+}
+
 char *InitUserDirectories()
 {
     // the original has these after the file's .bss, each 8-aligned, as a function's statics are
@@ -295,82 +362,84 @@ char *InitUserDirectories()
     static char gUserTracksDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92168)
     static char gGalleryDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92268)
     static char gUserFilesDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92368)
-    HKEY key = NULL;
-    DWORD size;
-    DWORD type;
+    static int32 gUserFolderState; // the fix's own: 0 not chosen yet, 1 one that can be written, 2 none can
 
-    if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0, KEY_READ,
-                      &key) == ERROR_SUCCESS)
+    if (gUserFolderState == 0)
     {
-        size = sizeof(gUserFilesDir) - 1;
+        // the candidates, in order; [0] is the documents', the one given when none can be written
+        char candidates[4][MAX_PATH];
+        char folder[MAX_PATH];
+        int32 numCandidates = 0;
+        HKEY key = NULL;
+        DWORD size;
+        DWORD type;
 
-        // (fix) PC appended "\GTA San Andreas User Files", then "\Gallery" and "\User Tracks", with strcat: a documents
-        // folder of 229 bytes or more ran past the 256-byte buffers. A documents folder too long for the user folder and
-        // its "User Tracks" in MAX_PATH takes the way of one the registry doesn't give (below); the value is also ended
-        // here, as the registry keeps a REG_SZ without its 0 if it was written so
-        LONG result = RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)gUserFilesDir, &size);
-
-        if (result == ERROR_SUCCESS)
-            gUserFilesDir[size] = '\0';
-
-        if (result == ERROR_SUCCESS &&
-            strlen(gUserFilesDir) + sizeof("\\GTA San Andreas User Files\\User Tracks") <= sizeof(gUserFilesDir))
+        // 1. PC's: the registry's documents folder. The value is ended here, as the registry keeps a REG_SZ without its
+        // 0 if it was written so (#5507)
+        if (RegOpenKeyExA(HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Folders", 0,
+                          KEY_READ, &key) == ERROR_SUCCESS)
         {
-            HANDLE file;
+            size = sizeof(folder) - 1;
+
+            if (RegQueryValueExA(key, "Personal", NULL, &type, (LPBYTE)folder, &size) == ERROR_SUCCESS)
+            {
+                folder[size] = '\0';
+
+                if (UserFolderName(candidates[numCandidates], folder, gUserFilesName))
+                    numCandidates++;
+            }
 
             RegCloseKey(key);
-
-            strcat(gUserFilesDir, "\\GTA San Andreas User Files");
-
-            file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserFilesDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            strcpy(gGalleryDir, gUserFilesDir);
-            strcat(gGalleryDir, "\\Gallery");
-
-            file = CreateFileA(gGalleryDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gGalleryDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            strcpy(gUserTracksDir, gUserFilesDir);
-            strcat(gUserTracksDir, "\\User Tracks");
-
-            file = CreateFileA(gUserTracksDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-
-            if (file == INVALID_HANDLE_VALUE)
-            {
-                CreateDirectoryA(gUserTracksDir, NULL);
-            }
-            else
-            {
-                CloseHandle(file);
-            }
-
-            return gUserFilesDir;
         }
 
-        RegCloseKey(key);
+        // 2. the shell's documents folder, when the registry had none, one too long, or another (a stale value)
+        if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_PERSONAL, NULL, SHGFP_TYPE_CURRENT, folder)) &&
+            UserFolderName(candidates[numCandidates], folder, gUserFilesName) &&
+            (numCandidates == 0 || lstrcmpiA(candidates[0], candidates[numCandidates]) != 0))
+            numCandidates++;
+
+        // 3. the local application data folder
+        if (SUCCEEDED(SHGetFolderPathA(NULL, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, NULL, SHGFP_TYPE_CURRENT, folder)) &&
+            UserFolderName(candidates[numCandidates], folder, gUserFilesName))
+            numCandidates++;
+
+        // 4. PC's "data", by its full name in the game's folder (CFileMgr::Initialise's, the current folder at start)
+        if (UserFolderName(candidates[numCandidates], CFileMgr::GetRootDirectory(), "data"))
+            numCandidates++;
+
+        for (int32 i = 0; i < numCandidates && gUserFolderState == 0; i++)
+        {
+            CreateDirectoryIfMissing(candidates[i]);
+
+            if (CanWriteInFolder(candidates[i]))
+            {
+                strcpy(gUserFilesDir, candidates[i]);
+                gUserFolderState = 1;
+            }
+        }
+
+        if (gUserFolderState == 0)
+        {
+            char message[MAX_PATH * 4 + 512];
+            int32 length = snprintf(message, sizeof(message),
+                                    "GTA: San Andreas can't write its user files (saves, settings, gallery photos) in "
+                                    "any of these folders:\n\n");
+
+            for (int32 i = 0; i < numCandidates && length < (int32)sizeof(message); i++)
+                length += snprintf(message + length, sizeof(message) - length, "%s\n", candidates[i]);
+            if (length < (int32)sizeof(message))
+                snprintf(message + length, sizeof(message) - length,
+                         "\nThe game will run, but nothing will be saved. Check that one of them can be written "
+                         "(its permissions, or Windows Security's Controlled folder access).");
+
+            strcpy(gUserFilesDir, numCandidates ? candidates[0] : "data");
+            gUserFolderState = 2;
+            psWarningMessage(message);
+        }
     }
 
-    strcpy(gUserFilesDir, "data");
+    // PC made the three folders on every call (the saves call this before each save), and none in "data"
+    MakeUserFolders(gUserFilesDir, gGalleryDir, gUserTracksDir);
 
     return gUserFilesDir;
 }
@@ -485,6 +554,27 @@ static int DisplayRefreshRate()
     return rate;
 }
 
+// The registry's AllowTearing (the ports' settings.ini; #5486): 1 lets the flip in play tear (PlayFlipFlags), anything
+// else or none doesn't. Read once, at the first flip that isn't a loading screen's; a registry without it gets "0"
+// written, so the choice is there to find
+static BOOL AllowTearingSetting()
+{
+    char value[16];
+    DWORD type = 0;
+
+    memset(value, 0, sizeof(value));
+    if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != ERROR_SUCCESS)
+    {
+        WriteRegistryString("AllowTearing", "0");
+        return FALSE;
+    }
+    if (type == REG_DWORD)
+    {
+        return *(DWORD *)value == 1;
+    }
+    return atoi(value) == 1;
+}
+
 // The flip outside the loading screens (GTA_FIXES), which never tears. PC's frame limiter had its vsync from the flip
 // (rwRASTERFLIPWAITVSYNC, D3D9's D3DPRESENT_INTERVAL_ONE); #4932's limit is WaitForFrameLimit's and left the flip
 // without it, which tore (the ports' Vulkan presented IMMEDIATE, GL swapped with interval 0; the user's report,
@@ -492,10 +582,13 @@ static int DisplayRefreshRate()
 // PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its limit, while D3D9 and GL wait
 // for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known).
 // $GTASA_PORT_VSYNC, as in the Linux port (osw_linux.cpp): 0 is PC's flip without vsync (it tears; for a test), 1
-// always waits for the refresh, anything else (auto) chooses as above
+// always waits for the refresh, anything else (auto) chooses as above. The registry's AllowTearing=1 (#5486, the
+// player's choice, read at start; AllowTearingSetting) is the flip without vsync at every limit and refresh, for the
+// least latency: D3D9's D3DPRESENT_INTERVAL_IMMEDIATE, GL's swap interval 0, Vulkan's IMMEDIATE (else MAILBOX,
+// FIFO_RELAXED, FIFO). $GTASA_PORT_VSYNC, when set, goes first
 static RwUInt32 PlayFlipFlags()
 {
-    static int chosen = -1;  // 0, 1, 2 (auto)
+    static int chosen = -1;  // 0, 1, 2 (auto), 3 (AllowTearing)
     int32 limit;
     int refresh;
     RwUInt32 flags;
@@ -509,8 +602,12 @@ static RwUInt32 PlayFlipFlags()
             chosen = 0;
         else if (vsync && strcmp(vsync, "1") == 0)
             chosen = 1;
+        else if (AllowTearingSetting())
+            chosen = 3;
+        if (getenv("GTASA_PORT_TRACE") && chosen == 3)
+            fprintf(stderr, "port: the flip in play: no vsync (AllowTearing=1)\n");
     }
-    if (chosen == 0)
+    if (chosen == 0 || chosen == 3)
         return 0;
     flags = rwRASTERFLIPWAITVSYNC;
     limit = FrameLimitInUse();

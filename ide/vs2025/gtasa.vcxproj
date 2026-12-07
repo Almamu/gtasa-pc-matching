@@ -73,6 +73,9 @@
       <DelayLoadDLLs>d3d9.dll;dinput8.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
+    <Manifest>
+      <AdditionalManifestFiles>$(MSBuildProjectDirectory)\..\..\src\Game\win\gta_sa.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
+    </Manifest>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
     <ClCompile>
@@ -96,6 +99,9 @@
       <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\build\windows-libs\d3dx\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\openal-soft\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x64\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <DelayLoadDLLs>d3d9.dll;dinput8.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
+    <Manifest>
+      <AdditionalManifestFiles>$(MSBuildProjectDirectory)\..\..\src\Game\win\gta_sa.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
+    </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\port\linux\audio\dsound_openal.cpp">
