@@ -16,6 +16,9 @@
 #include "../win/win.h"
 #include "Camera.h"
 
+#include <stdlib.h>
+#include <string.h>
+
 // Android's (Pad.cpp:55)
 #define MAX_PADS 2
 
@@ -234,6 +237,113 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     return MouseSetUp;
 }
 
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+LONG WriteRegistryString(const char *name, const char *value);  // osw.cpp's (osw_linux.cpp's)
+
+// The mouse's smoothing (#5525), the fix's own; PC has none. The camera turns a fixed angle for each count the mouse
+// reports (0.31 degrees at the default Mouse Sensitivity, 15 pixels on a 4K screen), so at a high frame rate a smooth
+// hand movement shows as a step on the frames a count comes in and none on the others. With the registry's (the ports'
+// settings.ini) MouseSmoothing at 1 to 50 ms, each read's movement is let out evenly over that long from the read
+// before (or over the time since it, if longer): a frame gets a share of a count, and the movement comes in that much
+// later. Every count still comes through, in the same total. 0 or none, PC's: each read's movement at once; a user
+// folder without it gets MouseSmoothing=0 written. Read once, as settings.ini is read at start
+namespace {
+const int32 MAX_MOUSE_SPREADS = 128;
+struct MouseSpread
+{
+    double Start;  // seconds, on QueryPerformanceCounter
+    double Length;
+    float X, Y;  // the read's movement
+    float DoneX, DoneY;  // what of it has been let out
+};
+MouseSpread aMouseSpreads[MAX_MOUSE_SPREADS];
+int32 nMouseSpreads;
+double fMouseLastRead = -1.0;
+}
+
+// the fix's own: MouseSmoothing in seconds, 0 none
+static double MouseSmoothingSetting()
+{
+    static double Window = -1.0;
+    if (Window < 0.0)
+    {
+        char value[16];
+        DWORD type = 0;
+        memset(value, 0, sizeof(value));
+        if (ReadRegistryValue("MouseSmoothing", value, &type, sizeof(value) - 1) != 0)
+            WriteRegistryString("MouseSmoothing", "0");
+        int32 ms = atoi(value);
+        Window = (ms < 0 ? 0 : ms > 50 ? 50 : ms) / 1000.0;
+    }
+    return Window;
+}
+
+// the fix's own: this read's movement (X, Y) in, what's let out this frame back; bAtOnce lets everything out at once
+// (the menus, whose pointer the movement moves)
+static void SmoothMouseMovement(float &X, float &Y, bool bAtOnce)
+{
+    LARGE_INTEGER Counter, Frequency;
+    QueryPerformanceCounter(&Counter);
+    QueryPerformanceFrequency(&Frequency);
+    double Now = (double)Counter.QuadPart / (double)Frequency.QuadPart;
+    double Previous = fMouseLastRead < 0.0 ? Now : fMouseLastRead;
+    fMouseLastRead = Now;
+
+    double Window = MouseSmoothingSetting();
+    if (Window <= 0.0 || bAtOnce)
+    {
+        for (int32 i = 0; i < nMouseSpreads; i++)
+        {
+            X += aMouseSpreads[i].X - aMouseSpreads[i].DoneX;
+            Y += aMouseSpreads[i].Y - aMouseSpreads[i].DoneY;
+        }
+        nMouseSpreads = 0;
+        return;
+    }
+
+    if (X != 0.0f || Y != 0.0f)
+    {
+        if (nMouseSpreads == MAX_MOUSE_SPREADS)  // full (thousands of frames a second): the oldest goes out whole
+        {
+            X += aMouseSpreads[0].X - aMouseSpreads[0].DoneX;
+            Y += aMouseSpreads[0].Y - aMouseSpreads[0].DoneY;
+            memmove(&aMouseSpreads[0], &aMouseSpreads[1], sizeof(aMouseSpreads[0]) * (MAX_MOUSE_SPREADS - 1));
+            nMouseSpreads--;
+        }
+        MouseSpread &Spread = aMouseSpreads[nMouseSpreads++];
+        Spread.Start = Previous;
+        Spread.Length = Window > Now - Previous ? Window : Now - Previous;
+        Spread.X = X;
+        Spread.Y = Y;
+        Spread.DoneX = Spread.DoneY = 0.0f;
+    }
+
+    float OutX = 0.0f;
+    float OutY = 0.0f;
+    int32 nKept = 0;
+    for (int32 i = 0; i < nMouseSpreads; i++)
+    {
+        MouseSpread &Spread = aMouseSpreads[i];
+        double Part = (Now - Spread.Start) / Spread.Length;
+        if (Part >= 1.0)  // the rest of it, so the total is the read's exactly
+        {
+            OutX += Spread.X - Spread.DoneX;
+            OutY += Spread.Y - Spread.DoneY;
+            continue;
+        }
+        float ToX = Spread.X * (float)Part;
+        float ToY = Spread.Y * (float)Part;
+        OutX += ToX - Spread.DoneX;
+        OutY += ToY - Spread.DoneY;
+        Spread.DoneX = ToX;
+        Spread.DoneY = ToY;
+        aMouseSpreads[nKept++] = Spread;
+    }
+    nMouseSpreads = nKept;
+    X = OutX;
+    Y = OutY;
+}
+
 void CPad::UpdateMouse()
 {
     if (!IsForeground())
@@ -265,6 +375,8 @@ void CPad::UpdateMouse()
 
     PCTempMouseControllerState.m_AmountMoved.x = state.lX * xSign;
     PCTempMouseControllerState.m_AmountMoved.y = state.lY * ySign;
+    SmoothMouseMovement(PCTempMouseControllerState.m_AmountMoved.x, PCTempMouseControllerState.m_AmountMoved.y,
+                        FrontEndMenuManager.m_field5c);
     PCTempMouseControllerState.m_fWheelMoved = state.lZ;
     PCTempMouseControllerState.m_bLeftButton = state.rgbButtons[0] & PAD_DI_BUTTON_DOWN;
     PCTempMouseControllerState.m_bRightButton = state.rgbButtons[1] & PAD_DI_BUTTON_DOWN;
