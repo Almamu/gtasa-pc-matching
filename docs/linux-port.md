@@ -1297,8 +1297,9 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   (`AUDIO\STREAMS\AMBIENCE` and the like, on disk `audio/streams/`: six listings a frame, 57 us), and `CFileMgr::SetDir`
   goes into `DATA`, `TEXT` or `data\decision\allowed` for each load. `ResolvePath` keeps what each such path (a
   relative one with the current folder) was found as, and gives it again after one `access()`; a file that's gone is
-  matched again, and a path that wasn't found isn't kept. Only the matching without case is kept: a path that's on disk
-  as spelled, or a component taken as it is (the user's own names, below), returns before the cache.
+  matched again, and a path that wasn't found isn't kept. A path that's on disk as spelled returns before the cache, and
+  a kept match follows the walk's rule for the user's own names (above: a component on disk as spelled first): it's
+  dropped once a component the game spelled otherwise appears as spelled (`Saves` made beside `saves`).
 
 ### Languages
 

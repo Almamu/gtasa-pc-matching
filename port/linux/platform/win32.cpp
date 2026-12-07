@@ -225,7 +225,9 @@ FileHandle *AsFile(HANDLE object) { return static_cast<FileHandle *>(LiveHandle(
 // IsBeatInfoPresent reads the playing stream's track header twice a frame (CAETrackLoader::ReadTrackHeader, PC's
 // AUDIO\STREAMS\<pack>: three listings each, 57 us a frame), and CFileMgr::SetDir goes into DATA, TEXT or the decision
 // makers' folder for each load. Only a path that was found is kept, and it's checked with access() before it's given
-// out, so a file that's gone is looked for again
+// out, so a file that's gone is looked for again. The walk takes a component that's on disk as it's spelled before any
+// match (#5508: the user's own names), so a kept match is also dropped once a component the game spelled otherwise is
+// there as spelled (a `Saves` made beside `saves` while the game runs): an access() for each such component
 pthread_mutex_t resolvedLock = PTHREAD_MUTEX_INITIALIZER;
 std::map<std::string, std::string> resolvedPaths;
 const size_t kResolvedPathsLimit = 4096;
@@ -238,6 +240,36 @@ std::string ResolvedKey(const std::string &text)
     if (!getcwd(folder, sizeof(folder)))
         folder[0] = '\0';
     return std::string(folder) + "|" + text;
+}
+
+// a path's components, empty ones (a doubled or a leading slash) left out, as ResolvePath's walk does
+std::vector<std::string> PathComponents(const std::string &path)
+{
+    std::vector<std::string> parts;
+    size_t start = 0;
+    while (start <= path.size()) {
+        size_t end = path.find('/', start);
+        if (end == std::string::npos)
+            end = path.size();
+        if (end > start)
+            parts.push_back(path.substr(start, end - start));
+        start = end + 1;
+    }
+    return parts;
+}
+
+bool KeptStillHolds(const std::string &text, const std::string &kept)
+{
+    std::vector<std::string> asked = PathComponents(text), found = PathComponents(kept);
+    if (asked.size() != found.size())
+        return false;
+    std::string prefix = text[0] == '/' ? "/" : "";
+    for (size_t i = 0; i < asked.size(); i++) {
+        if (asked[i] != found[i] && access((prefix + asked[i]).c_str(), F_OK) == 0)
+            return false;
+        prefix += found[i] + "/";
+    }
+    return true;
 }
 
 }  // namespace
@@ -267,7 +299,7 @@ std::string ResolvePath(const char *path)
     if (found != resolvedPaths.end())
         kept = found->second;
     pthread_mutex_unlock(&resolvedLock);
-    if (!kept.empty() && access(kept.c_str(), F_OK) == 0)
+    if (!kept.empty() && access(kept.c_str(), F_OK) == 0 && KeptStillHolds(text, kept))
         return kept;
     std::string resolved = text[0] == '/' ? "/" : "";
     size_t start = text[0] == '/' ? 1 : 0;
