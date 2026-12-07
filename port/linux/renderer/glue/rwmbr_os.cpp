@@ -5,6 +5,7 @@
 // part, the context, the back buffer and the swap, is in rwmbr_gl.cpp (GL ES 2) or rq/vulkan/RQVKDevice.cpp (Vulkan).
 #include <rwcore.h>
 
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -374,9 +375,10 @@ bool PortRendererScreenshotName(int frame, char *name, unsigned size)
 
 namespace {
 
-// the folder the game started in: its data folder, which main changes to before RenderWare opens (the Windows exe's
-// working folder). Taken on the game's thread when RenderWare first opens (PortRendererOpen), before the render
-// queue's thread starts
+// the folder a test file's relative name is from. The ports': the folder the game was started in, before main changed
+// to the data folder (PortStartDirectory, #4427 roA: the data folder may be read-only, a package's). The Windows exe's:
+// its working folder, the game's. Taken on the game's thread when RenderWare first opens (PortRendererOpen), before
+// the render queue's thread starts
 char startFolder[4096];
 
 }  // namespace
@@ -396,6 +398,8 @@ void PortRendererWriteScreenshot(const char *name, int frame, const char *what, 
     char path[sizeof(startFolder) + 256];
     PortRendererFullPath(name, path, sizeof(path));
     FILE *file = fopen(path, "wb");
+    if (!file)
+        fprintf(stderr, "renderer: frame %d's %s not written to %s: %s\n", frame, what, path, strerror(errno));
     if (file) {
         fprintf(file, "P6\n%d %d\n255\n", width, height);
         for (int y = height - 1; y >= 0; y--)
@@ -593,8 +597,8 @@ bool PortRendererOpen()
     if (!startFolder[0] && !GetCurrentDirectoryA(sizeof(startFolder), startFolder))
         startFolder[0] = '\0';
 #else
-    if (!startFolder[0] && !realpath(".", startFolder))
-        startFolder[0] = '\0';
+    if (!startFolder[0])
+        snprintf(startFolder, sizeof(startFolder), "%s", PortStartDirectory());
 #endif
     // opened again after a close: the queue already runs on this thread (PortRendererClose)
     if (renderQueue)
