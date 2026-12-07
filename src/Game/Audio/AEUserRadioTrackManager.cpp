@@ -84,12 +84,13 @@ void CUserTracksStuff::SetScanState(Int32 state)
 // current folder is one for the whole process (Windows' SetCurrentDirectory as much as chdir), and the game's thread
 // moves it for its own loads (LOAD_MISSION_TEXT's TEXT, the decision makers, DATA, the user folder). If it moved in
 // between, the other thread's open missed: a user track didn't play (the radio skips to an advert), or the scan wrote
-// its sa-utrax.dat into the game's folder (or TEXT, or DATA) and InitializeUtrax found no tracks. The scan also built
-// the "User Tracks" path from CFileMgr's current folder name, which the game's thread rewrites. The other way round,
-// those threads' moves took the game's thread out of its folder in the middle of its own load, which then failed (as
-// CAETrackLoader::GetDataStream's did, #5463). Here those threads open the files by their full paths and leave the
-// current folder alone. The user's folder is taken once, on the game's thread, before either thread starts: by
-// InitializeUtrax, which the audio's start-up calls before it starts the stream thread, or by the first scan's start
+// its sa-ufiles.dat and sa-utrax.dat into the game's folder and InitializeUtrax found no tracks. The scan also built
+// the "User Tracks" path from CFileMgr's current folder name, which the game's thread rewrites: sized for one name and
+// copied from another, the copy could run past its heap block. The other way round, those threads' moves took the
+// game's thread out of its folder in the middle of its own load, which then failed (as CAETrackLoader::GetDataStream's
+// did, #5463). Here those threads open the files by their full paths and leave the current folder alone. The user's
+// folder is taken once, on the game's thread, before either thread starts: by InitializeUtrax, which the audio's
+// start-up calls before it starts the stream thread, or by the first scan's start
 static char gUserFilesFolder[MAX_PATH];  // the fix's own
 
 // the user's folder ("GTA San Andreas User Files"), without a separator at the end. InitUserDirectories gives "data"
