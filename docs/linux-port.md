@@ -1258,6 +1258,11 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
+- **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
+  full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
+  compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
+  menu listed the empty file as a save, and loading it started a new game. `PopulateSlotInfo` took a short file's
+  mission name and date from the uninitialised stack.
 - **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder with a folder
   name appended, and a save's full name (`CGenericGameStorage::ms_LoadFileName`). A folder whose path is longer than
   64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open, which the kernel resolves to the folder

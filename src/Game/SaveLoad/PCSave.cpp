@@ -102,7 +102,11 @@ void C_PcSave::PopulateSlotInfo()
         {
             // past the first block's tag ("BLOCK")
             CFileMgr::Seek(FileHandle, SAVE_BLOCK_TAG_LENGTH, 0);
-            CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData));
+            // (fix) PC took slotData as read even when the file was shorter (an empty file from a save on a full
+            // disk): its mission name and date were whatever the stack held. A short file's are empty, so the slot is
+            // listed, and CheckDataNotCorrupt below marks it corrupted
+            if (CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData)) != (int32)sizeof(slotData))
+                memset(&slotData, 0, sizeof(slotData));
             if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) != 0)
             {
                 *CGenericGameStorage::GetSlotPC(SlotIndex) = SLOT_FILLED;
