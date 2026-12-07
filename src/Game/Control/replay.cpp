@@ -630,7 +630,10 @@ void CReplay::SaveReplayToHD()
 {
     CFileMgr::SetDirMyDocuments();
     s_native fid = CFileMgr::OpenFileForWriting("replay.rep");
-    if (fid >= 0)
+    // A fix of PC's own (#4427): PC tested `fid >= 0`, but a file that can't be opened is 0 (fopen's NULL), so a
+    // replay.rep that couldn't be written (a read-only file or user folder, a folder of that name) went on to write
+    // through no file and crashed the game. As CFileMgr's other callers test it
+    if (fid > 0)
     {
         // the original's literal is 9 to 12 bytes: its .rdata has 4 zeros after "GtaSA29" that nothing points at and no
         // other item of replay.obj accounts for (859c5c, before "replay.rep"), and both users push the one address
