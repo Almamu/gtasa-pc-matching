@@ -1121,9 +1121,13 @@ bool CPed::CanUseTorsoWhenLooking()
     return true;
 }
 
+// A fix of PC's own (#4427, wrapA): PC tests `m_nLookTimer < now` here, in the overload below and (as `now >
+// m_nLookTimer`) in SetLookTimer, so once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days) a
+// timer from before the wrap stayed ahead of it and the ped, the player too, didn't start a normal look for 49.7 days.
+// CTimer::HasPassed takes the clock's signed difference
 void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
 {
-    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
+    if (CTimer::HasPassed(m_nLookTimer) || bOverride)
     {
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
@@ -1139,7 +1143,7 @@ void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
 
 void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
 {
-    if (m_nLookTimer < CTimer::GetTimeInMilliseconds() || bOverride)
+    if (CTimer::HasPassed(m_nLookTimer) || bOverride)  // PC: m_nLookTimer < now (#4427)
     {
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
@@ -1746,8 +1750,9 @@ void CPed::ProcessControl()
     // ped fading out by 8 and in by 16 each frame, so the fades take 1.28 s and 0.64 s at 25 fps, 0.11 s and 0.05 s at
     // 300 fps, and new peds pop in. Here the step is taken once for every 40 ms of the game clock the frame
     // starts (PC's 25 fps frame), so at 25 fps, where every frame starts one, nothing changes
-    int32 FadeSteps = CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
-                      CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS;
+    // counted across the clock's wrap past 2^32 ms too (#4427, wrapA), where the plain difference came out about
+    // -1.07e8 on the one frame: a ped fading out never went (alpha 8.6e8) and one fading in stayed hidden
+    int32 FadeSteps = (int32)CTimer::GetStepsElapsed(CLUMP_FADE_FRAME_MS);
     if (m_nPedFlags.bFadeOut)
     {
         alpha -= PED_FADE_OUT_STEP * FadeSteps;
@@ -4267,7 +4272,7 @@ void CPed::SetLook(CEntity *pLookEntity)
 
 void CPed::SetLookTimer(uint32 nTime)
 {
-    if (CTimer::GetTimeInMilliseconds() > m_nLookTimer)
+    if (CTimer::HasPassed(m_nLookTimer))  // PC: now > m_nLookTimer (#4427, SetLookFlag's note)
         m_nLookTimer = CTimer::GetTimeInMilliseconds() + nTime;
 }
 

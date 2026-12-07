@@ -1593,7 +1593,13 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
         pPed->GetPedIntelligence()->GetTaskSecondaryAttack()->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
         return false;
     }
-    else if (m_nNextAttackTime <= CTimer::GetTimeInMilliseconds())
+    // A fix of PC's own (#4427, wrapA): PC tests `m_nNextAttackTime <= now` here and the other times of this file
+    // the same way (`now > t`, `now < t`, `now > start + length`), so once the game clock (saved with the game) wrapped
+    // to 0 after 2^32 ms (49.7 days) a time from before the wrap stayed ahead of it (a fighter or shooter that never
+    // attacked, strafed or ducked again, a drive-by's line of sight never checked again) and one that overflowed was
+    // behind it at once. Times go by CTimer::HasReached/HasPassed, the clock's signed difference; lengths from a start
+    // by the time since it, the clock's unsigned difference
+    else if (CTimer::HasReached(m_nNextAttackTime))
     {
         m_nNextAttackTime = 0;
         nCommand = MCOMMAND_ATTACK_1;
@@ -3053,7 +3059,9 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
             }
             break;
         case FTASK_FIRE_RANDOM_BURSTS:
-            if (CTimer::GetTimeInMilliseconds() >= m_nNextAttackTime)
+            // PC: now >= m_nNextAttackTime (#4427, wrapA; the fight's note above). GUN_CONTROL_NO_ATTACK_TIME is
+            // never reached, as in PC's test
+            if (m_nNextAttackTime != GUN_CONTROL_NO_ATTACK_TIME && CTimer::HasReached(m_nNextAttackTime))
             {
                 nCommand = GCOMMAND_FIREBURST;
                 m_nNextAttackTime = GUN_CONTROL_NO_ATTACK_TIME;
@@ -4378,7 +4386,8 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
     }
     else
     {
-        if (m_nDuration > 0 && CTimer::GetTimeInMilliseconds() > m_nStartTime + m_nDuration)
+        // PC: now > start + duration (#4427, wrapA; the fight's note above)
+        if (m_nDuration > 0 && CTimer::GetTimeInMilliseconds() - m_nStartTime > (uint32)m_nDuration)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
                 return CreateSubTask(CTaskTypes::TASK_SIMPLE_STAND_STILL, pPed);
@@ -5349,8 +5358,8 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
     else
     {
         if ((m_nDuckingConditions & CTaskComplexKillPedOnFoot::DUCK_RANDOMLY) &&
-            CTimer::GetTimeInMilliseconds() > m_nDuckTimer + m_nTimeToDuck +
-                KILL_PED_ARMED_DUCK_INTERVAL && !pPed->m_nPedFlags.bIsDucking)
+            CTimer::GetTimeInMilliseconds() - m_nDuckTimer > m_nTimeToDuck + KILL_PED_ARMED_DUCK_INTERVAL &&
+            !pPed->m_nPedFlags.bIsDucking)  // PC: now > duck + time + interval (#4427, wrapA; the fight's note)
         {
             if ((m_pTargetPed->GetPosition() - pPed->GetPosition()).MagnitudeSqr() < KILL_PED_ARMED_DUCK_RANGE_SQR &&
                 CGeneral::GetRandomNumberInRange(0, 100) < m_nPercentageDuckChance)
@@ -5401,9 +5410,9 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                 float fRange2Target = (m_pTargetPed->GetPosition() - pPed->GetPosition()).Magnitude();
                 if (fRange2Target > pWeaponInfo->GetTargetRange() ||
                     (fRange2Target > pWeaponInfo->GetTargetRange() * 0.5f && !pPed->m_nPedFlags.bStayInSamePlace &&
-                     CTimer::GetTimeInMilliseconds() > m_nLastAttackTime + KILL_PED_ARMED_CHASE_ATTACK_TIME) ||
+                     CTimer::GetTimeInMilliseconds() - m_nLastAttackTime > KILL_PED_ARMED_CHASE_ATTACK_TIME) ||
                     (fRange2Target > KILL_PED_ARMED_MIN_RANGE && !pPed->m_nPedFlags.bStayInSamePlace &&
-                     CTimer::GetTimeInMilliseconds() > m_nShootTimer))
+                     CTimer::HasPassed(m_nShootTimer)))  // PC: now > last + time, now > m_nShootTimer (#4427)
                     ((CTaskSimpleGunControl *)m_pSubTask)->ChangeFiringTask(FTASK_END, NULL, NULL, NULL);
                 else if (!LineOfSightClearForAttack(pPed))
                     ((CTaskSimpleGunControl *)m_pSubTask)->ChangeFiringTask(FTASK_END, NULL, NULL, NULL);
@@ -5417,7 +5426,8 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                         MoveDir = CVector2D(0.0f, 0.0f);
                     else
                     {
-                        if (CTimer::GetTimeInMilliseconds() < m_nStrafeTimer && !pPed->m_nPedFlags.bStayInSamePlace)
+                        // PC: now < m_nStrafeTimer (#4427, wrapA; the fight's note above)
+                        if (!CTimer::HasReached(m_nStrafeTimer) && !pPed->m_nPedFlags.bStayInSamePlace)
                         {
                             switch (m_StrafeDirection)
                             {
@@ -5462,7 +5472,8 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     {
                         if (m_StrafeDirection == STRAFEDIR_LEFT || m_StrafeDirection == STRAFEDIR_RIGHT)
                         {
-                            if (CTimer::GetTimeInMilliseconds() > m_nTimeOfLastRoll + KILL_PED_ARMED_ROLL_INTERVAL)
+                            // PC: now > last + interval (#4427, wrapA; the fight's note above)
+                            if (CTimer::GetTimeInMilliseconds() - m_nTimeOfLastRoll > KILL_PED_ARMED_ROLL_INTERVAL)
                             {
                                 pDuckTask->ControlDuckMove(MoveDir);
                                 m_nTimeOfLastRoll = CTimer::GetTimeInMilliseconds();
@@ -6407,7 +6418,7 @@ void CTaskSimpleGangDriveBy::AimGun(CPed *pPed)
 
 bool CTaskSimpleGangDriveBy::LineOfSightClearForAttack(CPed *pPed, CVector &vecTarget)
 {
-    if (CTimer::GetTimeInMilliseconds() > m_nLOSCheckTime)
+    if (CTimer::HasPassed(m_nLOSCheckTime))  // PC: now > m_nLOSCheckTime (#4427, wrapA; the fight's note above)
     {
         m_nLOSBlocked = false;
         if (m_pTargetEntity)

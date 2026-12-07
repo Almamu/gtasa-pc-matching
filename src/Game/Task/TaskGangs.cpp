@@ -3176,7 +3176,10 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
         CWanted *pWanted = FindPlayerWanted();
 
-        if (iTimeInMs > m_iNextTimeToScanForPeds)
+        // PC: now > m_iNextTimeToScanForPeds (#4427, wrapA): a scan time from before the game clock's wrap past
+        // 2^32 ms (49.7 days; it is saved with the game) stopped the prostitute's look-out scans for 49.7 days.
+        // CTimer::HasPassed takes the clock's signed difference
+        if (CTimer::HasPassed((uint32)m_iNextTimeToScanForPeds))
         {
             m_bPedsNearby = false;
             m_bPedsReallyNear = false;

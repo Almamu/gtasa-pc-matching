@@ -3251,7 +3251,12 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
     }
     else
     {
-        if (m_time != -1 && currTime > m_endTime)
+        // A fix of PC's own (#4427, wrapA): PC compares currTime and these times as plain int32s, so when the game
+        // clock (saved with the game) passed 2^31 ms (24.9 days) it turned negative: a look-at or point started before
+        // that never ended or blended out (the head kept turned) until the clock wrapped round again, 49.7 days on,
+        // and one whose end passed 2^31 ended at once. They're compared by their difference, taken unsigned (no
+        // signed overflow), PC's answer for any time within 24.8 days of the clock
+        if (m_time != -1 && (int32)((uint32)currTime - (uint32)m_endTime) > 0)
         {
             g_ikChainMan.RemoveIKChain(m_pIKChain);
             m_pIKChain = NULL;
@@ -3263,18 +3268,18 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
             m_pIKChain->UpdateTarget(false);
             BlendOut(250);
         }
-        if (m_time != -1 && currTime >= m_endTime - m_blendTime)
+        if (m_time != -1 && (int32)((uint32)currTime - ((uint32)m_endTime - (uint32)m_blendTime)) >= 0)
         {
             m_targetBlend = 0.0f;
             m_targetTime = m_endTime;
         }
-        if (currTime > m_targetTime)
+        if ((int32)((uint32)currTime - (uint32)m_targetTime) > 0)  // PC: currTime > m_targetTime (#4427)
         {
             m_blend = m_targetBlend;
         }
         else
         {
-            float d = (float)(timeStep) / (float)(m_targetTime - currTime - timeStep);
+            float d = (float)(timeStep) / (float)(int32)((uint32)m_targetTime - (uint32)currTime - (uint32)timeStep);
             if (d > 1.0f)
                 d = 1.0f;
             m_blend += (m_targetBlend - m_blend) * d;
