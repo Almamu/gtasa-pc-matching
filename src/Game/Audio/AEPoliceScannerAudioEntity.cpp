@@ -152,7 +152,12 @@ void CAEPoliceScannerAudioEntity::Service()
     case AE_PS_PLAYING:
         return;
     case AE_PS_LOADING:
-        if (CTimer::GetTimeInMilliseconds() > s_nAbortPlaybackTime || s_bStoppingScanner)
+        // A fix of PC's own (#4427, wrapA): PC compares these times with the clock as plain numbers (`now > abort`,
+        // `now >= start`, `now < next`). The game clock is saved and wraps to 0 after 2^32 ms (49.7 days of play):
+        // a time from before the wrap stayed above the clock after it (a dialogue never loading, never starting, or
+        // no new one for up to 49.7 days) and one overflowing past it came out small. The signed difference is PC's
+        // answer for these times of seconds ahead
+        if ((Int32)(CTimer::GetTimeInMilliseconds() - s_nAbortPlaybackTime) > 0 || s_bStoppingScanner)
             FinishedPlayingScannerDialogue();
         else
             LoadSlots();
@@ -163,7 +168,7 @@ void CAEPoliceScannerAudioEntity::Service()
             FinishedPlayingScannerDialogue();
             break;
         }
-        if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
+        if (s_nPlaybackStartTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - s_nPlaybackStartTime) >= 0)
         {
             // libGTASA's select row 1282:8 is an if's condition; `= AE_PS_ON_FOOT_VOLUME; if (...) = 0.0f;` fits it too
             if (CAEVehicleAudioEntity::s_pPlayerAttachedForRadio)
@@ -184,7 +189,7 @@ void CAEPoliceScannerAudioEntity::Service()
             FinishedPlayingScannerDialogue();
             break;
         }
-        if (CTimer::GetTimeInMilliseconds() >= s_nPlaybackStartTime)
+        if (s_nPlaybackStartTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - s_nPlaybackStartTime) >= 0)
         {
             if (s_pPSControlling)
             {
@@ -245,7 +250,10 @@ Bool8 CAEPoliceScannerAudioEntity::CanWePlayNewScannerDialogue()
     if (s_nScannerPlaybackState != AE_PS_IDLE)
         return false;
 
-    if (CTimer::GetTimeInMilliseconds() < s_NextNewScannerDialogueTime)
+    // PC: `now < next`, the next set AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE ahead (0 before any) (#4427, wrapA): the time
+    // since that was set, unsigned, is PC's answer below the wrap however long ago it was
+    if (CTimer::GetTimeInMilliseconds() - (s_NextNewScannerDialogueTime - AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE) <
+        AE_PS_GAP_BETWEEN_SCANNER_DIALOGUE)
         return false;
 
     if (TheCamera.m_WideScreenOn)

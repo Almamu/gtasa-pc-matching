@@ -883,7 +883,10 @@ void CAEVehicleAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fParam1)
         break;
     case AUDIO_EVENT_BOAT_HIT_WAVE:
         fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_BOAT_HIT_WAVE];
-        if (CTimer::GetTimeInMilliseconds() < m_TimeSplashLastTriggered + AE_SPLASH_REPEAT_TIME)
+        // A fix of PC's own (#4427, wrapA): PC tests `now < last + repeat`. The game clock is saved and wraps to 0
+        // after 2^32 ms (49.7 days of play), and a boat's last splash from before the wrap held its splashes back
+        // for up to 49.7 days after it. The time since the last splash (unsigned) gives PC's answer below the wrap
+        if (CTimer::GetTimeInMilliseconds() - m_TimeSplashLastTriggered < AE_SPLASH_REPEAT_TIME)
             return;
         if (fParam1 < AE_MIN_WAVE_STRENGTH)
             return;
@@ -2105,7 +2108,10 @@ Bool8 CAEVehicleAudioEntity::IsAccInhibitedForLowSpeed(cVehicleParams &vp)
 
 Bool8 CAEVehicleAudioEntity::IsAccInhibitedForTime()
 {
-    if (m_TimeBeforeAllowAccelerate < CTimer::GetTimeInMilliseconds())
+    // PC: `end < now`, with 0 before any (#4427, wrapA). Across the game clock's 2^32 wrap (49.7 days of play) an end
+    // from before it stayed above the clock (the engine sound's switch held for up to 49.7 days); the signed
+    // difference is PC's answer for these 2 s ends, and 0 is still past
+    if (m_TimeBeforeAllowAccelerate == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_TimeBeforeAllowAccelerate) > 0)
         return true;
     return false;
 }
@@ -2117,7 +2123,8 @@ void CAEVehicleAudioEntity::InhibitAccForTime(UInt32 Time)
 
 Bool8 CAEVehicleAudioEntity::IsCrzInhibitedForTime()
 {
-    if (m_TimeBeforeAllowCruise < CTimer::GetTimeInMilliseconds())
+    // PC: `end < now` (#4427, wrapA, as IsAccInhibitedForTime)
+    if (m_TimeBeforeAllowCruise == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_TimeBeforeAllowCruise) > 0)
         return true;
     return false;
 }
@@ -4691,7 +4698,10 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
     }
     if (bEngineShagged)
     {
-        if (CTimer::GetTimeInMilliseconds() > m_nSwapStalledTime)
+        // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
+        // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
+        // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
+        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
         {
             if (m_bSilentStalled)
             {
@@ -4868,7 +4878,10 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
 
     if (bEngineShagged)
     {
-        if (CTimer::GetTimeInMilliseconds() > m_nSwapStalledTime)
+        // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
+        // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
+        // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
+        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
         {
             if (m_bSilentStalled)
             {
@@ -5109,7 +5122,10 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
 
     if (bEngineShagged)
     {
-        if (CTimer::GetTimeInMilliseconds() > m_nSwapStalledTime)
+        // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
+        // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
+        // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
+        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
         {
             if (m_bSilentStalled)
             {
@@ -6316,10 +6332,16 @@ void CAEVehicleAudioEntity::ProcessVehicleSirenAlarmHorn(cVehicleParams &Vehicle
         {
             UInt32 nTimer = CTimer::GetTimeInMilliseconds();
 
-            if (nTimer > VehicleParams.pVehicle->m_cHorn)
+            // A fix of PC's own (#4427, wrapA): PC restarts the alarm's 750 ms cycle when `now > end` and sounds the
+            // horn while `end < now + 375`. The game clock is saved and wraps to 0 after 2^32 ms (49.7 days of play):
+            // an end from before the wrap stayed above the clock (the alarm silent for up to 49.7 days) and one
+            // overflowing past it gave a horn on for good. The cycle now restarts whenever its end isn't within the
+            // next 750 ms (PC's test for every end it sets, and for the horn's own countdown values m_cHorn also
+            // holds), and the horn sounds in the cycle's last 375 ms, unsigned from now
+            if (VehicleParams.pVehicle->m_cHorn - nTimer - 1 >= 750)
                 VehicleParams.pVehicle->m_cHorn = nTimer + 750;
 
-            bHornOn = VehicleParams.pVehicle->m_cHorn < nTimer + 375;
+            bHornOn = VehicleParams.pVehicle->m_cHorn - nTimer < 375;
         }
         else
         {
