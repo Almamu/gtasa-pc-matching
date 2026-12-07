@@ -1097,6 +1097,10 @@ void CBoat::AddWakePoint(CVector pos)
             i = MIN(m_nNumWakeCoords, BOAT_MISSION_LAST_WAKE_POINT);
         else
             i = MIN(m_nNumWakeCoords, BOAT_LAST_WAKE_POINT);
+#if defined(GTA_FIXES)
+        // whether the shift below moves every counted point on one (it stops at the trail's last point)
+        bool bWakeTrailGrows = m_nNumWakeCoords <= i;
+#endif
 
         // a while, not Android's for: libGTASA has the step on its own line at the body's end (1521:5), the test
         // at 1516:3
@@ -1113,8 +1117,20 @@ void CBoat::AddWakePoint(CVector pos)
         m_fWakePtCounters[0] = WAKE_LIFETIME;
         m_fWakeBoatSpeed[0] = boatSpeed;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). The shift above keeps a mission boat's
+        // trail to 21 points (BOAT_MISSION_LAST_WAKE_POINT) and a random boat's to 16 (BOAT_LAST_WAKE_POINT), but PC
+        // (and Android) count it up to 32 all the same. Each frame PruneWakeTrail cuts the count back to the first
+        // point with no time left, the one past the trail, and then this counted it in again: so RenderBoatWakes and
+        // IsVertexAffectedByWake read a point no add ever wrote (the constructor sets only the times), whatever the
+        // vehicle pool's slot held before, and drew the trail's last segment out to it. The count now grows only while
+        // the shift moves every counted point; the player's boat (all 32 points) is unchanged
+        if (m_nNumWakeCoords < NUM_BOAT_WAKE_POINTS && bWakeTrailGrows)
+            m_nNumWakeCoords++;
+#else
         if (m_nNumWakeCoords < NUM_BOAT_WAKE_POINTS)
             m_nNumWakeCoords++;
+#endif
     }
 }
 
