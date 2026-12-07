@@ -631,6 +631,12 @@ void CTheCarGenerators::Process()
     }
 }
 
+// -1 when the model isn't a car generator's or all 500 are taken. A fix of PC's own out-of-bounds write (#4427, the
+// wiki's Fixes page): CFileLoader::LoadCarGenerator tests for it, but the script commands hand the -1 to the script,
+// and PC, as Android, then took it as a generator's index in SWITCH_CAR_GENERATOR and
+// SET_HAS_BEEN_OWNED_FOR_CAR_GENERATOR: GetCarGenerator's UInt16 made it 65535, 2 MB past the array and outside
+// PC's exe image. Those commands skip a -1 now (the game's IPLs and scripts used at most 372 at once in our runs,
+// and its scripts' models are all valid)
 Int32 CTheCarGenerators::CreateCarGenerator(const float x, const float y, const float z, const float rot,
                                             const int VisMod, const Int16 car_rmap1, const Int16 car_rmap2,
                                             const Bool8 high_priority, const UInt8 chance_of_alarm,

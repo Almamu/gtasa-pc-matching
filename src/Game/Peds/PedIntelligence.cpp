@@ -1956,6 +1956,13 @@ bool CDecisionMakerTypes::HasResponse(const CPed &ped, const int *pEventTypes, c
     return bHasResponse;
 }
 
+// -1 when the slots are taken: the five missions' (DECISION_MAKER_MISSION5-9), or the five other scripts' (MISSION0-4)
+// after the ten the game loads at start-up. A fix of PC's own out-of-bounds write (#4427, the wiki's Fixes page): the
+// five script commands that load or copy one (LOAD_CHAR/LOAD_GROUP/COPY_CHAR/COPY_GROUP/COPY_SHARED_CHAR_DECISION_MAKER)
+// passed the -1 on to CTheScripts::GetNewUniqueScriptThingIndex, as Android's do, which added 1 to
+// ScriptReferenceIndex[-1]: in PC's .bss that's m_types[18] and [19], so decision maker 18's ped/group type went from 0
+// to 1 (or 1 to 2) and removing it reset the wrong kind of user (a ped one's peds kept the freed slot). The script got
+// -1 all the same (the reference index ORed with -1); now the commands give it -1 without the add
 int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType,
                                           const bool8 bDecisionMakerForMission)
 {

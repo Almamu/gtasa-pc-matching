@@ -1361,8 +1361,9 @@ bool CHeli::SendDownSwat()
                                                NULL) ||
             WaterZ < TempZ)
         {
+            // RegisterRope gives true or false (#4427, see there)
             if (CRopes::RegisterRope((u_native)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
-                                     HELI_SWAT_ROPE_LIFE_TIME) >= 0)
+                                     HELI_SWAT_ROPE_LIFE_TIME))
             {
                 pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
 

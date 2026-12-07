@@ -141,8 +141,10 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
         else
             pPed->GetPedIntelligence()->AddTaskSecondaryAttack(pTaskSecond);
         {
+            // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTaskSecond);
+            if (iVacantSlot >= 0)
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTaskSecond);
         }
     }
     else

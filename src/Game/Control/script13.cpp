@@ -715,7 +715,9 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
             }
             CustomPlateString[8] = 0;
 
-            CTheCarGenerators::AddSpecialPlate(CarGeneratorIndex, CustomPlateString);
+            // none for a generator that wasn't made: PC kept one of the 15 plates for index -1 (#4427)
+            if (CarGeneratorIndex >= 0)
+                CTheCarGenerators::AddSpecialPlate(CarGeneratorIndex, CustomPlateString);
 
             ScriptParams[0] = CarGeneratorIndex;
         }
@@ -1119,9 +1121,13 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_SET_HAS_BEEN_OWNED_FOR_CAR_GENERATOR:
         CollectParameters(2);
         {
-            CCarGenerator *CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
+            // -1 from a CREATE_CAR_GENERATOR that failed: PC set generator 65535 (#4427, see CreateCarGenerator)
+            if (ScriptParams[0] >= 0)
+            {
+                CCarGenerator *CurrCarGen = CTheCarGenerators::GetCarGenerator(ScriptParams[0]);
 
-            CurrCarGen->SetPlayerHasAlreadyOwnedCar(ScriptParams[1]);
+                CurrCarGen->SetPlayerHasAlreadyOwnedCar(ScriptParams[1]);
+            }
         }
         return 0;
     case COMMAND_SET_UP_CONVERSATION_NODE_WITH_SCRIPTED_SPEECH:
