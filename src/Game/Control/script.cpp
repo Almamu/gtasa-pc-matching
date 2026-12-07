@@ -4008,7 +4008,13 @@ Bool8 CRunningScript::Process()
 
     CTheScripts::ReinitialiseSwitchStatementData();
 
-    if (CTimer::GetTimeInMilliseconds() >= ActivateTime)
+    // A fix of PC's own (#4427, wrapA): PC runs the script once `GetTimeInMilliseconds() >= ActivateTime`, its WAIT's
+    // end. The clock is saved and wraps to 0 after 2^32 ms (49.7 days), and a load starts it again from 1 when the
+    // save's count is over 4140000000 (savegame_overlay.cpp) but keeps each script's ActivateTime, so after either
+    // every script that was waiting has an ActivateTime far above the clock: all of main.scm stopped for 49.7 days.
+    // The time left is now the clock's signed difference from it, PC's answer for any wait under 24.8 days; 0 (no
+    // wait: a new script, a skipped cutscene, a death or arrest) still runs at once whatever the clock
+    if (ActivateTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - ActivateTime) >= 0)
     {
         while (!ProcessOneCommand())
             ;
