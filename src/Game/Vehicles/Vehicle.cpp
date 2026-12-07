@@ -6390,9 +6390,10 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
         // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > TimeOfLastShotFired + 2000`, so after
         // the clock wrapped at 2^32 ms (49.7 days, which a save carries on) a Hydra that had fired before it dropped no
         // flares until the clock came back round. The time since is now the signed difference (FireFixedMachineGuns'
-        // reload stores a time ahead of the clock); 0, a new vehicle's, never fired
+        // reload stores a time ahead of the clock); 0, a new vehicle's, keeps PC's own test
         if (pad->CarGunJustDown() == 1 &&
-            (TimeOfLastShotFired == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > 2000))
+            (TimeOfLastShotFired == 0 ? CTimer::GetTimeInMilliseconds() > 2000
+                                      : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > 2000))
         {
             CVector vecFirePos = GetPosition();
             CVector vecOffset;
@@ -6559,11 +6560,13 @@ void CVehicle::FirePlaneGuns()
     // count (now's step less the last round's step is more than n when the time from the last round's step start
     // reaches (n + 1) steps), so it stays right when the clock wraps at 2^32 ms (49.7 days, which a save carries on),
     // where the two quotients' difference went negative and a plane that fired before it couldn't fire its guns
-    // until the clock came back round; 0, a new vehicle's, never fired
+    // until the clock came back round; 0, a new vehicle's, keeps the steps since 0 (right past 2^31 too)
     if (GetPlaneNumGuns() != 0 &&
-        (TimeOfLastShotFired == 0 ||
-         (Int32)(CTimer::GetTimeInMilliseconds() - (TimeOfLastShotFired - TimeOfLastShotFired % PLANE_GUNS_FRAME_MS)) >=
-             (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS + 1) * PLANE_GUNS_FRAME_MS))
+        (TimeOfLastShotFired == 0
+             ? CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS > GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS
+             : (Int32)(CTimer::GetTimeInMilliseconds() -
+                       (TimeOfLastShotFired - TimeOfLastShotFired % PLANE_GUNS_FRAME_MS)) >=
+                   (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS + 1) * PLANE_GUNS_FRAME_MS))
     {
         eWeaponType iWeaponType;
         bool bDualCannons;
