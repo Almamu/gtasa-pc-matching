@@ -37,6 +37,9 @@
 
 #include "AEUserRadioTrackManager.h"
 
+// IsForeground, for Shutdown
+#include "../win/osw.h"
+
 // The numbers left bare in this file (#4452): the effects fader's 0.005f step a frame, and the menu volumes' 64
 // (Frontend.h's VOLUME_MAX, which this file doesn't include)
 
@@ -243,8 +246,13 @@ void CAudioEngine::Shutdown()
         return;
     if (IsRadioOn())
         AERadioTrackManager.StopRadio(NULL, true);
+    // (fix) PC waited here for the ambience track to stop whatever the window's state, but the stream thread that
+    // stops it does nothing while the game is in the background (CAEStreamThread::MainLoop tests IsForeground). A game
+    // quit while another window had the focus (closed from a task bar, killed from a terminal, a session's end) in an
+    // interior or anywhere else with an ambience track spun here at full CPU for ever. In the background the track is
+    // only told to stop: Terminate, below, ends the stream thread either way
     else if (IsAmbienceTrackActive())
-        StopAmbienceTrack(true);
+        StopAmbienceTrack(IsForeground());
     else if (AECutsceneTrackManager.IsCutsceneTrackActive())
         AECutsceneTrackManager.StopCutsceneTrack();
 
