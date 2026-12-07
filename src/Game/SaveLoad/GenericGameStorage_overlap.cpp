@@ -773,8 +773,13 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
     if (PcSaveHelper.GetErrorCode() != NO_ERR_SUCCESS)
         bFailed = true;
 
-    // the file's last four bytes are the checksum of all the bytes before them: take them out of the sum
-    if (ms_WorkBufferSize < SAVE_CHECKSUM_SIZE)
+    // the file's last four bytes are the checksum of all the bytes before them: take them out of the sum.
+    // (fix) PC tested only the last buffer's size, which OpenFileForReading sets to a whole buffer before any read: a
+    // file with nothing in it (an empty or not 4-byte aligned first buffer: a save made on a full disk by PC's exe,
+    // which emptied the slot's file before writing) read no buffer, and its "checksum" was compared with whatever the
+    // fresh work buffer held. Zeroed memory passed, so the menu listed the empty file as a good save and loading it
+    // started a new game. A file of which no buffer was read is corrupted
+    if (ms_FilePos == 0 || ms_WorkBufferSize < SAVE_CHECKSUM_SIZE)
         bFailed = true;
 
     if (bFailed)
