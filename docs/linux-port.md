@@ -1518,6 +1518,24 @@ number while it is still that size, else the number of that size in the list, el
 gta_sa.set then gets the new number. With no saved size yet the number is taken as it is, as before. gta_sa.set keeps
 PC's layout: PC itself still reads a port's number in its own list (PC's psSelectDevice takes it as it is).
 
+<a id="scaled-displays"></a>**Scaled displays** (#4427, dpiA). On a Wayland output at 125%, 150% or 200% (GNOME's and
+KDE's fractional scaling), the game draws in the display's pixels, as PC's modes are. The window is made with
+`SDL_WINDOW_ALLOW_HIGHDPI`, as the Metal window always was: the drawable the swap scales the back buffer to (GL's
+default framebuffer, Vulkan's swapchain, Metal's layer, all `PortWindowGetDrawableSize`) is the window's pixels,
+while its size and the mouse stay in SDL's points, which `GameRect` maps to the mode. Under sdl2-compat, SDL 3's
+Wayland driver makes a window's points its pixels (sdl2-compat's default `SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=1`), so
+there nothing changes: the mode list is the display's pixels (1920x1080 at every scale), a full-screen window is the
+output's pixels (1920x1080 at 1.5, 1280x720 logical) and shown 1:1, a windowed 800x600 mode is 800x600 pixels
+(533x400 logical at 1.5, which the compositor then resamples by half a pixel; 400x300 at 2, shown 1:1), and moving
+between outputs of different scales keeps it so. Where SDL leaves the scale to the program (classic SDL 2's Wayland
+driver, or `SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=0`), the window's points are the logical size: before, the drawable
+was those points too, and the compositor stretched it, blurred (a full-screen game at 1.5 drawn into 1280x720, a
+1920x1080 mode included); now the drawable is the output's 1920x1080. X11 (and XWayland) has no per-window scale:
+`Xft.dpi`, `GDK_SCALE` and `QT_SCALE_FACTOR` change nothing, and an XWayland window's scaling is the compositor's.
+macOS (Retina): the window is in points and its Metal layer in pixels (1600x1200 for an 800x600 window); the modes
+are SDL's, which on macOS are the display's sizes in points, so the largest is the desktop's points (1512x982 on a
+3024x1964 panel) and the swap scales it up.
+
 How a unit gets through:
 
 - `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
