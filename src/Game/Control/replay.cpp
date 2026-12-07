@@ -2131,7 +2131,7 @@ void PlayReplayFromHD()
         // A fix of PC's own (#4427). PC read buffers for as long as the file had bytes, with no limit, and took the
         // last one read, whole or not, as the one being recorded. A replay.rep cut short after its header (a full
         // disk, a crash while it was written) set the state before aBufferStates, and TriggerPlayback then looked for a
-        // buffer in use for ever: the game hung. One of more than REPLAY_NUM_BUFFERS buffers was read on past Buffers'
+        // buffer in use for ever: the game hung. A file of more than REPLAY_NUM_BUFFERS buffers was read on past Buffers'
         // end, over the replay's other globals. A buffer cut short kept the bytes of the replay recorded before after
         // its end, and a byte there that isn't a packet type (FindSizeOfPacket's 0) held every walk of the buffers on
         // it for ever. Here at most REPLAY_NUM_BUFFERS buffers are read, each whole and walkable to its end packet; the
