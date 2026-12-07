@@ -1230,6 +1230,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   (cdstream_linux.cpp). The IMG archives' entries are already looked up without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
+- **Matches kept** (#4427, hitchA). A path whose case differs from the disk's is matched one folder at a time, each a
+  directory listing, and the game asks for some of them over and over: with the frame limit off or above 30,
+  `FrameLimitInUse`'s `IsBeatInfoPresent` reads the playing stream's track header twice a frame
+  (`AUDIO\STREAMS\AMBIENCE` and the like, on disk `audio/streams/`: six listings a frame, 57 us), and `CFileMgr::SetDir`
+  goes into `DATA`, `TEXT` or `data\decision\allowed` for each load. `ResolvePath` keeps what each such path (a
+  relative one with the current folder) was found as, and gives it again after one `access()`; a file that's gone is
+  matched again, and a path that wasn't found isn't kept.
 
 ### Languages
 
