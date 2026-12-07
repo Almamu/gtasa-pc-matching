@@ -2109,6 +2109,30 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
   stay bounded and every destroyed raster frees its texture; the growth is llvmpipe's and lavapipe's compiled shaders
   and the streaming's working set warming up (#4427, leakA's measurements).
 
+### ThreadSanitizer
+
+`-DGTASA_PORT_TSAN=ON` (off by default) builds everything the port compiles with ThreadSanitizer, as a 64-bit test
+build in a folder of its own. It can't be combined with `GTASA_PORT_SANITIZE`, and ThreadSanitizer has no i386 runtime:
+
+```sh
+NIX_BUILD_SHELL=bash nix-shell nix/linux-port-shell.nix --arg x64 true --run 'cmake -S port/linux -B build/linux-tsan \
+  -DGTASA_PORT_ARCH=x86_64 -DGTASA_PORT_WINDOW=headless -DGTASA_PORT_RENDERER=null -DGTASA_PORT_TSAN=ON \
+  -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build/linux-tsan'
+TSAN_OPTIONS="suppressions=port/linux/tests/tsan.supp halt_on_error=0 history_size=5 report_signal_unsafe=0 log_path=tsan" \
+  GTASA_PORT_PLAY=1 build/linux-tsan/gta_sa --data <the game's folder>
+```
+
+- `port/linux/tests/tsan.supp` lists the races that were looked at and found harmless. Each entry says why: values
+  polled across threads, where a stale read only delays (the stream thread's status getters, the audio clock's
+  start-up); and OpenAL Soft's own synchronisation, which ThreadSanitizer can't see in an uninstrumented library.
+  A race that can change behaviour is fixed, not listed there.
+- With it, tsanA's runs (#4427: 68 missions with and without cutscenes, free roam with radio retunes, user tracks and
+  save/load) left PC's unlocked audio hand-overs. The streaming channel's state and play time are read and written by
+  the game's thread and the stream thread without a lock, and so is `g_numSoundChannelsUsed`, a count nothing reads.
+  #4427's results comment sorts them.
+- The x86-64 headless null-renderer build stayed below 320 MB resident in those runs, and kept to 30 fps in step with real
+  time.
+
 ## Modding: the symbols file
 
 Each link of `gta_sa` writes `gta_sa.symbols.txt` next to it (a POST_BUILD step running `tools/linksymbols.py` on the
