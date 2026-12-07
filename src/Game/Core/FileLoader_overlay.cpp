@@ -2254,6 +2254,11 @@ void CFileLoader::LoadEntryExit(const char *pLine)
     int32 index = CEntryExitManager::AddOne(px, py, pz, prot, wx, wy, wz, spawnx, spawny, spawnz, spawnrot, areacode,
                                             flags, extracol, openTime, shutTime, numRandomPeds, p_cIndex);
 
+    // A fix of PC's own (#4427, the wiki's Fixes page): a full pool's AddOne gives -1 now (it gave 0, and the flags
+    // below went to entry 0). The game's 376 IPL entries fit; more, from added maps, are skipped
+    if (index == -1)
+        return;
+
     CEntryExit *pEE = CEntryExitManager::GetEntryExit(index);
 
     // AddOne has stored the flags already: setting the low byte's bits again changes nothing
