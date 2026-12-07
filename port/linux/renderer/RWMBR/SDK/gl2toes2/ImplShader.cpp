@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+
+#include <vector>
+
 #include "stubbedgl.h"
 #include "emuinternal.h"
 #include "emulight.h"
@@ -516,7 +519,9 @@ void emu_ShaderListPrebuild()
         InitializeShaderCloset();
 
     unsigned int count = 0;
-    const unsigned int *list = GetPrebuildShaders(&count);
+    const unsigned int *listed = GetPrebuildShaders(&count);
+    // a copy: each set's EmuShader registers itself in the list (already there: nothing added)
+    std::vector<unsigned int> list(listed, listed + count);
     for (unsigned int i = 0; i < count; i++)
     {
         unsigned int flags = list[i];
