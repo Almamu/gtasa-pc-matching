@@ -23,25 +23,40 @@ int32 CFileMgr::ms_dualLayer;
 char CFileMgr::ms_rootDirName[FILEMGR_DIR_NAME_SIZE];
 char CFileMgr::ms_dirName[FILEMGR_DIR_NAME_SIZE];
 
+// (fix) PC built these folder names with strcpy and strcat, which ran past the buffers into the names after them when the
+// user's folder, or the game's with a folder name appended, was longer (FILEMGR_DIR_NAME_SIZE). Here every copy is
+// bounded: a name that doesn't fit is cut, and the chdir to it fails as a missing folder's does
+static void AppendDirName(char *pDest, const char *pName)
+{
+    strncat(pDest, pName, FILEMGR_DIR_NAME_SIZE - strlen(pDest) - 1);
+}
+
+static void CopyDirName(char *pDest, const char *pName)
+{
+    strncpy(pDest, pName, FILEMGR_DIR_NAME_SIZE - 1);
+    pDest[FILEMGR_DIR_NAME_SIZE - 1] = '\0';
+}
+
 void CFileMgr::Initialise()
 {
-    getcwd(ms_rootDirName, FILEMGR_DIR_NAME_SIZE);
-    strcat(ms_rootDirName, "\\");
+    if (!getcwd(ms_rootDirName, FILEMGR_DIR_NAME_SIZE))
+        ms_rootDirName[0] = '\0';
+    AppendDirName(ms_rootDirName, "\\");
 }
 
 void CFileMgr::ChangeDir(const char *pDirName)
 {
     if (*pDirName == '\\')
     {
-        strcpy(ms_dirName, ms_rootDirName);
+        CopyDirName(ms_dirName, ms_rootDirName);
         pDirName++;
     }
 
     if (*pDirName != '\0')
     {
-        strcat(ms_dirName, pDirName);
+        AppendDirName(ms_dirName, pDirName);
         if (pDirName[strlen(pDirName) - 1] != '\\')
-            strcat(ms_dirName, "\\");
+            AppendDirName(ms_dirName, "\\");
     }
 
     chdir(ms_dirName);
@@ -49,12 +64,12 @@ void CFileMgr::ChangeDir(const char *pDirName)
 
 void CFileMgr::SetDir(const char *pDirName)
 {
-    strcpy(ms_dirName, ms_rootDirName);
+    CopyDirName(ms_dirName, ms_rootDirName);
     if (*pDirName != '\0')
     {
-        strcat(ms_dirName, pDirName);
+        AppendDirName(ms_dirName, pDirName);
         if (pDirName[strlen(pDirName) - 1] != '\\')
-            strcat(ms_dirName, "\\");
+            AppendDirName(ms_dirName, "\\");
     }
 
     chdir(ms_dirName);
@@ -62,7 +77,7 @@ void CFileMgr::SetDir(const char *pDirName)
 
 void CFileMgr::SetDirMyDocuments()
 {
-    strcpy(ms_dirName, InitUserDirectories());
+    CopyDirName(ms_dirName, InitUserDirectories());
     chdir(ms_dirName);
 }
 
