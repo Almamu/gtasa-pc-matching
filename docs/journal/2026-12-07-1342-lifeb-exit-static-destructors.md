@@ -16,7 +16,7 @@ Xvfb that was then killed) on scratch i386 builds:
 | null renderer, with the change | 2 | exit 1, nothing else |
 | null renderer + ASan, with the change | 2 | exit 1, no ASan report |
 | GL (gles2), Vulkan (lavapipe) | 1 each | exit 1 |
-| GL, Vulkan + ASan (`detect_odr_violation=0`) | 1 each | exit 1, no ASan or UBSan report from the exit |
+| GL, Vulkan + ASan (`detect_odr_violation=0`) | 2 each | exit 1, no ASan or UBSan report from the exit |
 
 **Learned.**
 - Nothing in the game or the ports calls `exit()` while the game runs. `CNetworkPC::InitNetwork`'s two `exit(1)`s
@@ -29,8 +29,8 @@ Xvfb that was then killed) on scratch i386 builds:
 - There, GL's and Vulkan's raster destroy (`_rwOpenGLRasterDestroy`) hands the texture or target to the render
   thread's queue (`RQTexture`/`RQRenderTarget::Delete`), and Vulkan defers the memory's release to a later frame
   (`DestroyImage`'s `Defer`). So the destructor's call returns without reaching a container with a static destructor.
-  Only the null renderer's map was reached. The render thread can still run while `exit()` destroys objects; four
-  runs (two under ASan) didn't hit it.
+  Only the null renderer's map was reached. The render thread can still run while `exit()` destroys objects; six
+  runs (four under ASan) didn't hit it.
 
 **Decided.** render_null.cpp's map is made on first use and never destroyed (`RasterMemory()`, as win32.cpp's
 `LiveHandles()` is). The null renderer is the CI's and the agents' headless build, so its exit should be as clean as
