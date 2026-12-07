@@ -554,6 +554,27 @@ static int DisplayRefreshRate()
     return rate;
 }
 
+// The registry's AllowTearing (the ports' settings.ini; #5486): 1 lets the flip in play tear (PlayFlipFlags), anything
+// else or none doesn't. Read once, at the first flip that isn't a loading screen's; a registry without it gets "0"
+// written, so the choice is there to find
+static BOOL AllowTearingSetting()
+{
+    char value[16];
+    DWORD type = 0;
+
+    memset(value, 0, sizeof(value));
+    if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != ERROR_SUCCESS)
+    {
+        WriteRegistryString("AllowTearing", "0");
+        return FALSE;
+    }
+    if (type == REG_DWORD)
+    {
+        return *(DWORD *)value == 1;
+    }
+    return atoi(value) == 1;
+}
+
 // The flip outside the loading screens (GTA_FIXES), which never tears. PC's frame limiter had its vsync from the flip
 // (rwRASTERFLIPWAITVSYNC, D3D9's D3DPRESENT_INTERVAL_ONE); #4932's limit is WaitForFrameLimit's and left the flip
 // without it, which tore (the ports' Vulkan presented IMMEDIATE, GL swapped with interval 0; the user's report,
@@ -561,10 +582,13 @@ static int DisplayRefreshRate()
 // PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its limit, while D3D9 and GL wait
 // for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known).
 // $GTASA_PORT_VSYNC, as in the Linux port (osw_linux.cpp): 0 is PC's flip without vsync (it tears; for a test), 1
-// always waits for the refresh, anything else (auto) chooses as above
+// always waits for the refresh, anything else (auto) chooses as above. The registry's AllowTearing=1 (#5486, the
+// player's choice, read at start; AllowTearingSetting) is the flip without vsync at every limit and refresh, for the
+// least latency: D3D9's D3DPRESENT_INTERVAL_IMMEDIATE, GL's swap interval 0, Vulkan's IMMEDIATE (else MAILBOX,
+// FIFO_RELAXED, FIFO). $GTASA_PORT_VSYNC, when set, goes first
 static RwUInt32 PlayFlipFlags()
 {
-    static int chosen = -1;  // 0, 1, 2 (auto)
+    static int chosen = -1;  // 0, 1, 2 (auto), 3 (AllowTearing)
     int32 limit;
     int refresh;
     RwUInt32 flags;
@@ -578,8 +602,12 @@ static RwUInt32 PlayFlipFlags()
             chosen = 0;
         else if (vsync && strcmp(vsync, "1") == 0)
             chosen = 1;
+        else if (AllowTearingSetting())
+            chosen = 3;
+        if (getenv("GTASA_PORT_TRACE") && chosen == 3)
+            fprintf(stderr, "port: the flip in play: no vsync (AllowTearing=1)\n");
     }
-    if (chosen == 0)
+    if (chosen == 0 || chosen == 3)
         return 0;
     flags = rwRASTERFLIPWAITVSYNC;
     limit = FrameLimitInUse();

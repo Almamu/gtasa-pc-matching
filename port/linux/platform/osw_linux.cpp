@@ -258,6 +258,21 @@ static void WaitForFrameLimit()
     next += period;
 }
 
+// settings.ini's AllowTearing (osw.cpp's, on the Windows builds' registry; #5486): 1 lets the flip in play tear
+// (PlayFlipFlags), anything else or none doesn't. Read once: settings.ini is read at start. A user folder without it
+// gets AllowTearing=0 written, so the choice is there to find
+static bool AllowTearingSetting()
+{
+    char value[16];
+    DWORD type = 0;
+    memset(value, 0, sizeof(value));
+    if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != 0) {
+        WriteRegistryString("AllowTearing", "0");
+        return false;
+    }
+    return atoi(value) == 1;
+}
+
 // osw.cpp's PlayFlipFlags: the flip outside the loading screens, which never tears. PC's frame limiter had its vsync
 // from the flip (rwRASTERFLIPWAITVSYNC); #4932's limit is WaitForFrameLimit's and left the flip without it, which
 // tore (Vulkan's IMMEDIATE, GL's swap interval 0: the user's report, 2026-12-05). A limit at or below the display's
@@ -265,28 +280,34 @@ static void WaitForFrameLimit()
 // one above it, or none, adds PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its
 // limit; every other present waits for the refresh, capping it there. The refresh is the window's display's (60 when
 // it isn't known). $GTASA_PORT_VSYNC: 0 is PC's flip without vsync (it tears; for a test), 1 always waits for the
-// refresh, anything else (auto) chooses as above
+// refresh, anything else (auto) chooses as above. settings.ini's AllowTearing=1 (#5486, the player's choice, read at
+// start; AllowTearingSetting) is the flip without vsync at every limit and refresh, for the least latency: Vulkan's
+// IMMEDIATE (else MAILBOX, FIFO_RELAXED, FIFO), GL's swap interval 0. $GTASA_PORT_VSYNC, when set, goes first
 static RwUInt32 PlayFlipFlags()
 {
-    static int chosen = -1;  // 0, 1, 2 (auto)
+    static int chosen = -1;  // 0, 1, 2 (auto), 3 (AllowTearing)
     static RwUInt32 traced = 0xffffffff;
     if (chosen < 0) {
         const char *vsync = getenv("GTASA_PORT_VSYNC");
         chosen = vsync && strcmp(vsync, "0") == 0 ? 0 : vsync && strcmp(vsync, "1") == 0 ? 1 : 2;
+        if (chosen == 2 && AllowTearingSetting())
+            chosen = 3;
     }
     int32 limit = FrameLimitInUse();
     int refresh = PortWindowRefreshRate();
     if (refresh <= 0)
         refresh = 60;
     RwUInt32 flags = rwRASTERFLIPWAITVSYNC;
-    if (chosen == 0)
+    if (chosen == 0 || chosen == 3)
         flags = 0;
     else if (chosen == 2 && (limit <= 0 || limit > refresh))
         flags |= PORT_RASTERFLIPMAILBOX;
     if (flags != traced && getenv("GTASA_PORT_TRACE")) {
-        const char *what = flags == 0 ? "no vsync ($GTASA_PORT_VSYNC=0)" : "vsync";
+        const char *what = "vsync";
         if (flags & PORT_RASTERFLIPMAILBOX)
             what = "vsync, mailbox";
+        else if (flags == 0)
+            what = chosen == 3 ? "no vsync (AllowTearing=1)" : "no vsync ($GTASA_PORT_VSYNC=0)";
         fprintf(stderr, "port: the flip in play, frame limit %d, refresh %d Hz: %s\n", (int)limit, refresh, what);
     }
     traced = flags;
