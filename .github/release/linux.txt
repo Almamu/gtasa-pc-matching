@@ -1,4 +1,4 @@
-gtasa-pc for Linux (the Linux port of the gtasa-pc-matching decompilation)
+gtasa-pc for Linux (sa_modern's Linux port)
 ==========================================================================
 
 No game files are included but the scripts (data/script, below). You need your own copy of Grand
@@ -16,7 +16,7 @@ Run:
 (or GTASA_DATA=<folder>, or start it in that folder; the folder is remembered). Saves, gta_sa.set,
 User Tracks, the gallery and settings.ini go in ~/.local/share/gtasa-pc ($XDG_DATA_HOME/gtasa-pc).
 PC's saves load as they are. The renderer (OpenGL ES 2 or Vulkan) is chosen in the selection window
-at every start. GTA_FIXES (the fixes of PC's own bugs) is on.
+at every start. It has the fixes of PC's own bugs.
 
 Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
 French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
@@ -47,7 +47,7 @@ Unpack both tarballs into the same folder and gdb finds it through the binary's 
     gdb --args ./gta_sa --data /path/to/the/game
 
 For the source lines, check out the release's tag and tell gdb where it is:
-`set substitute-path /__w/gtasa-pc-matching/gtasa-pc-matching /path/to/the/checkout`.
+`set substitute-path /__w/sa_modern/sa_modern /path/to/the/checkout`.
 
 gta_sa.symbols.txt lists every function's and variable's address, for a modding framework.
 

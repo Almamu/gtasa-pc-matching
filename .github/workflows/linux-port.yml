@@ -11,22 +11,15 @@
 # on the offscreen driver's headless surface (Ubuntu's SDL 2.30 has none: an Xvfb there). The aarch64 cross build
 # (#4719) is built and its machine checked only.
 #
-# Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
-# or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
-# compiles against (RenderWare, EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain),
-# checked against tools/deps-zip.sha256.
+# verify.yml runs it on every pull request (workflow_call), as part of its `gates`, the required check; it runs by hand
+# too. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare, EAX, DirectX)
+# come from the public toolchain zip (as in .github/actions/toolchain), checked against tools/deps-zip.sha256.
 name: linux-port
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'port/**'
-      - 'src/**'
-      - 'thirdparty/**'
-      - 'nix/linux-port-shell.nix'
-      - '.github/workflows/linux-port.yml'
   workflow_dispatch:
+  # verify.yml's pull request check
+  workflow_call:
 
 permissions:
   contents: read

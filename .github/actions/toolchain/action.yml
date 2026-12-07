@@ -1,47 +1,20 @@
-# What verify.yml and report.yml both start with, on a GitHub-hosted runner: Nix and nix/ci-shell.nix's packages (wine,
-# Python with pefile and capstone, unzip), the public toolchain zip checked against
-# tools/deps-zip.sha256 and unpacked into deps/, and the build's object cache restored. Saving the cache is left to the
-# workflow, as only the report on main saves it (actions/cache/save at its end).
+# What the Windows x86 builds start with on a GitHub-hosted Linux runner (verify.yml, release.yml): Nix and
+# nix/ci-shell.nix's packages (clang, lld, LLVM, shaderc, wine for VC7's rc.exe, Python), and the public toolchain zip
+# checked against tools/deps-zip.sha256 and unpacked into deps/. The zip is cached by its sha256 (a pull request's
+# save stays in its own scope; a run on main or a tag saves it for every run).
 name: toolchain
-description: Nix shell, deps/ from the public zip, and the object cache restored
-
-inputs:
-  save-zip:
-    description: whether to save the downloaded zip to the cache (report.yml on main; pull requests only read it)
-    default: 'false'
-
-outputs:
-  cache-key:
-    description: the key a run of this tree saves the object cache under
-    value: ${{ steps.keys.outputs.key }}  # report.yml saves under env.GTASA_OBJ_KEY instead, the same value
-  cache-hit:
-    description: whether the object cache restored was this tree's own (then there's nothing new to save)
-    value: ${{ steps.objects.outputs.cache-hit }}
+description: Nix shell and deps/ from the public zip
 
 runs:
   using: composite
   steps:
-    # Nix rather than Ubuntu's packages: nix/ci-shell.nix is pinned to devenv.lock's nixpkgs, so the wine and Python
-    # here are the ones every local build uses, and all of it comes prebuilt from cache.nixos.org
+    # Nix rather than Ubuntu's packages: nix/ci-shell.nix is pinned to devenv.lock's nixpkgs, so the clang, wine and
+    # Python here are the ones every local build uses, and all of it comes prebuilt from cache.nixos.org
     - uses: cachix/install-nix-action@v31
 
     - name: Nix shell
       shell: bash
-      run: nix-shell nix/ci-shell.nix --run 'wine --version && python3 --version'
-
-    - name: Cache keys
-      id: keys
-      shell: bash
-      run: |
-        prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 tools/deps-zip.sha256)-"
-        key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'tools/**') }}"
-        echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
-        echo "key=$key" >> "$GITHUB_OUTPUT"
-        # ${prefix}, braced: the hash starts with letters and digits, so "$prefix<hash>" named another (unset) variable and the
-        # key came out empty (run 46343524976). Also in the environment, for the restore below and report.yml's save
-        echo "GTASA_OBJ_PREFIX=$prefix" >> "$GITHUB_ENV"
-        echo "GTASA_OBJ_KEY=$key" >> "$GITHUB_ENV"
-        echo "object cache key: $key"
+      run: nix-shell nix/ci-shell.nix --run 'clang --version | head -1 && wine --version && python3 --version'
 
     # the zip itself, by its sha256, so a run doesn't download it again: it's checked below either way
     - name: Restore the toolchain zip
@@ -67,17 +40,8 @@ runs:
         nix-shell nix/ci-shell.nix --run "unzip -qo $zip"
 
     - name: Save the toolchain zip
-      if: inputs.save-zip == 'true' && steps.zip.outputs.cache-hit != 'true'
+      if: steps.zip.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
         path: ~/gtasa-deps/gtasa-buildtools.zip
         key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
-
-    # what build.py assembles and compiles, by content (build.py's OBJECT_CACHE): the newest one for this toolchain
-    - name: Restore the object cache
-      id: objects
-      uses: actions/cache/restore@v4
-      with:
-        path: ${{ env.GTASA_OBJ_CACHE }}
-        key: ${{ env.GTASA_OBJ_KEY }}
-        restore-keys: ${{ env.GTASA_OBJ_PREFIX }}

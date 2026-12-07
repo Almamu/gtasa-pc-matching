@@ -7,24 +7,15 @@
 # joins the two into the universal .app's (#4665's release): release.yml calls this workflow (workflow_call) for its
 # macOS assets, gtasa-pc-universal and gtasa-pc-universal-dsym.
 #
-# Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the
-# port or src/, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
+# verify.yml runs it on every pull request (workflow_call), as part of its `gates`, the required check; it runs by hand
+# too. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
 # EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain), checked against
 # tools/deps-zip.sha256.
 name: macos-port
 
 on:
-  # on pull requests touching the port or the code it compiles, again since macOS work resumed (user, 2026-12-04;
-  # #4664): GitHub's macOS runners are free now the repository is public
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'port/**'
-      - 'src/**'
-      - 'thirdparty/**'
-      - '.github/workflows/macos-port.yml'
   workflow_dispatch:
-  # release.yml's macOS build
+  # verify.yml's pull request check and release.yml's macOS build
   workflow_call:
 
 permissions:

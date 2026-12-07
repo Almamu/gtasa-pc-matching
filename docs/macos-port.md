@@ -3,8 +3,8 @@
 The PC game on macOS (Apple Silicon and Intel), as a `.app`, next to the Linux port ([linux-port.md](linux-port.md),
 #4427) and the x64 build (#4421). Tracking issue: #4657. The same rules as the Linux port's apply (user, 2026-11-30):
 
-- **Compact and Normal stay byte for byte.** The port's code is behind its platform define, and `src/` changes only
-  through `GTA_PORT` forms (an `#if defined(GTA_PORT)` arm with the original text in the `#else`).
+- **The port's code is behind its platform define.** (Until the split of 2026-12-07, `src/` changed only through
+  `GTA_PORT` forms, with the original text in the `#else`; sa_modern's `src/` now has those forms without the switch.)
 - **PC's own code over thin platform layers**, PC's visuals and behaviour only (no Android visual changes).
 - **No game files** in the tree, in CI or in the `.app`: the player points it at their own copy of the PC game.
 
@@ -392,7 +392,7 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
   buffer completed, cleared texture reads 00ff00`, `ok`.
 - `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under
   Rosetta (the `macos-15` runner has it).
-- The first green run: https://github.com/Almamu/gtasa-pc-matching/actions/runs/46532031362 (arm64 in 2 min,
+- The first green run: https://github.com/Almamu/sa_modern/actions/runs/46532031362 (arm64 in 2 min,
   x86_64 in 5 min, universal 20 s). The `.app` has 6 libraries: SDL2 (sdl2-compat), SDL3, OpenAL Soft, libvorbis,
   libvorbisfile, libogg. FFmpeg comes in with the GL ES 2 renderer, as the movies draw with it.
 - The `.app`s are kept as the run's artifacts for 7 days.
