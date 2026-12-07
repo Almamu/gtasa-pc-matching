@@ -725,7 +725,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   shader's SPIR-V (`spirv/<hash>.spv`, keyed by its GLSL source and stage; a second start compiles nothing), and the
   `VkPipelineCache` (`pipelines-<vendor>-<device>-<pipelineCacheUUID>.bin`, loaded if its header is the device's,
   saved at most every 300 frames when pipelines were made). Files are written under a temporary name and renamed.
-  `$GTASA_PORT_VULKAN_CACHE=0` turns both off.
+  `$GTASA_PORT_VULKAN_CACHE=0` turns both off. shaderc's first compile in a process takes 70 ms more than the others
+  (glslang builds its built-in symbol tables), so a start whose shaders came from the cache paid it in play, at the first
+  shader that wasn't there: an 80 ms frame. The backend's compiler is made as the device opens, and a thread of its own
+  compiles two small shaders with it (`WarmShaderCompiler`, #4427 hitchA), which pays it at start-up, off the render
+  queue's thread. glslang keeps the tables while a compiler lives: one made and released for the warm-up would free
+  them again.
 - **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
   queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
   pipelines made, with the time in each.
