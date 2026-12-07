@@ -47,6 +47,11 @@
 // the game crashing at the menu's first sound (CAEFrontendAudioEntity::AddAudioEvent on m_pAudioEventVolumes, never
 // made). The game's device now opens without one: its buffers keep their memory and play silently, EAX takes its
 // properties, and the watcher opens the default output once one appears, then gives every buffer its source.
+//
+// The default device changing (#4427, devA): OpenAL Soft's WASAPI backend stays on the device it opened when Windows'
+// default output changes (a headset plugged in), where PC's DirectSound follows it. With ALC_SOFT_system_events (1.24)
+// the watcher reopens the device on the new default. Linux's sound servers move the stream themselves, so there it's
+// off unless GTASA_PORT_AUDIO_FOLLOW=1 (0 turns it off on Windows).
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -580,6 +585,13 @@ Buffer *firstBuffer;
 // 1.20), declared here as the headers of 1.21 have no reopen
 typedef ALCboolean(ALC_APIENTRY *ReopenDeviceFunction)(ALCdevice *, const ALCchar *, const ALCint *);
 typedef ALCboolean(ALC_APIENTRY *ResetDeviceFunction)(ALCdevice *, const ALCint *);
+
+// ALC_SOFT_system_events (1.24), declared here as older headers have none (and 1.24's are noexcept in C++17)
+typedef void(ALC_APIENTRY *SystemEventFunction)(ALCenum, ALCenum, ALCdevice *, ALCsizei, const ALCchar *, void *);
+typedef ALCboolean(ALC_APIENTRY *EventControlFunction)(ALCsizei, const ALCenum *, ALCboolean);
+typedef void(ALC_APIENTRY *EventCallbackFunction)(SystemEventFunction, void *);
+const ALCenum EVENT_DEFAULT_DEVICE_CHANGED = 0x19D6;  // ALC_EVENT_TYPE_DEFAULT_DEVICE_CHANGED_SOFT
+const ALCenum EVENT_PLAYBACK_DEVICE = 0x19D4;         // ALC_PLAYBACK_DEVICE_SOFT
 
 // ALC_EXT_disconnect: the device has gone (its sources are stopped)
 bool DeviceLost(ALCdevice *device)
@@ -1125,7 +1137,10 @@ public:
         bool playing = wantPlaying;
         silentFrames = 0.0;
         pthread_mutex_unlock(&lock);
-        if (playing && source)
+        ALint state = AL_STOPPED;
+        if (source)
+            alGetSourcei(source, AL_SOURCE_STATE, &state);
+        if (playing && source && state != AL_PLAYING)
             alSourcePlay(source);
     }
 
@@ -1285,6 +1300,40 @@ class Device : public IDirectSound8
     ReopenDeviceFunction ReopenDevice;
     ResetDeviceFunction ResetDevice;
     LPALCGETINTEGER64VSOFT GetInteger64;
+    // the default output's changes (ALC_SOFT_system_events), followed where the backend doesn't (FollowDefault)
+    EventControlFunction EventControl;
+    EventCallbackFunction EventCallback;
+    volatile LONG defaultChanged;
+
+    static bool FollowDefault()
+    {
+        const char *setting = getenv("GTASA_PORT_AUDIO_FOLLOW");
+        if (setting && *setting)
+            return setting[0] != '0';
+#if defined(_WIN32)
+        return true;
+#else
+        return false;
+#endif
+    }
+
+    static void ALC_APIENTRY SystemEvent(ALCenum event, ALCenum deviceType, ALCdevice *, ALCsizei, const ALCchar *,
+                                         void *self)
+    {
+        if (event == EVENT_DEFAULT_DEVICE_CHANGED && deviceType == EVENT_PLAYBACK_DEVICE)
+            __atomic_add_fetch(&((Device *)self)->defaultChanged, 1, __ATOMIC_ACQ_REL);
+    }
+
+    void WatchDefault(bool on)
+    {
+        if (!EventControl || !EventCallback)
+            return;
+        if (on)
+            EventCallback(SystemEvent, this);
+        EventControl(1, &EVENT_DEFAULT_DEVICE_CHANGED, on ? ALC_TRUE : ALC_FALSE);
+        if (!on)
+            EventCallback(NULL, NULL);
+    }
 
     enum
     {
@@ -1369,6 +1418,7 @@ class Device : public IDirectSound8
                         alcGetString(device, ALC_ALL_DEVICES_SPECIFIER), attached, failed ? ", some failed" : "");
                 continue;
             }
+            LONG defaultChanges = __atomic_add_fetch(&defaultChanged, 0, __ATOMIC_ACQ_REL);
             if (DeviceLost(device)) {
                 if (!lost) {
                     fprintf(stderr, "gta_sa: the audio device is gone: the sound goes on silently until there is "
@@ -1379,6 +1429,17 @@ class Device : public IDirectSound8
                 resuming = false;
             } else if (lost) {
                 lost = false;  // reconnected by OpenAL itself
+            } else if (defaultChanges && ReopenDevice) {
+                // the default output changed: the device goes to it, its sources playing on
+                __atomic_sub_fetch(&defaultChanged, defaultChanges, __ATOMIC_ACQ_REL);
+                if (ReopenDevice(device, NULL, attributes) != ALC_FALSE && !DeviceLost(device)) {
+                    resuming = true;
+                    reopenedAt = Seconds();
+                    clockAtReopen = MixerClock();
+                    fprintf(stderr, "gta_sa: the default audio device changed: now on %s\n",
+                            alcGetString(device, ALC_ALL_DEVICES_SPECIFIER));
+                    ForEachBuffer(PlayAgain, 0.0, scratch);
+                }
             }
             if (resuming && (MixerClock() != clockAtReopen || now - reopenedAt > RESUME_MS / 1000.0))
                 resuming = false;
@@ -1407,11 +1468,13 @@ class Device : public IDirectSound8
 public:
     Device()
         : refs(1), device(NULL), context(NULL), eax(false), withEax(false), watching(false), quit(0), ReopenDevice(NULL),
-          ResetDevice(NULL), GetInteger64(NULL)
+          ResetDevice(NULL), GetInteger64(NULL), EventControl(NULL),
+          EventCallback(NULL), defaultChanged(0)
     {
     }
     ~Device()
     {
+        WatchDefault(false);
         if (watching) {
             __atomic_add_fetch(&quit, 1, __ATOMIC_ACQ_REL);
             JoinWatchThread(watcher);
@@ -1438,6 +1501,12 @@ public:
             fprintf(stderr, "gta_sa: no audio device: the game starts silently and plays on the first output\n");
             efx.OpenLater();
             eax = efx.on;
+        }
+        // the game's device follows the default output where the backend doesn't (FollowDefault)
+        if (withEax && FollowDefault() && alcIsExtensionPresent(NULL, "ALC_SOFT_system_events")) {
+            EventControl = (EventControlFunction)alcGetProcAddress(NULL, "alcEventControlSOFT");
+            EventCallback = (EventCallbackFunction)alcGetProcAddress(NULL, "alcEventCallbackSOFT");
+            WatchDefault(true);
         }
         StartWatchThread(&watcher, WatchMain, this);
         watching = true;
