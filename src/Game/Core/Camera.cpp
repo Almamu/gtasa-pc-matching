@@ -323,6 +323,10 @@ static float DrunkRotation = 0.0f;
 // the cam man's count of calls with its view blocked, a time step (#4956): 1 a call at PC's 25 fps, a frame being 2.0
 // of time step
 #define CAM_MAN_BLOCKED_COUNT_PER_TIME_STEP 0.5f
+// the other cinematic cameras' counts of calls (the heli chase's view lost, its locked look-at and its slowed swing past
+// a building, the birdy's and the plane cameras' blocked views), a time step (#4956): 1 a call at PC's 25 fps, a frame
+// being 2.0 of time step
+#define CINEY_CAM_COUNT_PER_TIME_STEP 0.5f
 // SET_HEADING_FOR_ATTACHED_PLAYER's turn a time step (#4956): the script's step a frame at PC's 25 fps, a frame being
 // 2.0 of time step
 #define ATTACHED_HEADING_STEP_PER_TIME_STEP 0.5f
@@ -7671,13 +7675,21 @@ public:
     float heliRollScale;  // 0x38
     float heliClip;  // 0x3c
     bool gbLockDest;  // 0x40
+#if defined(GTA_FIXES)
+    float gLockDestTimeOut;  // 0x44: a count of calls by the time step (#4956, Process_DW_HeliChaseCam)
+#else
     int32 gLockDestTimeOut;  // 0x44
+#endif
     int32 gLockDestHeliTimeoutDefault;  // 0x48
     CVector gLockedDest;  // 0x4c
     int32 numAttemptsToFindAValidOne;  // 0x58
     bool gbHeliCollided;  // 0x5c
     int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
+#if defined(GTA_FIXES)
+    float gFramesBeenOutOfSight;  // 0x64: a count of calls by the time step (#4956, Process_DW_HeliChaseCam)
+#else
     int32 gFramesBeenOutOfSight;  // 0x64
+#endif
     float gHeliDistFOVZoomMore;  // 0x68
     float gHeliDistFOVZoomMoreMax;  // 0x6c
     float gLessFOV;  // 0x70
@@ -7984,7 +7996,11 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     {
         static CVector SlowPos;
         static float slowDownDegree = 0.5f;
+#if defined(GTA_FIXES)
+        static float gTimeSlowTime = 100;
+#else
         static int32 gTimeSlowTime = 100;
+#endif
 
         if (!pS->gbHeliCollided)
         {
@@ -7993,7 +8009,14 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
             SlowPos = src;
         }
 
+#if defined(GTA_FIXES)
+        // the slowed swing past a building ends after the same time at every rate (see the view's count below)
+        bool bSlowTimeOver = gTimeSlowTime < 0.0f;
+        gTimeSlowTime -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (bSlowTimeOver)
+#else
         if (gTimeSlowTime-- < 0)
+#endif
         {
             src = DWCineyCamLastPos;
             gbExitCam[camId] = true;
@@ -8029,7 +8052,20 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
                 pS->gZoomBackOutTimeEnd = curTime + pS->gZoomBackOutSpeed;
             }
 
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as #5209's for the cam
+            // man. The heli chase camera counts its calls: with its view of the car blocked for 60 more calls than it
+            // has been clear, it gives the car up and looks at where it was for 30 more calls before it ends the shot,
+            // and past a building it swings slowly for 100. The cinematic camera calls it twice a frame, so it gave the
+            // car up after a blocked view of 1.24 s at 25 fps, 0.52 s at 60, 0.2 s at 140, 0.1 s at 300 and 17 ms
+            // uncapped, and ended the shot 0.6 s / 0.25 / 0.11 / 0.05 s / 8 ms later: at high frame rates every pole or
+            // corner between it and the car cut the shot. The counts go by the time step, 1 a call at 25 fps, so the
+            // times are 25 fps's at every rate, and at 25 fps nothing changes
+            pS->gFramesBeenOutOfSight -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+            if (pS->gFramesBeenOutOfSight < 0.0f)
+#else
             if (pS->gFramesBeenOutOfSight-- == 0)
+#endif
             {
                 pS->gLockedDest = dst;
                 pS->gbLockDest = true;
@@ -8037,14 +8073,24 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
         }
         else
         {
+#if defined(GTA_FIXES)
+            if ((pS->gFramesBeenOutOfSight += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep()) >
+                pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar)
+#else
             if (++pS->gFramesBeenOutOfSight > pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar)
+#endif
                 pS->gFramesBeenOutOfSight = pS->gDefaultFramesOutOfSightBeforeWeLoseTheCar;
         }
     }
     else
     {
         dst = pS->gLockedDest;
+#if defined(GTA_FIXES)
+        pS->gLockDestTimeOut -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (pS->gLockDestTimeOut < 0.0f)
+#else
         if (pS->gLockDestTimeOut-- == 0)
+#endif
         {
             gbExitCam[camId] = true;
             return false;
@@ -8324,7 +8370,11 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
     int32 camId = MODE_DW_BIRDY - MODE_DW_HELI_CHASE;
     static CVector persistantLampPostPosBirdy[2];
     static int32 gTimeOutDefault = 30;
+#if defined(GTA_FIXES)
+    static float timeout = gTimeOutDefault;
+#else
     static int32 timeout = gTimeOutDefault;
+#endif
 
     if (gDWLastModeForCineyCam != MODE_DW_BIRDY || gLastFrameProcessedDWCineyCam < CTimer::m_FrameCounter - 1)
     {
@@ -8481,6 +8531,29 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                                                                     false, false, false, false, false);
     CWorld::pIgnoreEntity = NULL;
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as the cam man's (#5209). The
+    // birdy gives up on its lamp post once its view of the car has been blocked for 30 more calls than it has been
+    // clear, and the cinematic camera calls it twice a frame: a blocked view of 0.64 s at 25 fps, 0.11 s at 140, 53 ms
+    // at 300 and 10 ms uncapped. The count goes by the time step, 1 a call at 25 fps, so it gives up after 25 fps's
+    // time at every rate, and at 25 fps nothing changes
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeout -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeout < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeout > gTimeOutDefault)
+            timeout = gTimeOutDefault;
+        else
+            timeout += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeout-- == 0)
@@ -8494,6 +8567,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         if (timeout++ > gTimeOutDefault)
             timeout = gTimeOutDefault;
     }
+#endif
 
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 0.3f, 0.0f);
     return true;
@@ -8614,8 +8688,31 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneSpotter = 100;
+#if defined(GTA_FIXES)
+    static float timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
+#else
     static int32 timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
+#endif
 
+#if defined(GTA_FIXES)
+    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeoutPlaneSpotter -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeoutPlaneSpotter < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneSpotter > gTimeOutDefaultPlaneSpotter)
+            timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
+        else
+            timeoutPlaneSpotter += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneSpotter-- == 0)
@@ -8629,6 +8726,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         if (timeoutPlaneSpotter++ > gTimeOutDefaultPlaneSpotter)
             timeoutPlaneSpotter = gTimeOutDefaultPlaneSpotter;
     }
+#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -8748,8 +8846,31 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam1 = 100;
+#if defined(GTA_FIXES)
+    static float timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
+#else
     static int32 timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
+#endif
 
+#if defined(GTA_FIXES)
+    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeoutPlaneCam1 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeoutPlaneCam1 < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneCam1 > gTimeOutDefaultPlaneCam1)
+            timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
+        else
+            timeoutPlaneCam1 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam1-- == 0)
@@ -8763,6 +8884,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         if (timeoutPlaneCam1++ > gTimeOutDefaultPlaneCam1)
             timeoutPlaneCam1 = gTimeOutDefaultPlaneCam1;
     }
+#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -8874,8 +8996,31 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam2 = 100;
+#if defined(GTA_FIXES)
+    static float timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
+#else
     static int32 timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
+#endif
 
+#if defined(GTA_FIXES)
+    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeoutPlaneCam2 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeoutPlaneCam2 < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneCam2 > gTimeOutDefaultPlaneCam2)
+            timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
+        else
+            timeoutPlaneCam2 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam2-- == 0)
@@ -8889,6 +9034,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
         if (timeoutPlaneCam2++ > gTimeOutDefaultPlaneCam2)
             timeoutPlaneCam2 = gTimeOutDefaultPlaneCam2;
     }
+#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -8974,8 +9120,31 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     CWorld::pIgnoreEntity = NULL;
 
     static int32 gTimeOutDefaultPlaneCam3 = 100;
+#if defined(GTA_FIXES)
+    static float timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
+#else
     static int32 timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
+#endif
 
+#if defined(GTA_FIXES)
+    // as the birdy's (#4956, GTA_FIXES): the blocked view's count goes by the time step, 1 a call at 25 fps
+    if (!bLineOfSightToVehicleIsClear)
+    {
+        timeoutPlaneCam3 -= CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+        if (timeoutPlaneCam3 < 0.0f)
+        {
+            gbExitCam[camId] = true;
+            return false;
+        }
+    }
+    else
+    {
+        if (timeoutPlaneCam3 > gTimeOutDefaultPlaneCam3)
+            timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
+        else
+            timeoutPlaneCam3 += CINEY_CAM_COUNT_PER_TIME_STEP * CTimer::GetTimeStep();
+    }
+#else
     if (!bLineOfSightToVehicleIsClear)
     {
         if (timeoutPlaneCam3-- == 0)
@@ -8989,6 +9158,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         if (timeoutPlaneCam3++ > gTimeOutDefaultPlaneCam3)
             timeoutPlaneCam3 = gTimeOutDefaultPlaneCam3;
     }
+#endif
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
