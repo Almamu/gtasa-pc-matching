@@ -332,9 +332,28 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
 
     CConversationForPed *pConv = FindFreeConversationSlot();
 
+    // A fix of PC's own (#4427, the wiki's Fixes page). PC, as Android, didn't test either finder: with the 14
+    // conversations taken it wrote the new one through NULL, and with the 50 nodes taken FindFreeNodeSlot gave 0, so
+    // every node left over went into node 0, over another conversation's, and a link between two of them made node 0
+    // its own answer, which ClearRecursively then followed without end when either conversation was removed. Now a
+    // conversation that doesn't fit isn't set up (the nodes it took are given back): the script's queries find none
+    bool bFits = pConv != NULL;
     for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
     {
-        m_aTempNodes[Node].m_FinalSlot = FindFreeNodeSlot();
+        m_aTempNodes[Node].m_FinalSlot = bFits ? FindFreeNodeSlot() : -1;
+        if (m_aTempNodes[Node].m_FinalSlot < 0)
+            bFits = false;
+    }
+    if (!bFits)
+    {
+        for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
+        {
+            if (m_aTempNodes[Node].m_FinalSlot >= 0)
+                m_aNodes[m_aTempNodes[Node].m_FinalSlot].Clear();
+        }
+        m_SettingUpConversationNumNodes = 0;
+        m_bSettingUpConversation = false;
+        return;
     }
 
     for (Int32 Node = 0; Node < m_SettingUpConversationNumNodes; Node++)
@@ -380,6 +399,11 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
 void CConversations::SetUpConversationNode(char *pName, char *pLinkYes, char *pLinkNo, Int32 Speech, Int32 SpeechY,
                                            Int32 SpeechN)
 {
+    // A fix of PC's own out-of-bounds write (#4427): a conversation has room for 12 nodes while it's set up, and PC, as
+    // Android, wrote a 13th past m_aTempNodes (the game's scripts set up 7 at most). It's left out now
+    if (m_SettingUpConversationNumNodes >= NUM_TEMP_CONVERSATION_NODES)
+        return;
+
     strncpy(m_aTempNodes[m_SettingUpConversationNumNodes].m_Name, pName, CONVERSATION_NODE_NAME_LEN);
     MakeUpperCase(m_aTempNodes[m_SettingUpConversationNumNodes].m_Name);
     m_aTempNodes[m_SettingUpConversationNumNodes].m_Speech = Speech;
@@ -416,6 +440,9 @@ bool CConversations::IsConversationAtNode(char *pName, CPed *pPed)
 {
     CConversationForPed *pConv = FindConversationForPed(pPed);
 
+    // none when it didn't fit (#4427, see DoneSettingUpConversation)
+    if (pConv == NULL)
+        return false;
     if (pConv->m_CurrentNode < 0)
         return false;
     if (pConv->m_Status == CConversationForPed::STATUS_PLAYER_SPEAKING)
@@ -467,25 +494,34 @@ Int32 CConversations::FindFreeNodeSlot()
             return C;
         }
     }
-    return 0;
+    // -1 when all are taken: PC gave 0, a node in use (#4427, see DoneSettingUpConversation)
+    return -1;
 }
 
 // the bytes are right but for the padding, 3 nops in the original where cl gives lea ecx, [ecx]
 bool CConversations::IsPlayerInPositionForConversation(CPed *pPed, bool bRandomConversation)
 {
     CConversationForPed *pConv = FindConversationForPed(pPed);
+    // none when it didn't fit (#4427, see DoneSettingUpConversation)
+    if (pConv == NULL)
+        return false;
     return pConv->IsPlayerInPositionForConversation(bRandomConversation);
 }
 
 void CConversations::EnableConversation(CPed *pPed, bool bEnable)
 {
     CConversationForPed *pConv = FindConversationForPed(pPed);
-    pConv->m_bEnabled = bEnable;
+    // none when it didn't fit (#4427, see DoneSettingUpConversation)
+    if (pConv != NULL)
+        pConv->m_bEnabled = bEnable;
 }
 
 Int32 CConversations::GetConversationStatus(CPed *pPed)
 {
     CConversationForPed *pConv = FindConversationForPed(pPed);
+    // none when it didn't fit (#4427, see DoneSettingUpConversation)
+    if (pConv == NULL)
+        return CConversationForPed::STATUS_INACTIVE;
     return pConv->m_Status;
 }
 
