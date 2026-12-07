@@ -22,11 +22,18 @@ kept, so nothing the game sees changes. The cache is cleared past 4,096 paths.
 **Measured** (x86-64 RelWithDebInfo, RX 5700, Vulkan on RADV on a private Xvfb with `MESA_VK_WSI_DEBUG=sw`, uncapped,
 fpsF's day-22 save, a scripted drive LS -> SF -> LV at 55 m/s, 14 km):
 
-RESULTS
+| the drive's frames | frames | mean ms | median | p99 | max | ResolvePath a frame | folder listings a frame |
+|---|---|---|---|---|---|---|---|
+| before | 129,383 | 1.963 | 1.74 | 4.29 | 82.5 | 2 calls, 57.5 us | 6 |
+| after | 127,090 | 1.999 | 1.74 | 4.93 | 20.2 | 2 calls, 8.5 us | 0 |
+
+"After" also has hitchA's shaderc warm-up (the 82.5 ms frame's fix), which touches no file. The 49 us a frame saved is
+the counters' measure. Mean and p99 are within the noise of a machine shared with other runs, so this is a steady cost
+removed, not a hitch. GL (radeonsi) had the same 6 listings a frame before (53.2 us).
 
 **Learned.** The rest of the hitch survey (Vulkan, GL, drive, flight, interiors, explosions, weapons, a mission and its
-cutscene) is in #4427's results comment. PC's own streaming didn't hitch on any of these runs (`CStreaming::Update`
-0.01 ms a frame on average, no `LoadAllRequestedModels` long frame on the drive).
+cutscene) is in #4427's results comment. PC's own streaming didn't hitch on the drive (`CStreaming::Update` 0.01 ms a frame on
+average, no long `LoadAllRequestedModels` frame).
 
 **Next.** `FrameLimitInUse` still reads the track header twice a frame (now one `open` and a small read each). Reading it
 once a frame, or only when the track changes, would be a change to PC's limiter test (#4932's), left as it is.
