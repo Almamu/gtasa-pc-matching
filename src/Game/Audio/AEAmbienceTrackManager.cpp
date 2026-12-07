@@ -104,7 +104,12 @@ void CAEAmbienceTrackManager::Service(int TrackPlayTime)
         m_nAmbienceStatus = AMBIENCE_WAITING_TO_STOP;
         break;
     case AMBIENCE_WAITING_TO_STOP:
-        if (TrackPlayTime == STREAM_STATUS_STOPPED)
+        // A fix of PC's own bug (#4427): a track the stream thread couldn't open (a pack missing, or one it failed to
+        // open) leaves the stream with no track at all, STREAM_STATUS_NO_TRACK until another track opens, and never
+        // STREAM_STATUS_STOPPED. PC waited for STOPPED only, so CAudioEngine::StopAmbienceTrack's blocking wait (from
+        // PreloadCutsceneTrack, PreloadBeatTrack and Reset) spun for good, and the game froze. With no track there's
+        // nothing to stop: the ambience is stopped, as the radio's RADIO_WAITING_TO_STOP already takes it
+        if (TrackPlayTime == STREAM_STATUS_STOPPED || TrackPlayTime == STREAM_STATUS_NO_TRACK)
             m_nAmbienceStatus = AMBIENCE_STOPPED;
         else if (TrackPlayTime == STREAM_STATUS_PAUSED || TrackPlayTime == STREAM_STATUS_READY)
             AEAudioHardware.StopTrack();

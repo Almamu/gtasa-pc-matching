@@ -1005,6 +1005,15 @@ void Idle(void *param)
         RwCameraClear(Scene.camera, (RwRGBA *)&gColourTop, rwCAMERACLEARZ);
         if (!RsCameraBeginUpdate(Scene.camera))
             return;
+        // A fix of PC's own (#4427, GTA_FIXES: the wiki's Fixes page). A static shadow that nobody stored in a frame
+        // is freed only by RenderScene's CShadows::UpdateStaticShadows, and a dark screen skips RenderScene. Through
+        // an entry exit's transition, a death or a mission's fade, the last area's static shadows (mostly street
+        // lights' pools, by then far from the camera) kept their poly bunches. The new area's shadows, stored by the
+        // first drawn frame's PreRender before RenderScene freed the old ones, were refused or cut short, and a
+        // shadow cut short stays cut short while it's stored in the same place. A dark frame frees them as a drawn
+        // frame does; the permanent shadows that CGame::Process stored this frame stay
+        if (TheCamera.GetScreenFadeStatus() == DARK_SCREEN)
+            CShadows::UpdateStaticShadows();
     }
 
     drawMenu();

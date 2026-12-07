@@ -27,6 +27,10 @@ const char *PortRendererDescription();
 bool PortRendererScreenshotName(int frame, char *name, unsigned size);
 void PortRendererWriteScreenshot(const char *name, int frame, const char *what, int width, int height,
                                  const unsigned char *pixels);
+// a file the render queue's thread writes (a screenshot, Vulkan's shader log): a relative name is the data folder's,
+// the folder the game started in. The process's current folder isn't: the game's thread moves it for its own loads
+// (CFileMgr::SetDir: TEXT, DATA, the user folder), so a name taken from it went wherever that load was
+void PortRendererFullPath(const char *name, char *path, unsigned size);
 // the flip's vsync and, with it, whether a mailbox present is wanted where there is one (PortRendererSetSwapFlags's:
 // rwRASTERFLIPWAITVSYNC, platform.h's PORT_RASTERFLIPMAILBOX), and the gamma ramp's table (PortRendererSetGammaRamp's:
 // red, green and blue of each of 256 entries) with whether it's the identity; the version counts the changes

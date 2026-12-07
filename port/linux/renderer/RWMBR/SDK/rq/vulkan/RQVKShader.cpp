@@ -11,6 +11,7 @@
 #include <string>
 
 #include "RQVK.h"
+#include "../../../../glue/renderer_glue.h"
 
 VKShader *VKShader::activeShader;
 float VKShader::colorAttribute[4] = {1.0f, 1.0f, 1.0f, 1.0f};
@@ -270,7 +271,9 @@ void RQ_Command_rqBuildShader(char *&qData)
     static const char *shaderLog = getenv("GTASA_PORT_VULKAN_SHADER_LOG");
     if (shaderLog && flags != 0xffffffff)
     {
-        if (FILE *file = fopen(shaderLog, "a"))
+        char logPath[4096 + 256];
+        PortRendererFullPath(shaderLog, logPath, sizeof(logPath));
+        if (FILE *file = fopen(logPath, "a"))
         {
             fprintf(file, "%08x\n", flags);
             fclose(file);
