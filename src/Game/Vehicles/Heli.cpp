@@ -851,6 +851,13 @@ void CHeli::InitHelis()
 
     NumberOfSearchLights = 0;
     bPoliceHelisAllowed = true;
+
+    // A fix of PC's own (#4427, backA): PC leaves the next random heli test's time as it is. That time is the clock
+    // plus 15 s, and the clock comes from the save, so after loading a save with an earlier clock in the same session
+    // (an older save, or a new game) the time stayed ahead of the clock by the difference in play time. Until the
+    // clock caught up there were no police or news helis at any wanted level: hours, after an older save. 0 is what
+    // a new process starts with, which DoHeliGenerationAndRemoval tests at once
+    TestForNewRandomHelisTimer = 0;
 }
 
 // Android's (its Heli.cpp:815); nothing reads it, but a global's definition is kept (8d3390)

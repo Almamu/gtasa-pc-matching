@@ -1020,8 +1020,19 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   octaves) run on the samples as the source reads them, as DirectSound runs its effect DMOs on a buffer's data. Not
   EFX: its equalizer's lowest peaking band starts at 200 Hz and its effects are sends beside the dry path, while
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
-- Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
-  stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **No output at the start** (#4427, devA): with no output device at all (a headless box, a sound server with no
+  sinks) `alcOpenDevice` fails. Until devA that failed `EAXDirectSoundCreate8`, so `CAEAudioHardware::Initialise`
+  failed, as it does on PC without DirectSound, `CAudioEngine::Initialise` returned before making the event volumes,
+  and WinMain went on (`InitialiseCoreDataAfterRW`'s result isn't read): the game crashed at the menu's first sound
+  (`CAEFrontendAudioEntity::AddAudioEvent` from `SwitchMenuOnAndOff`, SIGSEGV in game state 7), on PC as on the ports.
+  Now the game's device opens without an output: its buffers keep their memory and play silently on the watcher's
+  clock (as a lost device's do, below), EAX takes its properties (the reverb, each source's Room) and keeps them, and
+  once a second the watcher tries the default output again. When one appears, it opens it with the same attributes,
+  gives every buffer its source (volume, pitch and EAX send as set), plays those that are playing and loads the reverb.
+  Measured with no sink at the start, one loaded 40 s in: the game loads fpsF's save and plays at 30 fps in silence,
+  the radio's track running on, and 0.3 s after the sink (the watcher tries once a second) 23 buffers get their sources and the sound plays. The movies'
+  own device still fails without an output, and they play on the monotonic clock (below). `ALSOFT_DRIVERS=null` runs
+  the game silently with a device, as before.
 - **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
   off, the sound server's last sink removed), OpenAL Soft disconnects the device (`ALC_CONNECTED` false) and stops
   every source. Until devA the port stayed so: silent until the game was restarted, even once the output was back,
@@ -1036,7 +1047,8 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   output's mixer starts (`ALC_DEVICE_CLOCK_SOFT` moves: about 1.5 s on a fresh PulseAudio null sink). Measured on the
   x86-64 port with OpenAL Soft 1.24.3 on a private PulseAudio of null sinks, fpsF's save, `pactl` removing every
   sink for 10 to 20 s and loading one back: in a car with the radio, mid-cutscene (SWEET1's), with the safehouse's
-  ambience and in the menu, the sound comes back within a second of the sink, the track where it would have been.
+  ambience and in the menu, the device is reopened within a second of the sink, and the sound plays again from where
+  the track would have been once the output starts (1.7 to 1.9 s on a fresh null sink).
   With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
   lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
   (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
