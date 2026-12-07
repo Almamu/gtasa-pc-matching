@@ -22,6 +22,13 @@ The DLLs next to it are what it loads that Windows hasn't got:
 The renderer is chosen in the device selection dialog at every start: Direct3D 9, OpenGL or Vulkan.
 GTA_FIXES (the fixes of PC's own bugs) is on. Saves move between this, the 32-bit exe and PC's.
 
+Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
+French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
+folder into your game's text folder: Options > Language then lists every language whose file is
+there, and the Windows user language picks its language at the first start when its file is there (else English).
+The game asks for movies/GTAtitlesGER.mpg on a French or German Windows: it plays it when
+it's there (from a European copy), else the US GTAtitles.mpg.
+
 Debug information: gta_sa.pdb, with types, statics and line numbers. Keep it next to gta_sa.exe and
 Visual Studio, x64dbg or WinDbg find it on their own; IDA asks for it when the exe is loaded.
 

@@ -17,6 +17,10 @@ The renderer is chosen in the device selection dialog at every start: Direct3D 9
 Vulkan (the Linux port's renderer). GTA_FIXES (the fixes of PC's own bugs) is on. It's built by clang
 at -O2 and linked by lld-link; it isn't the byte-matching exe.
 
+Languages: as PC 1.0's US exe, Options > Language offers English and Spanish (the 64-bit Windows,
+Linux and macOS builds offer every language whose .gxt is in text/). A language saved by a European
+copy whose .gxt is missing from text/ falls back to English instead of crashing (GTA_FIXES).
+
 Debug information: gta_sa.pdb, with types, statics and line numbers. Keep it next to gta_sa.exe and
 Visual Studio (File > Open > Project/Solution, the exe; working directory the game's folder), x64dbg
 (32-bit) or WinDbg find it on their own; IDA asks for it when the exe is loaded. gta_sa.symbols.txt

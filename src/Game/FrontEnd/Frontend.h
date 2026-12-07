@@ -638,5 +638,10 @@ public:
 };
 
 extern CMenuManager FrontEndMenuManager;
+#if defined(GTA_PORT)
+// the ports' languages (Frontend_PC.cpp): the language screen lists every LANGUAGE whose GXT is in text\, and
+// m_PrefsLanguage becomes the system's (a LANGUAGE) when its GXT is there, else English; InitialiseLanguage calls it
+void InitialiseLanguages(int32 SystemLanguage);
+#endif
 // Frontend.cpp's
 extern bool gbModelViewer;

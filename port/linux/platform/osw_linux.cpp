@@ -399,7 +399,9 @@ static void InitialiseLanguage()
     // Windows' LANG_ codes, which the movies' choice reads (LANG_FRENCH 0x0c, LANG_GERMAN 0x07, else LANG_ENGLISH 9)
     FrontEndMenuManager.OS_Language = keyboard == LANGUAGE_FRENCH ? 0x0c : keyboard == LANGUAGE_GERMAN ? 0x07 : 0x09;
     FrontEndMenuManager.m_PrefsKeyboardLanguage = keyboard;
-    FrontEndMenuManager.m_PrefsLanguage = keyboard == LANGUAGE_SPANISH ? LANGUAGE_SPANISH : LANGUAGE_ENGLISH;
+    // the locale's language when its GXT is in text\, else English (Frontend_PC.cpp's InitialiseLanguages, which also
+    // lists the languages there in the language screen); PC's US exe takes Spanish or English
+    InitialiseLanguages(keyboard);
     TheText.Unload(false);
     TheText.Load(false);
 }
@@ -833,6 +835,18 @@ void StopVideoPlayer()
 
     ReleaseVideoPlayer();
 }
+
+#if defined(GTA_FIXES)
+// whether a movie the title sequence asks for is there (GTA_FIXES: the localised titles, below)
+static bool IntroMovieExists(const char *file)
+{
+    FILE *f = fopen(file, "rb");
+    if (!f)
+        return false;
+    fclose(f);
+    return true;
+}
+#endif
 
 void CreateVideoPlayer(int cmdShow, const char *file)
 {
@@ -1942,7 +1956,14 @@ int main(int argc, char **argv)
 
                 ReleaseVideoPlayer();
 
+#if defined(GTA_FIXES)
+                // PC plays GTAtitlesGER.mpg on a French or German system whether it's there or not (osw.cpp): the
+                // US release has GTAtitles.mpg only. The titles the files have then
+                if ((FrontEndMenuManager.OS_Language == 0x0c || FrontEndMenuManager.OS_Language == 0x07) &&
+                    IntroMovieExists("movies\\GTAtitlesGER.mpg"))
+#else
                 if (FrontEndMenuManager.OS_Language == 0x0c || FrontEndMenuManager.OS_Language == 0x07)
+#endif
                 {
                     CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
                 }

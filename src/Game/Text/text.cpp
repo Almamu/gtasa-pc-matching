@@ -394,6 +394,19 @@ void CText::Load(bool8 bKeepMissionText)
 
     s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
+#if defined(GTA_FIXES)
+    // PC reads the language's GXT without checking it opened: a language whose file isn't in text\ crashes in the
+    // first read of the null FILE. The US release has american.gxt and spanish.gxt only, so a gta_sa.set saved by a
+    // European copy in French, German or Italian crashes it at start. English then, and m_PrefsLanguage with it, so
+    // LoadMissionText, the menu and CLocalisation follow the text in use (and gta_sa.set saves it)
+    if (!FileId && FrontEndMenuManager.m_PrefsLanguage != LANGUAGE_ENGLISH)
+    {
+        FrontEndMenuManager.m_PrefsLanguage = LANGUAGE_ENGLISH;
+        sprintf(Filename, "AMERICAN.GXT");
+        FileId = CFileMgr::OpenFile(Filename, "rb");
+    }
+#endif
+
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
 
