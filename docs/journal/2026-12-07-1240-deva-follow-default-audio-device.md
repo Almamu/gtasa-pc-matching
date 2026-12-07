@@ -1,4 +1,4 @@
-# 2026-12-07: the sound follows a new default audio device on Windows (devA, #4427)
+# 2026-12-07: the sound follows a new default audio device on Windows and macOS (devA, #4427)
 
 **Done.** A headset plugged in becomes the default output. devA checked where the game's sound goes then.
 
@@ -12,11 +12,14 @@
   plugged in, the sound stays on the speakers) until that one goes away (#5500 then reopens on the default). PC's
   DirectSound follows the default since Windows 7 (Microsoft's "Automatic Stream Routing" page: high-level APIs move
   the stream; WASAPI clients must do it themselves, or activate through `DEVINTERFACE_AUDIO_RENDER` since 1607).
+- **macOS** (read in 1.25.2's `alc/backends/coreaudio.cpp`): the same. With no name it reads the default output's
+  device id and binds a HAL output unit to it (`kAudioOutputUnitProperty_CurrentDevice`); its device helper only
+  raises the default-changed event. A macOS app on the default output unit follows the new default.
 
 **Fixed** (port code, `port/linux/audio/dsound_openal.cpp`): the game's device listens for the default playback device
 change (`alcEventControlSOFT`, `alcEventCallbackSOFT`, OpenAL Soft 1.24; declared in the file for older headers), and
 the watcher reopens it on the new default (`alcReopenDeviceSOFT`): the sources play on, and the silent clock covers the
-new output's start. On by default on Windows only; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere, `0` off.
+new output's start. On by default on Windows and macOS; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere, `0` off.
 
 **Checked** on Linux with `GTASA_PORT_AUDIO_FOLLOW=1` (x86-64, OpenAL Soft 1.24.3 has PulseAudio's default-change
 events since 1.24.2): radio in a car, `set-default-sink` to sinkB and back. Both events reopened the device on the new
@@ -24,5 +27,5 @@ default ("now on sinkB", "now on sinkA"), the stream on that sink; the first wit
 silence while the null sink started, the track running on through it (play time smooth). 30 fps, no hang. The Windows
 exes build it in CI's gates; it wasn't run on Windows or under Wine.
 
-**Decided.** Off by default where the sound server follows the default itself (Linux; macOS's CoreAudio default output
-unit follows too), because a reopen costs a start-up gap the server's move doesn't.
+**Decided.** Off by default where the sound server follows the default itself (Linux), because a reopen costs a
+start-up gap the server's move doesn't.

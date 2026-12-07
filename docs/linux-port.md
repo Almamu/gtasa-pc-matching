@@ -1056,10 +1056,11 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   server moves the game's stream to it (PulseAudio does, OpenAL Soft opening the default without
   `PA_STREAM_DONT_MOVE`; measured: the stream follows `pactl set-default-sink` both ways, without a gap). On Windows,
   PC's DirectSound follows it (Windows 7's automatic stream routing), but OpenAL Soft's WASAPI backend stays on the
-  device it opened: its `OnDefaultDeviceChanged` only notes the new default and sends an event. So the game's device
-  listens for `ALC_SOFT_system_events`' default-device change (OpenAL Soft 1.24) and the watcher reopens it on the new
-  default output (`alcReopenDeviceSOFT`; the sources play on, the silent clock covering the new output's start). On by
-  default on Windows only; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere (`0` off on Windows). On Linux it costs
+  device it opened: its `OnDefaultDeviceChanged` only notes the new default and sends an event. Its CoreAudio backend
+  (macOS) does the same: it binds a HAL output unit to the default's device id at open. So the game's device listens
+  for `ALC_SOFT_system_events`' default-device change (OpenAL Soft 1.24) and the watcher reopens it on the new default
+  output (`alcReopenDeviceSOFT`; the sources play on, the silent clock covering the new output's start). On by default
+  on Windows and macOS; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere, `0` off. On Linux it costs
   a gap the server's own move doesn't: measured with it on, the stream followed `set-default-sink` each time, the
   second time with 1.9 s of silence while the null sink started (the track ran on).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS

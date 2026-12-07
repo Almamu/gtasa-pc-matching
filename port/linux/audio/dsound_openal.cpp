@@ -48,10 +48,10 @@
 // made). The game's device now opens without one: its buffers keep their memory and play silently, EAX takes its
 // properties, and the watcher opens the default output once one appears, then gives every buffer its source.
 //
-// The default device changing (#4427, devA): OpenAL Soft's WASAPI backend stays on the device it opened when Windows'
-// default output changes (a headset plugged in), where PC's DirectSound follows it. With ALC_SOFT_system_events (1.24)
-// the watcher reopens the device on the new default. Linux's sound servers move the stream themselves, so there it's
-// off unless GTASA_PORT_AUDIO_FOLLOW=1 (0 turns it off on Windows).
+// The default device changing (#4427, devA): OpenAL Soft's WASAPI and CoreAudio backends stay on the device they
+// opened when the default output changes (a headset plugged in), where PC's DirectSound follows it. With
+// ALC_SOFT_system_events (1.24) the watcher reopens the device on the new default. Linux's sound servers move the
+// stream themselves, so there it's off unless GTASA_PORT_AUDIO_FOLLOW=1 (0 turns it off on Windows and macOS).
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -1310,7 +1310,7 @@ class Device : public IDirectSound8
         const char *setting = getenv("GTASA_PORT_AUDIO_FOLLOW");
         if (setting && *setting)
             return setting[0] != '0';
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__APPLE__)
         return true;
 #else
         return false;
