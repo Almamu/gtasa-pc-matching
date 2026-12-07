@@ -74,10 +74,12 @@ void MakeFolders(const std::string &path)
 }
 
 // A folder's path as the game may keep it: as it is when it's short enough, else /proc/self/fd/<n> of the folder
-// opened once (and kept open: the game may chdir to it any time)
+// opened once (and kept open: the game may chdir to it any time). A folder with a backslash in its path is given so
+// too, whatever its length (#4427, pathA): the game joins names with backslashes, and ResolvePath takes every one as
+// a separator, so "/home/me/a\\b" + "\\GTASAsf1.b" was looked for in /home/me/a/b
 std::string GamePath(const std::string &folder)
 {
-    if (folder.size() <= kGamePathLimit)
+    if (folder.size() <= kGamePathLimit && folder.find('\\') == std::string::npos)
         return folder;
     static std::map<std::string, std::string> aliases;
     std::map<std::string, std::string>::const_iterator found = aliases.find(folder);
@@ -275,7 +277,8 @@ bool PortSelectDataDirectory(int *argc, char **argv)
         source = "GTASA_DATA";
     }
     if (given && *given) {
-        if (chdir(ResolvePath(given).c_str()) != 0) {
+        // the folder as given first, a Linux path (a backslash in it is a name's), then as the game's paths are found
+        if (chdir(given) != 0 && chdir(ResolvePath(given).c_str()) != 0) {
             fprintf(stderr, "gta_sa: can't open the data folder %s (%s): %s\n", given, source, strerror(errno));
             return false;
         }

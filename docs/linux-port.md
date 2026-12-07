@@ -1279,6 +1279,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
+- **The user's own names** (#4427, pathA). `ResolvePath` takes a component that's on disk as it's spelled as it is,
+  before Win32's rules (a name's trailing spaces and dots dropped) and the match without case, which are for the
+  game's names: a user or data folder named `Games.` or `Saves ` was cut to a name that isn't there, and `Saves` beside
+  `saves` was whichever came first in the listing, so new saves, photos and the user tracks' files failed or went to
+  the other folder. A user or data folder with a backslash in its path is given to the game as `/proc/self/fd/<n>`, as
+  a long one is (the game joins names with backslashes, each one a separator to `ResolvePath`), and `--data` and
+  `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
+  spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
+  through as they are.
 
 ### Languages
 
