@@ -51,6 +51,12 @@ script works, where PC's system code page turned letters outside it into '?'.
 Studio 2019 to 2026), configuration Normal, Win32 or x64: the game built by Visual Studio's own compiler with the same
 libraries, D3D9 only ([ide/README.md](ide/README.md)).
 
+**Windows: the user files.** Saves, `gta_sa.set`, `stats.html`, the gallery and `User Tracks/` go in "Documents\GTA San
+Andreas User Files", as PC's. When that can't be made or written (no documents folder, a stale or too long one,
+Controlled folder access), they go in `%LOCALAPPDATA%\GTA San Andreas User Files`, then in the game's `data` folder if
+it can be written; PC used `data` at once, which a game in Program Files can't write without administrator rights. If
+none can be written, the game says so in a message box at start.
+
 `tools/playtest.py` plays a Windows build under wine with scripted keys, and
 `port/linux/tools/side-by-side.py` plays scenes and saves through the scene hook (`port/linux/tools/scene-hook.patch`)
 on the Windows exes and the Linux port.
