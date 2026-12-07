@@ -41,6 +41,12 @@
 // a clock and its output dropped, so cursors, play times and the ends of sounds go on as if heard), and reopens the
 // device on the default output once a second (alcReopenDeviceSOFT, or alcResetDeviceSOFT before OpenAL Soft 1.22),
 // then plays the buffers that are playing again. See docs/linux-port.md#audio-portlinuxaudio.
+//
+// No device at the start (#4427, devA): with no output at all (a headless box, a sound server with no sinks)
+// alcOpenDevice fails, and so did EAXDirectSoundCreate8, which on PC too leaves CAEAudioHardware::Initialise failed and
+// the game crashing at the menu's first sound (CAEFrontendAudioEntity::AddAudioEvent on m_pAudioEventVolumes, never
+// made). The game's device now opens without one: its buffers keep their memory and play silently, EAX takes its
+// properties, and the watcher opens the default output once one appears, then gives every buffer its source.
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -197,6 +203,7 @@ struct ListenerState
     float rolloff;
 } listenerState = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f};
 pthread_mutex_t listenerLock = PTHREAD_MUTEX_INITIALIZER;
+float dopplerFactor = 1.0f;  // OpenAL's, given again to a device that opens late (Device::OpenOutput)
 
 // DirectSound's software 3D on stereo speakers (DS3DALG_DEFAULT, PC's path with no hardware 3D buffers), as
 // measured on real Windows with port/linux/tools/dslevels.cpp (#4735, #4771; docs/linux-port.md, Real Windows
@@ -291,7 +298,8 @@ const float STEREO_SEND_GAIN = 0.7071068f;  // -3 dB
 const float DEFAULT_FOCUS = 0.7f;
 struct Efx
 {
-    bool on;
+    bool on;      // EAX is given to the game (IKsPropertySet)
+    bool opened;  // on, or to be (OpenLater): the reverb's settings are kept
     ALuint slot, effect, filter;
     EFXEAXREVERBPROPERTIES reverb;  // FXSlot0's reverb as EAX last set it
     float focus;                    // the tails' narrowing (Apply): 0 is EAX's full width, 1 one sound in the middle
@@ -314,12 +322,42 @@ struct Efx
         return function != NULL;
     }
 
-    // on the current context, if it has EFX's EAX reverb and EAX isn't turned off
+    // EAX isn't turned off (GTASA_PORT_EAX=0)
+    static bool Wanted()
+    {
+        const char *setting = getenv("GTASA_PORT_EAX");
+        return !(setting && setting[0] == '0');
+    }
+
+    // EAX for a device still to come (no output yet): its properties are taken and kept, and given to EFX when
+    // Open makes the slot
+    void OpenLater()
+    {
+        on = Wanted();
+        opened = on;
+        slot = effect = filter = 0;
+        LoadSettings();
+    }
+
+    void LoadSettings()
+    {
+        focus = DEFAULT_FOCUS;
+        const char *focusSetting = getenv("GTASA_PORT_EAX_FOCUS");
+        if (focusSetting && *focusSetting) {
+            focus = (float)atof(focusSetting);
+            focus = focus < 0.0f ? 0.0f : focus > 1.0f ? 1.0f : focus;
+        }
+        // EAX's start: FXSlot0 holds the generic environment
+        reverb = eaxPresets[0];
+    }
+
+    // on the current context, if it has EFX's EAX reverb and EAX isn't turned off; the reverb EAX was given before
+    // (OpenLater) is kept
     bool Open(ALCdevice *device)
     {
-        on = false;
-        const char *setting = getenv("GTASA_PORT_EAX");
-        if (setting && setting[0] == '0')
+        bool before = opened;
+        on = opened = false;
+        if (!Wanted())
             return false;
         if (!alcIsExtensionPresent(device, "ALC_EXT_EFX") || !Get(GenEffects, "alGenEffects") ||
             !Get(DeleteEffects, "alDeleteEffects") || !Get(Effecti, "alEffecti") || !Get(Effectf, "alEffectf") ||
@@ -338,15 +376,9 @@ struct Efx
             Close();
             return false;
         }
-        on = true;
-        focus = DEFAULT_FOCUS;
-        const char *focusSetting = getenv("GTASA_PORT_EAX_FOCUS");
-        if (focusSetting && *focusSetting) {
-            focus = (float)atof(focusSetting);
-            focus = focus < 0.0f ? 0.0f : focus > 1.0f ? 1.0f : focus;
-        }
-        // EAX's start: FXSlot0 holds the generic environment
-        reverb = eaxPresets[0];
+        on = opened = true;
+        if (!before)
+            LoadSettings();
         Apply();
         return true;
     }
@@ -362,12 +394,14 @@ struct Efx
         if (filter)
             DeleteFilters(1, &filter);
         slot = effect = filter = 0;
-        on = false;
+        on = opened = false;
     }
 
     // the reverb's parameters to the effect, and the effect again to the slot, which copies it
     void Apply()
     {
+        if (!slot)
+            return;
         EFXEAXREVERBPROPERTIES r = reverb;
         // the port's narrowing (#4923): both tails focused towards the front by `focus`, which on stereo speakers
         // brings their two channels together; EAX's presets leave the pans at zero
@@ -401,6 +435,8 @@ struct Efx
     // a source's EAX Room (its send to FXSlot0, in mB): EAX's default 0 sends it at the dry path's level
     void SetSend(ALuint source, LONG room)
     {
+        if (!slot || !source)
+            return;
         float gain = (room >= 0 ? 1.0f : GainFromVolume(room)) * STEREO_SEND_GAIN;
         Filterf(filter, AL_LOWPASS_GAIN, gain);
         Filterf(filter, AL_LOWPASS_GAINHF, 1.0f);
@@ -510,6 +546,9 @@ public:
     }
     HRESULT STDMETHODCALLTYPE SetDopplerFactor(D3DVALUE factor, DWORD)
     {
+        pthread_mutex_lock(&listenerLock);
+        dopplerFactor = factor;
+        pthread_mutex_unlock(&listenerLock);
         alDopplerFactor(factor);
         return DS_OK;
     }
@@ -614,8 +653,11 @@ class Buffer : public IDirectSoundBuffer8
     // stopped since, nor at its end; under lock. And its pitch and the device it plays on, for playing on silently
     bool wantPlaying;
     float pitch;
+    LONG room;  // EAX's Room for a 3D buffer's send (EAXSOURCE_ROOM), given again to a source made late (Attach)
     double silentFrames;  // the part of a frame the silent clock owes it (PlaySilently)
-    ALCdevice *alDevice;
+    ALCdevice *alDevice;  // NULL until it has a source (no output yet)
+    ALenum alFormatGiven;  // OpenAL's format of the buffer's own samples
+    bool listed;
     Buffer *next, *previous;  // the list of buffers (firstBuffer), under buffersLock
 
     void RunFX(unsigned char *samples, ALsizei bytes)
@@ -706,8 +748,8 @@ public:
     Buffer()
         : refs(1), primary(false), caps(0), source(0), alBuffer(0), data(NULL), size(0), sampleRate(0), blockAlign(1),
           volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0),
-          spread(false), panLeft(0.0f), panRight(0.0f), wantPlaying(false), pitch(1.0f), silentFrames(0.0),
-          alDevice(NULL), next(NULL), previous(NULL)
+          spread(false), panLeft(0.0f), panRight(0.0f), wantPlaying(false), pitch(1.0f), room(0), silentFrames(0.0),
+          alDevice(NULL), alFormatGiven(0), listed(false), next(NULL), previous(NULL)
     {
         position[0] = position[1] = position[2] = 0.0f;
         pthread_mutex_init(&lock, NULL);
@@ -716,7 +758,7 @@ public:
 
     ~Buffer()
     {
-        if (alDevice) {
+        if (listed) {
             pthread_mutex_lock(&buffersLock);
             if (previous)
                 previous->next = next;
@@ -762,23 +804,40 @@ public:
         data = (unsigned char *)calloc(1, size);
         if (!data)
             return DSERR_GENERIC;
+        alFormatGiven = alFormat;
+        spread = channels == 1;
+        if (spread) {
+            if (caps & DSBCAPS_CTRL3D)
+                PanGains(position, panLeft, panRight);
+            else
+                panLeft = panRight = 1.0f;
+        }
 
+        // the source now, or when the device comes (Device::Watch: no output yet)
+        pthread_mutex_lock(&buffersLock);
+        HRESULT result = alcGetCurrentContext() ? Attach() : DS_OK;
+        if (SUCCEEDED(result)) {
+            next = firstBuffer;
+            if (next)
+                next->previous = this;
+            firstBuffer = this;
+            listed = true;
+        }
+        pthread_mutex_unlock(&buffersLock);
+        return result;
+    }
+
+    // the buffer's OpenAL source on the current context, with the volume, pitch and EAX send it was given
+    HRESULT Attach()
+    {
         alGetError();
         alGenSources(1, &source);
         if (alGetError() != AL_NO_ERROR) {
             source = 0;
             return DSERR_GENERIC;
         }
-        spread = channels == 1;
-        if (spread) {
-            alFormat = AL_FORMAT_STEREO_FLOAT32;
-            if (caps & DSBCAPS_CTRL3D)
-                PanGains(position, panLeft, panRight);
-            else
-                panLeft = panRight = 1.0f;
-        }
         alGenBuffers(1, &alBuffer);
-        pAlBufferCallbackSOFT(alBuffer, alFormat, sampleRate, Callback, this);
+        pAlBufferCallbackSOFT(alBuffer, spread ? AL_FORMAT_STEREO_FLOAT32 : alFormatGiven, sampleRate, Callback, this);
         alSourcei(source, AL_BUFFER, alBuffer);
         if (alGetError() != AL_NO_ERROR)
             return DSERR_GENERIC;
@@ -790,17 +849,29 @@ public:
         alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
         // with EAX, a 3D buffer sends to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX)
         if ((caps & DSBCAPS_CTRL3D) && efx.on)
-            efx.SetSend(source, 0);
-        alSourcef(source, AL_GAIN, 1.0f);
-
+            efx.SetSend(source, room);
+        alSourcef(source, AL_GAIN, GainFromVolume(volume));
+        alSourcef(source, AL_PITCH, pitch);
         alDevice = alcGetContextsDevice(alcGetCurrentContext());
-        pthread_mutex_lock(&buffersLock);
-        next = firstBuffer;
-        if (next)
-            next->previous = this;
-        firstBuffer = this;
-        pthread_mutex_unlock(&buffersLock);
         return DS_OK;
+    }
+
+    // a buffer made before there was a device (Device::Watch): its source, and playing if it is
+    bool AttachLate()
+    {
+        if (source)
+            return true;
+        if (FAILED(Attach()))
+            return false;
+        PlayAgain();
+        return true;
+    }
+
+    // EAX's Room for the buffer's send (PropertySet)
+    void SetRoom(LONG value)
+    {
+        room = value;
+        efx.SetSend(source, room);
     }
 
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID iid, void **object)
@@ -845,16 +916,18 @@ public:
     HRESULT STDMETHODCALLTYPE GetStatus(LPDWORD status)
     {
         *status = 0;
-        if (!source)
+        if (primary)
             return DS_OK;
         ALint state = AL_STOPPED;
-        alGetSourcei(source, AL_SOURCE_STATE, &state);
-        // on a lost device OpenAL has stopped every source, but the buffer plays on silently (Device::Watch)
+        if (source)
+            alGetSourcei(source, AL_SOURCE_STATE, &state);
+        // on a lost device OpenAL has stopped every source, and with no device yet there is none, but the buffer
+        // plays on silently (Device::Watch)
         if (state != AL_PLAYING) {
             pthread_mutex_lock(&lock);
             bool playing = wantPlaying;
             pthread_mutex_unlock(&lock);
-            if (playing && DeviceLost(alDevice))
+            if (playing && (!source || DeviceLost(alDevice)))
                 state = AL_PLAYING;
         }
         if (state == AL_PLAYING) {
@@ -889,11 +962,14 @@ public:
     // plays on from the cursor (a stopped buffer keeps its place, as DirectSound's does)
     HRESULT STDMETHODCALLTYPE Play(DWORD, DWORD, DWORD flags)
     {
-        if (!source)
+        if (primary)
             return DSERR_INVALIDPARAM;
         ALint state = AL_STOPPED;
-        alGetSourcei(source, AL_SOURCE_STATE, &state);
+        if (source)
+            alGetSourcei(source, AL_SOURCE_STATE, &state);
         pthread_mutex_lock(&lock);
+        if (!source && wantPlaying)
+            state = AL_PLAYING;  // no device yet: playing silently
         looping = (flags & DSBPLAY_LOOPING) != 0;
         wantPlaying = true;
         if (state != AL_PLAYING) {
@@ -903,7 +979,7 @@ public:
                 PanGains(position, panLeft, panRight);
         }
         pthread_mutex_unlock(&lock);
-        if (state != AL_PLAYING)
+        if (state != AL_PLAYING && source)
             alSourcePlay(source);
         return DS_OK;
     }
@@ -930,11 +1006,12 @@ public:
     }
     HRESULT STDMETHODCALLTYPE SetFrequency(DWORD frequency)
     {
-        if (source && sampleRate) {
+        if (sampleRate) {
             pthread_mutex_lock(&lock);
             pitch = frequency ? (float)frequency / (float)sampleRate : 1.0f;
             pthread_mutex_unlock(&lock);
-            alSourcef(source, AL_PITCH, pitch);
+            if (source)
+                alSourcef(source, AL_PITCH, pitch);
         }
         return DS_OK;
     }
@@ -959,9 +1036,9 @@ public:
     {
         if (primary || !(caps & DSBCAPS_CTRLFX) || count > MAX_FX || (count && !effects) || bits != 16)
             return DSERR_INVALIDPARAM;
-        ALint state = AL_STOPPED;
-        alGetSourcei(source, AL_SOURCE_STATE, &state);
-        if (state == AL_PLAYING)
+        DWORD status = 0;
+        GetStatus(&status);
+        if (status & DSBSTATUS_PLAYING)
             return DSERR_INVALIDCALL;
         for (DWORD i = 0; i < count; i++) {
             if (effects[i].guidDSFXClass != GUID_DSFX_STANDARD_PARAMEQ) {
@@ -1164,7 +1241,7 @@ public:
             LONG room = *(const LONG *)data;
             if (room < -10000 || room > 1000)
                 return E_INVALIDARG;
-            efx.SetSend(owner->Source(), room);
+            owner->SetRoom(room);
             return DS_OK;
         }
         return E_NOTIMPL;
@@ -1199,6 +1276,7 @@ class Device : public IDirectSound8
     ALCdevice *device;
     ALCcontext *context;
     bool eax;  // this device has EAX on EFX (the game's, not the movies')
+    bool withEax;  // the game's device
     ALCint attributes[10];  // the context's, for a reopen
     // the watcher (Watch): a lost device's buffers played on silently and the device reopened
     WatchThread watcher;
@@ -1269,6 +1347,28 @@ class Device : public IDirectSound8
             double now = Seconds();
             double elapsed = now - last;
             last = now;
+            if (!device) {
+                // no output yet: the buffers play silently, and the default output is opened once there is one
+                ForEachBuffer(PlaySilently, elapsed, scratch);
+                if (now - lastTry < REOPEN_MS / 1000.0)
+                    continue;
+                lastTry = now;
+                if (!OpenOutput(false))
+                    continue;
+                // its context is current: a buffer made from here gets its source at once (Buffer::Create), and
+                // those made before get theirs here
+                int attached = 0, failed = 0;
+                pthread_mutex_lock(&buffersLock);
+                for (Buffer *buffer = firstBuffer; buffer; buffer = buffer->Next())
+                    buffer->AttachLate() ? attached++ : failed++;
+                pthread_mutex_unlock(&buffersLock);
+                resuming = true;
+                reopenedAt = Seconds();
+                clockAtReopen = MixerClock();
+                fprintf(stderr, "gta_sa: an audio device is there: %s (%d buffers%s)\n",
+                        alcGetString(device, ALC_ALL_DEVICES_SPECIFIER), attached, failed ? ", some failed" : "");
+                continue;
+            }
             if (DeviceLost(device)) {
                 if (!lost) {
                     fprintf(stderr, "gta_sa: the audio device is gone: the sound goes on silently until there is "
@@ -1306,7 +1406,7 @@ class Device : public IDirectSound8
 
 public:
     Device()
-        : refs(1), device(NULL), context(NULL), eax(false), watching(false), quit(0), ReopenDevice(NULL),
+        : refs(1), device(NULL), context(NULL), eax(false), withEax(false), watching(false), quit(0), ReopenDevice(NULL),
           ResetDevice(NULL), GetInteger64(NULL)
     {
     }
@@ -1329,9 +1429,28 @@ public:
     {
         traceAudio = getenv("GTASA_PORT_TRACE") != NULL;
         clock_gettime(CLOCK_MONOTONIC, &deviceOpened);
-        device = alcOpenDevice(NULL);
-        if (!device) {
-            fprintf(stderr, "gta_sa: no OpenAL device: no sound\n");
+        this->withEax = withEax;
+        if (!OpenOutput(true)) {
+            // the movies' device fails, and they play without sound; the game's opens without an output, as
+            // the watcher opens one once there is one (Watch)
+            if (!withEax || device)
+                return false;
+            fprintf(stderr, "gta_sa: no audio device: the game starts silently and plays on the first output\n");
+            efx.OpenLater();
+            eax = efx.on;
+        }
+        StartWatchThread(&watcher, WatchMain, this);
+        watching = true;
+        return true;
+    }
+
+    // the default output and the device's context, current; `first`: the game's start, which reports a failure
+    bool OpenOutput(bool first)
+    {
+        ALCdevice *opened = alcOpenDevice(NULL);
+        if (!opened) {
+            if (first)
+                fprintf(stderr, "gta_sa: no OpenAL device: no sound\n");
             return false;
         }
         // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)), plain stereo and no HRTF (the 3D
@@ -1341,43 +1460,52 @@ public:
         attributes[n++] = 48000;
         attributes[n++] = ALC_HRTF_SOFT;
         attributes[n++] = ALC_FALSE;
-        if (alcIsExtensionPresent(device, "ALC_SOFT_output_mode")) {
+        if (alcIsExtensionPresent(opened, "ALC_SOFT_output_mode")) {
             attributes[n++] = ALC_OUTPUT_MODE_SOFT;
             attributes[n++] = ALC_STEREO_BASIC_SOFT;
         }
         // EAX's sources send to one slot, FXSlot0
-        if (withEax && alcIsExtensionPresent(device, "ALC_EXT_EFX")) {
+        if (withEax && alcIsExtensionPresent(opened, "ALC_EXT_EFX")) {
             attributes[n++] = ALC_MAX_AUXILIARY_SENDS;
             attributes[n++] = 1;
         }
         attributes[n] = 0;
-        context = alcCreateContext(device, attributes);
-        if (!context || !alcMakeContextCurrent(context)) {
+        // a device opened at the start is kept even when it fails below (the game then has no sound, as before);
+        // a late one is closed again
+        if (first)
+            device = opened;
+        ALCcontext *made = alcCreateContext(opened, attributes);
+        if (!made || !alcMakeContextCurrent(made)) {
             fprintf(stderr, "gta_sa: no OpenAL context: no sound\n");
-            return false;
+            return CloseLate(opened, made, first);
         }
+        if (first)
+            context = made;
         if (!alIsExtensionPresent("AL_SOFT_callback_buffer") ||
             !(pAlBufferCallbackSOFT = (LPALBUFFERCALLBACKSOFT)alGetProcAddress("alBufferCallbackSOFT"))) {
             fprintf(stderr, "gta_sa: OpenAL has no AL_SOFT_callback_buffer (OpenAL Soft 1.21 or later): no sound\n");
-            return false;
+            return CloseLate(opened, made, first);
         }
         // the mono buffers' stereo floats (Buffer::Spread)
         if (!alIsExtensionPresent("AL_EXT_FLOAT32")) {
             fprintf(stderr, "gta_sa: OpenAL has no AL_EXT_FLOAT32: no sound\n");
-            return false;
+            return CloseLate(opened, made, first);
         }
         alListenerf(AL_GAIN, 1.0f);
+        pthread_mutex_lock(&listenerLock);
+        alDopplerFactor(dopplerFactor);
+        pthread_mutex_unlock(&listenerLock);
         if (withEax)
-            eax = efx.Open(device);
+            eax = efx.Open(opened);
         // a lost device (ALC_EXT_disconnect, which OpenAL Soft always has) is watched for and reopened
-        if (alcIsExtensionPresent(device, "ALC_SOFT_reopen_device"))
-            ReopenDevice = (ReopenDeviceFunction)alcGetProcAddress(device, "alcReopenDeviceSOFT");
-        if (alcIsExtensionPresent(device, "ALC_SOFT_HRTF"))
-            ResetDevice = (ResetDeviceFunction)alcGetProcAddress(device, "alcResetDeviceSOFT");
-        if (alcIsExtensionPresent(device, "ALC_SOFT_device_clock"))
-            GetInteger64 = (LPALCGETINTEGER64VSOFT)alcGetProcAddress(device, "alcGetInteger64vSOFT");
-        StartWatchThread(&watcher, WatchMain, this);
-        watching = true;
+        if (alcIsExtensionPresent(opened, "ALC_SOFT_reopen_device"))
+            ReopenDevice = (ReopenDeviceFunction)alcGetProcAddress(opened, "alcReopenDeviceSOFT");
+        if (alcIsExtensionPresent(opened, "ALC_SOFT_HRTF"))
+            ResetDevice = (ResetDeviceFunction)alcGetProcAddress(opened, "alcResetDeviceSOFT");
+        if (alcIsExtensionPresent(opened, "ALC_SOFT_device_clock"))
+            GetInteger64 = (LPALCGETINTEGER64VSOFT)alcGetProcAddress(opened, "alcGetInteger64vSOFT");
+        device = opened;
+        context = made;
         if (traceAudio) {
             ALCint frequency = 0;
             alcGetIntegerv(device, ALC_FREQUENCY, 1, &frequency);
@@ -1386,6 +1514,17 @@ public:
                     eax ? "EAX on EFX" : "no EAX");
         }
         return true;
+    }
+
+    static bool CloseLate(ALCdevice *opened, ALCcontext *made, bool first)
+    {
+        if (!first) {
+            alcMakeContextCurrent(NULL);
+            if (made)
+                alcDestroyContext(made);
+            alcCloseDevice(opened);
+        }
+        return false;
     }
 
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID, void **object)
