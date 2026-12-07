@@ -25,6 +25,12 @@ const char *PortCacheDirectory();
 // The same folder as the game keeps it (InitUserDirectories): /proc/self/fd/<n> (macOS: a /tmp symlink) if its path is
 // too long for the game's buffers
 const char *PortGameUserDirectory();
+// The working directory the game was started in, before PortSelectDataDirectory changed to the data folder (#4427,
+// roA): the test variables' files with a relative name ($GTASA_PORT_SCREENSHOT, $GTASA_PORT_VULKAN_SHADER_LOG,
+// $GTASA_PORT_SELECT_SHOT) are its, as a command's are, not the data folder's, which may be read-only
+const char *PortStartDirectory();
+// A file named by the user, as a path from PortStartDirectory if it's relative
+std::string PortStartPath(const char *name);
 
 // ---- $GTASA_PORT_RATE's counters: what the main thread waited on, in nanoseconds since the start, for the rate
 // trace's long frames (osw_linux.cpp, #4681). Counted only while portRateTrace is set ----
