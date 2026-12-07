@@ -115,7 +115,14 @@ PortVideoMode modes[MAX_MODES];
 int numModes = -1;
 int currentMode;
 
-std::map<RwRaster *, RwUInt8 *> rasterMemory;
+// each raster's pixels. Made on first use and never destroyed: when the game ends by exit() with RenderWare still open
+// (Xlib's exit(1) when the X server goes), static destructors that run after this unit's destroy rasters through here
+// (CRealTimeShadowManager's cameras), and a destroyed map crashed them (#4427)
+std::map<RwRaster *, RwUInt8 *> &RasterMemory()
+{
+    static std::map<RwRaster *, RwUInt8 *> *memory = new std::map<RwRaster *, RwUInt8 *>;
+    return *memory;
+}
 
 void ListModes()
 {
@@ -158,17 +165,18 @@ RwBool RasterCreate(void *, void *rasterIn, RwInt32 flags)
     }
     raster->stride = raster->width * (raster->depth / 8);
     if (!(flags & rwRASTERDONTALLOCATE) && raster->width > 0 && raster->height > 0)
-        rasterMemory[raster] = (RwUInt8 *)calloc((size_t)raster->stride * raster->height, 1);
+        RasterMemory()[raster] = (RwUInt8 *)calloc((size_t)raster->stride * raster->height, 1);
     return TRUE;
 }
 
 RwBool RasterDestroy(void *, void *rasterIn, RwInt32)
 {
     RwRaster *raster = (RwRaster *)rasterIn;
-    std::map<RwRaster *, RwUInt8 *>::iterator found = rasterMemory.find(raster);
-    if (found != rasterMemory.end()) {
+    std::map<RwRaster *, RwUInt8 *> &memory = RasterMemory();
+    std::map<RwRaster *, RwUInt8 *>::iterator found = memory.find(raster);
+    if (found != memory.end()) {
         free(found->second);
-        rasterMemory.erase(found);
+        memory.erase(found);
     }
     return TRUE;
 }
@@ -176,7 +184,7 @@ RwBool RasterDestroy(void *, void *rasterIn, RwInt32)
 RwBool RasterLock(void *pixelsOut, void *rasterIn, RwInt32)
 {
     RwRaster *raster = (RwRaster *)rasterIn;
-    RwUInt8 *&memory = rasterMemory[raster];
+    RwUInt8 *&memory = RasterMemory()[raster];
     if (!memory) {
         size_t stride = raster->stride ? raster->stride : 4;
         memory = (RwUInt8 *)calloc(stride * (raster->height ? raster->height : 1), 1);
