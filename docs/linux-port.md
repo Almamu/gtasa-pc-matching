@@ -1052,6 +1052,16 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
   lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
   (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
+- **The default output changing** (#4427, devA): a headset plugged in makes it the default output. On Linux the sound
+  server moves the game's stream to it (PulseAudio does, OpenAL Soft opening the default without
+  `PA_STREAM_DONT_MOVE`; measured: the stream follows `pactl set-default-sink` both ways, without a gap). On Windows,
+  PC's DirectSound follows it (Windows 7's automatic stream routing), but OpenAL Soft's WASAPI backend stays on the
+  device it opened: its `OnDefaultDeviceChanged` only notes the new default and sends an event. So the game's device
+  listens for `ALC_SOFT_system_events`' default-device change (OpenAL Soft 1.24) and the watcher reopens it on the new
+  default output (`alcReopenDeviceSOFT`; the sources play on, the silent clock covering the new output's start). On by
+  default on Windows only; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere (`0` off on Windows). On Linux it costs
+  a gap the server's own move doesn't: measured with it on, the stream followed `set-default-sink` each time, the
+  second time with 1.9 s of silence while the null sink started (the track ran on).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
