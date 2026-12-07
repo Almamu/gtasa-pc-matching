@@ -5793,6 +5793,9 @@ void CVehicle::RemoveWinch()
 void CVehicle::ReleasePickedUpEntityWithWinch()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
@@ -5801,24 +5804,36 @@ void CVehicle::ReleasePickedUpEntityWithWinch()
 void CVehicle::PickUpEntityWithWinch(CEntity *pToBePickedUp)
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
     CRopes::aRopes[RopeIndex].PickUpObject(pToBePickedUp);
 }
 
 CPhysical *CVehicle::QueryPickedUpEntityWithWinch()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return NULL;
     return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
 }
 
 float CVehicle::GetRopeHeightForHeli()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return 0.0f;
     return CRopes::aRopes[RopeIndex].m_fWinchHeight;
 }
 
 void CVehicle::SetRopeHeightForHeli(float RopeHeight)
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
     CRopes::aRopes[RopeIndex].m_fWinchHeight = RopeHeight;
 }
 
