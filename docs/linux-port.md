@@ -1030,6 +1030,25 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
 - Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
   stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
+  off, the sound server's last sink removed), OpenAL Soft disconnects the device (`ALC_CONNECTED` false) and stops
+  every source. Until devA the port stayed so: silent until the game was restarted, even once the output was back,
+  and the stream's track stood still (the radio, the cutscene's and the ambience's play times froze; the streaming
+  channel sat in `STREAM_STATUS_STARTING`). No hang, no crash, no CPU spin: the game ran on at 30 fps. Now
+  `Device::Watch`, a thread of the device's, checks `ALC_CONNECTED` every 20 ms; while the device is lost it plays
+  each buffer silently (its callback run on the clock at its rate and pitch, the output dropped, so cursors, loops,
+  the ends of sounds and the stream's refills and play times go on as heard), and `GetStatus` reports a buffer
+  played and not stopped as playing, as DirectSound's software buffers do. Once a second it reopens the device on the
+  default output (`alcReopenDeviceSOFT`, OpenAL Soft 1.22 or later; `alcResetDeviceSOFT`, which tries to reconnect
+  since 1.20, before that), then plays the buffers that are playing again, and the silent clock runs until the new
+  output's mixer starts (`ALC_DEVICE_CLOCK_SOFT` moves: about 1.5 s on a fresh PulseAudio null sink). Measured on the
+  x86-64 port with OpenAL Soft 1.24.3 on a private PulseAudio of null sinks, fpsF's save, `pactl` removing every
+  sink for 10 to 20 s and loading one back: in a car with the radio, mid-cutscene (SWEET1's), with the safehouse's
+  ambience and in the menu, the device is reopened within a second of the sink, and the sound plays again from where
+  the track would have been once the output starts (1.7 to 1.9 s on a fresh null sink).
+  With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
+  lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
+  (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
@@ -1098,6 +1117,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 - **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
   translated as `gtaTranslateKey` translates Windows' virtual keys (the shift keys through `gtaTranslateShiftKey`).
   SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
+  A key's code is its unshifted character in the layout, as `MapVirtualKeyA` gives it to PC (a letter in capitals):
+  AZERTY's Z key is `Z` and its number row `& é " ' ( - è _ ç à`, which PC's French defaults bind (`é`, the 2 key, to
+  the sub-missions). SDL 3's default gives that row as digits, so the port asks it (`SDL_KEYCODE_OPTIONS`) for only
+  its other default, Latin letters on a non-Latin layout; classic SDL 2 gives digits there. A number-row key whose
+  character is past Latin-1 (Czech's, Lithuanian's) is its digit, where it would have no code at all (#4427).
 - **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
   `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
   buttons from SDL's relative motion. The wheel turns as the device does, positive away from the player, as

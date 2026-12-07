@@ -33,6 +33,14 @@
 // so that EAX's reverb plays on any card and on 64-bit Windows, where there is no EAX.DLL. There it's compiled against
 // the SDK's own dsound.h, as the game is, so each interface has every one of its methods: those PC never calls are
 // refused (DSERR_UNSUPPORTED), and the few POSIX calls here are on Win32's (the shims below).
+//
+// A lost device (#4427, devA): when the output goes away (a USB or Bluetooth headset unplugged, HDMI off, the sound
+// server's last sink removed), OpenAL Soft disconnects the device (ALC_EXT_disconnect) and stops every source, and
+// until then the port stayed disconnected for good: no sound until the game was restarted, and the stream's play time
+// stood still. Device::Watch now notices it, plays every buffer on silently at its rate (each one's callback is run on
+// a clock and its output dropped, so cursors, play times and the ends of sounds go on as if heard), and reopens the
+// device on the default output once a second (alcReopenDeviceSOFT, or alcResetDeviceSOFT before OpenAL Soft 1.22),
+// then plays the buffers that are playing again. See docs/linux-port.md#audio-portlinuxaudio.
 #if defined(_WIN32)
 #include <windows.h>
 #endif
@@ -86,13 +94,54 @@ static inline int clock_gettime(int, struct timespec *now)
     now->tv_nsec = (long)(counter.QuadPart % frequency.QuadPart * 1000000000 / frequency.QuadPart);
     return 0;
 }
+// a thread as pthread_create's: Win32's runs a WINAPI function, which calls the POSIX-shaped one
+typedef HANDLE WatchThread;
+struct WatchStart
+{
+    void *(*function)(void *);
+    void *argument;
+};
+static DWORD WINAPI WatchThreadMain(LPVOID start)
+{
+    WatchStart call = *(WatchStart *)start;
+    free(start);
+    call.function(call.argument);
+    return 0;
+}
+static inline void StartWatchThread(WatchThread *thread, void *(*function)(void *), void *argument)
+{
+    WatchStart *start = (WatchStart *)malloc(sizeof(WatchStart));
+    start->function = function;
+    start->argument = argument;
+    *thread = CreateThread(NULL, 0, WatchThreadMain, start, 0, NULL);
+}
+static inline void JoinWatchThread(WatchThread thread)
+{
+    WaitForSingleObject(thread, INFINITE);
+    CloseHandle(thread);
+}
+static inline void SleepMs(int ms) { Sleep(ms); }
 #if !defined(__clang__)
 // MSVC's; clang has gcc's atomics as builtins, which can't be redeclared (modern.py --link --x64, #4835)
 #define __ATOMIC_ACQ_REL 4
 static inline LONG __atomic_add_fetch(volatile LONG *value, LONG add, int) { return InterlockedExchangeAdd(value, add) + add; }
 static inline LONG __atomic_sub_fetch(volatile LONG *value, LONG sub, int) { return InterlockedExchangeAdd(value, -sub) - sub; }
 #endif
+#else
+typedef pthread_t WatchThread;
+static inline void StartWatchThread(WatchThread *thread, void *(*function)(void *), void *argument)
+{
+    pthread_create(thread, NULL, function, argument);
+}
+static inline void JoinWatchThread(WatchThread thread) { pthread_join(thread, NULL); }
+static inline void SleepMs(int ms)
+{
+    struct timespec wait = {0, ms * 1000000L};
+    nanosleep(&wait, NULL);
+}
+#endif
 
+#if defined(_WIN32)
 // the GUIDs: the game defines them (dsound.h's in conversations.cpp, eax.h's in AEAudioChannel.cpp, each under
 // initguid.h), and the SDK's dsound.h declares its own; eax.h's are declared here
 extern "C" {
@@ -483,6 +532,26 @@ public:
 
 class Buffer;
 
+// every secondary buffer, so that a lost device's watcher (Device::Watch) can play them on silently and start them
+// again on the reopened device. Taken before a buffer's own lock, never after it
+pthread_mutex_t buffersLock = PTHREAD_MUTEX_INITIALIZER;
+Buffer *firstBuffer;
+
+// OpenAL Soft's ALC_SOFT_reopen_device (1.22) and ALC_SOFT_HRTF's reset (which tries to reconnect a lost device since
+// 1.20), declared here as the headers of 1.21 have no reopen
+typedef ALCboolean(ALC_APIENTRY *ReopenDeviceFunction)(ALCdevice *, const ALCchar *, const ALCint *);
+typedef ALCboolean(ALC_APIENTRY *ResetDeviceFunction)(ALCdevice *, const ALCint *);
+
+// ALC_EXT_disconnect: the device has gone (its sources are stopped)
+bool DeviceLost(ALCdevice *device)
+{
+    if (!device)
+        return false;
+    ALCint connected = ALC_TRUE;
+    alcGetIntegerv(device, ALC_CONNECTED, 1, &connected);
+    return connected == ALC_FALSE;
+}
+
 // the 3D side of a buffer (QueryInterface's IID_IDirectSound3DBuffer): its references are the buffer's
 class Buffer3D : public IDirectSound3DBuffer
 {
@@ -541,6 +610,13 @@ class Buffer : public IDirectSoundBuffer8
     bool spread;
     float position[3];
     float panLeft, panRight;  // the gains the last block ended at (OpenAL's mixer thread)
+    // what DirectSound would say of the buffer when OpenAL can't (a lost device stops every source): played and not
+    // stopped since, nor at its end; under lock. And its pitch and the device it plays on, for playing on silently
+    bool wantPlaying;
+    float pitch;
+    double silentFrames;  // the part of a frame the silent clock owes it (PlaySilently)
+    ALCdevice *alDevice;
+    Buffer *next, *previous;  // the list of buffers (firstBuffer), under buffersLock
 
     void RunFX(unsigned char *samples, ALsizei bytes)
     {
@@ -583,6 +659,8 @@ class Buffer : public IDirectSoundBuffer8
             position = 0;
         }
         buffer->cursor = position;
+        if (buffer->ended)
+            buffer->wantPlaying = false;
         if (buffer->fxCount)
             buffer->RunFX(to, given);
         return given;
@@ -628,7 +706,8 @@ public:
     Buffer()
         : refs(1), primary(false), caps(0), source(0), alBuffer(0), data(NULL), size(0), sampleRate(0), blockAlign(1),
           volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0),
-          spread(false), panLeft(0.0f), panRight(0.0f)
+          spread(false), panLeft(0.0f), panRight(0.0f), wantPlaying(false), pitch(1.0f), silentFrames(0.0),
+          alDevice(NULL), next(NULL), previous(NULL)
     {
         position[0] = position[1] = position[2] = 0.0f;
         pthread_mutex_init(&lock, NULL);
@@ -637,6 +716,16 @@ public:
 
     ~Buffer()
     {
+        if (alDevice) {
+            pthread_mutex_lock(&buffersLock);
+            if (previous)
+                previous->next = next;
+            else
+                firstBuffer = next;
+            if (next)
+                next->previous = previous;
+            pthread_mutex_unlock(&buffersLock);
+        }
         if (source) {
             alSourceStop(source);
             alSourcei(source, AL_BUFFER, 0);
@@ -703,6 +792,14 @@ public:
         if ((caps & DSBCAPS_CTRL3D) && efx.on)
             efx.SetSend(source, 0);
         alSourcef(source, AL_GAIN, 1.0f);
+
+        alDevice = alcGetContextsDevice(alcGetCurrentContext());
+        pthread_mutex_lock(&buffersLock);
+        next = firstBuffer;
+        if (next)
+            next->previous = this;
+        firstBuffer = this;
+        pthread_mutex_unlock(&buffersLock);
         return DS_OK;
     }
 
@@ -752,6 +849,14 @@ public:
             return DS_OK;
         ALint state = AL_STOPPED;
         alGetSourcei(source, AL_SOURCE_STATE, &state);
+        // on a lost device OpenAL has stopped every source, but the buffer plays on silently (Device::Watch)
+        if (state != AL_PLAYING) {
+            pthread_mutex_lock(&lock);
+            bool playing = wantPlaying;
+            pthread_mutex_unlock(&lock);
+            if (playing && DeviceLost(alDevice))
+                state = AL_PLAYING;
+        }
         if (state == AL_PLAYING) {
             *status = DSBSTATUS_PLAYING | DSBSTATUS_LOCSOFTWARE;
             if (looping)
@@ -790,6 +895,7 @@ public:
         alGetSourcei(source, AL_SOURCE_STATE, &state);
         pthread_mutex_lock(&lock);
         looping = (flags & DSBPLAY_LOOPING) != 0;
+        wantPlaying = true;
         if (state != AL_PLAYING) {
             ended = false;
             // a sound starts at its own position's pan, not ramping from the last sound's
@@ -824,13 +930,20 @@ public:
     }
     HRESULT STDMETHODCALLTYPE SetFrequency(DWORD frequency)
     {
-        if (source && sampleRate)
-            alSourcef(source, AL_PITCH, frequency ? (float)frequency / (float)sampleRate : 1.0f);
+        if (source && sampleRate) {
+            pthread_mutex_lock(&lock);
+            pitch = frequency ? (float)frequency / (float)sampleRate : 1.0f;
+            pthread_mutex_unlock(&lock);
+            alSourcef(source, AL_PITCH, pitch);
+        }
         return DS_OK;
     }
     // DirectSound's Stop keeps the cursor where it is: a pause
     HRESULT STDMETHODCALLTYPE Stop()
     {
+        pthread_mutex_lock(&lock);
+        wantPlaying = false;
+        pthread_mutex_unlock(&lock);
         if (source) {
             ALint state = AL_STOPPED;
             alGetSourcei(source, AL_SOURCE_STATE, &state);
@@ -902,6 +1015,42 @@ public:
     }
 
     ALuint Source() const { return source; }
+    ALCdevice *AlDevice() const { return alDevice; }
+    Buffer *Next() const { return next; }
+
+    // `seconds` of the buffer played on a lost device, to `scratch`'s `size` bytes at a time and dropped: the cursor
+    // moves, a loop wraps and a sound that isn't looped ends, as the mixer would have them (Device::Watch)
+    void PlaySilently(double seconds, unsigned char *scratch, ALsizei size)
+    {
+        pthread_mutex_lock(&lock);
+        if (wantPlaying && size >= 8) {
+            silentFrames += seconds * (double)sampleRate * (double)pitch;
+            ALsizei frameBytes = spread ? 8 : blockAlign;
+            while (silentFrames >= 1.0 && wantPlaying) {
+                double frames = silentFrames < (double)(size / frameBytes) ? silentFrames : (double)(size / frameBytes);
+                ALsizei bytes = (ALsizei)frames * frameBytes;
+                if (spread)
+                    Spread(scratch, bytes);
+                else
+                    Read(scratch, bytes);
+                silentFrames -= (double)(ALsizei)frames;
+            }
+        }
+        if (!wantPlaying)
+            silentFrames = 0.0;
+        pthread_mutex_unlock(&lock);
+    }
+
+    // the device is back: the buffer plays again from its cursor if it was playing
+    void PlayAgain()
+    {
+        pthread_mutex_lock(&lock);
+        bool playing = wantPlaying;
+        silentFrames = 0.0;
+        pthread_mutex_unlock(&lock);
+        if (playing && source)
+            alSourcePlay(source);
+    }
 
     void SetPosition3D(float x, float y, float z)
     {
@@ -1050,11 +1199,123 @@ class Device : public IDirectSound8
     ALCdevice *device;
     ALCcontext *context;
     bool eax;  // this device has EAX on EFX (the game's, not the movies')
+    ALCint attributes[10];  // the context's, for a reopen
+    // the watcher (Watch): a lost device's buffers played on silently and the device reopened
+    WatchThread watcher;
+    bool watching;
+    volatile LONG quit;
+    ReopenDeviceFunction ReopenDevice;
+    ResetDeviceFunction ResetDevice;
+    LPALCGETINTEGER64VSOFT GetInteger64;
+
+    enum
+    {
+        WATCH_MS = 20,        // the silent clock's step
+        REOPEN_MS = 1000,     // between two tries at reopening a lost device
+        RESUME_MS = 5000,     // the longest the silent clock waits for a reopened device's mixer to start
+        SCRATCH_BYTES = 0x10000,
+    };
+
+    static double Seconds()
+    {
+        struct timespec now;
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        return (double)now.tv_sec + (double)now.tv_nsec / 1e9;
+    }
+
+    static void *WatchMain(void *device)
+    {
+        ((Device *)device)->Watch();
+        return NULL;
+    }
+
+    // the device's clock (ALC_SOFT_device_clock), which goes on only while its mixer runs; -1 without it
+    ALCint64SOFT MixerClock()
+    {
+        ALCint64SOFT clock = -1;
+        if (GetInteger64)
+            GetInteger64(device, ALC_DEVICE_CLOCK_SOFT, 1, &clock);
+        return clock;
+    }
+
+    void ForEachBuffer(void (*function)(Buffer *, double, unsigned char *), double seconds, unsigned char *scratch)
+    {
+        pthread_mutex_lock(&buffersLock);
+        for (Buffer *buffer = firstBuffer; buffer; buffer = buffer->Next()) {
+            if (buffer->AlDevice() == device)
+                function(buffer, seconds, scratch);
+        }
+        pthread_mutex_unlock(&buffersLock);
+    }
+    static void PlaySilently(Buffer *buffer, double seconds, unsigned char *scratch)
+    {
+        buffer->PlaySilently(seconds, scratch, SCRATCH_BYTES);
+    }
+    static void PlayAgain(Buffer *buffer, double, unsigned char *) { buffer->PlayAgain(); }
+
+    // DirectSound has no lost device on the software path PC takes: its buffers play on (CAEAudioChannel::Lost
+    // waits out a lost hardware buffer, DSERR_BUFFERLOST). OpenAL Soft's lost device stops every source and stays
+    // lost, so the game's buffers are played on here without a sound and the device is reopened on the default
+    // output (where a headset unplugged leaves the sound, or the same one plugged back), then they play again. The
+    // silent clock runs on after the reopen until the new output's mixer starts, which can take a second or more
+    void Watch()
+    {
+        unsigned char *scratch = (unsigned char *)malloc(SCRATCH_BYTES);
+        bool lost = false, resuming = false;
+        double last = Seconds(), lastTry = 0.0, lostAt = 0.0, reopenedAt = 0.0;
+        ALCint64SOFT clockAtReopen = -1;
+        while (!__atomic_add_fetch(&quit, 0, __ATOMIC_ACQ_REL)) {
+            SleepMs(WATCH_MS);
+            double now = Seconds();
+            double elapsed = now - last;
+            last = now;
+            if (DeviceLost(device)) {
+                if (!lost) {
+                    fprintf(stderr, "gta_sa: the audio device is gone: the sound goes on silently until there is "
+                                    "one\n");
+                    lostAt = lastTry = now;
+                }
+                lost = true;
+                resuming = false;
+            } else if (lost) {
+                lost = false;  // reconnected by OpenAL itself
+            }
+            if (resuming && (MixerClock() != clockAtReopen || now - reopenedAt > RESUME_MS / 1000.0))
+                resuming = false;
+            if (!lost && !resuming)
+                continue;
+            ForEachBuffer(PlaySilently, elapsed, scratch);
+            if (!lost || now - lastTry < REOPEN_MS / 1000.0)
+                continue;
+            lastTry = now;
+            // the default output, with the context's attributes (48000 Hz, stereo, no HRTF, EFX's send)
+            bool back = ReopenDevice ? ReopenDevice(device, NULL, attributes) != ALC_FALSE
+                                     : ResetDevice && ResetDevice(device, attributes) != ALC_FALSE;
+            if (!back || DeviceLost(device))
+                continue;
+            lost = false;
+            resuming = true;
+            reopenedAt = Seconds();
+            clockAtReopen = MixerClock();
+            fprintf(stderr, "gta_sa: the audio device is back after %.1f s: %s\n", reopenedAt - lostAt,
+                    alcGetString(device, ALC_ALL_DEVICES_SPECIFIER));
+            ForEachBuffer(PlayAgain, 0.0, scratch);
+        }
+        free(scratch);
+    }
 
 public:
-    Device() : refs(1), device(NULL), context(NULL), eax(false) {}
+    Device()
+        : refs(1), device(NULL), context(NULL), eax(false), watching(false), quit(0), ReopenDevice(NULL),
+          ResetDevice(NULL), GetInteger64(NULL)
+    {
+    }
     ~Device()
     {
+        if (watching) {
+            __atomic_add_fetch(&quit, 1, __ATOMIC_ACQ_REL);
+            JoinWatchThread(watcher);
+        }
         if (eax)
             efx.Close();
         alcMakeContextCurrent(NULL);
@@ -1075,7 +1336,6 @@ public:
         }
         // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)), plain stereo and no HRTF (the 3D
         // buffers are panned here, PanGains, and reach OpenAL Soft as stereo on direct channels)
-        ALCint attributes[10];
         int n = 0;
         attributes[n++] = ALC_FREQUENCY;
         attributes[n++] = 48000;
@@ -1109,6 +1369,15 @@ public:
         alListenerf(AL_GAIN, 1.0f);
         if (withEax)
             eax = efx.Open(device);
+        // a lost device (ALC_EXT_disconnect, which OpenAL Soft always has) is watched for and reopened
+        if (alcIsExtensionPresent(device, "ALC_SOFT_reopen_device"))
+            ReopenDevice = (ReopenDeviceFunction)alcGetProcAddress(device, "alcReopenDeviceSOFT");
+        if (alcIsExtensionPresent(device, "ALC_SOFT_HRTF"))
+            ResetDevice = (ResetDeviceFunction)alcGetProcAddress(device, "alcResetDeviceSOFT");
+        if (alcIsExtensionPresent(device, "ALC_SOFT_device_clock"))
+            GetInteger64 = (LPALCGETINTEGER64VSOFT)alcGetProcAddress(device, "alcGetInteger64vSOFT");
+        StartWatchThread(&watcher, WatchMain, this);
+        watching = true;
         if (traceAudio) {
             ALCint frequency = 0;
             alcGetIntegerv(device, ALC_FREQUENCY, 1, &frequency);
