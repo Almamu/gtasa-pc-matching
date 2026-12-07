@@ -2086,17 +2086,21 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
         {
             if (CScriptedBrainTaskStore::SetTask(pPed, pTask))
             {
+                // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
                 const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsAttractorScriptTask(pPed, CurrCommand,
-                                                                                               pTask);
+                if (iVacantSlot >= 0)
+                    CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsAttractorScriptTask(pPed, CurrCommand,
+                                                                                                   pTask);
             }
         }
         else if (pPedGroup && !pPed->IsPlayer())
         {
             pPedGroup->GetGroupIntelligence()->SetScriptCommandTask(pPed, *pTask);
             const CTask *pTaskInGroup = pPedGroup->GetGroupIntelligence()->GetTaskScriptCommand(pPed);
+            // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, CurrCommand, pTaskInGroup);
+            if (iVacantSlot >= 0)
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].SetAsGroupTask(pPed, CurrCommand, pTaskInGroup);
             delete pTask;
         }
         else
@@ -2105,9 +2109,11 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
             CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
             if (pEvent)
             {
+                // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
                 const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
-                                                                          (const CEventScriptCommand *)pEvent);
+                if (iVacantSlot >= 0)
+                    CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
+                                                                              (const CEventScriptCommand *)pEvent);
             }
         }
     }

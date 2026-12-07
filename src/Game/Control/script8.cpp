@@ -1677,8 +1677,11 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
             CTask *pTask = new CTaskComplexUseEffect((C2dEffect *)&effect, NULL);
             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             CEvent *pEvent = pPed->GetPedIntelligence()->AddEvent(event, false);
+            // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
             const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, (CEventScriptCommand *)pEvent);
+            if (iVacantSlot >= 0)
+                CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand,
+                                                                          (CEventScriptCommand *)pEvent);
             CPopulation::ms_nTotalMissionPeds++;
             ScriptParams[0] = CPools::GetPedPool().GetIndex(pPed);
             if (IsThisAMissionScript)
