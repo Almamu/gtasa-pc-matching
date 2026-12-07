@@ -1528,6 +1528,9 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 float CObject::GetRopeHeight()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return 0.0f;
 
     return CRopes::aRopes[RopeIndex].m_fWinchHeight;
 }
@@ -1535,6 +1538,9 @@ float CObject::GetRopeHeight()
 void CObject::SetRopeHeight(float Val)
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
 
     CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
 }
@@ -1542,6 +1548,9 @@ void CObject::SetRopeHeight(float Val)
 CPhysical *CObject::GetObjectCarriedWithRope()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return NULL;
 
     return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
 }
@@ -1549,6 +1558,9 @@ CPhysical *CObject::GetObjectCarriedWithRope()
 void CObject::ReleaseObjectCarriedWithRope()
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
@@ -1556,6 +1568,9 @@ void CObject::ReleaseObjectCarriedWithRope()
 void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 {
     Int32 RopeIndex = CRopes::FindRope((u_native)this);
+    // none when the rope wasn't made (#4427, see CRopes::RegisterRope)
+    if (RopeIndex < 0)
+        return;
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
     CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;

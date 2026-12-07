@@ -369,6 +369,12 @@ void CRopes::Shutdown()
     }
 }
 
+// true when the rope is there (updated or made), false when all 8 are taken. A fix of PC's own (#4427, the wiki's
+// Fixes page): CreateRopeForSwatPed and CHeli's swat drop tested it with `>= 0`, as Android's do, so with the ropes
+// taken a swat cop still went down a rope that wasn't there and the script got the rope's ID; and the cranes' and
+// winches' accessors (CObject's and CVehicle's rope height, carried object, pick-up and release) indexed aRopes with
+// FindRope's -1 when theirs wasn't made, writing in the 0x328 bytes before the array. They test it now, and the
+// accessors do nothing (or give 0 or NULL) for a missing rope
 Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
                            UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical *pArgConnectedTo, Int32 LifeTime)
 {
@@ -1005,7 +1011,8 @@ int CRopes::CreateRopeForSwatPed(const CVector &Coors)
     static UInt32 RopeNum = 0;
     int iRopeID = RopeNum + 100;
 
-    if (RegisterRope(iRopeID, ROPETYPE_OTHER, Coors, true, 0, false, NULL, 4000) >= 0)
+    // RegisterRope gives true or false (#4427, see there)
+    if (RegisterRope(iRopeID, ROPETYPE_OTHER, Coors, true, 0, false, NULL, 4000))
     {
         RopeNum = (RopeNum + 1) % 256;
     }
