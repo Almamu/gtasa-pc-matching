@@ -284,7 +284,7 @@ information.
 
 | Asset | What it is | Debug information |
 |---|---|---|
-| `gtasa-pc-<version>-windows-x86.zip` | the clang exe (`tools/modern.py --link --opt --fixes`, built on Linux from the toolchain zip): Direct3D 9, OpenGL and Vulkan | `gta_sa.pdb` in the zip |
+| `gtasa-pc-<version>-windows-x86.zip` | the clang exe (`tools/modern.py --link --opt --fixes --port`, built on Linux from the toolchain zip): Direct3D 9, OpenGL and Vulkan | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-windows-x64.zip` | the 64-bit exe (`modern.py --link --x64 --opt --fixes`, on a Windows runner with its Visual Studio's MSVC and Windows SDK), with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft and FFmpeg (their licences in `licences/`) | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-linux-{x86-64,i386,aarch64}.tar.xz` | the Linux port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg), built from Ubuntu 24.04's packages and loading them from the system (its `README.txt` lists them); aarch64 is built and started on GitHub's arm64 runner only, untested on real hardware | `gtasa-pc-<version>-linux-<arch>-debug.tar.xz`: `gta_sa.debug` |
 | `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |

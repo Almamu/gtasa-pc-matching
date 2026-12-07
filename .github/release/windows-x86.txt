@@ -14,12 +14,18 @@ the 1.0 install has there (ogg.dll, vorbis.dll, vorbisFile.dll, eax.dll), and Wi
 DirectSound and DirectInput.
 
 The renderer is chosen in the device selection dialog at every start: Direct3D 9 (PC's), OpenGL or
-Vulkan (the Linux port's renderer). GTA_FIXES (the fixes of PC's own bugs) is on. It's built by clang
-at -O2 and linked by lld-link; it isn't the byte-matching exe.
+Vulkan (the Linux port's renderer). Everything is enabled, as in the 64-bit exe: GTA_FIXES (the fixes
+of PC's own bugs) and GTA_PORT (the ports' changes: the language list below, the Antialiasing
+setting's 8x, 16x and FXAA levels, FXAA on OpenGL and Vulkan only). Saves move between this, the 64-bit exe and PC's. It's built by
+clang at -O2 and linked by lld-link; it isn't the byte-matching exe.
 
-Languages: as PC 1.0's US exe, Options > Language offers English and Spanish (the 64-bit Windows,
-Linux and macOS builds offer every language whose .gxt is in text/). A language saved by a European
-copy whose .gxt is missing from text/ falls back to English instead of crashing (GTA_FIXES).
+Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
+French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
+folder into your game's text folder: Options > Language then lists every language whose file is
+there, and the Windows user language picks its language at the first start when its file is there (else English).
+A language saved by a European copy whose .gxt is missing falls back to English instead of crashing.
+The game asks for movies/GTAtitlesGER.mpg on a French or German Windows: it plays it when
+it's there (from a European copy), else the US GTAtitles.mpg.
 
 Debug information: gta_sa.pdb, with types, statics and line numbers. Keep it next to gta_sa.exe and
 Visual Studio (File > Open > Project/Solution, the exe; working directory the game's folder), x64dbg
