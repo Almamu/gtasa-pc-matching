@@ -478,8 +478,11 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
-  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). A relative name is the data folder's (the
-  render thread writes them; the game's thread moves the current folder for its loads). With `GTASA_PORT_SCREENSHOT_WINDOW` set
+  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). A relative name is from the folder the game
+  was started in, as a command's file is (#4427, roA: before, it was the data folder's, which a package's is
+  read-only), taken once (the render thread writes them; the game's thread moves the current folder for its loads);
+  so is `GTASA_PORT_VULKAN_SHADER_LOG`'s and `GTASA_PORT_SELECT_SHOT`'s. A frame that can't be written says so on
+  stderr. With `GTASA_PORT_SCREENSHOT_WINDOW` set
   they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
   driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
   (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
