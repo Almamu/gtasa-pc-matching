@@ -171,6 +171,12 @@ int TranslateKey(const SDL_Keysym &key)
             return key.sym - 'a' + 'A';
         if (key.sym > 0 && key.sym < 255)
             return key.sym;
+        // the number row's keys whose character the game's codes can't hold (Czech's ě, š, č..., Lithuanian's ą, č,
+        // ę...: PC's MapVirtualKeyA gave them as the system code page's bytes) as their digits, so they can be bound
+        if (key.scancode >= SDL_SCANCODE_1 && key.scancode <= SDL_SCANCODE_9)
+            return '1' + (key.scancode - SDL_SCANCODE_1);
+        if (key.scancode == SDL_SCANCODE_0)
+            return '0';
         return rsNULL;
     }
 }
@@ -425,6 +431,12 @@ bool IsPad(SDL_JoystickID id)
 
 bool PortWindowInitialise()
 {
+    // A key's code is its unshifted character in the layout, as PC's gtaTranslateKey has it from MapVirtualKeyA, so
+    // AZERTY's number row is & é " ' ( - è _ ç à (PC's French defaults bind é, its 2 key, to the sub-missions). SDL 3,
+    // and so sdl2-compat, gives that row's digits instead by default (its "french_numbers"): only its Latin letters on a
+    // non-Latin layout (Russian's, Greek's), the default's other half, which keeps those layouts' letter keys working.
+    // Classic SDL 2 has no such option and gives the digits
+    SDL_SetHint("SDL_KEYCODE_OPTIONS", "latin_letters");
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return false;

@@ -1090,6 +1090,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 - **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
   translated as `gtaTranslateKey` translates Windows' virtual keys (the shift keys through `gtaTranslateShiftKey`).
   SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
+  A key's code is its unshifted character in the layout, as `MapVirtualKeyA` gives it to PC (a letter in capitals):
+  AZERTY's Z key is `Z` and its number row `& é " ' ( - è _ ç à`, which PC's French defaults bind (`é`, the 2 key, to
+  the sub-missions). SDL 3's default gives that row as digits, so the port asks it (`SDL_KEYCODE_OPTIONS`) for only
+  its other default, Latin letters on a non-Latin layout; classic SDL 2 gives digits there. A number-row key whose
+  character is past Latin-1 (Czech's, Lithuanian's) is its digit, where it would have no code at all (#4427).
 - **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
   `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
   buttons from SDL's relative motion. The cooperative level is PC's: leaving the menu for the game in a full-screen
