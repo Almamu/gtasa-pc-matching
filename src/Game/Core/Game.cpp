@@ -234,7 +234,6 @@ bool CGame::Initialise(const char *pDatFile)
 
 void CGame::ReInitGameObjectVariables()
 {
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): a New Game (or a load) started from a game in progress keeps these from
     // that game, as nothing below sets them again: they're only set at the start (static initialisers, CCarCtrl::Init,
     // CGarages::Init) or by the scripts. So the girlfriends' "keep weapons after wasted/busted", free resprays and
@@ -258,8 +257,6 @@ void CGame::ReInitGameObjectVariables()
     CStats::m_DeathCounter = 0;
     CStats::m_MaxHealthCounter = 0;
     CStats::m_AddToHealthCounter = 0;
-#endif
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). A mission's script switches these, and only
     // CMissionCleanup::Process, at the mission's end, puts them back. A load or a New Game chosen from the pause menu
     // while a mission runs ends its script without that cleanup (CTheScripts::Init only empties the list), and nothing
@@ -277,7 +274,6 @@ void CGame::ReInitGameObjectVariables()
     CObject::bArea51SamSiteDisabled = false;
     CObject::bAircraftCarrierSamSiteDisabled = true;
     FrontEndMenuManager.bPauseWhenInWidescreen = false;
-#endif
 
     TheCamera.Init();
 
@@ -368,11 +364,9 @@ void CGame::ReInitGameObjectVariables()
 
     if (!FrontEndMenuManager.WantsToLoad)
     {
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): a New Game gets the text IPLs' pickups, car generators and stunt
         // jumps back (a load has them in the save, and its stunt jumps would be added twice)
         CFileLoader::ReloadSceneEntriesForNewGame();
-#endif
         CCranes::InitCranes();
 
         CTheScripts::StartTestScript();

@@ -225,11 +225,9 @@ void CMonsterTruck::PreRender()
     }
 }
 
-#if defined(GTA_FIXES)
 // the wheels' push on a vehicle under them a time step (#4956): MONSTER_TRUCK_WHEEL_FORCE_MULT a frame at PC's 25 fps,
 // a frame being 2.0 of time step
 #define MONSTER_TRUCK_WHEEL_FORCE_PER_TIME_STEP 0.5f
-#endif
 
 void CMonsterTruck::ProcessSuspension()
 {
@@ -297,7 +295,6 @@ void CMonsterTruck::ProcessSuspension()
             static float MONSTER_TRUCK_WHEEL_FORCE_MULT = -0.05f;
             static float MONSTER_TRUCK_WHEEL_DAMAGE_MULT = 0.05f;
 
-#if defined(GTA_FIXES)
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A monster truck's
             // wheel on a vehicle pushes it down and, pressed past half its travel, damages it, both once a frame with
             // no time step, so the higher the frame rate, the harder it's pushed and the more it's hurt: a Monster
@@ -308,9 +305,6 @@ void CMonsterTruck::ProcessSuspension()
             // step), so at 25 fps nothing changes
             if (m_aWheelRatios[i] < 0.5f &&
                 CTimer::GetTimeInMilliseconds() / 40 != CTimer::GetPreviousTimeInMilliseconds() / 40)
-#else
-            if (m_aWheelRatios[i] < 0.5f)
-#endif
             {
                 float fDamage = (1.0f - m_aWheelRatios[i]) * m_fMass * MONSTER_TRUCK_WHEEL_DAMAGE_MULT;
                 ((CVehicle *)m_aGroundPhysicalPtrs[i])
@@ -324,9 +318,7 @@ void CMonsterTruck::ProcessSuspension()
                 CVector vecForce = m_aWheelColPoints[i].GetNormal();
                 vecForce.x *= 0.25f;
                 vecForce.y *= 0.25f;
-#if defined(GTA_FIXES)
                 vecForce *= CTimer::GetTimeStep() * MONSTER_TRUCK_WHEEL_FORCE_PER_TIME_STEP;
-#endif
 
                 m_aGroundPhysicalPtrs[i]->ApplyForce(
                     vecForce * MONSTER_TRUCK_WHEEL_FORCE_MULT * (1.0f - m_aWheelRatios[i]) *

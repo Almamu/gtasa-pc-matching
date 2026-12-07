@@ -1,11 +1,12 @@
 # The Linux port
 
-A native **Linux x32** (i386) build of the PC game, with **CMake**, alongside the matching builds. It is a separate
-effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (user, 2026-11-30):
+A native **Linux** build of the PC game (i386, x86-64 and aarch64), with **CMake**. (Until the split of 2026-12-07 it
+was built alongside the matching builds and changed nothing they built; the matching decompilation is
+[gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matching)'s now, and sa_modern's `src/` holds the
+fixes and the ports' changes without switches.)
 
-- **Compact and NormalMatching stay byte for byte.** Their gates are unchanged. The port's switch is `PLATFORM_LINUX`,
-  defined only by `port/linux/CMakeLists.txt`. Its stand-in headers (`port/linux/include/`) are only on that build's
-  search path, so cl 13 and VC6 see `src/` exactly as before.
+- **The port's switch is `PLATFORM_LINUX`**, defined only by `port/linux/CMakeLists.txt`. Its stand-in headers
+  (`port/linux/include/`) are only on that build's search path.
 - **Android's render and audio code** (`../gtasa-android/src`, the only source we may copy from) supplies the GL and
   OpenAL layers. It is ported **as close to the PC original as possible**: Android's visual and behavioural changes are
   left out (see [What not to take from Android](#what-not-to-take-from-android)).
@@ -13,8 +14,8 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 
 Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
 
-The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) page, and the fixes of
-PC's own bugs the ports turn on by default (`GTA_FIXES`) on its [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
+The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/sa_modern/wiki/Port-fixes) page, and the fixes of
+PC's own bugs (once under `GTA_FIXES`, now always built) on its [Fixes](https://github.com/Almamu/sa_modern/wiki/Fixes) page.
 
 ## Status (2026-12-01)
 
@@ -1006,7 +1007,7 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   every DirectSound and EAX call at Grove Street, with CJ walking a loop and looking round, gave Room -10000
   throughout, and the same calls replayed through `dsound_openal.cpp` with EAX on and off differ no more than two EAX-off
   replays do (`eaxtail.py` with Room -10000: identical, tail silent). What the trace showed instead is PC's own
-  frame-rate dependence (GTA_FIXES, docs/decompiling.md): with the frame limiter off, `SetFrequency` on a speech
+  frame-rate dependence (GTA_FIXES, now always built): with the frame limiter off, `SetFrequency` on a speech
   line jumped by a median 18 cents (90th percentile 82, up to 2 semitones) from one frame to the next, back and forth
   on 30% of frames, as `CAESound`'s Doppler speed came from the integer milliseconds between frames 0-2 ms apart.
   Fixed, the steps are 0.6 cents (90th percentile 3.6) with no back-and-forth; at 30 fps they were under 4 cents
@@ -1294,7 +1295,7 @@ How a unit gets through:
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so the x86-64 build ([x86-64](#x86-64)) needs no other switch.
   `GTA_FIXES` (CMake's `GTASA_FIXES`, on by default) for the fixes of PC's own bugs, which aren't port adaptations
-  ([the list](decompiling.md#fixes-gta_fixes)).
+  ([the list](https://github.com/Almamu/sa_modern/wiki/Fixes)).
 - Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
   (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
   clang `-fdelayed-template-parsing` and `-fno-strict-return` (cl returns what's in eax from a function that ends
@@ -2790,4 +2791,4 @@ OpenAL, skipped on a key, a click or a pad button as PC's are.
 ## Milestone
 
 The proposal: a GitHub milestone **"Linux port (separate)"**, with the tracking issue and one issue per phase, and a
-one-line pointer in ROADMAP.md to this page. It isn't one of the IDE milestones 1-3.
+one-line pointer in the README to this page. It isn't one of the IDE milestones 1-3.

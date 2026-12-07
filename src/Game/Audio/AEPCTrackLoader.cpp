@@ -154,7 +154,6 @@ CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
 
     unsigned int size;
 
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427). This runs on the stream thread (CAEStreamThread::Service), and PC's opens the pack
     // by a path relative to the process's current folder, after a CFileMgr::SetDir("") of its own. The current folder is
     // one for the whole process (Windows' SetCurrentDirectory as much as chdir), and the game's thread moves it for its
@@ -185,31 +184,6 @@ CAEDataStream *CAETrackLoader::GetDataStream(unsigned int TrackID)
     CAEDataStream *stream =
         new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader),
                           m_pTrackLookupTable[TrackID].NumBytes, true);
-#else
-    if (m_bStreamsOnDvd)
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) +
-               lstrlenA(m_pDvdGamePath) + 21;
-    else
-        size = lstrlenA(m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename) + 21;
-
-    fileName = new char[size];
-
-    if (m_bStreamsOnDvd)
-    {
-        lstrcpyA(fileName, m_pDvdGamePath);
-        lstrcatA(fileName, "AUDIO\\STREAMS\\");
-    }
-    else
-        lstrcpyA(fileName, "AUDIO\\STREAMS\\");
-
-    lstrcatA(fileName, m_pStreamPackTable[m_pTrackLookupTable[TrackID].PackFile].BaseFilename);
-
-    CAEDataStream *stream =
-        new CAEDataStream(TrackID, fileName, m_pTrackLookupTable[TrackID].FileOffset + sizeof(tTrackHeader),
-                          m_pTrackLookupTable[TrackID].NumBytes, true);
-
-    CFileMgr::SetDir("");
-#endif
 
     if (!stream->Initialise())
     {

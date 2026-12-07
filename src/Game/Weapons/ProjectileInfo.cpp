@@ -251,14 +251,10 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
     {
         // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[MAX_PROJECTILES]
         int32 i = 0;
-#if defined(GTA_FIXES)
         // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page), as CBulletInfo::AddBullet's: clang 22 and 23
         // (-O2, -O3) take the read past a full table as proof that a slot is always free, drop the bound and the return
         // below, and write the new projectile over whatever follows gaProjectileInfo. The bound first
         while (i < MAX_PROJECTILES && gaProjectileInfo[i].m_bProjectileActive)
-#else
-        while (gaProjectileInfo[i].m_bProjectileActive && i < MAX_PROJECTILES)
-#endif
         {
             i++;
         }
@@ -459,10 +455,8 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     delete pProj;
 }
 
-#if defined(GTA_FIXES)
 // a rocket's trail, particles a metre of a 25 fps frame's flight (#4956): PC's one a metre of a frame's, at least one
 #define ROCKET_TRAIL_PARTICLES_PER_METRE 1.0f
-#endif
 
 // Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
 // type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
@@ -537,7 +531,6 @@ void CProjectileInfo::Update()
                         if (CTimer::GetTimeInMilliseconds() >
                             pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)
                         {
-#if defined(GTA_FIXES)
                             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The
                             // 1 in 10 chance of a choking damage event (1 health each, CWorld::SetPedsChoking) is
                             // drawn every frame, so the gas hurts faster the higher the frame rate: a ped 1.5 m from a
@@ -546,9 +539,6 @@ void CProjectileInfo::Update()
                             if (CTimer::GetTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS !=
                                     CTimer::GetPreviousTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS &&
                                 CGeneral::GetRandomNumberInRange(0, 100) < 10)
-#else
-                            if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
-#endif
                                 CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
                                                        pProj->GetPosition().z, PROJECTILE_TEARGAS_RADIUS,
                                                        pProjInfo->m_pEntProjectileOwner);
@@ -562,14 +552,10 @@ void CProjectileInfo::Update()
                     FxPrtMult_c fxMults(0.3f, 0.3f, 0.3f, 0.3f, 0.5f, 1.0f, 0.08f);
                     CVector moveVec = pProj->m_vecMoveSpeed * CTimer::GetTimeStep();
                     float rocketSpeed = moveVec.Magnitude();
-#if defined(GTA_FIXES)
                     // A fix of PC's own frame-rate dependence (#4956): a rocket's trail, one particle a metre of this
                     // frame's flight and at least one a frame in PC, is PC's count for a 25 fps frame's flight here,
                     // shared out by the game clock (fx.h)
                     int32 numParticles = FxParticlesThisFrameAlong(ROCKET_TRAIL_PARTICLES_PER_METRE, pProj->m_vecMoveSpeed, pProj);
-#else
-                    int32 numParticles = MAX(1, (int32)rocketSpeed);
-#endif
 
                     for (int32 i = 0; i < numParticles; i++)
                     {

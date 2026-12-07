@@ -160,14 +160,12 @@ CTaskSimpleGoToPoint::CTaskSimpleGoToPoint(const int iMoveState, const CVector &
       m_bSuccessful(false),
       m_bDontCompleteThisFrame(false)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). PC leaves m_vLastPedPos as the task pool's slot
     // held it (Android's constructor too), and ProcessPed's first frame reads it: a task that must overshoot its
     // target (a point route's, as CTaskComplexWalkRoundCar's round a car) counted the target as passed when the slot's
     // old bytes put the "last" position on its far side, so the ped took the next point at once and cut the corner,
     // walking into the car. It starts at the target, so nothing is passed on the first frame
     m_vLastPedPos = vTarget;
-#endif
 }
 
 CTaskSimpleGoToPoint::~CTaskSimpleGoToPoint()
@@ -430,16 +428,12 @@ CTaskComplexGoToPointAndStandStill::CTaskComplexGoToPointAndStandStill(const int
       m_bTrackingEntity(false),
       m_bWasSuccessful(false)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). SetTarget only stores a target that differs
     // from the one held, and here it tests the members this constructor hasn't set: what the task pool's slot held.
     // When the slot's last task had the same target and slow-down distance (a ped given the same point again), the
     // store was skipped, so the task kept the old task's radius (SetTarget's radius test compares the member with
     // itself) and its m_bNewTarget bit. A new task stores its target
     SetTarget(vTarget, fTargetRadius, fSlowDownDistance, true);
-#else
-    SetTarget(vTarget, fTargetRadius, fSlowDownDistance);
-#endif
     if (m_bStopExactly)
     {
         m_bMustOverShootTarget = false;
@@ -523,7 +517,6 @@ CTask *CTaskComplexGoToPointAndStandStill::CreateSubTask(int iSubTaskType, CPed 
         if (m_bStopExactly && m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT)
         {
             float fDist = DotProduct(m_vTarget - pPed->GetPosition(), pPed->m_pMat->GetForward());
-#if defined(GTA_FIXES)
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The ped's extracted
             // velocity is how far its walk moved it this frame, and PC's floor for it is 0.01 a frame: a walk's 0.06 at
             // 25 fps is 0.005 at 300, so from about 150 fps (a run's from about 400) the ped was taken as stopped and
@@ -531,9 +524,6 @@ CTask *CTaskComplexGoToPointAndStandStill::CreateSubTask(int iSubTaskType, CPed 
             // peds stopped 1.8 m apart, not 1.0, and fine-tuned the rest for 1.4 s. Here the floor is 0.005 a time
             // step, PC's 0.01 at its 25 fps
             if (pPed->m_extractedVelocity.y < GOTO_STOP_MIN_EXTRACTED_SPEED_PER_TIME_STEP * CTimer::GetTimeStep())
-#else
-            if (pPed->m_extractedVelocity.y < GOTO_STOP_MIN_EXTRACTED_SPEED)
-#endif
                 fDist = 8.0f;
             else
             {
@@ -659,13 +649,9 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, c
 {
     if (m_pAimEntity)
         REGREF(m_pAimEntity, &m_pAimEntity);
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES): SetTarget would test the slot's old members, as in
     // CTaskComplexGoToPointAndStandStill's constructor. A new task stores its target
     SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, true);
-#else
-    SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, false);
-#endif
 }
 
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming()
@@ -762,7 +748,6 @@ CTask *CTaskComplexGoToPointAiming::ControlSubTask(CPed *pPed)
                         new CTaskSimpleUseGun(m_pAimEntity, m_vecAimPos, GCOMMAND_AIM, 1, false));
                 else if (pPed->GetPedIntelligence()->GetTaskUseGun())
                 {
-#if defined(GTA_FIXES)
                     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC draws the
                     // one in 64 chance of a fire command every frame, so a ped running while shooting fired 0.35 rounds
                     // a second at 25 fps, 1.3 at 140 and 1.7 at 300. Here the chance is drawn once every 40 ms of the
@@ -771,10 +756,6 @@ CTask *CTaskComplexGoToPointAiming::ControlSubTask(CPed *pPed)
                         CTimer::GetTimeInMilliseconds() / GOTO_SHOOTING_FIRE_CHANCE_STEP_MS !=
                             CTimer::GetPreviousTimeInMilliseconds() / GOTO_SHOOTING_FIRE_CHANCE_STEP_MS &&
                         (CGeneral::GetRandomNumber() & GOTO_SHOOTING_FIRE_CHANCE_MASK) == 0)
-#else
-                    if (GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING &&
-                        (CGeneral::GetRandomNumber() & GOTO_SHOOTING_FIRE_CHANCE_MASK) == 0)
-#endif
                         ((CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack())
                             ->ControlGun(pPed, m_pAimEntity, GCOMMAND_FIRE);
                     else
@@ -4083,14 +4064,12 @@ CTaskSimpleSlideToCoord::CTaskSimpleSlideToCoord(const CVector &vPos, const floa
       m_bRunningAnim(false),
       m_bFirstTime(true)
 {
-#if defined(GTA_FIXES)
     // A fix of PC's own bug (#4427, GTA_FIXES: the wiki's Fixes page). This constructor, unlike the one with an anim
     // below, leaves m_iTimer as the task pool's slot held it (Android's too), and ProcessPed starts the 2 s timeout
     // only from -1. So the slide ended on its first frame when the old value was below the game clock (the ped wasn't
     // moved or turned to the spot), and had no timeout when it was above it (a ped that couldn't reach the spot slid
     // on until something aborted the task). It starts at -1, as the other constructor's does
     m_iTimer = -1;
-#endif
 }
 
 const float CTaskSimpleSlideToCoord::ms_fPosAccuracy = 0.05f;

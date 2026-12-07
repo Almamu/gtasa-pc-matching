@@ -237,7 +237,6 @@ float CAEAudioEnvironment::GetDistanceAttenuation(float fDistance)
 
     if (fDistance >= AE_PATH_LOSS_MAX_DISTANCE)
         fAttenuation = AE_VOLUME_SILENT;
-#if defined(GTA_PORT)
     // the ports (#4427): a NaN distance fails the test above and comes here. PC's __ftol2 turns NaN into the 64-bit
     // integer 0x8000000000000000, and its low half is 0, so PC reads entry 0 (no attenuation). On i686, clang's
     // conversion gives INT_MIN and the address wraps back to entry 0. On x86-64 it reads 8 GB before the table and
@@ -247,10 +246,6 @@ float CAEAudioEnvironment::GetDistanceAttenuation(float fDistance)
         fAttenuation = gAudioFreeSpacePathLoss[0];
     else
         fAttenuation = gAudioFreeSpacePathLoss[(Int32)CMaths::Floor(fDistance * AE_PATH_LOSS_STEPS_PER_METRE)];
-#else
-    else
-        fAttenuation = gAudioFreeSpacePathLoss[(Int32)CMaths::Floor(fDistance * AE_PATH_LOSS_STEPS_PER_METRE)];
-#endif
 
     return fAttenuation;
 }

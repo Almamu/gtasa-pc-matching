@@ -75,7 +75,6 @@ void CUserTracksStuff::SetScanState(Int32 state)
 #undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
 
-#if defined(GTA_FIXES)
 #include "../win/osw.h"
 
 // A fix of PC's own bug (#4427). The stream thread (CreateDecoder and GetTrackPath) and the scan's thread
@@ -118,7 +117,6 @@ static char *UserFilePath(const char *pName)
     lstrcatA(pPath, pName);
     return pPath;
 }
-#endif
 
 CUserTracksStuff::CUserTracksStuff()
 {
@@ -149,9 +147,7 @@ void CUserTracksStuff::Func4f2fb0()
 // SetLastTrackID (#3750, std)
 bool CUserTracksStuff::InitializeUtrax()
 {
-#if defined(GTA_FIXES)
     UserFilesFolder();  // taken here, on the game's thread, before the stream thread reads it (see above)
-#endif
     m_bTracksLoaded = m_bInitialised = readSaUtraxDat();
     for (Int32 i = 0; i < NUM_USER_TRACK_TYPES; i++)
         m_bDecoderAvailable[i] = false;
@@ -169,13 +165,9 @@ bool CUserTracksStuff::readSaUtraxDat()
     CFileMgr::SetDirMyDocuments();
     s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
     CFileMgr::SetDir("");
-#if defined(GTA_PORT)
     // the ports': a FILE pointer above 2 GB (on 32-bit Linux, one from a thread's malloc arena: the stream thread's) is
     // negative as an s_native; PC's heap is below it
     if (!file)
-#else
-    if (file <= 0)
-#endif
         return false;
 
     Int32 size = CFileMgr::GetTotalSize(file);
@@ -198,21 +190,11 @@ char *CUserTracksStuff::GetTrackPath(Int32 TrackID)
     if (TrackID >= m_nNumTracks)
         return NULL;
 
-#if defined(GTA_FIXES)
     // the stream thread's: by its full path, without moving the current folder (see UserFilesFolder)
     char *pFilesPath = UserFilePath("sa-ufiles.dat");
     s_native file = CFileMgr::OpenFile(pFilesPath, "rb");
     delete[] pFilesPath;
-#else
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
-    CFileMgr::SetDir("");
-#endif
-#if defined(GTA_PORT)
     if (!file)  // as in readSaUtraxDat
-#else
-    if (file < 0)
-#endif
         return NULL;
 
     char *pPath = new char[m_pTrackInfo[TrackID].m_nPathLength + 1];
@@ -336,7 +318,6 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
-#if defined(GTA_FIXES)
     // PC's media scan at startup (AEAudioHardwarePC.cpp's, with the auto scan on) runs before InitializeUtrax, which is
     // what gives .mp3 to Windows Media when QuickTime isn't there, so that scan types an .mp3 QuickTime's and, without
     // QuickTime, it's never played (only a scan from the menu, after InitializeUtrax, types it Windows Media's): such a
@@ -352,7 +333,6 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
             delete[] pTypePath;
         }
     }
-#endif
     if (TrackID < 0 || TrackID >= m_nNumTracks || !m_bDecoderAvailable[m_pTrackInfo[TrackID].m_nType])
         return NULL;
 
@@ -371,15 +351,9 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
         if (!pStream)
             return NULL;
 
-#if defined(GTA_FIXES)
         // the stream thread's: the scan wrote full paths (from the user's folder, or a shortcut's target), so the
         // open needs no current folder (see UserFilesFolder)
         bool bInitialised = pStream->Initialise();
-#else
-        CFileMgr::SetDirMyDocuments();
-        bool bInitialised = pStream->Initialise();
-        CFileMgr::SetDir("");
-#endif
         if (!bInitialised)
         {
             delete pStream;
@@ -509,16 +483,11 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     CoInitialize(NULL);
     std::vector<tUserTrackInfo *> tracks;
 
-#if defined(GTA_FIXES)
     // this thread's files and folder by their full paths, without moving the current folder (see UserFilesFolder). The
     // folder's path is PC's, separators and all, so sa-ufiles.dat holds the same paths
     char *pFilesPath = UserFilePath("sa-ufiles.dat");
     s_native file = CFileMgr::OpenFile(pFilesPath, "wb");
     delete[] pFilesPath;
-#else
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "wb");
-#endif
 
     if (!file)
     {
@@ -526,24 +495,13 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
         return 0;
     }
 
-#if defined(GTA_FIXES)
     char *pPath = UserFilePath("User Tracks\\");
-#else
-    char *pPath = new char[lstrlenA(CFileMgr::GetCurrentDirectory()) + 15];
-
-    lstrcpyA(pPath, CFileMgr::GetCurrentDirectory());
-    lstrcatA(pPath, "\\User Tracks\\");
-#endif
     Int32 numTracks = pUserTracks->writeSaUtraxDat(pPath, &tracks, file, &offset, 0);
     delete[] pPath;
     CFileMgr::CloseFile(file);
-#if defined(GTA_FIXES)
     pFilesPath = UserFilePath("sa-utrax.dat");
     file = CFileMgr::OpenFile(pFilesPath, "wb");
     delete[] pFilesPath;
-#else
-    file = CFileMgr::OpenFile("sa-utrax.dat", "wb");
-#endif
     if (numTracks == 1)
         CFileMgr::Write(file, (char *)tracks[0], sizeof(tUserTrackInfo));
     for (UInt32 i = 0; i < tracks.size(); i++)
@@ -552,9 +510,6 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
         delete tracks[i];
     }
     CFileMgr::CloseFile(file);
-#if !defined(GTA_FIXES)
-    CFileMgr::SetDir("");
-#endif
     FrontEndMenuManager.m_PrefsLastUserTrackID = 0;
     pUserTracks->m_nScanState = USER_TRACKS_SCAN_DONE;
     CoUninitialize();
@@ -569,9 +524,7 @@ bool CUserTracksStuff::startUtraxThread()
     switch (m_nScanState)
     {
     case USER_TRACKS_SCAN_IDLE:
-#if defined(GTA_FIXES)
         UserFilesFolder();  // taken here, on the game's thread, before the scan's thread reads it (see above)
-#endif
         m_nScanState = USER_TRACKS_SCAN_RUNNING;
         m_hThread = CreateThread(NULL, 0, writeUtraxThread, this, 0, &m_ThreadID);
         return false;

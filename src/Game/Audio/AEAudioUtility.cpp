@@ -147,7 +147,6 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
 
     QueryPerformanceCounter(&Counter);
 
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): the audio clock keeps its precision however long the PC has been up. PC
     // divided the counter by the frequency as floats, whose 24 bits leave the milliseconds since boot in steps of 8 ms
     // after a day of uptime, 64 ms after a week and so on, and the music's play time between the stream's
@@ -159,9 +158,6 @@ uint64 CAEAudioUtility::GetCurrentTimeInMilliseconds()
     return (uint64)(Counter.QuadPart / Frequency.QuadPart * 1000 +
                     Counter.QuadPart % Frequency.QuadPart * 1000 / Frequency.QuadPart) -
            StartTimeInMilliseconds;
-#else
-    return (uint64)((float)Counter.QuadPart / (float)Frequency.QuadPart * 1000.0f - StartTimeInMilliseconds);
-#endif
 }
 
 Int32 CAEAudioUtility::ConvertFromBytesToMS(UInt32 NumBytes, UInt32 SamplesPerSecond, UInt16 NumChannels)

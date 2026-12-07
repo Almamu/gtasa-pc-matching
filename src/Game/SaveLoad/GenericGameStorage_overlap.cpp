@@ -531,7 +531,6 @@ bool CGenericGameStorage::LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
 
     if (ms_WorkBufferPos + SizeOfData > ms_WorkBufferSize)
     {
-#if defined(GTA_FIXES)
         // A memory-safety fix of PC's own code (#4427, saveA): PC takes what's left of the work buffer as its whole
         // size, SAVE_WORK_BUFFER_SIZE. The file's last piece is shorter (a save is 202,752 bytes, 3 pieces and 49,152),
         // so a read past the file's end, which a count from a broken save asks for, called itself with the same size
@@ -551,18 +550,6 @@ bool CGenericGameStorage::LoadDataFromWorkBuffer(void *pData, int32 SizeOfData)
             return false;
         }
         return LoadDataFromWorkBuffer(pData, SizeOfData);
-#else
-        int32 bufferSpaceLeft = SAVE_WORK_BUFFER_SIZE - ms_WorkBufferPos;
-
-        if (!LoadDataFromWorkBuffer(pData, bufferSpaceLeft))
-            return false;
-
-        SizeOfData -= bufferSpaceLeft;
-        pData = (uint8 *)pData + bufferSpaceLeft;
-
-        if (!LoadWorkBuffer())
-            return false;
-#endif
     }
 
     memcpy(pData, &ms_WorkBuffer[ms_WorkBufferPos], SizeOfData);
@@ -773,9 +760,7 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
     return false;
 }
 
-#if defined(GTA_PORT)
 // the ports read and write PC's saves (#4421, #4468): the simple variables open each one, with a SYSTEMTIME at 0x11e
 // (16 bytes of WORDs; a platform layer that defines its own must keep that)
 static_assert(sizeof(SYSTEMTIME) == 0x10, "SYSTEMTIME is 0x10 bytes in PC's saves");
 static_assert(sizeof(CSimpleVariablesSaveStructure) == 0x138, "CSimpleVariablesSaveStructure is 0x138 bytes in PC's saves");
-#endif

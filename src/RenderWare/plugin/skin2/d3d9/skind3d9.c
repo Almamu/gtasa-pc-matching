@@ -1,8 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
-#if defined(GTA_PORT)
 #include <stdint.h>
-#endif
 
 /* Direct3D 9 first, so that rwcore.h gives the driver's macros */
 #include "../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
@@ -416,40 +414,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                         normals = NULL;
                     }
 
-#if !defined(GTA_PORT)
-                    if (_rwD3D9CPUSupportsSSE)
-                    {
-                        const RwMatrix *matrixArray = _rwD3D9SkinPrepareMatrix(atomic, skin, hierarchy);
-
-                        if (skin->vertexMaps.maxWeights > 2)
-                        {
-                            _rpSkinIntelSSEMatrixBlend(geometry->numVertices, skin->vertexMaps.matrixWeights,
-                                                       skin->vertexMaps.matrixIndices, matrixArray, vertices,
-                                                       originalVertices, normals, originalNormals, stride);
-                        }
-                        else if (skin->vertexMaps.maxWeights > 1)
-                        {
-                            _rpSkinIntelSSEMatrixBlend2Weights(geometry->numVertices, skin->vertexMaps.matrixWeights,
-                                                               skin->vertexMaps.matrixIndices, matrixArray, vertices,
-                                                               originalVertices, normals, originalNormals, stride);
-                        }
-                        else if (skin->boneData.numUsedBones == 1)
-                        {
-                            _rpSkinIntelSSEMatrixBlend1Matrix(geometry->numVertices,
-                                                              &matrixArray[skin->boneData.usedBoneList[0]], vertices,
-                                                              originalVertices, normals, originalNormals, stride);
-                        }
-                        else
-                        {
-                            _rpSkinIntelSSEMatrixBlend1Weight(geometry->numVertices, skin->vertexMaps.matrixIndices,
-                                                              matrixArray, vertices, originalVertices, normals,
-                                                              originalNormals, stride);
-                        }
-                    }
-                    else
-#else
                     /* the ports' (#4472): ssematbl.c's SSE blends are inline asm, so always the C ones */
-#endif
                     {
                         const D3DMATRIX *matrixArray =
                             (const D3DMATRIX *)_rwD3D9SkinPrepareMatrixTransposed(atomic, skin, hierarchy);
@@ -587,17 +552,11 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     shaderConstantPtr = vertexShaderNode->lightingCallback(
         atomic, rpATOMIC, _rpD3D9SkinVertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
-#if !defined(GTA_PORT)
-    RwD3D9SetVertexShaderConstant(0, _rpD3D9SkinVertexShaderConstants,
-                                  ((RwUInt32)shaderConstantPtr - (RwUInt32)_rpD3D9SkinVertexShaderConstants) /
-                                      sizeof(RwV4d));
-#else
     /* the ports' (#4835): the addresses in pointer-sized integers, the constants' count in RwUInt32 */
     RwD3D9SetVertexShaderConstant(0, _rpD3D9SkinVertexShaderConstants,
                                   (RwUInt32)(((uintptr_t)shaderConstantPtr -
                                               (uintptr_t)_rpD3D9SkinVertexShaderConstants) /
                                              sizeof(RwV4d)));
-#endif
 
     _rpD3D9SkinVertexShaderMatrixUpdate((RwV4d *)_rpSkinGlobals.matrixCache.aligned, atomic, skin);
 

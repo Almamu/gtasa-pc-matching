@@ -146,13 +146,11 @@ bool CReplay::bAllowLookAroundCam;
 // real name unknown: named from its use in CReplay::ProcessLookAroundCam (was unk_97fad4)
 float LookAroundCamHeading, LookAroundCamPitch, LookAroundCamDist;
 uint32 LookAroundCamCounter; // real name unknown: named from its use in CReplay::ProcessLookAroundCam (was unk_97fad0)
-#if defined(GTA_FIXES)
 // the time steps left before the look-around camera goes back (#4956): LookAroundCamCounter stays non-zero until then
 static float LookAroundCamTimeLeft;
 // whether ProcessLookAroundCam has taken this frame's mouse movement and time step (#4956): a playback frame that plays
 // more than one recorded frame (Update) runs it once for each, and only the first of them takes them
 static bool bLookAroundCamFrameTaken;
-#endif
 // real name unknown: named from its use in CReplay::FinishPlayback (was unk_97facc)
 bool bLoadSceneAfterPlayback;  // TriggerPlayback asks FinishPlayback to load the scene at the three floats below
 // real name unknown: named from its use in CReplay::FinishPlayback (was unk_97fac8)
@@ -357,12 +355,8 @@ void StorePedUpdatePacket(CPed *pPed, uint8 Index)
     CPacketPedUpdate *pPacket = (CPacketPedUpdate *)&CReplay::Record.field_4[CReplay::Record.field_0];
     pPacket->m_nIndex = Index;
     pPacket->m_nType = REPLAY_PACKET_PED_UPDATE;
-#if defined(GTA_PORT)
     // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a heading past pi wraps
     pPacket->m_nHeading = ClFtol(pPed->m_fCurrentHeading * REPLAY_ANGLE_PACK);
-#else
-    pPacket->m_nHeading = pPed->m_fCurrentHeading * REPLAY_ANGLE_PACK;
-#endif
     pPacket->m_Matrix.CompressFromFullMatrix(*pPed->m_pMat);
     pPacket->m_nMotionAnimGroup = pPed->m_motionAnimGroup;
     pPacket->m_nLighting = pPed->m_lightingFromCollision * REPLAY_LIGHTING_PACK;
@@ -387,40 +381,20 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_1 = Index;
     field_4.CompressFromFullMatrix(*pVehicle->m_pMat);
-#if defined(GTA_PORT)
     // the ports (#4427, ubG): PC's low bits of __ftol2's 64-bit integer (dma.h's ClFtol); a negative health or
     // gas pedal wraps, and so do the speeds and angles below
     field_2 = ClFtol(CMaths::Min(VEHICLE_HEALTH_FULL, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK);
     field_3 = ClFtol(pVehicle->m_fGasPedal * REPLAY_GAS_PEDAL_PACK);
-#else
-    field_2 = CMaths::Min(VEHICLE_HEALTH_FULL, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK;
-    field_3 = pVehicle->m_fGasPedal * REPLAY_GAS_PEDAL_PACK;
-#endif
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         field_1c = ((CAutomobile *)pVehicle)->Damage.m_Panels;
     else
         field_1c = 0;
-#if defined(GTA_PORT)
     field_20[0] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.x, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK);
-#else
-    field_20[0] = CLAMP(pVehicle->m_vecMoveSpeed.x, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
-        REPLAY_MOVE_SPEED_PACK;
-#endif
-#if defined(GTA_PORT)
     field_20[1] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.y, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK);
-#else
-    field_20[1] = CLAMP(pVehicle->m_vecMoveSpeed.y, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
-        REPLAY_MOVE_SPEED_PACK;
-#endif
-#if defined(GTA_PORT)
     field_20[2] = ClFtol(CLAMP(pVehicle->m_vecMoveSpeed.z, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK);
-#else
-    field_20[2] = CLAMP(pVehicle->m_vecMoveSpeed.z, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
-        REPLAY_MOVE_SPEED_PACK;
-#endif
     field_1a = pVehicle->m_nModelIndex;
     field_2d = pVehicle->m_colour1;
     field_2e = pVehicle->m_colour2;
@@ -430,26 +404,16 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
     if (pVehicle == FindPlayerVehicle() && gbFirstPersonRunThisFrame)
         field_2f_1 = false;
     if (pVehicle->m_nModelIndex == MODEL_RHINO)
-#if defined(GTA_PORT)
         field_23 = ClFtol(((CAutomobile *)pVehicle)->GunOrientation * REPLAY_ANGLE_PACK);
     else
         field_23 = ClFtol(pVehicle->m_fSteerAngle * REPLAY_STEER_PACK);
-#else
-        field_23 = ((CAutomobile *)pVehicle)->GunOrientation * REPLAY_ANGLE_PACK;
-    else
-        field_23 = pVehicle->m_fSteerAngle * REPLAY_STEER_PACK;
-#endif
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile *pCar = (CAutomobile *)pVehicle;
         for (int32 i = 0; i < MAX_WHEELS; i++)
         {
             field_24[i] = pCar->m_aWheelRatios[i] * REPLAY_WHEEL_RATIO_PACK;
-#if defined(GTA_PORT)
             field_28[i] = ClFtol(pCar->m_aWheelPitchAngles[i] * REPLAY_ANGLE_PACK);
-#else
-            field_28[i] = pCar->m_aWheelPitchAngles[i] * REPLAY_ANGLE_PACK;
-#endif
         }
         field_18[0] = pCar->Door[FRONT_LEFT_DOOR].m_fAngle * REPLAY_DOOR_ANGLE_PACK;
         field_18[1] = pCar->Door[FRONT_RIGHT_DOOR].m_fAngle * REPLAY_DOOR_ANGLE_PACK;
@@ -849,7 +813,6 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
                 pPed = new (PedIndex << POOL_INDEX_SHIFT) CPlayerPed(0, true);
                 RestorePlayerClothes(pPed->GetPlayerData()->m_pClothes, pClothes);
                 CClothes::RebuildPlayer((CPlayerPed *)pPed, true);
-#if defined(GTA_FIXES)
                 // Fix from SilentPatch (MIT, by Silent): a replay of CJ with another body type crashed. The replay's
                 // CJ moves with the motion group it recorded (fat, muscular or normal), but RebuildPlayer streams in
                 // only the one that today's fat and muscle stats ask for, so the recorded group's animations may not
@@ -860,7 +823,6 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
                 CStreaming::RequestAnimations(CAnimManager::GetAnimationBlockIndex("muscular"),
                                               STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
                 CStreaming::LoadAllRequestedModels(true);
-#endif
             }
             else
             {
@@ -1253,14 +1215,12 @@ void CReplay::ProcessLookAroundCam()
         CVector Right;
         float MouseX = CPad::GetPad(0)->GetAmountMouseMoved().x * REPLAY_LOOK_AROUND_MOUSE_SCALE;
         float MouseY = CPad::GetPad(0)->GetAmountMouseMoved().y * REPLAY_LOOK_AROUND_MOUSE_SCALE;
-#if defined(GTA_FIXES)
         // the frame's mouse movement turns the camera once, however many recorded frames the frame plays (#4956)
         if (bLookAroundCamFrameTaken)
         {
             MouseX = 0.0f;
             MouseY = 0.0f;
         }
-#endif
         if (ABS(MouseX) > REPLAY_LOOK_AROUND_MOUSE_THRESHOLD || ABS(MouseY) > REPLAY_LOOK_AROUND_MOUSE_THRESHOLD)
         {
             if (LookAroundCamCounter == 0)
@@ -1272,16 +1232,13 @@ void CReplay::ProcessLookAroundCam()
                                            TheCamera.GetPosition().y - FindPlayerCoors().y);
             }
             LookAroundCamCounter = REPLAY_LOOK_AROUND_FRAMES;
-#if defined(GTA_FIXES)
             LookAroundCamTimeLeft = REPLAY_LOOK_AROUND_FRAMES * REPLAY_LOOK_AROUND_FRAME_TIME_STEP;
-#endif
         }
         if (bLookAroundCamDisabled)
             LookAroundCamCounter = 0;
         else if (LookAroundCamCounter)
         {
             LookAroundCamHeading += MouseX;
-#if defined(GTA_FIXES)
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC keeps the
             // look-around camera for 60 frames after the mouse stops, 2.4 s at 25 fps but 0.42 s at 140 and 0.2 s at
             // 300, where it snaps back between two movements of the mouse. Here the 60 are frames of PC's 25 fps,
@@ -1291,9 +1248,6 @@ void CReplay::ProcessLookAroundCam()
                 LookAroundCamTimeLeft -= CTimer::GetTimeStep();
             if (LookAroundCamTimeLeft <= 0.0f)
                 LookAroundCamCounter = 0;
-#else
-            LookAroundCamCounter--;
-#endif
             if (CPad::GetPad(0)->GetLeftMouseButtonOn() && CPad::GetPad(0)->GetRightMouseButtonOn())
             {
                 LookAroundCamDist += MouseY * REPLAY_LOOK_AROUND_ZOOM_SCALE;
@@ -1366,9 +1320,7 @@ void CReplay::ProcessLookAroundCam()
             RwFrameOrthoNormalize(pFrame);
         }
     }
-#if defined(GTA_FIXES)
     bLookAroundCamFrameTaken = true;
-#endif
     RwCameraSetNearClipPlane(Scene.camera, REPLAY_NEAR_CLIP_PLANE);
     if (LookAroundCamCounter)
     {
@@ -1681,11 +1633,7 @@ void CReplay::RecordThisFrame()
 
     CPacketCamera *pCamera = (CPacketCamera *)&Record.field_4[Record.field_0];
     pCamera->m_nType = REPLAY_PACKET_CAMERA;
-#if !defined(GTA_PORT)
-    pCamera->m_Matrix.CopyOnlyMatrix(TheCamera.m_cameraMatrix);
-#else
     CopyToMatrixSerialize(&pCamera->m_Matrix, TheCamera.m_cameraMatrix);  // PC's 32-bit CMatrix (replay.h)
-#endif
     pCamera->m_vecPlayerCoors.x = FindPlayerCoors().x;
     pCamera->m_vecPlayerCoors.y = FindPlayerCoors().y;
     pCamera->m_vecPlayerCoors.z = FindPlayerCoors().z;
@@ -1853,13 +1801,11 @@ void CReplay::EmptyReplayBuffer()
     }
 }
 
-#if defined(GTA_FIXES)
 // The playback's own clock (#4956, CReplay::Update): whether it has started, the game time it has played up to, and the
 // recorded time of the frame on show
 static bool bPlaybackClockStarted;
 static uint32 PlaybackClockTime;
 static uint32 PlaybackShownTime;
-#endif
 
 // TriggerPlayback, FinishPlayback and InitialisePoolConversionTables are defined ahead of functions they call
 // (StoreStuffInMem, RestoreStuffFromMem and the two conversion tables), and StoreStuffInMem calls the held
@@ -1877,9 +1823,7 @@ void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ,
     EndSnapShot();
     PlaybackCamMode = CamMode;
     Mode = REPLAY_MODE_PLAYBACK;
-#if defined(GTA_FIXES)
     bPlaybackClockStarted = false;  // Update's playback clock (#4956) starts at the first recorded frame
-#endif
     PlaybackCamX = CamX;
     PlaybackCamY = CamY;
     PlaybackCamZ = CamZ;
@@ -1949,14 +1893,12 @@ void CReplay::FinishPlayback()
     if (Mode == REPLAY_MODE_PLAYBACK)
     {
         RestoreStuffFromMem();
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): a cutscene after a replay of CJ in other clothes crashed. The replay's
         // CJ is rebuilt (DealWithNewPedPacket) into the player model that every player ped shares, with the replay's
         // clothes and body, and gOldClothesState records that build; RestoreStuffFromMem gives the real CJ back
         // without rebuilding it, so the model and the record no longer match his clothes. He's rebuilt here from his
         // own clothes and today's stats, which also lets the motion group animations he doesn't use go
         CClothes::RebuildPlayer(FindPlayerPed(), false);
-#endif
         Mode = REPLAY_MODE_RECORD;
         if (bLoadSceneAfterPlayback)
         {
@@ -2222,7 +2164,6 @@ void CReplay::Update()
         }
         break;
     case REPLAY_MODE_PLAYBACK:
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC plays one recorded
         // frame a frame. It records a frame when more than 26 ms have gone since the last, and plays back at 30 fps at
         // most (the frame limit osw.cpp keeps for a playback), so a replay recorded above 30 fps with the limiter off
@@ -2256,9 +2197,6 @@ void CReplay::Update()
                 PlaybackShownTime = CTimer::GetTimeInMilliseconds();
             }
         }
-#else
-        PlayBackThisFrame();
-#endif
         break;
     }
 
@@ -2562,12 +2500,8 @@ bool CReplay::PlayBackThisFrameInterpolation(CAddressInReplayBuffer *pAddress, f
                 *(CVector *)&(&TheCamera.m_cameraMatrix.xx)[i] *= OldScale;
                 i += 4;
             }
-#if !defined(GTA_PORT)
-            CMatrix NewMatrix(((CPacketCamera *)pPacket)->m_Matrix);
-#else
             CMatrix NewMatrix;
             CopyFromMatrixSerialize(&NewMatrix, ((CPacketCamera *)pPacket)->m_Matrix);  // PC's 32-bit CMatrix (replay.h)
-#endif
             i = 0;
             while (i <= 12)
             {

@@ -218,7 +218,6 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
     return TRUE;
 }
 
-#if defined(GTA_FIXES)
 int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
 
 // osw.cpp's FrameLimitInUse: the menu's frame limit, or PC's 30 at most for a replay's playback or a beat; 0 uncapped
@@ -293,7 +292,6 @@ static RwUInt32 PlayFlipFlags()
     traced = flags;
     return flags;
 }
-#endif
 
 void psCameraShowRaster(RwCamera *camera)
 {
@@ -303,19 +301,12 @@ void psCameraShowRaster(RwCamera *camera)
     // what was read waits in SDL's queue for MessageLoop, as Windows' messages wait for PeekMessage
     PortWindowKeepAlive("a frame's present");
     PortHangBeat();
-#if defined(GTA_FIXES)
     // the limit is kept by WaitForFrameLimit (#4932); the loading screens wait for the refresh as on PC, and play
     // presents as PlayFlipFlags says, never tearing
     if (CLoadingScreen::IsActive())
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     else
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), PlayFlipFlags());
-#else
-    if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
-        RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
-    else
-        RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
-#endif
 }
 
 RwUInt32 psTimer() { return GetTickCount(); }
@@ -482,7 +473,6 @@ extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
         RwRect rect = {0, 0, vm.width, vm.height};
         RsEventHandler(rsCAMERASIZE, &rect);
     }
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent): the heat haze is set up again for the new resolution. PC sets up the post
     // effects before the screen's new size is in RsGlobal, and HeatHazeFXInit, which sizes the haze's scan and render
     // squares by the HUD scale, does nothing while the haze's type is the one it last set up, so after a change of
@@ -491,11 +481,6 @@ extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
     RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
     CPostEffects::m_HeatHazeFXTypeLast = -1;
     CPostEffects::SetupBackBufferVertex();
-#else
-    CPostEffects::SetupBackBufferVertex();
-    RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
-    RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
-#endif
 }
 
 RwUInt8 isCurrentModeFullscreen()
@@ -836,7 +821,6 @@ void StopVideoPlayer()
     ReleaseVideoPlayer();
 }
 
-#if defined(GTA_FIXES)
 // whether a movie the title sequence asks for is there (GTA_FIXES: the localised titles, below)
 static bool IntroMovieExists(const char *file)
 {
@@ -846,7 +830,6 @@ static bool IntroMovieExists(const char *file)
     fclose(f);
     return true;
 }
-#endif
 
 void CreateVideoPlayer(int cmdShow, const char *file)
 {
@@ -1956,14 +1939,10 @@ int main(int argc, char **argv)
 
                 ReleaseVideoPlayer();
 
-#if defined(GTA_FIXES)
                 // PC plays GTAtitlesGER.mpg on a French or German system whether it's there or not (osw.cpp): the
                 // US release has GTAtitles.mpg only. The titles the files have then
                 if ((FrontEndMenuManager.OS_Language == 0x0c || FrontEndMenuManager.OS_Language == 0x07) &&
                     IntroMovieExists("movies\\GTAtitlesGER.mpg"))
-#else
-                if (FrontEndMenuManager.OS_Language == 0x0c || FrontEndMenuManager.OS_Language == 0x07)
-#endif
                 {
                     CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
                 }
@@ -2031,25 +2010,10 @@ int main(int argc, char **argv)
                     FrontEndMenuManager.m_PrefsFrameLimiter = atoi(limiter) != 0;
                 break;
             case GS_PLAYING_GAME: {
-#if defined(GTA_FIXES)
                 if (bRWInitialised) {  // the frame limit (#4932)
                     WaitForFrameLimit();
                     RsEventHandler(rsIDLE, (void *)TRUE);
                 }
-#else
-                float cycles = (float)CTimer::GetCurrentTimeInCycles();
-                float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
-                if (bRWInitialised &&
-                    ((!FrontEndMenuManager.m_PrefsFrameLimiter && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
-                      !AudioEngine.IsBeatInfoPresent()) ||
-                     1000.0f / RsGlobal.maxFPS < ms))
-                    RsEventHandler(rsIDLE, (void *)TRUE);
-                // the port's: osw.cpp spins through the frame limiter's wait (a core at 100% for the 25 fps of
-                // RsGlobal.maxFPS); this sleeps through it but its last millisecond, so the frame starts when it
-                // did (#4654)
-                else if (bRWInitialised && 1000.0f / RsGlobal.maxFPS - ms > 2.0f)
-                    usleep((useconds_t)((1000.0f / RsGlobal.maxFPS - ms - 1.0f) * 1000.0f));
-#endif
                 if (rateTrace)
                     TraceGameRate();
                 // a test pad file's "mode <n>": the menu's resolution change (Frontend_PC.cpp's), for tests of the

@@ -164,15 +164,11 @@ void CAECutsceneTrackManager::Service(int TrackPlayTime)
     case CUTSCENE_WAITING_TO_STOP:
         // An if chain, where Android has a switch: the original tests STOPPED, READY and then PAUSED, and cl compares
         // a switch's cases in value order whatever their order, default or type
-#if defined(GTA_FIXES)
         // A fix of PC's own bug (#4427): a track the stream thread couldn't open leaves no track, never
         // STREAM_STATUS_STOPPED, so the blocking waits for the cutscene track to stop (StopCutsceneTrack's, and
         // PreloadCutsceneTrack's and Reset's before another track) spun for good. No track is stopped, as the radio's
         // RADIO_WAITING_TO_STOP already takes it
         if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED || m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK)
-#else
-        if (m_ActiveSettings.PlayTime == STREAM_STATUS_STOPPED)
-#endif
             m_nCutsceneStatus = CUTSCENE_STOPPED;
         // the stream is still prepared or paused, so the stop hasn't taken yet: send it again
         else if (m_ActiveSettings.PlayTime == STREAM_STATUS_READY || m_ActiveSettings.PlayTime == STREAM_STATUS_PAUSED)
@@ -199,7 +195,6 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitFor
         {
             Service(AEAudioHardware.GetTrackPlayTime());
             AEAudioHardware.Service();
-#if defined(GTA_FIXES)
             // A fix of PC's own bug (#4427): if the stream thread couldn't open this track (its pack missing), it
             // reports no track, with this track as the one it was asked for, and the track never becomes ready, so
             // the wait (LOAD_CUTSCENE's) spun for good and the game froze. The wait ends there instead, and the track
@@ -208,7 +203,6 @@ void CAECutsceneTrackManager::PreloadCutsceneTrack(Int16 TrackID, Bool8 bWaitFor
             if (m_nCutsceneStatus == CUTSCENE_WAITING_TO_PLAY && m_ActiveSettings.PlayTime == STREAM_STATUS_NO_TRACK &&
                 m_ActiveSettings.PlayingTrackID == TrackID)
                 break;
-#endif
         }
     }
 }

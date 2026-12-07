@@ -39,21 +39,12 @@ PATHS = [
     # and vs2025's Normal (#4835): OpenAL Soft's and FFmpeg's headers, import libraries, DLLs and licences
     "deps/openal-soft/build",
     "deps/ffmpeg-win64/build",
-    # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
-    "deps/vc10/bin",
-    "deps/vc10/include",
-    "deps/vc10/lib",
 ]
 # debug information of the libraries, nothing links against it
 SKIPPED = (".pdb", ".obj.txt")
 
 
 def main():
-    # deps/vc7/LIB/crt/LIBCMT.LIB, LINK's LIBCMT, is in the zip (deps/vc7/LIB): it has to be crt-library.py's (#4818)
-    import subprocess
-    check = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "crt-library.py"), "--check"])
-    if check.returncode:
-        sys.exit("run tools/crt-library.py first")
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     count = 0
     with zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

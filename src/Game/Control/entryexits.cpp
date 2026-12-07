@@ -571,7 +571,6 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
     }
     else
     {
-#if defined(GTA_FIXES)
         // A fix of PC's own write past an array (#4427, GTA_FIXES: the wiki's Fixes page). The stack has
         // ENTRYEXIT_STACK_SIZE (4) places and PC pushes with no test, so a fifth entry wrote ms_bBurglaryHousesEnabled
         // and the ones after it ms_oldAreaCode and ms_visibleEntityList (.bss from 0x96a730). Through doors it never
@@ -582,7 +581,6 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit *pEE)
         // older ones on the main map
         if (ms_entryExitStackPosn >= ENTRYEXIT_STACK_SIZE)
             return;
-#endif
         ms_entryExitStack[ms_entryExitStackPosn++] = pEE;
     }
 }

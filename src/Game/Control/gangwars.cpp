@@ -1162,13 +1162,9 @@ Int32 CGangWars::ReleasePedsInAttackWave(bool bKillAllBlips, const bool bMakePed
             }
 
             // bKillAllBlips first, where Android tests pPed first
-#if defined(GTA_FIXES)
             // Fix from SilentPatch (MIT, by Silent): the player's own group keeps its blips when a gang war ends. PC
             // clears the blip of every ped flagged to lose it on death, and recruited gang members are flagged so too
             if (bKillAllBlips && pPed && pPed->m_nPedFlags.bClearRadarBlipOnDeath && !CPedGroups::IsInPlayersGroup(pPed))
-#else
-            if (bKillAllBlips && pPed && pPed->m_nPedFlags.bClearRadarBlipOnDeath)
-#endif
             {
                 CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed));
                 pPed->m_nPedFlags.bClearRadarBlipOnDeath = false;
@@ -1479,7 +1475,6 @@ void CGangWars::SetSpecificZoneToTriggerGangWar(Int32 Zone)
     CTheZones::FillZonesWithGangColours(false);
 }
 
-#if defined(GTA_FIXES)
 void CGangWars::CheerVictory()
 {
     CPed *pPed = NULL;
@@ -1518,39 +1513,3 @@ void CGangWars::CheerVictory()
             pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, 0, 1.0f, false, false, false);
     }
 }
-#else
-void CGangWars::CheerVictory()
-{
-    CPed *pPed = NULL;
-
-    CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].FindDistanceToNearestMember(&pPed);
-
-    if (pPed)
-    {
-        if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "CHC"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LFL"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LOS_FLORES, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "EBE"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_BEACH, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "ELS"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_LS, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "JEF"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_JEFFERSON, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GLN"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GLEN_PARK, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "IWD"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_IDLEWOOD, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "GAN"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GANTON, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LMEX"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LITTLE_MEXICO, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "LIND"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_WILLOWFIELD, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "PLS"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_PLAYA_DEL_SEVILLE, 0, 1.0f, false, false, false);
-        else if (!strcasecmp((char *)&pZoneToFightOver->InfoLabel, "SUN"))
-            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, 0, 1.0f, false, false, false);
-    }
-}
-#endif

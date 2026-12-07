@@ -28,7 +28,6 @@
 #define AE_WEATHER_SOUND_CITY_NOISE 3
 #define AE_WEATHER_SOUND_WIND_LEFT 4
 #define AE_WEATHER_SOUND_WIND_RIGHT 5
-#if defined(GTA_FIXES)
 #include "../Core/Timer.h"
 #define AE_WIND_FRAME_MS 40                        // PC's frame at its 25 fps (#4956): the wind gusts' draw
 #define AE_RAIN_VOLUME_STEP_PER_TIME_STEP 0.25f    // the rain volume's 0.5 dB a frame at 25 fps (#4956)
@@ -38,9 +37,6 @@
 // frame for each sound). So going indoors, the city noise stopped after 2.1 s at 25 fps, 0.39 s at 140 and 0.18 s at
 // 300. Here each step is a time step's, half PC's a frame, so at 25 fps (2.0 of time step) nothing changes
 #define AE_CITY_NOISE_STEP(step) ((step)*0.5f * CTimer::GetTimeStep())
-#else
-#define AE_CITY_NOISE_STEP(step) (step)
-#endif
 
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundL;
 CAETwinLoopSoundEntity CAEWeatherAudioEntity::m_sRainSoundR;
@@ -130,7 +126,6 @@ void CAEWeatherAudioEntity::Service()
                          CMaths::Log10((CWeather::Rain - 0.2f > 0.0f ? CWeather::Rain - 0.2f : 0.0f) / 0.8f) * 20.0f;
     }
 
-#if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The rain's volume follows the
     // rain by 0.5 dB a frame, so going under cover faded it out in 3.0 s at 25 fps, 0.53 s at 140 and 0.25 s at 300.
     // Here the step is AE_RAIN_VOLUME_STEP_PER_TIME_STEP (0.25) a time step, PC's a frame at 25 fps
@@ -140,12 +135,6 @@ void CAEWeatherAudioEntity::Service()
     else if (fNewRainVolume > m_sfRainVolume)
         m_sfRainVolume =
             MIN(m_sfRainVolume + AE_RAIN_VOLUME_STEP_PER_TIME_STEP * CTimer::GetTimeStep(), fNewRainVolume);
-#else
-    if (fNewRainVolume < m_sfRainVolume)
-        m_sfRainVolume = MAX(m_sfRainVolume - 0.5f, fNewRainVolume);
-    else if (fNewRainVolume > m_sfRainVolume)
-        m_sfRainVolume = MIN(m_sfRainVolume + 0.5f, fNewRainVolume);
-#endif
 
     if (fNewRainVolume == AE_VOLUME_SILENT && m_sfRainVolume <= -50.0f)
     {
@@ -324,7 +313,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                     : (1.0f < CWeather::WindClipped ? 1.0f : CWeather::WindClipped);
         fWindRatio = fWindRatioLower + (fWindRatioUpper - fWindRatioLower) * fWind;
 
-#if defined(GTA_FIXES)
         // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Each of the two wind
         // sounds draws the 7% chance of a gust toggling once a frame, and their volume and pitch follow it by 0.6 dB
         // and 0.1 a frame, so the gusts came 3.4 times a second at 25 fps, 21 at 140, 42 at 300 and 260 uncapped (a
@@ -335,10 +323,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 CTimer::GetPreviousTimeInMilliseconds() / AE_WIND_FRAME_MS &&
             CAEAudioUtility::ResolveProbability(AE_SWITCH_PROBABILITY))
             sbWindOffset = !sbWindOffset;
-#else
-        if (CAEAudioUtility::ResolveProbability(AE_SWITCH_PROBABILITY))
-            sbWindOffset = !sbWindOffset;
-#endif
 
         sfWindOffset = AE_WIND_MAX_VOLUME * sbWindOffset * fWindRatio;
         sfWindFreq = AE_WIND_MAX_FREQ * sbWindOffset * fWindRatio;
@@ -348,7 +332,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             fMaxWindVolume = AE_WIND_MIN_VOLUME + sfWindOffset;
 
             fOldEmittedVolume = pSound->GetEmittedVolume();
-#if defined(GTA_FIXES)
             // the steps a time step (#4956, above): PC's a frame at 25 fps, 2.0 of time step
             if (fOldEmittedVolume < fMaxWindVolume)
                 pSound->SetEmittedVolume(
@@ -365,17 +348,6 @@ void CAEWeatherAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             else if (sfOldFreqLeft > sfWindFreq)
                 sfOldFreqLeft =
                     MAX(sfOldFreqLeft - AE_WIND_FREQ_STEP_DOWN_SIZE * 0.5f * CTimer::GetTimeStep(), 1.0f);
-#else
-            if (fOldEmittedVolume < fMaxWindVolume)
-                pSound->SetEmittedVolume(MIN(fOldEmittedVolume + AE_WIND_VOLUME_STEP_UP_SIZE, fMaxWindVolume));
-            else if (fOldEmittedVolume > fMaxWindVolume)
-                pSound->SetEmittedVolume(MAX(fOldEmittedVolume - AE_WIND_VOLUME_STEP_DOWN_SIZE, fMaxWindVolume));
-
-            if (sfOldFreqLeft < sfWindFreq)
-                sfOldFreqLeft = MIN(sfOldFreqLeft + AE_WIND_FREQ_STEP_UP_SIZE, sfWindFreq);
-            else if (sfOldFreqLeft > sfWindFreq)
-                sfOldFreqLeft = MAX(sfOldFreqLeft - AE_WIND_FREQ_STEP_DOWN_SIZE, 1.0f);
-#endif
 
             pSound->SetRelativeFrequency(sfOldFreqLeft);
             return;

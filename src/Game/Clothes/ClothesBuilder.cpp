@@ -321,7 +321,6 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
     return txd;
 }
 
-#if defined(GTA_FIXES)
 // Ours (#4427, saveA): RequestGeometry and RequestTexture look each key up in player.img's directory and request what
 // FindItem left in posn and size even when it found nothing, so a key from a broken or edited save streamed garbage
 // and BlendGeometry crashed on a clump with no atomics. A save's clothes are loaded only when every key is there.
@@ -346,7 +345,6 @@ bool CClothesBuilder::AreClothesKeysInImage(CPedClothesDesc &clothesDesc)
     }
     return true;
 }
-#endif
 
 // a file static, so cl gives it its own calling convention: the arguments arrive in eax, ebx, esi and edi
 static void WorkOutRatios(CPedClothesDesc &clothesDesc, float &normal, float &fatness, float &strength)

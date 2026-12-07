@@ -16,7 +16,6 @@
 
 bool CDamageAtomicModelInfo::m_bCreateDamagedVersion;
 
-#if defined(GTA_FIXES)
 // A translucent material as RenderWare's own mesh builder sorts it (bameshop.c's SortPolygons): a raster format with
 // alpha (1555, 4444, 8888) or a material colour that isn't opaque
 static bool IsMaterialTranslucent(const RpMaterial *pMaterial)
@@ -59,7 +58,6 @@ static void DrawTranslucentMeshesLast(RpGeometry *pGeom)
         firstTranslucent++;
     }
 }
-#endif
 
 void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
 {
@@ -78,9 +76,7 @@ void CAtomicModelInfo::SetAtomic(RpAtomic *pAtomic)
 
     m_num2dEffects += RpGeometryGetNum2dEffects(pGeom);
 
-#if defined(GTA_FIXES)
     DrawTranslucentMeshesLast(pGeom);
-#endif
 
     AddTexDictionaryRef();
     if (GetAnimFileIndex() != -1)

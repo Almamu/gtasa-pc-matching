@@ -1434,7 +1434,6 @@ void CRunningScript::AddScriptToList(CRunningScript **ppList)
     *ppList = this;
 }
 
-#if defined(GTA_FIXES)
 // A fix of PC's own crash (#4427, GTA_FIXES: the wiki's Fixes page). The game has NUM_SCRIPTS (96) scripts, and PC's
 // StartNewScript takes the first idle one with no test, so with all of them running it reads the next one through
 // NULL (0x464c20). The commands that start a script (START_NEW_SCRIPT, LAUNCH_MISSION, START_NEW_STREAMED_SCRIPT,
@@ -1453,16 +1452,13 @@ Bool8 CTheScripts::AllScriptsRunning()
     }
     return TRUE;
 }
-#endif
 
 CRunningScript *CTheScripts::StartNewScript(UInt8 *pStartPC)
 {
     CRunningScript *pNewOne;
 
-#if defined(GTA_FIXES)
     if (AllScriptsRunning())
         return NULL;
-#endif
     pNewOne = pIdleScripts;
     pNewOne->RemoveScriptFromList(&pIdleScripts);
     pNewOne->Init();
@@ -1577,13 +1573,9 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedTyp
     case MODEL_LAPD1:
     case MODEL_SFPD1:
     case MODEL_LVPD1:
-#if !defined(GTA_FIXES)
-    case MODEL_LAPDM1:
-#endif
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_NORMAL;
         break;
-#if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent; contributed there by Wesser): a script asking for the bike cop (lapdm1) as
     // a PEDTYPE_COP got COPTYPE_NORMAL, the area's foot cop, since lapdm1 shared the city cops' case. It's the bike
     // cop's own type, which CCopPed gives the lapdm1 model
@@ -1591,7 +1583,6 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedTyp
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_MOTORCYCLE;
         break;
-#endif
     case MODEL_SWAT:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_SWAT;
@@ -2122,7 +2113,6 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
     }
     else
     {
-#if defined(GTA_FIXES)
         // A fix of PC's own out-of-bounds write (#4427, GTA_FIXES: the wiki's Fixes page). With no sequence open, as
         // when OPEN_SEQUENCE_TASK found no free slot (it gives the script -1 and goes on), ms_iActiveSequence is -1,
         // and PC adds the task to the sequence before the array: its task pointers land on ms_bIsOpened's last 24
@@ -2132,9 +2122,6 @@ void CRunningScript::GivePedScriptedTask(int32 iPedID, CTask *pTask, int32 CurrC
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         else
             delete pTask;
-#else
-        CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
-#endif
     }
 }
 
@@ -2577,7 +2564,6 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         CRunningScript *pNewOne;
         Int32 NewScriptStartIndex;
 
-#if defined(GTA_FIXES)
         // all the scripts running: this one waits on this command, which is read again next frame
         // (CTheScripts::AllScriptsRunning)
         if (CTheScripts::AllScriptsRunning())
@@ -2585,7 +2571,6 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
             PCPointer -= sizeof(Int16);
             return 1;
         }
-#endif
         CollectParameters(1);
         if (ScriptParams[0] >= 0)
             NewScriptStartIndex = ScriptParams[0];
@@ -2973,22 +2958,14 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         CGeneral::GetRandomNumber();
         CGeneral::GetRandomNumber();
         CGeneral::GetRandomNumber();
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): 16 bits, as the PS2's script gets. PC's rand() has 15, so this float
         // went only from 0 to 0.5 and GENERATE_RANDOM_INT below only to 32767
         *(float *)pGlobalVar = (CGeneral::GetRandomNumber31() & 0xffff) / 65536.0f;
-#else
-        *(float *)pGlobalVar = CGeneral::GetRandomNumber() / 65536.0f;
-#endif
         return 0;
     case COMMAND_GENERATE_RANDOM_INT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-#if defined(GTA_FIXES)
         // Fix from SilentPatch (MIT, by Silent): 16 bits, as above
         *pGlobalVar = CGeneral::GetRandomNumber31() & 0xffff;
-#else
-        *pGlobalVar = CGeneral::GetRandomNumber();
-#endif
         return 0;
     case COMMAND_CREATE_CHAR:
         CollectParameters(5);
@@ -3610,14 +3587,12 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
     {
         CRunningScript *pNewOne;
 
-#if defined(GTA_FIXES)
         // all the scripts running: this one waits on this command (CTheScripts::AllScriptsRunning)
         if (CTheScripts::AllScriptsRunning())
         {
             PCPointer -= sizeof(Int16);
             return 1;
         }
-#endif
         CollectParameters(1);
         pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[ScriptParams[0]]);
         return 0;
@@ -3971,7 +3946,6 @@ Int8 CRunningScript::ProcessOneCommand()
     NotForLatestExpression = (CurrentCommand & COMMAND_NOT_FLAG) ? TRUE : FALSE;
     CurrentCommand &= COMMAND_ID_MASK;
 
-#if defined(GTA_FIXES)
     // A memory-safety fix of PC's own code (#4427, saveB): PC indexes the table by the command / 100 with no test, so a
     // command from 2700 to 32767 calls what lies after its 27 handlers (0x8a61d4: DbgLineColour's 0xffff, then
     // CShopping::ms_sectionNames' strings) as code. No script that runs on PC has one, as PC's last command is
@@ -3995,7 +3969,6 @@ Int8 CRunningScript::ProcessOneCommand()
         }
         return ProcessCommands0To99(COMMAND_TERMINATE_THIS_SCRIPT);
     }
-#endif
     fn = processCommandFuncs[CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION];
     return (this->*fn)(CurrentCommand);
 }
@@ -4049,7 +4022,6 @@ void CTheScripts::Process()
 
     CommandsExecuted = 0;
     ScriptsUpdated = 0;
-#if defined(GTA_FIXES)
     {
         // A fix of PC's own frame-rate dependence (#4937, GTA_FIXES: docs/decompiling.md, as CTimer's clocks): the
         // scripts' TIMERA and TIMERB count the frame's time step in whole milliseconds, so they lost each frame's
@@ -4059,9 +4031,6 @@ void CTheScripts::Process()
         TimeStep = (UInt32)Milliseconds;
         TimeStepFraction = Milliseconds - TimeStep;
     }
-#else
-    TimeStep = CTimer::GetTimeElapsedInMillisecondsNonClipped();
-#endif
 
     UpsideDownCars.UpdateTimers();
 
