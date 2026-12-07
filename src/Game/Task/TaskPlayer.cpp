@@ -490,7 +490,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 break;
             case FIRETYPE_CAMERA:
                 if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA &&
-                    CTimer::GetTimeInMilliseconds() > pPlayerPed->GetWeapon()->m_nTimer)
+                    // PC: now > m_nTimer (#4427, wrapA): a reload time from before the game clock's wrap past
+                    // 2^32 ms kept the camera from taking a photo for 49.7 days
+                    CTimer::HasPassed(pPlayerPed->GetWeapon()->m_nTimer))
                 {
                     CVector offset(0.0f, 0.0f, PLAYER_CAMERA_SHOT_HEIGHT);
                     offset = pPlayerPed->GetMatrix() * offset;

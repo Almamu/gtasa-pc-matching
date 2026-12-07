@@ -164,9 +164,15 @@ void CConversationForPed::Update()
     {
         if (IsPlayerInPositionForConversation(false))
         {
-            if (CTimer::GetTimeInMilliseconds() > m_LastTimeWeWereCloseEnough + CONVERSATION_RESTART_TIME ||
+            // A fix of PC's own (#4427, wrapA): PC tests `now > last + time` (and `now < last + time`) throughout this
+            // file. The game clock is saved with the game and wraps to 0 after 2^32 ms (49.7 days), so a time from
+            // before the wrap stayed ahead of it: a line on screen never ended and the answers were ignored, a ped hurt
+            // before it wouldn't talk, random peds never started a conversation for 49.7 days; and a time in the last
+            // seconds before it restarted the opening line every frame. The time since is the clock's unsigned
+            // difference, PC's answer wherever PC's is right
+            if (CTimer::GetTimeInMilliseconds() - m_LastTimeWeWereCloseEnough > CONVERSATION_RESTART_TIME ||
                 (m_Status == STATUS_PLAYER_SPEAKING &&
-                 (CTimer::GetTimeInMilliseconds() > m_LastChange + CONVERSATION_LINE_TIME ||
+                 (CTimer::GetTimeInMilliseconds() - m_LastChange > CONVERSATION_LINE_TIME ||
                   CPad::GetPad(0)->ConversationNoJustDown() || CPad::GetPad(0)->ConversationYesJustDown())))
             {
                 if (!m_bSuppressSubtitles)
@@ -184,7 +190,8 @@ void CConversationForPed::Update()
             }
             else
             {
-                if (CTimer::GetTimeInMilliseconds() > m_LastChange + CONVERSATION_ANSWER_DELAY &&
+                // PC: now > last + delay
+                if (CTimer::GetTimeInMilliseconds() - m_LastChange > CONVERSATION_ANSWER_DELAY &&
                     (m_Status == STATUS_PED_SPEAKING || m_Status == STATUS_WAITINGFORINPUT ||
                      m_Status == STATUS_INACTIVE))
                 {
@@ -239,7 +246,8 @@ void CConversationForPed::Update()
             m_LastTimeWeWereCloseEnough = CTimer::GetTimeInMilliseconds();
 
             if (m_Status == STATUS_PED_SPEAKING &&
-                CTimer::GetTimeInMilliseconds() > m_LastChange + CONVERSATION_LINE_TIME)
+                // PC: now > last + time (#4427)
+                CTimer::GetTimeInMilliseconds() - m_LastChange > CONVERSATION_LINE_TIME)
             {
                 m_Status = STATUS_WAITINGFORINPUT;
             }
@@ -286,7 +294,8 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
             return false;
 
         if (m_pPed->pLastDamageEntity == FindPlayerPed() &&
-            CTimer::GetTimeInMilliseconds() < m_pPed->LastDamagedTime + CONVERSATION_DAMAGED_TIME)
+            // PC: now < hurt + time
+            CTimer::GetTimeInMilliseconds() - m_pPed->LastDamagedTime < CONVERSATION_DAMAGED_TIME)
             return false;
 
         if (bRandomConversation)
@@ -564,7 +573,8 @@ void CPedToPlayerConversations::Update()
     switch (m_State)
     {
     case P2PSTATE_INACTIVE:
-        if (CTimer::GetTimeInMilliseconds() > m_TimeOfLastPlayerConversation + P2P_CONVERSATION_INTERVAL &&
+        // PC: now > last + interval (#4427, wrapA; CConversationForPed::Update's note)
+        if (CTimer::GetTimeInMilliseconds() - m_TimeOfLastPlayerConversation > P2P_CONVERSATION_INTERVAL &&
             !FindPlayerVehicle() && FindPlayerPed()->GetWantedLevel() == 0 &&
             !CConversations::IsConversationGoingOn() && pPlayerPed->PedIsReadyForConversation(true))
         {
@@ -863,7 +873,7 @@ void CPedToPlayerConversations::Update()
                 g_ikChainMan.AbortLookAt(pPlayerPed);
             }
         }
-        else if (CTimer::GetTimeInMilliseconds() > m_StartTime + P2P_REPLY_TIME)
+        else if (CTimer::GetTimeInMilliseconds() - m_StartTime > P2P_REPLY_TIME)  // PC: now > start + time (#4427)
         {
             m_State = P2PSTATE_INACTIVE;
             CAEPedSpeechAudioEntity::ReleasePlayerConversation();
@@ -1011,7 +1021,8 @@ void CPedToPlayerConversations::Update()
                 g_ikChainMan.AbortLookAt(pPlayerPed);
             }
         }
-        else if (CTimer::GetTimeInMilliseconds() > m_StartTime + P2P_FINAL_WORD_DELAY)
+        // PC: now > start + delay (#4427)
+        else if (CTimer::GetTimeInMilliseconds() - m_StartTime > P2P_FINAL_WORD_DELAY)
         {
             if (!m_pPed->GetPedTalking())
             {
@@ -1026,7 +1037,8 @@ void CPedToPlayerConversations::Update()
         }
         break;
     case P2PSTATE_WAITINGTOFINISH:
-        if (CTimer::GetTimeInMilliseconds() > m_StartTime + P2P_FINISH_TIME || m_pPed == NULL)
+        // PC: now > start + time
+        if (CTimer::GetTimeInMilliseconds() - m_StartTime > P2P_FINISH_TIME || m_pPed == NULL)
         {
             EndConversation();
         }

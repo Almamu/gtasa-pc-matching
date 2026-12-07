@@ -2570,8 +2570,12 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
             if (ped.GetDamageEntity()->GetIsPhysical() &&
                 ((CPhysical *)ped.GetDamageEntity())->m_nPhysicalFlags.bDoorPhysics)
             {
+                // A fix of PC's own (#4427, wrapA): PC's tests here and below are `now > last + 2000` (and + 1000), so
+                // once the game clock wraps to 0 after 2^32 ms (49.7 days; it is saved with the game) a time from
+                // before the wrap stays ahead of it and the player's door and bump noises stopped for 49.7 days. The
+                // time since is the clock's unsigned difference, PC's answer wherever PC's is right
                 if (CMaths::Abs(((CPhysical *)ped.GetDamageEntity())->m_vecTurnSpeed.z) > PLAYER_DOOR_SOUND_THRESHOLD &&
-                    CTimer::GetTimeInMilliseconds() > nLastDoorSoundEvent + 2000)
+                    CTimer::GetTimeInMilliseconds() - nLastDoorSoundEvent > 2000)
                 {
                     // vol first, where Android has it second: libGTASA's only row in this block is the time's store at
                     // 3667 (column 26, `nLastDoorSoundEvent = `), the second of the two lines between the braces
@@ -2582,7 +2586,7 @@ void CCollisionEventScanner::ScanForCollisionEvents(CPed &ped, CEventGroup *pEve
                 }
             }
             else if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_LOW &&
-                     CTimer::GetTimeInMilliseconds() > nLastBumpSoundEvent + 1000)
+                     CTimer::GetTimeInMilliseconds() - nLastBumpSoundEvent > 1000)  // PC: now > last + 1000 (#4427)
             {
                 if (ped.GetDamageImpulseMagnitude() > PLAYER_BUMP_SOUND_THRESHOLD_MED)
                     vol = 40.0f;
@@ -2629,7 +2633,11 @@ void CEventScanner::ScanForEventsNow(const CPed &ped, const int iScanType)
 
 void CEventScanner::ScanForEvents(CPed &ped)
 {
-    if (CTimer::GetTimeInMilliseconds() > (uint32)m_startTime)
+    // A fix of PC's own (#4427, wrapA): PC tests `now > (uint32)m_startTime`, the ped's creation plus up to 3 s, for
+    // the ped's whole life. Once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days), every ped
+    // made before the wrap, the player too, stopped scanning for events for 49.7 days. CTimer::HasPassed takes the
+    // clock's signed difference
+    if (CTimer::HasPassed((uint32)m_startTime))
     {
         CPedIntelligence &pedIntelligence = *ped.GetPedIntelligence();
 
@@ -2730,7 +2738,9 @@ void CEventScanner::ScanForEvents(CPed &ped)
 
         if (ped.m_nHealth <= 0.0f && ped.IsAlive())
         {
-            if (CTimer::GetTimeInMilliseconds() > m_sDeadPedWalkingTimer)
+            // PC: now > m_sDeadPedWalkingTimer (#4427, wrapA), so a time set before the clock's wrap past 2^32 ms
+            // kept every dead ped standing for 49.7 days
+            if (CTimer::HasPassed(m_sDeadPedWalkingTimer))
             {
                 CEventDamage testEventDam(NULL, 0, WEAPONTYPE_UNIDENTIFIED, PED_SPHERE_CHEST, 0, false, false);
                 if (!ped.GetPedIntelligence()->HasEventOfType(&testEventDam))
@@ -3427,8 +3437,9 @@ void CPedIntelligence::ProcessStaticCounter()
     // the contact at 25 fps but 0.11 s at 300, and gives up its walk and plays its hit-wall anim each time (twice in
     // 20 s at 25 fps, 16 times at 300), and a contact holds for 4 frames, 160 ms at 25 fps but 13 ms at 300. Here they go
     // up once for every 40 ms of the game clock the frame passed, PC's frame at its 25 fps
-    const uint32 nSteps = CTimer::GetTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS -
-                          CTimer::GetPreviousTimeInMilliseconds() / STATIC_COUNTER_FRAME_MS;
+    // (across the clock's wrap past 2^32 ms too, #4427, wrapA: the plain difference came out about 4.19e9 on the one
+    // frame, and the counters jumped)
+    const uint32 nSteps = CTimer::GetStepsElapsed(STATIC_COUNTER_FRAME_MS);
     CTask *pTaskSimplest = GetTaskActiveSimplest();
     if (pTaskSimplest && CTask::IsGoToTask(pTaskSimplest))
     {
@@ -4026,7 +4037,11 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
 
     uint32 iTimeMs = CTimer::GetTimeInMilliseconds();
     int iPriority = m_EventPriorities[eType];
-    bool bCanAddNewEventOfType = iTimeMs > m_NextTimeToAcceptEvents[eType];
+    // A fix of PC's own (#4427, wrapA): PC tests `iTimeMs > m_NextTimeToAcceptEvents[eType]` and, below, `iTimeMs >
+    // start + duration`, so once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days) times from
+    // before it stayed ahead: no new interesting event of a type seen before the wrap for 49.7 days, and the old events
+    // never ended. The next time goes by CTimer::HasPassed, the durations by the time since the start
+    bool bCanAddNewEventOfType = CTimer::HasPassed(m_NextTimeToAcceptEvents[eType]);
 
     for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
@@ -4034,7 +4049,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
 
         bool bLookingAtThisEvent = (m_iLookingAtEvent == e);
 
-        bool bDurationExpired = iTimeMs > pEvent.m_iStartTime + m_EventDurations[pEvent.m_eType];
+        bool bDurationExpired = iTimeMs - pEvent.m_iStartTime > m_EventDurations[pEvent.m_eType];
 
         if (!pEvent.m_pEntity)
         {
@@ -4073,7 +4088,7 @@ const TInterestingEvent *CInterestingEvents::GetInterestingEvent()
     {
         TInterestingEvent *pLookingAtEvent = &m_Events[m_iLookingAtEvent];
         if (pLookingAtEvent->m_pEntity &&
-            iTimeMs < pLookingAtEvent->m_iStartTime + m_EventDurations[pLookingAtEvent->m_eType])
+            iTimeMs - pLookingAtEvent->m_iStartTime < m_EventDurations[pLookingAtEvent->m_eType])  // PC: < start + dur
             return pLookingAtEvent;
     }
 
@@ -4082,7 +4097,7 @@ const TInterestingEvent *CInterestingEvents::GetInterestingEvent()
     for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
         TInterestingEvent *pEvent = &m_Events[e];
-        if (pEvent->m_pEntity && iTimeMs < pEvent->m_iStartTime + m_EventDurations[pEvent->m_eType])
+        if (pEvent->m_pEntity && iTimeMs - pEvent->m_iStartTime < m_EventDurations[pEvent->m_eType])  // as above
         {
             if (m_EventPriorities[pEvent->m_eType] > iBestEventPriority || (CGeneral::GetRandomNumber() & 0xffff) < 128)
             {

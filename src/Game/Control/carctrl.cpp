@@ -312,8 +312,14 @@ bool CCarCtrl::GenerateCarCreationCoors2(CVector Center, float DirectionX, float
     static CVector UpdateCoors;
     static UInt32 UpdateTime;
 
+    // A fix of PC's own (#4427, wrapA): PC compares the game clock with this file's times as plain numbers (`now >
+    // UpdateTime`, `now > last + interval`, `now > TempActionFinish`...). The clock is saved with the game and wraps
+    // to 0 after 2^32 ms (49.7 days), so times from before the wrap stayed ahead of it for 49.7 days (the car creation
+    // nodes never updated, no cop car, ambulance or fire truck made, wrecks and kept cars never removed, cars held in a
+    // temporary action for good) and ones that overflowed were behind it at once. Times go by CTimer::HasPassed, the
+    // clock's signed difference; lengths from a past time by the time since it, the clock's unsigned difference
     if ((Center - UpdateCoors).Magnitude2D() > CAR_CREATION_NODES_UPDATE_DIST ||
-        CTimer::GetTimeInMilliseconds() > UpdateTime)
+        CTimer::HasPassed(UpdateTime))
     {
         ThePaths.Find2NodesForCarCreation(Center, &StoredNearestNode, &StoredSecondNearestNode, true);
         ThePaths.Find2NodesForCarCreation(Center, &StoredNearestNode_IncludingSwitchedOff,
@@ -665,8 +671,9 @@ void CCarCtrl::GenerateOneRandomCar()
         !CGangWars::GangWarFightingGoingOn() &&
         (FindPlayerWanted()->GetWantedLevel() > WANTED_LEVEL3 ||
          (FindPlayerWanted()->GetWantedLevel() > WANTED_LEVEL2 &&
-          CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + COP_CAR_GEN_INTERVAL_HIGH_WANTED) ||
-         CTimer::GetTimeInMilliseconds() > LastTimeLawEnforcerCreated + COP_CAR_GEN_INTERVAL))
+          CTimer::GetTimeInMilliseconds() - LastTimeLawEnforcerCreated > COP_CAR_GEN_INTERVAL_HIGH_WANTED) ||
+         // PC: now > last + interval
+         CTimer::GetTimeInMilliseconds() - LastTimeLawEnforcerCreated > COP_CAR_GEN_INTERVAL))
     {
         CarModel = ChoosePoliceCarModel(false);
         CarRating = CARRATING_COPS;
@@ -1976,7 +1983,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             TheCamera.GetLookDirection() == LOOKING_BEHIND || pVehicle->GetVehicleCreatedBy() == PARKED_VEHICLE ||
             pVehicle->GetModelIndex() == MODEL_AMBULAN /* ambulance */ || pVehicle->GetModelIndex() == MODEL_FIRETRUK /* fire truck */ ||
             pVehicle->GetIsLawEnforcer() || pVehicle->m_nVehicleFlags.bIsCarParkVehicle ||
-            CTimer::GetTimeInMilliseconds() < pVehicle->DontUseSmallerRemovalRange ||
+            !CTimer::HasReached(pVehicle->DontUseSmallerRemovalRange) ||  // PC: now < time (#4427)
             pVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange)
         {
             VehicleBoxDeleteSize = CAR_REMOVAL_DIST * TheCamera.GenerationDistMultiplier;
@@ -2063,7 +2070,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
                pVehicle->AutoPilot.DrivingMode == CAutoPilot::DRIVINGMODE_STOPFORCARS_IGNORELIGHTS))) &&
             CTimer::GetTimeInMilliseconds() - pVehicle->AutoPilot.LastTimeMoving > CAR_REMOVAL_STUCK_TIME &&
             !pVehicle->DontUseSmallerRemovalRange &&
-            CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
+            CTimer::HasPassed(pVehicle->DontUseSmallerRemovalRange) && !pVehicle->GetIsOnScreen() &&  // PC: now > time
             (pVehicle->GetPosition() - Player).Magnitude2D() > CAR_REMOVAL_STUCK_MIN_DIST &&
             !IsThisVehicleInteresting(pVehicle) && !pVehicle->m_nVehicleFlags.bIsLocked && pVehicle->CanBeDeleted() &&
             !CTrafficLights::ShouldCarStopForLight(pVehicle, true) && !CTrafficLights::ShouldCarStopForBridge(pVehicle))
@@ -2079,8 +2086,8 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
     }
 
     if (pVehicle->GetStatus() == STATUS_WRECKED && pVehicle->m_nTimeOfDeath &&
-        CTimer::GetTimeInMilliseconds() > pVehicle->m_nTimeOfDeath + WRECK_REMOVAL_TIME &&
-        CTimer::GetTimeInMilliseconds() > pVehicle->DontUseSmallerRemovalRange && !pVehicle->GetIsOnScreen() &&
+        CTimer::GetTimeInMilliseconds() - pVehicle->m_nTimeOfDeath > WRECK_REMOVAL_TIME &&  // PC: now > death + time
+        CTimer::HasPassed(pVehicle->DontUseSmallerRemovalRange) && !pVehicle->GetIsOnScreen() &&  // PC: now > time
         (pVehicle->GetPosition() - Player).MagnitudeSqr() > WRECK_REMOVAL_MIN_DIST * WRECK_REMOVAL_MIN_DIST)
     {
         TempVec = pVehicle->GetPosition();
@@ -2217,7 +2224,7 @@ void CCarCtrl::UpdateCarOnRails(CVehicle *pVehicle)
         pVehicle->SetMoveSpeed(CVector(0.0f, 0.0f, 0.0f));
         pVehicle->AutoPilot.ModifySpeed(0.0f);
 
-        if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+        if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
         {
             pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5123,7 +5130,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             HandBrake = false;
             SteerAngle = GasPedal = 0.0f;
             BrakePedal = 0.2f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5134,7 +5141,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             HandBrake = false;
             SteerAngle = GasPedal = 0.0f;
             BrakePedal = 1.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5157,7 +5164,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
                 GasPedal = -0.5f;
                 BrakePedal = 0.0f;
             }
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5168,7 +5175,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             BrakePedal = 0.0f;
             HandBrake = false;
             SteerAngle = FindMaxSteerAngle(pVehicle);
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5179,7 +5186,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             BrakePedal = 0.0f;
             HandBrake = false;
             SteerAngle = -FindMaxSteerAngle(pVehicle);
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
                 pVehicle->AutoPilot.LastTimeNotStuck = CTimer::GetTimeInMilliseconds();
@@ -5190,7 +5197,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = 1.0f;
             GasPedal = 0.0f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5200,7 +5207,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = -1.0f;
             GasPedal = 0.0f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5210,7 +5217,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = 0.0f;
             GasPedal = 0.0f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5220,7 +5227,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = 1.0f;
             GasPedal = 1.0f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5230,7 +5237,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = -1.0f;
             GasPedal = 1.0f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5240,7 +5247,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             SteerAngle = 0.0f;
             GasPedal = 0.5f;
             BrakePedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5256,11 +5263,11 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
                 SteerAngle = SWERVE_STEER_ANGLE;
             GasPedal = 0.0f;
             BrakePedal = 0.001f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish - SWERVE_BACK_TIME)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish - SWERVE_BACK_TIME))
             {
                 SteerAngle = -SteerAngle;
             }
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 if (pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVELEFT_STOP ||
                     pVehicle->AutoPilot.TempAction == CAutoPilot::TEMPACT_SWIRVERIGHT_STOP)
@@ -5277,7 +5284,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
         case CAutoPilot::TEMPACT_HEADON_COLLISION:
             HandBrake = false;
             GasPedal = 0.0f;
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
                 BrakePedal = 1.0f;
             else
                 BrakePedal = 0.0f;
@@ -5287,7 +5294,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             else
                 SteerAngle = MAX(-0.5, pVehicle->GetSteerAngle() - CTimer::GetTimeStep() * 0.05);
 
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5306,7 +5313,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
                 GasPedal = -0.5f;
                 BrakePedal = 0.0f;
             }
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5320,7 +5327,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
             pVehicle->SetMoveSpeed(pVehicle->GetMoveSpeed() +
                                    pVehicle->GetForward() * (CTimer::GetTimeStep() * BOOST_ACCELERATION));
 
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -5329,7 +5336,7 @@ void CCarCtrl::SteerAICarWithPhysics(CVehicle *pVehicle)
         case CAutoPilot::TEMPACT_PLANE_FLY_STRAIGHT:
         case CAutoPilot::TEMPACT_PLANE_SHARP_LEFT:
         case CAutoPilot::TEMPACT_PLANE_SHARP_RIGHT:
-            if (CTimer::GetTimeInMilliseconds() > pVehicle->AutoPilot.TempActionFinish)
+            if (CTimer::HasPassed(pVehicle->AutoPilot.TempActionFinish))
             {
                 pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
             }
@@ -8638,7 +8645,8 @@ void CCarCtrl::SteerAIHeliToFollowEntity(CAutomobile *pVeh)
     }
 
     if (pVeh->AutoPilot.bLeaveAfterAWhile &&
-        CTimer::GetTimeInMilliseconds() > pVeh->m_TimeOfCreation + HELI_LEAVE_AFTER_TIME)
+        // PC: now > made + time (#4427)
+        CTimer::GetTimeInMilliseconds() - pVeh->m_TimeOfCreation > HELI_LEAVE_AFTER_TIME)
     {
         pVeh->AutoPilot.bLeaveAfterAWhile = false;
         pVeh->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
@@ -8855,14 +8863,19 @@ void CCarCtrl::RegisterVehicleOfInterest(CVehicle *pVeh)
         }
     }
 
-    OldestTime = 0xffffffff;
+    // PC keeps the least time (`aCarsToKeepTime[C] < OldestTime`, from 0xffffffff), which picked a car registered
+    // just before the game clock's wrap past 2^32 ms over older ones after it (#4427, wrapA; UpdateTime's note). Here
+    // OldestTime is the most time since one was registered, the clock's unsigned difference: the same car below it
+    bool bFoundOldest = false;
+    OldestTime = 0;
     OldestC = 0;
     for (C = 0; C < NUM_CARS_TO_KEEP; C++)
     {
-        if (apCarsToKeep[C] && aCarsToKeepTime[C] < OldestTime)
+        if (apCarsToKeep[C] && (!bFoundOldest || CTimer::GetTimeInMilliseconds() - aCarsToKeepTime[C] > OldestTime))
         {
+            bFoundOldest = true;
             OldestC = C;
-            OldestTime = aCarsToKeepTime[C];
+            OldestTime = CTimer::GetTimeInMilliseconds() - aCarsToKeepTime[C];
         }
     }
 
@@ -8911,7 +8924,8 @@ void CCarCtrl::PruneVehiclesOfInterest()
         {
             for (Int32 C = 0; C < NUM_CARS_TO_KEEP; C++)
             {
-                if (apCarsToKeep[C] && CTimer::GetTimeInMilliseconds() > aCarsToKeepTime[C] + CARS_TO_KEEP_TIME)
+                // PC: now > kept + time (#4427, wrapA; UpdateTime's note)
+                if (apCarsToKeep[C] && CTimer::GetTimeInMilliseconds() - aCarsToKeepTime[C] > CARS_TO_KEEP_TIME)
                 {
                     apCarsToKeep[C] = NULL;
                 }
@@ -9199,7 +9213,8 @@ void CCarCtrl::GenerateEmergencyServicesCar()
 
                 if (CStreaming::StreamAmbulanceAndMedic(true))
                 {
-                    if (CTimer::GetTimeInMilliseconds() > LastTimeAmbulanceCreated + AMBULANCE_GEN_INTERVAL)
+                    // PC: now > last + interval (#4427, wrapA; UpdateTime's note)
+                    if (CTimer::GetTimeInMilliseconds() - LastTimeAmbulanceCreated > AMBULANCE_GEN_INTERVAL)
                     {
                         if (GenerateOneEmergencyServicesCar(CStreaming::GetDefaultAmbulanceModel(),
                                                             pAccident->m_pInjuredPed->GetPosition()))
@@ -9226,7 +9241,8 @@ void CCarCtrl::GenerateEmergencyServicesCar()
             {
                 if (CStreaming::StreamFireEngineAndFireman(true))
                 {
-                    if (CTimer::GetTimeInMilliseconds() > LastTimeFireTruckCreated + FIRE_TRUCK_GEN_INTERVAL)
+                    // PC: now > last + interval (#4427, wrapA; UpdateTime's note)
+                    if (CTimer::GetTimeInMilliseconds() - LastTimeFireTruckCreated > FIRE_TRUCK_GEN_INTERVAL)
                     {
                         if (GenerateOneEmergencyServicesCar(CStreaming::GetDefaultFireEngineModel(),
                                                             pFire->m_vLocation))

@@ -279,8 +279,8 @@ CTask *CTaskComplexPartner::ControlSubTask(CPed *pPed)
         // meeting point in frames and gives the partner task up after 150 of them: 6 s at 25 fps, but 2.5 s at 60 and
         // 1.07 s at 140, so two peds 8 m apart never got to greet each other from 60 fps. Here the count goes up once
         // for every 40 ms of the game clock, PC's frame at its 25 fps
-        m_timeout += (int16)(CTimer::GetTimeInMilliseconds() / PARTNER_GOTO_TIMEOUT_STEP_MS -
-                             CTimer::GetPreviousTimeInMilliseconds() / PARTNER_GOTO_TIMEOUT_STEP_MS);
+        // (across the clock's wrap past 2^32 ms too, #4427, wrapA: the plain difference came out -26213 as an int16)
+        m_timeout += (int16)CTimer::GetStepsElapsed(PARTNER_GOTO_TIMEOUT_STEP_MS);
         if (m_timeout > PARTNER_GOTO_TIMEOUT)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
