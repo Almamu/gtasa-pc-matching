@@ -651,8 +651,10 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         pPed = CPopulation::AddPed((ePedType)iPedType, iModelIndex, vRopePos, true);
         CTask *pTask = new CTaskComplexUseSwatRope(iRopeID);
         pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
+        // -1 when the table is full: PC wrote the record before the array (#4427, see GetVacantSlot)
         const int iVacantSlot = CPedScriptedTaskRecord::GetVacantSlot();
-        CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
+        if (iVacantSlot >= 0)
+            CPedScriptedTaskRecord::ms_scriptedTasks[iVacantSlot].Set(pPed, CurrCommand, pTask);
         pPed->SetCharCreatedBy(MISSION_CHAR);
         pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
         pPed->GetPedIntelligence()->AddTaskDefault(
