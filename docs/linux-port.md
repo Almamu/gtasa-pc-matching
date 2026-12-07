@@ -1047,11 +1047,53 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   channel classes are PC's rewritten for its own data (MP3 banks, a 22050 Hz mono stream), so they're not taken: the
   port keeps PC's and gives them OpenAL underneath. Volumes in hundredths of a decibel are `10^(mB/2000)`
   (`DSBVOLUME_MIN` silent), the frequency is the source's pitch over the buffer's own rate, the device mixes at the
-  primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), basic stereo panning and no HRTF (item 45).
+  primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), the device's own speakers (stereo, or the
+  surround layout below) and no HRTF (item 45).
   The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`) and the roll-off is 0 (the game
   rolls sounds off itself). Every buffer goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`): a 2D buffer (the
   stream, the silence) unchanged, and a 3D one panned by the port with DirectSound's software-3D law from its
   position and the listener's (#4771, [Real Windows results](#real-windows-results-4735)), not by OpenAL Soft.
+- **Surround speakers and headphones** (#4427, surA). On PC, DirectSound's default 3D algorithm, which the game's
+  software 3D buffers use, "pans the sound among the available directional speakers" when Windows' speaker setup is a
+  surround one (DSBUFFERDESC's `DS3DALG_DEFAULT`), and is plain left/right panning on stereo speakers or headphones.
+  Until surA the port always asked OpenAL Soft for stereo (`ALC_STEREO_BASIC_SOFT`), so on quad, 5.1 or 7.1 speakers a
+  sound behind the player was heard ahead of him: OpenAL Soft writes stereo into the front pair of a wider output
+  (WASAPI, CoreAudio, read in its 1.24.3 source), and PulseAudio copies it to every speaker on its side (measured on a
+  5.1 null sink: ahead and behind -7.8 dB in all five speakers, the centre at -10.8 dB for a sound at the side). Now
+  `Device::Open` asks for the device's own layout (`ALC_OUTPUT_MODE_SOFT` `ALC_ANY_SOFT`: the sink's channel map, or
+  OpenAL Soft's `channels` setting) and keeps it if it's quad, 5.1, 6.1 or 7.1; anything else is stereo as before.
+  On a surround layout a mono buffer reaches OpenAL Soft in the device's channels (`AL_FORMAT_51CHN32` and so on, on
+  direct channels): a 3D buffer panned among the speakers by `SurroundGains`, a 2D one (and the stereo streams) in the
+  front pair at unity, and nothing in the LFE. `SurroundGains` is the stereo law between the two speakers either side
+  of the sound, at OpenAL Soft's speaker angles (5.1: 0, ±30, ±110; 7.1: 0, ±30, ±90, ±150; quad ±45, ±135): on a
+  stereo pair at ±90° it's `PanGains` exactly (within 0.004 dB at 200,000 positions), the power is the same -4.8 dB,
+  and what the law takes off the pan above, below and within 2.5 m is spread over every directional speaker, as the
+  stereo law gives it to both channels. DirectSound's own surround law hasn't been measured (dslevels.exe on a Windows
+  with 5.1 speakers would). `GetSpeakerConfig` reports the layout (`DSSPEAKER_5POINT1` and so on); PC stores it and uses
+  nothing of it. `GTASA_PORT_SURROUND=0`, or `channels = stereo` in OpenAL Soft's alsoft.conf, keeps stereo.
+  - Measured with `dslevels` on the port's `dsound_openal.cpp` (OpenAL Soft 1.24.3, a private PulseAudio's null sinks,
+    each made the default sink, its monitor recorded), levels in dB against the source per speaker:
+
+    | case | 5.1 before (FL FR FC SL SR) | 5.1 now | 7.1 now (FL FR FC BL BR SL SR) | quad now (FL FR BL BR) |
+    |---|---|---|---|---|
+    | 2D mono buffer | 0.0 in all five | 0.0 0.0 | 0.0 0.0 | 0.0 0.0 |
+    | 3D ahead, 10 m | -7.8 in all five | FC -4.8 | FC -4.8 | -7.8 -7.8 |
+    | 3D 90° right, 10 m | FR -4.8, FC -10.8, SR -4.8 | FR -10.7, SR -6.1 | SR -4.8 | FR -7.8, BR -7.8 |
+    | 3D 45° right, 10 m | FL -10.1 FR -6.3 FC -8.0 SL -10.1 SR -6.3 | FR -5.8, SR -11.9 | FR -6.1, SR -10.8 | FR -4.8 |
+    | 3D behind, 10 m | -7.8 in all five | SL -7.8, SR -7.8 | BL -7.8, BR -7.8 | BL -7.8, BR -7.8 |
+    | 3D above, 10 m | -7.8 in all five | -11.8 in all five | -13.3 in all seven | -10.8 in all four |
+    | 3D 90° right, 1 m | | FL -14.0 FR -11.3 FC -14.0 SL -14.0 SR -8.6 | SR -8.0, the rest -15.5 | -13.1 -9.4 -13.1 -9.4 |
+
+    The LFE is silent in every case, before and after. Stereo, a headphone sink (`device.form_factor=headphones`)
+    and a mono sink give the same 29 cases as before to 0.1 dB (the stereo output and win1's Windows column above;
+    on mono PulseAudio averages the two channels, so a sound at 90° is at -10.8 dB, in phase). The game itself, on
+    5.1 and 7.1 sinks, opens a 6- and 8-channel stream and keeps the intro's stereo stream in the front pair.
+  - **HRTF stays off, as on PC.** The port asks for `ALC_HRTF_SOFT` false and a basic-stereo output mode, and
+    OpenAL Soft takes the application's attributes over its own settings: on a headphone output, where it would turn
+    HRTF on by itself (`stereo-mode = headphones`, as a headphone port or form factor sets it), and with
+    `stereo-encoding = hrtf` in its config, the port's context has HRTF off (`ALC_HRTF_STATUS_SOFT` 0), where a
+    context without those attributes gets HRTF. PC's software 3D has no HRTF either (`DS3DALG_NO_VIRTUALIZATION`),
+    and the port's sounds reach OpenAL Soft already panned on direct channels, which HRTF wouldn't place anyway.
 - **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
   leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
   (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
