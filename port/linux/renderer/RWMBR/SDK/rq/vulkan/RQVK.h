@@ -174,6 +174,8 @@ void CacheNoteMissingShader(unsigned flags);
 // format), and a pipeline made at a draw noted in it (a line appended, once)
 const std::vector<std::string> &CachePipelineList();
 void CacheNotePipeline(const std::string &entry);
+// RQVKState.cpp's: a pipeline list's line holds only values its EntryText writes (fuzzA, #4427)
+bool PipelineEntryValid(const char *line);
 
 // $GTASA_PORT_VULKAN_STATS: a line a frame on stderr (RQVKDevice.cpp's Present) with the frame's time on the render
 // queue's thread and these counters, for the measurements of #4716/#4717

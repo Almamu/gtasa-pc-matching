@@ -790,6 +790,11 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   misses and at each swap. A draw that comes before its pipeline is ready makes it as before (the thread's copy is then
   destroyed unused). Entries of another sample count's back buffer are left out. So a cold start (the first one, or the
   first after a driver update changes the `pipelineCacheUUID`) makes its pipelines while the game loads, not in play.
+  A damaged or huge list costs no more than a missing one (fuzzA's fuzzing, #4427): each line carries a check of
+  itself, a line that fails it or holds a value `EntryText` can't write (a topology, sample count, blend factor, mask,
+  vertex format or stride the draws never give) is dropped and the file written again without it, the list holds at
+  most 4,096, and an entry is made only for a shader that reads exactly its attributes, in formats the device reads
+  from a vertex buffer.
 - **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
   queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
   pipelines made, with the time in each.

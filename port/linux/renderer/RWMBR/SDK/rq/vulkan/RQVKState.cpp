@@ -347,14 +347,42 @@ struct PipelineEntry
     PipelineState st;
 };
 
+// the vertex formats BindForDraw gives an attribute (RQVKBuffer.cpp's AttributeFormat, and a disabled one's constant)
+bool VertexFormat(int format)
+{
+    static const VkFormat formats[] = {
+        VK_FORMAT_R32_SFLOAT, VK_FORMAT_R32G32_SFLOAT, VK_FORMAT_R32G32B32_SFLOAT, VK_FORMAT_R32G32B32A32_SFLOAT,
+        VK_FORMAT_R8_SSCALED, VK_FORMAT_R8G8_SSCALED, VK_FORMAT_R8G8B8_SSCALED, VK_FORMAT_R8G8B8A8_SSCALED,
+        VK_FORMAT_R8_SNORM, VK_FORMAT_R8G8_SNORM, VK_FORMAT_R8G8B8_SNORM, VK_FORMAT_R8G8B8A8_SNORM,
+        VK_FORMAT_R8_USCALED, VK_FORMAT_R8G8_USCALED, VK_FORMAT_R8G8B8_USCALED, VK_FORMAT_R8G8B8A8_USCALED,
+        VK_FORMAT_R8_UNORM, VK_FORMAT_R8G8_UNORM, VK_FORMAT_R8G8B8_UNORM, VK_FORMAT_R8G8B8A8_UNORM,
+        VK_FORMAT_R16_SSCALED, VK_FORMAT_R16G16_SSCALED, VK_FORMAT_R16G16B16_SSCALED, VK_FORMAT_R16G16B16A16_SSCALED,
+        VK_FORMAT_R16_SNORM, VK_FORMAT_R16G16_SNORM, VK_FORMAT_R16G16B16_SNORM, VK_FORMAT_R16G16B16A16_SNORM,
+        VK_FORMAT_R16_USCALED, VK_FORMAT_R16G16_USCALED, VK_FORMAT_R16G16B16_USCALED, VK_FORMAT_R16G16B16A16_USCALED,
+        VK_FORMAT_R16_UNORM, VK_FORMAT_R16G16_UNORM, VK_FORMAT_R16G16B16_UNORM, VK_FORMAT_R16G16B16A16_UNORM};
+    for (size_t i = 0; i < sizeof(formats) / sizeof(formats[0]); i++)
+        if (format == (int)formats[i])
+            return true;
+    return false;
+}
+
+// a line of the list, with only the values EntryText can write (fuzzA, #4427: a damaged line's went into
+// vkCreateGraphicsPipelines unchecked); false for anything else
 bool ParseEntry(const char *line, PipelineEntry &entry)
 {
     unsigned topology, depth, samples, blend, src, dst, srcAlpha, dstAlpha, mask;
     int used = 0;
-    if (sscanf(line, "%x %llx %llx %u %u %u %u %u %u %u %u %u%n", &entry.flags, &entry.vertexKey, &entry.pixelKey,
+    if (sscanf(line, "%8x %16llx %16llx %u %u %u %u %u %u %u %u %u%n", &entry.flags, &entry.vertexKey, &entry.pixelKey,
                &topology, &depth, &samples, &blend, &src, &dst, &srcAlpha, &dstAlpha, &mask, &used) != 12)
         return false;
     line += used;
+    // RQVKBuffer.cpp's topologies; PC's Antialiasing's sample counts; FactorFromRQ's factors, ZERO to
+    // ONE_MINUS_DST_ALPHA; rqColorWriteMask's four bits
+    if (topology < VK_PRIMITIVE_TOPOLOGY_LINE_LIST || topology > VK_PRIMITIVE_TOPOLOGY_TRIANGLE_FAN || depth > 1 ||
+        blend > 1 || samples < VK_SAMPLE_COUNT_1_BIT || samples > VK_SAMPLE_COUNT_64_BIT || (samples & (samples - 1)) ||
+        src > VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA || dst > VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA ||
+        srcAlpha > VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA || dstAlpha > VK_BLEND_FACTOR_ONE_MINUS_DST_ALPHA || mask > 0xf)
+        return false;
     entry.st.topology = (VkPrimitiveTopology)topology;
     entry.st.hasDepth = depth != 0;
     entry.st.samples = (VkSampleCountFlagBits)samples;
@@ -371,10 +399,13 @@ bool ParseEntry(const char *line, PipelineEntry &entry)
         if (sscanf(line, " %d:%u%n", &format, &stride, &used) != 2)
             return false;
         line += used;
+        // an unused attribute's stride is 0; 2048 is every device's maxVertexInputBindingStride at least
+        if (format == VK_FORMAT_UNDEFINED ? stride != 0 : !VertexFormat(format) || stride > 2048)
+            return false;
         entry.st.formats[i] = (VkFormat)format;
         entry.st.strides[i] = stride;
     }
-    return true;
+    return *line == '\0';
 }
 
 std::string EntryText(const VKShader *shader, const PipelineState &st)
@@ -412,11 +443,35 @@ void ReadEntries()
     }
 }
 
+// whether this device reads the format from a vertex buffer (each asked once)
+bool VertexBufferFormat(VkFormat format)
+{
+    static std::map<VkFormat, bool> known;
+    std::map<VkFormat, bool>::iterator found = known.find(format);
+    if (found != known.end())
+        return found->second;
+    VkFormatProperties properties;
+    vkGetPhysicalDeviceFormatProperties(vk::physicalDevice, format, &properties);
+    bool reads = (properties.bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) != 0;
+    known[format] = reads;
+    return reads;
+}
+
 void Warm(VKShader *shader, const PipelineEntry &entry, std::vector<WarmJob> &jobs)
 {
     // the back buffer's other sample counts' are never drawn with (a render target's is 1)
     if (entry.st.samples != VK_SAMPLE_COUNT_1_BIT && entry.st.samples != vk::BackSamples())
         return;
+    // a draw gives a format to the attributes the shader reads and to no other; and the list may be another device's,
+    // whose formats this one may not read from a vertex buffer
+    for (int i = 0; i < VAT_MAX; i++)
+    {
+        bool read = (shader->attributeMask & (1u << i)) != 0;
+        if ((entry.st.formats[i] != VK_FORMAT_UNDEFINED) != read)
+            return;
+        if (read && !VertexBufferFormat(entry.st.formats[i]))
+            return;
+    }
     WarmJob job;
     job.key = PipelineKey(shader->id, entry.st);
     if (pipelines.count(job.key) || !warmQueued.insert(job.key).second)
@@ -492,6 +547,12 @@ void SetDynamicState(VkCommandBuffer cmd)
 }  // namespace
 
 namespace vk {
+
+bool PipelineEntryValid(const char *line)
+{
+    PipelineEntry entry;
+    return ParseEntry(line, entry);
+}
 
 void WarmPipelines(VKShader *shader)
 {
