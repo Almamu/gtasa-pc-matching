@@ -1229,10 +1229,6 @@ class Device : public IDirectSound8
         return NULL;
     }
 
-    // DirectSound has no lost device on the software path PC takes: its buffers play on (CAEAudioChannel::Lost
-    // waits out a lost hardware buffer, DSERR_BUFFERLOST). OpenAL Soft's lost device stops every source and stays
-    // lost, so the game's buffers are played on here without a sound and the device is reopened on the default
-    // output (where a headset unplugged leaves the sound, or the same one plugged back), then they play again
     // the device's clock (ALC_SOFT_device_clock), which goes on only while its mixer runs; -1 without it
     ALCint64SOFT MixerClock()
     {
