@@ -203,7 +203,13 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
 
     if (m_PedType == PED_TYPE_PLAYER)
     {
-        if (CTimer::GetTimeInMilliseconds() < GetNextPlayTime(GlobalSpeechContext))
+        // A fix of PC's own (#4427, wrapA): PC tests `now < next`. The game clock is saved and wraps to 0 after
+        // 2^32 ms (49.7 days of play): every next time set before the wrap (Reset sets one for each context) was
+        // above the clock after it, so the player's lines of each context were held back for up to 49.7 days, and a
+        // next time overflowing past the wrap let a line repeat at once. The signed difference is PC's answer for
+        // these gaps of seconds to minutes; 0 (a pain context's reset) is still "now"
+        UInt32 NextPlayTime = GetNextPlayTime(GlobalSpeechContext);
+        if (NextPlayTime != 0 && (Int32)(CTimer::GetTimeInMilliseconds() - NextPlayTime) < 0)
             return -1;
 
         FreeSlot = PED_SPEECH_PLAYER_SLOT;
@@ -337,7 +343,9 @@ void CAEPedSpeechAudioEntity::Service()
 
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_WAITING)
         {
-            if (s_PedSpeechSlots[i].GetStartPlaybackTime() <= CTimer::GetTimeInMilliseconds())
+            // PC: `start <= now` (#4427, wrapA): a start past the clock's 2^32 wrap came out small and the line played
+            // at once, without its delay; the signed difference is PC's answer for these delays of a few seconds
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - s_PedSpeechSlots[i].GetStartPlaybackTime()) >= 0)
             {
                 if (s_PedSpeechSlots[i].GetAudioEntity())
                     s_PedSpeechSlots[i].GetAudioEntity()->PlayLoadedSound();
@@ -1718,9 +1726,16 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
     {
         if (CTheScripts::LastMissionPassedTime != 0xffffffff)
         {
-            if (nCurrentTime >= CTheScripts::LastMissionPassedTime)
+            // A fix of PC's own (#4427, wrapA): PC tests `now >= passed` and then `now < passed + 180000`. The game
+            // clock is saved and wraps to 0 after 2^32 ms (49.7 days of play), and a load starts it again from 1 when
+            // the save's count is over 4140000000: a pass just before the wrap overflowed the sum (no winning mood),
+            // and the pass time, which is saved, came out ahead of the clock after it. The time since the pass is
+            // now taken once, unsigned: under 3 minutes is the winning mood, and a pass "ahead" of the clock (a
+            // signed difference below 0) starts again from now as PC's does
+            UInt32 nTimeSincePassed = nCurrentTime - CTheScripts::LastMissionPassedTime;
+            if ((Int32)nTimeSincePassed >= 0)
             {
-                if (nCurrentTime < CTheScripts::LastMissionPassedTime + 180000)
+                if (nTimeSincePassed < 180000)
                     nBaseMood = MOOD_WR;
                 else
                     nBaseMood = MOOD_CR;
@@ -1735,7 +1750,14 @@ Int16 CAEPedSpeechAudioEntity::GetCurrentCJMood()
             nBaseMood = MOOD_CR;
     }
 
-    if (s_nCJMoodOverrideTime > nCurrentTime)
+    // A fix of PC's own (#4427, wrapA): PC tests `end > now`, with 0 for no override. Across the game clock's 2^32
+    // wrap (49.7 days of play) an override's end from before it is above the clock again (a script's mood back for
+    // up to 49.7 days), and one overflowing past it ended at once. The time left is now the signed difference, PC's
+    // answer for any override under 24.8 days, and an ended override is cleared (PC's 0), so an old end can't come
+    // back however long ago it was
+    if (s_nCJMoodOverrideTime != 0 && (Int32)(s_nCJMoodOverrideTime - nCurrentTime) <= 0)
+        s_nCJMoodOverrideTime = 0;
+    if (s_nCJMoodOverrideTime != 0)
     {
         if (s_nCJBasicMood != -1)
             nBaseMood = s_nCJBasicMood;
@@ -2193,7 +2215,9 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
 
     s_NextSpeechSlot = (FreeSlot + 1) % PED_SPEECH_NUM_PED_SLOTS;
 
-    if (CTimer::GetTimeInMilliseconds() < GetNextPlayTime(GlobalSpeechContext))
+    // PC: `now < next` (#4427, wrapA, as in AddSayEvent)
+    UInt32 NextPlayTime = GetNextPlayTime(GlobalSpeechContext);
+    if (NextPlayTime != 0 && (Int32)(CTimer::GetTimeInMilliseconds() - NextPlayTime) < 0)
         return -1;
 
     return FreeSlot;

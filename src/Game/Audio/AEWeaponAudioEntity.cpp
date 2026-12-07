@@ -85,7 +85,12 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
             break;
         case AE_WEAPON_SOUND_CAT_FLAME:
-            if (m_nLastFlameThrowerFireTimeMs + 300 < CurrentTimeMs)
+            // A fix of PC's own (#4427, wrapA): PC tests `last + 300 < now` here and below (`now < last + 25` for the
+            // gun fire). The game clock is saved and wraps to 0 after 2^32 ms (49.7 days of play), and a stamp near
+            // it overflowed the sum (the flame, spray, minigun and chainsaw loops cut every frame), and one from
+            // before it read as recent afterwards. Each test takes the time since the stamp (unsigned): PC's answer
+            // below the wrap and right across it
+            if ((UInt32)CurrentTimeMs - m_nLastFlameThrowerFireTimeMs > 300)
             {
                 pSound->StopSoundAndForget();
                 m_nLastFlameThrowerFireTimeMs = 0;
@@ -102,14 +107,14 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
             break;
         case AE_WEAPON_SOUND_CAT_SPRAY:
-            if (m_nLastSprayCanFireTimeMs + 300 < CurrentTimeMs)
+            if ((UInt32)CurrentTimeMs - m_nLastSprayCanFireTimeMs > 300)
             {
                 pSound->StopSoundAndForget();
                 m_nLastSprayCanFireTimeMs = 0;
             }
             break;
         case AE_WEAPON_SOUND_CAT_EXT:
-            if (m_nLastFireExtFireTimeMs + 300 < CurrentTimeMs)
+            if ((UInt32)CurrentTimeMs - m_nLastFireExtFireTimeMs > 300)
             {
                 pSound->StopSoundAndForget();
                 m_nLastFireExtFireTimeMs = 0;
@@ -124,7 +129,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
             break;
         case AE_WEAPON_SOUND_CAT_MINIGUN_SPIN:
-            if (m_nLastMiniGunFireTimeMs + 300 < CurrentTimeMs)
+            if ((UInt32)CurrentTimeMs - m_nLastMiniGunFireTimeMs > 300)
                 PlayMiniGunStopSound((CPhysical *)pSound->GetpPhysicalEntity());
             if (m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_SPINNING &&
                 m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_FIRING)
@@ -134,7 +139,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
             break;
         case AE_WEAPON_SOUND_CAT_MINIGUN_FIRE:
-            if (m_nLastMiniGunFireTimeMs + 300 < CurrentTimeMs)
+            if ((UInt32)CurrentTimeMs - m_nLastMiniGunFireTimeMs > 300)
                 PlayMiniGunStopSound((CPhysical *)pSound->GetpPhysicalEntity());
             if (m_nMiniGunState != AE_WEAPON_MINIGUN_STATE_FIRING)
             {
@@ -153,7 +158,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             }
             break;
         case AE_WEAPON_SOUND_CAT_CHAINSAW_IDLE:
-            if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
+            if ((UInt32)CurrentTimeMs - m_nLastChainsawEventTimeMs > 300)
                 m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_STOPPED;
             if (m_nChainsawState != AE_WEAPON_CHAINSAW_STATE_IDLE)
                 pSound->StopSoundAndForget();
@@ -161,7 +166,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         case AE_WEAPON_SOUND_CAT_CHAINSAW_ACTIVE:
             if (m_nChainsawState == AE_WEAPON_CHAINSAW_STATE_CUTTING)
             {
-                if (m_nLastChainsawEventTimeMs + 400 < CurrentTimeMs)
+                if ((UInt32)CurrentTimeMs - m_nLastChainsawEventTimeMs > 400)
                 {
                     m_nChainsawState = AE_WEAPON_CHAINSAW_STATE_ACTIVE;
                     m_nLastChainsawEventTimeMs = CurrentTimeMs;
@@ -183,7 +188,7 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
                 {
                     pSound->SetRelativeFrequency(MIN(fOldRelativeFrequency + AE_WEAPON_SOUND_STEP(0.03f), 1.0f));
                 }
-                if (m_nLastChainsawEventTimeMs + 300 < CurrentTimeMs)
+                if ((UInt32)CurrentTimeMs - m_nLastChainsawEventTimeMs > 300)
                     PlayChainsawStopSound((CPhysical *)pSound->GetpPhysicalEntity());
             }
             else
@@ -197,13 +202,16 @@ void CAEWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
             // the ports (#4427, bitA): the client variable is the stab's game time as a float, which passes 2^31 after
             // about 24.9 days of game time. PC keeps the low 32 bits of __ftol2's 64-bit integer (dma.h's ClFtol), in
             // step with CurrentTimeMs's own wrap, where x86's 32-bit conversion gives 0x80000000 and the pitch drops
-            // at once instead of after 820 ms
-            if ((Int32)ClFtol(pSound->GetClientVariable()) + 820 < CurrentTimeMs)
+            // at once instead of after 820 ms. A fix of PC's own (#4427, wrapA): PC then compares `stab + 820 < now` as
+            // signed numbers, and a stab in the 820 ms before the clock passes 2^31 overflowed the sum to below it (the
+            // pitch dropped at once). The time since the stab is now one 32-bit difference, PC's answer elsewhere
+            if ((Int32)((UInt32)CurrentTimeMs - (UInt32)ClFtol(pSound->GetClientVariable())) > 820)
                 pSound->SetRelativeFrequency(0.84f);
             break;
         case AE_WEAPON_SOUND_CAT_STEALTH_KNIFE_OUT:
-            // the ports (#4427, bitA): PC's low 32 bits, as above (2200 ms)
-            if ((Int32)ClFtol(pSound->GetClientVariable()) + 2200 < CurrentTimeMs)
+            // the ports (#4427, bitA): PC's low 32 bits, as above (2200 ms); the time since the stab as a 32-bit
+            // difference (#4427, wrapA, as above)
+            if ((Int32)((UInt32)CurrentTimeMs - (UInt32)ClFtol(pSound->GetClientVariable())) > 2200)
                 pSound->SetRelativeFrequency(1.0f);
             break;
         default:
@@ -582,7 +590,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
     }
 
     UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
-    if (CurrentTimeMs < m_nLastGunFireTimeMs + 25)
+    if (CurrentTimeMs - m_nLastGunFireTimeMs < 25)  // PC: now < last + 25 (#4427, wrapA, as UpdateParameters)
         return;
     m_nLastGunFireTimeMs = CurrentTimeMs;
 

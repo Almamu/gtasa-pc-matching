@@ -241,7 +241,13 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         }
         break;
     case 1:
-        if (LastTime + Delay <= CTimer::GetTimeInMilliseconds())
+        // A fix of PC's own (#4427, wrapA): PC tests `last + delay <= now` here and `now > last + length` below. The
+        // game clock is saved and wraps to 0 after 2^32 ms (49.7 days of play). Taking state 1 doesn't set LastTime,
+        // so after the wrap a LastTime from before it held the ambient gun fire's state for up to 49.7 days, and
+        // with it the fog horns and the waterfall, which share the state; sums overflowing past the wrap cut the
+        // horns at once. Each test takes the time since LastTime (unsigned): PC's answer below the wrap, and right
+        // across it
+        if ((UInt32)(CTimer::GetTimeInMilliseconds() - LastTime) >= (UInt32)Delay)
         {
             playerPos = FindPlayerCoors();
             playerPos -= m_pGunFirePhysical->GetPosition();
@@ -282,20 +288,20 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         }
         break;
     case 2:
-        if (CTimer::GetTimeInMilliseconds() > LastTime + AE_FOG_HORN_LENGTH)
+        if (CTimer::GetTimeInMilliseconds() - LastTime > AE_FOG_HORN_LENGTH)
         {
             if (pFogHorn)
                 pFogHorn->StopSound();
             State = 3;
         }
-        else if (CTimer::GetTimeInMilliseconds() > LastTime + AE_FOG_HORN_FULL_VOLUME_LENGTH)
+        else if (CTimer::GetTimeInMilliseconds() - LastTime > AE_FOG_HORN_FULL_VOLUME_LENGTH)
         {
             if (pFogHorn)
                 pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC);
         }
         break;
     case 3:
-        if (CTimer::GetTimeInMilliseconds() > LastTime + AE_SECOND_FOG_HORN_DELAY)
+        if (CTimer::GetTimeInMilliseconds() - LastTime > AE_SECOND_FOG_HORN_DELAY)
         {
             if (AEAudioHardware.IsSoundBankLoaded(SND_BANK_GENRL_FRONTEND_GAME, SND_BANK_SLOT_FRONTEND_GAME) &&
                 !pFogHorn)
@@ -313,13 +319,13 @@ void CAEGlobalWeaponAudioEntity::ServiceAmbientGunFire()
         }
         break;
     case 4:
-        if (CTimer::GetTimeInMilliseconds() > LastTime + AE_FOG_HORN_LENGTH)
+        if (CTimer::GetTimeInMilliseconds() - LastTime > AE_FOG_HORN_LENGTH)
         {
             if (pFogHorn)
                 pFogHorn->StopSound();
             State = 0;
         }
-        else if (CTimer::GetTimeInMilliseconds() > LastTime + AE_FOG_HORN_FULL_VOLUME_LENGTH)
+        else if (CTimer::GetTimeInMilliseconds() - LastTime > AE_FOG_HORN_FULL_VOLUME_LENGTH)
         {
             if (pFogHorn)
                 pFogHorn->SetEmittedVolume(pFogHorn->GetEmittedVolume() - AE_FOG_HORN_VOLUME_DEC);

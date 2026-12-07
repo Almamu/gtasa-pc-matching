@@ -225,12 +225,18 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         case AUDIO_EVENT_PED_JACKED_CAR_KICK:
         case AUDIO_EVENT_PED_JACKED_BIKE:
         case AUDIO_EVENT_PED_JACKED_DOZER:
-            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+            // A fix of PC's own (#4427, wrapA): PC starts the sound once `now >= start`. The game clock is saved and
+            // wraps to 0 after 2^32 ms (49.7 days of play): a start set before the wrap stayed above the clock (the
+            // blow silent at frequency 0 until the sound went) and one past it came out small (at once). The time
+            // left is now the clock's signed difference from the start, PC's answer for these delays of a few seconds
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - (UInt32)pSound->GetClientVariable()) >= 0)
                 pSound->SetRelativeFrequency(1.0f);
             break;
         case AUDIO_EVENT_PED_SWIM_WAKE:
             fEventVolume = m_pAudioEventVolumes[AUDIO_EVENT_PED_SWIM_WAKE];
-            if (CTimer::GetTimeInMilliseconds() > m_nLastSwimWakeTriggerTimeMs + 100)
+            // PC: `now > last + 100` (#4427, wrapA): across the clock's 2^32 wrap the wake faded at once; the time
+            // since the last stroke (unsigned) gives PC's answer and stays right across it
+            if (CTimer::GetTimeInMilliseconds() - m_nLastSwimWakeTriggerTimeMs > 100)
             {
                 fEventVolume -= 20.0f;
                 fOldEmittedVolume = pSound->GetEmittedVolume();
@@ -262,7 +268,8 @@ void CAEPedAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         case AUDIO_EVENT_PED_HIT_LOW_UNARMED:
         case AUDIO_EVENT_PED_HIT_MARTIAL_PUNCH:
         case AUDIO_EVENT_PED_HIT_MARTIAL_KICK:
-            if (CTimer::GetTimeInMilliseconds() >= (UInt32)pSound->GetClientVariable())
+            // PC: `now >= start` (#4427, wrapA, as the jacked blows above)
+            if ((Int32)(CTimer::GetTimeInMilliseconds() - (UInt32)pSound->GetClientVariable()) >= 0)
                 pSound->SetRelativeFrequency(1.0f);
             break;
         }
