@@ -651,7 +651,17 @@ bool CGenericGameStorage::CloseFile()
         ms_WorkBuffer = NULL;
     }
 
-    if (CFileMgr::CloseFile(ms_FileHandle) != 0)
+    // (fix) PC closed ms_FileHandle again when a failed write or read had closed it already: SaveWorkBuffer and
+    // LoadWorkBuffer close the file on an error, then GenericSave and GenericLoad close it on their way out. A save to a
+    // full disk closed the same FILE twice, which frees it twice (glibc aborts the game). The handle is cleared once
+    // closed, and closing it again does nothing
+    if (ms_FileHandle == 0)
+        return true;
+
+    s_native file = ms_FileHandle;
+    ms_FileHandle = 0;
+
+    if (CFileMgr::CloseFile(file) != 0)
         return false;
     return true;
 }
