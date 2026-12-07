@@ -1059,8 +1059,19 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   octaves) run on the samples as the source reads them, as DirectSound runs its effect DMOs on a buffer's data. Not
   EFX: its equalizer's lowest peaking band starts at 200 Hz and its effects are sends beside the dry path, while
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
-- Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
-  stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **No output at the start** (#4427, devA): with no output device at all (a headless box, a sound server with no
+  sinks) `alcOpenDevice` fails. Until devA that failed `EAXDirectSoundCreate8`, so `CAEAudioHardware::Initialise`
+  failed, as it does on PC without DirectSound, `CAudioEngine::Initialise` returned before making the event volumes,
+  and WinMain went on (`InitialiseCoreDataAfterRW`'s result isn't read): the game crashed at the menu's first sound
+  (`CAEFrontendAudioEntity::AddAudioEvent` from `SwitchMenuOnAndOff`, SIGSEGV in game state 7), on PC as on the ports.
+  Now the game's device opens without an output: its buffers keep their memory and play silently on the watcher's
+  clock (as a lost device's do, below), EAX takes its properties (the reverb, each source's Room) and keeps them, and
+  once a second the watcher tries the default output again. When one appears, it opens it with the same attributes,
+  gives every buffer its source (volume, pitch and EAX send as set), plays those that are playing and loads the reverb.
+  Measured with no sink at the start, one loaded 40 s in: the game loads fpsF's save and plays at 30 fps in silence,
+  the radio's track running on, and 0.3 s after the sink (the watcher tries once a second) 23 buffers get their
+  sources and the sound plays. The movies' own device still fails without an output, and they play on the monotonic
+  clock (below). `ALSOFT_DRIVERS=null` runs the game silently with a device, as before.
 - **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
   off, the sound server's last sink removed), OpenAL Soft disconnects the device (`ALC_CONNECTED` false) and stops
   every source. Until devA the port stayed so: silent until the game was restarted, even once the output was back,
@@ -1080,6 +1091,17 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
   lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
   (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
+- **The default output changing** (#4427, devA): a headset plugged in makes it the default output. On Linux the sound
+  server moves the game's stream to it (PulseAudio does, OpenAL Soft opening the default without
+  `PA_STREAM_DONT_MOVE`; measured: the stream follows `pactl set-default-sink` both ways, without a gap). On Windows,
+  PC's DirectSound follows it (Windows 7's automatic stream routing), but OpenAL Soft's WASAPI backend stays on the
+  device it opened: its `OnDefaultDeviceChanged` only notes the new default and sends an event. Its CoreAudio backend
+  (macOS) does the same: it binds a HAL output unit to the default's device id at open. So the game's device listens
+  for `ALC_SOFT_system_events`' default-device change (OpenAL Soft 1.24) and the watcher reopens it on the new default
+  output (`alcReopenDeviceSOFT`; the sources play on, the silent clock covering the new output's start). On by default
+  on Windows and macOS; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere, `0` off. On Linux it costs
+  a gap the server's own move doesn't: measured with it on, the stream followed `set-default-sink` each time, the
+  second time with 1.9 s of silence while the null sink started (the track ran on).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
@@ -1303,6 +1325,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
+- **The X server gone** (#4427, edgeA): when the connection to the X server breaks (the server killed or crashed, the
+  session's end, XWayland stopped), Xlib calls its I/O error handler, whose default (SDL leaves it) calls `exit(1)`:
+  the game's static destructors then ran mid-play without `CGame::Shutdown`. window_sdl2.cpp's `XServerGone` replaces
+  it on SDL's X11 driver: it prints `port: the X server's connection (:N) is gone: the game ends here (exit 1)` and
+  ends the process with `_exit(1)`, no destructors. It runs in SDL's event pump on the main thread, between frames, so
+  it doesn't cut a save, and a save is renamed into place only once whole anyway. On SDL's Wayland driver a lost
+  compositor is SDL's quit event, the normal quit.
 - **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
   full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
   compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
@@ -1331,6 +1360,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
   spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
   through as they are.
+- **Matches kept** (#4427, hitchA). A path whose case differs from the disk's is matched one folder at a time, each a
+  directory listing, and the game asks for some of them over and over: with the frame limit off or above 30,
+  `FrameLimitInUse`'s `IsBeatInfoPresent` reads the playing stream's track header twice a frame
+  (`AUDIO\STREAMS\AMBIENCE` and the like, on disk `audio/streams/`: six listings a frame, 57 us), and `CFileMgr::SetDir`
+  goes into `DATA`, `TEXT` or `data\decision\allowed` for each load. `ResolvePath` keeps what each such path (a
+  relative one with the current folder) was found as, and gives it again after one `access()`; a file that's gone is
+  matched again, and a path that wasn't found isn't kept. A path that's on disk as spelled returns before the cache, and
+  a kept match follows the walk's rule for the user's own names (above: a component on disk as spelled first): it's
+  dropped once a component the game spelled otherwise appears as spelled (`Saves` made beside `saves`).
 
 ### Packaging: the data folder can be read-only
 

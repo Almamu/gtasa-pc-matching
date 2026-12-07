@@ -23,6 +23,9 @@
 #endif
 #include <pthread.h>
 
+#if !defined(__APPLE__)
+#include <dlfcn.h>
+#endif
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -427,6 +430,45 @@ bool IsPad(SDL_JoystickID id)
     return false;
 }
 
+#if !defined(__APPLE__)
+// The X server gone (#4427, edgeA): Xlib calls its I/O error handler when the connection to the X server breaks (the
+// server killed or crashed, the session ended, XWayland stopped with the compositor), and its default prints "X
+// connection to :0 broken" and calls exit(1). SDL (SDL 3 under sdl2-compat too) leaves that default in place, so the
+// game's static destructors ran in the middle of play, without CGame::Shutdown to empty what they free first: the null
+// renderer's rasters (#5513), and the collision models' data (CColModel::~CColModel aborting with "free(): invalid
+// size" after a long drive). The game can't go on without its window, and Xlib ends the process when the handler
+// returns, so it ends here at once, with Xlib's exit code and no destructors. Saves are written to a file of their own
+// and renamed over the slot's only when whole (#5504), so one cut short by this leaves the old save. SDL's Wayland
+// driver turns a lost compositor into a quit event instead, the game's normal quit
+int XServerGone(void *display)
+{
+    (void)display;
+    fflush(stdout);
+    const char *name = getenv("DISPLAY");
+    fprintf(stderr, "port: the X server's connection (%s) is gone: the game ends here (exit 1)\n", name ? name : "?");
+    _exit(1);
+}
+
+// XServerGone as Xlib's I/O error handler, when SDL's video driver is X11 (its own libX11, loaded by SDL: the port
+// doesn't link it). Xlib keeps one handler for the process, so it holds for every connection SDL opens
+void CatchXServerLoss()
+{
+    const char *driver = SDL_GetCurrentVideoDriver();
+    if (!driver || strcmp(driver, "x11") != 0)
+        return;
+    void *x11 = dlopen("libX11.so.6", RTLD_LAZY | RTLD_NOLOAD);
+    if (!x11)
+        return;
+    typedef int (*IOErrorHandler)(void *);
+    IOErrorHandler (*setHandler)(IOErrorHandler) = (IOErrorHandler(*)(IOErrorHandler))dlsym(x11, "XSetIOErrorHandler");
+    if (setHandler)
+        setHandler(XServerGone);
+    dlclose(x11);
+}
+#else
+void CatchXServerLoss() {}
+#endif
+
 }  // namespace
 
 bool PortWindowInitialise()
@@ -447,6 +489,7 @@ bool PortWindowInitialise()
     // events, still arrive: the test pads get background events
     if (getenv("GTASA_PORT_TEST_PAD") && *getenv("GTASA_PORT_TEST_PAD"))
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    CatchXServerLoss();
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0)
         fprintf(stderr, "SDL_InitSubSystem (pads): %s\n", SDL_GetError());
     eventThread = pthread_self();
@@ -590,6 +633,8 @@ SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen
                                         SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
                                         offscreen && desktop.w > width ? desktop.w : width,
                                         offscreen && desktop.h > height ? desktop.h : height, flags);
+    if (made)
+        CatchXServerLoss();  // the GL paths may have changed the video driver (StartGL)
     if (made && offscreen) {
         SDL_SetWindowSize(made, width, height);
         if (getenv("GTASA_PORT_TRACE"))
