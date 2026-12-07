@@ -1268,11 +1268,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
   menu listed the empty file as a save, and loading it started a new game. `PopulateSlotInfo` took a short file's
   mission name and date from the uninitialised stack.
-- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
-  with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
-  folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
-  which the kernel resolves to the folder itself: `getcwd` (the compat header's) does it for the data folder,
-  `InitUserDirectories` for the user folder.
+- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder with a folder
+  name appended, and a save's full name (`CGenericGameStorage::ms_LoadFileName`). A folder whose path is longer than
+  64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open, which the kernel resolves to the folder
+  itself: `getcwd` (the compat header's) does it for the data folder, `InitUserDirectories` for the user folder.
+  PC's buffers were 128 and 100 bytes, filled with `strcpy`, `strcat` and `sprintf`; since #4427 (pathA) they're
+  `MAX_PATH` long and filled with bounded copies, for the Windows exes, which give the game the user's documents folder
+  as it is (a save's name passed 100 bytes from a user folder of 89, and every load ran over the names after it).
 - **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
   game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
   `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion), `MoveFileExA` (a save put in its
