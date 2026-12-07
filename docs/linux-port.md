@@ -1251,6 +1251,10 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
   `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
   caches, are debug or Android code PC never reaches.
+- **UTF-8 names.** The ports' paths are UTF-8 bytes, passed through as they are. The Windows exes have the same since
+  #4427 (pathA): their manifest (`src/Game/win/gta_sa.manifest`) makes the process's ANSI code page UTF-8, which the A
+  file functions, the registry's A calls and the CRT's `fopen` then read; PC used the system's code page, and a user
+  name or folder with letters outside it came back as '?'.
 - **A save is written whole or not at all** (#4427, lifeA): `CGenericGameStorage::GenericSave` writes `GTASAsfN.b.tmp`
   beside the slot's file and puts it in its place only once it's whole (`MoveFileExA` with `MOVEFILE_WRITE_THROUGH`:
   win32.cpp's is an `fsync` and a `rename`). PC wrote over the slot's file, so a save cut short (the game killed with
@@ -1258,10 +1262,6 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
-- **UTF-8 names.** The ports' paths are UTF-8 bytes, passed through as they are. The Windows exes have the same since
-  #4427 (pathA): their manifest (`src/Game/win/gta_sa.manifest`) makes the process's ANSI code page UTF-8, which the A
-  file functions, the registry's A calls and the CRT's `fopen` then read; PC used the system's code page, and a user
-  name or folder with letters outside it came back as '?'.
 - **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
   with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
   folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
