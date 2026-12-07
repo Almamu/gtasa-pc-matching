@@ -1302,6 +1302,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
+- **The X server gone** (#4427, edgeA): when the connection to the X server breaks (the server killed or crashed, the
+  session's end, XWayland stopped), Xlib calls its I/O error handler, whose default (SDL leaves it) calls `exit(1)`:
+  the game's static destructors then ran mid-play without `CGame::Shutdown`. window_sdl2.cpp's `XServerGone` replaces
+  it on SDL's X11 driver: it prints `port: the X server's connection (:N) is gone: the game ends here (exit 1)` and
+  ends the process with `_exit(1)`, no destructors. It runs in SDL's event pump on the main thread, between frames, so
+  it doesn't cut a save, and a save is renamed into place only once whole anyway. On SDL's Wayland driver a lost
+  compositor is SDL's quit event, the normal quit.
 - **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
   full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
   compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
