@@ -551,14 +551,21 @@ std::string lastError;
 // the game's window, made for Vulkan or for GL (depthStencil: the GL config with 24-bit depth and 8-bit stencil)
 SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen, bool depthStencil)
 {
-    Uint32 flags = SDL_WINDOW_HIDDEN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    // At the display's pixels on a scaled display (#4427, dpiA): the drawable, which the swap scales the back buffer to
+    // (GL's framebuffer, Vulkan's swapchain, Metal's layer), is the window's size in pixels, while the window's size and
+    // the mouse stay in points, as GameRect maps them. Without it, where SDL leaves the scale to the program (classic
+    // SDL 2's Wayland driver, or SDL 3 under sdl2-compat with SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=0), the drawable was
+    // the window's points, which the compositor stretched, blurred: at 1.5 a full-screen game, a 1920x1080 mode
+    // included, was drawn into 1280x720. sdl2-compat's default (SCALE_TO_DISPLAY=1) makes a window's points its pixels
+    // anyway, and X11 has no window scale: there it changes nothing
+    Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     if (vulkanWindow)
         // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
         flags |= SDL_WINDOW_VULKAN;
 #if defined(__APPLE__)
     else if (metalWindow)
         // the Metal backend's (#4680): a Metal view, its layer drawn by the backend; at the display's pixels
-        flags |= SDL_WINDOW_METAL | SDL_WINDOW_ALLOW_HIGHDPI;
+        flags |= SDL_WINDOW_METAL;
 #endif
     else if (!plainWindow) {
         SDL_GL_ResetAttributes();
