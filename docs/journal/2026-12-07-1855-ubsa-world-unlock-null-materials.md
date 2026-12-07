@@ -14,7 +14,7 @@ fpsF's save headless. UBSan's report, with its stack:
 **Learned.** `CGame::InitialiseRenderWare` makes the game's world with `RpWorldCreate`: one empty sector, no materials
 (`_rpMaterialListInitialize` leaves `matList.materials` NULL), and the sector's `matListWindowBase` is never set. Its
 `RpWorldUnlock` takes `&world->matList.materials[worldSector->matListWindowBase]` anyway. The offsets are 0xbebe
-pointers, ASan's fill of the uninitialised field: an offset from a null pointer, undefined in C. Nothing reads it:
+pointers' sizes, from ASan's fill of the uninitialised field: an offset from a null pointer, undefined in C. Nothing reads it:
 `WorldBuildMeshAtomicSector` reads the window only when the world has materials. Android's RpWorldUnlock is the same.
 So it's harmless as built on every compiler we use (class (b): undefined behaviour PC's MSVC tolerated), but it is the
 first report of every sanitizer run.
