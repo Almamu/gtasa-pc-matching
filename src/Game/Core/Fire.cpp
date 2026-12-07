@@ -196,12 +196,12 @@ CFire *CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
         pNewFire->m_bMakesNoise = true;
         pNewFire->m_bFirstGeneration = true;
         pNewFire->m_vLocation = vecLocation;
-        // (#4427, wrapA) PC adds the clock to the float burn time and converts the sum back, which past 2^24 ms rounds
-        // the end to the float's step and past 2^32 is out of the conversion's range: the burn time is converted on
-        // its own and added as an integer, the same sum below 2^24 ms
+        // (#4427, wrapA) PC adds the clock to the float burn time and converts the float sum straight to the UInt32,
+        // which past 2^32 is out of the conversion's range. The same float sum, rounded as PC rounds it (to the float's
+        // step past 2^24 ms), wraps with the clock now: PC's end below 2^32
         pNewFire->m_nTimeToBurn =
-            CTimer::GetTimeInMilliseconds() +
-            (UInt32)(ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE));
+            CTimer::FloatTimeToClock(CTimer::GetTimeInMilliseconds() +
+                                     ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE));
         TIDYREF(pNewFire->m_pEntityOnFire, (CEntity **)&pNewFire->m_pEntityOnFire);
         pNewFire->m_pEntityOnFire = NULL;
         pNewFire->m_bBeingExtinguished = false;

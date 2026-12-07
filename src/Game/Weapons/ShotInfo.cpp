@@ -100,8 +100,10 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
     // negative (PC's __ftol2 keeps the low 32 bits; x86's own conversion gives 0x80000000), so every flamethrower,
     // spray can and extinguisher shot ended on its first update and reached nothing past the muzzle, until the clock
     // wrapped at 2^32. The end is now the clock's own time, compared as the signed difference (right across the wrap
-    // too); below 2^24 ms, where PC's float holds the sum exactly, it's PC's end
-    gaShotInfo[i].m_fTimeExpires = CTimer::GetTimeInMilliseconds() + (UInt32)pWeaponInfo->GetWeaponLifeSpan();
+    // too). It's PC's float's own value, rounded as PC's float rounds it, and Update rounds the clock as PC's float
+    // compare did, so below 2^31 ms every shot ends on PC's frame
+    gaShotInfo[i].m_fTimeExpires =
+        CTimer::FloatTimeToClock(pWeaponInfo->GetWeaponLifeSpan() + CTimer::GetTimeInMilliseconds());
 
     return true;
 }
@@ -127,7 +129,7 @@ void CShotInfo::Update()
         int32 nFlags = pWeaponInfo->GetWeaponFlags();
 
         // PC: `m_fTimeExpires < GetTimeInMilliseconds()`, both as floats (AddShot, #4427)
-        if ((Int32)(CTimer::GetTimeInMilliseconds() - pShotInfo->m_fTimeExpires) > 0)
+        if ((Int32)(CTimer::GetTimeInMillisecondsAsFloat() - pShotInfo->m_fTimeExpires) > 0)
             pShotInfo->m_bShotActive = false;
 
         if (nFlags & WEAPONINFO_SLOWSDOWN)

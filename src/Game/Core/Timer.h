@@ -138,6 +138,12 @@ public:
     // on. Its low 24 bits are exact in a float, as PC's other phases mask the clock first (the pick-ups' `& 2047`, the
     // water's): PC's value below 2^24 ms, and past it a phase that jumps once every 4.7 hours
     static uint32 GetTimeInMillisecondsForPhase() { return m_snTimeInMilliseconds & TIMER_PHASE_MASK; }
+    // PC's float times as times on the clock (#4427, wrapA). PC keeps some ends in floats, and compares the clock with
+    // them as a float, which past 2^24 ms rounds both to the float's step (8 ms at 27.6 hours of play). These are those
+    // floats' own values, PC's below 2^31 ms, and past it they go on and wrap with the clock at 2^32, where PC's
+    // conversions to a signed int went negative (a float of 2^32 is 0 here)
+    static uint32 FloatTimeToClock(float fTime) { return (uint32)(Int64)fTime; }
+    static uint32 GetTimeInMillisecondsAsFloat() { return FloatTimeToClock((float)m_snTimeInMilliseconds); }
     // Whether the game clock is past `time`, a time on it (#4427, wrapA): PC's `GetTimeInMilliseconds() > time`, but
     // as the clock's signed difference from it, which stays right across the clock's wrap to 0 after 2^32 ms (49.7
     // days; it is saved with the game), where a time from before the wrap stayed ahead of the clock for 49.7 days and

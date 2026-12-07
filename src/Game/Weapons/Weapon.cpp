@@ -2805,8 +2805,9 @@ void CVehicle::DoDriveByShootings()
             {
                 // A fix of PC's own (#4427, wrapA): PC tests `GetTimeInMilliseconds() > m_nTimer`, so a drive-by fired
                 // in the second before the clock wrapped at 2^32 ms (49.7 days) left no more drive-by shots until it
-                // came back round. Now the signed difference; 0, a weapon's start, is still ready
-                if (pWeapon->m_nTimer == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - pWeapon->m_nTimer) > 0)
+                // came back round. Now the signed difference; 0, a weapon's start, keeps PC's own test
+                if (pWeapon->m_nTimer == 0 ? CTimer::GetTimeInMilliseconds() > 0
+                                           : (Int32)(CTimer::GetTimeInMilliseconds() - pWeapon->m_nTimer) > 0)
                 {
                     pWeapon->FireFromCar(this, bLookLeft, bLookRight);
                     pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + DRIVEBY_FIRE_TIME;
@@ -2853,9 +2854,11 @@ void CVehicle::DoFixedMachineGuns()
         // A fix of PC's own (#4427, wrapA). PC tests `GetTimeInMilliseconds() > TimeOfLastShotFired + ...` here and in
         // FireFixedMachineGuns, so after the clock wrapped at 2^32 ms (49.7 days, which a save carries on) a vehicle
         // that fired before it couldn't fire or reload its fixed guns until the clock came back round. The time since
-        // is now the signed difference (the reload stores a time ahead of the clock); 0, a new vehicle's, never fired
-        if (TimeOfLastShotFired == 0 ||
-            (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > FIXED_MACHINE_GUN_RELOAD_TIME)
+        // is now the signed difference (the reload stores a time ahead of the clock); 0, a new vehicle's, keeps PC's
+        // own test, which is right past 2^31 too
+        if (TimeOfLastShotFired == 0
+                ? CTimer::GetTimeInMilliseconds() > FIXED_MACHINE_GUN_RELOAD_TIME
+                : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > FIXED_MACHINE_GUN_RELOAD_TIME)
         {
             AmmoInClip = FIXED_MACHINE_GUN_CLIP;
         }
@@ -2867,8 +2870,9 @@ void CVehicle::FireFixedMachineGuns()
     CVector Temp, StartCoors, EndCoors;
 
     // PC: `GetTimeInMilliseconds() > TimeOfLastShotFired + FIXED_MACHINE_GUN_FIRE_TIME` (DoFixedMachineGuns' note)
-    if (TimeOfLastShotFired == 0 ||
-        (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > FIXED_MACHINE_GUN_FIRE_TIME)
+    if (TimeOfLastShotFired == 0
+            ? CTimer::GetTimeInMilliseconds() > FIXED_MACHINE_GUN_FIRE_TIME
+            : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > FIXED_MACHINE_GUN_FIRE_TIME)
     {
         float ForwardX, ForwardY, Length;
 

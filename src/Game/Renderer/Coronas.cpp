@@ -1125,10 +1125,13 @@ void CEntity::ProcessLightsForEntity()
                 case FL_CYCLE_3:
                     // A fix of PC's own (#4427, wrapA). PC starts from the clock as an Int32, which is negative from
                     // 2^31 ms (24.9 days of game clock, which a save carries on), so the cycle's time came out
-                    // negative and these lights stayed dark until the clock wrapped at 2^32; and the float adds below
-                    // rounded it past 2^24 ms. The clock's own place in the 10 s cycle is taken first, plus 100000 (a
-                    // whole number of cycles, more than the positions take off): below 2^24 ms the same cycle as PC
-                    Int32 TimeInCycle = CTimer::GetTimeInMilliseconds() % 10000 + 100000;
+                    // negative and these lights stayed dark until the clock wrapped at 2^32. PC's own start is kept
+                    // while its sums below stay in an Int32 (to 2^31 ms less 131 s); from there the clock's place in
+                    // the 10 s cycle is taken first, plus 100000 (a whole number of cycles, more than the positions
+                    // take off), the same cycle
+                    Int32 TimeInCycle = CTimer::GetTimeInMilliseconds() < 0x7FFE0000u
+                                            ? (Int32)CTimer::GetTimeInMilliseconds()
+                                            : (Int32)(CTimer::GetTimeInMilliseconds() % 10000 + 100000);
                     TimeInCycle += (pEffect->attr.l.m_flashiness - FL_CYCLE_1) * 3333;
                     TimeInCycle += GetPosition().x * 20.0f;
                     TimeInCycle += GetPosition().y * 10.0f;
