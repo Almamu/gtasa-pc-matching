@@ -196,8 +196,12 @@ CFire *CFireManager::StartFire(CVector vecLocation, float fFireSize, bool8 bExti
         pNewFire->m_bMakesNoise = true;
         pNewFire->m_bFirstGeneration = true;
         pNewFire->m_vLocation = vecLocation;
-        pNewFire->m_nTimeToBurn = CTimer::GetTimeInMilliseconds() +
-                                  ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE);
+        // (#4427, wrapA) PC adds the clock to the float burn time and converts the sum back, which past 2^24 ms rounds
+        // the end to the float's step and past 2^32 is out of the conversion's range: the burn time is converted on
+        // its own and added as an integer, the same sum below 2^24 ms
+        pNewFire->m_nTimeToBurn =
+            CTimer::GetTimeInMilliseconds() +
+            (UInt32)(ArgBurnTime * CGeneral::GetRandomNumberInRange(1.0f, FIRE_BURN_TIME_MAX_SCALE));
         TIDYREF(pNewFire->m_pEntityOnFire, (CEntity **)&pNewFire->m_pEntityOnFire);
         pNewFire->m_pEntityOnFire = NULL;
         pNewFire->m_bBeingExtinguished = false;
@@ -939,9 +943,12 @@ void CFire::ProcessFire()
             {
                 m_vLocation = 0.7f * m_vLocation + 0.3f * gFireManager.m_Fires[RandomFire].m_vLocation;
                 m_Strength += 1.0f;
-                m_nTimeToBurn = m_nTimeToBurn > CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME
-                                    ? m_nTimeToBurn
-                                    : CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME;
+                // PC: `m_nTimeToBurn > GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME ? ...`, the later end as plain
+                // numbers, which near the clock's wrap at 2^32 kept the wrong one (#4427: the burn test below)
+                m_nTimeToBurn =
+                    (Int32)(m_nTimeToBurn - (CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME)) > 0
+                        ? m_nTimeToBurn
+                        : CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME;
                 CreateFxSysForStrength(&m_vLocation, NULL);
                 m_nNumGenerationsAllowed =
                     m_nNumGenerationsAllowed < gFireManager.m_Fires[RandomFire].m_nNumGenerationsAllowed
@@ -959,7 +966,11 @@ void CFire::ProcessFire()
         m_fxSysPtr->SetConstTime(true, fireLevel);
     }
 
-    if ((CTimer::GetTimeInMilliseconds() < m_nTimeToBurn &&
+    // A fix of PC's own (#4427, wrapA). PC tests `GetTimeInMilliseconds() < m_nTimeToBurn`, the end as a time on the
+    // clock, which wraps to 0 after 2^32 ms (49.7 days, which a save carries on): every fire burning when it wrapped
+    // burned on (until the camera left it) and a fire started in the minute or so before it lost its burn at once.
+    // The time left is now the signed difference, PC's answer for any end within 24.8 days
+    if (((Int32)(m_nTimeToBurn - CTimer::GetTimeInMilliseconds()) > 0 &&
          (TheCamera.GetPosition() - m_vLocation).Magnitude2D() < m_RemovalDist) ||
         m_bCreatedByScript)
     {

@@ -2110,8 +2110,12 @@ void CHud::DrawWanted()
             CFont::SetDropColor(CRGBA(0, 0, 0, alpha));
             CFont::SetScale(SCALE_HUD_X(HUD_PLAYERINFO_WANTED_SCALE_X), SCALE_HUD_Y(HUD_PLAYERINFO_WANTED_SCALE_Y));
 
+            // PC: `GetTimeInMilliseconds() > m_LastTimeWantedLevelChanged + HUD_WANTED_FLASH_TIME`, so stars that
+            // changed before the clock wrapped at 2^32 ms (49.7 days) flashed until it came back round (#4427, wrapA):
+            // the time since (only ever the clock's time, or 0) is the unsigned difference, the same below the wrap
             if (nWantedLevel > ndxStar &&
-                (CTimer::GetTimeInMilliseconds() > FindPlayerWanted()->m_LastTimeWantedLevelChanged + HUD_WANTED_FLASH_TIME ||
+                (CTimer::GetTimeInMilliseconds() - FindPlayerWanted()->m_LastTimeWantedLevelChanged >
+                     HUD_WANTED_FLASH_TIME ||
                  FLASH_EVERY_N_FRAME(4)))
             {
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
@@ -2560,7 +2564,8 @@ void CHud::DrawPlayerInfo()
              pPlayerPed->m_pMyVehicle->m_nVehicleFlags.bIsDrowning) ||
             (pPlayerPed->GetPlayerData()->m_fBreath <
                  CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) &&
-             m_LastBreathTime + HUD_BREATH_LINGER_TIME > CTimer::GetTimeInMilliseconds()))
+             // PC: `m_LastBreathTime + HUD_BREATH_LINGER_TIME > GetTimeInMilliseconds()` (the stars' note, #4427)
+             CTimer::GetTimeInMilliseconds() - m_LastBreathTime < HUD_BREATH_LINGER_TIME))
         {
             bDrawBreath = true;
             m_LastBreathTime = CTimer::GetTimeInMilliseconds();

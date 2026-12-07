@@ -149,7 +149,10 @@ void CWeaponEffects::Render()
 
     for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
-        if (gCrossHair[C].clearTargetTimer && gCrossHair[C].clearTargetTimer < CTimer::GetTimeInMilliseconds())
+        // PC: `clearTargetTimer < GetTimeInMilliseconds()`, so a target mark due to clear when the clock wrapped at
+        // 2^32 ms (49.7 days) stayed until the next shot (#4427, wrapA): the signed difference; 0 is "none"
+        if (gCrossHair[C].clearTargetTimer &&
+            (Int32)(CTimer::GetTimeInMilliseconds() - gCrossHair[C].clearTargetTimer) > 0)
         {
             gCrossHair[C].m_bRender = false;
             gCrossHair[C].clearTargetTimer = 0;

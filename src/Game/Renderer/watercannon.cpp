@@ -71,7 +71,11 @@ void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
     // jet is 32 frames of drops long: a fire truck's reached 33 m at 25 fps, 16 m at 60, 8 at 140, 5 at 300 and 3
     // uncapped, and from 60 fps it no longer reached a ped 8 m away. Here a slot is PC's 25 fps frame, 40 ms of the
     // game clock, the newest input written over the slot until the next one
-    if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL &&
+    // (#4427, wrapA) PC: `GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL`. Only Init sets
+    // that time, so a water cannon in use when the clock wrapped at 2^32 ms (49.7 days, which a save carries on) never
+    // moved its drops on again and its jet broke. The time since (only ever the clock's time) is the unsigned
+    // difference, the same below the wrap
+    if (CTimer::GetTimeInMilliseconds() - LastTimeElementStored > WATERCANNON_POINT_INTERVAL &&
         CTimer::GetTimeInMilliseconds() / WATERCANNON_DROP_INTERVAL_MS !=
             CTimer::GetPreviousTimeInMilliseconds() / WATERCANNON_DROP_INTERVAL_MS)
     {

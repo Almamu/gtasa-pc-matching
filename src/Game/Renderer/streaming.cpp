@@ -2932,7 +2932,11 @@ void CStreaming::StreamCopModels(int32 level)
     if (FindPlayerWanted() && FindPlayerWanted()->GetWantedLevel() < WANTED_LEVEL3 && level != LEVEL_GENERIC &&
         !gDisableCopsOnBikes)
     {
-        if (gTimeBeforeChangeVehicles < CTimer::GetTimeInMilliseconds())
+        // PC: `gTimeBeforeChangeVehicles < GetTimeInMilliseconds()`, so a change due when the clock wrapped at 2^32 ms
+        // (49.7 days, which a save carries on) kept the cops on bikes, or off them, until it came back round (#4427,
+        // wrapA): the signed difference; 0, the start's, is due
+        if (gTimeBeforeChangeVehicles == 0 ||
+            (Int32)(CTimer::GetTimeInMilliseconds() - (UInt32)gTimeBeforeChangeVehicles) > 0)
         {
             gGenerateCopsOnBikes = !gGenerateCopsOnBikes;
             gTimeBeforeChangeVehicles = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(30000, 50000);

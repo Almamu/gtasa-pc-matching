@@ -46,7 +46,7 @@ void CBulletInfo::Initialise()
     {
         gaBulletInfo[i].m_bBulletActive = false;
         gaBulletInfo[i].m_eBulletType = WEAPONTYPE_PISTOL;
-        gaBulletInfo[i].m_fTimeExpires = 0.0f;
+        gaBulletInfo[i].m_fTimeExpires = 0;
         gaBulletInfo[i].m_pEntBulletOwner = NULL;
     }
 }
@@ -78,7 +78,12 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
     gaBulletInfo[i].m_nBulletDamage = CWeaponInfo::GetWeaponInfo(BulletType, WEAPONSKILL_STD)->GetWeaponDamage();
     gaBulletInfo[i].m_vecPosition = vecInitialPosition;
     gaBulletInfo[i].m_vecVelocity = vecInitialVelocity;
-    gaBulletInfo[i].m_fTimeExpires = (int32)(CTimer::GetTimeInMilliseconds() + BULLET_LIFETIME);
+    // A fix of PC's own (#4427, wrapA). PC keeps the end as a float, `(int32)(clock + BULLET_LIFETIME)`, and Update
+    // ends the bullet once the clock is past it. From 2^31 ms of game clock (24.9 days, which a save carries on) that
+    // int32 is negative, so every sniper bullet ended on its first update, a step from the barrel; and one fired in
+    // the last second before the clock wraps at 2^32 flew on until it hit something. The end is now the clock's own
+    // time, compared as the signed difference; below 2^24 ms, where PC's float holds it exactly, it's PC's end
+    gaBulletInfo[i].m_fTimeExpires = CTimer::GetTimeInMilliseconds() + BULLET_LIFETIME;
     gaBulletInfo[i].m_bBulletActive = true;
 
     return true;
@@ -106,7 +111,8 @@ void CBulletInfo::Update()
             continue;
 
         // an expired bullet still travels this one last step
-        if (CTimer::GetTimeInMilliseconds() > pBullet->m_fTimeExpires)
+        // PC: `GetTimeInMilliseconds() > m_fTimeExpires`, the clock as a float (AddBullet, #4427)
+        if ((Int32)(CTimer::GetTimeInMilliseconds() - pBullet->m_fTimeExpires) > 0)
             pBullet->m_bBulletActive = false;
 
         vecStartCoord = pBullet->m_vecPosition;
