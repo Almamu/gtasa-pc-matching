@@ -7,9 +7,9 @@
 # them but the scripts compiled from source (the scm job, below), nor downloaded: the toolchain is the public zip
 # (.github/actions/toolchain, tools/deps-zip.sha256) and the libraries the system's or Homebrew's.
 #
-# - windows-x86: the clang exe (tools/modern.py --link --opt --fixes; D3D9, OpenGL and Vulkan), built on Linux from
-#   the toolchain zip after a matching build (whose objects' order, assembled asm/ and resources it links), zipped with
-#   its PDB and symbols file.
+# - windows-x86: the clang exe (tools/modern.py --link --opt --fixes --port; D3D9, OpenGL and Vulkan), built on Linux
+#   from the toolchain zip after a matching build (whose objects' order, assembled asm/ and resources it links), zipped
+#   with its PDB and symbols file. Everything enabled, as the 64-bit exe: GTA_FIXES and GTA_PORT (the user, 2026-12-07).
 # - windows-x64: the 64-bit clang exe (tools/modern.py --link --x64 --opt --fixes, ide/vs2025's Normal|x64 units) on a
 #   Windows runner, against its Visual Studio's MSVC and Windows SDK, with its PDB and the DLLs it loads (D3DX9_43,
 #   OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the spirv job's (glslc on Linux), as
@@ -131,7 +131,7 @@ jobs:
 
       - name: The clang exe
         timeout-minutes: 60
-        run: nix-shell nix/ci-shell.nix --arg modern true --run 'python3 tools/modern.py --link --opt --fixes'
+        run: nix-shell nix/ci-shell.nix --arg modern true --run 'python3 tools/modern.py --link --opt --fixes --port'
 
       - uses: actions/download-artifact@v4
         with:
@@ -140,7 +140,7 @@ jobs:
 
       - name: The package
         run: |
-          out=build/modern-opt-fixes
+          out=build/modern-opt-fixes-port
           nix-shell nix/ci-shell.nix --arg modern true --run "llvm-readobj --coff-imports $out/gta_sa.exe" \
             | grep -E '^ *Name: .*\.(dll|DLL)' | sort -u | tee "$RUNNER_TEMP/imports.txt"
           dir="$RUNNER_TEMP/$NAME"

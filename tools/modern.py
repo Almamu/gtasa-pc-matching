@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
-usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
-       modern.py --link [--opt] [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
+usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--port] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+       modern.py --link [--opt] [--fixes] [--port] [--lld-link PATH] [--clang PATH] [--jobs N]
        modern.py --link --x64 [--msvc DIR] [--winsdk DIR [--winsdk-version V]] [--opt] [--fixes] [...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
@@ -25,6 +25,14 @@ build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clea
 
 --fixes defines GTA_FIXES as well: the fixes of PC's own bugs, which no matching build has (docs/decompiling.md,
 "Fixes (GTA_FIXES)"; build.py --nonmatching --fixes for cl's non-matching build).
+
+--port defines GTA_PORT for the x86 build too: what src/ changes for the ports (their saves through PC's 32-bit
+structures, __ftol2's low bits where clang's conversion would differ, intrinsics for the inline asm, the Antialiasing
+setting's FXAA and 8x/16x levels, the language list...), as the 64-bit exe has it (#4427, w32p: the 32-bit release's
+"everything enabled" build). It changes nothing asm/ reads: HASP4's code and data read only their own and KERNEL32's,
+and src/'s three .asm files (RenderWare's x87 multiplies) are linked but left unused, as the ports' d3d9device.c hands
+RenderWare its C multiplies instead. Into build/modern-port/ (with --link: -port after the folder's other suffixes,
+build/modern-opt-fixes-port/ for the release's). --x64 is a port build already: --port changes nothing there.
 
 --link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, a non-matching exe for
 32-bit Windows that runs with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's
@@ -347,6 +355,9 @@ def main():
     parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
     parser.add_argument("--x64", action="store_true", help="compile for x86-64 into build/modern-x64/ (#4421)")
     parser.add_argument("--fixes", action="store_true", help="define GTA_FIXES: the fixes of PC's own bugs")
+    parser.add_argument("--port", action="store_true",
+                        help="define GTA_PORT for the x86 build: the ports' changes, as the 64-bit exe has them "
+                             "(--x64 has them anyway)")
     parser.add_argument("--crt", action="append", metavar="DIR",
                         help="--x64: a modern CRT's include folder, ahead of VC7's (default: GTASA_CRT, else wine's; "
                              "none: VC7's)")
@@ -392,14 +403,19 @@ def main():
         FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
         if args.opt:
             FLAGS = FLAGS + OPT_FLAGS
-        if args.fixes or args.opt:
-            suffix = ("-opt" if args.opt else "") + ("-fixes" if args.fixes else "")
+        if args.fixes or args.opt or args.port:
+            suffix = ("-opt" if args.opt else "") + ("-fixes" if args.fixes else "") + ("-port" if args.port else "")
             OUTPUT = os.path.join(ROOT, "build", "modern" + suffix)
             REPORT = os.path.join(OUTPUT, "report.tsv")
             OVERLAY = os.path.join(OUTPUT, "headers.yaml")
             FIXED = os.path.join(OUTPUT, "include")
     elif args.lld_link or args.opt:
         sys.exit("--lld-link and --opt are for --link")
+    elif args.port and not args.x64:
+        OUTPUT = os.path.join(ROOT, "build", "modern-port")
+        REPORT = os.path.join(OUTPUT, "report.tsv")
+        OVERLAY = os.path.join(OUTPUT, "headers.yaml")
+        FIXED = os.path.join(OUTPUT, "include")
     if args.x64:
         OUTPUT = os.path.join(ROOT, "build", "modern-x64")
         REPORT = os.path.join(OUTPUT, "report.tsv")
@@ -411,6 +427,8 @@ def main():
         sys.exit("--crt is for --x64: the x86 build's CRT is VC7's LIBCMT")
     if args.fixes:
         FLAGS = FLAGS + ["-DGTA_FIXES"]
+    if args.port and not args.x64:
+        FLAGS = FLAGS + ["-DGTA_PORT"]
     given = args.clang or vc7.llvm_tool("clang")
     if not given or not shutil.which(given):
         sys.exit(f"{given or 'clang'} isn't there: install clang (any recent one; on Windows LLVM's installer, which "
