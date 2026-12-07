@@ -297,36 +297,44 @@ struct WarmJob
     PipelineState st;
 };
 
-std::mutex warmMutex;
-std::condition_variable warmWake;
-std::vector<WarmJob> warmJobs;  // to make, last first
-std::vector<std::pair<std::string, VkPipeline> > warmMade;  // made, for the map
-bool warmStop;
+// what the thread shares, made once and never destroyed: an exit() without the renderer's shutdown (the thread then
+// still waits on the condition) runs the static destructors, and a condition variable destroyed under its waiter hangs
+// the exit (seen: a run's exit(0) waited until it was killed)
+struct WarmShared
+{
+    std::mutex mutex;
+    std::condition_variable wake;
+    std::vector<WarmJob> jobs;  // to make, last first
+    std::vector<std::pair<std::string, VkPipeline> > made;  // made, for the map
+    bool stop;
+    unsigned count;  // made by the thread (the stats' line), and its time
+    unsigned long long ns;
+    WarmShared() : stop(false), count(0), ns(0) {}
+};
+WarmShared &warm = *new WarmShared;
 std::thread *warmThread;
 std::set<std::string> warmQueued;  // the render queue's thread's: the keys queued, never queued twice
-unsigned warmCount;  // made by the thread (the stats' line), and its time
-unsigned long long warmNs;
 
 void WarmThread()
 {
-    std::unique_lock<std::mutex> lock(warmMutex);
+    std::unique_lock<std::mutex> lock(warm.mutex);
     while (true)
     {
-        while (!warmStop && warmJobs.empty())
-            warmWake.wait(lock);
-        if (warmStop)
+        while (!warm.stop && warm.jobs.empty())
+            warm.wake.wait(lock);
+        if (warm.stop)
             return;
-        WarmJob job = warmJobs.back();
-        warmJobs.pop_back();
+        WarmJob job = warm.jobs.back();
+        warm.jobs.pop_back();
         lock.unlock();
         unsigned long long start = RQ_Nanoseconds();
         VkPipeline pipeline = MakePipeline(job.vertexModule, job.pixelModule, job.shaderId, job.st);
         unsigned long long took = RQ_Nanoseconds() - start;
         lock.lock();
-        warmCount++;
-        warmNs += took;
+        warm.count++;
+        warm.ns += took;
         if (pipeline)
-            warmMade.push_back(std::make_pair(job.key, pipeline));
+            warm.made.push_back(std::make_pair(job.key, pipeline));
     }
 }
 
@@ -509,22 +517,22 @@ void WarmPipelines(VKShader *shader)
     }
     if (jobs.empty())
         return;
-    std::lock_guard<std::mutex> lock(warmMutex);
+    std::lock_guard<std::mutex> lock(warm.mutex);
     // last first: a shader built later (in play) comes before the start's that are left
-    warmJobs.insert(warmJobs.end(), jobs.rbegin(), jobs.rend());
+    warm.jobs.insert(warm.jobs.end(), jobs.rbegin(), jobs.rend());
     if (!warmThread)
         warmThread = new std::thread(WarmThread);
-    warmWake.notify_one();
+    warm.wake.notify_one();
 }
 
 void WarmDrain()
 {
     std::vector<std::pair<std::string, VkPipeline> > made;
     {
-        std::lock_guard<std::mutex> lock(warmMutex);
-        if (warmMade.empty())
+        std::lock_guard<std::mutex> lock(warm.mutex);
+        if (warm.made.empty())
             return;
-        made.swap(warmMade);
+        made.swap(warm.made);
     }
     for (size_t i = 0; i < made.size(); i++)
     {
@@ -539,18 +547,18 @@ void WarmStop()
     if (!warmThread)
         return;
     {
-        std::lock_guard<std::mutex> lock(warmMutex);
-        warmStop = true;
-        warmJobs.clear();
-        warmWake.notify_one();
+        std::lock_guard<std::mutex> lock(warm.mutex);
+        warm.stop = true;
+        warm.jobs.clear();
+        warm.wake.notify_one();
     }
     warmThread->join();
     delete warmThread;
     warmThread = NULL;
     WarmDrain();
     if (statsEnabled)
-        fprintf(stderr, "vkstats: %u pipelines made before their draws, %.1f ms on the warm-up's thread\n", warmCount,
-                warmNs / 1e6);
+        fprintf(stderr, "vkstats: %u pipelines made before their draws, %.1f ms on the warm-up's thread\n", warm.count,
+                warm.ns / 1e6);
 }
 
 void InvalidateState()
