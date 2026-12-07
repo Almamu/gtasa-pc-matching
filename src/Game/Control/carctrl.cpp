@@ -7084,7 +7084,12 @@ void CCarCtrl::SteerAICarWithPhysicsTryingToBlockTarget_Stop(CVehicle *pVehicle,
     {
         if (FindPlayerVehicle() && FindPlayerVehicle()->GetMoveSpeed().Magnitude() < 0.05f)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): carai.cpp's CarAIGetOutOfCarTimerAfterFrame
+            pVehicle->GetOutOfCarTimer = CarAIGetOutOfCarTimerAfterFrame(pVehicle->GetOutOfCarTimer);
+#else
             pVehicle->GetOutOfCarTimer += CTimer::GetTimeStep() * (1000.0f / 60.0f);
+#endif
         }
         else
         {
