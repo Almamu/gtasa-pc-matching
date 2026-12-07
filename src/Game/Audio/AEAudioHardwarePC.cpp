@@ -10,6 +10,11 @@
 #include "../FrontEnd/Frontend.h"
 #if defined(GTA_FIXES)
 #include "../Core/Timer.h"
+// GetBeatInfo's input delay (#4956): half a frame, in milliseconds a time step (PC's took a fixed 50 ms)
+#define BEAT_INPUT_DELAY_MS_PER_STEP (1000.0f / TIMER_STEPS_PER_SECOND / 2.0f)
+#endif
+#if defined(GTA_FIXES)
+#include "../Core/Timer.h"
 #endif
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
@@ -611,9 +616,20 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
     {
         LastBeatIndex = gBeatInfo.BeatNumber;
         if (LastBeatIndex >= 0)
+#if defined(GTA_FIXES)
+            // A behaviour change at the user's request (#4956, "re-centre and widen slightly"; the scripts' wider
+            // windows are sa_scm_sources'): PC judged the beat minigames' presses against the play time less a fixed
+            // 50 ms, so a press on the beat counted as 50 ms early less the frame's input delay: up to 46 ms early at
+            // the 25-30 fps the minigames are held to, against the Perfect window's 35 ms. A press is seen at the pad
+            // update after it, on average half a frame late, so that half frame is taken off instead: a press on
+            // the beat is judged on it, at any frame rate. The arrows, drawn from the same times, now reach the ring
+            // half a frame after the beat where they reached it 50 ms after
+            PlayTimeMs = MAX(0, PlayTimeMs - (int)(CTimer::ms_fTimeStepNonClipped * BEAT_INPUT_DELAY_MS_PER_STEP));
+#else
             // RV (#3296): libGTASA inlines CMaths::Max here (1364, Android's float `CMaths::Max(0.0f, PlayTimeMs -
             // 50)`), but PC clamps the int: CMaths::Max gives other bytes (4d8fa0 differs) (mth, 2026-11-21)
             PlayTimeMs = MAX(0, PlayTimeMs - 50);
+#endif
 
         gBeatInfo.bBeatInfoPresent = true;
         gBeatInfo.BeatTypeThisFrame = 0;
