@@ -1208,8 +1208,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   event) until they make a whole one, so nothing is lost or rounded away. Each count turns the camera by PC's fixed
   step, the same at every frame rate: 2.5 × FOV / 80 × the menu's Mouse Sensitivity across (0.0055 rad, 0.31°, on
   foot at the default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
-  as one step of that size. The menu's slider goes down to an eighth of the default; with the mouse's DPI raised to
-  match, the steps get that much finer for the same turn.
+  as one step of that size (15 pixels on a 4K screen). The menu's slider has 16 places 2^(1/3) apart, down to a
+  sixteenth of the default (#5525: PC's went down in 15 equal steps to an eighth): three places down halve the step,
+  and with the mouse's DPI doubled to match, the turn per inch is the same in steps half as large.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.

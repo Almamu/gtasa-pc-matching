@@ -665,6 +665,26 @@ void CMenuManager::DrawBackground()
     }
 }
 
+// A fix of PC's own (#5525): the Mouse Sensitivity slider reaches finer steps for a high-DPI mouse. The camera turns a
+// fixed angle for each count the mouse reports, 2.5 x FOV / 80 x m_fMouseAccelHorzntl radians (0.31 degrees at the
+// default 0.0025): measured on the port, every frame's turn was exactly its counts times that, so a smooth movement
+// showed on screen as steps of a count, about 15 pixels on a 4K screen (7.5 at 1080p). The only way to smaller steps
+// for the same hand movement is a mouse with more counts per inch (DPI) and a lower sensitivity, but PC's slider went
+// down in 15 equal steps of MAX_HORIZ_MOUSE_ACCEL / 15 to MIN_HORIZONTAL_ACCEL, an eighth of the default: it couldn't
+// halve or quarter the default, so a mouse at twice or four times the DPI couldn't be given the same turn per inch,
+// and nothing below an eighth was there for one at more. Its 16 places are now 2^(1/3) apart (each a bar of the
+// slider), up to PC's highest, so three places down halve the speed and the lowest is a sixteenth of the default
+// (MAX_HORIZ_MOUSE_ACCEL / 32, 0.02 degrees a count). The default, PC's highest and the turn at any speed are PC's;
+// gta_sa.set keeps the speed as PC's float, and a value from PC between two places stays as it is until the slider
+// is moved. The slider shows the default at 13 bars (PC's 8)
+//
+// the fix's own: the slider's place (0 to MOUSE_ACCEL_SLIDER_POSITIONS - 1) of a mouse speed, fractional between two
+static float MouseAccelSliderPosition(float Accel)
+{
+    return (MOUSE_ACCEL_SLIDER_POSITIONS - 1) +
+           MOUSE_ACCEL_STEPS_PER_DOUBLING * CMaths::Log10(Accel / MAX_HORIZ_MOUSE_ACCEL) / CMaths::Log10(2.0f);
+}
+
 // Android's, with PC's sizes and options: PC draws the stats, brief and radio screens from here, its save slots are
 // OptionLoop - 1 with no cloud slots, and it has the brightness slider, the resolution and the PC's controls
 void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
@@ -1348,7 +1368,9 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 y_pos = SLIDER_Y;
                 xbound =
                     DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
-                                  CCamera::m_fMouseAccelHorzntl / MAX_HORIZ_MOUSE_ACCEL, StretchX(SLIDER_SEGMENT_WIDTH));
+                                  (MouseAccelSliderPosition(CCamera::m_fMouseAccelHorzntl) + 1.0f) /
+                                      MOUSE_ACCEL_SLIDER_POSITIONS,
+                                  StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
                     if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
@@ -2507,10 +2529,16 @@ void CMenuManager::CheckSliderMovement(int8 LeftRight)
         SaveSettings();
         break;
     case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
-        CCamera::m_fMouseAccelHorzntl += LeftRight * MAX_HORIZ_MOUSE_ACCEL / MOUSE_ACCEL_NUM_STEPS;
-        CCamera::m_fMouseAccelHorzntl = MAX(MIN_HORIZONTAL_ACCEL, CCamera::m_fMouseAccelHorzntl);
-        CCamera::m_fMouseAccelHorzntl = MIN(CCamera::m_fMouseAccelHorzntl, MAX_HORIZ_MOUSE_ACCEL);
+    {
+        // the next place up or down from the speed, which a gta_sa.set from PC can have between two of them
+        float Position = MouseAccelSliderPosition(CCamera::m_fMouseAccelHorzntl);
+        float Place = LeftRight > 0 ? CMaths::Floor(Position + 0.01f) + 1.0f : CMaths::Ceil(Position - 0.01f) - 1.0f;
+        Place = MAX(0.0f, MIN(Place, MOUSE_ACCEL_SLIDER_POSITIONS - 1.0f));
+        CCamera::m_fMouseAccelHorzntl =
+            MAX_HORIZ_MOUSE_ACCEL *
+            CMaths::Pow(2.0f, (Place - (MOUSE_ACCEL_SLIDER_POSITIONS - 1)) / MOUSE_ACCEL_STEPS_PER_DOUBLING);
         SaveSettings();
+    }
         break;
     }
 }
