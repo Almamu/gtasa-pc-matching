@@ -137,6 +137,14 @@ jobs:
           dumpbin=$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe | tail -1)
           "$dumpbin" -nologo -headers "$out/gta_sa.exe" | grep -E 'machine|image base' | head -3
           "$dumpbin" -nologo -dependents "$out/gta_sa.exe" | grep -i '\.dll' | sort -u
+      - name: The exe's manifest
+        run: |
+          # the embedded manifest (resource 1): the UAC part and the UTF-8 code page (src/Game/win/gta_sa.manifest)
+          mt=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin"/10.*/x64/mt.exe | tail -1)
+          "$mt" -nologo "-inputresource:build/windows-${{ matrix.arch }}/gta_sa.exe;#1" -out:manifest.xml
+          cat manifest.xml
+          grep -q '<activeCodePage[^>]*>UTF-8</activeCodePage>' manifest.xml
+          grep -q "requestedExecutionLevel" manifest.xml
 
   linux:
     needs: changes

@@ -88,8 +88,9 @@ void CUserTracksStuff::SetScanState(Int32 state)
 // start-up calls before it starts the stream thread, or by the first scan's start
 static char gUserFilesFolder[MAX_PATH];  // the fix's own
 
-// the user's folder ("GTA San Andreas User Files"), without a separator at the end. InitUserDirectories gives "data"
-// when the registry has no documents folder, which PC's SetDirMyDocuments then took from the game's folder
+// the user's folder ("GTA San Andreas User Files"), without a separator at the end. PC's InitUserDirectories gave "data"
+// when the registry had no documents folder, which PC's SetDirMyDocuments then took from the game's folder; the
+// Windows exes' now give a full name (#4427, wdatA), but a relative one is still taken from the game's folder
 static const char *UserFilesFolder()
 {
     if (!gUserFilesFolder[0])
@@ -336,9 +337,13 @@ bool CUserTracksStuff::IsShortcutFile(const char *pName)
 void CUserTracksStuff::CancelScan()
 {
     TerminateThread(m_hThread, 0);
-    CFileMgr::SetDirMyDocuments();
-    DeleteFileA("sa-ufiles.dat");
-    DeleteFileA("sa-utrax.dat");
+    // (fix) nothing deleted when the user's folder isn't there: PC deleted the current folder's, the game's
+    // (CFileMgr::SetDirMyDocuments)
+    if (CFileMgr::SetDirMyDocuments())
+    {
+        DeleteFileA("sa-ufiles.dat");
+        DeleteFileA("sa-utrax.dat");
+    }
     CFileMgr::SetDir("");
     m_nScanState = USER_TRACKS_SCAN_IDLE;
 }

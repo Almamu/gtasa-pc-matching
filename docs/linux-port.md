@@ -429,8 +429,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   | above it, or uncapped | MAILBOX where there, else as above | as above: capped at the refresh | as above: capped at the refresh | as above: capped at the refresh |
   | loading screens | as at or below | as at or below | as at or below | as at or below |
 
-  IMMEDIATE is never chosen in play. #4932's timer pacing is unchanged and still sets each frame's start. With FIFO
-  at a limit equal to the refresh, the two don't alternate short and long frames. Measured on RADV against an
+  IMMEDIATE is never chosen in play, unless the player allows tearing ([below](#allow-tearing)). #4932's timer pacing
+  is unchanged and still sets each frame's start. With FIFO at a limit equal to the refresh, the two don't alternate
+  short and long frames. Measured on RADV against an
   emulated 60 Hz FIFO display (Mesa's software WSI on Xvfb never blocks), 99.7% of the time steps at 60 were within
   0.5 ms of 16.67, as with no vsync. Pacing by the vsync alone (uncapped with FIFO) was worse: presents 0.6 and 33 ms
   apart in bursts (docs/journal/2026-12-05-1624-vsyncA-never-tear-in-game.md). GL has no mailbox,
@@ -441,6 +442,28 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   frame limit N, refresh N Hz: vsync` (or `vsync, mailbox`) when it changes, Vulkan's `present mode ...` with the
   driver's modes at each swapchain, GL's `swap interval N`, Metal's `displaySyncEnabled`. Without `GTA_FIXES` the flip
   is PC's.
+- <a id="allow-tearing"></a>**Allow tearing** (#5486, a player's request): settings.ini's `[GTA:San Andreas]`
+  `AllowTearing=1` (the Windows builds' registry value `AllowTearing`, a string or a DWORD) lets the flip in play
+  tear, for the least input latency: `PlayFlipFlags` passes no `rwRASTERFLIPWAITVSYNC` at any frame limit and refresh
+  rate. That's Vulkan's IMMEDIATE (where the driver hasn't it, MAILBOX, then FIFO_RELAXED, then FIFO), GL's swap
+  interval 0 (Linux, macOS and Windows), Metal's `displaySyncEnabled` NO and D3D9's `D3DPRESENT_INTERVAL_IMMEDIATE`.
+  The default is off: no key, `0` or anything but `1` keeps the choice above, unchanged, and a user folder (or
+  registry) without the key gets `AllowTearing=0` written at the start, so the choice is there to find.
+  It's read once at start (settings.ini is read at start and rewritten from memory), so change it with the game
+  closed; a mode change keeps it, since the flags go with every flip and each new swapchain takes them.
+  `$GTASA_PORT_VSYNC`, when set to 0 or 1, goes first. Unchanged with it on:
+  - the frame limit, which #4932's timer still keeps (`WaitForFrameLimit`): uncapped is the way to the most frames;
+  - the loading screens and the movies, which still wait for the refresh as PC's did. D3D9 resets its device where a
+    loading screen ends, as PC's did with its frame limiter off, and Vulkan makes a new swapchain there.
+
+  It's a settings.ini key rather than a menu entry because the menu has no entry for it: Display Setup > Advanced's
+  entries are PC's own, the port's choices are values of them (the Frame Limiter's limits, Antialiasing's 8x, 16x and
+  FXAA), and an "Allow tearing" entry would need a label in each language's GXT. gta_sa.set keeps PC's 2900 bytes.
+  Whether it tears where it's seen is the window system's: a composited window (Xwayland, a desktop compositor, DWM
+  with a window) may still show whole frames; a full-screen window the compositor passes through, or an exclusive
+  one, tears. The trace says `the flip in play, frame limit N, refresh N Hz: no vsync (AllowTearing=1)` on Linux and
+  macOS, `the flip in play: no vsync (AllowTearing=1)` on Windows, and Vulkan's `present mode IMMEDIATE (the flip: no
+  vsync; ...)`. `VK_EXT_present_timing` (finer pacing from the display's timing) is the request's future work, not done.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
@@ -455,8 +478,11 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
-  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). A relative name is the data folder's (the
-  render thread writes them; the game's thread moves the current folder for its loads). With `GTASA_PORT_SCREENSHOT_WINDOW` set
+  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). A relative name is from the folder the game
+  was started in, as a command's file is (#4427, roA: before, it was the data folder's, which a package's is
+  read-only), taken once (the render thread writes them; the game's thread moves the current folder for its loads);
+  so is `GTASA_PORT_VULKAN_SHADER_LOG`'s and `GTASA_PORT_SELECT_SHOT`'s. A frame that can't be written says so on
+  stderr. With `GTASA_PORT_SCREENSHOT_WINDOW` set
   they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
   driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
   (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
@@ -1252,10 +1278,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `$XDG_DATA_HOME` is ignored), else `~/.local/share/gtasa-pc` (`$HOME`, else the password database's). It's made if
   missing, and holds everything the Windows game writes in "My Documents\GTA San Andreas User Files": the saves
   (`GTASAsf1.b` ...), `gta_sa.set`, `Gallery/`, `User Tracks/`, `stats.html` and `replay.rep`, plus `settings.ini`,
-  the registry's values. Every file the game writes is there (the writers: `C_PcSave`, `CGenericGameStorage`,
+  the registry's values. Every file the game writes is there,
+  [and nowhere else](#packaging-the-data-folder-can-be-read-only) (the writers: `C_PcSave`, `CGenericGameStorage`,
   `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
   `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
   caches, are debug or Android code PC never reaches.
+- **UTF-8 names.** The ports' paths are UTF-8 bytes, passed through as they are. The Windows exes have the same since
+  #4427 (pathA): their manifest (`src/Game/win/gta_sa.manifest`) makes the process's ANSI code page UTF-8, which the A
+  file functions, the registry's A calls and the CRT's `fopen` then read; PC used the system's code page, and a user
+  name or folder with letters outside it came back as '?'.
 - **A save is written whole or not at all** (#4427, lifeA): `CGenericGameStorage::GenericSave` writes `GTASAsfN.b.tmp`
   beside the slot's file and puts it in its place only once it's whole (`MoveFileExA` with `MOVEFILE_WRITE_THROUGH`:
   win32.cpp's is an `fsync` and a `rename`). PC wrote over the slot's file, so a save cut short (the game killed with
@@ -1291,6 +1322,55 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
   spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
   through as they are.
+
+### Packaging: the data folder can be read-only
+
+A distribution's package puts the game's files under `/usr/share`, and Flatpak, Snap and AppImage mount them
+read-only; so is Program Files on Windows for a game run without administrator rights (Windows redirects such writes
+to the VirtualStore only for a 32-bit exe whose manifest gives no execution level, as PC's had none; never for the x64
+exe). The ports never write into the data folder or the folder they were started in (#4427, roA), and the Windows exes
+only when nothing else can be written (below). Every file the game, the port and the renderers write, with where it goes:
+
+| file | who writes it | folder |
+|---|---|---|
+| `GTASAsfN.b` (and `.b.tmp` while it's written) | `C_PcSave`, `CGenericGameStorage` | the user folder, by its full path |
+| `gta_sa.set`, `stats.html`, `replay.rep`, `Gallery/galleryN.jpg` | `CMenuManager::SaveSettings` and `SaveStatsToFile`, `CReplay::SaveReplayToHD` (F2), the camera's photo | the user folder, made the current one by `CFileMgr::SetDirMyDocuments` |
+| `sa-ufiles.dat`, `sa-utrax.dat` | the user-tracks scan (`writeUtraxThread`); a cancelled scan deletes them | the user folder, by their full paths (the deletion through `SetDirMyDocuments`) |
+| `settings.ini`, `data-folder`, `hang-*.txt` | the port (the registry's values, the remembered data folder, the hang watchdog's report) | the user folder |
+| `vulkan/spirv/*.spv`, `vulkan/pipelines-*.bin`, `vulkan/missing-shaders.txt` | the Vulkan renderer's caches | the cache folder (`$XDG_CACHE_HOME/gtasa-pc`, or the user folder's `cache/` with `$GTASA_USER_DIR`) |
+| Mesa's shader cache | the GL and Vulkan drivers | the driver's own (`$XDG_CACHE_HOME/mesa_shader_cache`) |
+
+GL ES 2's `scache.txt` is only read (from the data folder, if it's there), as on Android. `heap.txt`, `views.txt`,
+`models/cinfo.bin` and `CModelInfoAccelerator`'s file are written by debug or Android code PC never reaches. The test
+variables' files (`GTASA_PORT_SCREENSHOT`, `GTASA_PORT_VULKAN_SHADER_LOG`, `GTASA_PORT_SELECT_SHOT`) are where they're
+named.
+
+**When the user folder can't be used** (its parent isn't writable, `$GTASA_USER_DIR` names a drive that isn't mounted, a
+read-only home), the start says so once on stderr: `gta_sa: the user folder <folder> can't be used (<reason>): saves,
+settings and photos won't be kept.` The game runs, and its writes fail: a save says it failed, as PC's does, and the
+settings, stats, replay and photo are not kept. PC's `CFileMgr::SetDirMyDocuments` didn't say when its `chdir` to the
+user folder failed: the current folder stayed the game's, and `gta_sa.set`, `stats.html`, `replay.rep` and the photo
+were written there by their bare names, into the data folder (a writable one got them, as #4427's pathA saw in a real
+install; a read-only one failed them), and a cancelled scan deleted the data folder's `sa-ufiles.dat` and
+`sa-utrax.dat`. Now `SetDirMyDocuments` returns whether the user folder is the current one, and those writers write
+nothing when it isn't. Checked with a symlink shadow of the game's files whose folders were made read-only (and the
+install itself bind-mounted read-only, `bwrap --ro-bind`), under `strace -f`: boot, a save's load, a save, the
+settings, the stats, a photo, a user-tracks scan with tracks, a replay, Vulkan's caches. With a usable user folder
+nothing was opened for writing outside it and the cache folder; with one under a read-only parent, nothing was
+written anywhere (before: `gta_sa.set`, `stats.html` and `replay.rep` were written into a writable data folder, and
+failed with `EACCES` in a read-only one).
+
+**On Windows** (#4427, wdatA), `InitUserDirectories` (osw.cpp) chooses the user folder once, at start: the first of
+the registry's documents folder ("Shell Folders\Personal", PC's), the shell's (`SHGetFolderPathA(CSIDL_PERSONAL)`,
+when the registry has none or another), `%LOCALAPPDATA%` (`CSIDL_LOCAL_APPDATA`), and the game's `data` folder (PC's
+fallback, by its full name), in which "GTA San Andreas User Files" (`data` itself for the last) can be made and a file
+written (`gta_sa.wtest`, made and deleted at once). PC took the registry's, or `data` when it had none or (since
+#5507) one too long: a game in Program Files can't write `data` without administrator rights (no VirtualStore for the
+x64 exe, nor for an exe whose manifest gives an execution level, as `link`'s and Visual Studio's asInvoker do), so
+every save and the settings failed, silently since #5518. When none can be written, a message box at start lists the
+folders, and the writers fail as above. Checked with a MinGW probe of the function's own text under Wine 11.0 (a
+private prefix, the game folder a read-only "Program Files" one): the registry's documents folder is still taken
+when it works; a missing, too long or stale value takes the shell's; read-only documents take `%LOCALAPPDATA%`.
 
 ### Languages
 
@@ -1713,9 +1793,9 @@ DWM's own flip model ("full-screen optimizations"), and DWM knows that frame. Th
   `VK_KHR_get_surface_capabilities2`, each only when the loader and device list it. The window stays the monitor's
   size. A driver without the extension behaves as before, and the trace (`$GTASA_PORT_TRACE`) says
   `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is the Linux port's: FIFO (or FIFO_RELAXED)
-  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE or MAILBOX without
-  vsync (only without `GTA_FIXES`, or with `$GTASA_PORT_VSYNC=0`). DWM's own independent flip can still take a composed
-  swapchain, and capture sees that.
+  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE (else MAILBOX,
+  FIFO_RELAXED, FIFO) without vsync (with `AllowTearing=1`, [above](#allow-tearing), or `$GTASA_PORT_VSYNC=0`). DWM's
+  own independent flip can still take a composed swapchain, and capture sees that.
 - **OpenGL** has no such request, so its window isn't the monitor's size. It starts one row above the monitor's top
   edge, a row that is off the screen. The drawable (`PortWindowGetDrawableSize`) is the rest of the window, the
   monitor's size, and GL's origin is the bottom left, so the swap's blit lands on the monitor 1:1 with nothing scaled.
@@ -2346,6 +2426,12 @@ no assembly. What #4659 added:
   1,100 m from the player in the run that found it, on the sanitizer build's UBSan misalignment report. Under
   `GTA_PORT` the packet keeps PC's 32-bit matrix (`CMatrixSerialize`, as the saves do), so it is PC's 0x58 bytes on
   every target, and `static_assert`s check every packet's size against the size the recording steps over.
+- **The replay buffers' alignment** (#4427, repA): the packets are read and written in place in `CReplay::Buffers`
+  through their classes (4-byte alignment), but the `uint8` array asked for none, and the i386 build's linker put it at
+  an odd address: every packet access was misaligned (UBSan's `-fsanitize=alignment`: 416 sites in replay.cpp; x86
+  forgives it). The declaration asks for 4 (`__declspec(align(4))`). Every packet's offsets are PC's on i386, x86-64 and
+  aarch64, and a `replay.rep` written by any of the three plays back on the others position for position, frame by
+  frame (repA's results on #4427).
 
 Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
 error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
