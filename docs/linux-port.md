@@ -429,8 +429,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   | above it, or uncapped | MAILBOX where there, else as above | as above: capped at the refresh | as above: capped at the refresh | as above: capped at the refresh |
   | loading screens | as at or below | as at or below | as at or below | as at or below |
 
-  IMMEDIATE is never chosen in play. #4932's timer pacing is unchanged and still sets each frame's start. With FIFO
-  at a limit equal to the refresh, the two don't alternate short and long frames. Measured on RADV against an
+  IMMEDIATE is never chosen in play, unless the player allows tearing ([below](#allow-tearing)). #4932's timer pacing
+  is unchanged and still sets each frame's start. With FIFO at a limit equal to the refresh, the two don't alternate
+  short and long frames. Measured on RADV against an
   emulated 60 Hz FIFO display (Mesa's software WSI on Xvfb never blocks), 99.7% of the time steps at 60 were within
   0.5 ms of 16.67, as with no vsync. Pacing by the vsync alone (uncapped with FIFO) was worse: presents 0.6 and 33 ms
   apart in bursts (docs/journal/2026-12-05-1624-vsyncA-never-tear-in-game.md). GL has no mailbox,
@@ -441,6 +442,28 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   frame limit N, refresh N Hz: vsync` (or `vsync, mailbox`) when it changes, Vulkan's `present mode ...` with the
   driver's modes at each swapchain, GL's `swap interval N`, Metal's `displaySyncEnabled`. Without `GTA_FIXES` the flip
   is PC's.
+- <a id="allow-tearing"></a>**Allow tearing** (#5486, a player's request): settings.ini's `[GTA:San Andreas]`
+  `AllowTearing=1` (the Windows builds' registry value `AllowTearing`, a string or a DWORD) lets the flip in play
+  tear, for the least input latency: `PlayFlipFlags` passes no `rwRASTERFLIPWAITVSYNC` at any frame limit and refresh
+  rate. That's Vulkan's IMMEDIATE (where the driver hasn't it, MAILBOX, then FIFO_RELAXED, then FIFO), GL's swap
+  interval 0 (Linux, macOS and Windows), Metal's `displaySyncEnabled` NO and D3D9's `D3DPRESENT_INTERVAL_IMMEDIATE`.
+  The default is off: no key, `0` or anything but `1` keeps the choice above, unchanged, and a user folder (or
+  registry) without the key gets `AllowTearing=0` written at the start, so the choice is there to find.
+  It's read once at start (settings.ini is read at start and rewritten from memory), so change it with the game
+  closed; a mode change keeps it, since the flags go with every flip and each new swapchain takes them.
+  `$GTASA_PORT_VSYNC`, when set to 0 or 1, goes first. Unchanged with it on:
+  - the frame limit, which #4932's timer still keeps (`WaitForFrameLimit`): uncapped is the way to the most frames;
+  - the loading screens and the movies, which still wait for the refresh as PC's did. D3D9 resets its device where a
+    loading screen ends, as PC's did with its frame limiter off, and Vulkan makes a new swapchain there.
+
+  It's a settings.ini key rather than a menu entry because the menu has no entry for it: Display Setup > Advanced's
+  entries are PC's own, the port's choices are values of them (the Frame Limiter's limits, Antialiasing's 8x, 16x and
+  FXAA), and an "Allow tearing" entry would need a label in each language's GXT. gta_sa.set keeps PC's 2900 bytes.
+  Whether it tears where it's seen is the window system's: a composited window (Xwayland, a desktop compositor, DWM
+  with a window) may still show whole frames; a full-screen window the compositor passes through, or an exclusive
+  one, tears. The trace says `the flip in play, frame limit N, refresh N Hz: no vsync (AllowTearing=1)` on Linux and
+  macOS, `the flip in play: no vsync (AllowTearing=1)` on Windows, and Vulkan's `present mode IMMEDIATE (the flip: no
+  vsync; ...)`. `VK_EXT_present_timing` (finer pacing from the display's timing) is the request's future work, not done.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
@@ -1751,9 +1774,9 @@ DWM's own flip model ("full-screen optimizations"), and DWM knows that frame. Th
   `VK_KHR_get_surface_capabilities2`, each only when the loader and device list it. The window stays the monitor's
   size. A driver without the extension behaves as before, and the trace (`$GTASA_PORT_TRACE`) says
   `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is the Linux port's: FIFO (or FIFO_RELAXED)
-  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE or MAILBOX without
-  vsync (only without `GTA_FIXES`, or with `$GTASA_PORT_VSYNC=0`). DWM's own independent flip can still take a composed
-  swapchain, and capture sees that.
+  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE (else MAILBOX,
+  FIFO_RELAXED, FIFO) without vsync (with `AllowTearing=1`, [above](#allow-tearing), or `$GTASA_PORT_VSYNC=0`). DWM's
+  own independent flip can still take a composed swapchain, and capture sees that.
 - **OpenGL** has no such request, so its window isn't the monitor's size. It starts one row above the monitor's top
   edge, a row that is off the screen. The drawable (`PortWindowGetDrawableSize`) is the rest of the window, the
   monitor's size, and GL's origin is the bottom left, so the swap's blit lands on the monitor 1:1 with nothing scaled.
