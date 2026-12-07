@@ -1,7 +1,7 @@
 #include <stdint.h>
 #include <rwcore.h>
 #include <rpworld.h>
-#include "RenderWare/tool/anim/rtanim.h"
+#include <rtanim.h>
 #include <rphanim.h>
 
 /* The file's RCS id, which the exe holds with these bytes */

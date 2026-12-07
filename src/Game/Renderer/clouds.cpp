@@ -23,12 +23,8 @@
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Vehicle.h"
 
-// The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for the moon's alpha-only colour writes (D3DRS_COLORWRITEENABLE)
-#ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include)
+// Direct3D 9's d3d9.h (the Windows SDK's) for the moon's alpha-only colour writes (D3DRS_COLORWRITEENABLE)
 #include <d3d9.h>
-#else
-#include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
-#endif
 
 // The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
 // the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and

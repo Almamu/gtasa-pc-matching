@@ -28,13 +28,26 @@ upstream. Its changes reach sa_modern as merges ([below](#upstream-merges)).
   unknown: named from its use in CFoo::Bar (was unk_8a1234)`.
 - **Saves stay PC's.** The ports read and write PC's 32-bit save format, so saves move between every build and PC's.
 
+## Building
+
+Nothing needs an old SDK or a download from this project: the README's [Building](README.md#building) has each
+platform, in short:
+
+- **Windows (x86 and x64):** Visual Studio 2019 or later with its C++ workload and a Windows 10/11 SDK, and Python 3.
+  `python tools/windows.py --arch x86` (or `x64`) builds what the releases ship into `build/windows-<arch>/` (the three
+  renderers, the PDB and the DLLs); in Visual Studio, `python tools/windows_libs.py` once, then `ide/vs2025/gtasa.sln`,
+  Normal, Win32 or x64 (D3D9 only). Both fetch D3DX9, OpenAL Soft and FFmpeg from their publishers into
+  `build/windows-libs/`.
+- **Linux (i386, x86-64, aarch64):** `nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux &&
+  cmake --build build/linux'`, or CMake with your distribution's packages ([docs/linux-port.md](docs/linux-port.md#dependencies)).
+- **macOS (arm64, x86_64):** CMake with Homebrew's libraries ([docs/macos-port.md](docs/macos-port.md#building)).
+
 ## Adding, moving or removing a file
 
-The Linux and macOS port's CMake and the 32-bit clang exe (`tools/modern.py --link`) compile every `.cpp` and `.c`
-of `src/` they find, so a new file needs nothing there, unless it belongs to one platform (the D3D9 units the
-ports leave out are listed in `port/linux/platform-units.cmake`). Add it to `ide/vs2025/`'s project too
-(`gtasa.vcxproj` for the game, `renderware.vcxproj` for RenderWare, and their `.filters`): the IDE's Normal build and
-the 64-bit clang exe (`modern.py --link --x64`) compile that project's units.
+The Linux and macOS port's CMake compiles every `.cpp` and `.c` of `src/` it finds, so a new file needs nothing there,
+unless it belongs to one platform (the D3D9 units the ports leave out are listed in `port/linux/platform-units.cmake`).
+Add it to `ide/vs2025/`'s project too (`gtasa.vcxproj` for the game, `renderware.vcxproj` for RenderWare, and their
+`.filters`): the Windows exes (`tools/windows.py` and Visual Studio) compile that project's units.
 
 ## Pull requests
 

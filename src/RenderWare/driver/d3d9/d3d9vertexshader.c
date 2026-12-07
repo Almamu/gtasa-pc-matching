@@ -4,8 +4,8 @@
 
 #include <string.h>
 
-/* D3DX's matrix types, from the DirectX 9.0b SDK in deps, as d3d9device.h reaches d3d9.h */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9math.h"
+/* D3DX's matrix types (D3DX's NuGet package), as d3d9device.h reaches d3d9.h */
+#include <d3dx9math.h>
 
 /* The D3D9 vertex shader cache and the default vertex shader pipeline callbacks (the SDK's
    world/pipe/p2/d3d9/d3d9vertexshader.c, rpworld.lib's d3d9vertexshader.obj, which has the game's bytes but for
@@ -301,18 +301,11 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
     return shader;
 }
 
-/* D3DX's shader assembler */
-#include "../../../../deps/dx90bsdk/sdk/Include/d3dx9shader.h"
-#if defined(_WIN64)
-/* The 64-bit Windows builds' (#4835's IDE Normal x64 and the clang exe; x64c): DirectX 9.0b's D3DX is a static
-   library with no x64 build, so they link D3DX9_43.dll (Microsoft.DXSDK.D3DX), whose flag bits moved up one after
-   9.0b: its D3DXSHADER_SKIPVALIDATION is (1 << 1), and 9.0b's (1 << 2) is D3DXSHADER_SKIPOPTIMIZATION there, which
-   D3DXAssembleShader refuses with D3DERR_INVALIDCALL. Every vertex shader the driver wrote failed to assemble, and the
-   skinned atomics drawn with them (the peds, CJ and their real-time shadows) weren't drawn at all. The header stays
-   9.0b's, for the declarations; only the flag takes the DLL's value */
-#undef D3DXSHADER_SKIPVALIDATION
-#define D3DXSHADER_SKIPVALIDATION (1 << 1)
-#endif
+/* D3DX's shader assembler: D3DX9_43.dll's (the Microsoft.DXSDK.D3DX package's header, x86 and x64), whose flag bits
+   moved up one after the DirectX 9.0b SDK PC was built with: its D3DXSHADER_SKIPVALIDATION is (1 << 1), and 9.0b's
+   (1 << 2) is D3DXSHADER_SKIPOPTIMIZATION there, which D3DXAssembleShader refuses (x64c: with 9.0b's value no vertex
+   shader assembled, and the skinned atomics, the peds and CJ, weren't drawn) */
+#include <d3dx9shader.h>
 
 /* Writes a vertex shader for the descriptor in assembly, works out where its constants go (dispatch) and assembles
    it. rpworld.lib's d3d9vertexshader.obj (an older build, two fog range tests and the colouring apart) guides the

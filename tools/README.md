@@ -1,7 +1,7 @@
 # tools/
 
 Every tool is run from the repository's root as `python3 tools/<name>`. Only the first group is needed to build the
-game: the rest are for getting the toolchain, for working on the code and for the project's upkeep.
+game: the rest are for working on the code and for the project's upkeep.
 
 `tools/check-build-tools.py` checks that every file here is in one group below, and that no tool of "The build" imports
 or runs a tool outside it (`--list` prints that group), so the build keeps needing only these. Run it after adding a
@@ -9,33 +9,19 @@ tool, or an import or a run between tools.
 
 ## The build
 
-What `modern.py` (the Windows exes) and the ports' CMake (`port/linux/CMakeLists.txt`, Linux and macOS) run, and
-everything those import or run in turn. Besides these the Windows builds need Python 3.8 or later and `deps/` (and wine
-off Windows, for VC7's rc.exe).
+What `windows.py` (the Windows exes) and the ports' CMake (`port/linux/CMakeLists.txt`, Linux and macOS) run, and
+everything those import or run in turn. Besides these the Windows builds need Python 3.8 or later and Visual Studio
+(2019 or later, its C++ workload and a Windows 10/11 SDK).
 
 | Tool | What it does |
 |---|---|
-| `modern.py` | Compiles `src/` with clang for Windows, against `deps/`'s headers, and reports what each file gives; `--link` links the 32-bit exe, `--link --x64` the 64-bit one (#3741, #4684, #4835, [ide/README.md](../ide/README.md)) |
-| `modernlink.py` | `modern.py --link`'s link: clang's objects of `src/`, libjpeg, libpng and zlib, the resources and the libraries of `deps/`, linked by lld-link (#4684) |
-| `modernx64.py` | `modern.py --link --x64`'s build: ide/vs2025's Normal x64 units compiled by clang against MSVC's and the Windows SDK's headers and linked by lld-link with their x64 libraries and the renderers, into `build/modern-x64-link/gta_sa.exe` (#4835) |
-| `modernrender.py` | `modernlink.py`'s and `modernx64.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 or x86-64 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
-| `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check`) |
+| `windows.py` | The Windows exes, x86 and x64: ide/vs2025's Normal units compiled by MSVC's cl and linked by link with the Windows SDK, the renderers and the resources, into `build/windows-<arch>/gta_sa.exe` with its PDB, symbols file and DLLs ([ide/README.md](../ide/README.md)) |
+| `windows_libs.py` | The Windows builds' prebuilt libraries (D3DX, OpenAL Soft, FFmpeg), downloaded from their publishers and checked against their sha256s into `build/windows-libs/`; the IDE build reads them there too |
+| `windowsrender.py` | `windows.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled beside PC's D3D9 driver, their shared names prefixed per set in the objects' COFF symbol tables and dispatched through a generated MASM table (#4688, #4724) |
+| `vkspirv.py` | `windowsrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check`) |
 | `project.py` | Reads the Visual Studio projects, `ide/vs2025/*.vcxproj`: every unit and its settings (`--units`) |
 | `libsource.py` | zlib, libpng and libjpeg from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
-| `vc7.py` | Finds LLVM's tools and runs `deps/`'s VC7 tools (natively on Windows, through wine elsewhere) |
-| `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/modern*/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`) (#4750) |
-
-## Getting the toolchain
-
-| Tool | What it does |
-|---|---|
-| `fetch-deps.py` | Downloads what `deps/` is made from, from each piece's original or archived download, and checks its sha256 (no game file); Windows too |
-| `fetch-deps.sh` | Runs `fetch-deps.py` |
-| `extract-deps.sh` | Unpacks it in place (bash: on Windows, from MSYS2) |
-| `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |
-| `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
-| `package-deps.py` | Packs `deps/`'s toolchain into the public zip (README.md), which the pipelines download too |
-| `deps-zip.sha256` | The public zip's sha256, which README.md and the pipelines check the download against and key it by; `package-deps.py` writes it |
+| `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/windows-*/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`) (#4750) |
 
 ## Working on the code
 

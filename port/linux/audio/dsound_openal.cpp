@@ -28,15 +28,15 @@
 // buffer's data before mixing it. EFX has no peaking band below 200 Hz (its equalizer's low band is a shelf), so the
 // EQ is done here and the sound stays on the source's dry path.
 //
-// Windows (#4835): the IDE projects' Normal configuration (vs2025, Win32 and x64) compiles this file into the game in
-// place of DirectSound's dsound.lib and Creative's eax.lib, on OpenAL Soft's prebuilt OpenAL32.dll (deps/openal-soft),
+// Windows (#4835): both Windows exes (tools/windows.py, ide/vs2025: x86 and x64) compile this file into the game in
+// place of DirectSound's dsound.lib and Creative's eax.lib, on OpenAL Soft's prebuilt OpenAL32.dll (build/windows-libs),
 // so that EAX's reverb plays on any card and on 64-bit Windows, where there is no EAX.DLL. There it's compiled against
 // the SDK's own dsound.h, as the game is, so each interface has every one of its methods: those PC never calls are
 // refused (DSERR_UNSUPPORTED), and the few POSIX calls here are on Win32's (the shims below).
 #if defined(_WIN32)
 #include <windows.h>
 #endif
-#include <prerelease/dsound.h>
+#include <dsound.h>
 
 #include <AL/al.h>
 #include <AL/alc.h>

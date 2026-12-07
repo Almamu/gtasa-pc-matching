@@ -12,7 +12,7 @@ checked in, so that every build compiles the same files with no tool run first. 
 copies (with a README.txt each) and removes what's left of them; --check writes nothing and exits 1 if any isn't what
 it would write. A library with no patches (zlib) is compiled from its folder of thirdparty/ as it is.
 
-The Windows x86 exe (modernlink.py) and the Linux and macOS port (port/linux/tools/thirdparty.py) compile the files
+The Windows exes (ide/vs2025's projects, the same files) and the Linux and macOS port (port/linux/tools/thirdparty.py) compile the files
 files() gives; SOURCES are the ones compiled, INCLUDES the other libraries' folders a library reads headers from.
 """
 import glob

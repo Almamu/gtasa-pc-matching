@@ -20,7 +20,7 @@ dl_iterate_phdr / getauxval(AT_PHDR)) to (address - base).
 
 Where the addresses come from, the exe's kind deciding:
 
-- **a PE exe with an MSVC-style map**, lld-link's (modern.py --link, build/modern*/gta_sa.map): its public and static
+- **a PE exe with an MSVC-style map**, link's (tools/windows.py, build/windows-*/gta_sa.map): its public and static
   symbols, Rva+Base;
 - **an ELF executable** (the Linux and macOS port's builds): its own symbol table, every FUNC and OBJECT symbol
   defined in a section. No map needed.
@@ -227,6 +227,9 @@ def demangled(names):
     readable = {}
     for tool, kind in (("llvm-undname", "?"), ("llvm-cxxfilt", "_Z")):
         exe = shutil.which(tool) or os.path.join(ROOT, ".devenv", "profile", "bin", tool)
+        if not os.path.exists(exe) and os.name == "nt":
+            # LLVM's Windows installer's (GitHub's Windows runners have it)
+            exe = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "LLVM", "bin", tool + ".exe")
         if not os.path.exists(exe):
             sys.exit(f"--demangle needs {tool} (it's in the devenv)")
         todo = sorted(n for n in names if n.startswith(kind))
