@@ -132,6 +132,8 @@ static const float SEAPLANE_ENDO_TIME = 300.0f;
 // the time step FlyingControl's speed-dependent turn damping raises the turn resistance to inside its bracket (#4956):
 // PC's 25 fps frame in time steps
 #define FLYING_SPEED_RES_TIME_STEP 2.0f
+// the time step of gravity a plane's wings and tail always see in its speed (#4956): PC's 30 fps frame in time steps
+#define FLYING_AIRSPEED_GRAVITY_TIME_STEP (5.0f / 3.0f)
 #endif
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 static const float fSeaPlaneWaterResistance = 30.0f;
@@ -2801,6 +2803,21 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     case FLIGHTMODEL_PLANE_LOWPOWER:
     case FLIGHTMODEL_PLANE_GLIDER:
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). CAutomobile::ProcessControl
+        // applies this frame's gravity before FlyingControl, so the wings and the tail work out their angles of attack
+        // from a speed that has already sunk by a whole frame of gravity (0.67 m/s at 30 fps). At 25 and 30 fps that
+        // gives a plane an angle of attack it doesn't have (4 degrees at 10 m/s), and lift; the shorter the frame, the
+        // less of it there is, so at high frame rates a plane flies nose higher, slower and lower: an RC Baron at
+        // ZERO1's throttle (-0.8) held 11.2 m/s level at 30 fps, 10.2 at 60 and 8.2 from 144 fps while sinking, and
+        // ZERO1's Barons covered 99-102 m in their first 10 s at 240 fps where they covered 105-109 at 30. Here a frame
+        // shorter than 30 fps's adds the rest of 30 fps's frame of gravity to the speed the forces are worked out from,
+        // so every rate sees what 30 fps sees; frames of 30 fps's length or longer (PC's 25 and 30 fps) are unchanged
+        CVector vecGravityNotSeen(0.0f, 0.0f, 0.0f);
+        if (CTimer::GetTimeStep() < FLYING_AIRSPEED_GRAVITY_TIME_STEP)
+            vecGravityNotSeen.z = -PHYSICAL_GRAVITY * (FLYING_AIRSPEED_GRAVITY_TIME_STEP - CTimer::GetTimeStep());
+        vecAirSpeed += vecGravityNotSeen;
+#endif
         if (fYawControl == FLYING_CONTROL_FROM_PAD)
         {
             fYawControl = 0.0f;
@@ -2898,7 +2915,11 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         ApplyMoveForce(vecRudderForce * m_fMass * CTimer::GetTimeStep());
 
         vecRudderForce = GetMatrix().GetRight();
+#if defined(GTA_FIXES)
+        fSideSlipAngle = -1.0f * DotProduct(GetSpeed(vecTailOffset) + vecGravityNotSeen, GetMatrix().GetRight());
+#else
         fSideSlipAngle = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetRight());
+#endif
         if (GetModelIndex() == MODEL_VORTEX)
         {
             float fTempFwdSpd = MAX(fForwardSpd, fThrottleControl);
@@ -2946,7 +2967,11 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         vecRudderForce = GetMatrix().GetUp();
         // Android's one statement: libGTASA's columns for 3839 are its text's (a separate `*= -1.0f`, same code)
+#if defined(GTA_FIXES)
+        float fAngleOfAttack = -1.0f * DotProduct(GetSpeed(vecTailOffset) + vecGravityNotSeen, GetMatrix().GetUp());
+#else
         float fAngleOfAttack = -1.0f * DotProduct(GetSpeed(vecTailOffset), GetMatrix().GetUp());
+#endif
         // A unary minus on the pitch term: the line table has fPitchMult's load (col 40) and its multiplies before the
         // operator (col 77, folded into the vsub) and fPitchStabilise (col 96) after it, and the original computes
         // stabilise minus pitch.
