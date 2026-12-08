@@ -39,4 +39,5 @@ everything those import or run in turn. Besides these the Windows builds need Py
 | Tool | What it does |
 |---|---|
 | `build-scm.py` | The game's scripts from source (#5055): builds `scm/compiler` (sa_script_compiler's Linux command line) and compiles `scm/sources` (sa_scm_sources) into `build/scm/main.scm` and `script.img`; `--check` holds the base (`scm/base-commit`) to the 1.0 files |
-| `release-notes.py` | A release's notes from git's history and `gh`: the fixes, the script fixes (`scm/sources`' commits after its base), the ports' changes, the build's and tools' since the previous tag, each with its pull request |
+| `data-files.py` | The game's text data files with their fixes: `--check` holds `datafiles/sources`' base (sa_data_files, `datafiles/base-commit`, tag `pc-1.0`) to PC 1.0's files (its `originals.sha256`), `--stage DIR` copies the fixed files at their game paths for the releases, `--fixes` lists the fixes |
+| `release-notes.py` | A release's notes from git's history and `gh`: the fixes, the script fixes (`scm/sources`' commits after its base), the data fixes (`datafiles/sources`' after its base), the ports' changes, the build's and tools' since the previous tag, each with its pull request |

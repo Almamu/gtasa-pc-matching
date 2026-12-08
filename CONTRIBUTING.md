@@ -2,7 +2,10 @@
 
 sa_modern is *Grand Theft Auto: San Andreas* 1.0 for PC as a modern game on Windows (x86 and x64), Linux and macOS,
 built from the decompiled source. Anyone, person or AI agent, can contribute: fixes of PC's own bugs, the ports, the
-renderers, the scripts ([README](README.md#the-scripts-mainscm-and-scriptimg)) and the tools.
+renderers, the scripts ([README](README.md#the-scripts-mainscm-and-scriptimg)), the data files
+([README](README.md#the-data-files)) and the tools. A bug in the game's data (an `.ide` flag, an `.ipl` placement,
+`handling.cfg`) is fixed in [sa_data_files](https://github.com/Almamu/sa_data_files), one pull request per fix, not in
+the game's code.
 
 **Matching work goes elsewhere.** Making a function byte-match the original, FAKEMATCH cleanup and the matching
 build's tools are [gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matching)'s, this repository's
