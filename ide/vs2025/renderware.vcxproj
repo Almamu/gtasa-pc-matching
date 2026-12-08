@@ -54,6 +54,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ConformanceMode>false</ConformanceMode>
       <SDLCheck>false</SDLCheck>
+      <!-- no /Zc:inline, as tools/windows.py: RenderWare's __inline functions that other units call (D3D9lights.c's
+           _rwD3D9LightDirectionalEnable) keep their external definitions -->
+      <RemoveUnreferencedCodeData>false</RemoveUnreferencedCodeData>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
@@ -68,6 +71,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ConformanceMode>false</ConformanceMode>
       <SDLCheck>false</SDLCheck>
+      <!-- no /Zc:inline, as tools/windows.py: RenderWare's __inline functions that other units call (D3D9lights.c's
+           _rwD3D9LightDirectionalEnable) keep their external definitions -->
+      <RemoveUnreferencedCodeData>false</RemoveUnreferencedCodeData>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
