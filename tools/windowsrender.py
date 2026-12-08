@@ -228,9 +228,10 @@ def vk_stubs():
         params = " ".join(params.split())
         args = [] if params in ("", "void") else [re.split(r"[\s*]+", p.split("[")[0].strip())[-1]
                                                   for p in params.split(",")]
-        call = f"function({', '.join(args)})"
-        lines += [f"{returns} VKAPI_CALL {name}({params})", "{", f"    static PFN_{name} function;",
-                  "    if (!function)", f'        function = (PFN_{name})PortVulkanProcAddress("{name}");',
+        # the loader's function: not "function", a parameter's name (vkDestroyCuFunctionNVX's)
+        call = f"loaded({', '.join(args)})"
+        lines += [f"{returns} VKAPI_CALL {name}({params})", "{", f"    static PFN_{name} loaded;",
+                  "    if (!loaded)", f'        loaded = (PFN_{name})PortVulkanProcAddress("{name}");',
                   f"    {'return ' if returns.strip() != 'void' else ''}{call};", "}"]
     lines += ["}", ""]
     return "\n".join(lines)
