@@ -1697,9 +1697,14 @@ bool IsForeground()
     return ForegroundApp;
 }
 
+// A fix of an alt-tab skipping the cutscene (focA, the user's choice). PC returns bWindowActive, which the main loop
+// sets again only after the first frame back has played, so in that frame CCutsceneMgr::IsCutsceneSkipButtonBeingPressed
+// (the only caller) took the window's return for a skip press. ForegroundApp is back before that frame, as the Linux
+// and macOS ports have it, and the cutscene goes on, in step with its audio now the clocks leave the time away out
+// (CTimer::EndWindowAway)
 bool isForegroundWindow()
 {
-    return bWindowActive;
+    return ForegroundApp;
 }
 
 RwBool IsForegroundAndInactive() // real name unknown: named from what it does (PC only) (was sub_746080)
