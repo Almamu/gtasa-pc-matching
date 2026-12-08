@@ -724,14 +724,8 @@ Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
             if (!strcmp(pString, gGenSpeechVoiceLookup[i]))
                 return i;
         }
-        // Fix from SilentPatch (MIT, by Silent): peds.ide and this table spell two voices differently, so the models
-        // had none and never spoke: BMYPIMP's VOICE_GEN_BMYPI is VOICE_GEN_BYMPI here (the model's name has BMY), and
-        // WMYSGRD's VOICE_GEN_WMYSGRAD is VOICE_GEN_WMYSGRD here (as its sound bank, SPC_GA_WMYSGRD). Either spelling
-        // finds the voice
-        if (!strcmp(pString, "VOICE_GEN_BMYPI"))
-            return VOICE_GEN_BYMPI;
-        if (!strcmp(pString, "VOICE_GEN_WMYSGRAD"))
-            return VOICE_GEN_WMYSGRD;
+        // peds.ide's misspelt voices (WMYSGRD's VOICE_GEN_WMYSGRAD, BMYPIMP's VOICE_GEN_BMYPI) are fixed in the file
+        // (sa_data_files, which every release ships, #5544); they were also looked up here (from SilentPatch) until then
         return -1;
     case PED_TYPE_EMG:
         for (int i = 0; i < VOICE_EMG_END; i++)
