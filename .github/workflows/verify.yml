@@ -191,6 +191,15 @@ jobs:
           dumpbin=$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe | tail -1)
           "$dumpbin" -nologo -headers "$out/gta_sa.exe" | grep -E 'machine|image base' | head -3
           "$dumpbin" -nologo -dependents "$out/gta_sa.exe" | grep -i '\.dll' | sort -u
+      # to try a pull request's IDE exe without building it
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta_sa-ide-${{ matrix.platform }}
+          path: |
+            build/ide/vs2025/${{ matrix.platform }}/gta_sa.exe
+            build/ide/vs2025/${{ matrix.platform }}/gta_sa.pdb
+            build/ide/vs2025/${{ matrix.platform }}/*.dll
+          retention-days: 3
 
   linux:
     needs: changes
