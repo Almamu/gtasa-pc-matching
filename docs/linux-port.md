@@ -1041,7 +1041,9 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   `PauseAllSounds` and `ResumeAllSounds`): the first frame back used to hold all of it in its non-clipped step, which
   a cutscene's clock and camera go by, so after 10 s away a cutscene was 10 s ahead of its paused track (#4427, focA;
   PC skipped the cutscene in that frame instead, since its `isForegroundWindow` was false until a frame had played;
-  the Windows builds now return `ForegroundApp` there as the ports do, and carry on with it).
+  the Windows builds now return `ForegroundApp` there as the ports do, and carry on with it). A return during a
+  cutscene doesn't ask for the pause menu any more: the request waited for the cutscene's end and hid the subtitles
+  (`CHud::Draw`) all that time (#4427, focB).
 - **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
   buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
   the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.
