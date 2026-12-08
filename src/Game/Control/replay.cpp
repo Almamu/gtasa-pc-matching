@@ -2291,10 +2291,10 @@ void CReplay::Update()
             // skipped one, where PC plays one a frame. The playback's speed against the recording's is unchanged
             // (wrapA, #4427) as the clocks' signed difference: a plain compare held the playback on one frame, or
             // played them all at once, when a replay recorded across the game clock's wrap past 2^32 ms crossed it
-            if ((Int32)(PlaybackClockTime - (PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2)) <= 0)
+            if (CTimer::GetTimeDifference(PlaybackClockTime, PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2) <= 0)
                 ProcessLookAroundCam();  // no new recorded frame: the look-around camera as PlayBackThisFrame runs it
             while (Mode == REPLAY_MODE_PLAYBACK &&
-                   (Int32)(PlaybackClockTime - (PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2)) > 0)
+                   CTimer::GetTimeDifference(PlaybackClockTime, PlaybackShownTime + REPLAY_RECORD_INTERVAL / 2) > 0)
             {
                 PlayBackThisFrame();
                 PlaybackShownTime = CTimer::GetTimeInMilliseconds();

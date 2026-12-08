@@ -2635,9 +2635,9 @@ void CEventScanner::ScanForEvents(CPed &ped)
 {
     // A fix of PC's own (#4427, wrapA): PC tests `now > (uint32)m_startTime`, the ped's creation plus up to 3 s, for
     // the ped's whole life. Once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days), every ped
-    // made before the wrap, the player too, stopped scanning for events for 49.7 days. CTimer::HasPassed takes the
-    // clock's signed difference
-    if (CTimer::HasPassed((uint32)m_startTime))
+    // made before the wrap, the player too, stopped scanning for events for 49.7 days. CTimer::HasPassedOrUnset takes
+    // the clock's signed difference
+    if (CTimer::HasPassedOrUnset((uint32)m_startTime))
     {
         CPedIntelligence &pedIntelligence = *ped.GetPedIntelligence();
 
@@ -2686,7 +2686,9 @@ void CEventScanner::ScanForEvents(CPed &ped)
                 // to a burning ped whose task won't abort (a fall, a get-up), so the faster the frame rate the faster
                 // it burns: knocked down and set alight, a 1000-health ped lost 282 while down at 25 fps, 661 at 60 and
                 // was dead in 1.9 s at 140, 1.2 s at 300. Here the 5 is dealt once for every 40 ms of the game clock
-                // the frame passed, PC's frame at its 25 fps
+                // the frame passed, PC's frame at its 25 fps Written out, not CTimer::GetStepsElapsed: across the
+                // clock's wrap (and when it goes back) this difference is negative and the frame takes no step, where
+                // GetStepsElapsed counts the wrap's steps (docs/timers.md)
                 Int32 nSteps = (Int32)(CTimer::GetTimeInMilliseconds() / ON_FIRE_DAMAGE_FRAME_MS -
                                        CTimer::GetPreviousTimeInMilliseconds() / ON_FIRE_DAMAGE_FRAME_MS);
                 if (nSteps > 0)
@@ -2740,7 +2742,7 @@ void CEventScanner::ScanForEvents(CPed &ped)
         {
             // PC: now > m_sDeadPedWalkingTimer (#4427, wrapA), so a time set before the clock's wrap past 2^32 ms
             // kept every dead ped standing for 49.7 days
-            if (CTimer::HasPassed(m_sDeadPedWalkingTimer))
+            if (CTimer::HasPassedOrUnset(m_sDeadPedWalkingTimer))
             {
                 CEventDamage testEventDam(NULL, 0, WEAPONTYPE_UNIDENTIFIED, PED_SPHERE_CHEST, 0, false, false);
                 if (!ped.GetPedIntelligence()->HasEventOfType(&testEventDam))
@@ -4040,8 +4042,8 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
     // A fix of PC's own (#4427, wrapA): PC tests `iTimeMs > m_NextTimeToAcceptEvents[eType]` and, below, `iTimeMs >
     // start + duration`, so once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days) times from
     // before it stayed ahead: no new interesting event of a type seen before the wrap for 49.7 days, and the old events
-    // never ended. The next time goes by CTimer::HasPassed, the durations by the time since the start
-    bool bCanAddNewEventOfType = CTimer::HasPassed(m_NextTimeToAcceptEvents[eType]);
+    // never ended. The next time goes by CTimer::HasPassedOrUnset, the durations by the time since the start
+    bool bCanAddNewEventOfType = CTimer::HasPassedOrUnset(m_NextTimeToAcceptEvents[eType]);
 
     for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {

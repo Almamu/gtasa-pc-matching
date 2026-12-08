@@ -1455,7 +1455,7 @@ void CMenuManager::DisplayHelperText(char *passedHelper)
             // frame more than HELPER_FADE_TIME (10) ms after the last step, which at 25 fps is every frame and at 300 one
             // frame in 4, so a helper text faded out in 6 s at 25 fps and 2 s at 140 and 300. Here a step is taken once a
             // frame that starts a new HELPER_FADE_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
-            if (GETTIMEINMILLISECONDS() / HELPER_FADE_FRAME_MS != LastFlash / HELPER_FADE_FRAME_MS)
+            if (CTimer::IsNewStepSince(GETTIMEINMILLISECONDS(), LastFlash, HELPER_FADE_FRAME_MS))
             {
                 LastFlash = GETTIMEINMILLISECONDS();
                 DefaultsFadeCounter -= HELPER_FADE_STEP;

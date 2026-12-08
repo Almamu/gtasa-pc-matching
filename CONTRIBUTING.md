@@ -24,6 +24,10 @@ upstream. Its changes reach sa_modern as merges ([below](#upstream-merges)).
 - **Fixes are plain code.** There's no `GTA_FIXES` or `GTA_PORT` switch any more: a fix replaces PC's code, with a
   comment at it saying what PC did and why it changed. Platform code goes behind its platform's define
   (`PLATFORM_LINUX`, `_WIN64`, `__APPLE__`...), not a project-wide switch.
+- **Times go through CTimer's helpers.** A comparison of a time with a clock (`HasPassed`, `HasReached`, `IsAhead`,
+  `GetTimeSince`) or a step of the clock (`IsNewStep`, `GetStepsElapsed`) uses the helpers in `Timer.h`, which stay
+  right across the clock's 32-bit wrap, with any sentinel tested at the call: [docs/timers.md](docs/timers.md), which
+  also says how to test one.
 - **Every platform builds.** A change must build on Windows x86 and x64, Linux and macOS; the `gates` check
   (`verify.yml`) builds them all.
 - **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has

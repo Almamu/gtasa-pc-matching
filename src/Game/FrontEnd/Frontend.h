@@ -308,7 +308,7 @@ enum
 // clock, one of PC's 25 fps frames, so at 25 fps nothing changes, and a wheel's notch zooms in its frame whether a step
 // is due or not
 #define MAP_PRESS_FRAME_MS 40
-#define MAP_PRESS_DUE(last) (GETTIMEINMILLISECONDS() / MAP_PRESS_FRAME_MS != (last) / MAP_PRESS_FRAME_MS)
+#define MAP_PRESS_DUE(last) CTimer::IsNewStepSince(GETTIMEINMILLISECONDS(), (last), MAP_PRESS_FRAME_MS)
 #define MAP_DPAD_SCALE 0.6f  // real name unknown
 #define MAP_MOUSE_DRAG_STEP 14.0f  // real name unknown
 

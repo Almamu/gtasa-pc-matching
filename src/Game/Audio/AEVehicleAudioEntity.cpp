@@ -2111,7 +2111,7 @@ Bool8 CAEVehicleAudioEntity::IsAccInhibitedForTime()
     // PC: `end < now`, with 0 before any (#4427, wrapA). Across the game clock's 2^32 wrap (49.7 days of play) an end
     // from before it stayed above the clock (the engine sound's switch held for up to 49.7 days); the signed
     // difference is PC's answer for these 2 s ends, and 0 is still past
-    if (m_TimeBeforeAllowAccelerate == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_TimeBeforeAllowAccelerate) > 0)
+    if (m_TimeBeforeAllowAccelerate == 0 || CTimer::HasPassed(m_TimeBeforeAllowAccelerate))
         return true;
     return false;
 }
@@ -2124,7 +2124,7 @@ void CAEVehicleAudioEntity::InhibitAccForTime(UInt32 Time)
 Bool8 CAEVehicleAudioEntity::IsCrzInhibitedForTime()
 {
     // PC: `end < now` (#4427, wrapA, as IsAccInhibitedForTime)
-    if (m_TimeBeforeAllowCruise == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_TimeBeforeAllowCruise) > 0)
+    if (m_TimeBeforeAllowCruise == 0 || CTimer::HasPassed(m_TimeBeforeAllowCruise))
         return true;
     return false;
 }
@@ -4516,8 +4516,7 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
     {
         fVolume = AE_RAIN_ON_CAR_OFFSET + fVolume;
 
-        if (CTimer::GetTimeInMilliseconds() / AE_RAIN_HIT_FRAME_MS !=
-            CTimer::GetPreviousTimeInMilliseconds() / AE_RAIN_HIT_FRAME_MS)
+        if (CTimer::IsNewStep(AE_RAIN_HIT_FRAME_MS))
             m_nRainHitCount++;
 
         if (m_nRainHitCount >= AE_VEHICLE_RAIN_MAX_COUNT)
@@ -4701,7 +4700,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
         // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
         // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
         // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
-        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
+        if (m_nSwapStalledTime == 0 || CTimer::HasPassed(m_nSwapStalledTime))
         {
             if (m_bSilentStalled)
             {
@@ -4881,7 +4880,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
         // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
         // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
         // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
-        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
+        if (m_nSwapStalledTime == 0 || CTimer::HasPassed(m_nSwapStalledTime))
         {
             if (m_bSilentStalled)
             {
@@ -5125,7 +5124,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
         // PC: `now > swap`, with 0 before any (#4427, wrapA): across the game clock's 2^32 wrap (49.7 days of play) a
         // stalling engine's swap time from before it stayed above the clock and its sound stopped toggling; the
         // signed difference is PC's answer for these swaps of a few seconds, and 0 is still past
-        if (m_nSwapStalledTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - m_nSwapStalledTime) > 0)
+        if (m_nSwapStalledTime == 0 || CTimer::HasPassed(m_nSwapStalledTime))
         {
             if (m_bSilentStalled)
             {

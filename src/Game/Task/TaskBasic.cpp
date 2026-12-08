@@ -3256,7 +3256,7 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
         // that never ended or blended out (the head kept turned) until the clock wrapped round again, 49.7 days on,
         // and one whose end passed 2^31 ended at once. They're compared by their difference, taken unsigned (no
         // signed overflow), PC's answer for any time within 24.8 days of the clock
-        if (m_time != -1 && (int32)((uint32)currTime - (uint32)m_endTime) > 0)
+        if (m_time != -1 && CTimer::GetTimeDifference((uint32)currTime, (uint32)m_endTime) > 0)
         {
             g_ikChainMan.RemoveIKChain(m_pIKChain);
             m_pIKChain = NULL;
@@ -3268,18 +3268,20 @@ bool CTaskSimpleIKChain::ProcessPed(CPed *pPed)
             m_pIKChain->UpdateTarget(false);
             BlendOut(250);
         }
-        if (m_time != -1 && (int32)((uint32)currTime - ((uint32)m_endTime - (uint32)m_blendTime)) >= 0)
+        if (m_time != -1 && CTimer::GetTimeDifference((uint32)currTime, (uint32)m_endTime - (uint32)m_blendTime) >= 0)
         {
             m_targetBlend = 0.0f;
             m_targetTime = m_endTime;
         }
-        if ((int32)((uint32)currTime - (uint32)m_targetTime) > 0)  // PC: currTime > m_targetTime (#4427)
+        // PC: currTime > m_targetTime (#4427)
+        if (CTimer::GetTimeDifference((uint32)currTime, (uint32)m_targetTime) > 0)
         {
             m_blend = m_targetBlend;
         }
         else
         {
-            float d = (float)(timeStep) / (float)(int32)((uint32)m_targetTime - (uint32)currTime - (uint32)timeStep);
+            float d = (float)(timeStep) /
+                      (float)CTimer::GetTimeDifference((uint32)m_targetTime, (uint32)currTime + (uint32)timeStep);
             if (d > 1.0f)
                 d = 1.0f;
             m_blend += (m_targetBlend - m_blend) * d;

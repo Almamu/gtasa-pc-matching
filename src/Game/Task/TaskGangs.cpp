@@ -340,7 +340,7 @@ void CTaskComplexGangLeader::ScanForStuff(CPed *pPed)
     // lean on (5 in 100) or a gang ped to recruit (1 in 100) was rolled every frame until one found something, so the
     // higher the frame rate the sooner a gang leaned on a car or took a lone member in. Here the roll is made once
     // every 40 ms of the game clock, PC's frame at its 25 fps (and a follower's leave roll the same)
-    if (CTimer::GetTimeInMilliseconds() / GANG_ROLL_FRAME_MS == CTimer::GetPreviousTimeInMilliseconds() / GANG_ROLL_FRAME_MS)
+    if (!CTimer::IsNewStep(GANG_ROLL_FRAME_MS))
         return;
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
     if (randNum < GANG_SCAN_LEAN_ROLL)
@@ -894,8 +894,7 @@ CTask *CTaskComplexGangFollower::ControlSubTask(CPed *pPed)
             // far faster at high frame rates: a follower left after 106 s on average at 25 fps, 16 s at 140, 10 s at
             // 300 and 3.5 s uncapped (to be taken back in by the leader's scan, greeting and all). Here the chance is
             // drawn once every 40 ms of the game clock, PC's frame at its 25 fps
-            if (CTimer::GetTimeInMilliseconds() / GANG_ROLL_FRAME_MS !=
-                    CTimer::GetPreviousTimeInMilliseconds() / GANG_ROLL_FRAME_MS &&
+            if (CTimer::IsNewStep(GANG_ROLL_FRAME_MS) &&
                 CGeneral::GetRandomNumberInRange(0, GANG_FOLLOWER_LEAVE_ROLLS) == GANG_FOLLOWER_LEAVE_ROLL)
                 m_leaveGroup = true;
         }
@@ -3178,8 +3177,8 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
 
         // PC: now > m_iNextTimeToScanForPeds (#4427, wrapA): a scan time from before the game clock's wrap past
         // 2^32 ms (49.7 days; it is saved with the game) stopped the prostitute's look-out scans for 49.7 days.
-        // CTimer::HasPassed takes the clock's signed difference
-        if (CTimer::HasPassed((uint32)m_iNextTimeToScanForPeds))
+        // CTimer::HasPassedOrUnset takes the clock's signed difference
+        if (CTimer::HasPassedOrUnset((uint32)m_iNextTimeToScanForPeds))
         {
             m_bPedsNearby = false;
             m_bPedsReallyNear = false;

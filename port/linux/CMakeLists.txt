@@ -614,6 +614,13 @@ add_executable(win32_handles_test tests/win32_handles.cpp platform/win32.cpp)
 target_link_libraries(win32_handles_test PRIVATE gtasa_port_flags pthread)
 add_test(NAME win32_handles COMMAND win32_handles_test)
 
+# CTimer's time helpers (#4427, docs/timers.md): each gives what the written-out comparison it replaced gave, across the
+# game clock's 2^31 and 2^32 ms
+add_executable(timer_helpers_test tests/timer_helpers.cpp)
+target_link_libraries(timer_helpers_test PRIVATE gtasa_port_flags)
+target_include_directories(timer_helpers_test PRIVATE ${ROOT}/src/Game)
+add_test(NAME timer_helpers COMMAND timer_helpers_test)
+
 # The skin pipeline's reinstance (#4848): skinmbr.cpp as it is, its calls stubbed in the test, which locks an instanced
 # 4-weight skinned geometry and checks the array drawn after the reinstance holds the same vertex bytes
 if(TARGET gtasa_renderer AND GLESV2_FOUND)

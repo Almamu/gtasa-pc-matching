@@ -1017,7 +1017,7 @@ int32 FxParticlesThisFrame(int32 countPerFrame, const void *pOwner)
     // particles, a frozen frame
     UInt32 offset = (UInt32)(((u_native)pOwner >> 4) % FX_FRAME_MS);
     Int64 phase = (CTimer::GetPreviousTimeInMilliseconds() + offset) % FX_FRAME_MS;
-    Int64 elapsed = (Int32)(CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds());
+    Int64 elapsed = CTimer::GetTimeSince(CTimer::GetPreviousTimeInMilliseconds());
     return (int32)((phase + elapsed) * countPerFrame / FX_FRAME_MS - phase * countPerFrame / FX_FRAME_MS);
 }
 

@@ -4156,6 +4156,8 @@ void CVehicle::UpdateClumpAlpha()
     // (#4427, wrapA) None when the quotients' difference is negative, as CEntity's model fade does: on the frame the
     // clock wraps at 2^32 ms (49.7 days) it was about -107 million, a fading-out vehicle's alpha went up by about 860
     // million and never got back to 0, so the vehicle was never removed (and a fading-in one stayed invisible)
+    // Written out, not CTimer::GetStepsElapsed: across the clock's wrap (and when it goes back) this difference is
+    // negative and the frame takes no step, where GetStepsElapsed counts the wrap's steps (docs/timers.md)
     int32 FadeSteps = MAX(0, (int32)(CTimer::GetTimeInMilliseconds() / CLUMP_FADE_FRAME_MS -
                                      CTimer::GetPreviousTimeInMilliseconds() / CLUMP_FADE_FRAME_MS));
     if (m_nVehicleFlags.bFadeOut)
@@ -6393,7 +6395,7 @@ CEntity *CVehicle::GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFi
         // reload stores a time ahead of the clock); 0, a new vehicle's, keeps PC's own test
         if (pad->CarGunJustDown() == 1 &&
             (TimeOfLastShotFired == 0 ? CTimer::GetTimeInMilliseconds() > 2000
-                                      : (Int32)(CTimer::GetTimeInMilliseconds() - TimeOfLastShotFired) > 2000))
+                                      : CTimer::GetTimeSince(TimeOfLastShotFired) > 2000))
         {
             CVector vecFirePos = GetPosition();
             CVector vecOffset;
@@ -6564,8 +6566,7 @@ void CVehicle::FirePlaneGuns()
     if (GetPlaneNumGuns() != 0 &&
         (TimeOfLastShotFired == 0
              ? CTimer::GetTimeInMilliseconds() / PLANE_GUNS_FRAME_MS > GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS
-             : (Int32)(CTimer::GetTimeInMilliseconds() -
-                       (TimeOfLastShotFired - TimeOfLastShotFired % PLANE_GUNS_FRAME_MS)) >=
+             : CTimer::GetTimeSince(TimeOfLastShotFired - TimeOfLastShotFired % PLANE_GUNS_FRAME_MS) >=
                    (Int32)(GetPlaneGunsRateOfFire() / PLANE_GUNS_FRAME_MS + 1) * PLANE_GUNS_FRAME_MS))
     {
         eWeaponType iWeaponType;
@@ -6880,8 +6881,7 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
         {
             // the horn history's slots are 40 ms each (CPad::Update, #4956): the tap is taken on the frame its slot
             // starts, once
-            if (CTimer::GetTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS !=
-                    CTimer::GetPreviousTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS &&
+            if (CTimer::IsNewStep(PAD_HORN_HISTORY_SLOT_MS) &&
                 Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 1) % PAD_HORN_HISTORY_SIZE] &&
                 !Pads[0].field_111[(Pads[0].field_116 + 1) % PAD_HORN_HISTORY_SIZE])
             {
