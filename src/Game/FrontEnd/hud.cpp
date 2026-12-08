@@ -1165,7 +1165,7 @@ void CHud::DrawMissionTimers()
                 // for HUD_COUNTER_FLASH_FRAMES frames, so for 2 s at 25 fps, 0.35 s at 140 and 0.16 s at 300, where
                 // FLASH_EVERY_N_FRAME's 160 ms blink hardly shows. Here the count goes on once a frame that starts a
                 // new FLASH_FRAME_MS of the game clock, one of PC's 25 fps frames, so at 25 fps nothing changes
-                if (CTimer::GetTimeInMilliseconds() / FLASH_FRAME_MS != CTimer::GetPreviousTimeInMilliseconds() / FLASH_FRAME_MS &&
+                if (CTimer::IsNewStep(FLASH_FRAME_MS) &&
                     ++TimerFlashTimer > HUD_COUNTER_FLASH_FRAMES)
                     TimerFlashTimer = 0;
             }
@@ -1205,7 +1205,7 @@ void CHud::DrawMissionTimers()
                 if (CounterFlashTimer[i] != 0)
                 {
                     // as the timer's flash above (#4956)
-                    if (CTimer::GetTimeInMilliseconds() / FLASH_FRAME_MS != CTimer::GetPreviousTimeInMilliseconds() / FLASH_FRAME_MS &&
+                    if (CTimer::IsNewStep(FLASH_FRAME_MS) &&
                         ++CounterFlashTimer[i] > HUD_COUNTER_FLASH_FRAMES)
                         CounterFlashTimer[i] = 0;
                 }

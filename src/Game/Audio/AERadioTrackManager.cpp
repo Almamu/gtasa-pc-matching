@@ -1481,7 +1481,9 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
     // the time since the stop as PC's 32-bit difference, unsigned so it doesn't overflow an Int32 once the clock passes
     // 2^31 ms (#4427, wrapA); always under 5 game hours here
     TrackingTimeMs =
-        MAX((Int32)((UInt32)CurrentTimeMs - (UInt32)m_StationTrackingList[Station].GameTimeWhenStoppedMs), 7000);
+        MAX(CTimer::GetTimeDifference((UInt32)CurrentTimeMs,
+                                      (UInt32)m_StationTrackingList[Station].GameTimeWhenStoppedMs),
+            7000);
     if (bSkipTrack)
         TrackingTimeMs = MAX(TrackingTimeMs, m_StationTrackingList[Station].TrackingPeriodsMs[0] + 1);
 

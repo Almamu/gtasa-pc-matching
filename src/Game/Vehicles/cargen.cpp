@@ -424,7 +424,7 @@ void CCarGenerator::Process()
         // days: no parked cars, safehouse cars included. The clock's signed difference from NextGen is taken too, so a
         // NextGen from before the wrap or the load counts as passed; PC's own test still holds for one far behind
         if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter > 0 || CTimer::GetTimeInMilliseconds() >= NextGen ||
-            (Int32)(CTimer::GetTimeInMilliseconds() - NextGen) >= 0)
+            CTimer::HasReached(NextGen))
         {
             if (GenerateCount > 0)
             {

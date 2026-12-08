@@ -2234,8 +2234,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                 // 300 fps it moved in every frame and a run down the runway took 0.52 s at 25 fps, 0.09 s at 140 and
                 // 0.06 s at 300. Here it moves only in a frame that starts a new RUNWAY_LIGHT_FRAME_MS of the
                 // game clock, one of PC's 25 fps frames, and then as PC's, so at 25 fps nothing changes
-                if (CTimer::GetTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS !=
-                        CTimer::GetPreviousTimeInMilliseconds() / RUNWAY_LIGHT_FRAME_MS &&
+                if (CTimer::IsNewStep(RUNWAY_LIGHT_FRAME_MS) &&
                     (radarPt.Magnitude() >= RADAR_BLIP_EDGE ||
                      GETTIMEINMILLISECONDS() - RunwayLightCounter > RUNWAY_LIGHT_TIME))
                 {

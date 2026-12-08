@@ -208,14 +208,14 @@ void CGameLogic::Update()
             // signed difference counts too; PC's own test still holds for its 0
             if (OldDistBetweenPlayers <= MaxPlayerDistance &&
                 (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
-                 (Int32)(CTimer::GetTimeInMilliseconds() - nPrintFocusHelpTimer) > 0))
+                 CTimer::HasPassed(nPrintFocusHelpTimer)))
             {
                 CHud::SetHelpMessage(TheText.Get("WRN1_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_FIRST_DELAY;
                 nPrintFocusHelpCounter++;
             }
             else if (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
-                     (Int32)(CTimer::GetTimeInMilliseconds() - nPrintFocusHelpTimer) > 0)
+                     CTimer::HasPassed(nPrintFocusHelpTimer))
             {
                 CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_REPEAT_DELAY;
@@ -1018,7 +1018,7 @@ void CGameLogic::UpdateSkip()
         // before the clock wrapped past 2^32 ms (49.7 days) left the screen black and the controls off for 49.7 days
         // (or went at once when the sum came out past it). SkipTimer is always a moment ahead: the clock's signed
         // difference. The offer's test above is the time since SkipTimer, an unsigned difference
-        if ((Int32)(CTimer::GetTimeInMilliseconds() - SkipTimer) > 0)
+        if (CTimer::HasPassed(SkipTimer))
         {
             float Distance = 0.0f;
             CVector2D Temp;
@@ -1071,7 +1071,7 @@ void CGameLogic::UpdateSkip()
         }
         break;
     case SK_FADEIN:
-        if ((Int32)(CTimer::GetTimeInMilliseconds() - SkipTimer) > 0)  // PC: `now > SkipTimer` (#4427)
+        if (CTimer::HasPassed(SkipTimer))  // PC: `now > SkipTimer` (#4427)
         {
             SkipState = SK_INACTIVE;
             CPad::GetPad(0)->EnableControlsShortCut();

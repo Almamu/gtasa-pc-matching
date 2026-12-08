@@ -971,7 +971,7 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         // difference counts too (TimeOfLastShotFired can be ahead, FireFixedMachineGuns' reload); PC's own test still
         // holds for a vehicle's 0
         if (CTimer::GetTimeInMilliseconds() > pVehicle->TimeOfLastShotFired + 150 ||
-            (Int32)(CTimer::GetTimeInMilliseconds() - (pVehicle->TimeOfLastShotFired + 150)) > 0)
+            CTimer::HasPassed(pVehicle->TimeOfLastShotFired + 150))
         {
             CWeapon tempWeapon(WEAPONTYPE_MINIGUN, 5000);
             CVector vecFirePos = CAutomobile::vecHunterGunPos;

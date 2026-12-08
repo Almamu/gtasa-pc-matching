@@ -7409,8 +7409,7 @@ void CHandShaker::Process(float degree)
     // 46-96 twitches a second at 140 fps, and stopped dead from 300 fps (0.002 degrees). Here the kick and the twitch
     // come once in each new 40 ms of the game clock (PC's 25 fps frame), with 25 fps's chance, so every rate sways as
     // 25 fps does and at 25 fps nothing changes
-    bool bNewFrame = CTimer::GetTimeInMilliseconds() / HAND_SHAKER_FRAME_MS !=
-                     CTimer::GetPreviousTimeInMilliseconds() / HAND_SHAKER_FRAME_MS;
+    bool bNewFrame = CTimer::IsNewStep(HAND_SHAKER_FRAME_MS);
     if (bNewFrame)
         vel += rDelta;
 
@@ -15180,8 +15179,7 @@ void CCamera::Process()
     // that starts a new 40 ms of the game clock (PC's 25 fps frame) and is kept until then, so at 25 fps, where
     // every frame starts one, nothing changes
     static UInt32 ShakeRandom;
-    if (CTimer::GetTimeInMilliseconds() / CAM_SHAKE_FRAME_MS !=
-        CTimer::GetPreviousTimeInMilliseconds() / CAM_SHAKE_FRAME_MS)
+    if (CTimer::IsNewStep(CAM_SHAKE_FRAME_MS))
         ShakeRandom = CGeneral::GetRandomNumber();
     Random = ShakeRandom;
     CurrentShakeForce *= 0.1f;

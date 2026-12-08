@@ -4018,7 +4018,7 @@ Bool8 CRunningScript::Process()
     // every script that was waiting has an ActivateTime far above the clock: all of main.scm stopped for 49.7 days.
     // The time left is now the clock's signed difference from it, PC's answer for any wait under 24.8 days; 0 (no
     // wait: a new script, a skipped cutscene, a death or arrest) still runs at once whatever the clock
-    if (ActivateTime == 0 || (Int32)(CTimer::GetTimeInMilliseconds() - ActivateTime) >= 0)
+    if (ActivateTime == 0 || CTimer::HasReached(ActivateTime))
     {
         while (!ProcessOneCommand())
             ;
