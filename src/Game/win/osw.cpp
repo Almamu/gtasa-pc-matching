@@ -3471,6 +3471,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         if (LOWORD(wParam) == WA_INACTIVE)
         {
             AudioEngine.PauseAllSounds();
+            CTimer::StartWindowAway();  // the game's clocks leave out the time away, as the audio does (focA)
             ForegroundApp = FALSE;
             SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
@@ -3478,6 +3479,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         else
         {
             AudioEngine.ResumeAllSounds();
+            CTimer::EndWindowAway();
             ShowCursor(FALSE);
             RsEventHandler(rsACTIVATE, (void *)TRUE);
             ForegroundApp = TRUE;

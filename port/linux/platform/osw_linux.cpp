@@ -1624,12 +1624,14 @@ static void HandleEvent(const PortEvent &event)
             fprintf(stderr, "SDL2: focus %s\n", event.down ? "gained" : "lost");  // #4681
         if (!event.down) {
             AudioEngine.PauseAllSounds();
+            CTimer::StartWindowAway();  // the game's clocks leave out the time away, as the audio does (focA)
             ForegroundApp = FALSE;
             // the mouse let go while the window is away; the main loop holds it again when play goes on (#5357)
             PortWindowHoldMouse(false);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
         } else {
             AudioEngine.ResumeAllSounds();
+            CTimer::EndWindowAway();
             PortWindowShowCursor(false);
             RsEventHandler(rsACTIVATE, (void *)TRUE);
             CGame::InitAfterLostFocus();
