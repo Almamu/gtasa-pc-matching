@@ -32,10 +32,10 @@ The three open-source libraries are compiled from their upstream release's files
 
 ## Headers for the Windows exes' renderers
 
-The headers the Windows exes' OpenGL and Vulkan renderers compile against (`tools/windowsrender.py`, #4713), committed
+The headers the Windows exes' OpenGL and Vulkan renderers compile against (`rwmbr.vcxproj` and the backends' projects, #4713), committed
 so that a Windows machine with only Visual Studio has them.
 Each folder's `VENDOR.md` gives the upstream commit, the files taken (only the ones the build includes) and their
-sha256; the files are byte for byte upstream's, with their licence headers. `GTASA_RENDER_INCLUDE` overrides them.
+sha256; the files are byte for byte upstream's, with their licence headers.
 
 | Headers | Folder | Upstream | Licence |
 |---|---|---|---|

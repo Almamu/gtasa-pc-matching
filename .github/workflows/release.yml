@@ -12,7 +12,7 @@
 # - windows (x86 and x64): tools/windows.py on a Windows runner, MSVC and the Windows SDK of its Visual Studio
 #   (ide/vs2025's Normal units, with the renderer choice: D3D9, OpenGL and Vulkan), zipped with its PDB, symbols file,
 #   the DLLs it loads (D3DX9_43, OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the
-#   spirv job's (glslc on Linux), as Visual Studio has no glslc (tools/vkspirv.py, GTASA_VULKAN_SPIRV_TABLE).
+#   committed one (port/windows/renderer/vk_spirv_table.cpp, which verify.yml's spirv job checks).
 # - linux: the port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg) for x86-64, i386 and aarch64, built from a clean Ubuntu
 #   24.04's packages as linux-port.yml's "Ubuntu's packages" builds are (aarch64 natively, on GitHub's arm64 runner),
 #   checked as they are (a start with no game files, the GL ES and Vulkan renderers' starts on llvmpipe/lavapipe),
@@ -110,25 +110,8 @@ jobs:
           path: ${{ runner.temp }}/scm
           retention-days: 7
 
-  # the Vulkan renderer's SPIR-V table for the Windows exes (glslc, which Visual Studio hasn't got): the same tree's
-  spirv:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: cachix/install-nix-action@v31
-      - name: The SPIR-V table
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/vk_spirv_table.cpp
-          retention-days: 7
-
   windows:
-    needs: [version, spirv, scm]
+    needs: [version, scm]
     name: windows (${{ matrix.arch }})
     strategy:
       fail-fast: false
@@ -151,15 +134,8 @@ jobs:
           path: build/windows-libs/downloads
           key: windows-libs-${{ hashFiles('ide/vs2025/windows-libs.targets') }}
 
-      - uses: actions/download-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/spirv
-
       - name: The exe
         timeout-minutes: 90
-        env:
-          GTASA_VULKAN_SPIRV_TABLE: ${{ runner.temp }}\spirv\vk_spirv_table.cpp
         run: python tools/windows.py --arch ${{ matrix.arch }}
 
       - uses: actions/download-artifact@v4
