@@ -254,6 +254,8 @@
   <ItemGroup>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- build/windows-libs/: downloaded, checked and unpacked by MSBuild before the first unit (no Python) -->
+  <Import Project="windows-libs.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

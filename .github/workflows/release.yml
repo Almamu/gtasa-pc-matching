@@ -149,7 +149,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: build/windows-libs/downloads
-          key: windows-libs-${{ hashFiles('tools/windows_libs.py') }}
+          key: windows-libs-${{ hashFiles('ide/vs2025/windows-libs.targets') }}
 
       - uses: actions/download-artifact@v4
         with:
