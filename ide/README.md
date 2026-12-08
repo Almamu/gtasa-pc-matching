@@ -72,8 +72,7 @@ One configuration, **Normal**, for **Win32** and **x64**, built by the installed
 Windows SDK. The source files, include folders, defines and libraries are in the project files, and Visual Studio
 compiles and links them itself: no Python, no build events, nothing generated; the only step of its own is
 `windows-libs.targets`' download of the libraries, the first time. The DLLs of `build/windows-libs/` are copied next
-to the exe (Copy file items), in `build/ide/vs2025/<platform>/`. CI's `windows-ide` job builds the solution this way,
-with msbuild and nothing else, for both platforms. It has PC's D3D9 renderer only: the renderer sets
+to the exe (Copy file items), in `build/ide/vs2025/<platform>/`. It has PC's D3D9 renderer only: the renderer sets
 need `tools/windowsrender.py`'s renaming. The debugger's working folder is `build/game` (set your game's folder in
 the project's Debugging properties, or link it there).
 

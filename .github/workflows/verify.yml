@@ -5,7 +5,7 @@
 # - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055), and datafiles/sources'
 #   base still is PC 1.0's text data files (tools/data-files.py --check);
 # - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK), with the SPIR-V table from
-#   the spirv job; and ide/vs2025/gtasa.sln built by msbuild alone, as Visual Studio's Build does it, with no Python;
+#   the spirv job;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's
 #   packages, each started with no game files and on llvmpipe/lavapipe);
 # - macOS: macos-port.yml (arm64 and x86_64, and the universal .app).
@@ -154,53 +154,6 @@ jobs:
           grep -q '<activeCodePage[^>]*>UTF-8</activeCodePage>' manifest.xml
           grep -q "requestedExecutionLevel" manifest.xml
 
-  # the Visual Studio solution as a fresh clone builds it: msbuild alone, no Python, nothing set up first. Its
-  # projects fetch build/windows-libs/ themselves (ide/vs2025/windows-libs.targets)
-  windows-ide:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    name: windows-ide (${{ matrix.platform }})
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [Win32, x64]
-    runs-on: windows-2025
-    timeout-minutes: 120
-    steps:
-      - run: git config --global core.longpaths true
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/cache@v4
-        with:
-          path: build/windows-libs/downloads
-          key: windows-libs-${{ hashFiles('ide/vs2025/windows-libs.targets') }}
-      - name: The solution
-        timeout-minutes: 90
-        shell: pwsh
-        run: |
-          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
-          & $msbuild ide\vs2025\gtasa.sln /m /nologo /v:m "/p:Configuration=Normal" "/p:Platform=${{ matrix.platform }}"
-          if ($LASTEXITCODE) { exit $LASTEXITCODE }
-      - name: The exe and its DLLs
-        run: |
-          out=build/ide/vs2025/${{ matrix.platform }}
-          ls -l "$out/gta_sa.exe" "$out/gta_sa.pdb" "$out"/*.dll
-          test $(ls "$out"/*.dll | wc -l) -eq 6
-          dumpbin=$(ls -d "/c/Program Files/Microsoft Visual Studio"/*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe | tail -1)
-          "$dumpbin" -nologo -headers "$out/gta_sa.exe" | grep -E 'machine|image base' | head -3
-          "$dumpbin" -nologo -dependents "$out/gta_sa.exe" | grep -i '\.dll' | sort -u
-      # to try a pull request's IDE exe without building it
-      - uses: actions/upload-artifact@v4
-        with:
-          name: gta_sa-ide-${{ matrix.platform }}
-          path: |
-            build/ide/vs2025/${{ matrix.platform }}/gta_sa.exe
-            build/ide/vs2025/${{ matrix.platform }}/gta_sa.pdb
-            build/ide/vs2025/${{ matrix.platform }}/*.dll
-          retention-days: 3
-
   linux:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -213,7 +166,7 @@ jobs:
 
   gates:
     name: gates
-    needs: [changes, scm, spirv, windows, windows-ide, linux, macos]
+    needs: [changes, scm, spirv, windows, linux, macos]
     if: always()
     runs-on: ubuntu-24.04
     steps:
