@@ -17,11 +17,13 @@ are told apart the same way, by rq/RQBackendNames.h, as on Linux.
 
 From render-sets.txt (the names both sets define: `rename NAME` for each name made a set's own, C names, C++ free
 functions, the custom pipelines' classes, CClouds' RenderHorizon; `function X86 X64` for each function dispatched, its
-symbol in the x86 and x64 objects; the rest are data, each set's own):
+symbol in the x86 and x64 objects; the rest are data, each set's own, but `shared X86 X64`'s, data of a renamed class
+that the game sets: one copy, the D3D9 set's):
 - render_set_names.h: the renames;
 - render_sets_x86.asm, render_sets_x64.asm (MASM: ml, ml64): the dispatcher, a jump through PortRenderSetSlots for
   each function, and each set's row (PortRenderSet_d3d9, PortRenderSet_mbr);
-- render_sets.cpp: the renderers osw.cpp's dialog offers (d3d9, opengl, vulkan) and their selection.
+- render_sets.cpp: the renderers osw.cpp's dialog offers (d3d9, opengl, vulkan) and their selection, and the shared
+  data's other names (link's /alternatename).
 A name both sets define that the list hasn't got stops the link (a duplicate definition); a function the list has that
 a set no longer defines, too (an unresolved <prefix>name). The link is the check that the list is complete.
 
@@ -51,7 +53,7 @@ BACKENDS = (("gles2", "gles2_"), ("vulkan", "vk_"))
 
 
 def read_list():
-    renames, functions = [], []
+    renames, functions, shared = [], [], []
     with open(LIST) as f:
         for line in f:
             fields = line.split()
@@ -61,9 +63,11 @@ def read_list():
                 renames.append(fields[1])
             elif fields[0] == "function" and len(fields) == 3:
                 functions.append((fields[1], fields[2]))
+            elif fields[0] == "shared" and len(fields) == 3:
+                shared.append((fields[1], fields[2]))
             else:
                 sys.exit(f"render-sets.txt: can't read {line.strip()!r}")
-    return renames, functions
+    return renames, functions, shared
 
 
 def prefixed(symbol, prefix, renames, x64):
@@ -125,11 +129,24 @@ def dispatcher(functions, renames, x64):
     return "\n".join(asm)
 
 
-def selection(count):
+def selection(count, shared, renames):
     cpp = ["// written by tools/windowsrender.py (#4688): the renderer sets the Windows exes link (PC's D3D9 driver and",
            "// RWMBR's, render_sets_x86.asm's and render_sets_x64.asm's tables), and the choice of one, which osw.cpp's",
            "// device selection makes before RenderWare starts",
-           "#include <stdio.h>", "#include <stdlib.h>", "#include <string.h>", "",
+           "#include <stdio.h>", "#include <stdlib.h>", "#include <string.h>", ""]
+    # the renamed classes' data both sets use (render-sets.txt's shared): the D3D9 set's copy, under every name
+    cpp += ["// the data of a renamed class that both sets use (render-sets.txt's shared): one copy, the D3D9 set's, which",
+            "// the plain name and RWMBR's (whose units leave it out) are then",
+            "#if defined(_M_IX86)"]
+    for x64 in (False, True):
+        if x64:
+            cpp.append("#else")
+        for pair in shared:
+            symbol = pair[1] if x64 else pair[0]
+            target = prefixed(symbol, SETS[0][1], renames, x64)
+            for name in (symbol, prefixed(symbol, SETS[1][1], renames, x64)):
+                cpp.append(f'#pragma comment(linker, "/alternatename:{name}={target}")')
+    cpp += ["#endif", "",
            f"enum {{ SLOTS = {count} }};",
            'extern "C" void *PortRenderSetSlots[SLOTS];']
     cpp += [f'extern "C" void *const PortRenderSet_{set_name}[SLOTS];' for set_name, _ in SETS]
@@ -245,14 +262,14 @@ def backends_header():
 
 
 def outputs():
-    renames, functions = read_list()
+    renames, functions, shared = read_list()
     if len(set(renames)) != len(renames):
         sys.exit("render-sets.txt: a name renamed twice")
     return {
         "render_set_names.h": names_header(renames),
         "render_sets_x86.asm": dispatcher(functions, renames, False),
         "render_sets_x64.asm": dispatcher(functions, renames, True),
-        "render_sets.cpp": selection(len(functions)),
+        "render_sets.cpp": selection(len(functions), shared, renames),
         "gl_win32.cpp": gl_stubs(),
         "vk_win32.cpp": vk_stubs(),
         "rq_backends.h": backends_header(),

@@ -5,6 +5,20 @@
 #include <stdlib.h>
 #include <string.h>
 
+// the data of a renamed class that both sets use (render-sets.txt's shared): one copy, the D3D9 set's, which
+// the plain name and RWMBR's (whose units leave it out) are then
+#if defined(_M_IX86)
+#pragma comment(linker, "/alternatename:?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA=?m_fDNBalanceParam@d3d9_CCustomBuildingDNPipeline@@0MA")
+#pragma comment(linker, "/alternatename:?m_fDNBalanceParam@mbr_CCustomBuildingDNPipeline@@0MA=?m_fDNBalanceParam@d3d9_CCustomBuildingDNPipeline@@0MA")
+#pragma comment(linker, "/alternatename:?m_EnvMapLightingMult@CCustomCarEnvMapPipeline@@2MA=?m_EnvMapLightingMult@d3d9_CCustomCarEnvMapPipeline@@2MA")
+#pragma comment(linker, "/alternatename:?m_EnvMapLightingMult@mbr_CCustomCarEnvMapPipeline@@2MA=?m_EnvMapLightingMult@d3d9_CCustomCarEnvMapPipeline@@2MA")
+#else
+#pragma comment(linker, "/alternatename:?m_fDNBalanceParam@CCustomBuildingDNPipeline@@0MA=?m_fDNBalanceParam@d3d9_CCustomBuildingDNPipeline@@0MA")
+#pragma comment(linker, "/alternatename:?m_fDNBalanceParam@mbr_CCustomBuildingDNPipeline@@0MA=?m_fDNBalanceParam@d3d9_CCustomBuildingDNPipeline@@0MA")
+#pragma comment(linker, "/alternatename:?m_EnvMapLightingMult@CCustomCarEnvMapPipeline@@2MA=?m_EnvMapLightingMult@d3d9_CCustomCarEnvMapPipeline@@2MA")
+#pragma comment(linker, "/alternatename:?m_EnvMapLightingMult@mbr_CCustomCarEnvMapPipeline@@2MA=?m_EnvMapLightingMult@d3d9_CCustomCarEnvMapPipeline@@2MA")
+#endif
+
 enum { SLOTS = 147 };
 extern "C" void *PortRenderSetSlots[SLOTS];
 extern "C" void *const PortRenderSet_d3d9[SLOTS];
