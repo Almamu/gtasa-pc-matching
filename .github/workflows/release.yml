@@ -21,7 +21,11 @@
 # - macos: macos-port.yml as a reusable workflow: the universal Metal .app (signed ad hoc), and its dSYM.
 # - scm: the game's scripts compiled from source (README, "The scripts"): scm/sources' pinned commit, its fixes on the
 #   PC 1.0 base, after checking that the base still compiles to the 1.0 files. Every archive above has the fixed
-#   main.scm and script.img in data/script, the only game files any of them has (the user's approval, #5055).
+#   main.scm and script.img in data/script. The same job stages the game's text data files with their fixes
+#   (README, "The data files"): datafiles/sources' pinned commit of sa_data_files, after checking that its base still
+#   is PC 1.0's files; every archive has them at their paths in the game's folder (data/, models/effects.fxp,
+#   stream.ini, audio/CONFIG). Those and the scripts are the only game files any of them has (the user's approval,
+#   #5055).
 #
 # Then one job gathers the assets, named gtasa-pc-<version>-<platform>-<arch>.{zip,tar.xz} (and -debug), writes
 # SHA256SUMS and the notes, and makes the release (gh release create).
@@ -92,6 +96,14 @@ jobs:
           cp .github/release/scripts.txt "$RUNNER_TEMP/scm/data/script/README.txt"
           ls -l "$RUNNER_TEMP/scm/data/script"
           { echo "scripts: sa_scm_sources $(cat build/scm/commit.txt)"; sha256sum build/scm/main.scm build/scm/script.img; } >> "$GITHUB_STEP_SUMMARY"
+      # into the same artifact, beside data/script: every archive gets both
+      - name: The data files
+        run: |
+          git submodule update --init datafiles/sources
+          python3 tools/data-files.py --check | tee "$RUNNER_TEMP/data.log"
+          grep -qx matches "$RUNNER_TEMP/data.log"
+          python3 tools/data-files.py --stage "$RUNNER_TEMP/scm" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls "$RUNNER_TEMP/scm"
       - uses: actions/upload-artifact@v4
         with:
           name: scm
@@ -267,7 +279,7 @@ jobs:
           objcopy --strip-debug --add-gnu-debuglink=gta_sa.debug gta_sa
           mv gta_sa.debug "$RUNNER_TEMP/debug/$NAME/"
           cp "$GITHUB_WORKSPACE/.github/release/linux.txt" README.txt
-          cp -r "$GITHUB_WORKSPACE/scm-artifact/data" .
+          cp -r "$GITHUB_WORKSPACE/scm-artifact/." .  # data/ (the scripts, the data files), models/, audio/, stream.ini
           cp "$GITHUB_WORKSPACE/LICENSE" LICENSE.txt
           file gta_sa; ls -l . "$RUNNER_TEMP/debug/$NAME"
           readelf --string-dump=.gnu_debuglink gta_sa
@@ -346,21 +358,22 @@ jobs:
         run: |
           cp "$RUNNER_TEMP/macos/gtasa-pc-universal.zip" "dist/gtasa-pc-$VERSION-macos-universal.zip"
           cp "$RUNNER_TEMP/macos/gtasa-pc-universal-dsym.zip" "dist/gtasa-pc-$VERSION-macos-universal-debug.zip"
-          # the scripts beside the .app (macos-port.yml's zip is the .app alone)
-          (cd "$RUNNER_TEMP/scm" && zip -qr9 "$GITHUB_WORKSPACE/dist/gtasa-pc-$VERSION-macos-universal.zip" data)
+          # the scripts and the data files beside the .app (macos-port.yml's zip is the .app alone)
+          (cd "$RUNNER_TEMP/scm" && zip -qr9 "$GITHUB_WORKSPACE/dist/gtasa-pc-$VERSION-macos-universal.zip" .)
           expected="windows-x86.zip windows-x64.zip macos-universal.zip macos-universal-debug.zip"
           for arch in x86-64 i386 aarch64; do expected="$expected linux-$arch.tar.xz linux-$arch-debug.tar.xz"; done
           for asset in $expected; do
             [ -f "dist/gtasa-pc-$VERSION-$asset" ] || { echo "::error::no gtasa-pc-$VERSION-$asset"; exit 1; }
           done
-          # every player archive has the fixed scripts, the same files
+          # every player archive has the fixed scripts and the data files, the same files
           for asset in windows-x86.zip windows-x64.zip macos-universal.zip linux-x86-64.tar.xz linux-i386.tar.xz linux-aarch64.tar.xz; do
             case "$asset" in
               *.zip) list=$(unzip -Z1 "dist/gtasa-pc-$VERSION-$asset") ;;
               *) list=$(tar -tJf "dist/gtasa-pc-$VERSION-$asset") ;;
             esac
-            for f in main.scm script.img; do
-              grep -qE "(^|/)data/script/$f\$" <<< "$list" || { echo "::error::no data/script/$f in gtasa-pc-$VERSION-$asset"; exit 1; }
+            for f in data/script/main.scm data/script/script.img data/gta.dat data/handling.cfg data/maps/interior/gen_int5.ide \
+                models/effects.fxp stream.ini audio/CONFIG/AudioEventHistory.txt; do
+              grep -qE "(^|/)$f\$" <<< "$list" || { echo "::error::no $f in gtasa-pc-$VERSION-$asset"; exit 1; }
             done
           done
           (cd dist && sha256sum gtasa-pc-* > SHA256SUMS)
@@ -369,7 +382,7 @@ jobs:
 
       - name: The notes
         run: |
-          git submodule update --init scm/sources  # the script fixes' list
+          git submodule update --init scm/sources datafiles/sources  # the script and data fixes' lists
           to="${{ github.sha }}"
           python3 tools/release-notes.py "$VERSION" --to "$to" \
             --repo "${{ github.repository }}" -o "$RUNNER_TEMP/notes.md"

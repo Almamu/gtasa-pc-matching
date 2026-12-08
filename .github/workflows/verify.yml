@@ -2,7 +2,8 @@
 # check branch protection requires. Every platform the releases have is built (as release.yml builds them, without the
 # packaging):
 #
-# - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055);
+# - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055), and datafiles/sources'
+#   base still is PC 1.0's text data files (tools/data-files.py --check);
 # - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK), with the SPIR-V table from
 #   the spirv job;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's
@@ -78,6 +79,11 @@ jobs:
           git submodule update --init scm/compiler scm/sources
           python3 tools/build-scm.py --check | tee "$RUNNER_TEMP/scm.log"
           grep -qx matches "$RUNNER_TEMP/scm.log"
+      - name: The data files' base is PC 1.0's
+        run: |
+          git submodule update --init datafiles/sources
+          python3 tools/data-files.py --check | tee "$RUNNER_TEMP/data.log"
+          grep -qx matches "$RUNNER_TEMP/data.log"
       - name: The tools' groups and the prepared libraries
         run: |
           python3 tools/check-build-tools.py
