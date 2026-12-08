@@ -650,7 +650,7 @@ RwUInt32 psTimer()
 // after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
 // order (#3736)
 #if defined(GTASA_RENDER_SETS)
-// the Windows exes' renderers (tools/windowsrender.py): the one in use
+// the Windows exes' renderers (port/windows/renderer/render_sets.cpp): the one in use
 extern "C" const char *PortRenderSetSelected();
 
 // The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
@@ -1243,7 +1243,7 @@ static const struct
 };
 
 #if defined(GTASA_RENDER_SETS)
-// the Windows exes' dispatcher between the renderers (tools/windowsrender.py)
+// the Windows exes' dispatcher between the renderers (port/windows/renderer/render_sets.cpp)
 extern "C" int PortRenderSetLinked(const char *name);
 extern "C" int PortRenderSetSelect(const char *name);
 extern "C" const char *PortRenderSetFailure();
