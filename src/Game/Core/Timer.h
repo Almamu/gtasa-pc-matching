@@ -60,6 +60,9 @@ public:
     static void UpdateVariables(float timeElapsed);
     static void Suspend();
     static void Resume();
+    // the window's focus: the time it's away is left out of the clocks (Timer.cpp)
+    static void StartWindowAway();
+    static void EndWindowAway();
     static uint32 GetTimeInMilliseconds() { return m_snTimeInMilliseconds; }
     static uint32 GetTimeInMillisecondsNonClipped() { return m_snTimeInMillisecondsNonClipped; }
     static uint32 GetPreviousTimeInMilliseconds() { return m_snPreviousTimeInMilliseconds; }
