@@ -889,16 +889,21 @@ The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) 
 factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
 the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
 OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
-CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` renames every
-global symbol the set defines with the set's prefix (`objcopy --redefine-syms`, object by object into `rq/<name>/`;
-not through a `-r` link, whose lld 21 output broke the aarch64 build, #4764), so the sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
-the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
-constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
-lacks). `RQCaps` and `RQMaxBones` are shared (`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
+CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`) with the set's prefix (`RQ_BACKEND_PREFIX`:
+`gles2_`, `vk_`) and `rq/RQBackendNames.h` included first, which makes the names every backend defines (the commands,
+the table's entries, the glue's) the set's own in the source: `gles2_RQ_Command_rqDrawIndexed`,
+`RQTexture::gles2_Create` (the static members among the entries are written `RQ_BACKEND_MEMBER(Create)`). The sets
+link side by side with nothing renamed after compiling (until 2026-12-08, ide1, `tools/prefix-backend.py` renamed
+every symbol a set defined with objcopy; Windows did the same in its COFF objects), and the same sources build the
+Windows exes' backends (ide/vs2025's `rq_gles2` and `rq_vulkan`). A name a new backend shares with another and
+that the header lacks stops the link as a duplicate. Each set compiles `rq/RQBackendTable.cpp`, which fills an
+`RQBackend` (`rq/RQBackend.h`) with the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s
+dispatchers, and `RenderQueue`'s constructor copies the selected set's commands. `RQCaps` and `RQMaxBones` are shared
+(`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
 (`RQ_BACKEND_VULKAN_WINDOW`), and the window is made for it (`PortWindowUseVulkan`, `SDL_WINDOW_VULKAN`). Vulkan's set
 is linked when CMake finds the Vulkan loader and shaderc (`GTASA_PORT_VULKAN`: auto, on, off); without it Vulkan is
-listed greyed, "(not in this build)". `-DGTASA_PORT_RQ_TEST_BACKEND=ON` links GL ES 2's set a second time as
-"gles2test" (prefix `gles2test_`): two backends of the same names in one executable, with no Vulkan libraries.
+listed greyed, "(not in this build)". (`-DGTASA_PORT_RQ_TEST_BACKEND`, GL ES 2's set linked a second time as
+"gles2test", went with the object renaming: the source prefixes only the names backends share.)
 
 The selection window (#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
 only with more than one adapter), shown on every start of the non-matching builds, with the renderer as a third
@@ -2405,9 +2410,10 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
   128-133), float-to-integer conversions out of range, misaligned reads of the sound banks and the script, reads past a
   few arrays. #4427 has the first run's list, sorted into those, the port's own bugs (fixed, #5331) and the system
   libraries' noise. PC's are left as they are.
-- With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needs `detect_odr_violation=0`: tools/prefix-backend.py's
-  renamed copies of the backends' objects each carry AddressSanitizer's module constructor, so the game's globals are
-  registered more than once and reported as defined twice (`nm` has one of each).
+- With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needed `detect_odr_violation=0` while tools/prefix-backend.py
+  renamed copies of the backends' objects (each carried AddressSanitizer's module constructor, so the game's globals
+  were registered more than once). The backends are told apart in the source since 2026-12-08 (ide1); not measured
+  again under AddressSanitizer since.
 - The i386 build has 4 GB of address space, and AddressSanitizer's shadow memory and quarantine take a large part of
   it: the GL ES 2 and Vulkan builds on llvmpipe and lavapipe (whose LLVM compiles the shaders in the process) reach
   some 3 GB at once and can run out of memory after a few minutes. Most of that is llvmpipe's threads, one per CPU,
@@ -2640,8 +2646,8 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=30
   `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
   linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
   a private requirement.
-- **The render queue backends** (#4685's symbol prefixes, `tools/prefix-backend.py`) are renamed with
-  `llvm-nm`/`llvm-objcopy` (the shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the
+- **The render queue backends** (#4685's symbol prefixes) were renamed with `llvm-nm`/`llvm-objcopy` by
+  `tools/prefix-backend.py` until 2026-12-08 (ide1; the source prefixes them now, `rq/RQBackendNames.h`), as the
   build machine's `nm` and `objcopy` take only x86 objects: the cross build failed there from #4685 until #4719. The
   sets were linked into one object with `-r` until #4764: LLVM 21.1's lld wrote some of that object's section symbols
   as undefined, and the executable's link failed on symbols with no name from #4749 on. The shell has the

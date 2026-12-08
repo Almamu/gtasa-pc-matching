@@ -418,7 +418,7 @@ void VKTexture::Select(unsigned int slot)
     renderQueue->ApplyQueued();
 }
 
-RQTexture *RQTexture::Create(RQTextureFormat f, unsigned int w, unsigned int h, bool mips)
+RQTexture *RQTexture::RQ_BACKEND_MEMBER(Create)(RQTextureFormat f, unsigned int w, unsigned int h, bool mips)
 {
     VKTexture *ret = new VKTexture(f, w, h, mips);
     renderQueue->QueueCommand(rqInitTexture);
@@ -430,7 +430,7 @@ RQTexture *RQTexture::Create(RQTextureFormat f, unsigned int w, unsigned int h, 
     return ret;
 }
 
-void RQTexture::Delete(RQTexture *toDelete)
+void RQTexture::RQ_BACKEND_MEMBER(Delete)(RQTexture *toDelete)
 {
     for (unsigned int i = 0; i < 4; i++)
     {
@@ -445,7 +445,7 @@ void RQTexture::Delete(RQTexture *toDelete)
     renderQueue->ApplyQueued();
 }
 
-void RQTexture::CopyFromBackBuffer(RQTexture *toTexture, const int rect[8])
+void RQTexture::RQ_BACKEND_MEMBER(CopyFromBackBuffer)(RQTexture *toTexture, const int rect[8])
 {
     renderQueue->QueueCommand(rqTextureFromBackBuffer);
     {
@@ -456,7 +456,7 @@ void RQTexture::CopyFromBackBuffer(RQTexture *toTexture, const int rect[8])
     renderQueue->ApplyQueued();
 }
 
-RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, RQTargetColorType colorType,
+RQRenderTarget *RQRenderTarget::RQ_BACKEND_MEMBER(Create)(unsigned int width, unsigned int height, RQTargetColorType colorType,
                                        RQTargetDepthType depthType)
 {
     VKRenderTarget *ret = new VKRenderTarget(width, height, colorType, depthType);
@@ -469,7 +469,7 @@ RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, 
     return ret;
 }
 
-RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, RQTargetColorType colorType,
+RQRenderTarget *RQRenderTarget::RQ_BACKEND_MEMBER(Create)(unsigned int width, unsigned int height, RQTargetColorType colorType,
                                        RQRenderTarget *sharedDepth)
 {
     VKRenderTarget *ret = new VKRenderTarget(width, height, colorType, (VKRenderTarget *)sharedDepth);
@@ -482,7 +482,7 @@ RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, 
     return ret;
 }
 
-void RQRenderTarget::Select(RQRenderTarget *toSelect, bool force)
+void RQRenderTarget::RQ_BACKEND_MEMBER(Select)(RQRenderTarget *toSelect, bool force)
 {
     if (selected != toSelect || force)
     {
@@ -503,7 +503,7 @@ void RQRenderTarget::Select(RQRenderTarget *toSelect, bool force)
     }
 }
 
-void RQRenderTarget::Delete(RQRenderTarget *toDelete)
+void RQRenderTarget::RQ_BACKEND_MEMBER(Delete)(RQRenderTarget *toDelete)
 {
     if (selected == toDelete)
     {

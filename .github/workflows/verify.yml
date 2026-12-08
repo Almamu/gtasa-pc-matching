@@ -5,7 +5,8 @@
 # - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055), and datafiles/sources'
 #   base still is PC 1.0's text data files (tools/data-files.py --check);
 # - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK), with the SPIR-V table from
-#   the spirv job;
+#   the spirv job checks that the renderers' committed sources (port/windows/renderer: the dispatcher, the names, the
+#   SPIR-V table) are what tools/windowsrender.py and tools/vkspirv.py write;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's
 #   packages, each started with no game files and on llvmpipe/lavapipe);
 # - macOS: macos-port.yml (arm64 and x86_64, and the universal .app).
@@ -89,7 +90,9 @@ jobs:
           python3 tools/check-build-tools.py
           python3 tools/libsource.py --check
 
-  # the Vulkan renderer's SPIR-V table for the Windows exes (glslc, which Visual Studio hasn't got)
+  # the Windows exes' renderer sources that are committed rather than made at build time (port/windows/renderer):
+  # what tools/windowsrender.py writes, and the Vulkan renderer's SPIR-V table, tools/vkspirv.py's (glslc, which Visual
+  # Studio hasn't got), so the solution and tools/windows.py need neither
   spirv:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -100,16 +103,18 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
+      - name: The dispatcher, the names, the GL and Vulkan loaders
+        run: python3 tools/windowsrender.py --check
       - name: The SPIR-V table
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/vk_spirv_table.cpp
-          retention-days: 3
+        run: |
+          nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
+          if ! cmp -s "$RUNNER_TEMP/vk_spirv_table.cpp" port/windows/renderer/vk_spirv_table.cpp; then
+            echo "::error::port/windows/renderer/vk_spirv_table.cpp isn't current: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out port/windows/renderer/vk_spirv_table.cpp'"
+            exit 1
+          fi
 
   windows:
-    needs: [changes, spirv]
+    needs: changes
     if: needs.changes.outputs.build == 'true'
     name: windows (${{ matrix.arch }})
     strategy:
@@ -129,14 +134,8 @@ jobs:
         with:
           path: build/windows-libs/downloads
           key: windows-libs-${{ hashFiles('ide/vs2025/windows-libs.targets') }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/spirv
       - name: The exe
         timeout-minutes: 90
-        env:
-          GTASA_VULKAN_SPIRV_TABLE: ${{ runner.temp }}\spirv\vk_spirv_table.cpp
         run: python tools/windows.py --arch ${{ matrix.arch }}
       - name: The exe's imports
         run: |
