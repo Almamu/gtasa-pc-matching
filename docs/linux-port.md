@@ -1040,7 +1040,8 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   wait). The game's clocks leave out the time away as well (`CTimer::StartWindowAway` and `EndWindowAway`, beside
   `PauseAllSounds` and `ResumeAllSounds`): the first frame back used to hold all of it in its non-clipped step, which
   a cutscene's clock and camera go by, so after 10 s away a cutscene was 10 s ahead of its paused track (#4427, focA;
-  PC skips the cutscene in that frame instead, since `isForegroundWindow` is false until a frame has played).
+  PC skipped the cutscene in that frame instead, since its `isForegroundWindow` was false until a frame had played;
+  the Windows builds now return `ForegroundApp` there as the ports do, and carry on with it).
 - **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
   buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
   the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.

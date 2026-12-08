@@ -46,8 +46,12 @@ playing, so when the focus to the window comes back the audio is waaaay behind".
   now leaves out the time away. That matches the paused stream. A user track is on the same stream, paused and resumed
   by the same calls. A replay keeps its own copy of the clocks (`CReplay::StoreStuffInMem`), not `oldTimerValue`, so it is
   unaffected.
-- **Windows builds keep PC's skip.** `osw.cpp` gets the same clock fix, but its `isForegroundWindow` is still
-  `bWindowActive`, so an alt-tab still skips a cutscene there. Making Windows go on with the cutscene as the port does
-  would mean returning `ForegroundApp` there as well. That's left for the maintainer to decide.
+- **Windows builds no longer skip either (the user's choice: "Yes, keep the cutscene").** `osw.cpp`'s
+  `isForegroundWindow` returns `ForegroundApp`, as the ports' does, instead of `bWindowActive`. Its only caller is
+  `CCutsceneMgr::IsCutsceneSkipButtonBeingPressed`. `bWindowActive` itself is unchanged, and so is
+  `IsForegroundAndInactive`. The pause on focus, the mouse capture and the pads don't read `isForegroundWindow`, so
+  none of them changes. An alt-tab now carries on with the cutscene on every build, in step with its audio. Checked by
+  the CI builds of the Windows exes only. A run on the laptop needs an exe of this branch built there or by a release
+  workflow, so it wasn't done.
 
 **Next.** Nothing.
