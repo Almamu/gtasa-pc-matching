@@ -13,11 +13,18 @@ them) is [gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matchi
 
 ## What it needs
 
-- Visual Studio 2019 or later (Community is enough) with the "Desktop development with C++" workload and a Windows
-  10 or 11 SDK. The SDK has Direct3D 9, DirectInput, DirectSound, DirectDraw and DirectShow's headers and libraries.
-- Python 3.8 or later (for `tools/windows.py` and `tools/windows_libs.py`).
-- `build/windows-libs/`: the prebuilt libraries, which `tools/windows_libs.py` downloads from their publishers and
-  checks against their sha256s (`tools/windows.py` runs it first; before opening the solution, run it once yourself):
+**For `vs2025/gtasa.sln`, only Visual Studio:** 2019 or later (Community is enough) with the "Desktop development
+with C++" workload and a Windows 10 or 11 SDK (the SDK has Direct3D 9, DirectInput, DirectSound, DirectDraw and
+DirectShow's headers and libraries), and an internet connection for the first build. Open the solution, pick Win32 or
+x64, Build. No Python, nothing to run first: the first build downloads the prebuilt libraries below into
+`build/windows-libs/` by itself (`vs2025/windows-libs.targets`, imported by `gtasa.vcxproj` and `renderware.vcxproj`:
+MSBuild's own `DownloadFile`, then `VerifyFileHash` against each one's sha256, then `Unzip`), before the first unit
+is compiled, and later builds find them there. `msbuild vs2025\gtasa.sln /p:Configuration=Normal /p:Platform=x64`
+from a Developer Command Prompt does the same.
+
+**For `tools/windows.py`**, the same Visual Studio and Python 3.8 or later. It fetches the same libraries through
+`tools/windows_libs.py`, which reads its list from `vs2025/windows-libs.targets`: one list, and either makes
+`build/windows-libs/` complete for the other.
 
 | Library | Version, from | What for |
 |---|---|---|
@@ -63,8 +70,9 @@ DLLs into the game's folder to play.
 
 One configuration, **Normal**, for **Win32** and **x64**, built by the installed Visual Studio's own toolset and newest
 Windows SDK. The source files, include folders, defines and libraries are in the project files, and Visual Studio
-compiles and links them itself: no Python at build time, no build events, nothing generated. The DLLs of
-`build/windows-libs/` are copied next to the exe (Copy file items). It has PC's D3D9 renderer only: the renderer sets
+compiles and links them itself: no Python, no build events, nothing generated; the only step of its own is
+`windows-libs.targets`' download of the libraries, the first time. The DLLs of `build/windows-libs/` are copied next
+to the exe (Copy file items), in `build/ide/vs2025/<platform>/`. It has PC's D3D9 renderer only: the renderer sets
 need `tools/windowsrender.py`'s renaming. The debugger's working folder is `build/game` (set your game's folder in
 the project's Debugging properties, or link it there).
 

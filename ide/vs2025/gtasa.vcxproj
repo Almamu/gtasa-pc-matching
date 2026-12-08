@@ -62,6 +62,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ConformanceMode>false</ConformanceMode>
       <SDLCheck>false</SDLCheck>
+      <!-- no /Zc:inline, as tools/windows.py: RenderWare's __inline functions that other units call (D3D9lights.c's
+           _rwD3D9LightDirectionalEnable) keep their external definitions -->
+      <RemoveUnreferencedCodeData>false</RemoveUnreferencedCodeData>
       <ForcedIncludeFiles>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</ForcedIncludeFiles>
       <AdditionalOptions>/J %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -89,6 +92,9 @@
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <ConformanceMode>false</ConformanceMode>
       <SDLCheck>false</SDLCheck>
+      <!-- no /Zc:inline, as tools/windows.py: RenderWare's __inline functions that other units call (D3D9lights.c's
+           _rwD3D9LightDirectionalEnable) keep their external definitions -->
+      <RemoveUnreferencedCodeData>false</RemoveUnreferencedCodeData>
       <ForcedIncludeFiles>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</ForcedIncludeFiles>
       <AdditionalOptions>/J %(AdditionalOptions)</AdditionalOptions>
     </ClCompile>
@@ -967,6 +973,8 @@
   <ItemGroup>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- build/windows-libs/: downloaded, checked and unpacked by MSBuild before the first unit (no Python) -->
+  <Import Project="windows-libs.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
