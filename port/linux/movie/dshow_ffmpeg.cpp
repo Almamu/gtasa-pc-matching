@@ -44,7 +44,7 @@ extern "C" {
 #include <unistd.h>
 #include <vector>
 
-// Draw.cpp's (dma.h): the widescreen setting's HUD scale, more than 1 when it's on and the screen is wider than 4:3
+// Draw.cpp's (dma.h): the HUD's widescreen scale, more than 1 when the screen is wider than 4:3
 float HudWideScreenScale();
 
 extern "C" {
@@ -565,7 +565,7 @@ private:
 
         RwRaster *target = RwCameraGetRaster(camera);
         float left = 0.0f, right = (float)RwRasterGetWidth(target), bottom = (float)RwRasterGetHeight(target);
-        // The widescreen setting (#5554): a movie keeps its own shape, black at the sides (osw.cpp's videoPlayerShow
+        // Widescreen (#5554): a movie keeps its own shape, black at the sides (osw.cpp's videoPlayerShow
         // does the same for DirectShow's window), where PC stretched it over the screen
         if (HudWideScreenScale() > 1.0f) {
             const AVRational sar = shown->sample_aspect_ratio;
