@@ -1077,10 +1077,27 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
 // only, so a 16:9 or 21:9 display had none of its own sizes, and in the menu dropped any mode whose front buffer left
 // less than 45 MB of the card's memory (ddrawGetAvailableVidMem's total, which DirectDraw caps at 4 GB and some drivers
 // report wrongly, hiding the display's own size). Here every full-screen mode of 640x480 and up is offered, as the
-// Linux and macOS ports do (#5554)
-static RwBool IsOfferedVideoMode(const RwVideoMode &vm)
+// Linux and macOS ports do (#5554). A size and depth already offered isn't offered again: D3D9's list has each size
+// once per back buffer format, and X8R8G8B8 and A2R10G10B10 are both 32 bits, so a display with 10-bit modes listed
+// every size twice (PC's list had the 16:10 ones twice)
+static RwBool IsOfferedVideoMode(RwInt32 mode, RwVideoMode &vm)
 {
-    return (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= MIN_VIDEO_MODE_WIDTH && vm.height >= MIN_VIDEO_MODE_HEIGHT;
+    RwEngineGetVideoModeInfo(&vm, mode);
+
+    if (!(vm.flags & rwVIDEOMODEEXCLUSIVE) || vm.width < MIN_VIDEO_MODE_WIDTH || vm.height < MIN_VIDEO_MODE_HEIGHT)
+        return FALSE;
+
+    for (RwInt32 i = 0; i < mode; i++)
+    {
+        RwVideoMode earlier;
+
+        RwEngineGetVideoModeInfo(&earlier, i);
+        if ((earlier.flags & rwVIDEOMODEEXCLUSIVE) && earlier.width == vm.width && earlier.height == vm.height &&
+            earlier.depth == vm.depth)
+            return FALSE;
+    }
+
+    return TRUE;
 }
 
 // the start-up dialog's list: each full-screen mode, labelled as PC labels them, FULLSCREEN for 4:3 and narrower (5:4),
@@ -1094,9 +1111,7 @@ static void Resolutions(HWND wnd)
         RwVideoMode vm;
         RwChar text[100];
 
-        RwEngineGetVideoModeInfo(&vm, i);
-
-        if (IsOfferedVideoMode(vm))
+        if (IsOfferedVideoMode(i, vm))
         {
             const float aspect = (float)vm.height / vm.width;
 
@@ -1155,10 +1170,8 @@ extern "C" char **GetVideoModeStringArray_()
 
     for (RwInt32 i = 0; i < numModes; i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
-
-        // every full-screen mode (IsOfferedVideoMode): PC's aspect and video memory tests are gone
-        if (IsOfferedVideoMode(vm))
+        // every full-screen mode once (IsOfferedVideoMode): PC's aspect and video memory tests are gone
+        if (IsOfferedVideoMode(i, vm))
         {
             char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
 
@@ -1512,13 +1525,30 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     Resolutions(hWndVM);
 
     char **modes = GetVideoModeStringArray_();
+    RwInt32 saved = FrontEndMenuManager.m_PrefsResolutionDisp;
 
-    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() &&
-        modes[FrontEndMenuManager.m_PrefsResolutionDisp])
+    // a saved mode that's a size listed twice (IsOfferedVideoMode) is the copy offered
+    if (saved > 0 && saved < RwEngineGetNumVideoModes() && !modes[saved])
+    {
+        RwVideoMode vm, other;
+
+        RwEngineGetVideoModeInfo(&vm, saved);
+        for (RwInt32 i = 0; i < saved; i++)
+        {
+            RwEngineGetVideoModeInfo(&other, i);
+            if (modes[i] && other.width == vm.width && other.height == vm.height && other.depth == vm.depth)
+            {
+                saved = i;
+                break;
+            }
+        }
+    }
+
+    if (GcurSelVM == -1 && saved < RwEngineGetNumVideoModes() && modes[saved])
     {
         for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
         {
-            if (SendMessageA(hWndVM, CB_GETITEMDATA, i, 0) == FrontEndMenuManager.m_PrefsResolutionDisp)
+            if (SendMessageA(hWndVM, CB_GETITEMDATA, i, 0) == saved)
             {
                 GcurSelVM = i;
                 break;

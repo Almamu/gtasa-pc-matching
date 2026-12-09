@@ -14,7 +14,9 @@ the widescreen setting that follows: the modes the game offers.
   full-screen mode was set at its **lowest** refresh rate of 60 Hz and up (`GetRefreshRate`), so a 144 Hz display ran
   the game at 60.
 - **Now.** Both lists offer every full-screen mode of 640x480 and up (`IsOfferedVideoMode`), as the Linux and macOS
-  ports already did; the dialog labels 4:3 and narrower `(FULLSCREEN)` and anything wider `(WIDESCREEN)`. A first start
+  ports already did, each size and depth once: D3D9 lists a size once per back buffer format, and X8R8G8B8 and
+  A2R10G10B10 are both 32 bits, so the test laptop's list had every size twice (PC's had its 16:10 ones twice). A saved
+  mode that is the hidden copy selects the listed one. The dialog labels 4:3 and narrower `(FULLSCREEN)` and anything wider `(WIDESCREEN)`. A first start
   takes the desktop's size (RenderWare's D3D9 driver lists the desktop as its one windowed mode; else the primary
   display's metrics) at 32 bits, else 800x600x32. `GetRefreshRate` takes the desktop's rate when the mode has it, else
   the mode's highest under it, else PC's choice. The renderer sets of the Windows exe (OpenGL, Vulkan) share D3D9's
@@ -24,6 +26,10 @@ the widescreen setting that follows: the modes the game offers.
   Windows'. `side-by-side.py` pins its runs to 800x600 through settings.ini's `VideoMode`, as its frames are compared
   at that size.
 - **Checked.** The SDL2 port on a 1920x1080 Xvfb with no user files: the window is 1920x1080 full screen and
-  settings.ini says `VideoMode=1920x1080x32`. The Windows exes are built by the gates.
+  settings.ini says `VideoMode=1920x1080x32`. The x86 exe (tools/windows.py) on the test laptop (GTX 1050, a
+  1920x1080 desktop), its dialog's list read through `CB_GETLBTEXT`: before, 33 items of 4:3, 5:4 and 16:10 only (no
+  1280x720, 1366x768, 1600x900 or 1920x1080), each 32-bit size twice, 800x600 chosen at a first start. After, 17 items,
+  each size once, the 16:9 ones there, 1920x1080 chosen at a first start and the saved 1280x1024 kept otherwise.
+  The user files and the registry key were restored after each run.
 
 **Next.** The widescreen setting itself: Hor+ field of view (#5554's second step).
