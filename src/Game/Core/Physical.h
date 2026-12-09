@@ -124,6 +124,7 @@ public:
     virtual CRect GetBoundRect() const;  // vtable 9
     virtual void ProcessControl();  // vtable 10
     virtual void ProcessCollision();  // vtable 11
+    bool IsVehicleSwept();  // the fix's own (Physical.cpp, ProcessCollision's swept test)
     virtual void ProcessShift();  // vtable 12
     virtual bool TestCollision(bool bApplySpeed);  // vtable 13
     virtual int32 ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints);  // vtable 22

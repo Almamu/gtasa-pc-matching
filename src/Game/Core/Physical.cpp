@@ -4498,6 +4498,29 @@ bool CPhysical::TestCollision(bool bApplySpeed)
 // reset with a literal 1.0f: with Android's BILLS_EXTENSION_LIMIT (a static const) cl loads it from .rdata into the
 // register the unrolled loop stores, where the original has `mov ecx, 3f800000h`. The ped test checks
 // bTestForBlockedPositions before bIsStanding, as the original does
+// (fix) the swept test's (ProcessCollision): its step, and the most checks a frame (PC's own sub-steps are a uint8)
+#define VEHICLE_SWEPT_STEP_DIST 0.05f  // the fix's own, metres
+#define VEHICLE_SWEPT_MAX_CHECKS 60.0f  // the fix's own
+// the fix's own: whether this entity's move is swept this frame: a car, monster truck, quad, bike, BMX or trailer,
+// above 25 fps (a time step under 1.95), so 25 fps and below stay PC's
+bool CPhysical::IsVehicleSwept()
+{
+    if (!GetIsTypeVehicle() || CTimer::GetTimeStep() >= 1.95f || m_nPhysicalFlags.bInfiniteMass)
+        return false;
+    switch (((CVehicle *)this)->GetVehicleType())
+    {
+    case VEHICLE_TYPE_CAR:
+    case VEHICLE_TYPE_MONSTERTRUCK:
+    case VEHICLE_TYPE_QUADBIKE:
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+    case VEHICLE_TYPE_TRAILER:
+        return true;
+    default:
+        return false;
+    }
+}
+
 void CPhysical::ProcessCollision()
 {
     m_fTrueDistanceTravelled = 0.0f;
@@ -4617,7 +4640,19 @@ void CPhysical::ProcessCollision()
     CMatrix matOld(GetMatrix());
 
     nNumChecks = SpecialEntityCalcCollisionSteps(bDoPreCheckAtFullSpeed, bDoPreCheckAtHalfSpeed);
+    // (fix) a swept test for land vehicles above 25 fps (#4956 row 56, the kerb flips): the move is checked in steps
+    // of at most VEHICLE_SWEPT_STEP_DIST, and on a hit the vehicle is left at the last pose that was clear (the time
+    // of impact, to a step) instead of where the frame began, as PC leaves it. PC only steps moves of 0.4 m or more
+    bool bSwept = IsVehicleSwept();
+    if (bSwept)
+    {
+        float fMove = m_vecMoveSpeed.Magnitude() * fTimeOld;
+        nNumChecks = (uint8)CMaths::Min(VEHICLE_SWEPT_MAX_CHECKS,
+                                        CMaths::Max((float)nNumChecks, CMaths::Ceil(fMove / VEHICLE_SWEPT_STEP_DIST)));
+        bDoPreCheckAtFullSpeed = bDoPreCheckAtHalfSpeed = false;
+    }
     fStepTime = fTimeOld / nNumChecks;
+    CMatrix matClear(matOld);  // the fix's own: the last checked pose that was clear
 
     if (bDoPreCheckAtFullSpeed)
     {
@@ -4664,7 +4699,7 @@ void CPhysical::ProcessCollision()
             if (GetIsTypePed() && m_vecMoveSpeed.z == 0.0f && !((CPed *)this)->GetWasStanding() &&
                 ((CPed *)this)->GetIsStanding())
                 matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
-            GetMatrix() = matOld;
+            GetMatrix() = bSwept ? matClear : matOld;
             CTimer::SetTimeStep(fTimeOld);
             m_fElasticity = fOrigElasticity;
             return;
@@ -4674,6 +4709,8 @@ void CPhysical::ProcessCollision()
             ((CPed *)this)->GetIsStanding())
             matOld.GetTranslate().z = GetMatrix().GetTranslate().z;
 
+        if (bSwept)
+            matClear = GetMatrix();
         GetMatrix() = matOld;
         CTimer::SetTimeStep(fTimeOld);
 
