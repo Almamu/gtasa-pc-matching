@@ -602,23 +602,26 @@ int SavedVideoMode(const PortVideoMode *modes, int numModes)
     return mode > 0 && mode < numModes ? mode : -1;
 }
 
-// a display's modes, labelled as Resolutions (osw.cpp) labels PC's, with the menu's resolution selected (else 800x600)
+// a display's modes, labelled as Resolutions (osw.cpp) labels them, with the menu's resolution selected, else (a
+// first start) the desktop's size (#5554), else 800x600
 void ListDialogModes(PortSelectionDialog *dialog)
 {
     PortVideoMode modes[PortSelectionDialog::MAX_ITEMS];
+    int desktopWidth = 0, desktopHeight = 0;
+    int desktop = -1, fallback = -1;
     dialog->numModes = PortWindowGetVideoModes(modes, PortSelectionDialog::MAX_ITEMS);
-    dialog->mode = 0;
+    PortWindowGetDesktopSize(&desktopWidth, &desktopHeight);
     for (int i = 0; i < dialog->numModes; i++) {
         float aspect = (float)modes[i].height / modes[i].width;
-        const char *kind = aspect == 0.75f || aspect == 0.8f                                 ? " (FULLSCREEN)"
-                           : aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f ? " (WIDESCREEN)"
-                                                                                       : "";
         snprintf(dialog->modes[i].label, sizeof(dialog->modes[i].label), "%d x %d x %d%s", modes[i].width,
-                 modes[i].height, modes[i].depth, kind);
+                 modes[i].height, modes[i].depth, aspect >= 0.75f ? " (FULLSCREEN)" : " (WIDESCREEN)");
         dialog->modes[i].enabled = true;
-        if (modes[i].width == 800 && modes[i].height == 600 && dialog->mode == 0)
-            dialog->mode = i;
+        if (modes[i].width == desktopWidth && modes[i].height == desktopHeight && desktop < 0)
+            desktop = i;
+        if (modes[i].width == 800 && modes[i].height == 600 && fallback < 0)
+            fallback = i;
     }
+    dialog->mode = desktop >= 0 ? desktop : fallback >= 0 ? fallback : 0;
     const int saved = SavedVideoMode(modes, dialog->numModes);
     if (saved >= 0)
         dialog->mode = saved;
