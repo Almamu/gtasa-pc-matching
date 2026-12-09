@@ -2150,7 +2150,23 @@ HRESULT videoPlayerShow()
 
     GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
 
-    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
+    // The widescreen setting (#5554): the movie keeps its own shape, centred with the window's black at the sides,
+    // where PC stretched it over the window (SetWindowPosition takes a left, top, width and height)
+    long left = rect.left, width = rect.right - rect.left, height = rect.bottom - rect.top;
+    IBasicVideo *basicVideo = NULL;
+    long videoWidth = 0, videoHeight = 0;
+    if (HudWideScreenScale() > 1.0f && SUCCEEDED(graphBuilder->QueryInterface(IID_IBasicVideo, (void **)&basicVideo)))
+    {
+        if (SUCCEEDED(basicVideo->GetVideoSize(&videoWidth, &videoHeight)) && videoWidth > 0 && videoHeight > 0 &&
+            height * videoWidth / videoHeight < width)
+        {
+            left += (width - height * videoWidth / videoHeight) / 2;
+            width = height * videoWidth / videoHeight;
+        }
+        basicVideo->Release();
+    }
+
+    hr = videoWindow->SetWindowPosition(left, rect.top, width, height);
 
     if (SUCCEEDED(hr))
     {

@@ -61,3 +61,9 @@ float CDraw::GetWideScreenScale()
 
     return (float)RsGlobal.screenWidth / RsGlobal.screenHeight / DEFAULT_ASPECTRATIO;
 }
+
+float HudWideScreenScale()
+{
+    const float scale = CDraw::GetWideScreenScale();
+    return scale > 1.0f ? scale : 1.0f;
+}
