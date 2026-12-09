@@ -759,7 +759,7 @@ void CPlayerCrossHair::Update(Int32 PlayerIndex, CPad *pPad)
         CVector TargetCoors;
         TargetCoors = TheCamera.m_cameraMatrix.GetForward() -
                       TheCamera.m_cameraMatrix.GetRight() * TargetX *
-                          CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) -
+                          CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) * CDraw::GetWideScreenScale() -
                       TheCamera.m_cameraMatrix.GetUp() *
                           (TargetY * CMaths::Tan(TheCamera.FindCamFOV() * (PI / 360.0f)) / CDraw::GetAspectRatio());
         TargetCoors *= 200.0f;

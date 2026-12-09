@@ -41,6 +41,16 @@ public:
     static float GetFOV() { return ms_fFOV; }
     static float CalculateAspectRatio();
     static float GetAspectRatio() { return ms_fAspectRatio; }
+    // The widescreen setting (#5554): the Display Setup's Widescreen row (FrontEndMenuManager.m_PrefsUseWideScreen),
+    // off by default. PC's row drew the world at a fixed 16:9 (Vert-: a 16:9 screen showed 4:3's width and less of its
+    // height) and left the cutscenes without borders. On, the world keeps 4:3's vertical field of view and widens the
+    // horizontal one with the screen (Hor+): the cameras' FOV stays the 4:3 one they're written for (ms_fFOV, every
+    // CCam's FOV), the aspect ratio stays 4:3 (ms_fAspectRatio, from which the vertical is worked out), and the
+    // horizontal extent is the 4:3 one times GetWideScreenScale(). On a 4:3 screen that's 1, as off
+    static bool IsWideScreen();
+    // the screen's width to height over 4:3's with the setting on (16:9 1.333, 21:9 1.75, 32:9 2.667, 5:4 0.9375),
+    // else 1: how much wider than 4:3's the horizontal view is, in tangent
+    static float GetWideScreenScale();
     // libGTASA's DWARF declares it here (Draw.h:57) and nothing has code for it; PC's copy is Main.obj's 53d480,
     // `ret`, ahead of Main.cpp's own copies as a precompiled record this early is (pch7)
     static void InitialiseFog() {}

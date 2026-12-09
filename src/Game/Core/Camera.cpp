@@ -2395,6 +2395,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
     else
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
+    fTanFOV *= CDraw::GetWideScreenScale();  // the widescreen setting's wider near plane (#5554)
 
     float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
     float fNearClipWidth = fNearClip * fTanFOV;
@@ -2417,7 +2418,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
             Source = Source + 0.3f * (vecTargetCoords - Source);
 
         fNearClip = RwCameraGetNearClipPlane(Scene.camera);
-        fNearClipWidth = fNearClip * CMaths::Tan(0.5f * DEGTORAD(FOV)) * CDraw::GetAspectRatio() * fTweakFOV;
+        fNearClipWidth = fNearClip * CMaths::Tan(0.5f * DEGTORAD(FOV)) * CDraw::GetAspectRatio() * fTweakFOV * CDraw::GetWideScreenScale();
         pFindEntity = CWorld::TestSphereAgainstWorld(Source + fNearClip * Front, fNearClipWidth, NULL, true, true,
                                                      false, true, false, false);
 
@@ -4250,7 +4251,7 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
             {
                 CVector TempRight = CrossProduct(Front, Up);
 
-                TargetCoors = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) -
+                TargetCoors = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) * CDraw::GetWideScreenScale() -
                               Up * (CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) / CDraw::GetAspectRatio() * Y_Targetting);
 
                 TargetCoors *= pWeaponInfo->GetWeaponRange() * 3.0f;
@@ -4465,7 +4466,7 @@ CEntity *CCam::Get_TwoPlayer_AimVector(CVector &vecFront)
     else
     {
         CVector TempRight = CrossProduct(Front, Up);
-        vecFront = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) -
+        vecFront = Front + TempRight * X_Targetting * CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) * CDraw::GetWideScreenScale() -
                    Up * (CMaths::Tan(FOV * (PI / 180.0f) * 0.5f) * Y_Targetting / CDraw::GetAspectRatio());
     }
     vecFront.Normalise();
@@ -4678,6 +4679,7 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
     else
         fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
+    fTanFOV *= CDraw::GetWideScreenScale();  // the widescreen setting's wider near plane (#5554)
 
     float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
     float fNearClipWidth = fNearClip * fTanFOV;
@@ -4929,7 +4931,8 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
 
     fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
-    float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
+    // the crosshair's place across the screen, whose half width is 4:3's times the widescreen setting's scale (#5554)
+    float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult * CDraw::GetWideScreenScale();
 
     fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
     float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
@@ -5275,6 +5278,9 @@ void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVecto
 void CCamera::CalculateFrustumPlanes(bool bMirrored)
 {
     float fov = CDraw::GetFOV() * (3.1415f / 180.0f) * 0.5f;
+    // the widescreen setting's wider horizontal view (#5554); PC's top and bottom planes take the same angle
+    if (CDraw::GetWideScreenScale() != 1.0f)
+        fov = CMaths::ATan(CMaths::Tan(fov) * CDraw::GetWideScreenScale());
     float fCos = CMaths::Cos(fov);
     float fSin = CMaths::Sin(fov);
 
@@ -11066,7 +11072,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         // sum further down: 14 bytes off from +ee4
         fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);
         fScreenPosMult = (CCamera::m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
-        fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult);
+        fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult * CDraw::GetWideScreenScale());
 
         fScreenPosMult = (0.5f - CCamera::m_f3rdPersonCHairMultY) * 2.0f;
         fAspectR = CDraw::GetAspectRatio();
