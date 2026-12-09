@@ -586,6 +586,16 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
     return count;
 }
 
+bool PortWindowGetDesktopSize(int *width, int *height)
+{
+    SDL_DisplayMode desktop;
+    if (SDL_GetDesktopDisplayMode(window ? SDL_GetWindowDisplayIndex(window) : chosenDisplay, &desktop) != 0)
+        return false;
+    *width = desktop.w;
+    *height = desktop.h;
+    return true;
+}
+
 namespace {
 
 // why PortWindowCreate last failed (#4745)

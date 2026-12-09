@@ -30,6 +30,14 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
     return count;
 }
 
+// no display: the 800x600 mode is the "desktop"
+bool PortWindowGetDesktopSize(int *width, int *height)
+{
+    *width = 800;
+    *height = 600;
+    return true;
+}
+
 void *PortWindowCreate(const char *, int, int, bool)
 {
     static int window;
