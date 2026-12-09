@@ -63,6 +63,7 @@
 #include "../Weapons/ProjectileInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Control/replay.h"
+#include "Pad.h"
 
 CPlayerInfo CWorld::Players[2];
 uint8 CWorld::PlayerInFocus;
@@ -1678,6 +1679,311 @@ void CWorld::ProcessForAnimViewer()
     }
 }
 
+// (fix) Land vehicles' physics on 25 fps steps (#4956 row 56, the user's "kerb flips" report). PC moves and collides
+// each vehicle once a frame by the frame's time step. CPhysical::ProcessCollision tests the body's collision where the
+// frame's move ends, so the length of that move decides which part of a car meets which face of a kerb. At 25 fps a
+// car's front catches the top edge of a 0.36 m kerb and bounces it over; at higher rates the rear corner meets the
+// kerb's face instead and rolls the car (tips in 162 strikes: 0 at 25 fps, 7 at 300 fps and uncapped; 0 with the
+// steps). No per-frame constant gives that, so above 25 fps the cars, monster trucks, quads, bikes, BMXs and trailers
+// run their ProcessControl, ProcessCollision and ProcessShift on 25 fps steps (VEHICLE_FIXED_STEP, a time step of
+// 2.0) instead of the frame's:
+// - the game time is added up each frame; a step runs on the frame where the sum passes 0, and takes 2.0 off it, so
+//   the physics is up to one step ahead of the game clock and never behind (an input waits for the next step, at
+//   most 40 ms, as at 25 fps);
+// - each frame, every such vehicle is shown at the game clock's point between the poses before and after its last
+//   step: its matrix is set to that blend after the collision passes (EndVehicleSteps), so the camera, its occupants,
+//   other entities and the renderer see a smooth path; before the next step its physics pose is put back;
+// - on the frames without a step these vehicles' ProcessControl, ProcessCollision and ProcessShift are skipped;
+// - a step's ProcessControl sees the pads as they were at the last step (OldState) and the mouse moved since then, so
+//   a button pressed between two steps still reads as just pressed, and no mouse movement is lost;
+// - a step counts frames by its own counter (CTimer::m_FrameCounter is the steps' while it runs): the vehicles' work
+//   spread over every second, fourth or sixteenth frame (traffic lights, parking, the harvester) would otherwise only
+//   ever meet the same few of them when a step comes every 12 frames;
+// - a vehicle that something else moved between two steps (a script, a teleport) starts again from where it was put.
+// At 25 fps and below nothing changes: every frame is a step of the frame's time step, as PC. The steps start once a
+// frame is under 1.8 (about 28 fps) and stop from 1.95, so a 25 fps frame rate that wobbles about 2.0 stays on PC's
+// path. Vehicles playing a recording or attached to another entity keep PC's path; so do boats, helicopters, planes
+// and trains
+#define VEHICLE_FIXED_STEP 2.0f  // the fix's own: a 25 fps frame
+#define VEHICLE_FIXED_STEP_START 1.8f  // the fix's own: a frame's time step under which the steps start
+#define VEHICLE_FIXED_STEP_STOP 1.95f  // the fix's own: and from which they stop (a 25 fps frame, give or take)
+
+struct CVehicleStepPose  // the fix's own
+{
+    CVector right, forward, up, pos;
+
+    void Get(const CMatrix &m)
+    {
+        right = m.GetRight();
+        forward = m.GetForward();
+        up = m.GetUp();
+        pos = m.GetTranslate();
+    }
+    void Set(CMatrix &m) const
+    {
+        m.GetRight() = right;
+        m.GetForward() = forward;
+        m.GetUp() = up;
+        m.GetTranslate() = pos;
+    }
+    bool Same(const CMatrix &m) const
+    {
+        return m.GetRight() == right && m.GetForward() == forward && m.GetUp() == up && m.GetTranslate() == pos;
+    }
+};
+
+struct CVehicleStepState  // the fix's own
+{
+    CVehicle *pVehicle;
+    UInt32 frame;  // the frame it was last managed on, plus one (0: never)
+    CVehicleStepPose before, after, shown;  // the poses before and after its last step, and the one it was shown at
+};
+
+static CVehicleStepState *s_aVehicleSteps;  // the fix's own: one per vehicle pool slot
+static Int32 s_nVehicleSteps;
+static bool s_bVehicleFixedSteps;  // the steps are on
+static bool s_bVehicleStepThisFrame;  // a step runs this frame
+static float s_fVehicleStepTime;  // the game time's sum less the steps run (-2.0 to 0 between frames)
+static float s_fVehicleStepLength;  // this frame's step
+static bool s_bVehicleStepsEnding;  // this frame is the last on the steps
+static UInt32 s_nVehicleStepFrames;  // the steps' own frame counter
+static CControllerState s_aVehicleStepPads[2];  // the pads at the last step
+static RwV2d s_vecVehicleStepMouse;  // the mouse moved since the last step
+
+static bool VehicleUsesFixedStep(CVehicle *pVehicle)  // the fix's own
+{
+    switch (pVehicle->GetVehicleType())
+    {
+    case VEHICLE_TYPE_CAR:
+    case VEHICLE_TYPE_MONSTERTRUCK:
+    case VEHICLE_TYPE_QUADBIKE:
+    case VEHICLE_TYPE_BIKE:
+    case VEHICLE_TYPE_BMX:
+    case VEHICLE_TYPE_TRAILER:
+        break;
+    default:
+        return false;
+    }
+    return pVehicle->m_pAttachToEntity == NULL && !CVehicleRecording::IsPlaybackGoingOnForCar(pVehicle);
+}
+
+// the fix's own: pEntity's state when it's a vehicle on the steps this frame, else NULL
+static CVehicleStepState *GetVehicleStepState(CEntity *pEntity)
+{
+    if (!s_bVehicleFixedSteps || pEntity->GetType() != ENTITY_TYPE_VEHICLE)
+        return NULL;
+    Int32 index = CPools::GetVehiclePool().GetJustIndex_NoFreeAssert((CVehicle *)pEntity);
+    if (index < 0 || index >= s_nVehicleSteps)
+        return NULL;
+    CVehicleStepState &state = s_aVehicleSteps[index];
+    if (state.pVehicle != pEntity || state.frame != CTimer::m_FrameCounter + 1)
+        return NULL;
+    return &state;
+}
+
+// the fix's own: whether pEntity's ProcessControl, ProcessCollision and ProcessShift are skipped this frame
+static bool VehicleSkipsThisFrame(CEntity *pEntity)
+{
+    return !s_bVehicleStepThisFrame && GetVehicleStepState(pEntity) != NULL;
+}
+
+// the fix's own: for a vehicle's step, the step's time step, and for its ProcessControl the pads and mouse since the
+// last step; all put back when it goes out of scope
+class CVehicleStepScope
+{
+    bool m_bActive, m_bInput;
+    float m_fTimeStep;
+    UInt32 m_nFrameCounter;
+    CControllerState m_aOldPads[2];
+    RwV2d m_vecMouse;
+
+public:
+    CVehicleStepScope(CEntity *pEntity, bool bInput)
+    {
+        m_bActive = s_bVehicleStepThisFrame && GetVehicleStepState(pEntity) != NULL;
+        m_bInput = m_bActive && bInput;
+        if (!m_bActive)
+            return;
+        m_fTimeStep = CTimer::GetTimeStep();
+        CTimer::SetTimeStep(s_fVehicleStepLength);
+        m_nFrameCounter = CTimer::m_FrameCounter;
+        CTimer::m_FrameCounter = s_nVehicleStepFrames;
+        if (m_bInput)
+        {
+            for (Int32 i = 0; i < 2; i++)
+            {
+                m_aOldPads[i] = CPad::GetPad(i)->OldState;
+                CPad::GetPad(i)->OldState = s_aVehicleStepPads[i];
+            }
+            m_vecMouse = CPad::NewMouseControllerState.m_AmountMoved;
+            CPad::NewMouseControllerState.m_AmountMoved = s_vecVehicleStepMouse;
+        }
+    }
+    ~CVehicleStepScope()
+    {
+        if (!m_bActive)
+            return;
+        CTimer::SetTimeStep(m_fTimeStep);
+        CTimer::m_FrameCounter = m_nFrameCounter;
+        if (m_bInput)
+        {
+            for (Int32 i = 0; i < 2; i++)
+                CPad::GetPad(i)->OldState = m_aOldPads[i];
+            CPad::NewMouseControllerState.m_AmountMoved = m_vecMouse;
+        }
+    }
+};
+
+// the fix's own, before the entities' ProcessControl: whether the steps are on and one runs this frame, and each
+// managed vehicle's physics pose put back for it
+static void BeginVehicleSteps()
+{
+    float timeStep = CTimer::GetTimeStep();
+    bool bWasOn = s_bVehicleFixedSteps;
+    bool bOn = bWasOn;
+
+    if (CTimer::m_UserPause || CTimer::m_CodePause || CReplay::Mode == REPLAY_MODE_PLAYBACK)
+        bOn = false;
+    else if (timeStep < VEHICLE_FIXED_STEP_START)
+        bOn = true;
+    else if (timeStep >= VEHICLE_FIXED_STEP_STOP)
+        bOn = false;
+
+    if (!bOn && !bWasOn)
+    {
+        s_bVehicleStepThisFrame = false;
+        return;
+    }
+
+    if (!bWasOn)
+    {
+        s_bVehicleFixedSteps = true;
+        s_fVehicleStepTime = 0.0f;
+        s_nVehicleStepFrames = CTimer::m_FrameCounter;
+        for (Int32 i = 0; i < 2; i++)
+            s_aVehicleStepPads[i] = CPad::GetPad(i)->OldState;
+        s_vecVehicleStepMouse.x = s_vecVehicleStepMouse.y = 0.0f;
+    }
+    s_vecVehicleStepMouse.x += CPad::NewMouseControllerState.m_AmountMoved.x;
+    s_vecVehicleStepMouse.y += CPad::NewMouseControllerState.m_AmountMoved.y;
+
+    s_bVehicleStepsEnding = !bOn;
+    if (s_bVehicleStepsEnding)
+    {
+        // the last frame on the steps: one of this frame's time step less what the vehicles are ahead by, after
+        // which they're shown where it puts them and PC's path takes over
+        s_bVehicleStepThisFrame = true;
+        s_fVehicleStepLength = CMaths::Max(timeStep + s_fVehicleStepTime, TIMER_LEAST_TIME_STEP);
+        s_fVehicleStepTime = 0.0f;
+    }
+    else
+    {
+        s_fVehicleStepTime += timeStep;
+        s_bVehicleStepThisFrame = s_fVehicleStepTime > 0.0f;
+        if (s_bVehicleStepThisFrame)
+        {
+            s_fVehicleStepTime -= VEHICLE_FIXED_STEP;
+            s_fVehicleStepLength = VEHICLE_FIXED_STEP;
+            s_nVehicleStepFrames++;
+        }
+    }
+
+    CVehiclePool &pool = CPools::GetVehiclePool();
+    if (s_nVehicleSteps < pool.GetSize())
+    {
+        delete[] s_aVehicleSteps;
+        s_nVehicleSteps = pool.GetSize();
+        s_aVehicleSteps = new CVehicleStepState[s_nVehicleSteps];
+        for (Int32 i = 0; i < s_nVehicleSteps; i++)
+            s_aVehicleSteps[i].pVehicle = NULL, s_aVehicleSteps[i].frame = 0;
+    }
+    for (Int32 i = 0; i < s_nVehicleSteps; i++)
+    {
+        CVehicleStepState &state = s_aVehicleSteps[i];
+        CVehicle *pVehicle = i < pool.GetSize() ? pool.GetSlot(i) : NULL;
+        if (pVehicle == NULL || !VehicleUsesFixedStep(pVehicle))
+        {
+            state.pVehicle = NULL;
+            state.frame = 0;
+            continue;
+        }
+        CMatrix &matrix = pVehicle->GetMatrix();
+        if (state.pVehicle != pVehicle || state.frame != CTimer::m_FrameCounter || !state.shown.Same(matrix))
+        {
+            // new to the steps, or moved by something else since it was shown: it starts from where it is
+            state.pVehicle = pVehicle;
+            state.before.Get(matrix);
+            state.after = state.before;
+            state.shown = state.before;
+        }
+        else if (s_bVehicleStepThisFrame && !state.after.Same(matrix))
+        {
+            state.after.Set(matrix);
+            pVehicle->UpdateRwMatrix();
+            pVehicle->UpdateRwFrame();
+            pVehicle->RemoveAndAdd();
+        }
+        state.frame = CTimer::m_FrameCounter + 1;
+        if (!s_bVehicleStepThisFrame)
+            pVehicle->SetIsInSafePosition(true);
+    }
+}
+
+// the fix's own, after the collision passes: each managed vehicle shown at the game clock's point of its last step
+static void EndVehicleSteps()
+{
+    if (!s_bVehicleFixedSteps)
+        return;
+
+    float blend = (s_fVehicleStepTime + VEHICLE_FIXED_STEP) / VEHICLE_FIXED_STEP;
+    for (Int32 i = 0; i < s_nVehicleSteps; i++)
+    {
+        CVehicleStepState &state = s_aVehicleSteps[i];
+        CVehicle *pVehicle = state.pVehicle;
+        if (pVehicle == NULL || state.frame != CTimer::m_FrameCounter + 1 ||
+            CPools::GetVehiclePool().GetSlot(i) != pVehicle)
+        {
+            state.pVehicle = NULL;
+            state.frame = 0;
+            continue;
+        }
+        CMatrix &matrix = pVehicle->GetMatrix();
+        if (s_bVehicleStepThisFrame)
+        {
+            state.before = state.after;
+            state.after.Get(matrix);
+        }
+        if (blend >= 1.0f || (state.before.pos - state.after.pos).MagnitudeSqr() > 25.0f)
+            state.after.Set(matrix);  // a jump of more than 5 m in a step is a teleport: no blend
+        else
+        {
+            matrix.GetRight() = state.before.right + (state.after.right - state.before.right) * blend;
+            matrix.GetForward() = state.before.forward + (state.after.forward - state.before.forward) * blend;
+            matrix.GetUp() = state.before.up + (state.after.up - state.before.up) * blend;
+            matrix.GetTranslate() = state.before.pos + (state.after.pos - state.before.pos) * blend;
+            matrix.Reorthogonalise();
+        }
+        state.shown.Get(matrix);
+        pVehicle->UpdateRwMatrix();
+        pVehicle->UpdateRwFrame();
+        pVehicle->RemoveAndAdd();
+    }
+
+    if (s_bVehicleStepThisFrame)
+    {
+        for (Int32 i = 0; i < 2; i++)
+            s_aVehicleStepPads[i] = CPad::GetPad(i)->NewState;
+        s_vecVehicleStepMouse.x = s_vecVehicleStepMouse.y = 0.0f;
+    }
+    if (s_bVehicleStepsEnding)
+    {
+        s_bVehicleFixedSteps = false;
+        s_bVehicleStepThisFrame = false;
+        for (Int32 i = 0; i < s_nVehicleSteps; i++)
+            s_aVehicleSteps[i].pVehicle = NULL, s_aVehicleSteps[i].frame = 0;
+    }
+}
+
 void CWorld::Process()
 {
     CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
@@ -1735,6 +2041,8 @@ void CWorld::Process()
         return;
     }
 
+    BeginVehicleSteps();
+
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
@@ -1755,8 +2063,9 @@ void CWorld::Process()
         {
             RemoveEntityInsteadOfProcessingIt(pEntity);
         }
-        else
+        else if (!VehicleSkipsThisFrame(pEntity))
         {
+            CVehicleStepScope step(pEntity, true);
             pEntity->ProcessControl();
 
             if (pEntity->GetIsStatic())
@@ -1773,7 +2082,7 @@ void CWorld::Process()
         pEntity = (CEntity *)pNode->GetPtr();
         pNode = pNode->GetNextPtr();
 
-        if (pEntity->GetWasPostponed())
+        if (pEntity->GetWasPostponed() && !VehicleSkipsThisFrame(pEntity))
         {
             if (pEntity->m_nFlags.bRemoveFromWorld)
             {
@@ -1781,6 +2090,7 @@ void CWorld::Process()
             }
             else
             {
+                CVehicleStepScope step(pEntity, true);
                 pEntity->ProcessControl();
 
                 if (pEntity->GetIsStatic())
@@ -1814,8 +2124,9 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition())
+            if (!pEntity->GetIsInSafePosition() && !VehicleSkipsThisFrame(pEntity))
             {
+                CVehicleStepScope step(pEntity, false);
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1832,8 +2143,9 @@ void CWorld::Process()
                 pEntity = (CEntity *)pNode->GetPtr();
                 pNode = pNode->GetNextPtr();
 
-                if (!pEntity->GetIsInSafePosition())
+                if (!pEntity->GetIsInSafePosition() && !VehicleSkipsThisFrame(pEntity))
                 {
+                    CVehicleStepScope step(pEntity, false);
                     pEntity->ProcessCollision();
                     pEntity->UpdateRwMatrix();
                     pEntity->UpdateRwFrame();
@@ -1847,8 +2159,9 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition())
+            if (!pEntity->GetIsInSafePosition() && !VehicleSkipsThisFrame(pEntity))
             {
+                CVehicleStepScope step(pEntity, false);
                 pEntity->SetIsStuck(true);
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
@@ -1869,8 +2182,9 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition())
+            if (!pEntity->GetIsInSafePosition() && !VehicleSkipsThisFrame(pEntity))
             {
+                CVehicleStepScope step(pEntity, false);
                 pEntity->ProcessShift();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1888,8 +2202,9 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition())
+            if (!pEntity->GetIsInSafePosition() && !VehicleSkipsThisFrame(pEntity))
             {
+                CVehicleStepScope step(pEntity, false);
                 pEntity->ProcessShift();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1927,6 +2242,8 @@ void CWorld::Process()
     }
 
     g_LoadMonitor.EndTimer(eCollision);
+
+    EndVehicleSteps();
 
     CVehicleRecording::SaveOrRetrieveDataForThisFrame();
 
