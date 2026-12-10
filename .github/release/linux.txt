@@ -23,10 +23,9 @@ User Tracks, the gallery and settings.ini go in ~/.local/share/gtasa-pc ($XDG_DA
 PC's saves load as they are. The renderer (OpenGL ES 2 or Vulkan) is chosen in the selection window
 at every start. It has the fixes of PC's own bugs.
 
-Languages: English and Spanish come with the US release (text/american.gxt and spanish.gxt). For
-French, German and Italian, copy french.gxt, german.gxt and italian.gxt from a European copy's text
-folder into your game's text folder: Options > Language then lists every language whose file is
-there, and the locale (LANG) picks its language at the first start when its file is there (else English).
+Languages: the archive's text folder has all five of PC's (american, french, german, italian and
+spanish .gxt, built from sa_data_files with their fixes and new texts; see data/README-data-files.txt):
+copy it over your game's, and Options > Language then lists every language whose file is there, and the locale (LANG) picks its language at the first start when its file is there (else English).
 The game asks for movies/GTAtitlesGER.mpg on a French or German locale: it plays it when
 it's there (from a European copy), else the US GTAtitles.mpg.
 
