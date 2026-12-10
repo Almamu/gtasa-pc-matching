@@ -1012,6 +1012,15 @@ void CReplay::StreamAllNecessaryCarsAndPeds()
                 case REPLAY_PACKET_NEW_PED:
                     CStreaming::RequestModel(((CPacketNewPed *)&pBuffer[Offset])->field_2, 0);
                     break;
+                // (fix, #4427) PC requested only the three packets above, so a replay loaded from replay.rep showed its
+                // BMXs, helis, planes and trains only once playback had asked for their models and they had streamed
+                // in, a second or two late (PlayBackThisFrameInterpolation skips a packet whose model isn't loaded)
+                case REPLAY_PACKET_BMX:
+                case REPLAY_PACKET_HELI:
+                case REPLAY_PACKET_PLANE:
+                case REPLAY_PACKET_TRAIN:
+                    CStreaming::RequestModel(((CPacketVehicleUpdate *)&pBuffer[Offset])->field_1a, 0);
+                    break;
                 }
                 Offset += FindSizeOfPacket(pBuffer[Offset]);
             }
