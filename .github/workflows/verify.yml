@@ -101,6 +101,14 @@ jobs:
             echo "::error::port/linux/tools/scene-hook.patch no longer applies: in a scratch tree, git apply --reject it, add the rejected hunks by hand (same variables, same effect) and write it again with git diff (docs/linux-port.md, the scene hook)"
             exit 1
           fi
+          # applying isn't enough: $GTASA_SCENE_NOINTRO answers CLoadingScreen::SkipIntroSetting, so both start-ups
+          # must still ask it (#4427, hookD: a hook on a state no start-up went through applied and did nothing)
+          for f in src/Game/win/osw.cpp port/linux/platform/osw_linux.cpp; do
+            if ! grep -q 'CLoadingScreen::SkipIntroSetting()' "$f"; then
+              echo "::error::$f no longer asks CLoadingScreen::SkipIntroSetting() at start-up, where scene-hook.patch's \$GTASA_SCENE_NOINTRO answers: move that hook to what the start-up asks now (docs/linux-port.md, the scene hook)"
+              exit 1
+            fi
+          done
 
   # the Windows exes' renderer sources that are committed rather than made at build time (port/windows/renderer):
   # what tools/windowsrender.py writes, and the Vulkan renderer's SPIR-V table, tools/vkspirv.py's (glslc, which Visual
