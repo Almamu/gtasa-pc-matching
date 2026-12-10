@@ -36,6 +36,22 @@ CSprite2d::~CSprite2d()
 float CSprite2d::ms_fScreenXScale = 1.0f;
 float CSprite2d::ms_fScreenXOffset = 0.0f;
 
+void CSprite2d::BeginCentred43()
+{
+    const float scale = CDraw::GetWideScreenScale();
+    if (scale > 1.0f)
+    {
+        ms_fScreenXScale = 1.0f / scale;
+        ms_fScreenXOffset = RsGlobal.screenWidth * (1.0f - 1.0f / scale) * 0.5f;
+    }
+}
+
+void CSprite2d::EndCentred43()
+{
+    ms_fScreenXScale = 1.0f;
+    ms_fScreenXOffset = 0.0f;
+}
+
 void CSprite2d::Delete()
 {
     if (mpTexture)

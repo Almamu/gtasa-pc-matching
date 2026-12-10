@@ -1347,10 +1347,20 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
                 break;
 
             case WINDOW_SOLID_COLOUR:
-                CSprite2d::DrawRect(CRect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
-                                          IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY),
-                                    IntroRectangles[loop].ScriptRectColour);
+            {
+                // Widescreen (#5554): the HUD draws these inside its 4:3 transform; a rectangle across the whole
+                // 640 x 448 screen (a script's cover) still covers the whole screen
+                CRect rect(IntroRectangles[loop].ScriptRectMinX, IntroRectangles[loop].ScriptRectMinY,
+                           IntroRectangles[loop].ScriptRectMaxX, IntroRectangles[loop].ScriptRectMaxY);
+                if (CMaths::Min(rect.left, rect.right) <= 0.0f &&
+                    CMaths::Max(rect.left, rect.right) >= RsGlobal.screenWidth)
+                {
+                    rect.left = CSprite2d::UnmapScreenX(rect.left);
+                    rect.right = CSprite2d::UnmapScreenX(rect.right);
+                }
+                CSprite2d::DrawRect(rect, IntroRectangles[loop].ScriptRectColour);
                 break;
+            }
 
             case WINDOW_SPRITE_NO_ROTATION:
                 ScriptSprites[IntroRectangles[loop].ScriptSpriteIndex].Draw(
