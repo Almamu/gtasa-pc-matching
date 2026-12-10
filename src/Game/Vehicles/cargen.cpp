@@ -216,6 +216,14 @@ void CCarGenerator::DoInternalProcessing()
     if (CarModelToUse == MODEL_HOTDOG && VisibleModel == MODEL_HOTDOG && !CStreaming::HasModelLoaded(MODEL_BMOCHIL))
         return;
 
+    // A fix of PC's own (#4427, fixB): PC made the vehicle below with no free slot test. With all 110 of the vehicle
+    // pool's slots in use, CPool::New gives NULL, and the generator used the vehicle it didn't get: a crash, on PC as on
+    // the ports (soakC reached it with the pool full of left and mission vehicles). The generator now waits as it does
+    // for its model above, its count and next time left as they are, so it makes its car on a later pass once a slot
+    // is free: a mission's generator still makes the cars it was switched on for
+    if (CPools::GetVehiclePool().GetNoOfFreeSpaces() == 0)
+        return;
+
     if (CModelInfo::IsBoatModel(CarModelToUse) || CarModelToUse == MODEL_SKIMMER || CarModelToUse == MODEL_SEASPAR || CarModelToUse == MODEL_LEVIATHN)
     {
         switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(CarModelToUse))->GetVehicleClass())
