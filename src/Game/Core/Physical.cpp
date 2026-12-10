@@ -124,6 +124,12 @@ CPhysical::CPhysical()
     SetUsesCollision(true);
 
     m_fPrevDistFromCam = 100.0f;
+    // A fix of PC's own (#4427, msanA): PC left m_LastCollisionTime as the pool slot held it until the entity's first
+    // collision (AddCollisionRecord): 0 in a slot never used, the previous car's or ped's last collision in a reused
+    // one. A car made within 0.5 s of that collision took it for its own: CCarAI::UpdateCarAI didn't renew its
+    // LastTimeNotStuck, the start of its stuck time (CARAI_STUCK_TIME), and a car tipped over within 1 s was "just
+    // crashed" to CanPedJumpOutCar. It starts at 0, "no collision", a new slot's value
+    m_LastCollisionTime = 0;
 
     m_vecCOM = CVector(0.0f, 0.0f, 0.0f);
     m_nPhysicalFlags.bExtraHeavy = false;
