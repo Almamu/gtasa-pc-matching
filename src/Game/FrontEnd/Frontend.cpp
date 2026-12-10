@@ -2149,14 +2149,35 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
     }
 }
 
-// PC only: Android's is empty
+// The pad's Start button just pressed, for SwitchMenuOnAndOff (#5547): PC opens and closes the menu only on the
+// keyboard's Escape, so a player with only a pad couldn't pause (a PlayStation 2's Start pauses, and PC's menus take
+// the pad once open). Start is JOY12, as PC's UpdateJoyInConfigMenus_ButtonDown names it and as the Linux and macOS
+// ports give a game controller's Start; PC binds nothing to it. A player who binds an action to JOY12 in the controls
+// menu keeps it as that action only
+static bool PadStartJustDown()
+{
+    const int start = JOYBUTTON_TWELVE - 1;
+    if (!(ControlsManager.m_NewJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN) ||
+        (ControlsManager.m_OldJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN))
+        return false;
+    for (int action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++)
+    {
+        if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)action, JOY_STICK) ==
+            JOYBUTTON_TWELVE)
+            return false;
+    }
+    return true;
+}
+
+// PC only: Android's is empty. PC's test is the keyboard's Escape alone; the pad's Start works as it does (#5547)
 void CMenuManager::SwitchMenuOnAndOff()
 {
     static UInt16 SavedDisablePlayerControls;
 
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
           CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
-         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
+         (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() || PadStartJustDown()) &&
+         CReplay::Mode != REPLAY_MODE_PLAYBACK &&
          (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
     {
