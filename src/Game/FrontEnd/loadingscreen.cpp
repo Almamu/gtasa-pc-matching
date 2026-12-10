@@ -523,6 +523,16 @@ void CLoadingScreen::DoPCTitleFadeOut()
 
     m_bFadeInNextSplashFromBlack = true;
     m_bTitleSkipped = false;
+
+    // A fix (#5617): the title's time counts as passed once it has faded out, so a game's load starts on a loading
+    // screen. PC's NewChunkLoaded keeps the title (m_aSplashes[0]) up until LOADING_FIRST_SPLASH_TIME (5.5 s) has
+    // passed since Init, before the start-up's load, and only then moves to loadscs.txd's splashes. On PC that time had
+    // always gone by the game's load: the title's fade in, the start-up's load, its 250 frames of hold and fade out
+    // (about 4 s at 60 Hz) and the menu. The title skipped (#5539), or a fast refresh (the hold and fades are counted in
+    // frames), reaches the game's load sooner, and a load shorter than what's left drew the title all through it, with
+    // no loading screen or bar. Its last change then faded the title in again, as m_bFadeInNextSplashFromBlack was
+    // still set from here, and it stayed on screen until the game's first frame
+    m_timeSinceLastScreen = GetClockTime(true) - LOADING_FIRST_SPLASH_TIME;
 }
 
 void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
