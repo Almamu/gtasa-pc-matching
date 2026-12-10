@@ -222,8 +222,13 @@ elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(gtasa_port_flags INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-Wno-template-body>)
   endif()
 endif()
-# printf of a string variable (PedAttractor.cpp, PedIntelligence.cpp) is the game's text; distributions that harden
-# with -Werror=format-security would refuse it
+# a printf- or scanf-family call's arguments checked against its format (#4427, scanA: the game's calls have no size
+# mismatch left), a warning only: clang checks them anyway, gcc only with -Wall. nixpkgs' clang wrapper hides the
+# printf family's from it (_FORTIFY_SOURCE's inlines carry no format attribute under clang): a scan for them sets
+# NIX_HARDENING_ENABLE without fortify and fortify3
+target_compile_options(gtasa_port_flags INTERFACE -Wformat)
+# printf of a string variable (PedIntelligence.cpp's decision maker names) is the game's text; distributions that
+# harden with -Werror=format-security would refuse it
 target_compile_options(gtasa_port_flags INTERFACE -Wno-format-security)
 target_include_directories(gtasa_port_flags INTERFACE ${ROOT}/src)
 target_include_directories(gtasa_port_flags SYSTEM INTERFACE ${GTASA_RW_INCLUDE})
