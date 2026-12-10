@@ -66,7 +66,10 @@ too: the matching decompilation's history is there).
 A pull request that adds or changes a fix also updates the wiki's
 [Fixes](https://github.com/Almamu/sa_modern/wiki/Fixes) (a bug of PC's own) or
 [Port fixes](https://github.com/Almamu/sa_modern/wiki/Port-fixes) (a port behaving like PC) page: the symptom, the
-cause, the fix, where it is, the pull request and issue, and how it was checked.
+cause, the fix, where it is, the pull request and issue, and how it was checked. Both are indexes now: add the entry to
+the section page it belongs to (e.g. Fixes-Visuals, Fixes-Timing-Vehicles, Port-fixes-Rendering) and update the index's
+count. Visible changes also carry before/after screenshots or a short video (labelled BEFORE / AFTER) in the issue, the
+pull request and the entry; host them in the wiki repository's `images/` folder.
 
 [tools/README.md](tools/README.md) says what each tool is for. The build's own are its first group, which
 `tools/check-build-tools.py` keeps from importing or running the others: run it if you add a tool or change what one
