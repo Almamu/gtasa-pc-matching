@@ -1282,10 +1282,13 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   frame's motion, and sdl2-compat's integer mouse mode keeps fractions of a count (a touchpad's, 0.25 or 0.3 an
   event) until they make a whole one, so nothing is lost or rounded away. Each count turns the camera by PC's fixed
   step, the same at every frame rate: 2.5 × FOV / 80 × the menu's Mouse Sensitivity across (0.0055 rad, 0.31°, on
-  foot at the default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
-  as one step of that size (15 pixels on a 4K screen). The menu's slider has 16 places 2^(1/3) apart, down to a
-  sixteenth of the default (#5525: PC's went down in 15 equal steps to an eighth): three places down halve the step,
-  and with the mouse's DPI doubled to match, the turn per inch is the same in steps half as large.
+  foot at PC's default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
+  as one step of that size (15 pixels on a 4K screen). So the default is now a quarter of PC's, 0.000625 (0.078° a
+  count, 3.75 pixels at 4K; #5525), for settings made fresh: a gta_sa.set keeps its own speed, PC's default included,
+  until the slider is moved or the controls screen's defaults are restored. The menu's slider has 16 places 2^(1/3)
+  apart (#5525: PC's went down in 15 equal steps to an eighth of its default), from 0.02° a count up to PC's highest,
+  0.63°: the default is place 6, PC's default place 12 (six places up). Three places down halve the step, and with
+  the mouse's DPI doubled to match, the turn per inch is the same in steps half as large.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
