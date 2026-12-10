@@ -1514,6 +1514,14 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     m_HornVolume = AE_VOLUME_SILENT;
     m_SirenSoundPtr = NULL;
     m_FastSirenSoundPtr = NULL;
+    // A fix of PC's own (#4427, msanA): PC left the horn's and sirens' last-frame states as the vehicle pool slot held
+    // them: off in a slot never used, the previous vehicle's in a reused one. PlayHornOrSiren starts a sound only when
+    // its state turns on, so a police car made with its siren on in the slot of one whose siren was on when it went
+    // had a silent siren until it was switched off and on, and a horn or a bike's bell held in such a slot didn't
+    // sound. They start off, a new slot's state, as the sounds above start as none
+    m_bHornOn = FALSE;
+    m_bSirenOn = FALSE;
+    m_bFastSirenOn = FALSE;
 
     m_CurrentDummyEngineVolume = AE_VOLUME_SILENT;
     m_CurrentDummyEngineFrequency = -1.0f;
