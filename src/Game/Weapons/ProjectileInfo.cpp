@@ -555,7 +555,8 @@ void CProjectileInfo::Update()
                     // A fix of PC's own frame-rate dependence (#4956): a rocket's trail, one particle a metre of this
                     // frame's flight and at least one a frame in PC, is PC's count for a 25 fps frame's flight here,
                     // shared out by the game clock (fx.h)
-                    int32 numParticles = FxParticlesThisFrameAlong(ROCKET_TRAIL_PARTICLES_PER_METRE, pProj->m_vecMoveSpeed, pProj);
+                    int32 numParticles = FxParticlesThisFrameAlong(ROCKET_TRAIL_PARTICLES_PER_METRE,
+                                                                   pProj->m_vecMoveSpeed, pProj->RandomSeed);
 
                     for (int32 i = 0; i < numParticles; i++)
                     {
