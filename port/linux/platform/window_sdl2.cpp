@@ -1274,6 +1274,7 @@ bool PortPadGetInfo(int index, PortPadInfo *info)
         info->axes = 1u << PORT_PAD_AXIS_X | 1u << PORT_PAD_AXIS_Y | 1u << PORT_PAD_AXIS_Z | 1u << PORT_PAD_AXIS_RZ;
         info->buttons = NUM_CONTROLLER_BUTTONS;
         info->povs = 0;
+        info->gameController = true;
     } else {
         int axes = SDL_JoystickNumAxes(pad.joystick);
         for (int i = 0; i < axes && i < PORT_PAD_AXES; i++)

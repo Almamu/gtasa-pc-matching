@@ -1318,7 +1318,10 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   keyboard's Escape; `CMenuManager::SwitchMenuOnAndOff` takes pad 0's JOY12 (Start) just pressed as Escape too, unless
   the player bound an action to JOY12 in the controls menu. Not on Windows, where PC's DirectInput gives the driver's
   numbers and JOY12 is seldom Start (R3 on a DualShock 4, a DualSense and most PlayStation 2 USB adapters; an Xbox pad
-  has no JOY12): Windows keeps PC's Escape alone.
+  has no JOY12): Windows keeps PC's Escape alone. Nor for a joystick SDL has no game controller mapping for (a wheel, a
+  flight or arcade stick, given with SDL's own button numbers, where JOY12 is just its twelfth button): the port's
+  DirectInput gives a game controller the gamepad type (`DI8DEVTYPE_GAMEPAD`) and any other joystick a joystick's, and
+  only a gamepad's Start opens the menu (#4427, rev4).
 - **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
   only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
   Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the
