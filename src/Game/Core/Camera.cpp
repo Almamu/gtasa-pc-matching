@@ -4927,8 +4927,9 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
 
     fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
-    // the crosshair's place across the screen, whose half width is 4:3's times the Hor+ scale (#5554)
-    float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult * CDraw::GetWideScreenScale();
+    // the crosshair's place across the screen: the HUD draws it on its 4:3 screen in the middle (#5554), so its
+    // offset is a fraction of 4:3's half width, as on PC, whatever the Hor+ view's width
+    float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult;
 
     fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
     float fUpMult = fScreenPosMult * (1.0f / CDraw::GetAspectRatio()) * CMaths::Tan(fScreenAngle);
@@ -11068,7 +11069,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
         // sum further down: 14 bytes off from +ee4
         fScreenAngle = (PI / 180.0f) * (FOV * 0.5f);
         fScreenPosMult = (CCamera::m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
-        fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult * CDraw::GetWideScreenScale());
+        // the crosshair is on the HUD's 4:3 screen in the middle (#5554): a fraction of 4:3's half width, as on PC
+        fAimAngleBeta = CMaths::ATan(CMaths::Tan(fScreenAngle) * fScreenPosMult);
 
         fScreenPosMult = (0.5f - CCamera::m_f3rdPersonCHairMultY) * 2.0f;
         fAspectR = CDraw::GetAspectRatio();

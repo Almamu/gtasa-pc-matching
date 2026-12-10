@@ -222,6 +222,11 @@ void CSprite::RenderOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, fl
 {
     RwReal x[SPRITE_NUM_VERTICES], y[SPRITE_NUM_VERTICES], u[SPRITE_NUM_VERTICES], v[SPRITE_NUM_VERTICES];
 
+    // Widescreen (#5554): the HUD draws its weapon icon and the scopes with it, so it goes through CSprite2d's 2D
+    // transform as CSprite2d's own vertices do (1 and 0, nothing, outside Render2dStuff's HUD)
+    ScreenX = CSprite2d::ScreenX(ScreenX);
+    SizeX *= CSprite2d::ms_fScreenXScale;
+
     x[0] = ScreenX - SizeX;
     x[1] = ScreenX - SizeX;
     x[2] = ScreenX + SizeX;

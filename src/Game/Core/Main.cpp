@@ -711,11 +711,7 @@ void Render2dStuff()
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
-    CReplay::Display();
-
     CPopCycle::Display();
-
-    CPickups::RenderPickUpText();
 
     // the cutscene borders: PC left them out with its Widescreen row on, whose 16:9 world already looked letterboxed;
     // the Hor+ world (#5554) keeps 4:3's height, so they're always drawn
@@ -766,6 +762,15 @@ void Render2dStuff()
                             black);
     }
 
+    // Widescreen (#5554): the HUD and the rest of the 2D, laid out on PC's stretched 640 x 448 screen, are drawn as a
+    // 4:3 screen in the middle (CSprite2d's 2D transform), as the menus are. The cutscene borders and the scopes' black
+    // surround above cover the screen. Inside it, the scripts' full-screen rectangles
+    // (CTheScripts::DrawScriptSpritesAndRectangles), the video and lift cameras' overlays and the camera's flash
+    // (CSpecialFX::Render2DFXs) still do
+    CSprite2d::BeginCentred43();
+
+    CReplay::Display();
+
     AudioEngine.DisplayRadioStationName();
 
     CHud::Draw();
@@ -775,6 +780,13 @@ void Render2dStuff()
     CMessages::Display(true);
     CDarkel::DrawMessages();
     CGarages::PrintMessages();
+    RenderFontBuffer();
+
+    CSprite2d::EndCentred43();
+
+    // the pickups' text is placed on the 3D picture, which fills the screen, so it's drawn outside the transform. PC
+    // printed it first, under the rest of this function's text, all drawn here at the end; it's now over that text
+    CPickups::RenderPickUpText();
     RenderFontBuffer();
 }
 
@@ -787,18 +799,14 @@ void drawMenu()
         // CMenuManager::UserInput). Its text is drawn before the transform ends, so ahead of the fade
         const float scale = CDraw::GetWideScreenScale();
         if (scale > 1.0f)
-        {
             CSprite2d::DrawRect(CRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5),
                                 CRGBA(0, 0, 0, 255));
-            CSprite2d::ms_fScreenXScale = 1.0f / scale;
-            CSprite2d::ms_fScreenXOffset = RsGlobal.screenWidth * (1.0f - 1.0f / scale) * 0.5f;
-        }
+        CSprite2d::BeginCentred43();
         FrontEndMenuManager.DrawFrontEnd();
         if (scale > 1.0f)
         {
             RenderFontBuffer();
-            CSprite2d::ms_fScreenXScale = 1.0f;
-            CSprite2d::ms_fScreenXOffset = 0.0f;
+            CSprite2d::EndCentred43();
             // what the menus draw past the stretched screen's edges (the map screen's sea beyond its window) lands at
             // the sides now: they're black again
             const float side = RsGlobal.screenWidth * (1.0f - 1.0f / scale) * 0.5f;
@@ -812,10 +820,13 @@ void drawMenu()
 
 void Render2dStuffAfterFade()
 {
+    // Widescreen (#5554): drawn as a 4:3 screen in the middle, as Render2dStuff's HUD
+    CSprite2d::BeginCentred43();
     CHud::DrawAfterFade();
 
     CMessages::Display(false);
     RenderFontBuffer();
+    CSprite2d::EndCentred43();
     CCredits::Render();
 }
 

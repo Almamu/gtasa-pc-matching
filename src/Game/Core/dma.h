@@ -90,12 +90,14 @@ inline Int64 ClFtol(float f)
 #define DEFAULT_SCREEN_HEIGHT 480
 #define DEFAULT_HUD_WIDTH 640.0f
 #define DEFAULT_HUD_HEIGHT 448.0f
-// Widescreen (#5554, always on): the 640 x 448 screen keeps 4:3's proportions on a wider one,
-// so HUD_MULT_X is the height's scale times 448/480 (a 4:3 screen as high as this one) and every size and place that
-// goes through it keeps its shape; a place from the left edge stays by the left edge (HUD_X), one from the right by the
-// right (HUD_RIGHT_X), and HUD_CENTER_X places one about the middle. On a screen no wider than 4:3 it's PC's
-// stretch. HUD_STRETCH_X is PC's stretch always, for what spans the whole screen
-float HudWideScreenScale();  // Draw.cpp: the screen's width over a 4:3 one's, at least 1
+// Widescreen (#5554, always on): the front end, the HUD and the in-game 2D, and the loading screens are laid out on
+// PC's stretched 640 x 448 screen and drawn as a 4:3 screen in the middle of a wider one by CSprite2d's 2D transform
+// (BeginCentred43: drawMenu, Render2dStuff, Render2dStuffAfterFade, the loading screens). While it's on,
+// HudWideScreenScale is 1 and every macro here is PC's. Outside it, HUD_MULT_X is the height's scale times 448/480 (a
+// 4:3 screen as high as this one), so what's drawn on the 3D picture (the lock-on marker, the lens flares, the
+// pickups' text) keeps its shape. HUD_STRETCH_X is PC's stretch always: the scripts' commands, run outside the
+// transform, place their rectangles, windows and menus with it for the HUD to draw inside it
+float HudWideScreenScale();  // Draw.cpp: the screen's width over a 4:3 one's, at least 1; 1 inside the 2D transform
 #define HUD_STRETCH_X ((float)RsGlobal.screenWidth / DEFAULT_HUD_WIDTH)
 #define HUD_MULT_X ((float)RsGlobal.screenWidth / DEFAULT_HUD_WIDTH / HudWideScreenScale())
 #define HUD_MULT_Y ((float)RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT)
@@ -104,11 +106,6 @@ float HudWideScreenScale();  // Draw.cpp: the screen's width over a 4:3 one's, a
 #define HUD_X(x) (SCALE_HUD_X(x))
 #define HUD_Y(y) (SCALE_HUD_Y(y))
 #define HUD_RIGHT_X(x) (SCREEN_WIDTH - SCALE_HUD_X(x))
-#define HUD_CENTER_X(x) (SCREEN_WIDTH / 2 + SCALE_HUD_X((x) - DEFAULT_HUD_WIDTH / 2))
-// HUD_CENTER_EDGE_X: as HUD_CENTER_X, but an edge on or past the 640 x 448 screen's own stays on or past this one's, for
-// the scripts' rectangles and sprites: a panel keeps its shape about the middle, a full-screen cover still covers
-#define HUD_CENTER_EDGE_X(x) \
-    ((x) <= 0.0f || (x) >= DEFAULT_HUD_WIDTH ? (x) * HUD_STRETCH_X : HUD_CENTER_X(x))
 #define HUD_BOTTOM_Y(y) (SCREEN_HEIGHT - SCALE_HUD_Y(y))
 #define HUD_CENTER_Y(y) (RsGlobal.screenHeight / 2 - SCALE_HUD_Y(y))
 // the camera's view window and aspect ratio before the game's settings change them (CameraSize)

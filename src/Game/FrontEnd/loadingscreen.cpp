@@ -123,25 +123,25 @@ void CLoadingScreen::RenderSplash()
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
-    // Widescreen (#5554): the splashes are 4:3 art, drawn 4:3 in the middle with black at the sides
-    // (pillarboxed) instead of stretched; the fades from and to black still cover the screen. SplashRect is the art's
-    CRect SplashRect = ScreenRect;
-    if (HudWideScreenScale() > 1.0f)
+    // Widescreen (#5554): the splashes are 4:3 art, drawn as PC drew them on a 4:3 screen in the middle (CSprite2d's
+    // 2D transform, as the loading bar's) with black at the sides; the sides being black, a fade from or to black
+    // covers the middle only
+    if (CDraw::GetWideScreenScale() > 1.0f)
     {
-        SplashRect.left = HUD_CENTER_X(0.0f) - 5.0f;
-        SplashRect.right = HUD_CENTER_X(DEFAULT_HUD_WIDTH) + 5.0f;
         CSprite2d::DrawRect(ScreenRect, CRGBA(0, 0, 0, 255));
         RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
     }
+    CSprite2d::BeginCentred43();
 
     if (!m_bFading)
     {
         if (!m_bReadyToDelete)
-            m_aSplashes[m_currDisplayedSplash].Draw(SplashRect, ScreenColor);
+            m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
+        CSprite2d::EndCentred43();
         return;
     }
 
-    m_aSplashes[m_currDisplayedSplash].Draw(SplashRect, ScreenColor);
+    m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
 
     if (m_bFadeInNextSplashFromBlack || m_bFadeOutCurrSplashToBlack)
     {
@@ -157,8 +157,10 @@ void CLoadingScreen::RenderSplash()
     else
     {
         ScreenColor.alpha = 255 - m_FadeAlpha;
-        m_aSplashes[m_currDisplayedSplash - 1].Draw(SplashRect, ScreenColor);
+        m_aSplashes[m_currDisplayedSplash - 1].Draw(ScreenRect, ScreenColor);
     }
+
+    CSprite2d::EndCentred43();
 }
 
 // PC's took (use_splash_id, id): WinMain's legal screens set one of loadscs.txd's "eax" (0) or "nvidia" (1) textures in
@@ -294,19 +296,21 @@ void CLoadingScreen::RenderLoadingBar()
     BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
     BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
 
-    // on the splash's art, which is drawn 4:3 in the middle (#5554, RenderSplash)
-    float barXPos = HUD_CENTER_X(LOADING_BAR_X);
+    float barXPos = LOADING_BAR_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH));
     float barYPos =
         RsGlobal.screenHeight - LOADING_BAR_TOP_FROM_BOTTOM * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
-    int32 barWidth = SCALE_HUD_X(LOADING_BAR_WIDTH);
+    int32 barWidth = LOADING_BAR_WIDTH * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH));
     int32 barHeight = LOADING_BAR_HEIGHT * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
 
     BarColor.alpha = 255;
 
     if (!m_bLegalScreen && m_PercentLoaded > 0.0f && m_PercentLoaded < 100.0f)
     {
+        // on the splash's art, drawn as a 4:3 screen in the middle (#5554, RenderSplash)
+        CSprite2d::BeginCentred43();
         CSprite2d::DrawBarChart(barXPos, barYPos, barWidth, barHeight, m_PercentLoaded, 0, false, true, BarColor,
                                 CRGBA(0, 0, 0, 0));
+        CSprite2d::EndCentred43();
 
         if (m_TimeBarAppeared == 0.0f)
             m_TimeBarAppeared = GetClockTime(false);

@@ -262,6 +262,8 @@ void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
 
         CLoadingScreen::RenderSplash();
 
+        // Widescreen (#5554): the progress box is drawn on the splash, as a 4:3 screen in the middle
+        CSprite2d::BeginCentred43();
         CSprite2d::DrawRect(CRect(200.0f * HUD_STRETCH_X,
                                   240.0f * HUD_MULT_Y,
                                   440.0f * HUD_STRETCH_X,
@@ -294,6 +296,7 @@ void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
                            160.0f * HUD_MULT_Y, TheText.Get(pMsg));
 
         RenderFontBuffer();
+        CSprite2d::EndCentred43();
         DoRWStuffEndOfFrame();
     }
 }

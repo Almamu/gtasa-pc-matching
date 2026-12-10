@@ -1481,10 +1481,8 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
                 else
                     CFont::SetOrientation(FO_LEFT);
 
-                // the scripts' text lays out on a 4:3 screen, kept whole about the middle with the widescreen
-                // setting (#5554, HUD_CENTER_X); PC's places, from the right edge here and the left for the wrap, are
-                // the same when it stretches
-                CFont::SetWrapx(HUD_CENTER_X(CTheScripts::IntroTextLines[loop].ScriptTextWrapX));
+                CFont::SetWrapx(CTheScripts::IntroTextLines[loop].ScriptTextWrapX *
+                                HUD_MULT_X);
                 CFont::SetCentreSize(CTheScripts::IntroTextLines[loop].ScriptTextCentreSize *
                                      HUD_MULT_X);
                 CFont::SetBackground(CTheScripts::IntroTextLines[loop].ScriptTextBackgrnd, false);
@@ -1507,7 +1505,8 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
                 CMessages::InsertPlayerControlKeysInString(TempString);
 
                 CFont::PrintString(
-                    HUD_CENTER_X(CTheScripts::IntroTextLines[loop].ScriptTextAtX),
+                    RsGlobal.screenWidth - (DEFAULT_HUD_WIDTH - CTheScripts::IntroTextLines[loop].ScriptTextAtX) *
+                                               HUD_MULT_X,
                     RsGlobal.screenHeight - (DEFAULT_HUD_HEIGHT - CTheScripts::IntroTextLines[loop].ScriptTextAtY) *
                                                 HUD_MULT_Y,
                     TempString);
@@ -1549,8 +1548,7 @@ void CHud::DrawSubtitles()
 
             if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
-                // the 640 x 448 screen's width less the margin: PC's screen width less it when stretched, the 4:3
-                // line length on a wide screen (#5554)
+                // the 640 x 448 screen's width less the margin
                 CFont::SetCentreSize(SCALE_HUD_X(DEFAULT_HUD_WIDTH - HUD_SUBTITLE_CUTSCENE_MARGIN));
                 // the scale spelled out as Android's hud.cpp writes every screen scale (it has no SCALE_HUD_X/SCALE_HUD_Y):
                 // the macros' outer brackets would each add a scheduler node here (#2268)
@@ -1569,16 +1567,15 @@ void CHud::DrawSubtitles()
             CFont::SetScaleLang(SCALE_HUD_X(HUD_SUBTITLE_SCALE_X), SCALE_HUD_Y(HUD_SUBTITLE_SCALE_Y));
 
             // the subtitles' box, between HUD_SUBTITLE_LEFT and the right margin of the 640 x 448 screen, less the
-            // padding: on a wide screen (#5554) that 4:3 screen is the one about the middle (HUD_CENTER_X),
-            // so the lines keep their length; PC's, from the left and right edges, are the same when it stretches
-            const float boxLeft = HUD_CENTER_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING);
+            // padding
+            const float boxLeft = HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING);
             const float boxWidth =
-                HUD_CENTER_X(DEFAULT_HUD_WIDTH - HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - boxLeft;
+                HUD_RIGHT_X(HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - boxLeft;
 
             if (CTheScripts::bUseMessageFormatting)
             {
                 CFont::SetCentreSize(CTheScripts::MessageWidth * HUD_MULT_X);
-                CFont::PrintString(HUD_CENTER_X(CTheScripts::MessageCentre),
+                CFont::PrintString(CTheScripts::MessageCentre * HUD_MULT_X,
                                    HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
             }
             else if (bDrawingVitalStats)

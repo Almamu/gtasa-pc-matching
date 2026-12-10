@@ -3470,8 +3470,11 @@ void CMenuManager::MessageScreen(const char *pMsg, bool bClearScreen, bool bLoad
     CRGBA ScreenColor(255, 255, 255, 255);
     if (bClearScreen)
         CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight), CRGBA(0, 0, 0, 255));
+    // Widescreen (#5554): the message's window is drawn as a 4:3 screen in the middle, as the menus are
+    CSprite2d::BeginCentred43();
     SmallMessageScreen(pMsg);
     RenderFontBuffer();
+    CSprite2d::EndCentred43();
 }
 
 // SCALE_HUD_X: libGTASA has the conversion, divide and multiply of each `10.0f` margin in
