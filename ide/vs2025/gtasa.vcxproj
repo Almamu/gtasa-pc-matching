@@ -552,6 +552,7 @@
     <ClCompile Include="..\..\src\Game\Weapons\WeaponInfo.cpp" />
     <ClCompile Include="..\..\src\Game\win\event.cpp">
     </ClCompile>
+    <ClCompile Include="..\..\src\Game\win\crashreport.cpp" />
     <ClCompile Include="..\..\src\Game\win\osw.cpp" />
     <ClCompile Include="..\..\src\Game\win\protCheck.cpp" />
   </ItemGroup>
@@ -949,6 +950,7 @@
     <ClInclude Include="..\..\src\Game\Weapons\Weapon.h" />
     <ClInclude Include="..\..\src\Game\Weapons\WeaponEffects.h" />
     <ClInclude Include="..\..\src\Game\Weapons\WeaponInfo.h" />
+    <ClInclude Include="..\..\src\Game\win\crashreport.h" />
     <ClInclude Include="..\..\src\Game\win\event.h" />
     <ClInclude Include="..\..\src\Game\win\GameState.h" />
     <ClInclude Include="..\..\src\Game\win\osw.h" />
