@@ -248,6 +248,9 @@ const char *PortWindowLastError();
 const char *PortRenderSelected();
 const char *PortRenderDescription();
 const char *PortRenderFailure();
+// what it can do of Display Setup's Smooth Gradients (#5614): "16-bit targets and dither" or "dither only (why)", ""
+// until its device is open
+const char *PortRenderSmoothGradients();
 
 // ---- start-up diagnostics (diagnostics.cpp, #4745) ----
 //

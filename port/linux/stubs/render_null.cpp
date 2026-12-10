@@ -99,6 +99,17 @@ const char *PortRenderDescription()
 #endif
 }
 
+// what the renderer can do of Display Setup's Smooth Gradients (#5614): "16-bit targets and dither", or "dither only
+// (why)"; "" until its device is open, and without the renderer
+const char *PortRenderSmoothGradients()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererSmoothGradientsSupport();
+#else
+    return "";
+#endif
+}
+
 const char *PortRenderFailure()
 {
 #ifdef GTASA_PORT_GLES2

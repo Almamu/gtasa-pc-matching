@@ -96,6 +96,16 @@ VkPipeline presentFxaaPipeline;  // the swap's pass with the port's FXAA, made w
 bool presentFxaaFailed;
 VKImage gammaImage;
 unsigned gammaSeen = ~0u;
+// Smooth Gradients (#5614, ../../../../glue/smooth_glsl.h): the device has R16G16B16A16_UNORM targets (and the counts
+// of samples their back buffer can have), the swap's pass with the ramp read at 16 bits and the dither (without and
+// with FXAA, made when first wanted) and its table, and what the swap does now: smooth, and 16-bit targets
+bool highPrecisionSupported;
+VkSampleCountFlags highPrecisionSampleCounts = VK_SAMPLE_COUNT_1_BIT;
+VkPipeline presentSmoothPipeline, presentSmoothFxaaPipeline;
+bool presentSmoothFailed, presentSmoothFxaaFailed;
+VKImage smoothImage;
+unsigned smoothSeen = ~0u;
+bool smooth, highPrecision;
 VkSampler nearestSampler, linearSampler;
 #if !defined(GTASA_VULKAN_SPIRV_TABLE)
 shaderc_compiler_t compiler;
@@ -258,16 +268,51 @@ VkSampler MakeSampler(VkFilter filter)
     return sampler;
 }
 
+// the count of samples the back buffer takes: PC's Antialiasing's, or with Smooth Gradients' 16-bit back buffer
+// (#5614) the largest it has that isn't more
+VkSampleCountFlagBits WantedSamples()
+{
+    unsigned samples = PortRendererSamples();
+    while (highPrecision && samples > 1 && !(highPrecisionSampleCounts & samples))
+        samples >>= 1;
+    return (VkSampleCountFlagBits)samples;
+}
+
+// Smooth Gradients (#5614): the row's state as the swap takes it (as the device opens, then at each present): its
+// pass, and the 16-bit targets where the device has them, the render targets' images made again when that changes
+// (the back buffer by MakeBackBuffer, after)
+void TakeSmoothGradients()
+{
+    bool wanted = PortRendererSmoothGradients();
+    bool wantedHigh = wanted && highPrecisionSupported;
+    if (wanted != smooth && trace)
+    {
+        if (!wanted)
+            fprintf(stderr, "renderer: smooth gradients off: 8-bit targets, no dither\n");
+        else if (wantedHigh)
+            fprintf(stderr, "renderer: smooth gradients on: 16-bit targets (R16G16B16A16_UNORM), the swap dithered\n");
+        else
+            fprintf(stderr, "renderer: smooth gradients on: dither only, no 16-bit targets\n");
+    }
+    smooth = wanted;
+    if (wantedHigh != highPrecision)
+    {
+        highPrecision = wantedHigh;
+        TargetsSetFormat(ColourFormat());
+    }
+}
+
 // the back buffer at the game's video mode: colour (sampled by the swap's pass, copied from by the camera's raster
 // copy and read back) and depth with stencil (PC's D24S8), with the samples PC's Antialiasing chose (the colour drawn
 // in backMultisampled then, backColor its resolve)
 void MakeBackBuffer()
 {
     unsigned width = OS_ScreenGetWidth(), height = OS_ScreenGetHeight();
-    VkSampleCountFlagBits samples = (VkSampleCountFlagBits)PortRendererSamples();
+    VkSampleCountFlagBits samples = WantedSamples();
     if (backColor.image)
     {
-        if (backColor.width == width && backColor.height == height && backSamples == samples)
+        if (backColor.width == width && backColor.height == height && backSamples == samples &&
+            backColor.format == ColourFormat())
             return;
         EndRendering();
         DestroyImage(backColor);
@@ -277,14 +322,14 @@ void MakeBackBuffer()
     }
     backSamples = samples;
     backUnresolved = false;
-    CreateImage(backColor, width, height, 1, VK_FORMAT_R8G8B8A8_UNORM,
+    CreateImage(backColor, width, height, 1, ColourFormat(),
                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                     VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                 VK_IMAGE_ASPECT_COLOR_BIT);
     CreateImage(backDepth, width, height, 1, depthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
                 VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, NULL, samples);
     if (samples > VK_SAMPLE_COUNT_1_BIT)
-        CreateImage(backMultisampled, width, height, 1, VK_FORMAT_R8G8B8A8_UNORM,
+        CreateImage(backMultisampled, width, height, 1, ColourFormat(),
                     VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                         VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                     VK_IMAGE_ASPECT_COLOR_BIT, NULL, samples);
@@ -306,12 +351,48 @@ void MakeBackBuffer()
             VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT |
                 VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
     if (trace)
-        fprintf(stderr, "renderer: back buffer %ux%u, %u sample%s\n", width, height, (unsigned)samples,
-                samples > VK_SAMPLE_COUNT_1_BIT ? "s" : "");
+        fprintf(stderr, "renderer: back buffer %ux%u, %u sample%s%s\n", width, height, (unsigned)samples,
+                samples > VK_SAMPLE_COUNT_1_BIT ? "s" : "", highPrecision ? ", R16G16B16A16 (smooth gradients)" : "");
 }
 
 // the sample counts the back buffer's colour and depth can both have, for the menu (render_null.cpp's
 // RwD3D9EngineGetMaxMultiSamplingLevels)
+// the counts a colour format and the depth's can both have as the back buffer (FindSampleCounts')
+VkSampleCountFlags ColourSampleCounts(VkFormat format)
+{
+    VkSampleCountFlags counts = properties.limits.framebufferColorSampleCounts &
+                                properties.limits.framebufferDepthSampleCounts &
+                                properties.limits.framebufferStencilSampleCounts;
+    VkImageFormatProperties formatProperties;
+    if (vkGetPhysicalDeviceImageFormatProperties(physicalDevice, format, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+                                                     VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                                                 0, &formatProperties) == VK_SUCCESS)
+        counts &= formatProperties.sampleCounts;
+    if (vkGetPhysicalDeviceImageFormatProperties(physicalDevice, depthFormat, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, 0,
+                                                 &formatProperties) == VK_SUCCESS)
+        counts &= formatProperties.sampleCounts;
+    return counts;
+}
+
+// Smooth Gradients (#5614): whether the device draws to, blends into, samples (filtered), blits and copies
+// R16G16B16A16_UNORM images, as the back buffer and the render targets are with it; else its dither alone
+void FindHighPrecision()
+{
+    VkFormatProperties formatProperties;
+    vkGetPhysicalDeviceFormatProperties(physicalDevice, VK_FORMAT_R16G16B16A16_UNORM, &formatProperties);
+    const VkFormatFeatureFlags needed =
+        VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT | VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BLEND_BIT |
+        VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT | VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT |
+        VK_FORMAT_FEATURE_BLIT_SRC_BIT | VK_FORMAT_FEATURE_BLIT_DST_BIT | VK_FORMAT_FEATURE_TRANSFER_SRC_BIT |
+        VK_FORMAT_FEATURE_TRANSFER_DST_BIT;
+    highPrecisionSupported = (formatProperties.optimalTilingFeatures & needed) == needed;
+    highPrecisionSampleCounts = highPrecisionSupported ? ColourSampleCounts(VK_FORMAT_R16G16B16A16_UNORM) | 1 : 1;
+    PortRendererSetSmoothGradientsSupport(highPrecisionSupported,
+                                          "the device has no R16G16B16A16_UNORM targets that blend and filter");
+}
+
 void FindSampleCounts()
 {
     VkSampleCountFlags counts = properties.limits.framebufferColorSampleCounts &
@@ -544,13 +625,43 @@ void UpdateGammaTable()
     Transition(gammaImage, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 }
 
-// an image's rectangle (RGBA8) read back into pixels, its first row first
+// Smooth Gradients' (#5614): the ramp's 16-bit table (PortRendererGetGammaRamp16's 256x2 RGBA8) into its texture when
+// it has changed, made the first time
+void UpdateSmoothTable()
+{
+    unsigned char texels[256 * 2 * 4];
+    unsigned version = PortRendererGetGammaRamp16(texels);
+    if (version == smoothSeen && smoothImage.image)
+        return;
+    smoothSeen = version;
+    if (!smoothImage.image)
+        CreateImage(smoothImage, 256, 2, 1, VK_FORMAT_R8G8B8A8_UNORM,
+                    VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
+    VKSlice slice = Allocate(sizeof(texels), 4);
+    memcpy(slice.mapped, texels, sizeof(texels));
+    EndRendering();
+    Transition(smoothImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    VkBufferImageCopy copy = {};
+    copy.bufferOffset = slice.offset;
+    copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    copy.imageSubresource.layerCount = 1;
+    copy.imageExtent.width = 256;
+    copy.imageExtent.height = 2;
+    copy.imageExtent.depth = 1;
+    vkCmdCopyBufferToImage(Cmd(), slice.buffer, smoothImage.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+    Transition(smoothImage, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+}
+
+// an image's rectangle read back into pixels as RGBA8, its first row first (Smooth Gradients' 16-bit images, #5614,
+// rounded to 8 bits)
 void ReadBack(VKImage &image, int x, int y, unsigned width, unsigned height, void *pixels)
 {
     if (!width || !height)
         return;
     VKBuffer buffer;
-    if (!CreateBuffer(buffer, (VkDeviceSize)width * height * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT, MEMORY_READBACK))
+    const bool wide = image.format == VK_FORMAT_R16G16B16A16_UNORM;
+    const unsigned bytes = wide ? 8 : 4;
+    if (!CreateBuffer(buffer, (VkDeviceSize)width * height * bytes, VK_BUFFER_USAGE_TRANSFER_DST_BIT, MEMORY_READBACK))
         return;
     EndRendering();
     VkImageLayout layout = image.layout;
@@ -575,7 +686,15 @@ void ReadBack(VKImage &image, int x, int y, unsigned width, unsigned height, voi
     if (layout != VK_IMAGE_LAYOUT_GENERAL)
         Transition(image, layout);
     SubmitAndWait();
-    memcpy(pixels, buffer.mapped, (size_t)width * height * 4);
+    if (wide)
+    {
+        const uint16_t *from = (const uint16_t *)buffer.mapped;
+        unsigned char *to = (unsigned char *)pixels;
+        for (size_t i = 0; i < (size_t)width * height * 4; i++)
+            to[i] = (unsigned char)((from[i] * 255u + 32767u) / 65535u);
+    }
+    else
+        memcpy(pixels, buffer.mapped, (size_t)width * height * 4);
     FreeBufferNow(buffer);
 }
 
@@ -658,6 +777,24 @@ void Present()
     CacheSave(frameNumber, false);
     frameNumber++;
     UpdateGammaTable();
+    // Smooth Gradients' pass (#5614): its pipeline for this pass, made the first time it's wanted, and its table; a
+    // pipeline that can't be made leaves the 8-bit pass
+    VkPipeline smoothPass = VK_NULL_HANDLE;
+    if (smooth)
+    {
+        VkPipeline &pipeline = fxaa ? presentSmoothFxaaPipeline : presentSmoothPipeline;
+        bool &failed = fxaa ? presentSmoothFxaaFailed : presentSmoothFailed;
+        if (!pipeline && !failed)
+        {
+            failed = !MakePresentPipeline(fxaa ? presentSmoothFxaaPixel : presentSmoothPixel,
+                                          fxaa ? "present-smooth-fxaa.frag" : "present-smooth.frag", pipeline);
+            if (failed)
+                fprintf(stderr, "renderer: Vulkan: the smooth gradients pass can't be made: the 8-bit pass\n");
+        }
+        smoothPass = pipeline;
+        if (smoothPass)
+            UpdateSmoothTable();
+    }
 
     if (swapVsync != PortRendererSwapVsync() || swapMailbox != PortRendererSwapMailbox())
     {
@@ -727,7 +864,8 @@ void Present()
         VkRect2D scissor = {{0, 0}, swapExtent};
         vkCmdSetViewport(cmd, 0, 1, &viewport);
         vkCmdSetScissor(cmd, 0, 1, &scissor);
-        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, fxaa ? presentFxaaPipeline : presentPipeline);
+        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
+                          smoothPass ? smoothPass : fxaa ? presentFxaaPipeline : presentPipeline);
         VkDescriptorImageInfo images[2] = {};
         // FXAA's taps are bilinear
         images[0].sampler = !fxaa && (unsigned)width == backColor.width && (unsigned)height == backColor.height
@@ -736,7 +874,7 @@ void Present()
         images[0].imageView = backColor.view;
         images[0].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
         images[1].sampler = nearestSampler;
-        images[1].imageView = gammaImage.view;
+        images[1].imageView = smoothPass ? smoothImage.view : gammaImage.view;
         images[1].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
         VkWriteDescriptorSet writes[2] = {{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET},
                                           {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET}};
@@ -846,10 +984,11 @@ void Present()
         FreeBufferNow(shotBuffer);
     }
     frameIndex = (frameIndex + 1) % FRAMES;
-    // a new video mode's back buffer, or antialiasing's count, from the next frame on (rwmbr_gl.cpp's SizeBackBuffer
-    // after its swap)
+    // a new video mode's back buffer, or antialiasing's count, or Smooth Gradients' targets (#5614), from the next
+    // frame on (rwmbr_gl.cpp's SizeBackBuffer after its swap)
+    TakeSmoothGradients();
     if (backColor.width != OS_ScreenGetWidth() || backColor.height != OS_ScreenGetHeight() ||
-        backSamples != (VkSampleCountFlagBits)PortRendererSamples())
+        backSamples != WantedSamples() || backColor.format != ColourFormat())
         MakeBackBuffer();
 }
 
@@ -1339,6 +1478,7 @@ void WarmShaderCompiler()
 #endif
 
 VKImage *BackColor() { return &backColor; }
+VkFormat ColourFormat() { return highPrecision ? VK_FORMAT_R16G16B16A16_UNORM : VK_FORMAT_R8G8B8A8_UNORM; }
 VKImage *BackDepth() { return &backDepth; }
 VkSampleCountFlagBits BackSamples() { return backSamples; }
 
@@ -1726,6 +1866,8 @@ bool Open()
     CreateImage(gammaImage, 256, 1, 1, VK_FORMAT_R8G8B8A8_UNORM,
                 VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
     FindSampleCounts();
+    FindHighPrecision();
+    TakeSmoothGradients();
     MakeBackBuffer();
     TexturesInit();
     SubmitAndWait();

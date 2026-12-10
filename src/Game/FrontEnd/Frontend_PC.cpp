@@ -505,6 +505,47 @@ static void SetVerticalSync(bool8 on)
     WriteRegistryString("AllowTearing", on ? "0" : "1");
 }
 
+// Display Setup > Advanced's "Smooth Gradients" row (#5614, the user's choice, 2026-12-10): not PC's. On, the renderers
+// keep the frame in 16 bits a channel until the swap (the back buffer, its resolve and the camera textures the post
+// effects draw through, as unorm: they clamp as PC's 8-bit ones do) and dither the swap's 8-bit output by up to one
+// level, which smooths the bands PC's colour filter (CPostEffects::ColourFilter's gain of 1.5 to 2.1 on an 8-bit frame)
+// and the brightness ramp leave in gradients. On is the default (the user's choice, 2026-12-10); off is PC's 8-bit
+// frame, unchanged. The renderers read it at every swap (the ports' rwmbr_os.cpp, the D3D9 driver's d3d9device.c), so a
+// change shows at the next frame. Kept in the registry (the ports' settings.ini) as "SmoothGradients", 0 off, anything
+// else or none on, a REG_DWORD or a string; a registry without it gets "1" written, so the choice is there to find
+static int8 ChosenSmoothGradients = -1;  // the registry's, read once
+
+bool8 GetSmoothGradients()
+{
+    if (ChosenSmoothGradients < 0)
+    {
+        int32 value;
+        ChosenSmoothGradients = 1;
+        if (!ReadRegistryNumber("SmoothGradients", &value))
+            WriteRegistryString("SmoothGradients", "1");
+        else if (value == 0)
+            ChosenSmoothGradients = 0;
+    }
+    return ChosenSmoothGradients != 0;
+}
+
+// for the renderers, in C (RenderWare's D3D9 driver): Smooth Gradients' row, or $GTASA_PORT_SMOOTH_GRADIENTS's 0 or 1
+// (a test's, as $GTASA_PORT_FXAA is), which the menu doesn't show
+extern "C" int PortSmoothGradients(void)
+{
+    const char *test = getenv("GTASA_PORT_SMOOTH_GRADIENTS");
+    if (test && *test)
+        return atoi(test) != 0;
+    return GetSmoothGradients() != 0;
+}
+
+// the row's toggle, and Display Setup's Restore Defaults (on)
+static void SetSmoothGradients(bool8 on)
+{
+    ChosenSmoothGradients = on ? 1 : 0;
+    WriteRegistryString("SmoothGradients", on ? "1" : "0");
+}
+
 // Display Setup > Advanced's "Discord Presence" row (#5599; port/linux/platform/discord_presence.cpp, which keeps
 // it in the registry, the ports' settings.ini, as DiscordPresence)
 bool8 GetDiscordPresence();
@@ -629,6 +670,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     case MENUOPT_ONOFF_VSYNC:
         SetVerticalSync(!GetVerticalSync());  // kept in the registry, not gta_sa.set
         break;
+    case MENUOPT_ONOFF_SMOOTH_GRADIENTS:
+        SetSmoothGradients(!GetSmoothGradients());  // kept in the registry (#5614), not gta_sa.set
+        break;
     case MENUOPT_ONOFF_DISCORD:
         SetDiscordPresence(!GetDiscordPresence());  // Discord Rich Presence (#5599), kept in the registry
         break;
@@ -751,9 +795,10 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         {
         case SCR_DISPLAY:
             // Display Setup's Restore Defaults: SetDefaultPreferences resets Advanced's rows with it (the frame
-            // limiter's 30), and the Vertical Sync and Discord Presence rows to their default, on
+            // limiter's 30), and the Vertical Sync, Discord Presence and Smooth Gradients rows to their default, on
             SetVerticalSync(true);
             SetDiscordPresence(true);
+            SetSmoothGradients(true);
             break;
         case SCR_DISPLAY_ADVANCED:
             SetFxaaSetting(false);  // the default, off, as the level's

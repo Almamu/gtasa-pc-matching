@@ -228,6 +228,11 @@ void PrepareTextures(VKShader *shader);
 void TextureDescriptor(unsigned slot, VkDescriptorImageInfo &info);
 void TexturesInit();
 void TexturesShutdown();
+// Smooth Gradients (#5614): the colour format of the back buffer and the render targets, and so of every pipeline's
+// attachment: R16G16B16A16_UNORM while the row is on and the device has such targets, else PC's 8 bits; and the
+// render targets' images made again in it (RQVKTexture.cpp), at the swap that changes it
+VkFormat ColourFormat();
+void TargetsSetFormat(VkFormat format);
 
 }  // namespace vk
 

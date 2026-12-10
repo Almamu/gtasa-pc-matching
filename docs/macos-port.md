@@ -184,6 +184,13 @@ the same structure (device, shaders, state, buffers, textures), the same GL stat
 - **2D depth** (#4934, #4940) is the driver's (`baim2dgl.cpp`), so Metal has it as it is. **MSAA** (#4946): the back
   buffer multisampled (1, 2 and 4 samples on the M4 Pro), resolved as each pass on it ends
   (`StoreAndMultisampleResolve`); FXAA is the swap's pass with `fxaa_glsl.h`.
+- **Smooth Gradients** (#5614, Display Setup > Advanced, on by default; [linux-port.md](linux-port.md#smooth-gradients)):
+  on, the back buffer, its multisampled colour and the render targets are `RGBA16Unorm` (every Mac's GPU draws to,
+  blends into and filters it), the pipelines are made for that format (part of their key, with the clear's and the
+  back buffer copy's), and the swap's pass is `rq/vulkan`'s smooth one (the 16-bit gamma ramp and the dither,
+  `glue/smooth_glsl.h`), compiled to MSL as the others are. The row is taken at the swap that follows it, which makes
+  the back buffer and the targets' textures again, as a mode change does: no restart. Built by CI; not run on a Mac
+  yet (the test Mac was offline when it was written).
 
 ### Start-up
 

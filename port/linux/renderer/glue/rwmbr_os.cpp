@@ -455,6 +455,7 @@ void LockGamma() { pthread_mutex_lock(&gammaMutex); }
 void UnlockGamma() { pthread_mutex_unlock(&gammaMutex); }
 #endif
 unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
+unsigned short gammaTable16[256 * 3];  // the same at D3DGAMMARAMP's 16 bits, for Smooth Gradients (#5614)
 unsigned gammaVersion;
 bool gammaIdentity = true;
 
@@ -473,6 +474,11 @@ void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *g
     }
     LockGamma();
     memcpy(gammaTable, table, sizeof(table));
+    for (int i = 0; i < 256; i++) {
+        gammaTable16[i * 3 + 0] = red[i];
+        gammaTable16[i * 3 + 1] = green[i];
+        gammaTable16[i * 3 + 2] = blue[i];
+    }
     gammaIdentity = identity;
     gammaVersion++;
     UnlockGamma();
@@ -489,6 +495,60 @@ unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity)
     UnlockGamma();
     return version;
 }
+
+// the ramp at its 16 bits as Smooth Gradients' swap reads it (smooth_glsl.h): a 256x2 RGBA8 texture's texels, each
+// entry's high byte in the first row and its low byte in the second (alpha 255). The identity's is i * 257, as
+// D3D9's own identity ramp is
+unsigned PortRendererGetGammaRamp16(unsigned char *texels)
+{
+    unsigned short table[256 * 3];
+    LockGamma();
+    unsigned version = gammaVersion;
+    bool identity = gammaIdentity;
+    memcpy(table, gammaTable16, sizeof(table));
+    UnlockGamma();
+    for (int i = 0; i < 256; i++)
+        for (int c = 0; c < 4; c++) {
+            unsigned value = c == 3 ? 0xffff : identity ? i * 257u : table[i * 3 + c];
+            texels[i * 4 + c] = (unsigned char)(value >> 8);
+            texels[(256 + i) * 4 + c] = (unsigned char)(value & 0xff);
+        }
+    return version;
+}
+
+// ---- Smooth Gradients (#5614, docs/linux-port.md#smooth-gradients) ----
+//
+// Display Setup > Advanced's row (Frontend_PC.cpp's GetSmoothGradients), read on the main thread at each flip
+// (bawines2.cpp's _rwOpenGLRasterShowRaster) and taken by the backend at its next swap, as a new video mode is
+
+namespace {
+bool smoothGradients;
+}  // namespace
+
+void PortRendererSetSmoothGradients(bool on)
+{
+    if (__atomic_exchange_n(&smoothGradients, on, __ATOMIC_SEQ_CST) != on && getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: smooth gradients %s\n", on ? "on" : "off");
+}
+
+bool PortRendererSmoothGradients() { return __atomic_load_n(&smoothGradients, __ATOMIC_SEQ_CST); }
+
+namespace {
+char smoothGradientsSupport[160];
+}  // namespace
+
+void PortRendererSetSmoothGradientsSupport(bool highPrecision, const char *missing)
+{
+    if (highPrecision)
+        snprintf(smoothGradientsSupport, sizeof(smoothGradientsSupport), "16-bit targets and dither");
+    else
+        snprintf(smoothGradientsSupport, sizeof(smoothGradientsSupport), "dither only (%s)", missing);
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: smooth gradients can have %s\n", smoothGradientsSupport);
+}
+
+// for the diagnostics: what the backend can do of it, empty until its device is open
+const char *PortRendererSmoothGradientsSupport() { return smoothGradientsSupport; }
 
 // ---- antialiasing (docs/linux-port.md#antialiasing) ----
 //
