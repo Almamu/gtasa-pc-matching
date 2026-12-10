@@ -505,6 +505,31 @@ static void SetVerticalSync(bool8 on)
     WriteRegistryString("AllowTearing", on ? "0" : "1");
 }
 
+// Frame Pacing (#5588; not PC's, and no menu row): with it on, where the renderer can tell when a frame is on screen
+// (Vulkan's VK_KHR_present_wait), a frame that waits for the refresh starts only once the one before it is shown
+// (osw.cpp's and osw_linux.cpp's WaitForFrameLimit), so frames don't queue up ahead of the display. Kept in the
+// registry (the ports' settings.ini) as "FramePacing", 1 on, anything else or none off (the default); a registry
+// without it gets "0" written, so the choice is there to find. $GTASA_PORT_FRAME_PACING's 0 or 1 overrides it (a
+// test's). Read once
+bool8 GetFramePacing()
+{
+    static int8 chosen = -1;
+    if (chosen < 0)
+    {
+        int32 value;
+        if (!ReadRegistryNumber("FramePacing", &value))
+        {
+            WriteRegistryString("FramePacing", "0");
+            value = 0;
+        }
+        chosen = value == 1 ? 1 : 0;
+        const char *test = getenv("GTASA_PORT_FRAME_PACING");
+        if (test && *test)
+            chosen = atoi(test) != 0 ? 1 : 0;
+    }
+    return chosen != 0;
+}
+
 // Display Setup > Advanced's "Smooth Gradients" row (#5614, the user's choice, 2026-12-10): not PC's. On, the renderers
 // keep the frame in 16 bits a channel until the swap (the back buffer, its resolve and the camera textures the post
 // effects draw through, as unorm: they clamp as PC's 8-bit ones do) and dither the swap's 8-bit output by up to one

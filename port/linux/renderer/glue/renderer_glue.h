@@ -36,6 +36,17 @@ void PortRendererFullPath(const char *name, char *path, unsigned size);
 // red, green and blue of each of 256 entries) with whether it's the identity; the version counts the changes
 bool PortRendererSwapVsync();
 bool PortRendererSwapMailbox();
+// Frame Pacing (#5588, docs/linux-port.md#frame-pacing): the backend says whether it can tell when a present is on
+// screen (Vulkan's VK_KHR_present_id and VK_KHR_present_wait; false again where its waits don't come back). With the
+// setting on, a swap that waits for the refresh without a mailbox is paced (PortRendererSwapPaced, set with the
+// flags): its backend waits, on the render queue's thread after the present, until that frame is on screen or it
+// gives up, then calls PortRendererPresentShown once, with whether it was seen. The main thread's
+// PortRendererWaitForPresent (osw's WaitForFrameLimit, before a frame's work) passes the setting and waits for every
+// paced swap it queued: true when the last one was seen on screen, false at once with nothing paced
+void PortRendererSetPresentWait(bool supported);
+bool PortRendererSwapPaced();
+void PortRendererPresentShown(bool seen);
+bool PortRendererWaitForPresent(bool on);
 unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)
 void PortRendererBindBackBuffer();

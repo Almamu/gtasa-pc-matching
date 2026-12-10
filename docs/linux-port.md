@@ -513,6 +513,41 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   and macOS, `the flip in play, frame limit N: no vsync (Vertical Sync off)` on Windows (each when the flags change),
   and Vulkan's `present mode IMMEDIATE (the flip: no vsync; ...)`. `VK_EXT_present_timing` (finer pacing from the
   display's timing) is the request's future work, not done.
+- <a id="frame-pacing"></a>**Frame Pacing** (#5588, its first part; off by default, no menu row): settings.ini's
+  `[GTA:San Andreas]` `FramePacing=1` (the Windows builds' registry value `FramePacing`, a string or a DWORD; a user
+  folder or registry without it gets `FramePacing=0` written at the start; `$GTASA_PORT_FRAME_PACING=0` or `1`
+  overrides it for a test). With vsync, a frame limit at or below the refresh presents in a queue (Vulkan's FIFO or
+  FIFO_RELAXED): the game can run up to the swapchain's images ahead of the display, so what's shown is a few refreshes
+  old, more so when the display is a little slower than the limit (59.94 Hz at 60, [above](#allow-tearing)'s table's
+  "up to 3 frames"). With Frame Pacing on, where the Vulkan device has `VK_KHR_present_id` and `VK_KHR_present_wait`
+  (RADV, NVIDIA's and others; not lavapipe), such a frame waits until the one before it is on screen:
+  - the Vulkan backend gives each present an id (`RQVKDevice.cpp`'s `Present`) and, for a paced swap, waits on the
+    render queue's thread with `vkWaitForPresentKHR` until it's shown (the swapchain stays that thread's alone);
+  - `WaitForFrameLimit` (`osw_linux.cpp`, and `osw.cpp` for the Windows builds with RWMBR's renderers) waits for that
+    before the next frame's work (`glue/rwmbr_os.cpp`'s `PortRendererWaitForPresent`), so the game reads its clock and
+    the pad as the last frame is shown, one refresh before the next one is;
+  - at a limit of the refresh the display is the clock and #4932's timer doesn't wait too (the two would drift past
+    each other); below it (30 at 60 Hz) the timer keeps the limit, and the wait only stops frames queuing up;
+  - a mailbox present (a limit above the refresh, uncapped) or Vertical Sync Off isn't paced: it already shows the
+    newest frame. GL, Metal and D3D9 aren't paced either (the request's other parts).
+  - A wait gives up after 100 ms; three in a row (a window system that never says, as Mesa's software path on Xvfb)
+    turn pacing off until the next swapchain, with `renderer: Vulkan: no present wait came back in 100 ms, three in a
+    row: frame pacing off until the next swapchain`. The trace says `renderer: Vulkan VK_KHR_present_wait (frame
+    pacing) enabled` (or `not there`) as the device opens.
+  - **Measured** (#5588's PR: the x86-64 port, RADV on an RX 9060 XT, on a private headless KWin with a rootful
+    Xwayland, 60 Hz, which SDL reports as 59): frame times (frame start to frame start) and the time from a frame's
+    start to its present being reported complete, the last 15 s of play in a new game:
+
+    | case | `FramePacing=0` (today): frame time sd / p99, start to on screen | `FramePacing=1` |
+    | --- | --- | --- |
+    | limit 60, vsync (`GTASA_PORT_VSYNC=1`: FIFO_RELAXED) | 0.44 / 16.67 ms, 61.1 ms (p99 73.2) | 0.13 / 16.94 ms, 16.6 ms (p99 16.9) |
+    | limit 30 (FIFO_RELAXED) | 0.00 / 33.33 ms, (the queue doesn't fill) | 0.00 / 33.34 ms, 16.7 ms (p99 17.1) |
+    | uncapped, vsync only (`GTASA_PORT_VSYNC=1`: FIFO) | 0.45 / 17.91 ms, 97.6 ms (p99 98.2) | 0.11 / 17.08 ms, 16.6 ms (p99 17.0) |
+    | uncapped (MAILBOX) | not paced | not paced |
+
+    Where the game runs ahead of a FIFO display (a limit at the refresh, or vsync alone) the queue held 3.7 and 5.9
+    refreshes of frames; paced, each frame is on screen one refresh after it starts. Not measured here: a real monitor
+    (scanout, VRR), Windows' Vulkan and other drivers.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
@@ -923,7 +958,9 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   swapchain image scaled with its aspect kept, always through PC's gamma ramp table (the identity's when it's the
   identity; `glue/rwmbr_os.cpp` keeps the table for both backends). FIFO with the flip's vsync (FIFO_RELAXED where
   there is one), MAILBOX where there is one when the flip also has `PORT_RASTERFLIPMAILBOX` (a frame limit above the
-  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
+  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. Each present has an id where the device has
+  `VK_KHR_present_id` and `VK_KHR_present_wait`, and with [Frame Pacing](#frame-pacing) a FIFO present is waited for
+  until it's shown. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
 - **Shaders** (`RQVKShader.cpp`): `RQES2ShaderBuilder.cpp` writes the same GLSL ES for the same flags; it's turned into
   GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
   `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to

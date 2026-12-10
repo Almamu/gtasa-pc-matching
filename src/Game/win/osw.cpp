@@ -515,7 +515,16 @@ static int32 FrameLimitInUse()
 // Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
 // starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
 // and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
-// isn't followed by a burst of short ones. Uncapped: no wait
+// isn't followed by a burst of short ones. Uncapped: no wait.
+// Frame Pacing (#5588, the registry's FramePacing, off by default; RWMBR's Vulkan renderer, as osw_linux.cpp's): first
+// the frame before must be on screen if it waited for the refresh, so no frames queue up ahead of the display; at a
+// limit of the refresh the display is the clock and the timer doesn't wait too
+#if defined(GTASA_RENDER_SETS)
+bool8 GetFramePacing();  // Frontend_PC.cpp's
+bool PortRendererWaitForPresent(bool on);  // port/linux/renderer/glue/rwmbr_os.cpp's (renderer_glue.h)
+static int DisplayRefreshRate();
+#endif
+
 static void WaitForFrameLimit()
 {
     static LARGE_INTEGER frequency;
@@ -523,6 +532,17 @@ static void WaitForFrameLimit()
     LARGE_INTEGER now;
     int32 limit = FrameLimitInUse();
 
+#if defined(GTASA_RENDER_SETS)
+    if (PortRendererWaitForPresent(GetFramePacing() != 0))
+    {
+        int refresh = DisplayRefreshRate();
+        if (limit <= 0 || limit >= (refresh > 0 ? refresh : 60))
+        {
+            next = 0;
+            return;
+        }
+    }
+#endif
     QueryPerformanceCounter(&now);
     if (limit <= 0)
     {
