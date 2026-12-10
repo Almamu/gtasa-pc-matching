@@ -1757,11 +1757,15 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
     - **The load monitor:** its level is held at Ok (`m_bForceProcLevel`). It's chosen from the frames' wall-clock
       cost and read by `CWeapon::DoBulletImpact` and `CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack`.
     - **The null audio device's tracks** play on the game's pause-mode clock, not the wall clock.
+    - **The start-up seed:** `CLoadingScreen::LoadSplashes` seeds `rand()` with `QueryPerformanceCounter`, and
+      `CAERadioTrackManager::Initialise` picks the radio's first station from it. `CMenuManager::Initialise` keeps
+      that station, `InitialiseWhenRestarting` tunes the loaded game to it, and a script can read it
+      (`GET_RADIO_CHANNEL`: one of DES3's mission variables). The switch seeds with 0.
   - **Checked** with the switch, exact 30 fps frames (`1000/R` ms) and the hook's mission starts: msnSan's 119 missions,
-    75 s each, two runs of one build and two of the same source padded by 64 KB, two runs at once on a loaded machine,
-    match frame for frame in 118 (positions, speeds, `rand()` state, mission variables). Without it, 5 to 8 differ run to
-    run, more under load. DES3 still differs in one mission variable: the car `GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE`
-    picks, with the world's positions and `rand()` alike; not traced yet.
+    75 s each, match frame for frame (positions, speeds, `rand()` state, mission variables). Two runs of one build and
+    two of the same source padded by 64 KB, two runs at once on a loaded machine, matched in 118: DES3 differed until
+    the start-up seed was added. With it, five runs of one build (two at once, then three at once) match in all 119.
+    Without the switch, 5 to 8 differ run to run, more under load.
   - **Two builds of the same source** played five missions differently (HEIST2, SMOKE3, SWEET3, SWEET4, WUZI5) until
     the particle steps stopped following their owners' addresses (#5593); and the film grain reseeded `rand()`
     from the clock until it got a generator of its own (#5594). An address or a clock read in game logic is a

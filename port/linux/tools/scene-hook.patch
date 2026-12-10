@@ -643,7 +643,7 @@ index 1e1e1c1b0..226c556e1 100644
          m_eProcLevel = m_eProcLevelToForce;
  }
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index 8f4fbff6f..a75f84184 100644
+index 3415e47cc..036648f37 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -656,7 +656,7 @@ index 8f4fbff6f..a75f84184 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2046,6 +2049,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2055,6 +2058,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -706,10 +706,23 @@ index 8f4fbff6f..a75f84184 100644
      {
          ProcessStreaming(m_field5b);
 diff --git a/src/Game/FrontEnd/loadingscreen.cpp b/src/Game/FrontEnd/loadingscreen.cpp
-index 15e4c1312..15c8777f8 100644
+index 15e4c1312..3c932073f 100644
 --- a/src/Game/FrontEnd/loadingscreen.cpp
 +++ b/src/Game/FrontEnd/loadingscreen.cpp
-@@ -451,6 +451,11 @@ bool CLoadingScreen::SkipIntroSetting()
+@@ -191,6 +191,12 @@ void CLoadingScreen::LoadSplashes()
+         choices[i] = i;
+ 
+     QueryPerformanceCounter(&seed);
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE seeds with 0, not the clock. rand() is drawn from this seed
++    // until a level loads, and CAERadioTrackManager::Initialise picks the radio's first station from it.
++    // CMenuManager::Initialise keeps that station as m_PrefsRadioStation, InitialiseWhenRestarting tunes the loaded
++    // game to it, and a script can read it (GET_RADIO_CHANNEL: DES3's mission variable)
++    if (getenv("GTASA_SCENE_REPEATABLE"))
++        seed.LowPart = 0;
+     srand(seed.LowPart);
+ 
+     for (i = 0, lastChoice = NUM_LOADSCS_SPLASHES - 1; i < NUM_LOADSCS_SPLASHES; lastChoice--, i++)
+@@ -451,6 +457,11 @@ bool CLoadingScreen::SkipIntroSetting()
  {
      static int skip = -1;
  
@@ -722,7 +735,7 @@ index 15e4c1312..15c8777f8 100644
      {
          char value[16];
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
-index 318b17d54..580363965 100644
+index b39a4ac26..6804e5c06 100644
 --- a/src/Game/Renderer/PostEffects.cpp
 +++ b/src/Game/Renderer/PostEffects.cpp
 @@ -21,6 +21,7 @@
@@ -777,7 +790,7 @@ index 3a2e30ef4..5801fcc92 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 7ee9687fd..8fe2a52a5 100644
+index ce2032fc8..a13dc4b60 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
 @@ -364,6 +364,15 @@ char *InitUserDirectories()
@@ -796,7 +809,7 @@ index 7ee9687fd..8fe2a52a5 100644
      if (gUserFolderState == 0)
      {
          // the candidates, in order; [0] is the documents', the one given when none can be written
-@@ -1285,7 +1294,13 @@ static void ReadRendererChoice()
+@@ -1270,7 +1279,13 @@ static void ReadRendererChoice()
      char name[32];
  
      selectedRenderer = 0;
@@ -811,7 +824,7 @@ index 7ee9687fd..8fe2a52a5 100644
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
      {
          if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-@@ -1624,6 +1639,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1609,6 +1624,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -820,7 +833,7 @@ index 7ee9687fd..8fe2a52a5 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4152,6 +4169,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4137,6 +4154,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

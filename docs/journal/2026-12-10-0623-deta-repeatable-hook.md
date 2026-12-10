@@ -17,6 +17,14 @@ the world every frame, and walked each first difference back:
 budgets read 0 ms, the load monitor is held at Ok, and the null device's tracks run on the pause-mode clock.
 docs/linux-port.md's "Repeatable runs" lists them.
 
+**DES3's last difference**, traced afterwards: with the four switched, one mission variable still differed (1 to 12
+across runs). It isn't a car. The write logger put on every script command shows `GET_RADIO_CHANNEL` storing it 41.7 s
+in. The earlier gdb watch blamed `GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE`, because the optimised build shares one
+`StoreParameters` tail between the cases. The station comes from start-up. `CLoadingScreen::LoadSplashes` seeds
+`rand()` with `QueryPerformanceCounter`, and `CAERadioTrackManager::Initialise` draws the first station right after.
+`CMenuManager::Initialise` copies it to `m_PrefsRadioStation`, and `InitialiseWhenRestarting` tunes the loaded game to
+it. A random first station is PC's design, so the switch seeds with 0 there too.
+
 **Learned.**
 - These are PC's own real-time designs (async streaming, frame budgets, a load monitor), so the game keeps them and
   only the hook switches them. The address and clock uses in game logic were bugs, fixed in the game: the particle
@@ -26,10 +34,7 @@ docs/linux-port.md's "Repeatable runs" lists them.
 - The build-to-build five came from layout, not timing. The probe function only moved code, and PC's budgets and the
   stream behave alike in both builds.
 
-**Checked.** All 119 missions (msnSan's kit, fpsF's save, 75 s at exact 30 fps) with the switch and both fixes: two
-runs of one build and two of the same source padded by 64 KB, two at once on a loaded machine, match frame for frame
-in 118.
-
-**Next.** DES3 still differs in one mission variable with the switch on: the car that
-`GET_RANDOM_CAR_OF_TYPE_IN_AREA_NO_SAVE` picks at 41.7 s (a vehicle pool slot, 1 to 12 across runs). The world's
-positions and `rand()` state are alike on every frame, so it's state the hash doesn't cover (a car's `CanBeDeleted`).
+**Checked.** All 119 missions (msnSan's kit, fpsF's save, 75 s at exact 30 fps) with the switch and both fixes. Two
+runs of one build and two of the same source padded by 64 KB, two at once on a loaded machine, matched frame for frame
+in 118; DES3 was the one left. With the start-up seed, five runs of one build (two at once, then three at once) match
+in all 119. DES3's variable took 11 values in 26 runs before the seed and one value in 6 runs after it.
