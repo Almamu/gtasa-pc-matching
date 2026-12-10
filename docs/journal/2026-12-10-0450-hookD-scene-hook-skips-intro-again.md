@@ -10,7 +10,7 @@ intro movies.
   on Linux it did nothing, before #5567 as after (smokeA saw the same on 118ef9460 with #5569's patch). On Windows,
   #5569's test ahead of the `switch` still worked after #5567: it sent `GS_START_UP` to `GS_INIT_ONCE` as
   `SkipIntro=1` now does.
-- **The fix.** The hook no longer patches `WinMain`. It answers `CLoadingScreen::SkipIntroSetting()`, #5567's
+- **The fix.** The hook no longer tests the variable in `WinMain`. It answers `CLoadingScreen::SkipIntroSetting()`, #5567's
   `SkipIntro` (#5539), which both start-ups ask at `GS_START_UP` and `CLoadingScreen::TitleSkipped` asks at the
   title after the first load: with the variable set it says "skip" without reading or writing the registry or
   settings.ini. So the variable now does what `SkipIntro=1` does, in every build: no movies, the first load at once,
