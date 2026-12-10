@@ -1309,8 +1309,20 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   movies). The port offers a joystick only if SDL has a game controller mapping for it (`SDL_IsGameController`) or knows
   it as a game device (`SDL_JoystickGetDeviceType`: gamepad, wheel, arcade or flight stick, throttle, dance pad,
   guitar, drum kit); one of unknown type with no mapping is skipped, with a `SDL2: skipped joystick` line on stderr
-  saying why. A real joystick SDL knows neither way is skipped too: an `SDL_GAMECONTROLLERCONFIG` mapping for it
-  makes it a game controller.
+  saying why. A real joystick SDL knows neither way is skipped too: a mapping for it makes it a game controller.
+- **A pad SDL doesn't know, or knows wrong** (#5547): each pad's line on stderr at the start and after each hot-plug
+  gives its name, vendor and product ids, SDL type, GUID and SDL's mapping (`SDL2: pad 0: <name> (<vid:pid>, type
+  gamecontroller, GUID 0300...), a game controller, mapping <GUID>,<name>,a:b0,...,start:b6,...`), or says it has
+  none (`a joystick with no game controller mapping`, its buttons passed as SDL numbers them); a skipped joystick's
+  line has its GUID too. A player's own mappings go in `gamecontrollerdb.txt` in the user folder, one line per pad in
+  SDL's format (`<GUID>,<name>,a:b0,b:b1,...,start:b6,platform:Linux,`, as SDL's community database and its mapping
+  tools write them), read at the first enumeration (`SDL2: game controller mappings read from ...`): a line for a
+  GUID SDL has no mapping for makes that pad a game controller, and one for a GUID SDL knows replaces SDL's (a
+  Bluetooth pad whose Start comes as SDL's Back). SDL's own `$SDL_GAMECONTROLLERCONFIG` and
+  `$SDL_GAMECONTROLLERCONFIG_FILE` work as SDL documents them, and win over the file. Checked with the test pads:
+  an `unknown` joystick, skipped with its GUID, became pad 0, a game controller, through a line in the file; the test
+  pad with a mapping (in `$SDL_GAMECONTROLLERCONFIG`) that puts Start on SDL's Back gave the game JOY9 for its Start
+  button, and a line in the file with `start:b5` made its button 5 the game's JOY12.
 - **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
   controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
   (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
