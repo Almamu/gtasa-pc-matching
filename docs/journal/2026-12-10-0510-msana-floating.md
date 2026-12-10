@@ -6,7 +6,7 @@ vehicle pool slot's value: 0 in a slot never used, the previous car's count in a
 
 **Learned.** Over `DRAG_FLOATING_FRAMES` (16), a car's first height probe used the floating car's wide sample range,
 which can find another surface above or below the car. The uninitialised height then flowed on, through
-`ProcessVerticalLine`, into the car's position and `IsSphereVisible` (Camera.h's inline): one root behind about 60
-of the sweep's report sites.
+`ProcessVerticalLine`, into the car's position and `IsSphereVisible` (Camera.h's inline): one root behind 70
+of the two missions' report sites.
 
 **Checked.** The reports are gone in TORENO1 and DES3.
