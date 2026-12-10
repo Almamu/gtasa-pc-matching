@@ -1136,7 +1136,11 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     if (((CObject *)pEntity)->m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 
-    // PC leaves Index unset for the bribe, info, kill frenzy, property and save game pickups, where Android sets it to 0
+    // PC left Index unset for the bribe, info, kill frenzy, property and save game pickups; it is 0 for them now, as on
+    // Android. The stock game never reads it for them: Index is read only for a pickup's floating message (a price, out
+    // of stock or a revenue), and no stock script gives these models a pickup type that shows one. A script mod that
+    // does (CREATE_PICKUP with an info model and the out-of-stock shop type, say) made PC read aWeaponDisplay at a garbage
+    // index for the message's colour.
     if (pEntity->GetModelIndex() == MI_PICKUP_ADRENALINE)
     {
         Index = WEAPONTYPE_LAST_WEAPONTYPE;  // the first slot past the weapons
@@ -1147,9 +1151,11 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_BRIBE)
     {
+        Index = 0;
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_INFO || pEntity->GetModelIndex() == MI_PICKUP_KILLFRENZY)
     {
+        Index = 0;
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_HEALTH || pEntity->GetModelIndex() == MI_PICKUP_BONUS)
     {
@@ -1157,6 +1163,7 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY)
     {
+        Index = 0;
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_PROPERTY_FORSALE)
     {
@@ -1168,6 +1175,7 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_SAVEGAME)
     {
+        Index = 0;
     }
     else if (pEntity->GetModelIndex() == MI_PICKUP_CLOTHES)
     {
