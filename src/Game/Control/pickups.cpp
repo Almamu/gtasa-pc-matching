@@ -1116,8 +1116,10 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
             {
                 Int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
                 float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
-                // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
-                CCoronas::RegisterCorona((u_native)&pPickUp + PICKUP_CORONA_ID_OFFSET, NULL, Colour, Colour * 0.7f,
+                // the pickup's own address makes the corona's ID. PC (and Android) took the address of the local
+                // pPickUp, the same for every pickup (CEntity::PreRender calls this for each from one stack depth),
+                // so all the camera pickups shared one corona: only one glowed, at the last one drawn
+                CCoronas::RegisterCorona((u_native)pPickUp + PICKUP_CORONA_ID_OFFSET, NULL, Colour, Colour * 0.7f,
                                          Colour * 0.7f, 255, pEntity->GetPosition(), Size, 100.0f,
                                          CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE,
                                          CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f,
