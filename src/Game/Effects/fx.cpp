@@ -1018,7 +1018,12 @@ int32 FxParticlesThisFrame(int32 countPerFrame, uint32 ownerKey)
     // (#4427, detA) The offset came from the owner's address (pOwner >> 4), so where the heap or .bss sat decided on
     // which frames the particles came, and with them the rand() numbers their fx systems take: two builds of the same
     // source, or two launches with ASLR, played differently. It comes from a number of the owner's own now (fx.h)
-    UInt32 offset = ownerKey % FX_FRAME_MS;
+    // (#4956, tidyA) Some of those numbers are slots (an explosion's, an emitter particle's), one after another, and as
+    // offsets of 0, 1, 2... ms they put the owners' steps on the same frames: at 144 or 240 fps the busiest frame had 2
+    // to 4 times the particles the addresses gave. The key is spread over the step by Fibonacci hashing (times 2^32 /
+    // the golden ratio, then the product's top bits scaled to FX_FRAME_MS), so keys 0 to 7 land 0, 24, 9, 34, 18, 3, 28
+    // and 13 ms in. Still a number of the key's alone; the count a second is the same for any offset
+    UInt32 offset = (UInt32)(((UInt64)(ownerKey * 2654435769u) * FX_FRAME_MS) >> 32);
     Int64 phase = (CTimer::GetPreviousTimeInMilliseconds() + offset) % FX_FRAME_MS;
     Int64 elapsed = CTimer::GetTimeSince(CTimer::GetPreviousTimeInMilliseconds());
     return (int32)((phase + elapsed) * countPerFrame / FX_FRAME_MS - phase * countPerFrame / FX_FRAME_MS);
