@@ -573,9 +573,13 @@ void CAEPoliceScannerAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, int Crim
             CrimeSlots[AE_PS_AREA_SLOT].BankID = SND_BANK_SCRIPT_SCANNER_AREAS;
             CrimeSlots[AE_PS_AREA_SLOT].SoundID = gnCrimeAreaSoundLookup[i];
 
+            // PC takes the member's address with no test of the pointer: with no second player, FindPlayerWanted(1)
+            // is NULL and the address is the member's offset, which is never this. Forming it is undefined (#4427,
+            // msnSan: UBSan, a crime reported in STEAL1), so a player with no wanted record is now skipped
             for (nPlayer = 0; nPlayer < 2; nPlayer++)
             {
-                if (&FindPlayerWanted(nPlayer)->m_PoliceScannerAudioEntity == this)
+                CWanted *pWanted = FindPlayerWanted(nPlayer);
+                if (pWanted && &pWanted->m_PoliceScannerAudioEntity == this)
                     pPlayerPed = FindPlayerPed(nPlayer);
             }
 
