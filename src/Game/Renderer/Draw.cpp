@@ -5,6 +5,7 @@
 
 // The number left bare in this file (#4452) is ms_fFOV's 45.0f to start with, as Android has it. Named since: the wide
 // screen aspect ratios (Draw.h)
+#include "../skeleton/skeleton.h"
 
 int32 CDraw::Drawn;
 int32 CDraw::NotDrawn;
@@ -31,14 +32,11 @@ void CDraw::SetFOV(float fFOV)
 
 float CDraw::CalculateAspectRatio()
 {
-    if (FrontEndMenuManager.m_PrefsUseWideScreen)
+    if (IsWideScreen())
     {
-        // both arms are the same, but the original still reads m_WideScreenOn on this path, which only identical arms
-        // give (CCamera::AvoidTheGeometry has identical arms on m_PrefsUseWideScreen, docs/symptoms 2026-11-09-0313)
-        if (TheCamera.m_WideScreenOn)
-            ms_fAspectRatio = WIDESCREEN_ASPECTRATIO;
-        else
-            ms_fAspectRatio = WIDESCREEN_ASPECTRATIO;
+        // the setting (#5554): 4:3, from which the vertical field of view is worked out, cutscene borders or not; the
+        // screen's extra width is GetWideScreenScale's. PC's 16:9 here was its row's Vert- world
+        ms_fAspectRatio = DEFAULT_ASPECTRATIO;
     }
     else
     {
@@ -49,4 +47,17 @@ float CDraw::CalculateAspectRatio()
     }
 
     return ms_fAspectRatio;
+}
+
+bool CDraw::IsWideScreen()
+{
+    return FrontEndMenuManager.m_PrefsUseWideScreen != false;
+}
+
+float CDraw::GetWideScreenScale()
+{
+    if (!IsWideScreen() || RsGlobal.screenWidth <= 0 || RsGlobal.screenHeight <= 0)
+        return 1.0f;
+
+    return (float)RsGlobal.screenWidth / RsGlobal.screenHeight / DEFAULT_ASPECTRATIO;
 }

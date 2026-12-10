@@ -1386,7 +1386,8 @@ void CHud::DrawHelpText()
                 CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
                 uint8 nWideScreenOffset = 0;
-                if (TheCamera.m_WideScreenOn && !FrontEndMenuManager.m_PrefsUseWideScreen)
+                // below the cutscene borders, which the Widescreen row no longer leaves out (#5554, Render2dStuff)
+                if (TheCamera.m_WideScreenOn)
                     nWideScreenOffset = HUD_HELP_WIDESCREEN_DROP;
 
                 // 150 is HUD_HELP_BOX_Y_OFFSET, written as an int: the original adds it to the byte offset before the

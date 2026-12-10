@@ -135,7 +135,10 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     }
         return 0;
     case COMMAND_IS_WIDESCREEN_ON_IN_OPTIONS:
-        UpdateCompareFlag(FrontEndMenuManager.m_PrefsUseWideScreen);
+        // false: the scripts ask to frame a shot for PC's Widescreen row, whose 16:9 world showed less height than
+        // 4:3's (the roulette table's camera moves back). The row's Hor+ world (#5554) keeps 4:3's height, so 4:3's
+        // shot is the one that fits
+        UpdateCompareFlag(false);
         return 0;
     case COMMAND_DRAW_SUBTITLES_BEFORE_FADE:
         CollectParameters(1);
