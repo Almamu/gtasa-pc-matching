@@ -90,12 +90,12 @@ inline Int64 ClFtol(float f)
 #define DEFAULT_SCREEN_HEIGHT 480
 #define DEFAULT_HUD_WIDTH 640.0f
 #define DEFAULT_HUD_HEIGHT 448.0f
-// The widescreen setting (#5554, CDraw::IsWideScreen): the 640 x 448 screen keeps 4:3's proportions on a wider one,
+// Widescreen (#5554, always on): the 640 x 448 screen keeps 4:3's proportions on a wider one,
 // so HUD_MULT_X is the height's scale times 448/480 (a 4:3 screen as high as this one) and every size and place that
 // goes through it keeps its shape; a place from the left edge stays by the left edge (HUD_X), one from the right by the
-// right (HUD_RIGHT_X), and HUD_CENTER_X places one about the middle. Off, or on a screen no wider than 4:3, it's PC's
+// right (HUD_RIGHT_X), and HUD_CENTER_X places one about the middle. On a screen no wider than 4:3 it's PC's
 // stretch. HUD_STRETCH_X is PC's stretch always, for what spans the whole screen
-float HudWideScreenScale();  // Draw.cpp: 1 off, else the screen's width over a 4:3 one's, at least 1
+float HudWideScreenScale();  // Draw.cpp: the screen's width over a 4:3 one's, at least 1
 #define HUD_STRETCH_X ((float)RsGlobal.screenWidth / DEFAULT_HUD_WIDTH)
 #define HUD_MULT_X ((float)RsGlobal.screenWidth / DEFAULT_HUD_WIDTH / HudWideScreenScale())
 #define HUD_MULT_Y ((float)RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT)

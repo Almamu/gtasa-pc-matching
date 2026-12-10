@@ -1386,7 +1386,7 @@ void CHud::DrawHelpText()
                 CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
                 uint8 nWideScreenOffset = 0;
-                // below the cutscene borders, which the Widescreen row no longer leaves out (#5554, Render2dStuff)
+                // below the cutscene borders, which PC's Widescreen row left out and are always drawn now (#5554)
                 if (TheCamera.m_WideScreenOn)
                     nWideScreenOffset = HUD_HELP_WIDESCREEN_DROP;
 
@@ -1550,7 +1550,7 @@ void CHud::DrawSubtitles()
             if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
                 // the 640 x 448 screen's width less the margin: PC's screen width less it when stretched, the 4:3
-                // line length with the widescreen setting (#5554)
+                // line length on a wide screen (#5554)
                 CFont::SetCentreSize(SCALE_HUD_X(DEFAULT_HUD_WIDTH - HUD_SUBTITLE_CUTSCENE_MARGIN));
                 // the scale spelled out as Android's hud.cpp writes every screen scale (it has no SCALE_HUD_X/SCALE_HUD_Y):
                 // the macros' outer brackets would each add a scheduler node here (#2268)
@@ -1569,7 +1569,7 @@ void CHud::DrawSubtitles()
             CFont::SetScaleLang(SCALE_HUD_X(HUD_SUBTITLE_SCALE_X), SCALE_HUD_Y(HUD_SUBTITLE_SCALE_Y));
 
             // the subtitles' box, between HUD_SUBTITLE_LEFT and the right margin of the 640 x 448 screen, less the
-            // padding: with the widescreen setting (#5554) that 4:3 screen is the one about the middle (HUD_CENTER_X),
+            // padding: on a wide screen (#5554) that 4:3 screen is the one about the middle (HUD_CENTER_X),
             // so the lines keep their length; PC's, from the left and right edges, are the same when it stretches
             const float boxLeft = HUD_CENTER_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING);
             const float boxWidth =
