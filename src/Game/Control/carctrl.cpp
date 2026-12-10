@@ -9776,7 +9776,11 @@ bool CCarCtrl::CreatePoliceChase(CVehicle *pLeader, Int32 CarRating, CNodeAddres
             ClosestZ = TestColPoint.GetPosition().z;
     }
 
-    if (ClosestZ > CAR_NO_GROUND_Z)
+    // A fix of PC's own (#4427, fixB): PC tested `ClosestZ > CAR_NO_GROUND_Z`, which never holds (ClosestZ starts at it,
+    // and only ground found replaces it). So a police car with no ground found under its node wasn't deleted but put
+    // 1e9 up with its cops, and the chase went ahead: the leader sped off as a mad driver with no police car in sight.
+    // It's deleted, as GenerateOneRandomCar's `==` test has it
+    if (ClosestZ == CAR_NO_GROUND_Z)
     {
         delete pNewCopCar;
         return false;
@@ -9899,9 +9903,11 @@ bool CCarCtrl::CreateConvoy(CVehicle *pLeader, Int32 CarRating)
                     ClosestZ = TestColPoint.GetPosition().z;
             }
 
-            // original bug: ClosestZ is never above its 1.0e9f start (GenerateOneRandomCar tests `== 1.0e9f`), so a car
-            // with no ground under it isn't deleted but put 1.0e9f up
-            if (ClosestZ > CAR_NO_GROUND_Z)
+            // A fix of PC's own (#4427, fixB): PC tested `ClosestZ > CAR_NO_GROUND_Z`, which never holds (ClosestZ
+            // starts at it, and only ground found replaces it). So a convoy car with no ground found under it wasn't
+            // deleted but put 1e9 up with its driver, holding a vehicle slot until it was removed. It's deleted, as
+            // GenerateOneRandomCar's `==` test has it
+            if (ClosestZ == CAR_NO_GROUND_Z)
             {
                 delete pNewConvoyMember;
             }
