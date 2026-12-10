@@ -958,12 +958,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 else
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
-            case MENUOPT_ONOFF_WIDESCREEN:
-                if (m_PrefsUseWideScreen)
-                    pExtraString = TheText.Get("FEM_ON");
-                else
-                    pExtraString = TheText.Get("FEM_OFF");
-                break;
             case MENUOPT_LANGUAGE:
                 switch (m_PrefsLanguage)
                 {
@@ -2358,10 +2352,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
         break;
     case MENUOPT_ONOFF_LEGEND:
         m_PrefsShowLegend = !m_PrefsShowLegend;
-        break;
-    case MENUOPT_ONOFF_WIDESCREEN:
-        m_PrefsUseWideScreen = !m_PrefsUseWideScreen;
-        SaveSettings();
         break;
     case MENUOPT_HUD_MODE:
         m_PrefsDisplayHud = !m_PrefsDisplayHud;

@@ -424,7 +424,7 @@ public:
     // legend groups): MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen, as
     // Android's do (was m_field4a)
     bool8 m_PrefsShowLegend;  // 0x4a: saved with the settings
-    bool8 m_PrefsUseWideScreen;  // 0x4b
+    bool8 m_PrefsUseWideScreen;  // 0x4b; PC's Widescreen row, kept in gta_sa.set and ignored (#5554: always on)
     bool8 m_PrefsFrameLimiter;  // 0x4c
     bool8 m_PrefsAutoRetune;  // 0x4d
     Int8 m_PrefsAudioOutputMode;  // 0x4e

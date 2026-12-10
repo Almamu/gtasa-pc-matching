@@ -2150,7 +2150,7 @@ HRESULT videoPlayerShow()
 
     GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
 
-    // The widescreen setting (#5554): the movie keeps its own shape, centred with the window's black at the sides,
+    // Widescreen (#5554): the movie keeps its own shape, centred with the window's black at the sides,
     // where PC stretched it over the window (SetWindowPosition takes a left, top, width and height)
     long left = rect.left, width = rect.right - rect.left, height = rect.bottom - rect.top;
     IBasicVideo *basicVideo = NULL;
