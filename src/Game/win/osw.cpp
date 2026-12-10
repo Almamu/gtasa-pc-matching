@@ -4048,27 +4048,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             {
                 switch (gGameState)
                 {
+                // #5539: PC showed two legal screens here first, loadscs.txd's EAX and Nvidia titles (301 frames each,
+                // about 5 s at 60 Hz, with no skip). This build has neither EAX nor Nvidia code, so they're gone and
+                // the start goes straight to the movies. SkipIntro=1 (CLoadingScreen::SkipIntroSetting) goes straight
+                // to the first load instead, with no movie; the movies and the title after the load also skip on a
+                // key, a mouse button or a pad button (CPad::StartUpSkipJustDown, CLoadingScreen::TitleSkipped)
                 case GS_START_UP:
-                    // #5539: SkipIntro=1 (CLoadingScreen::SkipIntroSetting) goes from here to the first load, with no
-                    // EAX or Nvidia title and no movie; PC always showed them. Each of them also skips on a key, a
-                    // mouse button or a pad button (CLoadingScreen::TitleSkipped, CPad::StartUpSkipJustDown)
-                    if (CLoadingScreen::SkipIntroSetting())
-                    {
-                        gGameState = GS_INIT_ONCE;
-                        break;
-                    }
-
-                    CLoadingScreen::LoadSplashes(true, false);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    CLoadingScreen::LoadSplashes(true, true);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    gGameState = GS_INIT_LOGO_MPEG;
+                    gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                     break;
 
                 case GS_INIT_LOGO_MPEG:
@@ -4126,7 +4112,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     ReleaseVideoPlayer();
 
-                    CLoadingScreen::Init(true, false);
+                    CLoadingScreen::Init(true);
                     CLoadingScreen::DoPCTitleFadeIn();
 
                     if (!CGame::InitialiseEssentialsAfterRW())

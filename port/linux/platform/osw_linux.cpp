@@ -1973,25 +1973,9 @@ int main(int argc, char **argv)
             if (trace && gGameState != lastState)
                 fprintf(stderr, "game state %u\n", (unsigned)(lastState = gGameState));
             switch (gGameState) {
+            // #5539: osw.cpp's start, with no EAX or Nvidia title: the movies, or with SkipIntro=1 the first load
             case GS_START_UP:
-                // #5539: osw.cpp's SkipIntro=1, straight to the first load
-                if (CLoadingScreen::SkipIntroSetting())
-                {
-                    gGameState = GS_INIT_ONCE;
-                    break;
-                }
-
-                CLoadingScreen::LoadSplashes(true, false);
-                CLoadingScreen::Init(true, true);
-                CLoadingScreen::DoPCTitleFadeIn();
-                CLoadingScreen::DoPCTitleFadeOut();
-                CLoadingScreen::Shutdown(false);
-                CLoadingScreen::LoadSplashes(true, true);
-                CLoadingScreen::Init(true, true);
-                CLoadingScreen::DoPCTitleFadeIn();
-                CLoadingScreen::DoPCTitleFadeOut();
-                CLoadingScreen::Shutdown(false);
-                gGameState = GS_INIT_LOGO_MPEG;
+                gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                 break;
             case GS_INIT_LOGO_MPEG:
                 if (!dontCreateVideoPlayer)
@@ -2047,7 +2031,7 @@ int main(int argc, char **argv)
 
                 ReleaseVideoPlayer();
 
-                CLoadingScreen::Init(true, false);
+                CLoadingScreen::Init(true);
                 CLoadingScreen::DoPCTitleFadeIn();
                 if (!CGame::InitialiseEssentialsAfterRW())
                     RsGlobal.quit = TRUE;

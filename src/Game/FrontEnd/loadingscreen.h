@@ -71,8 +71,8 @@ class CLoadingScreen
     static bool m_bTitleSkipped;  // #5539: the title on screen was skipped (TitleSkipped)
 public:
     static bool IsActive() { return m_bActive; }
-    static void LoadSplashes(bool8 use_splash_id, uint8 id);
-    static void Init(bool bLegalScreen, bool dont_reload);
+    static void LoadSplashes();
+    static void Init(bool bLegalScreen);
     static void Shutdown(bool bForce);
     static void Pause();
     static void Continue();

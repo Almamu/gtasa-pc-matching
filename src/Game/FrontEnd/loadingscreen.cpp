@@ -161,7 +161,10 @@ void CLoadingScreen::RenderSplash()
     }
 }
 
-void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
+// PC's took (use_splash_id, id): WinMain's legal screens set one of loadscs.txd's "eax" (0) or "nvidia" (1) textures in
+// every slot. Those screens are gone (#5539: this build has no EAX or Nvidia code), so it always sets the title and
+// the loading splashes
+void CLoadingScreen::LoadSplashes()
 {
     uint8 splashOrder[NUM_LOADSCS_SPLASHES];
     uint8 choices[NUM_LOADSCS_SPLASHES];
@@ -204,14 +207,7 @@ void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 
     for (i = 0; i < NUM_LOADING_SPLASHES; i++)
     {
-        if (use_splash_id)
-        {
-            if (id == 1)
-                sprintf(texName, "nvidia");
-            else
-                sprintf(texName, "eax");
-        }
-        else if (i == 0)
+        if (i == 0)
             sprintf(texName, "title_pc_US");
         else
             sprintf(texName, "loadsc%d", splashOrder[i]);
@@ -257,13 +253,14 @@ float CLoadingScreen::GetClockTime(bool bRealTime)
         return time - m_PauseTime;
 }
 
-void CLoadingScreen::Init(bool bLegalScreen, bool dont_reload)
+// PC's took a second argument, dont_reload, true only for WinMain's EAX and Nvidia screens, whose splashes were
+// already loaded (#5539 removed them), so the splashes are always loaded here
+void CLoadingScreen::Init(bool bLegalScreen)
 {
     if (m_bActive)
         return;
 
-    if (!dont_reload)
-        LoadSplashes(false, 0);
+    LoadSplashes();
 
     m_currDisplayedSplash = -1;
     m_timeSinceLastScreen = GetClockTime(true);
@@ -444,9 +441,8 @@ LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  
 LONG WriteRegistryString(const char *name, const char *value);
 
 // #5539: the registry's SkipIntro (the ports' settings.ini, [GTA:San Andreas]): 1 skips every start-up screen, WinMain's
-// EAX and Nvidia titles and its two movies, and the title's hold after the first load (TitleSkipped), as a key at each
-// would. Anything else or none shows them, as PC does. Read once; a registry without it gets "0" written, so the
-// choice is there to find
+// two movies and the title's hold after the first load (TitleSkipped), as a key at each would. Anything else or none
+// shows them, as PC does. Read once; a registry without it gets "0" written, so the choice is there to find
 bool CLoadingScreen::SkipIntroSetting()
 {
     static int skip = -1;
@@ -471,12 +467,12 @@ bool CLoadingScreen::SkipIntroSetting()
     return skip == 1;
 }
 
-// #5539: whether the title on screen (WinMain's EAX and Nvidia titles, or the title around the first load) is skipped,
-// tested at each frame of DoPCTitleFadeIn's and DoPCTitleFadeOut's fades and hold. PC drew those 301 frames each (about
-// 5 seconds at 60 Hz) with no skip and no message loop; here the window's messages are read and a key, mouse button or
+// #5539: whether the title around the first load (DoPCTitleFadeIn before it, DoPCTitleFadeOut after) is skipped, tested
+// at each frame of their fades and hold. PC drew those frames (51, then 250: about 5 seconds at 60 Hz) with no skip and
+// no message loop; here the window's messages are read and a key, mouse button or
 // pad button skips the rest of the title (CPad::StartUpSkipJustDown, the movies' test), as does SkipIntro=1 or the
 // window being closed. The load between the title's fade in and its fade out is never skipped. DoPCTitleFadeOut ends
-// the skip, so the next title shows again
+// the skip
 bool CLoadingScreen::TitleSkipped()
 {
     if (!m_bTitleSkipped)

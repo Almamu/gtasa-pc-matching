@@ -2009,10 +2009,10 @@ void CPad::UpdatePads()
 
 }
 
-// #5539: what skips a start-up screen (the EAX and Nvidia titles, the title after the first load, the Logo and
-// GTAtitles movies), read after an UpdatePads. PC's movies skipped on its WinMain test, the first line here: a pad
-// button, any pad input (a key or a mouse button bound to a control included), a left click, Return, space, Alt or
-// Tab; its titles had no skip. Here every start-up screen skips on that or on any other key or mouse button
+// #5539: what skips a start-up screen (the Logo and GTAtitles movies, the title after the first load), read after an
+// UpdatePads. PC's movies skipped on its WinMain test, the first line here: a pad button, any pad input (a key or a
+// mouse button bound to a control included), a left click, Return, space, Alt or Tab; its title had no skip. Here
+// every start-up screen skips on that or on any other key or mouse button
 bool CPad::StartUpSkipJustDown()
 {
     CPad *pad = GetPad(0);
