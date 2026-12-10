@@ -548,7 +548,7 @@ index 067869957..4ef2ef158 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index 08aeae437..7a7b56bae 100644
+index 8f4fbff6f..a75f84184 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -561,7 +561,7 @@ index 08aeae437..7a7b56bae 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2052,6 +2055,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2046,6 +2049,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -610,6 +610,22 @@ index 08aeae437..7a7b56bae 100644
      if (m_field5c)
      {
          ProcessStreaming(m_field5b);
+diff --git a/src/Game/FrontEnd/loadingscreen.cpp b/src/Game/FrontEnd/loadingscreen.cpp
+index 15e4c1312..15c8777f8 100644
+--- a/src/Game/FrontEnd/loadingscreen.cpp
++++ b/src/Game/FrontEnd/loadingscreen.cpp
+@@ -451,6 +451,11 @@ bool CLoadingScreen::SkipIntroSetting()
+ {
+     static int skip = -1;
+ 
++    // scene hook: $GTASA_SCENE_NOINTRO, no movies and no title, as SkipIntro=1 (osw.cpp's and osw_linux.cpp's start-up
++    // and TitleSkipped all ask here); the registry or settings.ini isn't read or written
++    if (getenv("GTASA_SCENE_NOINTRO"))
++        return true;
++
+     if (skip < 0)
+     {
+         char value[16];
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
 index 318b17d54..580363965 100644
 --- a/src/Game/Renderer/PostEffects.cpp
@@ -666,7 +682,7 @@ index 3a2e30ef4..5801fcc92 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 2985c3567..5d10b4b7f 100644
+index 7ee9687fd..8fe2a52a5 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
 @@ -364,6 +364,15 @@ char *InitUserDirectories()
@@ -709,20 +725,7 @@ index 2985c3567..5d10b4b7f 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4046,6 +4063,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
-             }
-             else if (ForegroundApp)
-             {
-+                // scene hook: $GTASA_SCENE_NOINTRO, no splashes, logos or movies (GS_START_UP's frame goes to
-+                // GS_INIT_ONCE and does nothing else, as #5539's SkipIntro; out here so the hunk keeps clear of
-+                // GS_START_UP's own lines)
-+                if (gGameState == GS_START_UP && getenv("GTASA_SCENE_NOINTRO"))
-+                    gGameState = GS_INIT_ONCE;
-+                else
-                 switch (gGameState)
-                 {
-                 case GS_START_UP:
-@@ -4174,6 +4197,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4152,6 +4169,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  
