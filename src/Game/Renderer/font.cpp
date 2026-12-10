@@ -236,7 +236,7 @@ void CFont::LoadFontValues()
         if (*pLine == '#' || *pLine == 0)
             continue;
 
-        sscanf(pLine, "%s", title);
+        sscanf(pLine, "%31s", title);
 
         if (!strcmp(title, "[TOTAL_FONTS]"))
         {
