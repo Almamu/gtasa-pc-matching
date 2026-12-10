@@ -191,6 +191,18 @@ LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
     return 0;
 }
 
+// osw.cpp's ReadRegistryNumber: settings.ini's values are all text
+bool ReadRegistryNumber(const char *name, int32 *value)
+{
+    char data[16] = "";
+
+    *value = 0;
+    if (ReadRegistryValue(name, data, NULL, sizeof(data) - 1) != 0)
+        return false;
+    *value = atoi(data);
+    return true;
+}
+
 LONG WriteRegistryString(const char *name, const char *value)
 {
     PortSettingsSetString("GTA:San Andreas", name, value);

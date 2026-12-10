@@ -241,6 +241,32 @@ LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
     return -1;
 }
 
+// the fix's own (#4427): a number setting of ours (FrameLimit, AllowTearing, SkipIntro, MouseSmoothing, FXAA) into
+// value, false and 0 if there's none. The game writes them as strings (WriteRegistryString), but a user editing the
+// registry may well make a REG_DWORD (or a REG_QWORD), which atoi of its bytes read as 0: both are read as numbers here,
+// so every setting takes either type the same way (osw_linux.cpp's reads settings.ini's text)
+bool ReadRegistryNumber(const char *name, int32 *value)
+{
+    char data[16];
+    DWORD type = REG_NONE;
+
+    memset(data, 0, sizeof(data));
+    *value = 0;
+    if (ReadRegistryValue(name, data, &type, sizeof(data) - 1) != ERROR_SUCCESS)
+        return false;
+    if (type == REG_DWORD || type == REG_QWORD)
+    {
+        DWORD number;  // a REG_QWORD's low half: little-endian
+        memcpy(&number, data, sizeof(number));
+        *value = (int32)number;
+    }
+    else
+    {
+        *value = atoi(data);  // REG_SZ, as the game writes them
+    }
+    return true;
+}
+
 // real name unknown: named from what it does (PC only) (was sub_744EE0)
 LONG WriteRegistryString(const char *name, const char *value)
 {

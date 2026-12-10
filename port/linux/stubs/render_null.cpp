@@ -545,7 +545,7 @@ extern "C" void *RwD3D9GetCurrentD3DDevice(void) { return NULL; }
 // all there is. The null renderer has 1 only.
 #if defined(GTASA_PORT_GLES2)
 #include <windows.h>  // LONG, DWORD (the port's compat header on Linux)
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+bool ReadRegistryNumber(const char *name, int32 *value);  // osw.cpp's (osw_linux.cpp's): a REG_SZ or a REG_DWORD
 #endif
 
 namespace {
@@ -566,12 +566,9 @@ bool MultisamplingLevelSupported(RwUInt32 levels)
 // each level the game sets, since the menu sets it before it applies a level (Frontend_PC.cpp)
 void ReadFxaaSetting()
 {
-    char value[16] = "";
-    DWORD type = 0;
-    bool on = false;
-    if (ReadRegistryValue("FXAA", value, &type, sizeof(value) - 1) == 0)
-        on = type == 4 ? *(DWORD *)value != 0 : atoi(value) != 0;  // REG_DWORD, else REG_SZ
-    PortRendererSetFxaa(on);
+    int32 value;
+    ReadRegistryNumber("FXAA", &value);  // 0 (off) if there's none
+    PortRendererSetFxaa(value != 0);
 }
 #endif
 
