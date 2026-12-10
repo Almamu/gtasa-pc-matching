@@ -456,6 +456,14 @@ void CFont::RenderFontBuffer()
                 RenderState.Colour = rgba;
         }
 
+        // A string that ends on a token (ZERO2's fuel counter "FUEL ~1~", a closing "~w~") has nothing left to draw.
+        // PC went on to its terminator as character 0 - ' ' = 224. A sub-font leaves that as 224, past fonts.dat's 209
+        // widths (Size[].x[224], out of bounds), and PrintChar drew its cell after the string: row 14 of the texture's
+        // 12.8, so the HUD's clamped last texel row, empty in font2 (the counters' style) but a white bar in font1 (the
+        // heading style). Android stops here too. A button token (PS2Symbol) at the end is still drawn below
+        if (*pBufferPosn == '\0' && !PS2Symbol)
+            continue;
+
         ThisChar = *pBufferPosn - ' ';
 
         if (RenderState.ExtraFont)
