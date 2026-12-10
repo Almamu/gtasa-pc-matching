@@ -112,6 +112,47 @@ simulated with `VK_DRIVER_FILES=/nonexistent` (no ICD), `__EGL_VENDOR_LIBRARY_FI
 driver) and `SDL_VIDEO_X11_FORCE_EGL=1` with it (X11's EGL fails, GLX is taken). The CI's render check runs
 `--diagnose` after its check ([CI](#ci)).
 
+### If the game crashes
+
+A crash (SIGSEGV, SIGBUS, SIGILL, SIGFPE or SIGABRT) writes a report to `crash-<date>-<time>.txt` in the user folder
+(`~/.local/share/gtasa-pc`; on macOS `~/Library/Application Support/gtasa-pc`) and to stderr, and stderr's last lines
+say where the file is (#5619). Attach the file to a
+[Crash report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue. The report has:
+
+- the build (`git describe`: the tag, the commits since it and the commit) and the start's `diagnostics:` line (the
+  architecture, SDL's video driver, the renderer and its driver or GPU);
+- the signal, what its code says (`no memory at the address`, `an integer divided by zero`...) and the faulting address;
+- the game's state: the hang report's line (game state, frame, game time, menu or loading), and in play the player's
+  position, the time of day, whether a mission runs and the last one passed, the resolution and the frame limiter;
+- the crashing thread's backtrace from the instruction that crashed, and every other thread's as the
+  [hang report](#if-the-game-hangs) has them, the game's functions named from `gta_sa.symbols.txt`;
+- nothing personal: the home folder is written `~`, and no save is read.
+
+How it's made, and its limits:
+
+1. The crashing thread's handler (on an alternate stack, so a stack overflow on the **main** thread is reported too;
+   another thread's overflow ends the game with no report) writes a **short report** first, with only what's safe in a
+   signal's handler: preformatted text, `open()` and `write()`, no `malloc` or stdio. Its backtrace is raw: the game's
+   frames as `gta_sa+<offset>`, the offset's function being the last line of `gta_sa.symbols.txt` at or below it
+   (`awk '!/^#/ && strtonum("0x" $1) <= 0x<offset>' gta_sa.symbols.txt | tail -1`); the libraries' as bare
+   addresses. The game's state is read after the file has the rest, so a state that faults loses only that line.
+2. It then wakes the [hang watchdog's](#if-the-game-hangs) thread, which writes the **full report** above (it isn't
+   the crashed thread, so it may use `malloc` and stdio) to `crash-*.txt.part` and renames it over the short one; it
+   goes to stderr too. The crashing thread waits up to 20 s for it. If that thread can't (the crash was its own, it
+   crashes in turn, a heap so broken that its `malloc` fails, or no answer in 20 s), the short report stays, and
+   stderr gets it.
+3. The game then ends as it did, with 128 + the signal's number (139 for SIGSEGV). A second thread that crashes
+   meanwhile waits for the first report.
+
+macOS has no hang watchdog yet: its report is the short one, its backtrace from `backtrace_symbols_fd` (each frame's
+image and nearest exported symbol); the macOS build has no symbols file to name the rest.
+
+To check it: `GTASA_PORT_CRASH_TEST=main` writes through a null pointer on the main thread once the game plays
+(`GS_PLAYING_GAME`), and `GTASA_PORT_CRASH_TEST=worker` does on a thread of its own (named `CrashTest`); each report
+names `CrashTestOnMainThread()` or `CrashTestWorker(void*)` as frame #0. `ctest` runs `crash_report_test`, which does
+the same with the two files as they are (a crash on the main thread, on a worker, by `abort()`, one with no watchdog
+for the short report, and a run that doesn't crash, which writes nothing).
+
 ### If the game hangs
 
 A game that stops (the picture frozen, the desktop saying "gta_sa is not responding") reports where its threads are
@@ -1619,7 +1660,7 @@ only when nothing else can be written (below). Every file the game, the port and
 | `GTASAsfN.b` (and `.b.tmp` while it's written) | `C_PcSave`, `CGenericGameStorage` | the user folder, by its full path |
 | `gta_sa.set`, `stats.html`, `replay.rep`, `Gallery/galleryN.jpg` | `CMenuManager::SaveSettings` and `SaveStatsToFile`, `CReplay::SaveReplayToHD` (F2), the camera's photo | the user folder, made the current one by `CFileMgr::SetDirMyDocuments` |
 | `sa-ufiles.dat`, `sa-utrax.dat` | the user-tracks scan (`writeUtraxThread`); a cancelled scan deletes them | the user folder, by their full paths (the deletion through `SetDirMyDocuments`) |
-| `settings.ini`, `data-folder`, `hang-*.txt` | the port (the registry's values, the remembered data folder, the hang watchdog's report) | the user folder |
+| `settings.ini`, `data-folder`, `hang-*.txt`, `crash-*.txt` | the port (the registry's values, the remembered data folder, the hang watchdog's report, the crash report) | the user folder |
 | `vulkan/spirv/*.spv`, `vulkan/pipelines-*.bin`, `vulkan/missing-shaders.txt` | the Vulkan renderer's caches | the cache folder (`$XDG_CACHE_HOME/gtasa-pc`, or the user folder's `cache/` with `$GTASA_USER_DIR`) |
 | Mesa's shader cache | the GL and Vulkan drivers | the driver's own (`$XDG_CACHE_HOME/mesa_shader_cache`) |
 

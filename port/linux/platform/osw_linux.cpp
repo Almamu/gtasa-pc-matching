@@ -20,6 +20,7 @@
 
 #include <execinfo.h>
 #include <math.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -46,6 +47,10 @@
 #include "Core/FileMgr.h"
 #include "Core/Game.h"
 #include "Core/Timer.h"
+#include "Core/Clock.h"
+#include "Core/player.h"
+#include "Core/Stats.h"
+#include "Control/script.h"
 #include "Control/cheat.h"
 #include "Control/replay.h"
 #include "Audio/AudioEngine.h"
@@ -1825,16 +1830,67 @@ static void DescribeGameForHang(char *text, unsigned size)
              FrontEndMenuManager.m_field5c ? ", in the menu" : "", CLoadingScreen::IsActive() ? ", loading" : "");
 }
 
-// A crash prints the game state and a backtrace to stderr (no Windows crash dialog to fall back on)
-static void CrashHandler(int signal)
+// the crash report's line on the game (crash_report.cpp, #5619): the hang's, where the player is and when, the
+// mission, and the settings that matter. It runs in the crash's signal handler, so it only reads
+static void DescribeGameForCrash(char *text, unsigned size)
 {
-    void *frames[64];
-    char text[64];
-    int length = snprintf(text, sizeof(text), "signal %d in game state %u\n", signal, (unsigned)gGameState);
-    if (write(2, text, length) < 0) {
+    char hang[256];
+    DescribeGameForHang(hang, sizeof(hang));
+    int length = snprintf(text, size, "%s", hang);
+    if (length < 0 || (unsigned)length >= size)
+        return;
+    if (gGameState == GS_PLAYING_GAME) {
+        CVector position = FindPlayerCoors();
+        bool onMission = CTheScripts::OnAMissionFlag &&
+                         *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1;
+        char lastMission[sizeof(CStats::LastMissionPassedName) + 1];
+        memcpy(lastMission, CStats::LastMissionPassedName, sizeof(CStats::LastMissionPassedName));
+        lastMission[sizeof(lastMission) - 1] = '\0';
+        length += snprintf(text + length, size - length,
+                           "; the player at %.1f %.1f %.1f, %02u:%02u in the game, %s a mission (the last passed: "
+                           "%s)",
+                           position.x, position.y, position.z, (unsigned)CClock::GetGameClockHours(),
+                           (unsigned)CClock::GetGameClockMinutes(), onMission ? "on" : "not on",
+                           lastMission[0] ? lastMission : "none");
+        if (length < 0 || (unsigned)length >= size)
+            return;
     }
-    backtrace_symbols_fd(frames, backtrace(frames, 64), 2);
-    _exit(128 + signal);
+    snprintf(text + length, size - length, "; %dx%d, frame limiter %s", RsGlobal.screenWidth, RsGlobal.screenHeight,
+             FrontEndMenuManager.m_PrefsFrameLimiter ? "on" : "off");
+}
+
+// $GTASA_PORT_CRASH_TEST=main or worker (#5619): a null pointer written through once the game plays, on the main
+// thread or on a thread of its own, to check the crash report. Test only: a player has no reason to set it
+static int *volatile crashTestNull;
+
+static __attribute__((noinline)) void CrashTestOnMainThread()
+{
+    fprintf(stderr, "crash test: writing through a null pointer on the main thread\n");
+    *crashTestNull = 1;
+}
+
+static __attribute__((noinline)) void *CrashTestWorker(void *)
+{
+#if defined(__APPLE__)
+    pthread_setname_np("CrashTest");
+#else
+    pthread_setname_np(pthread_self(), "CrashTest");
+#endif
+    fprintf(stderr, "crash test: writing through a null pointer on a worker thread\n");
+    *crashTestNull = 1;
+    return NULL;
+}
+
+static void CrashTest(const char *which)
+{
+    if (strcmp(which, "main") == 0)
+        CrashTestOnMainThread();
+    else if (strcmp(which, "worker") == 0) {
+        pthread_t thread;
+        if (pthread_create(&thread, NULL, CrashTestWorker, NULL) == 0)
+            pthread_detach(thread);
+    } else
+        fprintf(stderr, "crash test: $GTASA_PORT_CRASH_TEST is main or worker, not \"%s\"\n", which);
 }
 
 #if !defined(__APPLE__)  // Mach-O has no __executable_start: macOS keeps libSystem's handler
@@ -1872,24 +1928,11 @@ int main(int argc, char **argv)
     if (!PortSelectDataDirectory(&argc, argv))
         return 1;
 
-    {
-        // on a stack of its own, as a crash may be the stack's
-        static char crashStack[65536];
-        stack_t alternate;
-        alternate.ss_sp = crashStack;
-        alternate.ss_size = sizeof(crashStack);
-        alternate.ss_flags = 0;
-        sigaltstack(&alternate, NULL);
-        struct sigaction action;
-        memset(&action, 0, sizeof(action));
-        action.sa_handler = CrashHandler;
-        action.sa_flags = SA_ONSTACK | SA_RESETHAND;
-        sigaction(SIGSEGV, &action, NULL);
-        sigaction(SIGBUS, &action, NULL);
-        sigaction(SIGFPE, &action, NULL);
-        sigaction(SIGABRT, &action, NULL);
-    }
+    // a crash writes crash-<date>-<time>.txt in the user folder, and to stderr (#5619); the hang watchdog's thread
+    // names its functions and adds the other threads
+    PortCrashReportInstall(DescribeGameForCrash);
     PortHangWatchdogStart(DescribeGameForHang);
+    const char *crashTest = getenv("GTASA_PORT_CRASH_TEST");
 
     if (!PortWindowInitialise())
         return 1;
@@ -1986,6 +2029,10 @@ int main(int argc, char **argv)
 
             if (trace && gGameState != lastState)
                 fprintf(stderr, "game state %u\n", (unsigned)(lastState = gGameState));
+            if (crashTest && gGameState == GS_PLAYING_GAME) {
+                CrashTest(crashTest);
+                crashTest = NULL;
+            }
             switch (gGameState) {
             case GS_START_UP:
                 // #5539: osw.cpp's start, with no EAX or Nvidia title: the movies, or with SkipIntro=1 the first load
