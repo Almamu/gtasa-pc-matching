@@ -1,7 +1,8 @@
 // CTimer's time helpers (Timer.h, #4427; docs/timers.md): each gives what the expression it replaced gave at every
 // clock and time, across 2^31 and 2^32 ms, and PC's own plain comparison wherever the two are less than 2^31 ms
 // apart and the clock hasn't wrapped. And the cases the game's timers meet at the wrap: a deadline set just before it,
-// a "none" of 0 and MarkTarget's "held" of -1. Run by ctest.
+// a "none" of 0, a fire's end of 0, MarkTarget's "held" of -1 and a gang roadblock's wreck, whose death is put ahead
+// of the clock. Run by ctest.
 #include "Core/Timer.h"
 
 #include <stdio.h>
@@ -123,6 +124,37 @@ static void CheckWrap()
         CTimer::m_snTimeInMilliseconds = clock;
         bool cleared = time && time != (uint32)-1 && CTimer::HasPassed(time);
         CHECK(!cleared);
+    }
+
+    // a fire's end of 0 (#4427, sentA): StartScriptFire leaves CFire::m_nTimeToBurn 0, and once the script's flag is
+    // cleared PC's `now < end` burns the fire down a level at once and the merge's `end > now + 7000` takes the new
+    // end, at every clock. With the test at the call the same; without it the signed difference had 0 ahead of the
+    // clock from 2^31 on. A real end, 7000 ms ahead, stays ahead at every clock
+    for (int i = 0; i < numEdges; i++)
+    {
+        clock = edges[i];
+        CTimer::m_snTimeInMilliseconds = clock;
+        time = 0;
+        CHECK(!(time != 0 && CTimer::IsAhead(time)));
+        CHECK(!(time != 0 && CTimer::GetTimeDifference(time, clock + 7000u) > 0));
+        time = clock + 7000u;
+        CHECK(time != 0 && CTimer::IsAhead(time));
+    }
+
+    // a gang roadblock's wreck (#4427, sentA): CRoadBlocks puts its death ROADBLOCK_WRECK_DEATH_TIME_DELAY (1000000 ms)
+    // ahead of the clock, and CCarCtrl::PossiblyRemoveVehicle removes a wreck once the clock is past the death plus
+    // WRECK_REMOVAL_TIME (60000 ms): kept 1060 s from when it was made, made at a small clock, before 2^31 and before
+    // 2^32. The unsigned time since the death (`now - death > 60000`) read a death ahead of the clock as long past
+    static const uint32 made[] = {1000000u, 0x7FFFFFFFu - 500000u, 0xFFFFFFFFu - 500000u};
+    for (unsigned i = 0; i < sizeof(made) / sizeof(made[0]); i++)
+    {
+        uint32 death = made[i] + 1000000u;
+        time = death + 60000u;
+        for (clock = made[i]; clock != made[i] + 1200000u; clock += 40u)
+        {
+            CTimer::m_snTimeInMilliseconds = clock;
+            CHECK(CTimer::HasPassed(death + 60000u) == (clock - made[i] > 1060000u));
+        }
     }
 
     // a step at every 40 ms across the wrap: 2^32 isn't a multiple of 40, so the steps start again at 0
