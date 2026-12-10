@@ -1290,18 +1290,43 @@ static void ReadRegistryString(const char *name, char *value, DWORD size)
     value[size - 1] = '\0';
 }
 
-// the saved renderer, if this build has it, else the first it has
+// the renderer named (d3d9, opengl or vulkan), or -1
+static RwInt32 RendererIndex(const char *name)
+{
+    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    {
+        if (strcmp(rendererOptions[i].name, name) == 0)
+            return i;
+    }
+    return -1;
+}
+
+// $GTASA_RENDERER (d3d9, opengl or vulkan), as the Linux port's: this start's renderer in the place of the saved one,
+// which the dialog's OK saves as usual
+static RwBool RendererFromEnvironment(char *name, DWORD size)
+{
+    DWORD length = GetEnvironmentVariableA("GTASA_RENDERER", name, size);
+
+    if (length == 0 || length >= size)
+    {
+        name[0] = '\0';
+        return FALSE;
+    }
+    return TRUE;
+}
+
+// the saved renderer (or $GTASA_RENDERER's), if this build has it, else the first it has
 static void ReadRendererChoice()
 {
     char name[32];
+    RwInt32 i;
 
     selectedRenderer = 0;
-    ReadRegistryString("Renderer", name, sizeof(name));
-    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-    {
-        if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-            selectedRenderer = i;
-    }
+    if (!RendererFromEnvironment(name, sizeof(name)))
+        ReadRegistryString("Renderer", name, sizeof(name));
+    i = RendererIndex(name);
+    if (i >= 0 && RENDERER_AVAILABLE(i))
+        selectedRenderer = i;
 }
 
 // the last start's note, or that its renderer never finished starting (sprintf: RenderWare's rwsprintf isn't there
@@ -1320,10 +1345,48 @@ static void ReadRendererNote()
     }
 }
 
+// The last start stopped while its renderer was opening (RendererStarting still set: a crash in its driver, say), so
+// the saved choice would stop this one too, before the dialog where another can be chosen. Said in a message box (no
+// window is shown yet), and this start opens with Direct3D 9, whose driver every Windows has, so the dialog appears
+// with the note; Direct3D 9 is chosen in it, so OK starts the game, and the crashed renderer can still be chosen
+// (a restart for it, as for any other). Nothing is kept: a crash again says so again at the next start. When
+// Direct3D 9 is what stopped, there's nothing safer to open, so it's tried again and the message says where the
+// manual reset is. $GTASA_RENDERER, an explicit choice for this start, is taken as it is
+static void CheckRendererCrash()
+{
+    char name[32];
+    char text[512];
+    RwInt32 crashed;
+
+    ReadRegistryString(RENDERER_STARTING, name, sizeof(name));
+    crashed = RendererIndex(name);
+    if (crashed < 0 || RendererFromEnvironment(name, sizeof(name)))
+        return;
+
+    if (crashed != 0)
+    {
+        sprintf(text,
+                "%s stopped the game while starting last time (a problem in its driver?).\n\nThe game will open with "
+                "%s so that you can choose a renderer.",
+                rendererOptions[crashed].label, rendererOptions[0].label);
+    }
+    else
+    {
+        sprintf(text,
+                "%s stopped the game while starting last time (a problem in its driver?).\n\nIt is the renderer "
+                "the others fall back to, so the game will try it again. If it stops again, see Troubleshooting in "
+                "README.txt.",
+                rendererOptions[crashed].label);
+    }
+    MessageBoxA(NULL, text, "GTA: San Andreas", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+    selectedRenderer = 0;
+}
+
 // From WinMain, before RenderWare starts: the saved renderer's driver
 static void SelectSavedRenderer()
 {
     ReadRendererChoice();
+    CheckRendererCrash();
     if (!PortRenderSetSelect(rendererOptions[selectedRenderer].name))
     {
         selectedRenderer = 0;

@@ -57,6 +57,18 @@ Controlled folder access), they go in `%LOCALAPPDATA%\GTA San Andreas User Files
 it can be written; PC used `data` at once, which a game in Program Files can't write without administrator rights. If
 none can be written, the game says so in a message box at start.
 
+**Windows: troubleshooting.** A renderer that stops the game while it starts (a crash in its driver) is noticed at
+the next start: a message says so, and that start opens with Direct3D 9, so the device selection appears with Direct3D
+9 chosen and the crash noted under the lists; OK starts the game, and another renderer can still be chosen there.
+`set GTASA_RENDERER=d3d9` (or `opengl`, `vulkan`) before starting picks the renderer for that start in the place of
+the saved one. If Direct3D 9 is what stops, or the dialog still never appears, forget the saved renderer from a
+command prompt (the game then starts with Direct3D 9):
+
+```
+reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v Renderer /f
+reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStarting /f
+```
+
 `tools/playtest.py` plays a Windows build under wine with scripted keys, and
 `port/linux/tools/side-by-side.py` plays scenes and saves through the scene hook (`port/linux/tools/scene-hook.patch`)
 on the Windows exes and the Linux port.
