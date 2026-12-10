@@ -72,9 +72,9 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;dinput8.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;OpenAL32.lib;avformat.lib;avcodec.lib;avutil.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\build\windows-libs\d3dx\lib\x86;$(MSBuildProjectDirectory)\..\..\build\windows-libs\openal-soft\lib\x86;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x86\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <DelayLoadDLLs>d3d9.dll;dinput8.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;OpenAL32.lib;avformat.lib;avcodec.lib;avutil.lib;swresample.lib;SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\build\windows-libs\d3dx\lib\x86;$(MSBuildProjectDirectory)\..\..\build\windows-libs\openal-soft\lib\x86;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x86\lib;$(MSBuildProjectDirectory)\..\..\build\windows-libs\sdl2\lib\x86;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <DelayLoadDLLs>d3d9.dll;dinput8.dll;ddraw.dll;SDL2.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
     <Manifest>
@@ -102,9 +102,9 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;dinput8.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;OpenAL32.lib;avformat.lib;avcodec.lib;avutil.lib;swresample.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\build\windows-libs\d3dx\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\openal-soft\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x64\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <DelayLoadDLLs>d3d9.dll;dinput8.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;OpenAL32.lib;avformat.lib;avcodec.lib;avutil.lib;swresample.lib;SDL2.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\build\windows-libs\d3dx\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\openal-soft\lib\x64;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x64\lib;$(MSBuildProjectDirectory)\..\..\build\windows-libs\sdl2\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <DelayLoadDLLs>d3d9.dll;dinput8.dll;SDL2.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
     <Manifest>
       <AdditionalManifestFiles>$(MSBuildProjectDirectory)\..\..\src\Game\win\gta_sa.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
@@ -118,6 +118,14 @@
     <ClCompile Include="..\..\port\linux\audio\usertracks_ffmpeg.cpp">
       <AdditionalIncludeDirectories Condition="'$(Platform)'=='Win32'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x86\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Platform)'=='x64'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- the pads on SDL2's game controllers, as the ports' (#4427, pad1) -->
+    <ClCompile Include="..\..\port\linux\platform\pads_sdl2.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)'=='Normal'"></ForcedIncludeFiles>
+      <AdditionalIncludeDirectories Condition="'$(Configuration)'=='Normal'">$(MSBuildProjectDirectory)\..\..\build\windows-libs\sdl2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\port\linux\platform\dinput_pads.cpp">
+      <ForcedIncludeFiles Condition="'$(Configuration)'=='Normal'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\..\port\linux\platform\discord_presence.cpp">
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src\Game;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -553,6 +561,7 @@
     <ClCompile Include="..\..\src\Game\win\event.cpp">
     </ClCompile>
     <ClCompile Include="..\..\src\Game\win\osw.cpp" />
+    <ClCompile Include="..\..\src\Game\win\PadDevices.cpp" />
     <ClCompile Include="..\..\src\Game\win\protCheck.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -952,6 +961,7 @@
     <ClInclude Include="..\..\src\Game\win\event.h" />
     <ClInclude Include="..\..\src\Game\win\GameState.h" />
     <ClInclude Include="..\..\src\Game\win\osw.h" />
+    <ClInclude Include="..\..\port\linux\platform\pads.h" />
     <ClInclude Include="..\..\src\Game\win\protCheck.h" />
     <ClInclude Include="..\..\src\Game\win\win.h" />
   </ItemGroup>
@@ -962,6 +972,7 @@
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x86\bin\avcodec-60.dll" />
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x86\bin\avutil-58.dll" />
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x86\bin\swresample-4.dll" />
+    <CopyFileToFolders Include="..\..\build\windows-libs\sdl2\bin\x86\SDL2.dll" />
   </ItemGroup>
   <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
     <CopyFileToFolders Include="..\..\build\windows-libs\d3dx\bin\x64\D3DX9_43.dll" />
@@ -970,6 +981,7 @@
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x64\bin\avcodec-62.dll" />
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x64\bin\avutil-60.dll" />
     <CopyFileToFolders Include="..\..\build\windows-libs\ffmpeg-x64\bin\swresample-6.dll" />
+    <CopyFileToFolders Include="..\..\build\windows-libs\sdl2\bin\x64\SDL2.dll" />
   </ItemGroup>
   <!-- the renderers (#4688): PC's D3D9 set (its units above, d3d9_), RWMBR's (rwmbr, rq_gles2, rq_vulkan: mbr_), and the
        dispatcher of the names both define (port/windows/renderer, written by tools/windowsrender.py) -->

@@ -235,8 +235,9 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 | file | in place of | what it does |
 |---|---|---|
 | `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, and osw.cpp's DirectInput code as it is (the mouse, `diPadInit`, `CapturePad`: [Input](#input)) and its movie player as it is (`CreateVideoPlayer`, `videoPlayerEvent` and the rest, the movie states, the pause on focus: [Movies](#movies-portlinuxmovie)). A crash prints the game state and a backtrace |
-| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes, the input devices | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse, game controllers; or headless |
-| `dinput_port.cpp` | DirectInput 8 | the mouse and pad devices osw.cpp's code creates, on the window layer's ([Input](#input)) |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes, the input devices | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse, the test pads; or headless |
+| `pads_sdl2.cpp`, `pads.h` | the pads | SDL2's game controllers and joysticks in PC's DirectInput pad layout, their hot-plug events and rumble; the Windows exes compile it too (#5638) ([Input](#input)) |
+| `dinput_port.cpp`, `dinput_pads.cpp` | DirectInput 8 | the mouse and pad devices osw.cpp's code creates, on the window layer's and `pads.h`'s; `dinput_pads.cpp`'s pads are the Windows exes' too ([Input](#input)) |
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
@@ -1328,7 +1329,9 @@ python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --
 ### Input
 
 PC's input code runs as it is: the keys come from the window's messages, and the mouse and pads from DirectInput 8,
-which `platform/dinput_port.cpp` implements on the window layer (#4461). So the bindings, `gta_sa.set`, the mouse's
+which `platform/dinput_port.cpp` implements on the window layer (#4461), its pads through `dinput_pads.cpp` on
+`pads_sdl2.cpp`'s SDL game controllers. The Windows exes read their pads through the same two files since #5638 (their
+window, keys and mouse stay Win32's and DirectInput's): what's said below of the pads holds there too. So the bindings, `gta_sa.set`, the mouse's
 sensitivity and inversion, the pad's axes and its default buttons, and the menu's "Redefine controls" are PC's.
 
 - **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
@@ -1383,9 +1386,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   buttons, its first hat as the POV.
 - **Start opens the pause menu** (#5547, the Linux and macOS ports): PC opens and closes the menu only on the
   keyboard's Escape; `CMenuManager::SwitchMenuOnAndOff` takes pad 0's JOY12 (Start) just pressed as Escape too, unless
-  the player bound an action to JOY12 in the controls menu. Not on Windows, where PC's DirectInput gives the driver's
-  numbers and JOY12 is seldom Start (R3 on a DualShock 4, a DualSense and most PlayStation 2 USB adapters; an Xbox pad
-  has no JOY12): Windows keeps PC's Escape alone. Nor for a joystick SDL has no game controller mapping for (a wheel, a
+  the player bound an action to JOY12 in the controls menu. On Windows only while the pads are SDL's (#5638): with
+  PC's DirectInput pads (no `SDL2.dll`) the numbers are the driver's and JOY12 is seldom Start (R3 on a DualShock 4,
+  a DualSense and most PlayStation 2 USB adapters; an Xbox pad has no JOY12), so Escape alone, as on PC (#5571). Nor for a joystick SDL has no game controller mapping for (a wheel, a
   flight or arcade stick, given with SDL's own button numbers, where JOY12 is just its twelfth button): the port's
   DirectInput gives a game controller the gamepad type (`DI8DEVTYPE_GAMEPAD`) and any other joystick a joystick's, and
   only a gamepad's Start opens the menu (#4427, rev4).
@@ -1409,12 +1412,20 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   an `unknown` joystick, skipped with its GUID, became pad 0, a game controller, through a line in the file; the test
   pad with a mapping (in `$SDL_GAMECONTROLLERCONFIG`) that puts Start on SDL's Back gave the game JOY9 for its Start
   button, and a line in the file with `start:b5` made its button 5 the game's JOY12.
-- **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
-  controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
+- **Hot-plug** (#4641, the port's, and the Windows exes' since #5638: PC finds its pads once, in WinMain): when SDL
+  reports a pad unplugged or a game controller plugged in, `src/Game/win/PadDevices.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
   (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
   `gta_sa.set` as WinMain's `ControlsManager.LoadSettings` reads them: only the `JOY_STICK` column (the keys and mouse
   stay as they are), and only if the file has at least one joypad binding (one saved while no pad was ever plugged in
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
+- **Rumble** (#5638, every platform): PC's `CPad::StartShake` (a gun's recoil, a crash, an explosion, the lightning,
+  a script's `SHAKE_PAD`) sets `ShakeDur` (milliseconds) and `ShakeFreq` (0-255, its strength), as the PlayStation 2's
+  did, and nothing on PC plays them. `PadDevices.cpp`'s `ProcessPadShake`, once a frame after `CapturePad(0)`, starts
+  the pad's motors (`SDL_GameControllerRumble`, both at `ShakeFreq` × 257) for a new shake's duration and counts
+  `ShakeDur` down in real time, so a shake that comes while one plays compares with what's left of it; the motors stop
+  when it's over and while the menu is open. CPad 0 shakes the first pad, CPad 1 the second. PC's
+  `m_PrefsUseVibration` (on, with no menu row on PC) still gates `StartShake`. `$GTASA_PORT_TRACE` logs each call
+  (`SDL2: pad 0 rumble 32896/32896 for 240 ms`).
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
   vsync; gone since #5539, and the title around the first load now reads its messages), the start's other fades and

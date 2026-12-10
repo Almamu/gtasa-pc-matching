@@ -65,7 +65,7 @@ platform, in short:
 - **Windows (x86 and x64):** Visual Studio 2019 or later with its C++ workload and a Windows 10/11 SDK, and Python 3.
   `python tools/windows.py --arch x86` (or `x64`) builds what the releases ship into `build/windows-<arch>/` (the three
   renderers, the PDB and the DLLs); in Visual Studio, `python tools/windows_libs.py` once, then `ide/vs2025/gtasa.sln`,
-  Normal, Win32 or x64 (D3D9 only). Both fetch D3DX9, OpenAL Soft and FFmpeg from their publishers into
+  Normal, Win32 or x64 (D3D9 only). Both fetch D3DX9, OpenAL Soft, FFmpeg and SDL2 from their publishers into
   `build/windows-libs/`.
 - **Linux (i386, x86-64, aarch64):** `nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux &&
   cmake --build build/linux'`, or CMake with your distribution's packages ([docs/linux-port.md](docs/linux-port.md#dependencies)).

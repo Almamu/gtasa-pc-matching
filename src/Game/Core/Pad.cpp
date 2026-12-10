@@ -2102,6 +2102,8 @@ void CPad::UpdatePads()
     // pointer-lock code ahead of the pad updates (Android's text), which PC doesn't have (rvn, 2026-11-21)
     Pads[0].UpdateMouse();
     CapturePad(0);
+    // the shake on the pads' motors (win/PadDevices.cpp, #4427 pad1): PC set it and never played it
+    ProcessPadShake();
 
     // Fix from SilentPatch (MIT, by Silent): the keyboard's new state is taken before the pads read it. PC took it
     // after them (#else below), so AffectPadFromKeyBoard saw the keys of the frame before and every key press reached

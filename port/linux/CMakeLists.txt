@@ -310,8 +310,8 @@ if(GTASA_PORT_WINDOW STREQUAL "sdl2" AND NOT SDL2_FOUND)
   message(FATAL_ERROR "GTASA_PORT_WINDOW is sdl2, but pkg-config finds no (i386) sdl2")
 endif()
 if(SDL2_FOUND)
-  # and the start-up selection window (#4686)
-  set(WINDOW_SOURCE platform/window_sdl2.cpp platform/select_dialog_sdl2.cpp)
+  # and the start-up selection window (#4686); the pads on SDL's game controllers, shared with the Windows exes
+  set(WINDOW_SOURCE platform/window_sdl2.cpp platform/select_dialog_sdl2.cpp platform/pads_sdl2.cpp)
 else()
   set(WINDOW_SOURCE platform/window_null.cpp)
 endif()
@@ -508,7 +508,7 @@ endif()
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE} platform/discord_presence.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    platform/diagnostics.cpp platform/hang_watchdog.cpp ${MOVIE_SOURCE}
+    platform/dinput_pads.cpp platform/diagnostics.cpp platform/hang_watchdog.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(USERTRACKS_FFMPEG)
   list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})

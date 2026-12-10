@@ -159,6 +159,12 @@
     <ClCompile Include="..\..\port\linux\platform\discord_presence.cpp">
       <Filter>port\linux\platform</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\port\linux\platform\pads_sdl2.cpp">
+      <Filter>port\linux\platform</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\port\linux\platform\dinput_pads.cpp">
+      <Filter>port\linux\platform</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp">
       <Filter>src\Game\Animation</Filter>
     </ClCompile>
@@ -1270,6 +1276,9 @@
       <Filter>src\Game\win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\win\osw.cpp">
+      <Filter>src\Game\win</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\src\Game\win\PadDevices.cpp">
       <Filter>src\Game\win</Filter>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\win\protCheck.cpp">

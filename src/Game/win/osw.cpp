@@ -54,6 +54,7 @@
 #include <uuids.h>
 
 #include "../Renderer/PostEffects.h"
+#include "../../../port/linux/platform/pads.h"
 
 // The file's constants are win.h's (the dialog, the video modes, DirectX and Windows versions, key bits) and
 // WinUser.h's. Left bare on purpose (#4452): CPUID's registers and leaves; the local text and path buffers; Windows'
@@ -133,6 +134,9 @@ extern "C" char cpuVendor[16] = "UnknownVendr";
 RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use in FreeVideoModeList (was unk_8d6248)
 
 #define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
+// The DirectInput the pads come from (#4427, pad1): SDL2's game controllers as DirectInput devices
+// (port/linux/platform/dinput_pads.cpp, the ports' own) while SDL2.dll is loaded, else DirectInput's (PC's)
+#define PADDINPUT (PortPadsActive() ? (LPDIRECTINPUT8A)PortPadDirectInput() : PSDINPUT)
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
 // TxdLoad.cpp's, which the texture loader reads (#4819: under the name it's defined by, as the original's object asked
@@ -2346,6 +2350,10 @@ void MessageLoop()
             DispatchMessageA(&message);
         }
     }
+
+    // SDL's pads (#4427, pad1): their new state, and a hot-plug's new pads, as the ports' MessageLoop has them
+    if (PortPadsPump())
+        ReenumeratePads();
 }
 
 RwBool isAlreadyRunning()
@@ -2733,6 +2741,8 @@ void ReleaseInputDevices() // real name unknown: named from what it does (PC onl
 
 void diRelease()
 {
+    PortPadsStop();
+
     if (PSDINPUT)
     {
         PSDINPUT->Release();
@@ -2740,10 +2750,12 @@ void diRelease()
     }
 }
 
+// PC's was this function's static, after the file's .bss (c92468); it's global since pad1, so that a hot-plug's
+// enumeration (PadDevices.cpp's ReenumeratePads) starts again from pad 0
+RwInt32 nPadsEnumerated; // real name unknown: named from its use in diPadEnum (was unk_c92468)
+
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
-    // a static of the function's, as the original has it after the file's .bss (c92468)
-    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
     LPDIRECTINPUTDEVICE8A *pad = NULL;
 
     if (nPadsEnumerated == 0)
@@ -2755,7 +2767,7 @@ BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
         pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
     }
 
-    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
+    if (!PADDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
     {
         if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
         {
@@ -3191,7 +3203,7 @@ HRESULT initPads()
 {
     HRESULT hr;
 
-    hr = PSDINPUT->EnumDevices(DI8DEVCLASS_GAMECTRL, diPadEnum, NULL, DIEDFL_ATTACHEDONLY);
+    hr = PADDINPUT->EnumDevices(DI8DEVCLASS_GAMECTRL, diPadEnum, NULL, DIEDFL_ATTACHEDONLY);
 
     if (hr)
     {
@@ -4007,6 +4019,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     if (SUCCEEDED(unused_DiCreate8()))
     {
         DInput_InitMouseDevice(false);
+        // the pads through SDL2's game controllers when SDL2.dll is there (#4427, pad1): every pad SDL's mapping
+        // database knows in PC's PlayStation 2 adapter layout, the triggers apart, hot-plug and the shake; else PC's
+        // DirectInput pads (PortPadsStart says why in the log)
+        PortPadsStart();
         diPadInit();
     }
 
@@ -4120,6 +4136,10 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             }
             else if (ForegroundApp)
             {
+                // SDL's pads (#4427, pad1): their new state for this frame's CapturePad, and a hot-plug's new pads
+                if (PortPadsPump())
+                    ReenumeratePads();
+
                 switch (gGameState)
                 {
                 case GS_START_UP:

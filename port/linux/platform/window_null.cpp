@@ -79,6 +79,8 @@ void PortWindowHoldMouse(bool) {}
 int PortPadEnumerate() { return 0; }
 bool PortPadGetInfo(int, PortPadInfo *) { return false; }
 bool PortPadGetState(int, PortPadState *) { return false; }
+void PortPadRumble(int, unsigned short, unsigned short, unsigned) {}
+bool PortPadsActive() { return false; }
 
 void PortWindowSwap(bool)
 {

@@ -156,36 +156,9 @@ enum PortKeyboardLayout
 };
 PortKeyboardLayout PortWindowKeyboardLayout();
 
-// ---- pads (the window layer's: SDL2's game controllers and joysticks, or none headless) ----
-//
-// Each is shaped as a DirectInput 8 game controller (platform/dinput_port.cpp gives them to osw.cpp's pad code): the
-// axes in DIJOYSTATE2's order, the buttons numbered as DirectInput numbers them, one POV hat.
-enum { PORT_PAD_AXIS_X, PORT_PAD_AXIS_Y, PORT_PAD_AXIS_Z, PORT_PAD_AXIS_RX, PORT_PAD_AXIS_RY, PORT_PAD_AXIS_RZ,
-       PORT_PAD_AXIS_SLIDER0, PORT_PAD_AXIS_SLIDER1, PORT_PAD_AXES };
-enum { PORT_PAD_BUTTONS = 32 };
+// ---- pads: pads.h (pads_sdl2.cpp: SDL2's game controllers and joysticks; window_null.cpp: none headless) ----
+#include "pads.h"
 
-struct PortPadInfo
-{
-    char name[128];
-    unsigned short vendor, product;
-    unsigned axes;  // a bit for each PORT_PAD_AXIS_ it has
-    int buttons, povs;
-    bool gameController;  // an SDL game controller, its buttons in PC's PlayStation 2 adapter layout (Start is JOY12)
-};
-
-struct PortPadState
-{
-    int axes[PORT_PAD_AXES];                  // -32768 to 32767
-    unsigned char buttons[PORT_PAD_BUTTONS];  // 0x80 held
-    unsigned pov;                             // hundredths of a degree clockwise from up, or 0xffffffff centred
-};
-
-// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices): game controllers only, as
-// DI8DEVCLASS_GAMECTRL gives them (not a keyboard's or mouse's HID control interface SDL lists as a joystick, #4644)
-int PortPadEnumerate();
-bool PortPadGetInfo(int pad, PortPadInfo *info);
-// false once it has been unplugged
-bool PortPadGetState(int pad, PortPadState *state);
 // what the camera's raster shows when the frame ends (RwCameraShowRaster): the GL context's swap
 void PortWindowSwap(bool vsync);
 // The flip's own flag in play under GTA_FIXES with a frame limit above the display's refresh rate, or none

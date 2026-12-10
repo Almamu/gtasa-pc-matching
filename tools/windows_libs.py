@@ -15,6 +15,9 @@ build/windows-libs/ is complete.
 - OpenAL Soft 1.25.2's Windows binaries (openal-soft.org, LGPL-2.1-or-later; the GitHub release's file): headers,
   import libraries and soft_oal.dll, which the game loads as OpenAL32.dll, for x86 and x64. The audio device is
   port/linux/audio/dsound_openal.cpp, DirectSound 8 and EAX 4.0 on OpenAL Soft and EFX.
+- SDL 2.32.10's development package for Visual C++ (libsdl.org's release on GitHub, zlib licence): headers,
+  SDL2.lib and SDL2.dll for x86 and x64. The pads are SDL's game controllers (port/linux/platform/pads_sdl2.cpp), as on
+  the Linux and macOS ports; the exe delay-loads SDL2.dll and reads PC's DirectInput pads without it.
 - FFmpeg (LGPL, shared): the user tracks' decoders (port/linux/audio/usertracks_ffmpeg.cpp). x64: FFmpeg 8.1.4 from
   BtbN's FFmpeg-Builds; x86: FFmpeg 6.0 from sudo-nautilus/FFmpeg-Builds-Win32 (BtbN's scripts for 32-bit Windows,
   which BtbN doesn't publish: the last build, of 2023-05-29). Only avformat, avcodec, avutil and swresample.
