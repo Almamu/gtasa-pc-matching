@@ -980,8 +980,10 @@ void Present()
         // Frame Pacing (#5588): a paced swap (FIFO or FIFO_RELAXED, the setting on) waits here until this frame is on
         // screen, so the main thread's next frame (PortRendererWaitForPresent) starts as it's shown, with no frames
         // queued ahead of the display: PC's own flip waited for the refresh (D3DPRESENT_INTERVAL_ONE) with D3D9's
-        // queue of frames ahead of it. A wait gives up after 100 ms; three in a row (a window system that never says,
-        // as Mesa's software path on Xvfb) turn the pacing off until the next swapchain
+        // queue of frames ahead of it. A wait gives up after 100 ms; three in a row (a window system that never says)
+        // turn the pacing off until the next swapchain. A wait that fails (Mesa's software path on Xvfb answers
+        // VK_ERROR_DEVICE_LOST, with the device itself fine) turns it off for good: the device's real faults are
+        // still the submits' and presents' to report
         if (PortRendererSwapPaced() && presentWait && (presented == VK_SUCCESS || presented == VK_SUBOPTIMAL_KHR))
         {
             PortWaitNote("the frame on screen (vkWaitForPresentKHR)");
@@ -998,8 +1000,13 @@ void Present()
                 fprintf(stderr, "renderer: Vulkan: no present wait came back in 100 ms, three in a row: frame pacing off "
                                 "until the next swapchain\n");
             }
-            else if (waited != VK_TIMEOUT)
-                Check(waited, "vkWaitForPresentKHR");
+            else if (waited != VK_TIMEOUT && waited != VK_ERROR_OUT_OF_DATE_KHR)
+            {
+                presentWait = false;
+                PortRendererSetPresentWait(false);
+                fprintf(stderr, "renderer: Vulkan: vkWaitForPresentKHR failed (%s, %d): frame pacing off\n",
+                        ResultName(waited), (int)waited);
+            }
         }
     }
     // every paced swap answers the main thread's wait, presented or not (a minimised window, a swapchain made again)
