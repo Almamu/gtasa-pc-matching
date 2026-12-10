@@ -297,10 +297,10 @@ def decompile(path, outdir, roots):
     print(f"{path}: {len(tables)} tables, {len(hashes)} texts ({known} keys named) in {outdir}")
 
 
-def build(textdir, outdir, log=print):
+def build(textdir, outdir, log=print, languages=LANGUAGES):
     built = []
     os.makedirs(outdir, exist_ok=True)
-    for language in LANGUAGES:
+    for language in languages:
         srcdir = os.path.join(textdir, language)
         if not os.path.exists(os.path.join(srcdir, f"{MAIN}.txt")):
             if os.path.isdir(srcdir):

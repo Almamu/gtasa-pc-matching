@@ -3,8 +3,8 @@
 # packaging):
 #
 # - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055), and datafiles/sources'
-#   base still is PC 1.0's text data files and its texts' base still compiles (tools/gxt.py) to PC 1.0's american.gxt
-#   and spanish.gxt (tools/data-files.py --check); tools/test_gxt.py;
+#   base still is PC 1.0's text data files and its texts' base still compiles (tools/gxt.py) to PC 1.0's five .gxt
+#   files (tools/data-files.py --check); tools/test_gxt.py;
 # - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK); the spirv job checks that the renderers' committed sources (port/windows/renderer: the dispatcher, the names, the
 #   SPIR-V table) are what tools/windowsrender.py and tools/vkspirv.py write;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's

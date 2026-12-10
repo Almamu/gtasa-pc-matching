@@ -8,16 +8,17 @@ usage: data-files.py --check
 The files are Almamu/sa_data_files (submodule datafiles/sources): every text file of PC 1.0's install (data/**/*.dat,
 *.ide, *.ipl, handling.cfg, the zones, the decision makers, models/effects.fxp, stream.ini...) as the base, tagged
 pc-1.0, with one commit per fix on top. datafiles/base-commit names the base. The game's texts (text/american.gxt,
-text/spanish.gxt) are there as sources, text/<language>/<TABLE>.txt, which tools/gxt.py compiles; their base is the
-commit datafiles/text-base-commit names (tag pc-1.0-text), which came after the first fixes. Run
+french, german, italian and spanish) are there as sources, text/<language>/<TABLE>.txt, which tools/gxt.py compiles; their base is the
+commits datafiles/text-base-commit names (tag pc-1.0-text: american and spanish, after the first fixes; tag
+pc-1.0-text-eu: french, german and italian, from the European release). Run
 `git submodule update --init datafiles/sources` first.
 
 - --check: the base still is PC 1.0's files: at datafiles/base-commit, the sha256 of every file its originals.sha256
   lists has to be the one listed there, and every file of the base but the repository's own (README.md,
   .gitattributes, originals.sha256) has to be listed; the tag pc-1.0, when there, has to be that commit, and the
-  checked-out commit has to have it in its history. The texts: at datafiles/text-base-commit (tag pc-1.0-text, when
-  there, has to be it; the checked-out commit has to have it in its history), the sources compiled by tools/gxt.py
-  have to give the sha256s of the base's text/originals.sha256 (PC 1.0's american.gxt and spanish.gxt), and the
+  checked-out commit has to have it in its history. The texts: at each of datafiles/text-base-commit's bases (its tag,
+  when there, has to be it; the checked-out commit has to have it in its history), the languages it added, compiled
+  by tools/gxt.py, have to give the sha256s of that commit's text/originals.sha256 (PC 1.0's .gxt files), and the
   checked-out commit's sources have to compile. Cheap: git's objects only, no game file, no checkout of the base.
 - --stage DIR: copies the checked-out commit's files (the fixed ones), each at its own path under DIR as it is in
   the game's folder (DIR/data/maps/..., DIR/models/effects.fxp, DIR/stream.ini), and the readme of the release,
@@ -45,7 +46,6 @@ BASE_COMMIT = os.path.join(ROOT, "datafiles", "base-commit")
 README = os.path.join(ROOT, ".github", "release", "data-files.txt")
 TEXT_BASE_COMMIT = os.path.join(ROOT, "datafiles", "text-base-commit")
 BASE_TAG = "pc-1.0"
-TEXT_BASE_TAG = "pc-1.0-text"
 TEXT = "text"  # the texts' sources, compiled rather than copied
 # the repository's own files, not the game's, and the texts' sources
 OWN = {"README.md", ".gitattributes", "originals.sha256", ".gitmodules", ".github", TEXT}
@@ -70,8 +70,18 @@ def base_commit():
     return pinned_commit(BASE_COMMIT)
 
 
-def text_base_commit():
-    return pinned_commit(TEXT_BASE_COMMIT)
+def text_bases():
+    """[(commit, tag, [language])] of datafiles/text-base-commit: each base of the texts, and the languages it added."""
+    bases = []
+    for line in open(TEXT_BASE_COMMIT, encoding="utf-8"):
+        fields = line.split()
+        if fields and not fields[0].startswith("#"):
+            if len(fields) < 3 or any(language not in gxt.LANGUAGES for language in fields[2:]):
+                sys.exit(f"{TEXT_BASE_COMMIT}: '{line.strip()}' isn't '<commit> <tag> <language>...'")
+            bases.append((fields[0], fields[1], fields[2:]))
+    if not bases:
+        sys.exit(f"no commit in {TEXT_BASE_COMMIT}")
+    return bases
 
 
 def check_pinned(commit, tag, what):
@@ -86,7 +96,7 @@ def check_pinned(commit, tag, what):
     return None
 
 
-def build_texts(rev, out, log=print):
+def build_texts(rev, out, log=print, languages=gxt.LANGUAGES):
     """tools/gxt.py's build of rev's text/ into out: [path of each .gxt]."""
     archive = git("archive", "--format=tar", rev, TEXT, check=False)
     if archive.returncode:
@@ -98,38 +108,45 @@ def build_texts(rev, out, log=print):
             else:
                 tar.extractall(tmp)
         try:
-            return gxt.build(os.path.join(tmp, TEXT), out, log)
+            return gxt.build(os.path.join(tmp, TEXT), out, log, languages)
         except gxt.GxtError as e:
             sys.exit(f"the texts at {rev[:9]}: {e}")
 
 
 def check_texts():
-    """[errors] of the texts' base and of the checked-out commit's sources."""
-    base = text_base_commit()
-    error = check_pinned(base, TEXT_BASE_TAG, "datafiles/text-base-commit")
-    if error:
-        return [error]
-    listed = {}
-    for line in git("show", f"{base}:{TEXT}/originals.sha256").stdout.decode().splitlines():
-        if line.strip() and not line.startswith("#"):
-            digest, path = line.split(None, 1)
-            listed[path.strip().lstrip("*")] = digest
+    """[errors] of the texts' bases (each base's languages, built at its commit, against its text/originals.sha256) and
+    of the checked-out commit's sources (they have to compile)."""
     errors = []
-    with tempfile.TemporaryDirectory() as out:
-        built = {os.path.basename(path): path for path in build_texts(base, out, log=lambda line: None)}
-        for name in sorted(set(built) - set(listed)):
-            errors.append(f"{TEXT}/{name}: built from the texts' base, not in {TEXT}/originals.sha256")
-        for name in sorted(set(listed) - set(built)):
-            errors.append(f"{TEXT}/{name}: in {TEXT}/originals.sha256, not built from the texts' base")
-        for name in sorted(set(built) & set(listed)):
-            with open(built[name], "rb") as f:
-                digest = hashlib.sha256(f.read()).hexdigest()
-            if digest != listed[name]:
-                errors.append(f"{TEXT}/{name}: the texts' base doesn't compile to PC 1.0's (sha256 {digest})")
+    covered = []
+    for base, tag, languages in text_bases():
+        error = check_pinned(base, tag, "datafiles/text-base-commit")
+        if error:
+            errors.append(error)
+            continue
+        listed = {}
+        for line in git("show", f"{base}:{TEXT}/originals.sha256").stdout.decode().splitlines():
+            if line.strip() and not line.startswith("#"):
+                digest, path = line.split(None, 1)
+                listed[path.strip().lstrip("*")] = digest
+        wanted = {f"{language}.gxt" for language in languages}
+        with tempfile.TemporaryDirectory() as out:
+            built = {os.path.basename(path): path
+                     for path in build_texts(base, out, log=lambda line: None, languages=languages)}
+            for name in sorted(wanted - set(built)):
+                errors.append(f"{TEXT}/{name}: no base sources at {tag} ({base[:9]})")
+            for name in sorted(wanted - set(listed)):
+                errors.append(f"{TEXT}/{name}: not in {tag}'s {TEXT}/originals.sha256")
+            for name in sorted(wanted & set(built) & set(listed)):
+                with open(built[name], "rb") as f:
+                    digest = hashlib.sha256(f.read()).hexdigest()
+                if digest != listed[name]:
+                    errors.append(f"{TEXT}/{name}: {tag} doesn't compile to PC 1.0's (sha256 {digest})")
+                else:
+                    covered.append(name)
     with tempfile.TemporaryDirectory() as out:
         build_texts("HEAD", out, log=lambda line: None)  # exits on a source that doesn't compile
     if not errors:
-        print(f"the texts' base {base[:9]} compiles to PC 1.0's {', '.join(sorted(listed))}")
+        print(f"the texts' bases compile to PC 1.0's {', '.join(sorted(covered))}")
     return errors
 
 
@@ -190,8 +207,8 @@ def fixes():
     """[(sha, subject)] of the commits after the base, oldest first."""
     check_sources()
     out = git("log", "--reverse", "--format=%H%x00%s", f"{base_commit()}..HEAD").stdout.decode()
-    text_base = text_base_commit()
-    return [tuple(line.split("\0", 1)) for line in out.splitlines() if line and not line.startswith(text_base)]
+    text_bases_ = {commit for commit, _, _ in text_bases()}
+    return [tuple(line.split("\0", 1)) for line in out.splitlines() if line and line.split("\0", 1)[0] not in text_bases_]
 
 
 def stage(out):

@@ -25,7 +25,7 @@
 #   (README, "The data files"): datafiles/sources' pinned commit of sa_data_files, after checking that its base still
 #   is PC 1.0's files; every archive has them at their paths in the game's folder (data/, models/effects.fxp,
 #   stream.ini, audio/CONFIG), and the texts compiled from their sources by tools/gxt.py (text/american.gxt,
-#   text/spanish.gxt). Those and the scripts are the only game files any of them has (the user's approval,
+#   french.gxt, german.gxt, italian.gxt, spanish.gxt). Those and the scripts are the only game files any of them has (the user's approval,
 #   #5055).
 #
 # Then one job gathers the assets, named gtasa-pc-<version>-<platform>-<arch>.{zip,tar.xz} (and -debug), writes

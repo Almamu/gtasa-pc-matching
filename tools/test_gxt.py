@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """tools/gxt.py's tests: python3 -m unittest discover -s tools -p 'test_gxt.py'
 
-The game's own .gxt files aren't in the repository; with deps/game/text/*.gxt there (a local copy of the game), the
-round trip of those is tested too.
+The game's own .gxt files aren't in the repository; with deps/game/text/*.gxt there (a local copy of the game), or
+$GTASA_EU_TEXT naming a folder with the European release's french, german and italian .gxt, their round trip is tested
+too.
 """
 import hashlib
 import os
@@ -19,7 +20,19 @@ GAME_TEXT = os.path.join(ROOT, "deps", "game", "text")
 PC_10 = {
     "american.gxt": "d6e2566d7b85d1b6f913938bf672c0915dfc5db08d6ec826eecffda2ba21589f",
     "spanish.gxt": "bc38bf9bf8973f49627d3b4d5595d6f523044a5903a7853f5b098d0d94c921de",
+    # the European release's (not in the US copy deps/game has: $GTASA_EU_TEXT names a folder with them)
+    "french.gxt": "fc9df5d446c1429edf03072ab5c1bd86700525be5e130aad79da2f67997778b8",
+    "german.gxt": "1de67ca9fdf82a7907e69c1f6977971cd68e3c30849aa2d53115ca1047eb2e9e",
+    "italian.gxt": "a109b0cb3d2c7105428add8d3162cf9366f5724ebc6dbb5beff75bc1809eca7a",
 }
+TEXT_DIRS = [GAME_TEXT] + ([os.environ["GTASA_EU_TEXT"]] if os.environ.get("GTASA_EU_TEXT") else [])
+
+
+def game_file(name):
+    for folder in TEXT_DIRS:
+        if os.path.exists(os.path.join(folder, name)):
+            return os.path.join(folder, name)
+    return None
 
 
 def keygen_table():
@@ -184,11 +197,13 @@ class Sources(unittest.TestCase):
                 gxt.build(text, out, log=lambda line: None)
 
 
-@unittest.skipUnless(all(os.path.exists(os.path.join(GAME_TEXT, n)) for n in PC_10), "no deps/game/text")
+@unittest.skipUnless(any(game_file(n) for n in PC_10), "no deps/game/text (nor $GTASA_EU_TEXT)")
 class GameFiles(unittest.TestCase):
     def test_pc_10_round_trip(self):
         for name, digest in PC_10.items():
-            with open(os.path.join(GAME_TEXT, name), "rb") as f:
+            if not game_file(name):
+                continue
+            with open(game_file(name), "rb") as f:
                 data = f.read()
             self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
             with tempfile.TemporaryDirectory() as tmp:

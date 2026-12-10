@@ -185,10 +185,11 @@ python3 tools/data-files.py --fixes        # the fixes: the commits after the ba
 line ends and their formatting), then move `datafiles/sources` to it here. The releases ship the fixed files in each
 archive at their paths (below): copy them over your game's, keeping your own first.
 
-**The texts** (`text/american.gxt`, `text/spanish.gxt`) are there as sources too, so that texts can be fixed and new
+**The texts** (`text/american.gxt`, `french.gxt`, `german.gxt`, `italian.gxt`, `spanish.gxt`) are there as sources too, so that texts can be fixed and new
 ones added (the Good Citizen Bonus's `GOODBOY`, which the game asks for and 1.0 hasn't): `text/<language>/<TABLE>.txt`,
 one file per GXT table, one text a line (`0x<key hash> <key name> = <text>`, UTF-8; accented letters map through the
-GXT font's table). Their base is sa_data_files' tag `pc-1.0-text` (named by `datafiles/text-base-commit`), and
+GXT font's table). Their bases are sa_data_files' tags `pc-1.0-text` (american, spanish) and `pc-1.0-text-eu` (french, german,
+italian, from the European 1.0 release), named by `datafiles/text-base-commit`, and
 `tools/gxt.py` (ours, written from `src/Game/Text`) decompiles and compiles them:
 
 ```sh
@@ -198,11 +199,9 @@ python3 tools/gxt.py hash GOODBOY                        # a key's hash (CKeyGen
 python3 -m unittest discover -s tools -p 'test_gxt.py'  # the tool's tests
 ```
 
-The base compiles to PC 1.0's files byte for byte (`data-files.py --check` holds it to sa_data_files'
-`text/originals.sha256`), and `--stage` puts the compiled `.gxt` files in each release under `text/`. The tool knows
-PC's five languages (american, french, german, italian, spanish); the US release has only the American and Spanish
-texts, so the other three have only their new texts, in `text/<language>/additions.txt`, until their base exists, and
-aren't built.
+Each base compiles to PC 1.0's files byte for byte (`data-files.py --check` holds each to sa_data_files'
+`text/originals.sha256`), and `--stage` puts the five compiled `.gxt` files in each release under `text/`. A language
+without base sources would keep its new texts in `text/<language>/additions.txt` and not be built.
 
 ## Releases
 

@@ -21,7 +21,7 @@ squash merges, each subject its pull request's title ending in "(#N)"), grouped:
   submodule is checked out (CI: `git submodule update --init scm/sources`); all of them, as every release ships them.
 - **Data fixes**: the fixes in the shipped text data files (README, "The data files"): every commit of the
   `datafiles/sources` submodule (Almamu/sa_data_files) after `datafiles/base-commit` (its tag `pc-1.0`), each linked,
-  when the submodule is checked out, but `datafiles/text-base-commit` (tag `pc-1.0-text`, the texts' sources, a base);
+  when the submodule is checked out, but `datafiles/text-base-commit`'s (tags `pc-1.0-text` and `pc-1.0-text-eu`, the texts' sources, bases);
   all of them, as every release ships them.
 
 The previous release is the newest tag `v*` reachable from --to's parent (so --to may be the new tag itself). With no
@@ -196,10 +196,10 @@ def data_fixes():
                             capture_output=True, text=True)
     if not base or result.returncode:
         return None
-    text_base = next((line.strip() for line in open(DATA_TEXT_BASE, encoding="utf-8")
-                      if line.strip() and not line.startswith("#")), "") if os.path.exists(DATA_TEXT_BASE) else ""
+    text_bases = {line.split()[0] for line in open(DATA_TEXT_BASE, encoding="utf-8")
+                  if line.strip() and not line.startswith("#")} if os.path.exists(DATA_TEXT_BASE) else set()
     return [tuple(line.split("\0")) for line in result.stdout.splitlines()
-            if line and not (text_base and line.startswith(text_base))]
+            if line and line.split("\0")[0] not in text_bases]
 
 
 def submodule_repository(path):
