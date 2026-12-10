@@ -243,14 +243,29 @@ static int32 FrameLimitInUse()
     return limit;
 }
 
+bool8 GetFramePacing();  // Frontend_PC.cpp's: settings.ini's FramePacing (#5588)
+
 // osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
 // before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
-// starts the count again; uncapped, no wait
+// starts the count again; uncapped, no wait.
+// Frame Pacing (#5588, off by default): first, where the renderer can tell (Vulkan's present_wait), the frame before
+// this one must be on screen if it waited for the refresh (a limit at or below the refresh, PlayFlipFlags), so no
+// frames queue up ahead of the display: the game's time is then read as a frame is shown, one refresh before the next
+// one is. At a limit of the refresh the display is the clock, and the timer doesn't wait too: a display a little off
+// the limit (59.94 Hz at 60) would otherwise have the timer and the refresh drift past each other. Below it (30 at
+// 60 Hz) the timer keeps the limit as before
 static void WaitForFrameLimit()
 {
     static unsigned long long next;
     int32 limit = FrameLimitInUse();
 
+    if (PortRenderWaitForPresent(GetFramePacing())) {
+        int refresh = PortWindowRefreshRate();
+        if (limit <= 0 || limit >= (refresh > 0 ? refresh : 60)) {
+            next = 0;
+            return;
+        }
+    }
     if (limit <= 0) {
         next = 0;
         return;

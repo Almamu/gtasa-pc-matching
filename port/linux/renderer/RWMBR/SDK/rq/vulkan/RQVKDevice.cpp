@@ -76,6 +76,12 @@ std::vector<VkSemaphore> presentSemaphores;
 bool swapStale;
 bool swapVsync;
 bool swapMailbox;
+// Frame Pacing (#5588): the device was opened with VK_KHR_present_id and VK_KHR_present_wait; each present's id (one
+// count for every swapchain, so it only grows), and the paced presents in a row whose wait timed out
+bool presentWait;
+PFN_vkWaitForPresentKHR waitForPresent;
+uint64_t presentId;
+unsigned presentWaitTimeouts;
 VkCommandPool commandPool;
 Frame frames[FRAMES];
 unsigned frameIndex;
@@ -500,6 +506,10 @@ bool MakeSwapchain()
         vkDestroySwapchainKHR(device, swapchain, NULL);
     swapchain = newSwapchain;
     swapExtent = extent;
+    // a new swapchain's presents are waited for again, after waits that didn't come back on the last one
+    presentWaitTimeouts = 0;
+    if (presentWait)
+        PortRendererSetPresentWait(true);
     DestroySwapchainViews();
     vkGetSwapchainImagesKHR(device, swapchain, &count, NULL);
     swapImages.resize(count);
@@ -945,6 +955,7 @@ void Present()
     Check(vkQueueSubmit(queue, 1, &submit, frame.fence), "vkQueueSubmit");
     frame.submitted = true;
     recording = false;
+    bool seen = false;  // a paced swap's frame was on screen (Frame Pacing, below)
     if (present)
     {
         VkPresentInfoKHR info = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -953,6 +964,12 @@ void Present()
         info.swapchainCount = 1;
         info.pSwapchains = &swapchain;
         info.pImageIndices = &imageIndex;
+        uint64_t id = ++presentId;
+        VkPresentIdKHR ids = {VK_STRUCTURE_TYPE_PRESENT_ID_KHR};
+        ids.swapchainCount = 1;
+        ids.pPresentIds = &id;
+        if (presentWait)
+            info.pNext = &ids;
         PortWaitNote("the present (vkQueuePresentKHR)");
         VkResult presented = vkQueuePresentKHR(queue, &info);
         PortWaitNote(NULL);
@@ -960,7 +977,34 @@ void Present()
             swapStale = true;
         else
             Check(presented, "vkQueuePresentKHR");
+        // Frame Pacing (#5588): a paced swap (FIFO or FIFO_RELAXED, the setting on) waits here until this frame is on
+        // screen, so the main thread's next frame (PortRendererWaitForPresent) starts as it's shown, with no frames
+        // queued ahead of the display: PC's own flip waited for the refresh (D3DPRESENT_INTERVAL_ONE) with D3D9's
+        // queue of frames ahead of it. A wait gives up after 100 ms; three in a row (a window system that never says,
+        // as Mesa's software path on Xvfb) turn the pacing off until the next swapchain
+        if (PortRendererSwapPaced() && presentWait && (presented == VK_SUCCESS || presented == VK_SUBOPTIMAL_KHR))
+        {
+            PortWaitNote("the frame on screen (vkWaitForPresentKHR)");
+            VkResult waited = waitForPresent(device, swapchain, id, 100000000ull);
+            PortWaitNote(NULL);
+            seen = waited == VK_SUCCESS || waited == VK_SUBOPTIMAL_KHR;
+            if (waited == VK_SUBOPTIMAL_KHR || waited == VK_ERROR_OUT_OF_DATE_KHR)
+                swapStale = true;
+            if (seen)
+                presentWaitTimeouts = 0;
+            else if (waited == VK_TIMEOUT && ++presentWaitTimeouts == 3)
+            {
+                PortRendererSetPresentWait(false);
+                fprintf(stderr, "renderer: Vulkan: no present wait came back in 100 ms, three in a row: frame pacing off "
+                                "until the next swapchain\n");
+            }
+            else if (waited != VK_TIMEOUT)
+                Check(waited, "vkWaitForPresentKHR");
+        }
     }
+    // every paced swap answers the main thread's wait, presented or not (a minimised window, a swapchain made again)
+    if (PortRendererSwapPaced())
+        PortRendererPresentShown(seen);
     if (shotBuffer.buffer)
     {
         // the window's image (its first row the top one, BGRA or RGBA) as the screenshot writer's RGBA, bottom row first
@@ -1726,19 +1770,44 @@ bool Open()
     // the Windows exe's precompiled SPIR-V (tools/vkspirv.py, glslc --target-env=vulkan1.3) turns GLSL's discard into
     // OpDemoteToHelperInvocation, which needs this feature on; every Vulkan 1.3 device has it (#4719)
     features13.shaderDemoteToHelperInvocation = VK_TRUE;
-    const char *deviceExtensions[3] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
+    const char *deviceExtensions[5] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
+    unsigned numDeviceExtensions = 2;
     // the window's own, when the device has it (the Windows exe's VK_EXT_full_screen_exclusive, #4766)
     const char *windowExtensionName = PortWindowVulkanDeviceExtension();
     windowExtension = windowExtensionName && HasDeviceExtension(physicalDevice, windowExtensionName);
     if (windowExtension)
-        deviceExtensions[2] = windowExtensionName;
+        deviceExtensions[numDeviceExtensions++] = windowExtensionName;
     if (trace && windowExtensionName)
         fprintf(stderr, "renderer: Vulkan %s %s\n", windowExtensionName, windowExtension ? "enabled" : "not there");
+    // Frame Pacing (#5588): VK_KHR_present_id and VK_KHR_present_wait, when the device has both with their features
+    // (RADV, NVIDIA's and others; not lavapipe), for each present's wait until it's on screen. Without them the
+    // setting does nothing and presents are as before
+    VkPhysicalDevicePresentIdFeaturesKHR presentIdFeatures = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR};
+    VkPhysicalDevicePresentWaitFeaturesKHR presentWaitFeatures = {
+        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR};
+    presentWait = false;
+    if (HasDeviceExtension(physicalDevice, VK_KHR_PRESENT_ID_EXTENSION_NAME) &&
+        HasDeviceExtension(physicalDevice, VK_KHR_PRESENT_WAIT_EXTENSION_NAME))
+    {
+        presentWaitFeatures.pNext = &presentIdFeatures;
+        VkPhysicalDeviceFeatures2 supported = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+        supported.pNext = &presentWaitFeatures;
+        vkGetPhysicalDeviceFeatures2(physicalDevice, &supported);
+        presentWait = presentIdFeatures.presentId && presentWaitFeatures.presentWait;
+    }
+    if (presentWait)
+    {
+        deviceExtensions[numDeviceExtensions++] = VK_KHR_PRESENT_ID_EXTENSION_NAME;
+        deviceExtensions[numDeviceExtensions++] = VK_KHR_PRESENT_WAIT_EXTENSION_NAME;
+        presentIdFeatures.pNext = &features13;
+    }
+    if (trace)
+        fprintf(stderr, "renderer: Vulkan VK_KHR_present_wait (frame pacing) %s\n", presentWait ? "enabled" : "not there");
     VkDeviceCreateInfo deviceInfo = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
-    deviceInfo.pNext = &features13;
+    deviceInfo.pNext = presentWait ? (void *)&presentWaitFeatures : (void *)&features13;
     deviceInfo.queueCreateInfoCount = 1;
     deviceInfo.pQueueCreateInfos = &queueInfo;
-    deviceInfo.enabledExtensionCount = windowExtension ? 3 : 2;
+    deviceInfo.enabledExtensionCount = numDeviceExtensions;
     deviceInfo.ppEnabledExtensionNames = deviceExtensions;
     deviceInfo.pEnabledFeatures = &enabled;
     result = vkCreateDevice(physicalDevice, &deviceInfo, NULL, &device);
@@ -1764,6 +1833,10 @@ bool Open()
     if (const char *staging = getenv("GTASA_PORT_VULKAN_STAGING"))
         sharedBuffers = atoi(staging) == 0;
     cmdPushDescriptorSet = (PFN_vkCmdPushDescriptorSetKHR)vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetKHR");
+    if (presentWait)
+        waitForPresent = (PFN_vkWaitForPresentKHR)vkGetDeviceProcAddr(device, "vkWaitForPresentKHR");
+    presentWait = presentWait && waitForPresent;
+    PortRendererSetPresentWait(presentWait);
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
             properties.deviceName);
