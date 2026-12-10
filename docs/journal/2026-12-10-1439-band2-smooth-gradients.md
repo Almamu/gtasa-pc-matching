@@ -36,3 +36,7 @@ next swap on every renderer with no restart. docs/linux-port.md#smooth-gradients
 Windows x86 D3D9, GL and Vulkan on the GTX 1050 laptop (scene runs and the menu's toggle on each; its registry and
 gta_sa.set restored). Not run: Metal (the test Mac was offline; CI builds it), MSAA with the row on beyond the trace,
 Windows x64 (CI builds it).
+
+**Later (2026-12-10).** The user tested the draft on Linux/Vulkan and asked for the row **on by default**: a missing
+`SmoothGradients` key is On (written as 1), only `0` is Off (PC's picture), and Restore Defaults turns it On. The
+`datafiles/sources` pin moved to sa_data_files main (763d967: #11's FED_SMG, merged, and #9's object.dat fix).

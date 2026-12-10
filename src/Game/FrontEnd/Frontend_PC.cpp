@@ -509,10 +509,10 @@ static void SetVerticalSync(bool8 on)
 // keep the frame in 16 bits a channel until the swap (the back buffer, its resolve and the camera textures the post
 // effects draw through, as unorm: they clamp as PC's 8-bit ones do) and dither the swap's 8-bit output by up to one
 // level, which smooths the bands PC's colour filter (CPostEffects::ColourFilter's gain of 1.5 to 2.1 on an 8-bit frame)
-// and the brightness ramp leave in gradients. Off, the default, is PC's 8-bit frame, unchanged. The renderers read it
-// at every swap (the ports' rwmbr_os.cpp, the D3D9 driver's d3d9device.c), so a change shows at the next frame.
-// Kept in the registry (the ports' settings.ini) as "SmoothGradients", 1 on, anything else or none off, a REG_DWORD or
-// a string; a registry without it gets "0" written, so the choice is there to find
+// and the brightness ramp leave in gradients. On is the default (the user's choice, 2026-12-10); off is PC's 8-bit
+// frame, unchanged. The renderers read it at every swap (the ports' rwmbr_os.cpp, the D3D9 driver's d3d9device.c), so a
+// change shows at the next frame. Kept in the registry (the ports' settings.ini) as "SmoothGradients", 0 off, anything
+// else or none on, a REG_DWORD or a string; a registry without it gets "1" written, so the choice is there to find
 static int8 ChosenSmoothGradients = -1;  // the registry's, read once
 
 bool8 GetSmoothGradients()
@@ -520,9 +520,11 @@ bool8 GetSmoothGradients()
     if (ChosenSmoothGradients < 0)
     {
         int32 value;
+        ChosenSmoothGradients = 1;
         if (!ReadRegistryNumber("SmoothGradients", &value))
-            WriteRegistryString("SmoothGradients", "0");
-        ChosenSmoothGradients = value == 1 ? 1 : 0;
+            WriteRegistryString("SmoothGradients", "1");
+        else if (value == 0)
+            ChosenSmoothGradients = 0;
     }
     return ChosenSmoothGradients != 0;
 }
@@ -537,7 +539,7 @@ extern "C" int PortSmoothGradients(void)
     return GetSmoothGradients() != 0;
 }
 
-// the row's toggle, and Display Setup's Restore Defaults (off)
+// the row's toggle, and Display Setup's Restore Defaults (on)
 static void SetSmoothGradients(bool8 on)
 {
     ChosenSmoothGradients = on ? 1 : 0;
@@ -793,11 +795,10 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         {
         case SCR_DISPLAY:
             // Display Setup's Restore Defaults: SetDefaultPreferences resets Advanced's rows with it (the frame
-            // limiter's 30), the Vertical Sync and Discord Presence rows to their default, on, and Smooth Gradients
-            // to its, off
+            // limiter's 30), and the Vertical Sync, Discord Presence and Smooth Gradients rows to their default, on
             SetVerticalSync(true);
             SetDiscordPresence(true);
-            SetSmoothGradients(false);
+            SetSmoothGradients(true);
             break;
         case SCR_DISPLAY_ADVANCED:
             SetFxaaSetting(false);  // the default, off, as the level's

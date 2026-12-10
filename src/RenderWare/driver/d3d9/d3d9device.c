@@ -1191,7 +1191,7 @@ D3D9CreateDisplayModesList(void)
 
 /* ---- Smooth Gradients (#5614, docs/linux-port.md#smooth-gradients) ----
 
-   Not PC's: Display Setup > Advanced's row (Frontend_PC.cpp's PortSmoothGradients), off by default, which leaves this
+   Not PC's: Display Setup > Advanced's row (Frontend_PC.cpp's PortSmoothGradients), on by default; off leaves this
    driver as PC's. On, the camera draws into a 16-bit target (D3DFMT_A16B16G16R16, unorm: it clamps at every write as
    PC's 8-bit back buffer does) of the back buffer's size and samples, which is _RwD3D9RenderSurface while it's on, so
    everything that drew to the back buffer or copied from it (the post effects' StretchRects into the camera textures,

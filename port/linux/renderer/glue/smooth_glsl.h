@@ -1,4 +1,4 @@
-// Display Setup > Advanced's Smooth Gradients (#5614): not PC's, a port's setting, off by default. On, the back buffer
+// Display Setup > Advanced's Smooth Gradients (#5614): not PC's, a port's setting, on by default. On, the back buffer
 // and the camera textures are 16 bits a channel (unorm, so they clamp at every write as PC's 8-bit ones do) where the
 // device has such targets, and the swap's pass, which takes the back buffer through PC's gamma ramp to the window,
 // reads the ramp at 16 bits, between its entries, and dithers its 8-bit output by up to a level (triangular noise, the

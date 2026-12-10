@@ -27,10 +27,10 @@ Display Setup > Advanced has a Vertical Sync row, on by default (the picture nev
 each frame as soon as it's drawn, for the least input latency, and may tear. It applies at once and
 is kept in settings.ini (AllowTearing=1 is off).
 
-Smooth Gradients (Display Setup > Advanced; off by default, so the picture is PC's): on, the frame is
+Smooth Gradients (Display Setup > Advanced; on by default; off is PC's own picture): on, the frame is
 kept at 16 bits a colour until it's shown, and dithered by up to one level as it goes to the screen,
 which smooths the bands PC's colour filter leaves in the sky, fog, dark scenes and skin. It applies
-at once and is kept in settings.ini (SmoothGradients=1 is on).
+at once and is kept in settings.ini (SmoothGradients=0 is off).
 
 Discord Rich Presence: with the Discord app running, your Discord profile shows the mission you're
 on (or free roam, the main menu or paused), where you are (e.g. "Ganton, Los Santos", in the game's

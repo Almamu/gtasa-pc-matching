@@ -127,7 +127,7 @@ Windows.
 - The menu's Vertical Sync (Display Setup, Advanced; on by default) waits for the display's refresh, so the picture
   never tears; off, frames are shown as soon as they're drawn, for the least input latency, and may tear. It applies
   at once, and is kept in `settings.ini` as `AllowTearing` (the Windows exes: the registry).
-- The menu's **Smooth Gradients** (Display Setup, Advanced; off by default, so the picture is PC's): on, the frame is
+- The menu's **Smooth Gradients** (Display Setup, Advanced; on by default; off is PC's own picture): on, the frame is
   kept at 16 bits a colour until it's shown (the back buffer and the post effects' copies of it) and dithered by up to
   one level on its way to the screen, which smooths the bands PC's colour filter leaves in the sky, fog, dark scenes
   and skin, on every renderer (Direct3D 9, OpenGL, Vulkan, Metal). It applies at once, and is kept in `settings.ini` as

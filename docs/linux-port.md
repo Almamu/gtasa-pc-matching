@@ -559,7 +559,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     journal entry (2026-12-04, aa1) has the crops and the menu's cycle.
 - <a id="smooth-gradients"></a>**Smooth Gradients** (#5614; the user's choice, 2026-12-10, of the options #5614's
   measurements gave). Not PC's: Display Setup > Advanced's **Smooth Gradients** row (`FED_SMG`, sa_data_files' text in
-  all five languages), after Resolution, **off by default**, so a fresh install's picture is PC's, pixel for pixel. The
+  all five languages), after Resolution, **on by default** (the user's choice, 2026-12-10, after testing it); off is PC's picture, pixel for pixel. The
   banding it smooths is PC's own: the 8-bit back buffer, then `CPostEffects::ColourFilter`'s two additive passes of the
   front buffer's copy (a gain of 1.5 to 2.1 a channel, which leaves 40-60% of the levels empty), then the brightness
   ramp at 8 bits. On, on every renderer:
@@ -598,8 +598,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     ones are made as they're used: a hitch at the switch on a cold pipeline cache), D3D9 resets the device as a new
     present interval does, which makes its 16-bit target and the camera textures again. No restart on any renderer.
   - **Saved** in settings.ini's `[GTA:San Andreas]` `SmoothGradients` (the Windows builds' registry value, a string
-    or a DWORD): `1` on, anything else off; a user folder (or registry) without it gets `SmoothGradients=0` written
-    at the start. gta_sa.set keeps PC's 2900 bytes. Display Setup's Restore Defaults turns it off.
+    or a DWORD): `0` off, anything else (or no key) on; a user folder (or registry) without it gets
+    `SmoothGradients=1` written at the start. gta_sa.set keeps PC's 2900 bytes. Display Setup's Restore Defaults turns
+    it on.
     `$GTASA_PORT_SMOOTH_GRADIENTS=0` or `1` overrides it for the renderers (a test's; the menu shows the saved one).
   - **Measured** (band2; #5614's scenes with the scene hook: the Linux port x86-64 on an RX 5700 XT at 800x600,
     headless; the Windows x86 exe on a GTX 1050 at 1920x1080; the window's image as shown, D3D9's front buffer). In
