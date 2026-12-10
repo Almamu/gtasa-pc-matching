@@ -972,6 +972,9 @@ void PortDiagnosticsPrintLine()
         line += std::string(": ") + (description[0] ? description : failure[0] ? "failed: " + std::string(failure)
                                                                                  : std::string("not started"));
     }
+    // Display Setup's Smooth Gradients (#5614): whether this renderer has its 16-bit targets
+    if (PortRenderSmoothGradients()[0])
+        line += std::string("; smooth gradients: ") + PortRenderSmoothGradients();
     if (!vulkan)
         line += "; Vulkan " + LoaderVersion() + ", not used";
     fprintf(stderr, "%s\n", line.c_str());

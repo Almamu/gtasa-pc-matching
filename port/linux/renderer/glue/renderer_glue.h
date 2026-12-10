@@ -59,6 +59,20 @@ unsigned PortRendererSamples();
 void PortRendererSetFxaa(bool on);
 bool PortRendererFxaa();
 
+// Smooth Gradients (#5614, smooth_glsl.h): Display Setup > Advanced's row, set on the main thread at each flip and
+// taken by the backend at its next swap (16-bit targets where the device has them, and the swap's dither); and the
+// gamma ramp's table at its 16 bits for that swap (a 256x2 RGBA8 texture's 2048 bytes: each entry's high byte in the
+// first row, its low byte in the second), with the ramp's version
+void PortRendererSetSmoothGradients(bool on);
+bool PortRendererSmoothGradients();
+unsigned PortRendererGetGammaRamp16(unsigned char *texels);
+// what the backend can do of it, set as its device opens: 16-bit targets, or not and why (the dither alone then), for
+// the trace and the diagnostics; and RQES2Texture.cpp's: the render targets' textures made again at 16 bits a channel
+// (RGBA16, "565" ones with an alpha of 1) or at PC's 8, on the GL thread at the swap (rwmbr_gl.cpp)
+void PortRendererSetSmoothGradientsSupport(bool highPrecision, const char *missing);
+const char *PortRendererSmoothGradientsSupport();
+void ES2TargetsSetHighPrecision(bool on);
+
 // render_null.cpp's D3D9 device: PC's gamma ramp (CGamma::setGamma's), 256 16-bit entries a channel as D3DGAMMARAMP
 // has them, applied from the next swap on as the back buffer goes to the window (docs/linux-port.md#gamma)
 void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *green, const unsigned short *blue);

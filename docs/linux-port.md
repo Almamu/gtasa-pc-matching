@@ -557,6 +557,67 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     are unchanged (the colour filter), and the heat haze, radiosity and underwater scenes (back-buffer copies) match
     off within noise at 4x. PC's exe under wine (wined3d on llvmpipe) at level 4 is antialiased the same way. The
     journal entry (2026-12-04, aa1) has the crops and the menu's cycle.
+- <a id="smooth-gradients"></a>**Smooth Gradients** (#5614; the user's choice, 2026-12-10, of the options #5614's
+  measurements gave). Not PC's: Display Setup > Advanced's **Smooth Gradients** row (`FED_SMG`, sa_data_files' text in
+  all five languages), after Resolution, **off by default**, so a fresh install's picture is PC's, pixel for pixel. The
+  banding it smooths is PC's own: the 8-bit back buffer, then `CPostEffects::ColourFilter`'s two additive passes of the
+  front buffer's copy (a gain of 1.5 to 2.1 a channel, which leaves 40-60% of the levels empty), then the brightness
+  ramp at 8 bits. On, on every renderer:
+  - **16-bit unorm targets:** the back buffer, its multisampled colour and resolve, and the render targets the post
+    effects copy the frame into and draw through (the camera textures) are 16 bits a channel: GL's `GL_RGBA16`
+    (`EXT_texture_norm16` on GL ES 3.1, core in desktop GL 3.3: the Windows exe's context), Vulkan's
+    `R16G16B16A16_UNORM`, Metal's `RGBA16Unorm`, D3D9's `D3DFMT_A16B16G16R16`. Unorm clamps at every write as PC's
+    8-bit buffers do, so blending and the post effects keep PC's maths, at more precision. A "565" target's texture
+    (GL_RGB, alpha 1) keeps its alpha of 1 through a swizzle.
+  - **The swap:** the ports' swap pass (`glue/smooth_glsl.h`, in GLSL ES 1.00 for GL, GLSL 450 for Vulkan and Metal)
+    reads PC's gamma ramp at its 16 bits (D3DGAMMARAMP's, `rwmbr_os.cpp`'s `PortRendererGetGammaRamp16`: a 256x2 RGBA8
+    table of each entry's high and low bytes, which every device samples) between its entries, and adds triangular
+    noise of up to one 8-bit level (two interleaved-gradient noises, the same for the three channels, so it doesn't
+    tint) before the 8-bit output. The ramp's pass runs even when the ramp is the identity, for the dither. With FXAA,
+    FXAA first, as before.
+  - **D3D9** (`d3d9device.c`, `d3d9raster.c`): RenderWare's back buffer surface (`_RwD3D9RenderSurface`) is a 16-bit
+    render target of the back buffer's size and multisampling while the row is on, so the camera's drawing and the
+    `StretchRect`s into the camera textures (16-bit too) keep 16 bits; at the flip its texture is drawn into the real
+    back buffer through a ps_2_0 dither (fxc's bytecode, the HLSL beside it), then presented. PC's brightness on D3D9 is
+    the adapter's ramp, as it was, after it. A camera texture of PC's X8R8G8B8 (the post effects' front buffer copy)
+    has no alpha on PC, so it samples as 1; its 16-bit stand-in has one, so its alpha is set to 1 after each copy or
+    drawing into it (`_rwD3D9SmoothFillAlpha`), or the colour filter's `SRCALPHA` blend took the back buffer's alpha.
+    A lock of a 16-bit surface (the camera raster's: screenshots, the gallery's photos) gives PC's 8-bit pixels,
+    converted on the CPU, and an unlock's write is widened back. A device without blendable `A16B16G16R16` targets
+    at the back buffer's multisampling, or with an X8R8G8B8 back buffer, keeps PC's 8-bit frame (the dither alone
+    would change nothing there: D3D9's ramp is the adapter's).
+  - **Fallback:** a GL context without 16-bit targets (GL ES below 3.1, no `GL_EXT_texture_norm16`, desktop GL
+    below 3.3) or a Vulkan device without blendable, filterable `R16G16B16A16_UNORM` gets the swap's 16-bit ramp and
+    dither alone (#5614's option A), said by the trace (`renderer: smooth gradients on: dither only, no 16-bit targets
+    (no GL_EXT_texture_norm16)`) and the start-up diagnostics line (`; smooth gradients: dither only (...)`, or
+    `16-bit targets and dither`). A GL ES 2.0 context (no `glBlitFramebuffer`, no swap pass) has neither.
+  - **At once:** the renderers read the row at every flip (`bawines2.cpp`'s `_rwOpenGLRasterShowRaster`, D3D9's
+    `_rwD3D9RasterShowRaster`) and take a change at that swap, as a new video mode is taken: GL makes the back buffer
+    again and re-specifies the targets' textures (`ES2TargetsSetHighPrecision`), Vulkan and Metal make the back
+    buffer and the targets' images again (`TargetsSetFormat`; the pipelines' key has the attachment's format, so new
+    ones are made as they're used: a hitch at the switch on a cold pipeline cache), D3D9 resets the device as a new
+    present interval does, which makes its 16-bit target and the camera textures again. No restart on any renderer.
+  - **Saved** in settings.ini's `[GTA:San Andreas]` `SmoothGradients` (the Windows builds' registry value, a string
+    or a DWORD): `1` on, anything else off; a user folder (or registry) without it gets `SmoothGradients=0` written
+    at the start. gta_sa.set keeps PC's 2900 bytes. Display Setup's Restore Defaults turns it off.
+    `$GTASA_PORT_SMOOTH_GRADIENTS=0` or `1` overrides it for the renderers (a test's; the menu shows the saved one).
+  - **Measured** (band2; #5614's scenes with the scene hook: the Linux port x86-64 on an RX 5700 XT at 800x600,
+    headless; the Windows x86 exe on a GTX 1050 at 1920x1080; the window's image as shown, D3D9's front buffer). In
+    smooth boxes, the share of 8-bit levels left empty between the box's 0.1st and 99.9th percentile ("gaps") and of
+    neighbouring steps of 2 levels or more, row off and on:
+
+    | box | Linux GL | Linux Vulkan | Windows GL | Windows Vulkan | Windows D3D9 |
+    |---|---|---|---|---|---|
+    | sunset sky, G gaps / steps >= 2 | 17% / 30% -> 0% / 0.3% | 17% / 29% -> 0% / 0.8% | 23% / 28% -> 0% / 0.3% | 23% / 28% -> 0% / 0.5% | 31% / 44% -> 0% / 0.2% |
+    | night sky, R G B steps >= 2 | 59 41 41% -> 0.1-0.2% | 59 62 41% -> 0.2-0.3% | 43 59 45% -> 0.1-0.2% | 43 59 45% -> 0.1-0.2% | 52 79 39% -> 0.2-0.3% |
+    | CJ's vest at 23:30, R G B gaps | 39 50 50% -> 0% | 44 50 55% -> 0% | 40 49 53% -> 0% | 40 48 53% -> 0% | 38 46 52% -> 0% |
+
+    The look is otherwise unchanged: on against off, the frames' 8x8-block means differ by 0.24-0.57 of a level and
+    the boxes' mean colour by 0.47 at most. Off is main: the main menu's window is identical to main's pixel for pixel,
+    and the scenes' sky boxes have the same mean (the 8x8 differences of 0.10-0.24 are what moves between runs:
+    trees, clouds, birds, CJ's idle). Frame rate: see the pull request (measured with the GPU shared by other runs).
+  - Not done: a 10-bit output (#5614's option D: an `A2B10G10R10` swapchain, a 10-bit EGL config) for 10-bit
+    displays, on top of the 16-bit targets.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
   `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
   `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,
