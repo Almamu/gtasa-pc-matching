@@ -1973,8 +1973,8 @@ int main(int argc, char **argv)
             if (trace && gGameState != lastState)
                 fprintf(stderr, "game state %u\n", (unsigned)(lastState = gGameState));
             switch (gGameState) {
-            // #5539: osw.cpp's start, with no EAX or Nvidia title: the movies, or with SkipIntro=1 the first load
             case GS_START_UP:
+                // #5539: osw.cpp's start, with no EAX or Nvidia title: the movies, or with SkipIntro=1 the first load
                 gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                 break;
             case GS_INIT_LOGO_MPEG:

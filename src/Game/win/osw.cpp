@@ -4048,12 +4048,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
             {
                 switch (gGameState)
                 {
-                // #5539: PC showed two legal screens here first, loadscs.txd's EAX and Nvidia titles (301 frames each,
-                // about 5 s at 60 Hz, with no skip). This build has neither EAX nor Nvidia code, so they're gone and
-                // the start goes straight to the movies. SkipIntro=1 (CLoadingScreen::SkipIntroSetting) goes straight
-                // to the first load instead, with no movie; the movies and the title after the load also skip on a
-                // key, a mouse button or a pad button (CPad::StartUpSkipJustDown, CLoadingScreen::TitleSkipped)
                 case GS_START_UP:
+                    // #5539: PC showed two legal screens here first, loadscs.txd's EAX and Nvidia titles (301 frames
+                    // each, about 5 s at 60 Hz, with no skip). This build has neither EAX nor Nvidia code, so they're
+                    // gone and the start goes straight to the movies. SkipIntro=1 (CLoadingScreen::SkipIntroSetting)
+                    // goes straight to the first load instead, with no movie; the movies and the title after the load
+                    // also skip on a key, a mouse button or a pad button (CPad::StartUpSkipJustDown,
+                    // CLoadingScreen::TitleSkipped)
                     gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                     break;
 
