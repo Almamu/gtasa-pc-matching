@@ -15,9 +15,20 @@
 # It needs no secrets, so a pull request from a fork runs the same as one from a branch here. What's checked out is the
 # pull request merged into main, as that's what would land. A pull request that only changes docs/ builds nothing,
 # and `gates` still reports, as a success, so that the required check is there for it too.
+#
+# Every push to main runs it too, as a check on what actually landed: two pull requests that each passed against an
+# older main can still break together (branch protection doesn't make a branch catch up with main first), and the
+# upstream syncs (merges of gtasa-windows-matching, pushed over SSH) have no pull request at all. A push always builds
+# everything, docs-only or not, so that a run skipped for a later push can't hide code that was never built. On main a
+# run in progress isn't cancelled by a newer push: the newest push waits (GitHub keeps one pending run per group, so a
+# burst of merges builds the commit being built and then only the latest), or merges landing every few minutes would
+# cancel every run before it finished. macOS is left out on main, as GitHub's macOS runners are the scarce ones
+# (release.yml still builds it).
 name: verify
 
 on:
+  push:
+    branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -27,7 +38,7 @@ permissions:
 
 concurrency:
   group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -180,7 +191,7 @@ jobs:
 
   macos:
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && github.event_name != 'push'
     uses: ./.github/workflows/macos-port.yml
     with:
       universal: false
