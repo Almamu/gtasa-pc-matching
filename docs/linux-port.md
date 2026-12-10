@@ -1660,7 +1660,9 @@ non-matching link places no function or data the original lacks, and the hook ad
 matching exes are never touched. `verify.yml` checks on every pull request that the patch still applies (#4427, hookC:
 #5523's user folder had broken it unnoticed): a change to the lines it hooks refreshes it in the same pull request, by
 `git apply --reject` in a scratch tree, the rejected hunks added again by hand (the same variables, the same effect),
-and the patch written again with `git diff` there.
+and the patch written again with `git diff` there. It also checks that both start-ups (`osw.cpp`, `osw_linux.cpp`)
+still ask `CLoadingScreen::SkipIntroSetting()`, which `$GTASA_SCENE_NOINTRO` answers, so that hook can't apply and do
+nothing (hookD).
 
 ```sh
 git apply port/linux/tools/scene-hook.patch      # in a scratch worktree only
@@ -1841,7 +1843,10 @@ window showed. The patch's Windows switches made the runs unattended:
 - `GTASA_SCENE_SHOT` writes the frame as D3D9 presented it (`RwGrabScreen`: `GetFrontBufferData`, before any gamma
   ramp) to a BMP when the scene is ready;
 - `GTASA_SCENE_BRIGHTNESS` sets the menu's brightness;
-- `GTASA_SCENE_NOINTRO` skips the logos and the movies (the clang exe, which `playtest.skip_intro` can't patch);
+- `GTASA_SCENE_NOINTRO` skips the movies and the title after the first load (the clang exe, which
+  `playtest.skip_intro` can't patch): since hookD (#4427) the hook answers `CLoadingScreen::SkipIntroSetting` as
+  `SkipIntro=1` does (#5539), without reading or writing the setting, so the ports skip them too (before, it hooked
+  `osw.cpp` only);
 - `GTASA_SCENE_RENDERER` chooses the clang exe's renderer;
 - `GTASA_NO_MOVINGFOG` turns off lx33's moving fog (#4711);
 - `GTASA_SCENE_FX` forces a post effect;
