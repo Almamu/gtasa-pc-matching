@@ -8,7 +8,7 @@
 #   SPIR-V table) are what tools/windowsrender.py and tools/vkspirv.py write;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's
 #   packages, each started with no game files and on llvmpipe/lavapipe);
-# - macOS: macos-port.yml (arm64 and x86_64, and the universal .app).
+# - macOS: macos-port.yml (arm64 and x86_64; the universal .app is left to release.yml).
 #
 # It needs no secrets, so a pull request from a fork runs the same as one from a branch here. What's checked out is the
 # pull request merged into main, as that's what would land. A pull request that only changes docs/ builds nothing,
@@ -161,6 +161,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/macos-port.yml
+    with:
+      universal: false
 
   gates:
     name: gates
