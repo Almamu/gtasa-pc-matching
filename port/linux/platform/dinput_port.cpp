@@ -165,7 +165,9 @@ public:
             if (info.axes & (1u << i))
                 axes++;
         caps->dwFlags = 1;  // DIDC_ATTACHED
-        caps->dwDevType = DI8DEVTYPE_GAMEPAD;
+        // a gamepad in PC's PlayStation 2 adapter layout, or a joystick with SDL's own button numbers (Frontend.cpp's
+        // PadStartJustDown tells them apart)
+        caps->dwDevType = info.gameController ? DI8DEVTYPE_GAMEPAD : DI8DEVTYPE_JOYSTICK;
         caps->dwAxes = axes;
         caps->dwButtons = info.buttons;
         caps->dwPOVs = info.povs;
@@ -329,7 +331,7 @@ public:
             instance.guidInstance.Data1 = PAD_GUID_SIGNATURE;
             instance.guidInstance.Data2 = (WORD)i;
             instance.guidProduct.Data1 = (DWORD)info.vendor | (DWORD)info.product << 16;
-            instance.dwDevType = DI8DEVTYPE_GAMEPAD;
+            instance.dwDevType = info.gameController ? DI8DEVTYPE_GAMEPAD : DI8DEVTYPE_JOYSTICK;
             snprintf(instance.tszInstanceName, sizeof(instance.tszInstanceName), "%s", info.name);
             snprintf(instance.tszProductName, sizeof(instance.tszProductName), "%s", info.name);
             if (trace())

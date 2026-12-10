@@ -58,6 +58,9 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
+#if defined(PLATFORM_LINUX)
+#include "../win/win.h"  // PSGLOBAL: PadStartJustDown's pad 0 (dinput.h comes through Frontend.h)
+#endif
 #include "../RwStuff/TexturePool.h"
 #include <stdio.h>
 #include <string.h>
@@ -2161,12 +2164,22 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
 // is seldom Start. It's R3 on a DualShock 4, a DualSense and most PlayStation 2 USB adapters, whose Start is JOY10, and
 // an Xbox pad has 10 buttons, Start being JOY8. Those Starts carry PC's default bindings (horn and crouch on JOY10,
 // handbrake and lock-on on JOY8), so knowing the pad wouldn't free them: Windows stays PC's, Escape alone (#5547)
+// On the ports too, only an SDL game controller has that layout: any other joystick SDL knows (a wheel, a flight or
+// arcade stick) is given with SDL's own button numbers, where JOY12 is whatever its twelfth button is, so it stays
+// PC's there, Escape alone. The ports' DirectInput gives a game controller the gamepad type and any other a joystick's
+// (#4427, rev4: a flight stick's twelfth button opened and closed the pause menu after #5565)
 static bool PadStartJustDown()
 {
 #if defined(PLATFORM_LINUX)
     const int start = JOYBUTTON_TWELVE - 1;
     if (!(ControlsManager.m_NewJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN) ||
         (ControlsManager.m_OldJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN))
+        return false;
+    // pad 0, whose state CapturePad(0) put in m_NewJoyState
+    DIDEVCAPS caps;
+    caps.dwSize = sizeof(caps);
+    if (!PSGLOBAL(m_field20) || ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetCapabilities(&caps) != DI_OK ||
+        (caps.dwDevType & 0xff) != DI8DEVTYPE_GAMEPAD)
         return false;
     for (int action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++)
     {

@@ -170,6 +170,7 @@ struct PortPadInfo
     unsigned short vendor, product;
     unsigned axes;  // a bit for each PORT_PAD_AXIS_ it has
     int buttons, povs;
+    bool gameController;  // an SDL game controller, its buttons in PC's PlayStation 2 adapter layout (Start is JOY12)
 };
 
 struct PortPadState
