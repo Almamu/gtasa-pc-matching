@@ -812,8 +812,9 @@ void CPlayerCrossHair::Render(Int32 PlayerIndex)
         {
             OldTargetX[PlayerIndex][C] = OldTargetX[PlayerIndex][C - 1];
             OldTargetY[PlayerIndex][C] = OldTargetY[PlayerIndex][C - 1];
-            // original bug: reads row 2, past the end of OldTime (into the next static), not PlayerIndex's
-            OldTime[PlayerIndex][C] = OldTime[2][C - 1];
+            // A fix of PC's own bug (#4427): PC read row 2, past the end of OldTime (into OldTargetY, the next static),
+            // not PlayerIndex's. Only OldTime[..][0] is read, so nothing shows the difference
+            OldTime[PlayerIndex][C] = OldTime[PlayerIndex][C - 1];
         }
         OldTargetX[PlayerIndex][0] = TargetX;
         OldTargetY[PlayerIndex][0] = TargetY;

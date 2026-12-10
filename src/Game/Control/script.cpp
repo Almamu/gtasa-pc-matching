@@ -2028,6 +2028,10 @@ void CTheScripts::RemoveScriptTextureDictionary()
         {
             CTxdStore::RemoveTxd(txdIndex);
         }
+        // A fix of PC's own slip (#4427): PC left the refs that COMMAND_LOAD_TEXTURE_DICTIONARY adds (one a load), so
+        // they grew with every load. The streamer never loads or removes this slot, so they had no effect
+        while (CTxdStore::GetNumRefs(txdIndex) > 0)
+            CTxdStore::RemoveRefWithoutDelete(txdIndex);
     }
 }
 
