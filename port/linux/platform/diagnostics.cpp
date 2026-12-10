@@ -946,6 +946,9 @@ void PortDiagnosticsSetGL(bool software, const char *format, ...)
 
 const char *PortDiagnosticsSoftwareGL() { return softwareRenderer[0] ? softwareRenderer : NULL; }
 
+// the last line printed (PortDiagnosticsLine)
+static char lastLine[1024];
+
 void PortDiagnosticsPrintLine()
 {
     std::string line = std::string("diagnostics: gta_sa ") + Architecture();
@@ -978,7 +981,11 @@ void PortDiagnosticsPrintLine()
     if (!vulkan)
         line += "; Vulkan " + LoaderVersion() + ", not used";
     fprintf(stderr, "%s\n", line.c_str());
+    // kept for the crash report, whose handler can't build it (#5619)
+    snprintf(lastLine, sizeof(lastLine), "%s", line.c_str());
 }
+
+const char *PortDiagnosticsLine() { return lastLine; }
 
 int PortDiagnose()
 {
