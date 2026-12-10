@@ -684,8 +684,12 @@ void CPopulation::ConvertToDummyObject(CObject *pObject)
         pDummyObject->UpdateFromObject(pObject);
     }
 
-    // a bug in the original: this runs without a related dummy too, and writes through the null pointer for glass
-    if (CGlass::IsObjectGlass(pObject) && !CGlass::GlassObjectKeepsOwnModel(pObject))
+    // PC hid the related dummy here for every glass object, and wrote through the null pointer for one that has no
+    // dummy. The stock game never converts such an object: the random objects it makes without a dummy (the gang peds'
+    // cigarettes and bottles, the looters' TV, procedural objects and interior furniture) have no glass model. A mod that
+    // gives procobj.dat or the furniture data a glass model, or code that makes a random glass object, crashed PC when
+    // the player walked away from it or a game was loaded.
+    if (pDummyObject && CGlass::IsObjectGlass(pObject) && !CGlass::GlassObjectKeepsOwnModel(pObject))
     {
         pDummyObject->m_nFlags.bIsVisible = false;
     }

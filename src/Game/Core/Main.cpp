@@ -713,6 +713,12 @@ void Render2dStuff()
 
     CPopCycle::Display();
 
+    // the pickups' text (#4427, cost1): PC printed it here, so it took the font settings it doesn't set itself (the edge,
+    // the drop shadow, the alpha fade, the slant...) as they stand here. It's printed below now, after the HUD, so it
+    // gets them as they stand here, not as the HUD's last text left them (a dark, outlined, opaque price over a property
+    // for sale, from #5573 on)
+    const CFontDetails PickUpTextFont = CFont::GetDetails();
+
     // the cutscene borders: PC left them out with its Widescreen row on, whose 16:9 world already looked letterboxed;
     // the Hor+ world (#5554) keeps 4:3's height, so they're always drawn
     if (TheCamera.m_WideScreenOn)
@@ -785,9 +791,13 @@ void Render2dStuff()
     CSprite2d::EndCentred43();
 
     // the pickups' text is placed on the 3D picture, which fills the screen, so it's drawn outside the transform. PC
-    // printed it first, under the rest of this function's text, all drawn here at the end; it's now over that text
+    // printed it first, under the rest of this function's text, all drawn here at the end; it's now over that text. It
+    // gets the font settings PC printed it with (above), and the settings the HUD left are back for what follows
+    const CFontDetails HudFont = CFont::GetDetails();
+    CFont::SetDetails(PickUpTextFont);
     CPickups::RenderPickUpText();
     RenderFontBuffer();
+    CFont::SetDetails(HudFont);
 }
 
 void drawMenu()

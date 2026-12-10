@@ -209,6 +209,9 @@ public:
     // libGTASA declares GetTokenColour(char *) here (font.h:294) with no body anywhere and PC has no copy: left out (a
     // count payment, wid)
     static const CFontDetails &GetDetails();
+    // the settings as a whole, put back (#4427, cost1: Render2dStuff prints the pickups' text after the HUD with the
+    // settings PC printed it with, before it)
+    static void SetDetails(const CFontDetails &NewDetails);
     static uint8 FindSubFontCharacter(uint8 Character, uint8 subfont_type);
     static uint8 character_code(UInt8 a);
     static void SetProportional(bool8 prop);
