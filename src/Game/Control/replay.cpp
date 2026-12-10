@@ -612,7 +612,7 @@ void CReplay::Display()
     nReplayDisplayFrameCounter = (nReplayDisplayFrameCounter + 1) & 0xffff;
     if (nReplayDisplayFrameCounter & REPLAY_TEXT_FLASH_BIT)
     {
-        CFont::SetScale(REPLAY_TEXT_SCALE * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)),
+        CFont::SetScale(REPLAY_TEXT_SCALE * HUD_MULT_X,
                         REPLAY_TEXT_SCALE * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT)));
         CFont::SetOrientation(FO_LEFT);
         CFont::SetBackground(false, false);
