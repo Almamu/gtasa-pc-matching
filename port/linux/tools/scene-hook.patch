@@ -625,7 +625,7 @@ index 15e4c1312..15c8777f8 100644
 +
      if (skip < 0)
      {
-         char value[16];
+         int32 value;
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
 index 318b17d54..580363965 100644
 --- a/src/Game/Renderer/PostEffects.cpp
