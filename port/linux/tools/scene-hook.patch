@@ -1,5 +1,5 @@
 diff --git a/port/linux/platform/cdstream_linux.cpp b/port/linux/platform/cdstream_linux.cpp
-index 0fdefc73b..ce21090ec 100644
+index 0fdefc7..ce21090 100644
 --- a/port/linux/platform/cdstream_linux.cpp
 +++ b/port/linux/platform/cdstream_linux.cpp
 @@ -14,6 +14,7 @@
@@ -23,7 +23,7 @@ index 0fdefc73b..ce21090ec 100644
      return 1;
  }
 diff --git a/port/linux/stubs/audio_null.cpp b/port/linux/stubs/audio_null.cpp
-index 769e404fc..bf07eea4f 100644
+index 769e404..bf07eea 100644
 --- a/port/linux/stubs/audio_null.cpp
 +++ b/port/linux/stubs/audio_null.cpp
 @@ -10,6 +10,9 @@
@@ -49,7 +49,7 @@ index 769e404fc..bf07eea4f 100644
      clock_gettime(CLOCK_MONOTONIC, &now);
      return (long int)(now.tv_sec * 1000 + now.tv_nsec / 1000000);
 diff --git a/src/Game/Animation/CutsceneMgr.cpp b/src/Game/Animation/CutsceneMgr.cpp
-index 41c6f4445..d912b4557 100644
+index 41c6f44..d912b45 100644
 --- a/src/Game/Animation/CutsceneMgr.cpp
 +++ b/src/Game/Animation/CutsceneMgr.cpp
 @@ -1,4 +1,5 @@
@@ -70,7 +70,7 @@ index 41c6f4445..d912b4557 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index 067869957..a33e6bd84 100644
+index 0678699..a33e6bd 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -539,6 +539,32 @@ void CGame::InitialiseWhenRestarting()
@@ -620,7 +620,7 @@ index 067869957..a33e6bd84 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/Core/LoadMonitor.cpp b/src/Game/Core/LoadMonitor.cpp
-index 1e1e1c1b0..226c556e1 100644
+index 1e1e1c1..226c556 100644
 --- a/src/Game/Core/LoadMonitor.cpp
 +++ b/src/Game/Core/LoadMonitor.cpp
 @@ -1,4 +1,5 @@
@@ -643,7 +643,7 @@ index 1e1e1c1b0..226c556e1 100644
          m_eProcLevel = m_eProcLevelToForce;
  }
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index 3415e47cc..036648f37 100644
+index d9aa64b..b08ebcb 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -656,7 +656,7 @@ index 3415e47cc..036648f37 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2055,6 +2058,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2058,6 +2061,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -706,7 +706,7 @@ index 3415e47cc..036648f37 100644
      {
          ProcessStreaming(m_field5b);
 diff --git a/src/Game/FrontEnd/loadingscreen.cpp b/src/Game/FrontEnd/loadingscreen.cpp
-index 15e4c1312..3c932073f 100644
+index 96d7a28..3497b85 100644
 --- a/src/Game/FrontEnd/loadingscreen.cpp
 +++ b/src/Game/FrontEnd/loadingscreen.cpp
 @@ -191,6 +191,12 @@ void CLoadingScreen::LoadSplashes()
@@ -735,7 +735,7 @@ index 15e4c1312..3c932073f 100644
      {
          int32 value;
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
-index b39a4ac26..6804e5c06 100644
+index b39a4ac..6804e5c 100644
 --- a/src/Game/Renderer/PostEffects.cpp
 +++ b/src/Game/Renderer/PostEffects.cpp
 @@ -21,6 +21,7 @@
@@ -769,7 +769,7 @@ index b39a4ac26..6804e5c06 100644
          return;
  
 diff --git a/src/Game/Renderer/clouds.cpp b/src/Game/Renderer/clouds.cpp
-index 3a2e30ef4..5801fcc92 100644
+index 3a2e30e..5801fcc 100644
 --- a/src/Game/Renderer/clouds.cpp
 +++ b/src/Game/Renderer/clouds.cpp
 @@ -1,6 +1,7 @@
@@ -790,10 +790,10 @@ index 3a2e30ef4..5801fcc92 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index ce2032fc8..a13dc4b60 100644
+index 3b015f8..6f6db1d 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -364,6 +364,15 @@ char *InitUserDirectories()
+@@ -390,6 +390,15 @@ char *InitUserDirectories()
      static char gUserFilesDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92368)
      static int32 gUserFolderState; // the fix's own: 0 not chosen yet, 1 one that can be written, 2 none can
  
@@ -809,22 +809,20 @@ index ce2032fc8..a13dc4b60 100644
      if (gUserFolderState == 0)
      {
          // the candidates, in order; [0] is the documents', the one given when none can be written
-@@ -1270,7 +1279,13 @@ static void ReadRendererChoice()
-     char name[32];
+@@ -1305,7 +1314,11 @@ static RwInt32 RendererIndex(const char *name)
+ // which the dialog's OK saves as usual. Any other value is no choice
+ static RwBool RendererFromEnvironment(char *name, DWORD size)
+ {
+-    DWORD length = GetEnvironmentVariableA("GTASA_RENDERER", name, size);
++    // scene hook: $GTASA_SCENE_RENDERER, the renderer for this run (d3d9, opengl, vulkan), in the place of the saved
++    // one and of a crash's Direct3D 9
++    const char *variable =
++        GetEnvironmentVariableA("GTASA_SCENE_RENDERER", NULL, 0) ? "GTASA_SCENE_RENDERER" : "GTASA_RENDERER";
++    DWORD length = GetEnvironmentVariableA(variable, name, size);
  
-     selectedRenderer = 0;
--    ReadRegistryString("Renderer", name, sizeof(name));
-+    if (getenv("GTASA_SCENE_RENDERER"))  // scene hook: the renderer for this run (d3d9, opengl, vulkan)
-+    {
-+        strncpy(name, getenv("GTASA_SCENE_RENDERER"), sizeof(name) - 1);
-+        name[sizeof(name) - 1] = '\0';
-+    }
-+    else
-+        ReadRegistryString("Renderer", name, sizeof(name));
-     for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+     if (length == 0 || length >= size || RendererIndex(name) < 0)
      {
-         if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-@@ -1609,6 +1624,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1698,6 +1711,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -833,7 +831,7 @@ index ce2032fc8..a13dc4b60 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4137,6 +4154,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4226,6 +4241,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  
