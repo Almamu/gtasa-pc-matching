@@ -1518,8 +1518,12 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
         {
             int iEventType;
             char eventName[256];
-            sscanf(line, "%255s %d", eventName, &iEventType);
-            pMap[iEventType] = index;
+            // A fix of PC's own bug (#4427): PC used the event's number unchecked, so a line with no number (sscanf
+            // leaves iEventType as it was: the last line's, or unset for the first) or one outside the table wrote
+            // anywhere. Such a line is skipped; it still takes its index, as on PC, so the lines after it keep theirs
+            if (sscanf(line, "%255s %d", eventName, &iEventType) == 2 && iEventType >= 0 &&
+                iEventType < CEventTypes::MAX_NUM_EVENT_TYPES)
+                pMap[iEventType] = index;
             index++;
         }
     }

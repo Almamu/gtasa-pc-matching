@@ -2650,9 +2650,10 @@ void CVehicleModelInfo::LoadVehicleColours()
             ms_vehicleColourTable[colNum].blue = b;
             ms_vehicleColourTable[colNum].alpha = 255;
 
-            // finds the colour's comment (its name), but nothing uses it. original bug: a line without a '#' runs past
-            // its end
-            for (i = lineStart; line[i] != '#'; i++)
+            // finds the colour's comment (its name), but nothing uses it. A fix of PC's own bug (#4427): PC's scan had
+            // no end test, so a colour line without a '#' ran on past its end (and past the buffer when it was longer
+            // than every '#' left in it by earlier lines)
+            for (i = lineStart; line[i] != '#' && line[i] != '\0'; i++)
                 ;
 
             colNum++;

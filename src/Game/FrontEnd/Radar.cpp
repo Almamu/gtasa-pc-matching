@@ -338,12 +338,14 @@ int32 CRadar::GetActualBlipArrayIndex(int32 Index)
     return -1;
 }
 
-// PC's prints the entry's name next to its icon, which Android's doesn't. Original bug: the sprites without a name (0 to
-// 2, 4 and 56) leave pText unset, and PrintString still gets it (the original reads the slot it shares with y_position).
-// The cases are in the order the original lays out their code, which is also the order of its strings.
+// PC's prints the entry's name next to its icon, which Android's doesn't. The cases are in the order the original lays
+// out their code, which is also the order of its strings.
 void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_num)
 {
-    char *pText;
+    // A fix of PC's own bug (#4427): the sprites without a name (0 to 2, 4 and 56) left pText unset, and PC printed
+    // whatever its slot held (the one it shares with y_position). No stock script puts them in the legend; such an
+    // entry now has its icon and no name
+    char *pText = NULL;
     switch (legend_list_num)
     {
     case RADAR_SPRITE_MAP_HERE:
@@ -540,8 +542,9 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
         break;
     }
 
-    CFont::PrintString(x_position + HUD_MULT_X * RADAR_LEGEND_TEXT_OFFSET_X,
-                       y_position + HUD_MULT_Y * RADAR_LEGEND_TEXT_OFFSET_Y, pText);
+    if (pText)
+        CFont::PrintString(x_position + HUD_MULT_X * RADAR_LEGEND_TEXT_OFFSET_X,
+                           y_position + HUD_MULT_Y * RADAR_LEGEND_TEXT_OFFSET_Y, pText);
 
     if (legend_list_num >= 0)
     {
