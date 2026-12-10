@@ -2085,8 +2085,12 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         }
     }
 
+    // PC: now > death + time. An end on the clock, not the time since the death (#4427, sentA): a gang roadblock's
+    // wreck has its death put ROADBLOCK_WRECK_DEATH_TIME_DELAY (16.7 min) ahead of the clock (CRoadBlocks::
+    // CreateRoadBlockBetween2Points) so that it stays about 17.7 min, and the unsigned time since read a death ahead of
+    // the clock as long past, so such wrecks went as soon as they were out of view
     if (pVehicle->GetStatus() == STATUS_WRECKED && pVehicle->m_nTimeOfDeath &&
-        CTimer::GetTimeInMilliseconds() - pVehicle->m_nTimeOfDeath > WRECK_REMOVAL_TIME &&  // PC: now > death + time
+        CTimer::HasPassed(pVehicle->m_nTimeOfDeath + WRECK_REMOVAL_TIME) &&
         CTimer::HasPassedOrUnset(pVehicle->DontUseSmallerRemovalRange) &&  // PC: now > time
         !pVehicle->GetIsOnScreen() &&
         (pVehicle->GetPosition() - Player).MagnitudeSqr() > WRECK_REMOVAL_MIN_DIST * WRECK_REMOVAL_MIN_DIST)

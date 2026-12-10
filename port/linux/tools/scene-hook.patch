@@ -20,10 +20,10 @@ index 41c6f4445..d912b4557 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index d2377ea9e..26157d81d 100644
+index 067869957..4ef2ef158 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
-@@ -520,6 +520,32 @@ void CGame::InitialiseWhenRestarting()
+@@ -539,6 +539,32 @@ void CGame::InitialiseWhenRestarting()
      D3DPoolsSetEnabled(1);
  }
  
@@ -56,7 +56,7 @@ index d2377ea9e..26157d81d 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -690,6 +716,490 @@ void CGame::Process()
+@@ -709,6 +735,490 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -548,7 +548,7 @@ index d2377ea9e..26157d81d 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index 7d8ff62a4..9925f9284 100644
+index 08aeae437..7a7b56bae 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -561,7 +561,7 @@ index 7d8ff62a4..9925f9284 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2078,6 +2081,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2052,6 +2055,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -611,7 +611,7 @@ index 7d8ff62a4..9925f9284 100644
      {
          ProcessStreaming(m_field5b);
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
-index 97a5a4eb7..f96ea6ad1 100644
+index 318b17d54..580363965 100644
 --- a/src/Game/Renderer/PostEffects.cpp
 +++ b/src/Game/Renderer/PostEffects.cpp
 @@ -21,6 +21,7 @@
@@ -622,7 +622,7 @@ index 97a5a4eb7..f96ea6ad1 100644
  #include <time.h>
  #include <math.h>
  #include <stdio.h>
-@@ -589,6 +590,21 @@ void CPostEffects::ScriptCCTVSwitch(bool n)
+@@ -587,6 +588,21 @@ void CPostEffects::ScriptCCTVSwitch(bool n)
  
  void CPostEffects::Render()
  {
@@ -645,7 +645,7 @@ index 97a5a4eb7..f96ea6ad1 100644
          return;
  
 diff --git a/src/Game/Renderer/clouds.cpp b/src/Game/Renderer/clouds.cpp
-index 060757c12..04ba9c3b0 100644
+index 3a2e30ef4..5801fcc92 100644
 --- a/src/Game/Renderer/clouds.cpp
 +++ b/src/Game/Renderer/clouds.cpp
 @@ -1,6 +1,7 @@
@@ -656,7 +656,7 @@ index 060757c12..04ba9c3b0 100644
  #include "Coronas.h"
  #include "specialfx.h"
  #include "Draw.h"
-@@ -1341,6 +1342,8 @@ void CClouds::MovingFog_Update()
+@@ -1350,6 +1351,8 @@ void CClouds::MovingFog_Update()
  
  void CClouds::MovingFogRender()
  {
@@ -666,20 +666,26 @@ index 060757c12..04ba9c3b0 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 473875093..b88dda938 100644
+index 2985c3567..5d10b4b7f 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -319,6 +319,9 @@ char *InitUserDirectories()
-             RegCloseKey(key);
+@@ -364,6 +364,15 @@ char *InitUserDirectories()
+     static char gUserFilesDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92368)
+     static int32 gUserFolderState; // the fix's own: 0 not chosen yet, 1 one that can be written, 2 none can
  
-             strcat(gUserFilesDir, "\\GTA San Andreas User Files");
-+            // scene hook: $GTASA_SCENE_USERDIR, a user folder of the run's own (gta_sa.set, the saves), so a run on a
-+            // machine someone plays on neither reads their settings nor writes their folder
-+            getenv("GTASA_SCENE_USERDIR") && strcpy(gUserFilesDir, getenv("GTASA_SCENE_USERDIR"));
- 
-             file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
-                                FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-@@ -1208,7 +1211,13 @@ static void ReadRendererChoice()
++    // scene hook: $GTASA_SCENE_USERDIR, a user folder of the run's own (gta_sa.set, the saves), so a run on a machine
++    // someone plays on neither reads their settings nor writes their folder (made, with its Gallery and User Tracks,
++    // below as any other)
++    if (gUserFolderState == 0 && getenv("GTASA_SCENE_USERDIR"))
++    {
++        strncpy(gUserFilesDir, getenv("GTASA_SCENE_USERDIR"), sizeof(gUserFilesDir) - 1);
++        gUserFolderState = 1;
++    }
++
+     if (gUserFolderState == 0)
+     {
+         // the candidates, in order; [0] is the documents', the one given when none can be written
+@@ -1285,7 +1294,13 @@ static void ReadRendererChoice()
      char name[32];
  
      selectedRenderer = 0;
@@ -694,7 +700,7 @@ index 473875093..b88dda938 100644
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
      {
          if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-@@ -1503,6 +1512,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1624,6 +1639,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -703,19 +709,20 @@ index 473875093..b88dda938 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4022,6 +4033,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4046,6 +4063,12 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+             }
+             else if (ForegroundApp)
+             {
++                // scene hook: $GTASA_SCENE_NOINTRO, no splashes, logos or movies (GS_START_UP's frame goes to
++                // GS_INIT_ONCE and does nothing else, as #5539's SkipIntro; out here so the hunk keeps clear of
++                // GS_START_UP's own lines)
++                if (gGameState == GS_START_UP && getenv("GTASA_SCENE_NOINTRO"))
++                    gGameState = GS_INIT_ONCE;
++                else
                  switch (gGameState)
                  {
                  case GS_START_UP:
-+                    if (getenv("GTASA_SCENE_NOINTRO"))  // scene hook: no splashes, logos or movies
-+                    {
-+                        gGameState = GS_INIT_ONCE;
-+                        break;
-+                    }
-                     CLoadingScreen::LoadSplashes(true, false);
-                     CLoadingScreen::Init(true, true);
-                     CLoadingScreen::DoPCTitleFadeIn();
-@@ -4143,6 +4159,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4174,6 +4197,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

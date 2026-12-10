@@ -155,8 +155,8 @@ uint8 CRadar::airstrip_location;
 CSprite2d CRadar::RadarBlipSprites[MAX_RADAR_SPRITE_BLIPS];
 
 // the radar's size and position are given for a 640 x 448 screen (SCALE_HUD_X and SCALE_HUD_Y)
-// MAP_SCREEN_X: a place on the menu's map screen, laid out on the front end's 640 wide screen as the menus are; the
-// widescreen setting's 4:3 HUD (#5554) doesn't apply to the front end, which stretches as on PC
+// MAP_SCREEN_X: a place on the menu's map screen, laid out on PC's stretched 640 wide screen as the menus are, which
+// drawMenu's transform draws as a 4:3 screen in the middle (#5554)
 #define MAP_SCREEN_X(x) ((x) * HUD_STRETCH_X)
 // Maths.h's DEGTORAD: libGTASA's rows 1169:38 and 1325:98 put the multiply and the divide in one column (was written
 // out, `x * PI / 180.0f`)

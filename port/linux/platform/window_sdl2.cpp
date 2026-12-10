@@ -11,7 +11,8 @@
 // pad on a USB adapter, as ControllerConfig.cpp's UpdateJoyInConfigMenus_ButtonDown names its buttons), and SDL's
 // other game devices' joysticks as they come (no keyboard's or mouse's control interface, #4644);
 // platform/dinput_port.cpp gives them to osw.cpp's pad code (docs/linux-port.md#input). SDL's hot-plug events become
-// PORT_EVENT_PADS_CHANGED.
+// PORT_EVENT_PADS_CHANGED. A player's own mappings are read from the user folder's gamecontrollerdb.txt, and each pad's
+// name, GUID and mapping go to stderr (#5547).
 #include "platform.h"
 
 #include <SDL.h>
@@ -32,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <string>
 #include <vector>
 
 #include "skeleton/skeleton.h"
@@ -428,6 +430,35 @@ bool IsPad(SDL_JoystickID id)
             return true;
     }
     return false;
+}
+
+// A player's own game controller mappings (#5547): `gamecontrollerdb.txt` in the user folder, in SDL's format (one
+// "GUID,name,a:b0,b:b1,...,platform:Linux," line a pad, as SDL's community database and its mapping tools write
+// them), read once, at the first enumeration. A pad SDL doesn't know (a Bluetooth phone pad, a cheap clone) is then
+// a game controller, and one SDL knows with a button in the wrong place (Start as Back) is put right: a line for a GUID
+// SDL knows replaces SDL's. SDL's own $SDL_GAMECONTROLLERCONFIG and $SDL_GAMECONTROLLERCONFIG_FILE still work too
+void LoadUserMappings()
+{
+    static bool read;
+    if (read)
+        return;
+    read = true;
+    std::string path = std::string(PortUserDirectory()) + "/gamecontrollerdb.txt";
+    if (access(path.c_str(), F_OK) != 0)
+        return;
+    int added = SDL_GameControllerAddMappingsFromFile(path.c_str());
+    if (added < 0)
+        fprintf(stderr, "SDL2: %s: %s\n", path.c_str(), SDL_GetError());
+    else
+        fprintf(stderr, "SDL2: game controller mappings read from %s (%d new)\n", path.c_str(), added);
+}
+
+// A joystick's GUID as SDL's mappings name it (32 hex digits)
+std::string GuidText(SDL_JoystickGUID guid)
+{
+    char text[33];
+    SDL_JoystickGetGUIDString(guid, text, sizeof(text));
+    return text;
 }
 
 #if !defined(__APPLE__)
@@ -1193,12 +1224,14 @@ void PortWindowGetMouseState(PortMouseState *state)
 int PortPadEnumerate()
 {
     ClosePads();
+    LoadUserMappings();
     int total = SDL_NumJoysticks();
     for (int i = 0; i < total; i++) {
         if (const char *why = NotAGameController(i)) {
-            fprintf(stderr, "SDL2: skipped joystick %d, %s (%04x:%04x, type %s): %s\n", i, SDL_JoystickNameForIndex(i),
-                    SDL_JoystickGetDeviceVendor(i), SDL_JoystickGetDeviceProduct(i),
-                    JoystickTypeName(SDL_JoystickGetDeviceType(i)), why);
+            fprintf(stderr, "SDL2: skipped joystick %d, %s (%04x:%04x, type %s, GUID %s): %s\n", i,
+                    SDL_JoystickNameForIndex(i), SDL_JoystickGetDeviceVendor(i), SDL_JoystickGetDeviceProduct(i),
+                    JoystickTypeName(SDL_JoystickGetDeviceType(i)), GuidText(SDL_JoystickGetDeviceGUID(i)).c_str(),
+                    why);
             continue;
         }
         Pad pad;
@@ -1210,10 +1243,17 @@ int PortPadEnumerate()
         }
         pad.id = SDL_JoystickInstanceID(pad.joystick);
         pads.push_back(pad);
-        fprintf(stderr, "SDL2: pad %d: %s (%04x:%04x, type %s), %s\n", (int)pads.size() - 1,
+        // the name, GUID and mapping, so a player can report a pad or write a mapping for it (#5547): SDL's mapping
+        // as it reads it (GUID, name, then SDL's buttons on the device's: "start:b9"), or none
+        char *mapping = pad.controller ? SDL_GameControllerMapping(pad.controller) : NULL;
+        fprintf(stderr, "SDL2: pad %d: %s (%04x:%04x, type %s, GUID %s), %s%s\n", (int)pads.size() - 1,
                 SDL_JoystickName(pad.joystick), SDL_JoystickGetVendor(pad.joystick),
                 SDL_JoystickGetProduct(pad.joystick), JoystickTypeName(SDL_JoystickGetType(pad.joystick)),
-                pad.controller ? "a game controller" : "a joystick");
+                GuidText(SDL_JoystickGetGUID(pad.joystick)).c_str(),
+                pad.controller ? "a game controller, mapping " : "a joystick with no game controller mapping (its "
+                                                                 "buttons as SDL numbers them)",
+                mapping ? mapping : "");
+        SDL_free(mapping);
     }
     return (int)pads.size();
 }

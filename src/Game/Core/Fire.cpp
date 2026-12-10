@@ -943,9 +943,12 @@ void CFire::ProcessFire()
                 m_vLocation = 0.7f * m_vLocation + 0.3f * gFireManager.m_Fires[RandomFire].m_vLocation;
                 m_Strength += 1.0f;
                 // PC: `m_nTimeToBurn > GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME ? ...`, the later end as plain
-                // numbers, which near the clock's wrap at 2^32 kept the wrong one (#4427: the burn test below)
+                // numbers, which near the clock's wrap at 2^32 kept the wrong one (#4427: the burn test below). An end
+                // of 0 (a script fire's, below) is never the later one, as in PC
                 m_nTimeToBurn =
-                    CTimer::GetTimeDifference(m_nTimeToBurn, CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME) > 0
+                    m_nTimeToBurn != 0 &&
+                            CTimer::GetTimeDifference(m_nTimeToBurn,
+                                                      CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME) > 0
                         ? m_nTimeToBurn
                         : CTimer::GetTimeInMilliseconds() + FIRE_LEVEL_BURN_TIME;
                 CreateFxSysForStrength(&m_vLocation, NULL);
@@ -968,8 +971,11 @@ void CFire::ProcessFire()
     // A fix of PC's own (#4427, wrapA). PC tests `GetTimeInMilliseconds() < m_nTimeToBurn`, the end as a time on the
     // clock, which wraps to 0 after 2^32 ms (49.7 days, which a save carries on): every fire burning when it wrapped
     // burned on (until the camera left it) and a fire started in the minute or so before it lost its burn at once.
-    // The time left is now the signed difference, PC's answer for any end within 24.8 days
-    if ((CTimer::IsAhead(m_nTimeToBurn) &&
+    // The time left is now the signed difference, PC's answer for any end within 24.8 days. An end of 0 is never ahead,
+    // as in PC (#4427, sentA): StartScriptFire leaves it 0, and once ClearAllScriptFireFlags makes a script fire an
+    // ordinary one (every mission's clean-up, Burning Desire's and the firefighter's) PC burns it down a level at once.
+    // The signed difference alone had 0 ahead of the clock from 2^31 ms on, so those fires burned on while seen
+    if ((m_nTimeToBurn != 0 && CTimer::IsAhead(m_nTimeToBurn) &&
          (TheCamera.GetPosition() - m_vLocation).Magnitude2D() < m_RemovalDist) ||
         m_bCreatedByScript)
     {

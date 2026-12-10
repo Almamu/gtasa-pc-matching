@@ -1282,10 +1282,13 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   frame's motion, and sdl2-compat's integer mouse mode keeps fractions of a count (a touchpad's, 0.25 or 0.3 an
   event) until they make a whole one, so nothing is lost or rounded away. Each count turns the camera by PC's fixed
   step, the same at every frame rate: 2.5 × FOV / 80 × the menu's Mouse Sensitivity across (0.0055 rad, 0.31°, on
-  foot at the default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
-  as one step of that size (15 pixels on a 4K screen). The menu's slider has 16 places 2^(1/3) apart, down to a
-  sixteenth of the default (#5525: PC's went down in 15 equal steps to an eighth): three places down halve the step,
-  and with the mouse's DPI doubled to match, the turn per inch is the same in steps half as large.
+  foot at PC's default 0.0025), 1.6 times that up and down. A slow hand gives a count every few frames, and each shows
+  as one step of that size (15 pixels on a 4K screen). So the default is now a quarter of PC's, 0.000625 (0.078° a
+  count, 3.75 pixels at 4K; #5525), for settings made fresh: a gta_sa.set keeps its own speed, PC's default included,
+  until the slider is moved or the controls screen's defaults are restored. The menu's slider has 16 places 2^(1/3)
+  apart (#5525: PC's went down in 15 equal steps to an eighth of its default), from 0.02° a count up to PC's highest,
+  0.63°: the default is place 6, PC's default place 12 (six places up). Three places down halve the step, and with
+  the mouse's DPI doubled to match, the turn per inch is the same in steps half as large.
   The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
   window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
   scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
@@ -1303,14 +1306,29 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
   right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
   buttons, its first hat as the POV.
+- **Start opens the pause menu** (#5547, every build): PC opens and closes the menu only on the keyboard's Escape;
+  `CMenuManager::SwitchMenuOnAndOff` takes pad 0's JOY12 (Start) just pressed as Escape too, unless the player bound
+  an action to JOY12 in the controls menu.
 - **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
   only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
   Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the
   movies). The port offers a joystick only if SDL has a game controller mapping for it (`SDL_IsGameController`) or knows
   it as a game device (`SDL_JoystickGetDeviceType`: gamepad, wheel, arcade or flight stick, throttle, dance pad,
   guitar, drum kit); one of unknown type with no mapping is skipped, with a `SDL2: skipped joystick` line on stderr
-  saying why. A real joystick SDL knows neither way is skipped too: an `SDL_GAMECONTROLLERCONFIG` mapping for it
-  makes it a game controller.
+  saying why. A real joystick SDL knows neither way is skipped too: a mapping for it makes it a game controller.
+- **A pad SDL doesn't know, or knows wrong** (#5547): each pad's line on stderr at the start and after each hot-plug
+  gives its name, vendor and product ids, SDL type, GUID and SDL's mapping (`SDL2: pad 0: <name> (<vid:pid>, type
+  gamecontroller, GUID 0300...), a game controller, mapping <GUID>,<name>,a:b0,...,start:b6,...`), or says it has
+  none (`a joystick with no game controller mapping`, its buttons passed as SDL numbers them); a skipped joystick's
+  line has its GUID too. A player's own mappings go in `gamecontrollerdb.txt` in the user folder, one line per pad in
+  SDL's format (`<GUID>,<name>,a:b0,b:b1,...,start:b6,platform:Linux,`, as SDL's community database and its mapping
+  tools write them), read at the first enumeration (`SDL2: game controller mappings read from ...`): a line for a
+  GUID SDL has no mapping for makes that pad a game controller, and one for a GUID SDL knows replaces SDL's (a
+  Bluetooth pad whose Start comes as SDL's Back). SDL's own `$SDL_GAMECONTROLLERCONFIG` and
+  `$SDL_GAMECONTROLLERCONFIG_FILE` work as SDL documents them, and win over the file. Checked with the test pads:
+  an `unknown` joystick, skipped with its GUID, became pad 0, a game controller, through a line in the file; the test
+  pad with a mapping (in `$SDL_GAMECONTROLLERCONFIG`) that puts Start on SDL's Back gave the game JOY9 for its Start
+  button, and a line in the file with `start:b5` made its button 5 the game's JOY12.
 - **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
   controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
   (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
@@ -1319,7 +1337,8 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
-  vsync), the start's other fades and the loading screens draw with none. A Wayland compositor pings its clients
+  vsync; gone since #5539, and the title around the first load now reads its messages), the start's other fades and
+  the loading screens draw with none. A Wayland compositor pings its clients
   (`xdg_wm_base.ping`; Hyprland and GNOME every few seconds) and calls one that doesn't answer for a few seconds not
   responding, as did the user's Hyprland after the selection window. The port reads the window system's events
   (`SDL_PumpEvents`, `PortWindowKeepAlive`) from the main thread when none were read for 100 ms, at each present
@@ -1356,9 +1375,20 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 
 osw.cpp's movie player runs as it is in `osw_linux.cpp` (#4462): `CreateVideoPlayer` builds a DirectShow filter graph
 for `movies\Logo.mpg`, then `movies\GTAtitles.mpg` (`GTAtitlesGER.mpg` for French and German), WinMain's
-`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a key, Return, space, Alt, Tab, a click or a pad button as PC's do,
-`videoPlayerEvent` moves on at the graph's `EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the
-window is away. `include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
+`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a pad button, a left click, Return, space, Alt or Tab as PC's do (and, since
+#5539, on any key or mouse button: `CPad::StartUpSkipJustDown`), `videoPlayerEvent` moves on at the graph's
+`EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the window is away.
+
+<a id="skip-intro"></a>**The start-up logos are gone, and the start-up screens skip** (#5539, a player's request
+and Almamu's ruling; every platform): PC's start showed two legal screens before the movies, loadscs.txd's EAX and
+Nvidia titles (301 frames each, about 5 s at 60 Hz, with no skip). This build has no EAX or Nvidia code, so they're
+gone: `GS_START_UP` goes straight to the movies. The movies and the title's hold after the first load skip on any key,
+mouse button or pad button. settings.ini's `[GTA:San Andreas]` `SkipIntro=1` (the Windows builds' registry value
+`SkipIntro`, a string or a DWORD) skips them all: `GS_START_UP` goes straight to `GS_INIT_ONCE`, the first load. No
+key, `0` or anything but `1` shows them, and a user folder (or registry) without the key gets `SkipIntro=0` written at
+the start. The loads and the first start's display choice are unchanged.
+
+`include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
 `IMediaControl`, `IMediaEventEx`, `IVideoWindow`), and `movie/dshow_ffmpeg.cpp` implements it on FFmpeg
 (libavformat, libavcodec, libswscale, libswresample: the system's, `GTASA_PORT_MOVIES`):
 
@@ -1624,7 +1654,10 @@ wined3d, on Mesa's llvmpipe) and from the port, compares them, and moves saves b
 scene hook, `port/linux/tools/scene-hook.patch`, which isn't in `src/`: apply it in a scratch worktree and build the
 Windows exe there with `build.py --nonmatching --link7` (`build/link7/gta_sa_nonmatching.exe`; build.py's own
 non-matching link places no function or data the original lacks, and the hook adds both) and the port with CMake. The
-matching exes are never touched.
+matching exes are never touched. `verify.yml` checks on every pull request that the patch still applies (#4427, hookC:
+#5523's user folder had broken it unnoticed): a change to the lines it hooks refreshes it in the same pull request, by
+`git apply --reject` in a scratch tree, the rejected hunks added again by hand (the same variables, the same effect),
+and the patch written again with `git diff` there.
 
 ```sh
 git apply port/linux/tools/scene-hook.patch      # in a scratch worktree only

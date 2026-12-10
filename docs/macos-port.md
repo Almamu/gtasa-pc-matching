@@ -311,6 +311,10 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   (with `SDL_JOYSTICK_MFI=0` SDL's IOKit driver takes it instead), and without focus SDL drops a pad's presses unless
   `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS` is on (above). Bluetooth pads go the same way, through the Game Controller
   framework. The app needs no Bluetooth usage description, since it doesn't use CoreBluetooth itself.
+- **A pad SDL doesn't know** (#5547): as on Linux ([docs/linux-port.md](linux-port.md#input)), each pad's stderr line
+  gives its name, GUID and SDL's mapping, and `gamecontrollerdb.txt` in the user folder
+  (`~/Library/Application Support/gtasa-pc`) adds or replaces mappings; leave a line's `platform:` field out (SDL
+  skips a line whose platform isn't the one it runs on).
 
 ### Checks without a person (#4666)
 

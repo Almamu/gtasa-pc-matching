@@ -26,9 +26,13 @@ one of these instead of writing the expression out.
   2^31 ms (24.8 days) apart, and right across the wrap. A time further away than that reads the wrong way round, so
   they are for deadlines and recent events, not for a time that can sit for weeks.
 - **A time since a start** that is never ahead of the clock (a "last fired", a "started at") is the plain unsigned
-  `now - start`, right for 49.7 days; it needs no helper. Use `GetTimeSince` only where the time can be ahead.
+  `now - start`, right for 49.7 days; it needs no helper. Use `GetTimeSince` only where the time can be ahead. Check
+  every writer first: a "start" that any writer puts ahead of the clock is an end, which the unsigned difference reads
+  as long past. A gang roadblock's wreck has its death 16.7 min ahead (`CRoadBlocks::CreateRoadBlockBetween2Points`),
+  so `CCarCtrl::PossiblyRemoveVehicle` tests `HasPassed(death + WRECK_REMOVAL_TIME)` (#4427, sentA).
 - **Sentinels stay at the call.** A member where 0 means "none" takes the `OrUnset` forms. Where 0 means "not set,
-  so not passed", write `t != 0 && CTimer::HasPassed(t)`. Any other sentinel is tested before the helper: the lock-on
+  so not passed", write `t != 0 && CTimer::HasPassed(t)`, and where 0 is never ahead, `t != 0 && CTimer::IsAhead(t)`
+  (a script fire's end, `CFire::ProcessFire`, #4427 sentA). Any other sentinel is tested before the helper: the lock-on
   marker's `clearTargetTimer` is -1 while held, so `CWeaponEffects::Render` tests `t != (uint32)-1` first (#5540: the
   signed difference alone took -1 for a time just past and cleared every mark).
 - **Steps.** A frame-rate fix that does once a step what PC did once a frame takes `IsNewStep` (one step check a

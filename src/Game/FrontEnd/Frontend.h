@@ -220,7 +220,11 @@ enum
 #define BRIGHTNESS_DEFAULT 256  // real name unknown
 #define GAMMA_DEFAULT 0.5f  // real name unknown
 #define LOD_DEFAULT 1.2f  // real name unknown
-#define MOUSE_ACCEL_DEFAULT 0.0025f  // real name unknown
+// MOUSE_ACCEL_DEFAULT: a fix of PC's own (#5525, the owner's ruling of 2026-12-08). PC's default was 0.0025, 0.31
+// degrees a count on foot (15 pixels on a 4K screen), which a smooth hand movement showed as steps; it's now a quarter
+// of that, 0.078 degrees a count, the slider's place 6 (CheckSliderMovement), where PC's is place 12. Only new settings
+// (no gta_sa.set, a damaged one, or the controls screen's Restore defaults) take it: a gta_sa.set's own speed is kept
+#define MOUSE_ACCEL_DEFAULT 0.000625f  // real name unknown (PC's 0.0025f)
 
 // the stats screen (PrintStats): its categories (CStats::ConstructStatLine's; with STATS_COUNT_LINES for its line it
 // returns the category's number of lines), and the scroll: StretchY(STATS_SCROLL_STEP) / the speed (m_field4: the
@@ -420,7 +424,7 @@ public:
     // legend groups): MENUOPT_ONOFF_LEGEND toggles it, SetDefaultPreferences clears it after m_PrefsUseWideScreen, as
     // Android's do (was m_field4a)
     bool8 m_PrefsShowLegend;  // 0x4a: saved with the settings
-    bool8 m_PrefsUseWideScreen;  // 0x4b
+    bool8 m_PrefsUseWideScreen;  // 0x4b; PC's Widescreen row, kept in gta_sa.set and ignored (#5554: always on)
     bool8 m_PrefsFrameLimiter;  // 0x4c
     bool8 m_PrefsAutoRetune;  // 0x4d
     Int8 m_PrefsAudioOutputMode;  // 0x4e

@@ -27,6 +27,11 @@ public:
     static float NearScreenZ;
     static int32 nextBufferVertex;
     static int32 nextBufferIndex;
+    // Widescreen's front end (#5554, drawMenu): every 2D vertex's x is put through x * scale + offset,
+    // so the menus, laid out on PC's stretched screen, are drawn as a 4:3 screen in the middle. 1 and 0 otherwise
+    static float ms_fScreenXScale;
+    static float ms_fScreenXOffset;
+    static float ScreenX(float x) { return x * ms_fScreenXScale + ms_fScreenXOffset; }
     CSprite2d();
     ~CSprite2d();
     static void SetRecipNearClip();

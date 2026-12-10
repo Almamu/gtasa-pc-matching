@@ -666,17 +666,17 @@ void CMenuManager::DrawBackground()
 }
 
 // A fix of PC's own (#5525): the Mouse Sensitivity slider reaches finer steps for a high-DPI mouse. The camera turns a
-// fixed angle for each count the mouse reports, 2.5 x FOV / 80 x m_fMouseAccelHorzntl radians (0.31 degrees at the
+// fixed angle for each count the mouse reports, 2.5 x FOV / 80 x m_fMouseAccelHorzntl radians (0.31 degrees at PC's
 // default 0.0025): measured on the port, every frame's turn was exactly its counts times that, so a smooth movement
 // showed on screen as steps of a count, about 15 pixels on a 4K screen (7.5 at 1080p). The only way to smaller steps
 // for the same hand movement is a mouse with more counts per inch (DPI) and a lower sensitivity, but PC's slider went
-// down in 15 equal steps of MAX_HORIZ_MOUSE_ACCEL / 15 to MIN_HORIZONTAL_ACCEL, an eighth of the default: it couldn't
-// halve or quarter the default, so a mouse at twice or four times the DPI couldn't be given the same turn per inch,
-// and nothing below an eighth was there for one at more. Its 16 places are now 2^(1/3) apart (each a bar of the
-// slider), up to PC's highest, so three places down halve the speed and the lowest is a sixteenth of the default
-// (MAX_HORIZ_MOUSE_ACCEL / 32, 0.02 degrees a count). The default, PC's highest and the turn at any speed are PC's;
-// gta_sa.set keeps the speed as PC's float, and a value from PC between two places stays as it is until the slider
-// is moved. The slider shows the default at 13 bars (PC's 8)
+// down in 15 equal steps of MAX_HORIZ_MOUSE_ACCEL / 15 to MIN_HORIZONTAL_ACCEL, an eighth of PC's default: it couldn't
+// halve or quarter it, so a mouse at twice or four times the DPI couldn't be given the same turn per inch, and nothing
+// below an eighth was there for one at more. Its 16 places are now 2^(1/3) apart (each a bar of the slider), up to
+// PC's highest (0.63 degrees a count), so three places down halve the speed and the lowest is MAX_HORIZ_MOUSE_ACCEL /
+// 32 (0.02 degrees a count). The default is now place 6 (MOUSE_ACCEL_DEFAULT, 0.078 degrees, 7 bars) and PC's own
+// default place 12 (13 bars; PC's slider showed it at 8). PC's highest and the turn at any speed are PC's; gta_sa.set
+// keeps the speed as PC's float, and a value from PC between two places stays as it is until the slider is moved
 //
 // the fix's own: the slider's place (0 to MOUSE_ACCEL_SLIDER_POSITIONS - 1) of a mouse speed, fractional between two
 static float MouseAccelSliderPosition(float Accel)
@@ -954,12 +954,6 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 break;
             case MENUOPT_ONOFF_SUBTITLES:
                 if (m_PrefsShowSubtitles)
-                    pExtraString = TheText.Get("FEM_ON");
-                else
-                    pExtraString = TheText.Get("FEM_OFF");
-                break;
-            case MENUOPT_ONOFF_WIDESCREEN:
-                if (m_PrefsUseWideScreen)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
@@ -2149,14 +2143,35 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
     }
 }
 
-// PC only: Android's is empty
+// The pad's Start button just pressed, for SwitchMenuOnAndOff (#5547): PC opens and closes the menu only on the
+// keyboard's Escape, so a player with only a pad couldn't pause (a PlayStation 2's Start pauses, and PC's menus take
+// the pad once open). Start is JOY12, as PC's UpdateJoyInConfigMenus_ButtonDown names it and as the Linux and macOS
+// ports give a game controller's Start; PC binds nothing to it. A player who binds an action to JOY12 in the controls
+// menu keeps it as that action only
+static bool PadStartJustDown()
+{
+    const int start = JOYBUTTON_TWELVE - 1;
+    if (!(ControlsManager.m_NewJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN) ||
+        (ControlsManager.m_OldJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN))
+        return false;
+    for (int action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++)
+    {
+        if (ControlsManager.GetControllerKeyAssociatedWithAction((e_ControllerAction)action, JOY_STICK) ==
+            JOYBUTTON_TWELVE)
+            return false;
+    }
+    return true;
+}
+
+// PC only: Android's is empty. PC's test is the keyboard's Escape alone; the pad's Start works as it does (#5547)
 void CMenuManager::SwitchMenuOnAndOff()
 {
     static UInt16 SavedDisablePlayerControls;
 
     if (((!m_field5c || CurrentScreen == SCR_PAUSEMENU || CurrentScreen == SCR_SAVEGAMELIST ||
           CurrentScreen == SCR_SAVE_AND_CHEAT_SCR) &&
-         CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && CReplay::Mode != REPLAY_MODE_PLAYBACK &&
+         (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() || PadStartJustDown()) &&
+         CReplay::Mode != REPLAY_MODE_PLAYBACK &&
          (!TheCamera.m_WideScreenOn || bPauseWhenInWidescreen)) ||
         m_field32 || m_field33)
     {
@@ -2337,10 +2352,6 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
         break;
     case MENUOPT_ONOFF_LEGEND:
         m_PrefsShowLegend = !m_PrefsShowLegend;
-        break;
-    case MENUOPT_ONOFF_WIDESCREEN:
-        m_PrefsUseWideScreen = !m_PrefsUseWideScreen;
-        SaveSettings();
         break;
     case MENUOPT_HUD_MODE:
         m_PrefsDisplayHud = !m_PrefsDisplayHud;

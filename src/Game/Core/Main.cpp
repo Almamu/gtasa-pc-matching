@@ -718,7 +718,7 @@ void Render2dStuff()
     CPickups::RenderPickUpText();
 
     // the cutscene borders: PC left them out with its Widescreen row on, whose 16:9 world already looked letterboxed;
-    // the row's Hor+ world (#5554) keeps 4:3's height, so they're drawn either way
+    // the Hor+ world (#5554) keeps 4:3's height, so they're always drawn
     if (TheCamera.m_WideScreenOn)
     {
         TheCamera.DrawBordersForWideScreen();
@@ -781,7 +781,33 @@ void Render2dStuff()
 void drawMenu()
 {
     if (FrontEndMenuManager.m_field5c)
+    {
+        // Widescreen (#5554): the front end is laid out on PC's stretched 640 x 448 screen, and is drawn
+        // as a 4:3 screen in the middle, black at the sides (CSprite2d::ScreenX; the mouse is taken back through it in
+        // CMenuManager::UserInput). Its text is drawn before the transform ends, so ahead of the fade
+        const float scale = CDraw::GetWideScreenScale();
+        if (scale > 1.0f)
+        {
+            CSprite2d::DrawRect(CRect(-5.0f, -5.0f, RsGlobal.screenWidth + 5, RsGlobal.screenHeight + 5),
+                                CRGBA(0, 0, 0, 255));
+            CSprite2d::ms_fScreenXScale = 1.0f / scale;
+            CSprite2d::ms_fScreenXOffset = RsGlobal.screenWidth * (1.0f - 1.0f / scale) * 0.5f;
+        }
         FrontEndMenuManager.DrawFrontEnd();
+        if (scale > 1.0f)
+        {
+            RenderFontBuffer();
+            CSprite2d::ms_fScreenXScale = 1.0f;
+            CSprite2d::ms_fScreenXOffset = 0.0f;
+            // what the menus draw past the stretched screen's edges (the map screen's sea beyond its window) lands at
+            // the sides now: they're black again
+            const float side = RsGlobal.screenWidth * (1.0f - 1.0f / scale) * 0.5f;
+            CSprite2d::DrawRect(CRect(-5.0f, -5.0f, side, RsGlobal.screenHeight + 5), CRGBA(0, 0, 0, 255));
+            CSprite2d::DrawRect(CRect(RsGlobal.screenWidth - side, -5.0f, RsGlobal.screenWidth + 5,
+                                      RsGlobal.screenHeight + 5),
+                                CRGBA(0, 0, 0, 255));
+        }
+    }
 }
 
 void Render2dStuffAfterFade()
