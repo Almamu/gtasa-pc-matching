@@ -33,3 +33,6 @@ an 800 DPI, 1000 Hz mouse at the default sensitivity:
 **Decided.** Nothing for Almamu yet. The spread is a draft PR, outside Camera.cpp: `src/Game/Core/Pad.cpp`'s
 `SmoothMouseMovement`, which the cameras, mouse steering and flying all read through `GetAmountMouseMoved`. It's off
 by default (PC's). Whether to turn it on by default, and at what window, is Almamu's ruling on #5525.
+
+**Later (2026-12-09).** The owner ruled on #5525 on 2026-12-08: a finer default step (option 2), no smoothing by
+default. This spread stays opt-in, `MouseSmoothing=0` by default.
