@@ -1,3 +1,53 @@
+diff --git a/port/linux/platform/cdstream_linux.cpp b/port/linux/platform/cdstream_linux.cpp
+index 0fdefc73b..ce21090ec 100644
+--- a/port/linux/platform/cdstream_linux.cpp
++++ b/port/linux/platform/cdstream_linux.cpp
+@@ -14,6 +14,7 @@
+ #include <fcntl.h>
+ #include <pthread.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
+@@ -175,6 +176,11 @@ int CdStreamRead(int cid, void *pBuffer, unsigned int posn, unsigned int size)
+     queue[queueLast] = cid;
+     queueLast = (queueLast + 1) % (numChannels + 1);
+     pthread_cond_signal(&queued);
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE ends every read before CdStreamRead returns, so the streamer
++    // never finds one still in flight (CStreaming::IsVeryBusy, ProcessLoadingChannel) and loads on the same frames
++    static int repeatable = getenv("GTASA_SCENE_REPEATABLE") ? 1 : 0;
++    while (repeatable && channel.size)
++        pthread_cond_wait(&done, &lock);
+     pthread_mutex_unlock(&lock);
+     return 1;
+ }
+diff --git a/port/linux/stubs/audio_null.cpp b/port/linux/stubs/audio_null.cpp
+index 769e404fc..bf07eea4f 100644
+--- a/port/linux/stubs/audio_null.cpp
++++ b/port/linux/stubs/audio_null.cpp
+@@ -10,6 +10,9 @@
+ #include "Audio/AEAudioHardware.h"
+ #include "Audio/AEStreamingChannel.h"
+ 
++#include "Core/Timer.h"
++
++#include <stdlib.h>
+ #include <string.h>
+ #include <time.h>
+ 
+@@ -77,6 +80,11 @@ long int trackStartMs;
+ 
+ long int NowMs()
+ {
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE plays the tracks on the game's pause-mode clock, not the wall
++    // clock, so a track's time (and what waits on it) is the same however fast the frames go
++    static int repeatable = getenv("GTASA_SCENE_REPEATABLE") ? 1 : 0;
++    if (repeatable)
++        return (long int)CTimer::GetCurrentTimeInPauseMode();
+     timespec now;
+     clock_gettime(CLOCK_MONOTONIC, &now);
+     return (long int)(now.tv_sec * 1000 + now.tv_nsec / 1000000);
 diff --git a/src/Game/Animation/CutsceneMgr.cpp b/src/Game/Animation/CutsceneMgr.cpp
 index 41c6f4445..d912b4557 100644
 --- a/src/Game/Animation/CutsceneMgr.cpp
@@ -20,7 +70,7 @@ index 41c6f4445..d912b4557 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index 067869957..4ef2ef158 100644
+index 067869957..a33e6bd84 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -539,6 +539,32 @@ void CGame::InitialiseWhenRestarting()
@@ -56,7 +106,29 @@ index 067869957..4ef2ef158 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -709,6 +735,490 @@ void CGame::Process()
+@@ -550,6 +576,12 @@ void CGame::Process()
+     millisecondTimer = CTimer::GetCurrentTimeInMilleseconds();
+     CStreaming::Update();
+     millisecondTimer = CTimer::GetCurrentTimeInMilleseconds() - millisecondTimer;
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE takes the streamer's and the population's wall-clock time as 0,
++    // so PC's budgets below (peds added only after a streaming update under 4 ms, cars only after a population update
++    // under 4 ms) never follow the machine's speed or load
++    static int repeatable = getenv("GTASA_SCENE_REPEATABLE") ? 1 : 0;
++    if (repeatable)
++        millisecondTimer = 0;
+ 
+     CCutsceneMgr::Update();
+ 
+@@ -600,6 +632,8 @@ void CGame::Process()
+             millisecondTimer = CTimer::GetCurrentTimeInMilleseconds();
+             CPopulation::Update(true);
+             millisecondTimer = CTimer::GetCurrentTimeInMilleseconds() - millisecondTimer;
++            if (repeatable)
++                millisecondTimer = 0;
+         }
+         else
+         {
+@@ -709,6 +743,490 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -547,8 +619,31 @@ index 067869957..4ef2ef158 100644
  }
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
+diff --git a/src/Game/Core/LoadMonitor.cpp b/src/Game/Core/LoadMonitor.cpp
+index 1e1e1c1b0..226c556e1 100644
+--- a/src/Game/Core/LoadMonitor.cpp
++++ b/src/Game/Core/LoadMonitor.cpp
+@@ -1,4 +1,5 @@
+ #include "LoadMonitor.h"
++#include <stdlib.h>  // the scene hook
+ #include "Timer.h"
+ #include "player.h"
+ #include "../Maths/Maths.h"
+@@ -174,6 +175,12 @@ void CLoadMonitor::EndFrame()
+         }
+     }
+ 
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE holds the level at Ok, so the frames' wall-clock cost (the CPU's
++    // load, the build's speed) doesn't choose it (CWeapon::DoBulletImpact and
++    // CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack read it)
++    static int repeatable = getenv("GTASA_SCENE_REPEATABLE") ? 1 : 0;
++    if (repeatable)
++        m_bForceProcLevel = true, m_eProcLevelToForce = eProcLevelOk;
+     if (m_bForceProcLevel)
+         m_eProcLevel = m_eProcLevelToForce;
+ }
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index 8f4fbff6f..a75f84184 100644
+index 3415e47cc..036648f37 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -561,7 +656,7 @@ index 8f4fbff6f..a75f84184 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2046,6 +2049,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2055,6 +2058,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -611,10 +706,23 @@ index 8f4fbff6f..a75f84184 100644
      {
          ProcessStreaming(m_field5b);
 diff --git a/src/Game/FrontEnd/loadingscreen.cpp b/src/Game/FrontEnd/loadingscreen.cpp
-index 15e4c1312..15c8777f8 100644
+index 15e4c1312..3c932073f 100644
 --- a/src/Game/FrontEnd/loadingscreen.cpp
 +++ b/src/Game/FrontEnd/loadingscreen.cpp
-@@ -451,6 +451,11 @@ bool CLoadingScreen::SkipIntroSetting()
+@@ -191,6 +191,12 @@ void CLoadingScreen::LoadSplashes()
+         choices[i] = i;
+ 
+     QueryPerformanceCounter(&seed);
++    // side-by-side scene hook: $GTASA_SCENE_REPEATABLE seeds with 0, not the clock. rand() is drawn from this seed
++    // until a level loads, and CAERadioTrackManager::Initialise picks the radio's first station from it.
++    // CMenuManager::Initialise keeps that station as m_PrefsRadioStation, InitialiseWhenRestarting tunes the loaded
++    // game to it, and a script can read it (GET_RADIO_CHANNEL: DES3's mission variable)
++    if (getenv("GTASA_SCENE_REPEATABLE"))
++        seed.LowPart = 0;
+     srand(seed.LowPart);
+ 
+     for (i = 0, lastChoice = NUM_LOADSCS_SPLASHES - 1; i < NUM_LOADSCS_SPLASHES; lastChoice--, i++)
+@@ -451,6 +457,11 @@ bool CLoadingScreen::SkipIntroSetting()
  {
      static int skip = -1;
  
@@ -627,7 +735,7 @@ index 15e4c1312..15c8777f8 100644
      {
          int32 value;
 diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
-index 318b17d54..580363965 100644
+index b39a4ac26..6804e5c06 100644
 --- a/src/Game/Renderer/PostEffects.cpp
 +++ b/src/Game/Renderer/PostEffects.cpp
 @@ -21,6 +21,7 @@
@@ -682,7 +790,7 @@ index 3a2e30ef4..5801fcc92 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 7ee9687fd..8fe2a52a5 100644
+index ce2032fc8..a13dc4b60 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
 @@ -364,6 +364,15 @@ char *InitUserDirectories()
@@ -701,7 +809,7 @@ index 7ee9687fd..8fe2a52a5 100644
      if (gUserFolderState == 0)
      {
          // the candidates, in order; [0] is the documents', the one given when none can be written
-@@ -1285,7 +1294,13 @@ static void ReadRendererChoice()
+@@ -1270,7 +1279,13 @@ static void ReadRendererChoice()
      char name[32];
  
      selectedRenderer = 0;
@@ -716,7 +824,7 @@ index 7ee9687fd..8fe2a52a5 100644
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
      {
          if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
-@@ -1624,6 +1639,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1609,6 +1624,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -725,7 +833,7 @@ index 7ee9687fd..8fe2a52a5 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4152,6 +4169,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4137,6 +4154,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

@@ -1746,6 +1746,30 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
   - **What moves the pool:** the environment's size doesn't, and neither do CPU pinning or concurrent runs. That held
     on the i386 ASan build from 1 byte to 130 KB of environment and for pads of 1 to 16 bytes, and on the plain i386
     and x86-64 builds at 1 byte and at 60 KB. One extra 1 MB mapping made before `main` does.
+  - **`$GTASA_SCENE_REPEATABLE`** (#4427, detA) takes out what makes one binary play differently run to run. Each is
+    PC's own design, kept in the game and only switched in the hook:
+    - **The CD stream:** every read ends before `CdStreamRead` returns. Otherwise whether the reader thread has finished
+      decides `CStreaming::IsVeryBusy` and `ProcessLoadingChannel`, so zone peds (`StreamZoneModels`) load on other
+      frames (DES3, DESERT5, DESERT9, MAF4, VCR2, from the save's load on).
+    - **`CGame::Process`'s budgets:** the streaming update's and the population's wall-clock times read as 0. PC adds
+      peds only after a streaming update under 4 ms and cars only after a population update under 4 ms
+      (`GAME_STREAMING_BUSY_TIME`), so a loaded machine or a slower build made fewer (SWEET4 under load).
+    - **The load monitor:** its level is held at Ok (`m_bForceProcLevel`). It's chosen from the frames' wall-clock
+      cost and read by `CWeapon::DoBulletImpact` and `CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack`.
+    - **The null audio device's tracks** play on the game's pause-mode clock, not the wall clock.
+    - **The start-up seed:** `CLoadingScreen::LoadSplashes` seeds `rand()` with `QueryPerformanceCounter`, and
+      `CAERadioTrackManager::Initialise` picks the radio's first station from it. `CMenuManager::Initialise` keeps
+      that station, `InitialiseWhenRestarting` tunes the loaded game to it, and a script can read it
+      (`GET_RADIO_CHANNEL`: one of DES3's mission variables). The switch seeds with 0.
+  - **Checked** with the switch, exact 30 fps frames (`1000/R` ms) and the hook's mission starts: msnSan's 119 missions,
+    75 s each, match frame for frame (positions, speeds, `rand()` state, mission variables). Two runs of one build and
+    two of the same source padded by 64 KB, two runs at once on a loaded machine, matched in 118: DES3 differed until
+    the start-up seed was added. With it, five runs of one build (two at once, then three at once) match in all 119.
+    Without the switch, 5 to 8 differ run to run, more under load.
+  - **Two builds of the same source** played five missions differently (HEIST2, SMOKE3, SWEET3, SWEET4, WUZI5) until
+    the particle steps stopped following their owners' addresses (#5593); and the film grain reseeded `rand()`
+    from the clock until it got a generator of its own (#5594). An address or a clock read in game logic is a
+    bug to fix in the game; the switch is only for PC's deliberate real-time budgets.
 - **Windows**: tools/playtest.py's recipe (its prefix functions, now importable): a wine prefix of its own under
   `--work` (never `~/.wine`), sound into ALSA's null device, the logos and movies skipped in a throwaway copy of the exe,
   on a private Xvfb of 800x600 (an explicit display from :200 up; playtest.py no longer uses `-displayfd`) with openbox
