@@ -1302,12 +1302,12 @@ static RwInt32 RendererIndex(const char *name)
 }
 
 // $GTASA_RENDERER (d3d9, opengl or vulkan), as the Linux port's: this start's renderer in the place of the saved one,
-// which the dialog's OK saves as usual
+// which the dialog's OK saves as usual. Any other value is no choice
 static RwBool RendererFromEnvironment(char *name, DWORD size)
 {
     DWORD length = GetEnvironmentVariableA("GTASA_RENDERER", name, size);
 
-    if (length == 0 || length >= size)
+    if (length == 0 || length >= size || RendererIndex(name) < 0)
     {
         name[0] = '\0';
         return FALSE;
