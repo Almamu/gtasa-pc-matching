@@ -2147,9 +2147,14 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
 // keyboard's Escape, so a player with only a pad couldn't pause (a PlayStation 2's Start pauses, and PC's menus take
 // the pad once open). Start is JOY12, as PC's UpdateJoyInConfigMenus_ButtonDown names it and as the Linux and macOS
 // ports give a game controller's Start; PC binds nothing to it. A player who binds an action to JOY12 in the controls
-// menu keeps it as that action only
+// menu keeps it as that action only.
+// The ports only: the Windows exes read the pad through PC's DirectInput, where the numbers are the driver's and JOY12
+// is seldom Start. It's R3 on a DualShock 4, a DualSense and most PlayStation 2 USB adapters, whose Start is JOY10, and
+// an Xbox pad has 10 buttons, Start being JOY8. Those Starts carry PC's default bindings (horn and crouch on JOY10,
+// handbrake and lock-on on JOY8), so knowing the pad wouldn't free them: Windows stays PC's, Escape alone (#5547)
 static bool PadStartJustDown()
 {
+#if defined(PLATFORM_LINUX)
     const int start = JOYBUTTON_TWELVE - 1;
     if (!(ControlsManager.m_NewJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN) ||
         (ControlsManager.m_OldJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN))
@@ -2161,9 +2166,13 @@ static bool PadStartJustDown()
             return false;
     }
     return true;
+#else
+    return false;
+#endif
 }
 
-// PC only: Android's is empty. PC's test is the keyboard's Escape alone; the pad's Start works as it does (#5547)
+// PC only: Android's is empty. PC's test is the keyboard's Escape alone; on the ports the pad's Start works as it does
+// (#5547)
 void CMenuManager::SwitchMenuOnAndOff()
 {
     static UInt16 SavedDisablePlayerControls;
