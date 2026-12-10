@@ -277,6 +277,9 @@ const char *PortWindowLastError();
 const char *PortRenderSelected();
 const char *PortRenderDescription();
 const char *PortRenderFailure();
+// Frame Pacing (#5588): waits until the last paced frame is on screen (osw_linux.cpp's WaitForFrameLimit, with the
+// setting); true if it was seen there, false at once without a renderer that can tell or with nothing paced
+bool PortRenderWaitForPresent(bool pacing);
 // what it can do of Display Setup's Smooth Gradients (#5614): "16-bit targets and dither" or "dither only (why)", ""
 // until its device is open
 const char *PortRenderSmoothGradients();
