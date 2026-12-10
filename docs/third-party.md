@@ -32,10 +32,10 @@ The three open-source libraries are compiled from their upstream release's files
 
 ## Headers for the Windows exes' renderers
 
-The headers the Windows exes' OpenGL and Vulkan renderers compile against (`tools/windowsrender.py`, #4713), committed
+The headers the Windows exes' OpenGL and Vulkan renderers compile against (`rwmbr.vcxproj` and the backends' projects, #4713), committed
 so that a Windows machine with only Visual Studio has them.
 Each folder's `VENDOR.md` gives the upstream commit, the files taken (only the ones the build includes) and their
-sha256; the files are byte for byte upstream's, with their licence headers. `GTASA_RENDER_INCLUDE` overrides them.
+sha256; the files are byte for byte upstream's, with their licence headers.
 
 | Headers | Folder | Upstream | Licence |
 |---|---|---|---|
@@ -57,8 +57,11 @@ release's tarball. The Linux port takes its system's libogg and libvorbis instea
 ## Prebuilt, downloaded: the Windows exes' libraries
 
 The Windows exes (`tools/windows.py` and ide/vs2025, x86 and x64) link three libraries dynamically, from their
-publishers' Windows builds: `tools/windows_libs.py` downloads them into `build/windows-libs/downloads/`, checks each
-against its sha256 and unpacks what the builds read (headers, import libraries, DLLs, licences). They're not committed:
+publishers' Windows builds, listed (URL, sha256, the files taken) in `ide/vs2025/windows-libs.targets`. A build of
+the solution (Visual Studio or msbuild) runs that file itself, with MSBuild's `DownloadFile`, `VerifyFileHash` and
+`Unzip`, and `tools/windows.py` reads the same list in `tools/windows_libs.py`: either downloads them into
+`build/windows-libs/downloads/`, checks each against its sha256 and unpacks what the builds read (headers, import
+libraries, DLLs, licences). They're not committed:
 they're binaries, and large. Their DLLs go next to `gta_sa.exe`, and the releases ship them with their licences.
 
 | Library | Download | sha256 | Licence | What for |
@@ -70,8 +73,8 @@ they're binaries, and large. Their DLLs go next to `gta_sa.exe`, and the release
 
 BtbN keeps an autobuild for a limited time, and the 32-bit repository's `latest` is the only release it still has: a
 download that has gone (or changed: the sha256 is checked) stops the build with its URL. Then move the pin to another
-build of the same libraries (the user tracks use FFmpeg's API since 5.1) and update `tools/windows_libs.py` and this
-table.
+build of the same libraries (the user tracks use FFmpeg's API since 5.1) and update `ide/vs2025/windows-libs.targets`
+and this table.
 
 Nothing proprietary is used to build any more (2026-12-07): until then `deps/` (the toolchain zip) had VS.NET 2002's C
 runtime and `rc.exe`, the Platform SDK, the DirectX 9.0b, QuickTime 6, Windows Media Format 9, Ogg Vorbis and EAX

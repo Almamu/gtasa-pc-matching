@@ -4,6 +4,7 @@
 #include <rwcore.h>
 
 #include "../skeleton/skeleton.h"
+#include "../Renderer/Draw.h"
 
 void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspectRatio)
 {
@@ -48,7 +49,15 @@ void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspect
             raster->height = zRaster->height = rect->h;
         }
 
-        if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
+        if (CDraw::IsWideScreen())
+        {
+            // the widescreen setting (#5554): the vertical extent is 4:3's (viewWindow is the half width of a 4:3
+            // view, aspectRatio CDraw's 4:3), the horizontal one the screen's, so the pixels stay square (Hor+). PC
+            // stretched a full-screen mode's 4:3 view over the screen, and a window's lost height instead (Vert-)
+            vw.y = viewWindow / aspectRatio;
+            vw.x = vw.y * rect->w / rect->h;
+        }
+        else if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
         {
             vw.x = viewWindow;
             vw.y = viewWindow / aspectRatio;

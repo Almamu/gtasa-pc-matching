@@ -2,7 +2,10 @@
 
 sa_modern is *Grand Theft Auto: San Andreas* 1.0 for PC as a modern game on Windows (x86 and x64), Linux and macOS,
 built from the decompiled source. Anyone, person or AI agent, can contribute: fixes of PC's own bugs, the ports, the
-renderers, the scripts ([README](README.md#the-scripts-mainscm-and-scriptimg)) and the tools.
+renderers, the scripts ([README](README.md#the-scripts-mainscm-and-scriptimg)), the data files
+([README](README.md#the-data-files)) and the tools. A bug in the game's data (an `.ide` flag, an `.ipl` placement,
+`handling.cfg`) is fixed in [sa_data_files](https://github.com/Almamu/sa_data_files), one pull request per fix, not in
+the game's code.
 
 **Matching work goes elsewhere.** Making a function byte-match the original, FAKEMATCH cleanup and the matching
 build's tools are [gtasa-windows-matching](https://github.com/Almamu/gtasa-windows-matching)'s, this repository's
@@ -21,6 +24,10 @@ upstream. Its changes reach sa_modern as merges ([below](#upstream-merges)).
 - **Fixes are plain code.** There's no `GTA_FIXES` or `GTA_PORT` switch any more: a fix replaces PC's code, with a
   comment at it saying what PC did and why it changed. Platform code goes behind its platform's define
   (`PLATFORM_LINUX`, `_WIN64`, `__APPLE__`...), not a project-wide switch.
+- **Times go through CTimer's helpers.** A comparison of a time with a clock (`HasPassed`, `HasReached`, `IsAhead`,
+  `GetTimeSince`) or a step of the clock (`IsNewStep`, `GetStepsElapsed`) uses the helpers in `Timer.h`, which stay
+  right across the clock's 32-bit wrap, with any sentinel tested at the call: [docs/timers.md](docs/timers.md), which
+  also says how to test one.
 - **Every platform builds.** A change must build on Windows x86 and x64, Linux and macOS; the `gates` check
   (`verify.yml`) builds them all.
 - **Names stay honest.** Use the original's name wherever Android's source, libGTASA's DWARF or the RenderWare SDK has
@@ -59,7 +66,10 @@ too: the matching decompilation's history is there).
 A pull request that adds or changes a fix also updates the wiki's
 [Fixes](https://github.com/Almamu/sa_modern/wiki/Fixes) (a bug of PC's own) or
 [Port fixes](https://github.com/Almamu/sa_modern/wiki/Port-fixes) (a port behaving like PC) page: the symptom, the
-cause, the fix, where it is, the pull request and issue, and how it was checked.
+cause, the fix, where it is, the pull request and issue, and how it was checked. Both are indexes now: add the entry to
+the section page it belongs to (e.g. Fixes-Visuals, Fixes-Timing-Vehicles, Port-fixes-Rendering) and update the index's
+count. Visible changes also carry before/after screenshots or a short video (labelled BEFORE / AFTER) in the issue, the
+pull request and the entry; host them in the wiki repository's `images/` folder.
 
 [tools/README.md](tools/README.md) says what each tool is for. The build's own are its first group, which
 `tools/check-build-tools.py` keeps from importing or running the others: run it if you add a tool or change what one

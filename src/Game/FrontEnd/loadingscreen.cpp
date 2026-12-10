@@ -119,14 +119,25 @@ void CLoadingScreen::RenderSplash()
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
+    // The widescreen setting (#5554): the splashes are 4:3 art, drawn 4:3 in the middle with black at the sides
+    // (pillarboxed) instead of stretched; the fades from and to black still cover the screen. SplashRect is the art's
+    CRect SplashRect = ScreenRect;
+    if (HudWideScreenScale() > 1.0f)
+    {
+        SplashRect.left = HUD_CENTER_X(0.0f) - 5.0f;
+        SplashRect.right = HUD_CENTER_X(DEFAULT_HUD_WIDTH) + 5.0f;
+        CSprite2d::DrawRect(ScreenRect, CRGBA(0, 0, 0, 255));
+        RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
+    }
+
     if (!m_bFading)
     {
         if (!m_bReadyToDelete)
-            m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
+            m_aSplashes[m_currDisplayedSplash].Draw(SplashRect, ScreenColor);
         return;
     }
 
-    m_aSplashes[m_currDisplayedSplash].Draw(ScreenRect, ScreenColor);
+    m_aSplashes[m_currDisplayedSplash].Draw(SplashRect, ScreenColor);
 
     if (m_bFadeInNextSplashFromBlack || m_bFadeOutCurrSplashToBlack)
     {
@@ -142,7 +153,7 @@ void CLoadingScreen::RenderSplash()
     else
     {
         ScreenColor.alpha = 255 - m_FadeAlpha;
-        m_aSplashes[m_currDisplayedSplash - 1].Draw(ScreenRect, ScreenColor);
+        m_aSplashes[m_currDisplayedSplash - 1].Draw(SplashRect, ScreenColor);
     }
 }
 
@@ -282,10 +293,11 @@ void CLoadingScreen::RenderLoadingBar()
     BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
     BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
 
-    float barXPos = LOADING_BAR_X * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH));
+    // on the splash's art, which the widescreen setting draws 4:3 in the middle (#5554, RenderSplash)
+    float barXPos = HUD_CENTER_X(LOADING_BAR_X);
     float barYPos =
         RsGlobal.screenHeight - LOADING_BAR_TOP_FROM_BOTTOM * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
-    int32 barWidth = LOADING_BAR_WIDTH * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH));
+    int32 barWidth = SCALE_HUD_X(LOADING_BAR_WIDTH);
     int32 barHeight = LOADING_BAR_HEIGHT * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
 
     BarColor.alpha = 255;

@@ -1124,10 +1124,10 @@ bool CPed::CanUseTorsoWhenLooking()
 // A fix of PC's own (#4427, wrapA): PC tests `m_nLookTimer < now` here, in the overload below and (as `now >
 // m_nLookTimer`) in SetLookTimer, so once the game clock (saved with the game) wrapped to 0 after 2^32 ms (49.7 days) a
 // timer from before the wrap stayed ahead of it and the ped, the player too, didn't start a normal look for 49.7 days.
-// CTimer::HasPassed takes the clock's signed difference
+// CTimer::HasPassedOrUnset takes the clock's signed difference
 void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
 {
-    if (CTimer::HasPassed(m_nLookTimer) || bOverride)
+    if (CTimer::HasPassedOrUnset(m_nLookTimer) || bOverride)
     {
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
@@ -1143,7 +1143,7 @@ void CPed::SetLookFlag(float fLookHeading, bool isPersistant, bool bOverride)
 
 void CPed::SetLookFlag(CEntity *pLookEntity, bool bIsPersistant, bool bOverride)
 {
-    if (CTimer::HasPassed(m_nLookTimer) || bOverride)  // PC: m_nLookTimer < now (#4427)
+    if (CTimer::HasPassedOrUnset(m_nLookTimer) || bOverride)  // PC: m_nLookTimer < now (#4427)
     {
         m_nPedFlags.bIsLooking = true;
         m_nPedFlags.bIsRestoringLook = false;
@@ -1903,12 +1903,10 @@ void CPed::ProcessControl()
         // 48 permanent shadows' slots past 60 fps (each new one then took the oldest pool's or footprint's). Here the
         // countdown steps once every 40 ms of the game clock and a pool comes once every 160 ms, PC's frame at its
         // 25 fps and four of them, so a wound bleeds 8 s with 6 pools a second at every rate; at 25 fps nothing changes
-        if (BleedingFrames && CTimer::GetTimeInMilliseconds() / PED_BLEED_FRAME_MS !=
-                                  CTimer::GetPreviousTimeInMilliseconds() / PED_BLEED_FRAME_MS)
+        if (BleedingFrames && CTimer::IsNewStep(PED_BLEED_FRAME_MS))
             BleedingFrames--;
 
-        if (CTimer::GetTimeInMilliseconds() / PED_BLEED_POOL_MS !=
-                CTimer::GetPreviousTimeInMilliseconds() / PED_BLEED_POOL_MS &&
+        if (CTimer::IsNewStep(PED_BLEED_POOL_MS) &&
             (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr() < PED_BLEED_DRAW_DIST_SQR)
         {
             CVector vecTemp;
@@ -1938,8 +1936,7 @@ void CPed::ProcessControl()
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page): a drugged ped's chat comes
     // once in 16384 40 ms steps of the game clock (PC's 25 fps frame), not 16384 frames: every 11 minutes at every
     // frame rate, where PC's came every 55 s at 300 fps
-    if (CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS !=
-            CTimer::GetPreviousTimeInMilliseconds() / SPEECH_FRAME_MS &&
+    if (CTimer::IsNewStep(SPEECH_FRAME_MS) &&
         ((CTimer::GetTimeInMilliseconds() / SPEECH_FRAME_MS + RandomSeed) % PED_DRUGGED_CHAT_PERIOD) == 0)
     {
         if (m_nPedFlags.bDruggedUp)
@@ -2574,8 +2571,7 @@ void CPed::PlayFootSteps()
     // 25 and 30 fps, 6 over 10 m at 60, 4 over 6 m at 140, 3 over 4 m at 300 and 1 uncapped. Here the extra one comes
     // off once every 40 ms of the game clock, PC's frame at its 25 fps, so the trail is 25 fps's at every rate
     if (m_nPedFlags.bDoBloodyFootprints && m_nTimeOfDeath > 0 && m_nTimeOfDeath < 300 &&
-        CTimer::GetTimeInMilliseconds() / PED_BLOODY_FOOTPRINT_FRAME_MS !=
-            CTimer::GetPreviousTimeInMilliseconds() / PED_BLOODY_FOOTPRINT_FRAME_MS)
+        CTimer::IsNewStep(PED_BLOODY_FOOTPRINT_FRAME_MS))
     {
         if (--m_nTimeOfDeath == 0)
             m_nPedFlags.bDoBloodyFootprints = false;
@@ -4272,7 +4268,7 @@ void CPed::SetLook(CEntity *pLookEntity)
 
 void CPed::SetLookTimer(uint32 nTime)
 {
-    if (CTimer::HasPassed(m_nLookTimer))  // PC: now > m_nLookTimer (#4427, SetLookFlag's note)
+    if (CTimer::HasPassedOrUnset(m_nLookTimer))  // PC: now > m_nLookTimer (#4427, SetLookFlag's note)
         m_nLookTimer = CTimer::GetTimeInMilliseconds() + nTime;
 }
 

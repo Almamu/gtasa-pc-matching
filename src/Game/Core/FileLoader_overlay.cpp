@@ -1733,20 +1733,8 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
     pModel->SetRace(CPopulation::FindPedRaceFromName(name));
 
     audioPedTypeNum = CAEPedSpeechAudioEntity::GetAudioPedType(audioPedType);
-    // Fix from SilentPatch (MIT, by Silent): peds.ide gives SBFYSTR and SWFYSTR the voices of SBFYST and SWFYST,
-    // though they have their own (VOICE_GEN_SBFYSTR, VOICE_GEN_SWFYSTR, with sound banks of their own). Only that exact
-    // line is corrected, so a peds.ide that sets them another way keeps its choice
-    if (!stricmp(name, "sbfystr") && !strcmp(firstVoice, "VOICE_GEN_SBFYST") && !strcmp(lastVoice, "VOICE_GEN_SBFYST"))
-    {
-        strcpy(firstVoice, "VOICE_GEN_SBFYSTR");
-        strcpy(lastVoice, "VOICE_GEN_SBFYSTR");
-    }
-    else if (!stricmp(name, "swfystr") && !strcmp(firstVoice, "VOICE_GEN_SWFYST") &&
-             !strcmp(lastVoice, "VOICE_GEN_SWFYST"))
-    {
-        strcpy(firstVoice, "VOICE_GEN_SWFYSTR");
-        strcpy(lastVoice, "VOICE_GEN_SWFYSTR");
-    }
+    // peds.ide's SBFYSTR and SWFYSTR lines, which gave them SBFYST's and SWFYST's voices, are fixed in the file
+    // (sa_data_files, which every release ships, #5544); they were corrected here (from SilentPatch) until then
     pModel->SetAudioPedType(audioPedTypeNum);
     pModel->SetFirstVoice(CAEPedSpeechAudioEntity::GetVoice(firstVoice, audioPedTypeNum));
     pModel->SetLastVoice(CAEPedSpeechAudioEntity::GetVoice(lastVoice, audioPedTypeNum));

@@ -165,11 +165,31 @@ The releases ship the fixed scripts in each archive's `data/script/` (below): co
 `data/script/`, keeping your own first. The SA save format stores the running scripts' places in `main.scm`, so a
 fix that moves code in its main part can make older saves misbehave.
 
+## The data files
+
+The game's text data files are kept as files too, so that their bugs (an object's flags in an `.ide`, a placement in an
+`.ipl`, a car's colours or handling) are fixed in the data rather than in the game's code. `datafiles/sources` is
+[sa_data_files](https://github.com/Almamu/sa_data_files), pinned: every text file of PC 1.0's install (`data/`'s
+`.dat`, `.ide` and `.ipl` files, `handling.cfg`, the zones, the decision makers, `models/effects.fxp`, `stream.ini`,
+`audio/CONFIG`'s text files...), byte for byte as the base (its tag `pc-1.0`, named by `datafiles/base-commit`), and
+**each fix one commit on top of it** (one pull request each, there).
+
+```sh
+git submodule update --init datafiles/sources
+python3 tools/data-files.py --check        # the base against PC 1.0's sha256s (its originals.sha256)
+python3 tools/data-files.py --stage <dir>  # the fixed files, at their paths in the game's folder
+python3 tools/data-files.py --fixes        # the fixes: the commits after the base
+```
+
+`verify.yml` checks the base on each pull request. To add a fix: a pull request on sa_data_files (keep the files' CRLF
+line ends and their formatting), then move `datafiles/sources` to it here. The releases ship the fixed files in each
+archive at their paths (below): copy them over your game's, keeping your own first.
+
 ## Releases
 
 Ready-built games are published on [GitHub's Releases](https://github.com/Almamu/sa_modern/releases), one per
 tag `vX.Y.Z`, by `.github/workflows/release.yml`. None has any game file in it but the scripts compiled from source
-(below): each needs your own copy of the game (1.0 for PC). Every build has the fixes of PC's own bugs and ships its debug
+and the text data files (below): each needs your own copy of the game (1.0 for PC). Every build has the fixes of PC's own bugs and ships its debug
 information.
 
 | Asset | What it is | Debug information |
@@ -181,10 +201,12 @@ information.
 | `SHA256SUMS` | every asset's SHA-256 | |
 
 Every archive also has `data/script/main.scm` and `script.img`, the game's scripts with their fixes ([The
-scripts](#the-scripts-mainscm-and-scriptimg)), the only game files in them: copy them into your game's `data/script/`.
+scripts](#the-scripts-mainscm-and-scriptimg)), and the game's text data files with their fixes ([The data
+files](#the-data-files)) at their paths (`data/`, `models/effects.fxp`, `stream.ini`, `audio/CONFIG`), the only game
+files in them: copy them into your game's folder, keeping your own first.
 
 The notes list what changed since the previous tag, by `tools/release-notes.py`: the fixes (those from SilentPatch say
-so), the script fixes the archives' scripts have, the ports' changes, the build's and tools', each with its pull request, and the decompilation's pull requests and
+so), the script fixes and data fixes the archives' files have, the ports' changes, the build's and tools', each with its pull request, and the decompilation's pull requests and
 upstream merges as a count. Run it locally the same way: `python3 tools/release-notes.py v1.2.3 --to HEAD` (`--from` or
 `--since` for another start; it reads git's history and `gh`).
 

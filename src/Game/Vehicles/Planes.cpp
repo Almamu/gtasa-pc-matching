@@ -370,8 +370,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         if (CPad::GetPad(CtrlNum)->GetHandBrake())
         {
             fYawTimeStep = VORTEX_HANDBRAKE_YAW_TIME_STEP;
-            bYawStep = CTimer::GetTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS !=
-                       CTimer::GetPreviousTimeInMilliseconds() / VORTEX_HANDBRAKE_YAW_FRAME_MS;
+            bYawStep = CTimer::IsNewStep(VORTEX_HANDBRAKE_YAW_FRAME_MS);
         }
         if (bYawStep)
         {

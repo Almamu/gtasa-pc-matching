@@ -650,7 +650,7 @@ RwUInt32 psTimer()
 // after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
 // order (#3736)
 #if defined(GTASA_RENDER_SETS)
-// the Windows exes' renderers (tools/windowsrender.py): the one in use
+// the Windows exes' renderers (port/windows/renderer/render_sets.cpp): the one in use
 extern "C" const char *PortRenderSetSelected();
 
 // The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
@@ -1073,21 +1073,35 @@ RwBool psAlwaysOnTop(RwBool alwaysOnTop)
                                 winRect.bottom - winRect.top, 0);
 }
 
-// (yoda, 2026-11-17) Matches with the flag test written constant-first. With the constant on the right, cl 13 narrows
-// the load and fuses the mask into the test (`mov al, byte [esp+24h]; test al, 1`), and every scratch register after
-// it is one turn off; constant-first keeps the original's dword load and `and ecx, 1` with a byte test (`test cl, cl`).
-// `0 < x` gives the same code with `jle` for `je`, and `-x` gives `neg ecx` for the test. Steam's VC10 copy (779990)
-// is a changed source (other aspect list, capital Xs), so it can't back a form here. The earlier attempts are in this
-// comment's history (git log -p) and in #2978.
-// (fm-2978, 2026-11-18) Still 222 bytes with the constant on the right: C-style locals at the top (with or without
-// index), other local orders, nested ifs, a `continue` guard, `> 639`, a pointer to vm, SendMessageA's result passed
-// straight on (221), a while loop (220). A style hint, not a row: Android's RW-derived pipeline code tests a flag mask
-// constant-first too (`0 == (flags & rxGEOMETRY_PRELIT)`, CustomBuildingPipeline.cpp, CustomBuildingDNPipeline.cpp,
-// CustomCarEnvMapPipeline.cpp), as does rpworld.h's own comment (`0 == (flags&rpMESHHEADERPRIMMASK)`); PC's matched
-// pipeline code writes `!(flags & rxGEOMETRY_PRELIT)` where its source differs. (fmb, 2026-11-20) Was FAKEMATCH
-// #2978, now a note: PC-only code with no row anywhere, constant-first is a plain spelling the game's authors use,
-// and every other plain spelling measured differs, so it's taken as PC's own source. The same file's five plain
-// tests of this flag (fm9) are in other statements, so they don't decide this one.
+// A full-screen mode the game offers (the start-up dialog's and the menu's list). PC kept 4:3, 5:4, 5:3 and 16:10
+// only, so a 16:9 or 21:9 display had none of its own sizes, and in the menu dropped any mode whose front buffer left
+// less than 45 MB of the card's memory (ddrawGetAvailableVidMem's total, which DirectDraw caps at 4 GB and some drivers
+// report wrongly, hiding the display's own size). Here every full-screen mode of 640x480 and up is offered, as the
+// Linux and macOS ports do (#5554). A size and depth already offered isn't offered again: D3D9's list has each size
+// once per back buffer format, and X8R8G8B8 and A2R10G10B10 are both 32 bits, so a display with 10-bit modes listed
+// every size twice (PC's list had the 16:10 ones twice)
+static RwBool IsOfferedVideoMode(RwInt32 mode, RwVideoMode &vm)
+{
+    RwEngineGetVideoModeInfo(&vm, mode);
+
+    if (!(vm.flags & rwVIDEOMODEEXCLUSIVE) || vm.width < MIN_VIDEO_MODE_WIDTH || vm.height < MIN_VIDEO_MODE_HEIGHT)
+        return FALSE;
+
+    for (RwInt32 i = 0; i < mode; i++)
+    {
+        RwVideoMode earlier;
+
+        RwEngineGetVideoModeInfo(&earlier, i);
+        if ((earlier.flags & rwVIDEOMODEEXCLUSIVE) && earlier.width == vm.width && earlier.height == vm.height &&
+            earlier.depth == vm.depth)
+            return FALSE;
+    }
+
+    return TRUE;
+}
+
+// the start-up dialog's list: each full-screen mode, labelled as PC labels them, FULLSCREEN for 4:3 and narrower (5:4),
+// WIDESCREEN for anything wider
 static void Resolutions(HWND wnd)
 {
     RwInt32 numModes = RwEngineGetNumVideoModes();
@@ -1095,30 +1109,14 @@ static void Resolutions(HWND wnd)
     for (RwInt32 i = 0; i < numModes; i++)
     {
         RwVideoMode vm;
-        float aspect;
         RwChar text[100];
 
-        RwEngineGetVideoModeInfo(&vm, i);
-
-        // constant-first: the other order narrows the test (see above)
-        if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= MIN_VIDEO_MODE_WIDTH && vm.height >= MIN_VIDEO_MODE_HEIGHT)
+        if (IsOfferedVideoMode(i, vm))
         {
-            aspect = (float)vm.height / vm.width;
-            printf("%f\n", aspect);
+            const float aspect = (float)vm.height / vm.width;
 
-            if (aspect != ASPECT_RATIO_4_3 && aspect != ASPECT_RATIO_5_4)
-            {
-                if (aspect != ASPECT_RATIO_5_3 && aspect != ASPECT_RATIO_16_10)
-                {
-                    continue;
-                }
-
-                rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(WIDESCREEN)");
-            }
-            else
-            {
-                rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
-            }
+            rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth,
+                      aspect >= ASPECT_RATIO_4_3 ? "(FULLSCREEN)" : "(WIDESCREEN)");
 
             RwInt32 index = (RwInt32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
@@ -1153,7 +1151,6 @@ RwBool FreeVideoModeList()
 extern "C" char **GetVideoModeStringArray_()
 {
     RwVideoMode vm;
-    float aspect;
 
     if (arrayOfVideomode)
     {
@@ -1173,27 +1170,13 @@ extern "C" char **GetVideoModeStringArray_()
 
     for (RwInt32 i = 0; i < numModes; i++)
     {
-        RwEngineGetVideoModeInfo(&vm, i);
-
-        if (vm.flags & rwVIDEOMODEEXCLUSIVE)
+        // every full-screen mode once (IsOfferedVideoMode): PC's aspect and video memory tests are gone
+        if (IsOfferedVideoMode(i, vm))
         {
-            aspect = (float)vm.height / vm.width;
+            char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
 
-            if (vm.width >= MIN_VIDEO_MODE_WIDTH && vm.height >= MIN_VIDEO_MODE_HEIGHT &&
-                (aspect == ASPECT_RATIO_5_4 || aspect == ASPECT_RATIO_4_3 || aspect == ASPECT_RATIO_5_3 ||
-                 aspect == ASPECT_RATIO_16_10) &&
-                ((vm.width == MIN_VIDEO_MODE_WIDTH && vm.height == MIN_VIDEO_MODE_HEIGHT) ||
-                 dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > MIN_SPARE_VIDEO_MEMORY))
-            {
-                char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
-
-                arrayOfVideomode[i] = text;
-                rwsprintf(text, "%lu X %lu X %lu", vm.width, vm.height, vm.depth);
-            }
-            else
-            {
-                arrayOfVideomode[i] = NULL;
-            }
+            arrayOfVideomode[i] = text;
+            rwsprintf(text, "%lu X %lu X %lu", vm.width, vm.height, vm.depth);
         }
         else
         {
@@ -1243,7 +1226,7 @@ static const struct
 };
 
 #if defined(GTASA_RENDER_SETS)
-// the Windows exes' dispatcher between the renderers (tools/windowsrender.py)
+// the Windows exes' dispatcher between the renderers (port/windows/renderer/render_sets.cpp)
 extern "C" int PortRenderSetLinked(const char *name);
 extern "C" int PortRenderSetSelect(const char *name);
 extern "C" const char *PortRenderSetFailure();
@@ -1503,6 +1486,29 @@ static void RendererChanged(HWND hWndRenderer)
     }
 }
 
+// The desktop's size on the adapter the game is on: RenderWare's D3D9 driver lists it as its one windowed mode (the
+// list's first), else the primary display's
+static void DesktopSize(RwInt32 *width, RwInt32 *height)
+{
+    RwInt32 numModes = RwEngineGetNumVideoModes();
+
+    for (RwInt32 i = 0; i < numModes; i++)
+    {
+        RwVideoMode vm;
+
+        RwEngineGetVideoModeInfo(&vm, i);
+        if (!(vm.flags & rwVIDEOMODEEXCLUSIVE))
+        {
+            *width = vm.width;
+            *height = vm.height;
+            return;
+        }
+    }
+
+    *width = GetSystemMetrics(SM_CXSCREEN);
+    *height = GetSystemMetrics(SM_CYSCREEN);
+}
+
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, IDC_DEVICE_LIST);
@@ -1519,13 +1525,30 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     Resolutions(hWndVM);
 
     char **modes = GetVideoModeStringArray_();
+    RwInt32 saved = FrontEndMenuManager.m_PrefsResolutionDisp;
 
-    if (GcurSelVM == -1 && FrontEndMenuManager.m_PrefsResolutionDisp < RwEngineGetNumVideoModes() &&
-        modes[FrontEndMenuManager.m_PrefsResolutionDisp])
+    // a saved mode that's a size listed twice (IsOfferedVideoMode) is the copy offered
+    if (saved > 0 && saved < RwEngineGetNumVideoModes() && !modes[saved])
+    {
+        RwVideoMode vm, other;
+
+        RwEngineGetVideoModeInfo(&vm, saved);
+        for (RwInt32 i = 0; i < saved; i++)
+        {
+            RwEngineGetVideoModeInfo(&other, i);
+            if (modes[i] && other.width == vm.width && other.height == vm.height && other.depth == vm.depth)
+            {
+                saved = i;
+                break;
+            }
+        }
+    }
+
+    if (GcurSelVM == -1 && saved < RwEngineGetNumVideoModes() && modes[saved])
     {
         for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
         {
-            if (SendMessageA(hWndVM, CB_GETITEMDATA, i, 0) == FrontEndMenuManager.m_PrefsResolutionDisp)
+            if (SendMessageA(hWndVM, CB_GETITEMDATA, i, 0) == saved)
             {
                 GcurSelVM = i;
                 break;
@@ -1537,23 +1560,32 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
         GcurSelVM = RwEngineGetCurrentVideoMode();
     }
 
-    // no saved resolution (the menu's 0, a first start): 800x600x32, psSelectDevice's own choice without the dialog
+    // no saved resolution (the menu's 0, a first start): the desktop's size at 32 bits (#5554), else 800x600x32,
+    // psSelectDevice's own choice without the dialog
     if (FrontEndMenuManager.m_PrefsResolutionDisp == 0)
     {
         RwInt32 count = (RwInt32)SendMessageA(hWndVM, CB_GETCOUNT, 0, 0);
+        RwInt32 desktopWidth, desktopHeight;
+        RwInt32 fallback = -1;
 
+        DesktopSize(&desktopWidth, &desktopHeight);
         for (RwInt32 i = 0; i < count; i++)
         {
             RwVideoMode vm;
 
             RwEngineGetVideoModeInfo(&vm, (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
-            if (vm.width == DEFAULT_VIDEO_MODE_WIDTH && vm.height == DEFAULT_VIDEO_MODE_HEIGHT &&
-                vm.depth == DEFAULT_VIDEO_MODE_DEPTH)
+            if (vm.depth != DEFAULT_VIDEO_MODE_DEPTH)
+                continue;
+            if (vm.width == desktopWidth && vm.height == desktopHeight)
             {
-                GcurSelVM = i;
+                fallback = i;
                 break;
             }
+            if (fallback < 0 && vm.width == DEFAULT_VIDEO_MODE_WIDTH && vm.height == DEFAULT_VIDEO_MODE_HEIGHT)
+                fallback = i;
         }
+        if (fallback >= 0)
+            GcurSelVM = fallback;
     }
 
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
@@ -1697,9 +1729,14 @@ bool IsForeground()
     return ForegroundApp;
 }
 
+// A fix of an alt-tab skipping the cutscene (focA, the user's choice). PC returns bWindowActive, which the main loop
+// sets again only after the first frame back has played, so in that frame CCutsceneMgr::IsCutsceneSkipButtonBeingPressed
+// (the only caller) took the window's return for a skip press. ForegroundApp is back before that frame, as the Linux
+// and macOS ports have it, and the cutscene goes on, in step with its audio now the clocks leave the time away out
+// (CTimer::EndWindowAway)
 bool isForegroundWindow()
 {
-    return bWindowActive;
+    return ForegroundApp;
 }
 
 RwBool IsForegroundAndInactive() // real name unknown: named from what it does (PC only) (was sub_746080)
@@ -1707,12 +1744,17 @@ RwBool IsForegroundAndInactive() // real name unknown: named from what it does (
     return ForegroundApp && !bWindowActive;
 }
 
+// The refresh rate a full-screen mode is set at. PC took the mode's lowest of 60 Hz and up, so a 144 Hz display ran
+// the game at 60. Here it's the desktop's rate when the mode has it (#5554), else the mode's highest under it, else
+// PC's choice; -1 when the mode has no rate of 60 Hz and up, 0 when the adapter gives none
 RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 {
     IDirect3D9 *d3d = Direct3DCreate9(D3D_SDK_VERSION);
     RwUInt32 refreshRate = NO_REFRESH_RATE;
+    RwUInt32 underDesktop = 0;  // the highest rate of 60 Hz and up not over the desktop's
     D3DFORMAT format;
     D3DDISPLAYMODE mode;
+    D3DDISPLAYMODE desktop;
 
     if (depth == 32)
     {
@@ -1722,6 +1764,9 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
     {
         format = depth == 24 ? D3DFMT_R8G8B8 : D3DFMT_R5G6B5;
     }
+
+    if (FAILED(d3d->GetAdapterDisplayMode(uiAdapter, &desktop)))
+        desktop.RefreshRate = 0;
 
     int numModes = d3d->GetAdapterModeCount(uiAdapter, format);
 
@@ -1741,6 +1786,12 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
             {
                 refreshRate = mode.RefreshRate;
             }
+
+            if (mode.RefreshRate >= MIN_REFRESH_RATE && mode.RefreshRate <= desktop.RefreshRate &&
+                mode.RefreshRate > underDesktop)
+            {
+                underDesktop = mode.RefreshRate;
+            }
         }
     }
 
@@ -1751,7 +1802,7 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
         return -1;
     }
 
-    return refreshRate;
+    return underDesktop ? underDesktop : refreshRate;
 }
 
 RwSubSystemInfo *GetCurrentSubSystemInfo() // real name unknown: named from what it does (PC only) (was sub_746170)
@@ -2099,7 +2150,23 @@ HRESULT videoPlayerShow()
 
     GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
 
-    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
+    // The widescreen setting (#5554): the movie keeps its own shape, centred with the window's black at the sides,
+    // where PC stretched it over the window (SetWindowPosition takes a left, top, width and height)
+    long left = rect.left, width = rect.right - rect.left, height = rect.bottom - rect.top;
+    IBasicVideo *basicVideo = NULL;
+    long videoWidth = 0, videoHeight = 0;
+    if (HudWideScreenScale() > 1.0f && SUCCEEDED(graphBuilder->QueryInterface(IID_IBasicVideo, (void **)&basicVideo)))
+    {
+        if (SUCCEEDED(basicVideo->GetVideoSize(&videoWidth, &videoHeight)) && videoWidth > 0 && videoHeight > 0 &&
+            height * videoWidth / videoHeight < width)
+        {
+            left += (width - height * videoWidth / videoHeight) / 2;
+            width = height * videoWidth / videoHeight;
+        }
+        basicVideo->Release();
+    }
+
+    hr = videoWindow->SetWindowPosition(left, rect.top, width, height);
 
     if (SUCCEEDED(hr))
     {
@@ -3471,6 +3538,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         if (LOWORD(wParam) == WA_INACTIVE)
         {
             AudioEngine.PauseAllSounds();
+            CTimer::StartWindowAway();  // the game's clocks leave out the time away, as the audio does (focA)
             ForegroundApp = FALSE;
             SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
@@ -3478,6 +3546,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         else
         {
             AudioEngine.ResumeAllSounds();
+            CTimer::EndWindowAway();
             ShowCursor(FALSE);
             RsEventHandler(rsACTIVATE, (void *)TRUE);
             ForegroundApp = TRUE;

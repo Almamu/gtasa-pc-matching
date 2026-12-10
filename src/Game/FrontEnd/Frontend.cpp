@@ -581,7 +581,7 @@ void CMenuManager::DrawBackground()
         // frame while FLASH_EVERY_N_FRAME's bit is on, so it crossed in 8 s at 25 fps and 0.7 s at 300. Here it moves
         // once a frame that starts a new FLASH_FRAME_MS, one of PC's 25 fps frames, so at 25 fps nothing changes
         static UInt32 LastScanStep;
-        bool8 bScanStep = GETTIMEINMILLISECONDS() / FLASH_FRAME_MS != LastScanStep / FLASH_FRAME_MS;
+        bool8 bScanStep = CTimer::IsNewStepSince(GETTIMEINMILLISECONDS(), LastScanStep, FLASH_FRAME_MS);
         LastScanStep = GETTIMEINMILLISECONDS();
         if (FLASH_EVERY_N_FRAME(4) && bScanStep)
         {
@@ -1447,7 +1447,7 @@ void CMenuManager::PrintStats()
     // more than STATS_SCROLL_TIME (40) ms after the last step: every other frame at 25 fps, every third at 60 and every
     // sixth at 140, so the stats scrolled 12.5 steps a second at 25 fps and 23 at 140. Here a step is taken once a frame
     // that starts a new STATS_SCROLL_FRAME_MS, two of PC's 25 fps frames, so at 25 fps nothing changes
-    if (CTimer::m_snTimeInMillisecondsPauseMode / STATS_SCROLL_FRAME_MS != LastScrollTime / STATS_SCROLL_FRAME_MS)
+    if (CTimer::IsNewStepSince(CTimer::m_snTimeInMillisecondsPauseMode, LastScrollTime, STATS_SCROLL_FRAME_MS))
     {
         if (m_field4 > 0.0f)
         {
@@ -2214,7 +2214,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                         // PC: `m_snTimeInMilliseconds >= m_nTimer`, wrong across the clock's wrap at 2^32 ms
                         // (#4427, wrapA; CWeapon::Update's note): the signed difference, 0 a new weapon's
                         pPlayer->GetWeapon()->m_nTimer == 0 ||
-                        (Int32)(CTimer::m_snTimeInMilliseconds - pPlayer->GetWeapon()->m_nTimer) >= 0)
+                        CTimer::HasReached(pPlayer->GetWeapon()->m_nTimer))
                     {
                         TheCamera.SetFadeColour(0, 0, 0);
                         TheCamera.Fade(0.0f, CCamera::FADE_OUT);
@@ -3389,13 +3389,13 @@ void CMenuManager::DrawWindow(const CRect &Rectangle, char *Header, uint8 FadedA
         CFont::SetEdge(2);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-        CFont::SetScaleLang((RsGlobal.screenWidth / DEFAULT_HUD_WIDTH),
+        CFont::SetScaleLang(HUD_MULT_X,
                             1.4f * (RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT));
         if (Rectangle.bottom < Rectangle.top)
             pos = Rectangle.bottom;
         else
             pos = Rectangle.top;
-        CFont::PrintString(Rectangle.left + 10.0f * (RsGlobal.screenWidth / DEFAULT_HUD_WIDTH),
+        CFont::PrintString(Rectangle.left + 10.0f * HUD_MULT_X,
                            pos - 16.0f * (RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT), TheText.Get(Header));
     }
 }
@@ -3420,11 +3420,11 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header,
     CFont::SetEdge(2);
     CFont::SetOrientation(FO_LEFT);
     CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-    CFont::SetScaleLang(1.1f * (RsGlobal.screenWidth / DEFAULT_HUD_WIDTH),
+    CFont::SetScaleLang(1.1f * HUD_MULT_X,
                         1.4f * (RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT));
     CFont::SetWrapx(TextBox.right);
     if (Header && Header[0])
-        CFont::PrintString(TextBox.left + 20.0f * (RsGlobal.screenWidth / DEFAULT_HUD_WIDTH),
+        CFont::PrintString(TextBox.left + 20.0f * HUD_MULT_X,
                            TextBox.top - 16.0f * (RsGlobal.screenHeight / DEFAULT_HUD_HEIGHT), TheText.Get(Header));
 
     if (Body && Body[0])

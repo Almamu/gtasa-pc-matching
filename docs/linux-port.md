@@ -713,6 +713,29 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   one, and world sectors' one-pass forms (no second coordinates in their instance; PC's world has no matfx sectors).
   Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
+- **Shaders built before play** (#4427, pipeA): a shader flag set was built at the first draw that asked for it, and on
+  a cold start (no driver cache yet) that was in play: GL's compile and link took frames of 23-33 ms on radeonsi, and
+  Vulkan's SPIR-V and pipelines up to 100 ms on RADV, where a kind of scene was first met. Android kept the sets in
+  `scache.txt` and built them at its start (`ProcessShaderCache`); the port keeps its own list, the cache folder's
+  `shader-flags.txt` (`PortCacheDirectory()`, never the data folder; `gl2toes2/ImplShaderCache.cpp`, a line added when
+  a set is first built) plus the sets a play-through met, compiled in (`ImplShaderDefaults.h`), and
+  `PortRendererOpen` builds every one of them as the renderer opens (`emu_ShaderListPrebuild`: put in the shader
+  closet, nothing selected or drawn). The build runs on the render queue's thread while the game's thread loads: the
+  114 compiled-in sets took 204 ms on GL and 144 ms on Vulkan (SPIR-V) with every cache cold, 42 and 23 ms warm
+  (radeonsi and RADV, RX 5700). The Metal backend compiles every set in the background itself (#5171) and is left out.
+  `$GTASA_PORT_SHADER_PREBUILD=0` turns the list and the build off. A damaged or huge list costs no more than a missing
+  one (fuzzA's fuzzing, #4427): each line carries a check of its set, a line that fails it or names a bit no PC draw
+  sets (a detail texture, the water shader, the 2D gamma boost) is dropped, the list holds at most 1,200 sets
+  (`scache.txt`'s cap), and a list with dropped lines is written again without them.
+- **GL's program binaries** (#4427, pipeA; `rq/es2/RQES2Shader.cpp`): with GL ES 3.0's `glGetProgramBinary` (or
+  `GL_OES_get_program_binary`) and at least one binary format, each linked program's binary is kept in the cache
+  folder's `gl/<driver>/<key>.bin`, and a later start loads it with `glProgramBinary` instead of compiling. The folder
+  is named by a hash of `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION` and the binary formats, so a new driver starts a new
+  one; the key hashes the program's two sources and the attributes' bindings, so a change to the shaders gives new
+  files. A binary the driver refuses is deleted and the program compiled. `$GTASA_PORT_GL_CACHE=0` turns it off. On
+  radeonsi it saves about what Mesa's own shader cache does (the start's 114 sets: 204 ms from source with both caches
+  cold, 42 ms from the binaries with Mesa's cache cold, 43 ms from Mesa's cache without the binaries); it's for a
+  driver whose own cache is missing, off or evicted.
 
 ### Vulkan
 
@@ -757,6 +780,21 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   compiles two small shaders with it (`WarmShaderCompiler`, #4427 hitchA), which pays it at start-up, off the render
   queue's thread. glslang keeps the tables while a compiler lives: one made and released for the warm-up would free
   them again.
+- **Pipelines made before play** (#4427, pipeA; `RQVKState.cpp`, `RQVKCache.cpp`): each pipeline a draw makes is noted
+  in the cache folder's `vulkan/pipelines.txt`, a line in words that hold between starts and devices (its shader's
+  flags and modules' SPIR-V keys, the topology, depth, sample count, blend, colour mask and vertex layout); the ones a
+  play-through made are compiled in (`RQVKPipelineDefaults.h`). When a shader is built (`rqBuildShader`, which the
+  shader list's build runs for every set as the renderer opens, [above](#the-renderer-portlinuxrenderer)), the list's
+  pipelines of that shader (a builder's set by its flags, a custom shader by its modules' keys) are made by a thread of
+  their own, into the same `VkPipelineCache`, and the render queue's thread takes them into its map at a draw that
+  misses and at each swap. A draw that comes before its pipeline is ready makes it as before (the thread's copy is then
+  destroyed unused). Entries of another sample count's back buffer are left out. So a cold start (the first one, or the
+  first after a driver update changes the `pipelineCacheUUID`) makes its pipelines while the game loads, not in play.
+  A damaged or huge list costs no more than a missing one (fuzzA's fuzzing, #4427): each line carries a check of
+  itself, a line that fails it or holds a value `EntryText` can't write (a topology, sample count, blend factor, mask,
+  vertex format or stride the draws never give) is dropped and the file written again without it, the list holds at
+  most 4,096, and an entry is made only for a shader that reads exactly its attributes, in formats the device reads
+  from a vertex buffer.
 - **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
   queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
   pipelines made, with the time in each.
@@ -816,9 +854,7 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   frames: [x86-64](#x86-64)); the journal has the table and a free play (cutscene, photo, driving, save, cross-loads).
 - **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, #4680): its portability subset has no
   triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
-  become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
-  frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
-  pipelines' vertex-layout variants.
+  become lists there; and `VK_EXT_vertex_input_dynamic_state` to cut the pipelines' vertex-layout variants.
 
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
@@ -853,16 +889,21 @@ The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) 
 factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
 the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
 OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
-CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` renames every
-global symbol the set defines with the set's prefix (`objcopy --redefine-syms`, object by object into `rq/<name>/`;
-not through a `-r` link, whose lld 21 output broke the aarch64 build, #4764), so the sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
-the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
-constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
-lacks). `RQCaps` and `RQMaxBones` are shared (`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
+CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`) with the set's prefix (`RQ_BACKEND_PREFIX`:
+`gles2_`, `vk_`) and `rq/RQBackendNames.h` included first, which makes the names every backend defines (the commands,
+the table's entries, the glue's) the set's own in the source: `gles2_RQ_Command_rqDrawIndexed`,
+`RQTexture::gles2_Create` (the static members among the entries are written `RQ_BACKEND_MEMBER(Create)`). The sets
+link side by side with nothing renamed after compiling (until 2026-12-08, ide1, `tools/prefix-backend.py` renamed
+every symbol a set defined with objcopy; Windows did the same in its COFF objects), and the same sources build the
+Windows exes' backends (ide/vs2025's `rq_gles2` and `rq_vulkan`). A name a new backend shares with another and
+that the header lacks stops the link as a duplicate. Each set compiles `rq/RQBackendTable.cpp`, which fills an
+`RQBackend` (`rq/RQBackend.h`) with the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s
+dispatchers, and `RenderQueue`'s constructor copies the selected set's commands. `RQCaps` and `RQMaxBones` are shared
+(`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
 (`RQ_BACKEND_VULKAN_WINDOW`), and the window is made for it (`PortWindowUseVulkan`, `SDL_WINDOW_VULKAN`). Vulkan's set
 is linked when CMake finds the Vulkan loader and shaderc (`GTASA_PORT_VULKAN`: auto, on, off); without it Vulkan is
-listed greyed, "(not in this build)". `-DGTASA_PORT_RQ_TEST_BACKEND=ON` links GL ES 2's set a second time as
-"gles2test" (prefix `gles2test_`): two backends of the same names in one executable, with no Vulkan libraries.
+listed greyed, "(not in this build)". (`-DGTASA_PORT_RQ_TEST_BACKEND`, GL ES 2's set linked a second time as
+"gles2test", went with the object renaming: the source prefixes only the names backends share.)
 
 The selection window (#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
 only with more than one adapter), shown on every start of the non-matching builds, with the renderer as a third
@@ -1001,7 +1042,13 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   background used to hang: `CAudioEngine::Shutdown` waited for an ambience track (an interior's, a club's) to stop,
   which only the stream thread does, so a game closed from a task bar, killed from a terminal or ended with the
   session spun on one core for ever. It only asks the track to stop there now (#4427, lifeA; PC's code has the same
-  wait).
+  wait). The game's clocks leave out the time away as well (`CTimer::StartWindowAway` and `EndWindowAway`, beside
+  `PauseAllSounds` and `ResumeAllSounds`): the first frame back used to hold all of it in its non-clipped step, which
+  a cutscene's clock and camera go by, so after 10 s away a cutscene was 10 s ahead of its paused track (#4427, focA;
+  PC skipped the cutscene in that frame instead, since its `isForegroundWindow` was false until a frame had played;
+  the Windows builds now return `ForegroundApp` there as the ports do, and carry on with it). A return during a
+  cutscene doesn't ask for the pause menu any more: the request waited for the cutscene's end and hid the subtitles
+  (`CHud::Draw`) all that time (#4427, focB).
 - **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
   buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
   the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.
@@ -1011,11 +1058,53 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   channel classes are PC's rewritten for its own data (MP3 banks, a 22050 Hz mono stream), so they're not taken: the
   port keeps PC's and gives them OpenAL underneath. Volumes in hundredths of a decibel are `10^(mB/2000)`
   (`DSBVOLUME_MIN` silent), the frequency is the source's pitch over the buffer's own rate, the device mixes at the
-  primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), basic stereo panning and no HRTF (item 45).
+  primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), the device's own speakers (stereo, or the
+  surround layout below) and no HRTF (item 45).
   The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`) and the roll-off is 0 (the game
   rolls sounds off itself). Every buffer goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`): a 2D buffer (the
   stream, the silence) unchanged, and a 3D one panned by the port with DirectSound's software-3D law from its
   position and the listener's (#4771, [Real Windows results](#real-windows-results-4735)), not by OpenAL Soft.
+- **Surround speakers and headphones** (#4427, surA). On PC, DirectSound's default 3D algorithm, which the game's
+  software 3D buffers use, "pans the sound among the available directional speakers" when Windows' speaker setup is a
+  surround one (DSBUFFERDESC's `DS3DALG_DEFAULT`), and is plain left/right panning on stereo speakers or headphones.
+  Until surA the port always asked OpenAL Soft for stereo (`ALC_STEREO_BASIC_SOFT`), so on quad, 5.1 or 7.1 speakers a
+  sound behind the player was heard ahead of him: OpenAL Soft writes stereo into the front pair of a wider output
+  (WASAPI, CoreAudio, read in its 1.24.3 source), and PulseAudio copies it to every speaker on its side (measured on a
+  5.1 null sink: ahead and behind -7.8 dB in all five speakers, the centre at -10.8 dB for a sound at the side). Now
+  `Device::Open` asks for the device's own layout (`ALC_OUTPUT_MODE_SOFT` `ALC_ANY_SOFT`: the sink's channel map, or
+  OpenAL Soft's `channels` setting) and keeps it if it's quad, 5.1, 6.1 or 7.1; anything else is stereo as before.
+  On a surround layout a mono buffer reaches OpenAL Soft in the device's channels (`AL_FORMAT_51CHN32` and so on, on
+  direct channels): a 3D buffer panned among the speakers by `SurroundGains`, a 2D one (and the stereo streams) in the
+  front pair at unity, and nothing in the LFE. `SurroundGains` is the stereo law between the two speakers either side
+  of the sound, at OpenAL Soft's speaker angles (5.1: 0, ±30, ±110; 7.1: 0, ±30, ±90, ±150; quad ±45, ±135): on a
+  stereo pair at ±90° it's `PanGains` exactly (within 0.004 dB at 200,000 positions), the power is the same -4.8 dB,
+  and what the law takes off the pan above, below and within 2.5 m is spread over every directional speaker, as the
+  stereo law gives it to both channels. DirectSound's own surround law hasn't been measured (dslevels.exe on a Windows
+  with 5.1 speakers would). `GetSpeakerConfig` reports the layout (`DSSPEAKER_5POINT1` and so on); PC stores it and uses
+  nothing of it. `GTASA_PORT_SURROUND=0`, or `channels = stereo` in OpenAL Soft's alsoft.conf, keeps stereo.
+  - Measured with `dslevels` on the port's `dsound_openal.cpp` (OpenAL Soft 1.24.3, a private PulseAudio's null sinks,
+    each made the default sink, its monitor recorded), levels in dB against the source per speaker:
+
+    | case | 5.1 before (FL FR FC SL SR) | 5.1 now | 7.1 now (FL FR FC BL BR SL SR) | quad now (FL FR BL BR) |
+    |---|---|---|---|---|
+    | 2D mono buffer | 0.0 in all five | 0.0 0.0 | 0.0 0.0 | 0.0 0.0 |
+    | 3D ahead, 10 m | -7.8 in all five | FC -4.8 | FC -4.8 | -7.8 -7.8 |
+    | 3D 90° right, 10 m | FR -4.8, FC -10.8, SR -4.8 | FR -10.7, SR -6.1 | SR -4.8 | FR -7.8, BR -7.8 |
+    | 3D 45° right, 10 m | FL -10.1 FR -6.3 FC -8.0 SL -10.1 SR -6.3 | FR -5.8, SR -11.9 | FR -6.1, SR -10.8 | FR -4.8 |
+    | 3D behind, 10 m | -7.8 in all five | SL -7.8, SR -7.8 | BL -7.8, BR -7.8 | BL -7.8, BR -7.8 |
+    | 3D above, 10 m | -7.8 in all five | -11.8 in all five | -13.3 in all seven | -10.8 in all four |
+    | 3D 90° right, 1 m | | FL -14.0 FR -11.3 FC -14.0 SL -14.0 SR -8.6 | SR -8.0, the rest -15.5 | -13.1 -9.4 -13.1 -9.4 |
+
+    The LFE is silent in every case, before and after. Stereo, a headphone sink (`device.form_factor=headphones`)
+    and a mono sink give the same 29 cases as before to 0.1 dB (the stereo output and win1's Windows column above;
+    on mono PulseAudio averages the two channels, so a sound at 90° is at -10.8 dB, in phase). The game itself, on
+    5.1 and 7.1 sinks, opens a 6- and 8-channel stream and keeps the intro's stereo stream in the front pair.
+  - **HRTF stays off, as on PC.** The port asks for `ALC_HRTF_SOFT` false and a basic-stereo output mode, and
+    OpenAL Soft takes the application's attributes over its own settings: on a headphone output, where it would turn
+    HRTF on by itself (`stereo-mode = headphones`, as a headphone port or form factor sets it), and with
+    `stereo-encoding = hrtf` in its config, the port's context has HRTF off (`ALC_HRTF_STATUS_SOFT` 0), where a
+    context without those attributes gets HRTF. PC's software 3D has no HRTF either (`DS3DALG_NO_VIRTUALIZATION`),
+    and the port's sounds reach OpenAL Soft already panned on direct channels, which HRTF wouldn't place anyway.
 - **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
   leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
   (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
@@ -1059,8 +1148,19 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   octaves) run on the samples as the source reads them, as DirectSound runs its effect DMOs on a buffer's data. Not
   EFX: its equalizer's lowest peaking band starts at 200 Hz and its effects are sends beside the dry path, while
   `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
-- Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
-  stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **No output at the start** (#4427, devA): with no output device at all (a headless box, a sound server with no
+  sinks) `alcOpenDevice` fails. Until devA that failed `EAXDirectSoundCreate8`, so `CAEAudioHardware::Initialise`
+  failed, as it does on PC without DirectSound, `CAudioEngine::Initialise` returned before making the event volumes,
+  and WinMain went on (`InitialiseCoreDataAfterRW`'s result isn't read): the game crashed at the menu's first sound
+  (`CAEFrontendAudioEntity::AddAudioEvent` from `SwitchMenuOnAndOff`, SIGSEGV in game state 7), on PC as on the ports.
+  Now the game's device opens without an output: its buffers keep their memory and play silently on the watcher's
+  clock (as a lost device's do, below), EAX takes its properties (the reverb, each source's Room) and keeps them, and
+  once a second the watcher tries the default output again. When one appears, it opens it with the same attributes,
+  gives every buffer its source (volume, pitch and EAX send as set), plays those that are playing and loads the reverb.
+  Measured with no sink at the start, one loaded 40 s in: the game loads fpsF's save and plays at 30 fps in silence,
+  the radio's track running on, and 0.3 s after the sink (the watcher tries once a second) 23 buffers get their
+  sources and the sound plays. The movies' own device still fails without an output, and they play on the monotonic
+  clock (below). `ALSOFT_DRIVERS=null` runs the game silently with a device, as before.
 - **A lost device** (#4427, devA): when the output goes away mid-game (a USB or Bluetooth headset unplugged, HDMI
   off, the sound server's last sink removed), OpenAL Soft disconnects the device (`ALC_CONNECTED` false) and stops
   every source. Until devA the port stayed so: silent until the game was restarted, even once the output was back,
@@ -1080,6 +1180,17 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   With another sink left, or the default sink changed, PulseAudio moves the stream itself and the device is never
   lost (the same before and after). PC has no such case: its software DirectSound buffers have no lost state
   (`CAEAudioChannel::Lost` waits out `DSERR_BUFFERLOST`, a lost hardware buffer).
+- **The default output changing** (#4427, devA): a headset plugged in makes it the default output. On Linux the sound
+  server moves the game's stream to it (PulseAudio does, OpenAL Soft opening the default without
+  `PA_STREAM_DONT_MOVE`; measured: the stream follows `pactl set-default-sink` both ways, without a gap). On Windows,
+  PC's DirectSound follows it (Windows 7's automatic stream routing), but OpenAL Soft's WASAPI backend stays on the
+  device it opened: its `OnDefaultDeviceChanged` only notes the new default and sends an event. Its CoreAudio backend
+  (macOS) does the same: it binds a HAL output unit to the default's device id at open. So the game's device listens
+  for `ALC_SOFT_system_events`' default-device change (OpenAL Soft 1.24) and the watcher reopens it on the new default
+  output (`alcReopenDeviceSOFT`; the sources play on, the silent clock covering the new output's start). On by default
+  on Windows and macOS; `GTASA_PORT_AUDIO_FOLLOW=1` turns it on elsewhere, `0` off. On Linux it costs
+  a gap the server's own move doesn't: measured with it on, the stream followed `set-default-sink` each time, the
+  second time with 1.9 s of silence while the null sink started (the track ran on).
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
@@ -1303,6 +1414,13 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   shows as corrupted, and the old save was lost. A `.tmp` left by such a save is overwritten by the next one. SIGTERM,
   SIGINT and the window's close button never cut a save: SDL turns them into its quit event, which the main loop
   reads after the frame, and a save is written within one frame.
+- **The X server gone** (#4427, edgeA): when the connection to the X server breaks (the server killed or crashed, the
+  session's end, XWayland stopped), Xlib calls its I/O error handler, whose default (SDL leaves it) calls `exit(1)`:
+  the game's static destructors then ran mid-play without `CGame::Shutdown`. window_sdl2.cpp's `XServerGone` replaces
+  it on SDL's X11 driver: it prints `port: the X server's connection (:N) is gone: the game ends here (exit 1)` and
+  ends the process with `_exit(1)`, no destructors. It runs in SDL's event pump on the main thread, between frames, so
+  it doesn't cut a save, and a save is renamed into place only once whole anyway. On SDL's Wayland driver a lost
+  compositor is SDL's quit event, the normal quit.
 - **An empty save is corrupted** (#4427, pathA): a slot's file with nothing in it (what PC's exe leaves when it saves to a
   full disk: it empties the slot's file first) is listed as corrupted and isn't loaded. PC's `CheckDataNotCorrupt`
   compared the checksum with whatever its fresh work buffer held when no buffer was read, and zeroed memory passed: the
@@ -1331,6 +1449,15 @@ window is away. `include/prerelease/dshow.h` declares the DirectShow subset that
   `$GTASA_DATA` are tried as given before `ResolvePath`. Non-ASCII names (UTF-8: accents, Cyrillic, CJK, emoji),
   spaces, quotes and `%` in the user folder, the data folder and the user tracks' names need nothing: the bytes go
   through as they are.
+- **Matches kept** (#4427, hitchA). A path whose case differs from the disk's is matched one folder at a time, each a
+  directory listing, and the game asks for some of them over and over: with the frame limit off or above 30,
+  `FrameLimitInUse`'s `IsBeatInfoPresent` reads the playing stream's track header twice a frame
+  (`AUDIO\STREAMS\AMBIENCE` and the like, on disk `audio/streams/`: six listings a frame, 57 us), and `CFileMgr::SetDir`
+  goes into `DATA`, `TEXT` or `data\decision\allowed` for each load. `ResolvePath` keeps what each such path (a
+  relative one with the current folder) was found as, and gives it again after one `access()`; a file that's gone is
+  matched again, and a path that wasn't found isn't kept. A path that's on disk as spelled returns before the cache, and
+  a kept match follows the walk's rule for the user's own names (above: a component on disk as spelled first): it's
+  dropped once a component the game spelled otherwise appears as spelled (`Saves` made beside `saves`).
 
 ### Packaging: the data folder can be read-only
 
@@ -1443,6 +1570,24 @@ the menu's `CSettings__SetCurrentVideoMode`), and the selection window (with or 
 number while it is still that size, else the number of that size in the list, else 800x600x32 as on a first start;
 gta_sa.set then gets the new number. With no saved size yet the number is taken as it is, as before. gta_sa.set keeps
 PC's layout: PC itself still reads a port's number in its own list (PC's psSelectDevice takes it as it is).
+
+<a id="scaled-displays"></a>**Scaled displays** (#4427, dpiA). On a Wayland output at 125%, 150% or 200% (GNOME's and
+KDE's fractional scaling), the game draws in the display's pixels, as PC's modes are. The window is made with
+`SDL_WINDOW_ALLOW_HIGHDPI`, as the Metal window always was: the drawable the swap scales the back buffer to (GL's
+default framebuffer, Vulkan's swapchain, Metal's layer, all `PortWindowGetDrawableSize`) is the window's pixels,
+while its size and the mouse stay in SDL's points, which `GameRect` maps to the mode. Under sdl2-compat, SDL 3's
+Wayland driver makes a window's points its pixels (sdl2-compat's default `SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=1`), so
+there nothing changes: the mode list is the display's pixels (1920x1080 at every scale), a full-screen window is the
+output's pixels (1920x1080 at 1.5, 1280x720 logical) and shown 1:1, a windowed 800x600 mode is 800x600 pixels
+(533x400 logical at 1.5, which the compositor then resamples by half a pixel; 400x300 at 2, shown 1:1), and moving
+between outputs of different scales keeps it so. Where SDL leaves the scale to the program (classic SDL 2's Wayland
+driver, or `SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=0`), the window's points are the logical size: before, the drawable
+was those points too, and the compositor stretched it, blurred (a full-screen game at 1.5 drawn into 1280x720, a
+1920x1080 mode included); now the drawable is the output's 1920x1080. X11 (and XWayland) has no per-window scale:
+`Xft.dpi`, `GDK_SCALE` and `QT_SCALE_FACTOR` change nothing, and an XWayland window's scaling is the compositor's.
+macOS (Retina): the window is in points and its Metal layer in pixels (1600x1200 for an 800x600 window); the modes
+are SDL's, which on macOS are the display's sizes in points, so the largest is the desktop's points (1512x982 on a
+3024x1964 panel) and the swap scales it up.
 
 How a unit gets through:
 
@@ -2265,9 +2410,10 @@ ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=san UBSAN_OPTIONS=print_sta
   128-133), float-to-integer conversions out of range, misaligned reads of the sound banks and the script, reads past a
   few arrays. #4427 has the first run's list, sorted into those, the port's own bugs (fixed, #5331) and the system
   libraries' noise. PC's are left as they are.
-- With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needs `detect_odr_violation=0`: tools/prefix-backend.py's
-  renamed copies of the backends' objects each carry AddressSanitizer's module constructor, so the game's globals are
-  registered more than once and reported as defined twice (`nm` has one of each).
+- With the GL ES 2 and Vulkan backends, `ASAN_OPTIONS` needed `detect_odr_violation=0` while tools/prefix-backend.py
+  renamed copies of the backends' objects (each carried AddressSanitizer's module constructor, so the game's globals
+  were registered more than once). The backends are told apart in the source since 2026-12-08 (ide1); not measured
+  again under AddressSanitizer since.
 - The i386 build has 4 GB of address space, and AddressSanitizer's shadow memory and quarantine take a large part of
   it: the GL ES 2 and Vulkan builds on llvmpipe and lavapipe (whose LLVM compiles the shaders in the process) reach
   some 3 GB at once and can run out of memory after a few minutes. Most of that is llvmpipe's threads, one per CPU,
@@ -2500,8 +2646,8 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=30
   `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
   linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
   a private requirement.
-- **The render queue backends** (#4685's symbol prefixes, `tools/prefix-backend.py`) are renamed with
-  `llvm-nm`/`llvm-objcopy` (the shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the
+- **The render queue backends** (#4685's symbol prefixes) were renamed with `llvm-nm`/`llvm-objcopy` by
+  `tools/prefix-backend.py` until 2026-12-08 (ide1; the source prefixes them now, `rq/RQBackendNames.h`), as the
   build machine's `nm` and `objcopy` take only x86 objects: the cross build failed there from #4685 until #4719. The
   sets were linked into one object with `-r` until #4764: LLVM 21.1's lld wrote some of that object's section symbols
   as undefined, and the executable's link failed on symbols with no name from #4749 on. The shell has the

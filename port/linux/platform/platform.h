@@ -117,6 +117,8 @@ bool PortWindowInitialise();
 void PortWindowShutdown();
 // The game's video modes, by width then height as a D3D9 adapter lists them: 640x480 to the desktop's size
 int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes);
+// The desktop's size on the chosen display, the mode a first start takes (#5554); false when it isn't known
+bool PortWindowGetDesktopSize(int *width, int *height);
 // Shows the window in one of them, as the D3D9 device's mode change does (RwEngineSetVideoMode, RwD3D9ChangeVideoMode)
 void PortWindowSetVideoMode(const PortVideoMode &mode);
 // Opens the game's window (hidden until PortWindowShow); returns an opaque handle, PsGlobal's HWND

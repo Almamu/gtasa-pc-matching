@@ -274,7 +274,7 @@ void ES2BindActiveTextures()
     ES2Texture::BindActiveTextures();
 }
 
-RQTexture *RQTexture::Create(RQTextureFormat f, unsigned int w, unsigned int h, bool mips)
+RQTexture *RQTexture::RQ_BACKEND_MEMBER(Create)(RQTextureFormat f, unsigned int w, unsigned int h, bool mips)
 {
     ES2Texture *ret = new ES2Texture(f, w, h, mips);
     renderQueue->QueueCommand(rqInitTexture);
@@ -286,7 +286,7 @@ RQTexture *RQTexture::Create(RQTextureFormat f, unsigned int w, unsigned int h, 
     return ret;
 }
 
-void RQTexture::Delete(RQTexture *toDelete)
+void RQTexture::RQ_BACKEND_MEMBER(Delete)(RQTexture *toDelete)
 {
     for (unsigned int i = 0; i < 4; i++)
     {
@@ -529,7 +529,7 @@ static float curClearDepth = -1.0f;
 static int curClearStencil = -1;
 static ES2RenderTarget *currentTarget;
 
-RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, RQTargetColorType colorType,
+RQRenderTarget *RQRenderTarget::RQ_BACKEND_MEMBER(Create)(unsigned int width, unsigned int height, RQTargetColorType colorType,
                                        RQTargetDepthType depthType)
 {
     ES2RenderTarget *ret = new ES2RenderTarget(width, height, colorType, depthType);
@@ -542,7 +542,7 @@ RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, 
     return ret;
 }
 
-RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, RQTargetColorType colorType,
+RQRenderTarget *RQRenderTarget::RQ_BACKEND_MEMBER(Create)(unsigned int width, unsigned int height, RQTargetColorType colorType,
                                        RQRenderTarget *sharedDepth)
 {
     ES2RenderTarget *ret = new ES2RenderTarget(width, height, colorType, (ES2RenderTarget *)sharedDepth);
@@ -555,7 +555,7 @@ RQRenderTarget *RQRenderTarget::Create(unsigned int width, unsigned int height, 
     return ret;
 }
 
-void RQRenderTarget::Select(RQRenderTarget *toSelect, bool force)
+void RQRenderTarget::RQ_BACKEND_MEMBER(Select)(RQRenderTarget *toSelect, bool force)
 {
     if (selected != toSelect || force)
     {
@@ -588,7 +588,7 @@ void RQRenderTarget::Select(RQRenderTarget *toSelect, bool force)
     }
 }
 
-void RQRenderTarget::Delete(RQRenderTarget *toDelete)
+void RQRenderTarget::RQ_BACKEND_MEMBER(Delete)(RQRenderTarget *toDelete)
 {
     if (selected == toDelete)
     {
@@ -703,7 +703,7 @@ void RQ_Command_rqTargetDelete(char *&qData)
 // copies on the CPU (basprigl.cpp's OpenGLLockAndCopyRasters): the camera read back a row at a time, each row a
 // flush of the queue, then the texture uploaded again, which stalled the game on every frame (#4645). D3D9's copy is
 // the device's, on the GPU: this blits the back buffer into the texture through a framebuffer of the port's
-void RQTexture::CopyFromBackBuffer(RQTexture *toTexture, const int rect[8])
+void RQTexture::RQ_BACKEND_MEMBER(CopyFromBackBuffer)(RQTexture *toTexture, const int rect[8])
 {
     renderQueue->QueueCommand(rqTextureFromBackBuffer);
     {

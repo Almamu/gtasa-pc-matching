@@ -530,16 +530,14 @@ void CProjectileInfo::Update()
                         // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
                         // PC: `GetTimeInMilliseconds() > m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT`, which
                         // goes wrong across the clock's wrap at 2^32 (#4427: the end's test below)
-                        if ((Int32)(CTimer::GetTimeInMilliseconds() -
-                                    (pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)) > 0)
+                        if (CTimer::HasPassed(pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT))
                         {
                             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The
                             // 1 in 10 chance of a choking damage event (1 health each, CWorld::SetPedsChoking) is
                             // drawn every frame, so the gas hurts faster the higher the frame rate: a ped 1.5 m from a
                             // canister lost 25-37 health at 25 fps and died in 8.3 s at 140 fps, 2.8 s uncapped. Here
                             // it's drawn once every 40 ms of the game clock, PC's frame at its 25 fps
-                            if (CTimer::GetTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS !=
-                                    CTimer::GetPreviousTimeInMilliseconds() / PROJECTILE_TEARGAS_FRAME_MS &&
+                            if (CTimer::IsNewStep(PROJECTILE_TEARGAS_FRAME_MS) &&
                                 CGeneral::GetRandomNumberInRange(0, 100) < 10)
                                 CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
                                                        pProj->GetPosition().z, PROJECTILE_TEARGAS_RADIUS,
@@ -590,7 +588,7 @@ void CProjectileInfo::Update()
                 // before it, whose end passed 2^32, went off at once, in the thrower's hand. The time left is now the
                 // signed difference, PC's answer for any end within 24.8 days; 0 is still "no end" (a satchel charge)
                 if (pProjInfo->m_fTimeExpires > 0 &&
-                    (Int32)(CTimer::GetTimeInMilliseconds() - pProjInfo->m_fTimeExpires) > 0)
+                    CTimer::HasPassed(pProjInfo->m_fTimeExpires))
                 {
                     // a satchel charge never goes off by itself: past its time it waits for the detonator, and when the
                     // player has no detonator left its time is cleared, so it's updated as a plain projectile again

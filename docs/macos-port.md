@@ -152,9 +152,9 @@ The renderer (#4680): RWMBR's driver as on Linux, with a third backend for its r
 (`port/linux/renderer/RWMBR/SDK/rq/metal/`, Objective-C++ with ARC), written after `rq/vulkan`: the same commands,
 the same structure (device, shaders, state, buffers, textures), the same GL state mappings.
 
-- **One backend, nothing renamed.** macOS links Metal's set alone (`RQ_SINGLE_BACKEND`): `RQBackend.cpp` leaves out
-  its dispatchers and the set keeps the common names, so `prefix-backend.py` (objcopy, which Xcode lacks for Mach-O)
-  isn't needed. There's no selection window ([Start-up](#start-up)). The driver's other units compile against the Khronos headers
+- **One backend, no prefix.** macOS links Metal's set alone (`RQ_SINGLE_BACKEND`): `RQBackend.cpp` leaves out
+  its dispatchers and the set keeps the common names (no `RQ_BACKEND_PREFIX`, so `rq/RQBackendNames.h` changes
+  nothing and `RQ_BACKEND_MEMBER(Create)` is `Create`). There's no selection window ([Start-up](#start-up)). The driver's other units compile against the Khronos headers
   in `thirdparty/khronos` with no GL library: the one GL call outside `rq/es2`, `DXTTextureSwizzler.cpp`'s upload
   wrapper, is left out (`GTASA_PORT_NO_GL`).
 - **Shaders:** the ES2 builder's GLSL, turned into Vulkan GLSL by `rq/vulkan/RQVKGLSL.cpp` (compiled into the set as it

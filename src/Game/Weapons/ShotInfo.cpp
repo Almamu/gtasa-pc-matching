@@ -129,7 +129,7 @@ void CShotInfo::Update()
         int32 nFlags = pWeaponInfo->GetWeaponFlags();
 
         // PC: `m_fTimeExpires < GetTimeInMilliseconds()`, both as floats (AddShot, #4427)
-        if ((Int32)(CTimer::GetTimeInMillisecondsAsFloat() - pShotInfo->m_fTimeExpires) > 0)
+        if (CTimer::GetTimeDifference(CTimer::GetTimeInMillisecondsAsFloat(), pShotInfo->m_fTimeExpires) > 0)
             pShotInfo->m_bShotActive = false;
 
         if (nFlags & WEAPONINFO_SLOWSDOWN)

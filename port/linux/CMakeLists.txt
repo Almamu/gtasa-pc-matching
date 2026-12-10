@@ -363,8 +363,8 @@ endif()
 if(GLESV2_FOUND OR METAL_FOUND)
   set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
   set(RQ_DIR ${RENDERER_DIR}/RWMBR/SDK/rq)
-  # The render queue's backends (rq/RQBackend.h, #4685): each a set of units written as the only one, whose symbols
-  # tools/prefix-backend.py renames with the set's prefix, so the player picks one at start-up. GL ES 2's is rq/es2
+  # The render queue's backends (rq/RQBackend.h, #4685): each a set of units written as the only one, compiled with
+  # the set's prefix (rq/RQBackendNames.h), so the player picks one at start-up. GL ES 2's is rq/es2
   # (but its shader builder, which every backend shares) and glue/rwmbr_gl.cpp; Vulkan's is rq/vulkan
   file(GLOB RQ_GLES2_SOURCES ${RQ_DIR}/es2/*.cpp)
   list(REMOVE_ITEM RQ_GLES2_SOURCES ${RQ_DIR}/es2/RQES2ShaderBuilder.cpp)
@@ -399,16 +399,10 @@ if(GLESV2_FOUND OR METAL_FOUND)
     set(RQ_BACKEND_LIST " RQ_BACKEND(\"metal\", )")
     set(RQ_BACKEND_OBJECTS $<TARGET_OBJECTS:gtasa_rq_metal>)
   else()
-    # GTASA_PORT_RQ_TEST_BACKEND: GL ES 2's set a second time, as "gles2test": the test of two backends of the same names
-    # in one executable, without Vulkan's libraries
-    option(GTASA_PORT_RQ_TEST_BACKEND "Link a second copy of the GL ES 2 backend, as gles2test (a test)" OFF)
     # name, prefix, description, Vulkan window (0: GL), the sources' list
     set(RQ_BACKENDS "gles2|gles2_|GL ES 2 (rq/es2)|0|RQ_GLES2_SOURCES")
     if(VULKAN_FOUND)
       list(APPEND RQ_BACKENDS "vulkan|vk_|Vulkan (rq/vulkan)|1|RQ_VULKAN_SOURCES")
-    endif()
-    if(GTASA_PORT_RQ_TEST_BACKEND)
-      list(APPEND RQ_BACKENDS "gles2test|gles2test_|GL ES 2's test copy|0|RQ_GLES2_SOURCES")
     endif()
     add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
     target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
@@ -431,26 +425,12 @@ if(GLESV2_FOUND OR METAL_FOUND)
         target_link_libraries(gtasa_rq_${name} PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
       endif()
       target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+      # the names every backend defines are the set's own in the source (rq/RQBackendNames.h, included first)
       target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
-                                 RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
-      # the set's objects renamed one by one into rq/<name>/ (tools/prefix-backend.py), under their own file names
-      set(out_dir ${CMAKE_CURRENT_BINARY_DIR}/rq/${name})
-      set(outs)
-      foreach(source ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
-        get_filename_component(source_name ${source} NAME)
-        list(APPEND outs ${out_dir}/${source_name}${CMAKE_CXX_OUTPUT_EXTENSION})
-      endforeach()
-      add_custom_command(OUTPUT ${outs}
-        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
-                --out-dir ${out_dir} --nm ${CMAKE_NM}
-                --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
-                $<TARGET_OBJECTS:gtasa_rq_${name}>
-        DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
-                $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
-        COMMAND_EXPAND_LISTS VERBATIM)
-      list(APPEND RQ_BACKEND_OBJECTS ${outs})
+                                 RQ_BACKEND_VULKAN_WINDOW=${vulkan_window} RQ_BACKEND_PREFIX=${prefix})
+      target_compile_options(gtasa_rq_${name} PRIVATE -include ${RQ_DIR}/RQBackendNames.h)
+      list(APPEND RQ_BACKEND_OBJECTS $<TARGET_OBJECTS:gtasa_rq_${name}>)
     endforeach()
-    set_source_files_properties(${RQ_BACKEND_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   endif()
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
@@ -633,6 +613,13 @@ enable_testing()
 add_executable(win32_handles_test tests/win32_handles.cpp platform/win32.cpp)
 target_link_libraries(win32_handles_test PRIVATE gtasa_port_flags pthread)
 add_test(NAME win32_handles COMMAND win32_handles_test)
+
+# CTimer's time helpers (#4427, docs/timers.md): each gives what the written-out comparison it replaced gave, across the
+# game clock's 2^31 and 2^32 ms
+add_executable(timer_helpers_test tests/timer_helpers.cpp)
+target_link_libraries(timer_helpers_test PRIVATE gtasa_port_flags)
+target_include_directories(timer_helpers_test PRIVATE ${ROOT}/src/Game)
+add_test(NAME timer_helpers COMMAND timer_helpers_test)
 
 # The skin pipeline's reinstance (#4848): skinmbr.cpp as it is, its calls stubbed in the test, which locks an instanced
 # 4-weight skinned geometry and checks the array drawn after the reinstance holds the same vertex bytes

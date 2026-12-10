@@ -2835,8 +2835,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
                 // hit at 25 fps, 55% at 140. Here the chance is drawn once every 40 ms of the game clock, PC's frame
                 // at its 25 fps: on the other frames the ped doesn't react
                 if ((randNum > fNoAvoidChance ||
-                     CTimer::GetTimeInMilliseconds() / VEHICLE_COLLISION_RESPONSE_ROLL_MS ==
-                         CTimer::GetPreviousTimeInMilliseconds() / VEHICLE_COLLISION_RESPONSE_ROLL_MS) &&
+                     !CTimer::IsNewStep(VEHICLE_COLLISION_RESPONSE_ROLL_MS)) &&
                     pVehicle->m_cHorn <= 0)
                 {
                     m_pTaskEventResponse = NULL;
@@ -2860,8 +2859,7 @@ void CEventHandler::ComputeVehiclePotentialCollisionResponse(CEvent *pEvent, CTa
         // tap got a reaction from 21% of peds at 25 fps, 75% at 140 and all of them uncapped. Here the chance is drawn
         // once every 40 ms of the game clock, PC's frame at its 25 fps
         if (pVehicle->m_cHorn > 0 &&
-            CTimer::GetTimeInMilliseconds() / VEHICLE_COLLISION_RESPONSE_ROLL_MS !=
-                CTimer::GetPreviousTimeInMilliseconds() / VEHICLE_COLLISION_RESPONSE_ROLL_MS &&
+            CTimer::IsNewStep(VEHICLE_COLLISION_RESPONSE_ROLL_MS) &&
             (pExistingEvent == NULL || pExistingEvent->GetEventType() != CEventTypes::EVENT_POTENTIAL_GET_RUN_OVER))
         {
             int r = CGeneral::GetRandomNumberInRange(0, 1000);

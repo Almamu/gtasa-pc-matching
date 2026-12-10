@@ -1165,7 +1165,7 @@ void CHud::DrawMissionTimers()
                 // for HUD_COUNTER_FLASH_FRAMES frames, so for 2 s at 25 fps, 0.35 s at 140 and 0.16 s at 300, where
                 // FLASH_EVERY_N_FRAME's 160 ms blink hardly shows. Here the count goes on once a frame that starts a
                 // new FLASH_FRAME_MS of the game clock, one of PC's 25 fps frames, so at 25 fps nothing changes
-                if (CTimer::GetTimeInMilliseconds() / FLASH_FRAME_MS != CTimer::GetPreviousTimeInMilliseconds() / FLASH_FRAME_MS &&
+                if (CTimer::IsNewStep(FLASH_FRAME_MS) &&
                     ++TimerFlashTimer > HUD_COUNTER_FLASH_FRAMES)
                     TimerFlashTimer = 0;
             }
@@ -1205,7 +1205,7 @@ void CHud::DrawMissionTimers()
                 if (CounterFlashTimer[i] != 0)
                 {
                     // as the timer's flash above (#4956)
-                    if (CTimer::GetTimeInMilliseconds() / FLASH_FRAME_MS != CTimer::GetPreviousTimeInMilliseconds() / FLASH_FRAME_MS &&
+                    if (CTimer::IsNewStep(FLASH_FRAME_MS) &&
                         ++CounterFlashTimer[i] > HUD_COUNTER_FLASH_FRAMES)
                         CounterFlashTimer[i] = 0;
                 }
@@ -1386,7 +1386,8 @@ void CHud::DrawHelpText()
                 CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
                 uint8 nWideScreenOffset = 0;
-                if (TheCamera.m_WideScreenOn && !FrontEndMenuManager.m_PrefsUseWideScreen)
+                // below the cutscene borders, which the Widescreen row no longer leaves out (#5554, Render2dStuff)
+                if (TheCamera.m_WideScreenOn)
                     nWideScreenOffset = HUD_HELP_WIDESCREEN_DROP;
 
                 // 150 is HUD_HELP_BOX_Y_OFFSET, written as an int: the original adds it to the byte offset before the
@@ -1480,8 +1481,10 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
                 else
                     CFont::SetOrientation(FO_LEFT);
 
-                CFont::SetWrapx(CTheScripts::IntroTextLines[loop].ScriptTextWrapX *
-                                HUD_MULT_X);
+                // the scripts' text lays out on a 4:3 screen, kept whole about the middle with the widescreen
+                // setting (#5554, HUD_CENTER_X); PC's places, from the right edge here and the left for the wrap, are
+                // the same when it stretches
+                CFont::SetWrapx(HUD_CENTER_X(CTheScripts::IntroTextLines[loop].ScriptTextWrapX));
                 CFont::SetCentreSize(CTheScripts::IntroTextLines[loop].ScriptTextCentreSize *
                                      HUD_MULT_X);
                 CFont::SetBackground(CTheScripts::IntroTextLines[loop].ScriptTextBackgrnd, false);
@@ -1504,8 +1507,7 @@ void CHud::DrawScriptText(Bool8 bBeforeFade)
                 CMessages::InsertPlayerControlKeysInString(TempString);
 
                 CFont::PrintString(
-                    RsGlobal.screenWidth - (DEFAULT_HUD_WIDTH - CTheScripts::IntroTextLines[loop].ScriptTextAtX) *
-                                               HUD_MULT_X,
+                    HUD_CENTER_X(CTheScripts::IntroTextLines[loop].ScriptTextAtX),
                     RsGlobal.screenHeight - (DEFAULT_HUD_HEIGHT - CTheScripts::IntroTextLines[loop].ScriptTextAtY) *
                                                 HUD_MULT_Y,
                     TempString);
@@ -1547,7 +1549,9 @@ void CHud::DrawSubtitles()
 
             if (FrontEndMenuManager.m_PrefsShowSubtitles || !CCutsceneMgr::IsCutsceneRunning())
             {
-                CFont::SetCentreSize(HUD_RIGHT_X(HUD_SUBTITLE_CUTSCENE_MARGIN));
+                // the 640 x 448 screen's width less the margin: PC's screen width less it when stretched, the 4:3
+                // line length with the widescreen setting (#5554)
+                CFont::SetCentreSize(SCALE_HUD_X(DEFAULT_HUD_WIDTH - HUD_SUBTITLE_CUTSCENE_MARGIN));
                 // the scale spelled out as Android's hud.cpp writes every screen scale (it has no SCALE_HUD_X/SCALE_HUD_Y):
                 // the macros' outer brackets would each add a scheduler node here (#2268)
                 CFont::SetScale(HUD_SUBTITLE_SCALE_X * HUD_MULT_X,
@@ -1564,36 +1568,30 @@ void CHud::DrawSubtitles()
 
             CFont::SetScaleLang(SCALE_HUD_X(HUD_SUBTITLE_SCALE_X), SCALE_HUD_Y(HUD_SUBTITLE_SCALE_Y));
 
+            // the subtitles' box, between HUD_SUBTITLE_LEFT and the right margin of the 640 x 448 screen, less the
+            // padding: with the widescreen setting (#5554) that 4:3 screen is the one about the middle (HUD_CENTER_X),
+            // so the lines keep their length; PC's, from the left and right edges, are the same when it stretches
+            const float boxLeft = HUD_CENTER_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING);
+            const float boxWidth =
+                HUD_CENTER_X(DEFAULT_HUD_WIDTH - HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - boxLeft;
+
             if (CTheScripts::bUseMessageFormatting)
             {
                 CFont::SetCentreSize(CTheScripts::MessageWidth * HUD_MULT_X);
-                CFont::PrintString(CTheScripts::MessageCentre * HUD_MULT_X,
+                CFont::PrintString(HUD_CENTER_X(CTheScripts::MessageCentre),
                                    HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
             }
             else if (bDrawingVitalStats)
             {
                 CFont::SetScaleLang(SCALE_HUD_X(HUD_SUBTITLE_SCALE_X) * HUD_SUBTITLE_VITAL_STATS_SCALE, SCALE_HUD_Y(HUD_SUBTITLE_SCALE_Y));
-                CFont::SetCentreSize(
-                    (HUD_RIGHT_X(HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING))) * HUD_SUBTITLE_VITAL_STATS_SCALE);
-                // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20;
-                // was FAKEMATCH #1766): libGTASA's DrawSubtitles has no vital stats branch, so no
-                // column can exist here. The brackets round the other branch's x keep its sum ahead of
-                // SCALE_HUD_X(HUD_SUBTITLE_VITAL_STATS_SHIFT), as the original adds them; without them cl adds the 40 first
-                // and shares the last fadd with the other branch
-                CFont::PrintString(
-                    ((HUD_RIGHT_X(HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING))) * 0.5f +
-                        (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING))) +
-                        SCALE_HUD_X(HUD_SUBTITLE_VITAL_STATS_SHIFT),
-                    HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
+                CFont::SetCentreSize(boxWidth * HUD_SUBTITLE_VITAL_STATS_SCALE);
+                CFont::PrintString(boxWidth * 0.5f + boxLeft + SCALE_HUD_X(HUD_SUBTITLE_VITAL_STATS_SHIFT),
+                                   HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
             }
             else
             {
-                CFont::SetCentreSize(HUD_RIGHT_X(HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) -
-                                     (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING)));
-                CFont::PrintString(
-                    (HUD_RIGHT_X(HUD_SUBTITLE_RIGHT_MARGIN) - SCALE_HUD_X(HUD_SUBTITLE_PADDING) - (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING))) * 0.5f +
-                        (SCALE_HUD_X(HUD_SUBTITLE_LEFT) + SCALE_HUD_X(HUD_SUBTITLE_PADDING)),
-                    HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
+                CFont::SetCentreSize(boxWidth);
+                CFont::PrintString(boxWidth * 0.5f + boxLeft, HUD_BOTTOM_Y(HUD_SUBTITLE_Y) - SCALE_HUD_Y(2.0f), m_Message);
             }
         }
 
@@ -2647,7 +2645,7 @@ void CHud::DrawPlayerInfo()
 
     if (m_WeaponState != ZONE_OFF)
     {
-        DrawWeaponIcon(pPlayerPed, RsGlobal.screenWidth - (SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN) + RsGlobal.screenWidth * HUD_WEAPON_ICON_SCREEN_PART),
+        DrawWeaponIcon(pPlayerPed, RsGlobal.screenWidth - (SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN) + SCALE_HUD_X(DEFAULT_HUD_WIDTH * HUD_WEAPON_ICON_SCREEN_PART)),
                        SCALE_HUD_Y(HUD_PLAYERINFO_WEAPON_Y), alpha);
         if (CWorld::Players[1].pPed)
             DrawWeaponIcon(CWorld::Players[1].pPed, RsGlobal.screenWidth - (SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN) + HUD_PLAYERINFO_PLAYER2_WEAPON_X_OFFSET),
@@ -2656,11 +2654,11 @@ void CHud::DrawPlayerInfo()
         // Accepted as the original's (PC-only brackets, class B, #3296, maintainer 2026-11-20; was FAKEMATCH #1622).
         // Only the doubled parentheses give the original's order of the sum
         DrawWeaponAmmo(pPlayerPed,
-                       RsGlobal.screenWidth - (((RsGlobal.screenWidth * HUD_WEAPON_ICON_SCREEN_PART)) + SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN)) + (SCALE_HUD_X(HUD_PLAYERINFO_WEAPON_ICON_WIDTH) * 0.5f),
+                       RsGlobal.screenWidth - (SCALE_HUD_X(DEFAULT_HUD_WIDTH * HUD_WEAPON_ICON_SCREEN_PART) + SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN)) + (SCALE_HUD_X(HUD_PLAYERINFO_WEAPON_ICON_WIDTH) * 0.5f),
                        SCALE_HUD_Y(HUD_PLAYERINFO_WEAPON_Y) + SCALE_HUD_Y(HUD_PLAYERINFO_AMMO_Y_OFFSET), alpha);
         if (CWorld::Players[1].pPed)
             DrawWeaponAmmo(CWorld::Players[1].pPed,
-                           RsGlobal.screenWidth - (((RsGlobal.screenWidth * HUD_WEAPON_ICON_SCREEN_PART)) + SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN)) + (SCALE_HUD_X(HUD_PLAYERINFO_WEAPON_ICON_WIDTH) * 0.5f),
+                           RsGlobal.screenWidth - (SCALE_HUD_X(DEFAULT_HUD_WIDTH * HUD_WEAPON_ICON_SCREEN_PART) + SCALE_HUD_X(HUD_PLAYERINFO_RIGHT_MARGIN)) + (SCALE_HUD_X(HUD_PLAYERINFO_WEAPON_ICON_WIDTH) * 0.5f),
                            GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCALE_HUD_Y(HUD_PLAYERINFO_PLAYER2_WEAPON_Y) + SCALE_HUD_Y(HUD_PLAYERINFO_AMMO_Y_OFFSET), 12), alpha);
     }
 }

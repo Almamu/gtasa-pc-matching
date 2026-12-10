@@ -2,12 +2,13 @@
 # check branch protection requires. Every platform the releases have is built (as release.yml builds them, without the
 # packaging):
 #
-# - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055);
-# - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK), with the SPIR-V table from
-#   the spirv job;
+# - the scripts: scm/sources' base still compiles to the 1.0 main.scm and script.img (#5055), and datafiles/sources'
+#   base still is PC 1.0's text data files (tools/data-files.py --check);
+# - Windows x86 and x64: tools/windows.py on a Windows runner (MSVC and the Windows SDK); the spirv job checks that the renderers' committed sources (port/windows/renderer: the dispatcher, the names, the
+#   SPIR-V table) are what tools/windowsrender.py and tools/vkspirv.py write;
 # - Linux: linux-port.yml (i386, x86-64 and aarch64 from the nix shell, i386 headless, i386 and x86-64 from Ubuntu's
 #   packages, each started with no game files and on llvmpipe/lavapipe);
-# - macOS: macos-port.yml (arm64 and x86_64, and the universal .app).
+# - macOS: macos-port.yml (arm64 and x86_64; the universal .app is left to release.yml).
 #
 # It needs no secrets, so a pull request from a fork runs the same as one from a branch here. What's checked out is the
 # pull request merged into main, as that's what would land. A pull request that only changes docs/ builds nothing,
@@ -78,12 +79,19 @@ jobs:
           git submodule update --init scm/compiler scm/sources
           python3 tools/build-scm.py --check | tee "$RUNNER_TEMP/scm.log"
           grep -qx matches "$RUNNER_TEMP/scm.log"
+      - name: The data files' base is PC 1.0's
+        run: |
+          git submodule update --init datafiles/sources
+          python3 tools/data-files.py --check | tee "$RUNNER_TEMP/data.log"
+          grep -qx matches "$RUNNER_TEMP/data.log"
       - name: The tools' groups and the prepared libraries
         run: |
           python3 tools/check-build-tools.py
           python3 tools/libsource.py --check
 
-  # the Vulkan renderer's SPIR-V table for the Windows exes (glslc, which Visual Studio hasn't got)
+  # the Windows exes' renderer sources that are committed rather than made at build time (port/windows/renderer):
+  # what tools/windowsrender.py writes, and the Vulkan renderer's SPIR-V table, tools/vkspirv.py's (glslc, which Visual
+  # Studio hasn't got), so the solution and tools/windows.py need neither
   spirv:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -94,16 +102,18 @@ jobs:
         with:
           persist-credentials: false
       - uses: cachix/install-nix-action@v31
+      - name: The dispatcher, the names, the GL and Vulkan loaders
+        run: python3 tools/windowsrender.py --check
       - name: The SPIR-V table
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/vk_spirv_table.cpp
-          retention-days: 3
+        run: |
+          nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out "$RUNNER_TEMP/vk_spirv_table.cpp"'
+          if ! cmp -s "$RUNNER_TEMP/vk_spirv_table.cpp" port/windows/renderer/vk_spirv_table.cpp; then
+            echo "::error::port/windows/renderer/vk_spirv_table.cpp isn't current: nix-shell nix/ci-shell.nix --run 'python3 tools/vkspirv.py --out port/windows/renderer/vk_spirv_table.cpp'"
+            exit 1
+          fi
 
   windows:
-    needs: [changes, spirv]
+    needs: changes
     if: needs.changes.outputs.build == 'true'
     name: windows (${{ matrix.arch }})
     strategy:
@@ -122,15 +132,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: build/windows-libs/downloads
-          key: windows-libs-${{ hashFiles('tools/windows_libs.py') }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: vk-spirv-table
-          path: ${{ runner.temp }}/spirv
+          key: windows-libs-${{ hashFiles('ide/vs2025/windows-libs.targets') }}
       - name: The exe
         timeout-minutes: 90
-        env:
-          GTASA_VULKAN_SPIRV_TABLE: ${{ runner.temp }}\spirv\vk_spirv_table.cpp
         run: python tools/windows.py --arch ${{ matrix.arch }}
       - name: The exe's imports
         run: |
@@ -157,6 +161,8 @@ jobs:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: ./.github/workflows/macos-port.yml
+    with:
+      universal: false
 
   gates:
     name: gates
@@ -174,9 +180,15 @@ jobs:
           needs = json.loads(os.environ["RESULTS"])
           build = os.environ["BUILD"] == "true"
           bad = [] if needs["changes"]["result"] == "success" else ["changes"]
+          # macOS doesn't block a pull request: GitHub often can't supply a macOS runner ("not acquired by Runner ...
+          # after multiple attempts"), which used to fail every PR's gates. Its result is shown; release.yml still
+          # requires macOS to build.
+          advisory = {"macos"}
           for job, need in needs.items():
               result = need["result"]
-              print(f"{job}: {result}")
+              print(f"{job}: {result}" + (" (advisory, not required)" if job in advisory else ""))
+              if job in advisory:
+                  continue
               if result in ("failure", "cancelled") or (build and result != "success"):
                   bad.append(job)
           if bad:

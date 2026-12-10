@@ -60,6 +60,8 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
     *pScaleY = recipZ * RsGlobal.screenHeight;
 
     *pScaleX *= DEFAULT_FOV / CDraw::GetFOV();
+    // a pixel across is as wide as one down with the widescreen setting's wider view (#5554): PC's stretched 4:3
+    *pScaleX /= CDraw::GetWideScreenScale();
     *pScaleY *= DEFAULT_FOV / CDraw::GetFOV();
 
     return true;

@@ -717,7 +717,9 @@ void Render2dStuff()
 
     CPickups::RenderPickUpText();
 
-    if (TheCamera.m_WideScreenOn && !FrontEndMenuManager.m_PrefsUseWideScreen)
+    // the cutscene borders: PC left them out with its Widescreen row on, whose 16:9 world already looked letterboxed;
+    // the row's Hor+ world (#5554) keeps 4:3's height, so they're drawn either way
+    if (TheCamera.m_WideScreenOn)
     {
         TheCamera.DrawBordersForWideScreen();
     }

@@ -23,6 +23,9 @@
 #endif
 #include <pthread.h>
 
+#if !defined(__APPLE__)
+#include <dlfcn.h>
+#endif
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -427,6 +430,45 @@ bool IsPad(SDL_JoystickID id)
     return false;
 }
 
+#if !defined(__APPLE__)
+// The X server gone (#4427, edgeA): Xlib calls its I/O error handler when the connection to the X server breaks (the
+// server killed or crashed, the session ended, XWayland stopped with the compositor), and its default prints "X
+// connection to :0 broken" and calls exit(1). SDL (SDL 3 under sdl2-compat too) leaves that default in place, so the
+// game's static destructors ran in the middle of play, without CGame::Shutdown to empty what they free first: the null
+// renderer's rasters (#5513), and the collision models' data (CColModel::~CColModel aborting with "free(): invalid
+// size" after a long drive). The game can't go on without its window, and Xlib ends the process when the handler
+// returns, so it ends here at once, with Xlib's exit code and no destructors. Saves are written to a file of their own
+// and renamed over the slot's only when whole (#5504), so one cut short by this leaves the old save. SDL's Wayland
+// driver turns a lost compositor into a quit event instead, the game's normal quit
+int XServerGone(void *display)
+{
+    (void)display;
+    fflush(stdout);
+    const char *name = getenv("DISPLAY");
+    fprintf(stderr, "port: the X server's connection (%s) is gone: the game ends here (exit 1)\n", name ? name : "?");
+    _exit(1);
+}
+
+// XServerGone as Xlib's I/O error handler, when SDL's video driver is X11 (its own libX11, loaded by SDL: the port
+// doesn't link it). Xlib keeps one handler for the process, so it holds for every connection SDL opens
+void CatchXServerLoss()
+{
+    const char *driver = SDL_GetCurrentVideoDriver();
+    if (!driver || strcmp(driver, "x11") != 0)
+        return;
+    void *x11 = dlopen("libX11.so.6", RTLD_LAZY | RTLD_NOLOAD);
+    if (!x11)
+        return;
+    typedef int (*IOErrorHandler)(void *);
+    IOErrorHandler (*setHandler)(IOErrorHandler) = (IOErrorHandler(*)(IOErrorHandler))dlsym(x11, "XSetIOErrorHandler");
+    if (setHandler)
+        setHandler(XServerGone);
+    dlclose(x11);
+}
+#else
+void CatchXServerLoss() {}
+#endif
+
 }  // namespace
 
 bool PortWindowInitialise()
@@ -447,6 +489,7 @@ bool PortWindowInitialise()
     // events, still arrive: the test pads get background events
     if (getenv("GTASA_PORT_TEST_PAD") && *getenv("GTASA_PORT_TEST_PAD"))
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
+    CatchXServerLoss();
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0)
         fprintf(stderr, "SDL_InitSubSystem (pads): %s\n", SDL_GetError());
     eventThread = pthread_self();
@@ -543,6 +586,16 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
     return count;
 }
 
+bool PortWindowGetDesktopSize(int *width, int *height)
+{
+    SDL_DisplayMode desktop;
+    if (SDL_GetDesktopDisplayMode(window ? SDL_GetWindowDisplayIndex(window) : chosenDisplay, &desktop) != 0)
+        return false;
+    *width = desktop.w;
+    *height = desktop.h;
+    return true;
+}
+
 namespace {
 
 // why PortWindowCreate last failed (#4745)
@@ -551,14 +604,21 @@ std::string lastError;
 // the game's window, made for Vulkan or for GL (depthStencil: the GL config with 24-bit depth and 8-bit stencil)
 SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen, bool depthStencil)
 {
-    Uint32 flags = SDL_WINDOW_HIDDEN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    // At the display's pixels on a scaled display (#4427, dpiA): the drawable, which the swap scales the back buffer to
+    // (GL's framebuffer, Vulkan's swapchain, Metal's layer), is the window's size in pixels, while the window's size and
+    // the mouse stay in points, as GameRect maps them. Without it, where SDL leaves the scale to the program (classic
+    // SDL 2's Wayland driver, or SDL 3 under sdl2-compat with SDL_VIDEO_WAYLAND_SCALE_TO_DISPLAY=0), the drawable was
+    // the window's points, which the compositor stretched, blurred: at 1.5 a full-screen game, a 1920x1080 mode
+    // included, was drawn into 1280x720. sdl2-compat's default (SCALE_TO_DISPLAY=1) makes a window's points its pixels
+    // anyway, and X11 has no window scale: there it changes nothing
+    Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     if (vulkanWindow)
         // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
         flags |= SDL_WINDOW_VULKAN;
 #if defined(__APPLE__)
     else if (metalWindow)
         // the Metal backend's (#4680): a Metal view, its layer drawn by the backend; at the display's pixels
-        flags |= SDL_WINDOW_METAL | SDL_WINDOW_ALLOW_HIGHDPI;
+        flags |= SDL_WINDOW_METAL;
 #endif
     else if (!plainWindow) {
         SDL_GL_ResetAttributes();
@@ -583,6 +643,8 @@ SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen
                                         SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
                                         offscreen && desktop.w > width ? desktop.w : width,
                                         offscreen && desktop.h > height ? desktop.h : height, flags);
+    if (made)
+        CatchXServerLoss();  // the GL paths may have changed the video driver (StartGL)
     if (made && offscreen) {
         SDL_SetWindowSize(made, width, height);
         if (getenv("GTASA_PORT_TRACE"))
