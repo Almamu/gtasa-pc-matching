@@ -171,10 +171,6 @@ void CWeapon::Shutdown()
     m_nTimer = 0;
 }
 
-// the flamethrower's, spray can's and extinguisher's shortest interval between shots (Fire and FireAreaEffect, #4956):
-// PC fires them once a frame, and at PC's 25 fps a frame is 40 ms
-#define AREA_WEAPON_SHOT_INTERVAL_MS 40
-
 // PC's differs from Android's where the asm shows it: no haptics, a test for a weapon that's reloading, bUseTimer set
 // again after the shotgun and FireM16_1stPerson, and bWeaponFired set by the detonator and not before the switch (the
 // default case returns whatever its stack slot holds)

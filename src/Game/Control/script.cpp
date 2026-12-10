@@ -3217,6 +3217,12 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         pString = TheText.Get(TextLabel);
         CollectParameters(2);
         CMessages::AddBigMessage(pString, ScriptParams[0], ScriptParams[1] - 1);
+        if (ScriptParams[1] - 1 == BIG_MESSAGE_TITLE)
+        {
+            // the mission's name, as main.scm prints it at a mission's start: Discord Rich Presence's (#5599)
+            void DiscordPresenceMissionTitle(const char *text);  // port/linux/platform/discord_presence.cpp's
+            DiscordPresenceMissionTitle(pString);
+        }
         return 0;
     case COMMAND_PRINT:
         ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);

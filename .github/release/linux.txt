@@ -27,6 +27,11 @@ Display Setup > Advanced has a Vertical Sync row, on by default (the picture nev
 each frame as soon as it's drawn, for the least input latency, and may tear. It applies at once and
 is kept in settings.ini (AllowTearing=1 is off).
 
+Discord Rich Presence: with the Discord app running, your Discord profile shows the mission you're
+on (or free roam, the main menu or paused), where you are (e.g. "Ganton, Los Santos", in the game's
+language) and the time played. It's on by default; Display Setup > Advanced > Discord Presence turns
+it off at once, kept in settings.ini (DiscordPresence=0 is off). Without Discord it does nothing.
+
 Languages: the archive's text folder has all five of PC's (american, french, german, italian and
 spanish .gxt, built from sa_data_files with their fixes and new texts; see data/README-data-files.txt):
 copy it over your game's, and Options > Language then lists every language whose file is there, and the locale (LANG) picks its language at the first start when its file is there (else English).
