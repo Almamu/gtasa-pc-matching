@@ -1,0 +1,4 @@
+# sa_data_files' texts' base: PC 1.0's american.gxt and spanish.gxt as sources (text/<language>/<TABLE>.txt), tagged
+# pc-1.0-text; tools/data-files.py --check holds them to compile, with tools/gxt.py, to its text/originals.sha256.
+# Later commits that change text/ are text fixes or new texts.
+e0b740234e205449c9adba1199e9423d194e95a3
