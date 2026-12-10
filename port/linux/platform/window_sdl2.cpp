@@ -1347,6 +1347,11 @@ PortKeyboardLayout PortWindowKeyboardLayout()
 {
     if (!SDL_WasInit(SDL_INIT_VIDEO))
         return PORT_LAYOUT_UNKNOWN;
+    // SDL's Wayland driver takes the seat's keymap from an event, which it reads only at a pump: InitialiseLanguage
+    // runs before the first, and every key read as SDL's default US layout there, so every keyboard got English's
+    // defaults (#4427, rev3: #5497 on Wayland). One pump takes the keymap in; the events it queues stay for
+    // PortWindowPollEvent. X11's and macOS's keymaps are read at SDL_Init, and read the same either way
+    SDL_PumpEvents();
     SDL_Keycode q = SDL_GetKeyFromScancode(SDL_SCANCODE_Q);
     SDL_Keycode y = SDL_GetKeyFromScancode(SDL_SCANCODE_Y);
     SDL_Keycode minus = SDL_GetKeyFromScancode(SDL_SCANCODE_MINUS);

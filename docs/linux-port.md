@@ -1564,7 +1564,8 @@ layout, so the ports read it from the characters at four of a US keyboard's plac
 Q is French (AZERTY: French, Belgian), Z at Y is German with ß beside 0 (German, Austrian) or Swiss German (' there, ö
 at the semicolon), and Swiss French with é at the semicolon; ñ at the semicolon is Spanish, ò Italian, anything else
 English, as PC's other languages are. Canadian French looks like US English there, where Windows calls it French. The
-headless build, with no keyboard, takes the locale's (#4427).
+headless build, with no keyboard, takes the locale's (#4427). On SDL's Wayland driver the keymap arrives as an event, so the
+layout is read after one pump of the events (#4427, rev3).
 
 Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32-bit Windows release too):
 - `CText::Load` doesn't check that the language's file opened: a `gta_sa.set` saved in French, German or Italian
