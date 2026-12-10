@@ -505,6 +505,11 @@ static void SetVerticalSync(bool8 on)
     WriteRegistryString("AllowTearing", on ? "0" : "1");
 }
 
+// Display Setup > Advanced's "Discord Presence" row (#5599; port/linux/platform/discord_presence.cpp, which keeps
+// it in the registry, the ports' settings.ini, as DiscordPresence)
+bool8 GetDiscordPresence();
+void SetDiscordPresence(bool8 on);
+
 // The Antialiasing setting's levels (docs/linux-port.md#antialiasing, GTA_PORT): PC's, 1 (none) to
 // ANTIALIASING_MAX_LEVEL samples as far as the device has them, shown as PC shows them (OFF, "1" to "3"); then the
 // port's 8 and 16 samples where its renderer has them, shown as "8x" and "16x"; then FXAA, shown as "FXAA": the port's
@@ -623,6 +628,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         break;
     case MENUOPT_ONOFF_VSYNC:
         SetVerticalSync(!GetVerticalSync());  // kept in the registry, not gta_sa.set
+        break;
+    case MENUOPT_ONOFF_DISCORD:
+        SetDiscordPresence(!GetDiscordPresence());  // Discord Rich Presence (#5599), kept in the registry
         break;
     case MENUOPT_ONOFF_MIPMAP:
         if (m_MainMenu)
@@ -743,8 +751,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         {
         case SCR_DISPLAY:
             // Display Setup's Restore Defaults: SetDefaultPreferences resets Advanced's rows with it (the frame
-            // limiter's 30), and the Vertical Sync row to its default, on
+            // limiter's 30), and the Vertical Sync and Discord Presence rows to their default, on
             SetVerticalSync(true);
+            SetDiscordPresence(true);
             break;
         case SCR_DISPLAY_ADVANCED:
             SetFxaaSetting(false);  // the default, off, as the level's

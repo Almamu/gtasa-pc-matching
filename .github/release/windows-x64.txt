@@ -34,6 +34,11 @@ each frame as soon as it's drawn, for the least input latency, and may tear. It 
 every renderer and is kept in the registry (HKCU\Software\Rockstar North Ltd\GTA:San Andreas,
 AllowTearing=1 is off).
 
+Discord Rich Presence: with the Discord app running, your Discord profile shows the mission you're
+on (or free roam, the main menu or paused), where you are (e.g. "Ganton, Los Santos", in the game's
+language) and the time played. It's on by default; Display Setup > Advanced > Discord Presence turns
+it off at once, kept in the registry (DiscordPresence=0 is off). Without Discord it does nothing.
+
 Troubleshooting: a renderer that stops the game while it starts (a crash in its driver) is noticed at
 the next start: a message says so, and that start opens with Direct3D 9, so the device selection
 appears with Direct3D 9 chosen and the crash noted; OK starts the game. GTASA_RENDERER=d3d9, opengl
