@@ -3958,7 +3958,12 @@ CTaskComplexUseSequence::~CTaskComplexUseSequence()
 bool CTaskComplexUseSequence::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     const bool b = m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-    if (b && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed())
+    // PC tests no m_id here: a second killing damage event for the same ped (more shots at the body before the task
+    // goes) came back with m_id already -1 and called ms_taskSequence[-1].DeRegister(), which decremented the word
+    // just before the array (PC's .bss between ms_bIsOpened and ms_taskSequence, c178ec) and could Flush() a sequence
+    // made of whatever lay there. The destructor and CreateNextSubTask test the -1; so does this now (#4427, msnSan)
+    if (b && m_id != -1 && pEvent && pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE &&
+        ((CEventDamage *)pEvent)->HasKilledPed())
     {
         CTaskSequences::ms_taskSequence[m_id].DeRegister();
         m_id = -1;
