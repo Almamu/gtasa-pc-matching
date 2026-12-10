@@ -44,6 +44,10 @@ upstream. Its changes reach sa_modern as merges ([below](#upstream-merges)).
   - motion and timing (a camera, a car, an animation, a frame-rate fix) get a short video or a frame grid of the whole
     sequence, not a single frame; for a change with no picture (a crash, a hang), a labelled card or log excerpt of
     the before, then the after;
+  - **the `evidence` check requires it:** a pull request that changes code fails it unless its description embeds the
+    images or the video, or, when nothing a player can see or feel changes (a crash guard, an uninitialised read with
+    no visible effect, a build or tool change), has a line `No visible change: <why>`. The pull request template has
+    the section; editing the description re-runs the check;
   - host them in the wiki repository (`git@github.com:Almamu/sa_modern.wiki.git`, `images/<issue number>/...`, pushed
     to its `master`) and embed them with
     `https://raw.githubusercontent.com/wiki/Almamu/sa_modern/images/<issue number>/<file>` (GitHub's API can't attach
