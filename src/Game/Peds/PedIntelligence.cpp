@@ -2082,7 +2082,13 @@ CPedIntelligence::CPedIntelligence(CPed *pPed)
       m_iHighestPriorityEventType(CEventTypes::EVENT_NONE),
       m_iHighestPriorityEventPriority(0),
       m_iStaticCounter(0),
-      m_iNumFramesWithoutCollision(0)
+      m_iNumFramesWithoutCollision(0),
+      // A fix of PC's own (#4427, msanA): PC left it as the pool slot held it. A ped's first collision while walking
+      // doesn't store its place (that needs more than ms_iNumCollisionFramesTolerance frames without one first), so
+      // ProcessStaticCounter then measured the ped against the place the slot's previous ped last stored (0,0,0 in a
+      // slot never used). Near that place, the ped's static counter started a step early instead of storing its own
+      // place first. It starts at 0,0,0, a new slot's value
+      m_vPedPositionAtFirstCollision(0.0f, 0.0f, 0.0f)
 {
     if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10)
     {

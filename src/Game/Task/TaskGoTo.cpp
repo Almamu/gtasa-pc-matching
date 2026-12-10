@@ -1388,6 +1388,11 @@ CTaskComplexFollowNodeRoute::CTaskComplexFollowNodeRoute(const int iMoveState, c
 {
     if (m_bUseBlending)
     {
+        // A fix of PC's own (#4427, msanA): PC set the two other blending flags here but not m_bWillSlowDown, which
+        // only CalcGoToTaskType sets (for a go-to-point subtask). So ControlSubTask read the task pool slot's old bit
+        // while the first subtask was another (leaving a car, a stand-still): set, the ped worked out a slow-down blend
+        // and could switch to a slowed go-to-point-fine before its route started. It starts unset, as its siblings
+        m_bWillSlowDown = false;
         m_bSlowingDown = false;
         m_bSpeedingUp = false;
         m_SpeedDecreaseDistance = 0.0f;
