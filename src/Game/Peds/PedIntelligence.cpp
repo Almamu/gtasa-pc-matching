@@ -1147,15 +1147,22 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcqu
                             bHasEventResponseTask = true;
                         else
                         {
-                            // original bug: only four of the five entries are filled and five are passed, so
-                            // HasResponse also reads the uninitialised fifth one.
-                            int acquaintanceEvents[MAX_NUM_ACQUAINTANCE_TYPES];
+                            // A fix of PC's own (#4427, fixA): PC's array had room for MAX_NUM_ACQUAINTANCE_TYPES (5)
+                            // and passed all five, but only these four are filled (like isn't asked). When none of
+                            // the four had a response, HasResponse read the fifth from the stack as an event type and
+                            // indexed m_eventIndices with it. With the game's own decision files that never happens
+                            // (an empty choice, -1, counts as a response: CDecision::HasResponse), but it did for a
+                            // decision maker with no response to any of the four (a changed .ped file). The four
+                            // filled are passed now, PC's answer wherever the fifth wasn't read
+                            const int numAcquaintanceEvents = 4;
+                            int acquaintanceEvents[numAcquaintanceEvents];
                             acquaintanceEvents[0] = CEventTypes::EVENT_ACQUAINTANCE_PED_HATE;
                             acquaintanceEvents[1] = CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE;
                             acquaintanceEvents[2] = CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT;
                             acquaintanceEvents[3] = CEventTypes::EVENT_ACQUAINTANCE_PED_IGNORE;
                             if ((CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pOtherPed)) ||
-                                CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents, MAX_NUM_ACQUAINTANCE_TYPES))
+                                CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents,
+                                                                                          numAcquaintanceEvents))
                                 bHasEventResponseTask = true;
                         }
 
