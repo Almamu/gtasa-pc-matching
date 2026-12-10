@@ -49,29 +49,12 @@ void CameraSize(RwCamera *camera, RwRect *rect, RwReal viewWindow, RwReal aspect
             raster->height = zRaster->height = rect->h;
         }
 
-        if (CDraw::IsWideScreen())
-        {
-            // the widescreen setting (#5554): the vertical extent is 4:3's (viewWindow is the half width of a 4:3
-            // view, aspectRatio CDraw's 4:3), the horizontal one the screen's, so the pixels stay square (Hor+). PC
-            // stretched a full-screen mode's 4:3 view over the screen, and a window's lost height instead (Vert-)
-            vw.y = viewWindow / aspectRatio;
-            vw.x = vw.y * rect->w / rect->h;
-        }
-        else if (videoMode.flags & rwVIDEOMODEEXCLUSIVE)
-        {
-            vw.x = viewWindow;
-            vw.y = viewWindow / aspectRatio;
-        }
-        else if (rect->w > rect->h)
-        {
-            vw.x = viewWindow;
-            vw.y = viewWindow * rect->h / rect->w;
-        }
-        else
-        {
-            vw.x = viewWindow * rect->w / rect->h;
-            vw.y = viewWindow;
-        }
+        // widescreen (#5554, always on): the vertical extent is 4:3's (viewWindow is the half width of a 4:3 view,
+        // aspectRatio CDraw's 4:3), the horizontal one the screen's, so the pixels stay square (Hor+). PC stretched a
+        // full-screen mode's 4:3 view over the screen (vw.x = viewWindow, vw.y = viewWindow / aspectRatio), and gave a
+        // window its own aspect at viewWindow's width (Vert-)
+        vw.y = viewWindow / aspectRatio;
+        vw.x = vw.y * rect->w / rect->h;
 
         RwCameraSetViewWindow(camera, &vw);
 

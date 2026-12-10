@@ -234,6 +234,7 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char *)&Check1, sizeof(Check1));
         CFileMgr::Write(fid, (char *)&m_PrefsLOD, sizeof(m_PrefsLOD));
         CFileMgr::Write(fid, (char *)&m_PrefsShowSubtitles, sizeof(m_PrefsShowSubtitles));
+        // PC's Widescreen row: kept in the file, as PC's format has it, and ignored (#5554: widescreen is always on)
         CFileMgr::Write(fid, (char *)&m_PrefsUseWideScreen, sizeof(m_PrefsUseWideScreen));
         CFileMgr::Write(fid, (char *)&m_PrefsFrameLimiter, sizeof(m_PrefsFrameLimiter));
         CFileMgr::Write(fid, (char *)&m_PrefsResolution, sizeof(m_PrefsResolution));
@@ -2462,6 +2463,12 @@ void CMenuManager::UserInput()
 
     MousePosX = WinMousePosX;
     MousePosY = WinMousePosY;
+
+    // the 4:3 front end in the middle (#5554, drawMenu): the pointer's place on PC's stretched
+    // screen the menus are laid out on
+    if (CDraw::GetWideScreenScale() > 1.0f)
+        MousePosX = (Int32)((WinMousePosX - RsGlobal.screenWidth * (1.0f - 1.0f / CDraw::GetWideScreenScale()) * 0.5f) *
+                            CDraw::GetWideScreenScale());
 
     if (MousePosX < 0)
         MousePosX = 0;

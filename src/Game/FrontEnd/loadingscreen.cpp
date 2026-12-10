@@ -123,7 +123,7 @@ void CLoadingScreen::RenderSplash()
 
     RwRenderStateSet(rwRENDERSTATETEXTUREADDRESS, (void *)rwTEXTUREADDRESSCLAMP);
 
-    // The widescreen setting (#5554): the splashes are 4:3 art, drawn 4:3 in the middle with black at the sides
+    // Widescreen (#5554): the splashes are 4:3 art, drawn 4:3 in the middle with black at the sides
     // (pillarboxed) instead of stretched; the fades from and to black still cover the screen. SplashRect is the art's
     CRect SplashRect = ScreenRect;
     if (HudWideScreenScale() > 1.0f)
@@ -297,7 +297,7 @@ void CLoadingScreen::RenderLoadingBar()
     BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
     BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
 
-    // on the splash's art, which the widescreen setting draws 4:3 in the middle (#5554, RenderSplash)
+    // on the splash's art, which is drawn 4:3 in the middle (#5554, RenderSplash)
     float barXPos = HUD_CENTER_X(LOADING_BAR_X);
     float barYPos =
         RsGlobal.screenHeight - LOADING_BAR_TOP_FROM_BOTTOM * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));

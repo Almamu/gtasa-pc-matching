@@ -1306,6 +1306,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
   right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
   buttons, its first hat as the POV.
+- **Start opens the pause menu** (#5547, every build): PC opens and closes the menu only on the keyboard's Escape;
+  `CMenuManager::SwitchMenuOnAndOff` takes pad 0's JOY12 (Start) just pressed as Escape too, unless the player bound
+  an action to JOY12 in the controls menu.
 - **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
   only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
   Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the

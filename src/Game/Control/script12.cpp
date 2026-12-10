@@ -661,7 +661,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 
             int32 orientation = ScriptParams[6];
 
-            NewX = HUD_CENTER_X(NewX);  // about the middle with the widescreen setting (#5554)
+            NewX = HUD_CENTER_X(NewX);  // about the middle on a wide screen (#5554)
             column_size = column_size * HUD_MULT_X;
             NewY = NewY * HUD_MULT_Y;
 
@@ -1534,7 +1534,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
 
             int32 nSwirl = ScriptParams[0];
 
-            // the scripts' screen is a 4:3 one about the middle with the widescreen setting (#5554)
+            // the scripts' screen is a 4:3 one about the middle on a wide screen (#5554)
             fPosXTop = HUD_CENTER_EDGE_X(fPosXTop);
             fPosXBottom = HUD_CENTER_EDGE_X(fPosXBottom);
             fPosYTop = fPosYTop * HUD_MULT_Y;
@@ -1994,7 +1994,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         Bool bInput = ScriptParams[4];
         Bool bBorder = ScriptParams[5];
         int32 orientation = ScriptParams[6];
-        NewX = HUD_CENTER_X(NewX);  // about the middle with the widescreen setting (#5554)
+        NewX = HUD_CENTER_X(NewX);  // about the middle on a wide screen (#5554)
         // Android scales it by the screen's height here
         column_size = column_size * HUD_MULT_X;
         NewY = NewY * HUD_MULT_Y;

@@ -2391,11 +2391,9 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
     CVector vecTest;
     // the half first, as AvoidTheGeometry's: rows 5804:34/35 and 5831:48/49
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(FOV));
-    if (FrontEndMenuManager.m_PrefsUseWideScreen)
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
-    else
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV;
-    fTanFOV *= CDraw::GetWideScreenScale();  // the widescreen setting's wider near plane (#5554)
+    // PC tested its Widescreen row here with the same arms; the row is gone (#5554), and the Hor+ view's near plane is
+    // wider
+    fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fTweakFOV * CDraw::GetWideScreenScale();
 
     float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
     float fNearClipWidth = fNearClip * fTanFOV;
@@ -4599,7 +4597,7 @@ bool bForceOldWaft = false;
 bool bAvoidTest1 = false;
 
 // PC has no else for TempAlpha (its 0 stays in memory), passes the camera's forward vector to GetATanOfXY rather than
-// storing it, reads the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio does, #391),
+// storing it, read the widescreen setting in an if whose arms are the same (as CDraw::CalculateAspectRatio did, #391),
 // multiplies the aspect ratio before fAvoidTweakFOV, and sets AvoidTheWallTargetFraction to 0 before the test and to 1
 // after the normal's flip.
 void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTargetPos, CVector &ResultantCameraPos,
@@ -4675,11 +4673,9 @@ void CCamera::AvoidTheGeometry(const CVector &TheCamPos, const CVector &TheTarge
     // libGTASA's row 8873 has the conversion at 35 and the half's multiply at 34, the `*` just left of the macro: the
     // half comes first, as an r15c splice of `0.5f*DEGTORAD(fFOV)` gives (37/38; DEGTORAD(fFOV) * 0.5f gives 33/48)
     float fTanFOV = CMaths::Tan(0.5f * DEGTORAD(fFOV));
-    if (FrontEndMenuManager.m_PrefsUseWideScreen)
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
-    else
-        fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV;
-    fTanFOV *= CDraw::GetWideScreenScale();  // the widescreen setting's wider near plane (#5554)
+    // PC tested its Widescreen row here with the same arms; the row is gone (#5554), and the Hor+ view's near plane is
+    // wider
+    fTanFOV = fTanFOV * CDraw::GetAspectRatio() * fAvoidTweakFOV * CDraw::GetWideScreenScale();
 
     float fNearClip = RwCameraGetNearClipPlane(Scene.camera);
     float fNearClipWidth = fNearClip * fTanFOV;
@@ -4931,7 +4927,7 @@ bool CCamera::Find3rdPersonCamTargetVector(float fRange, CVector vecGunMuzzle, C
 
     fScreenAngle = DEGTORAD(Cams[ActiveCam].FOV * 0.5f);
     fScreenPosMult = (m_f3rdPersonCHairMultX - 0.5f) * 2.0f;
-    // the crosshair's place across the screen, whose half width is 4:3's times the widescreen setting's scale (#5554)
+    // the crosshair's place across the screen, whose half width is 4:3's times the Hor+ scale (#5554)
     float fRightMult = CMaths::Tan(fScreenAngle) * fScreenPosMult * CDraw::GetWideScreenScale();
 
     fScreenPosMult = (0.5f - m_f3rdPersonCHairMultY) * 2.0f;
@@ -5278,7 +5274,7 @@ void CCamera::DealWithMirrorBeforeConstructRenderList(bool bMirrorActive, CVecto
 void CCamera::CalculateFrustumPlanes(bool bMirrored)
 {
     float fov = CDraw::GetFOV() * (3.1415f / 180.0f) * 0.5f;
-    // the widescreen setting's wider horizontal view (#5554); PC's top and bottom planes take the same angle
+    // the Hor+ view's wider horizontal extent (#5554); PC's top and bottom planes take the same angle
     if (CDraw::GetWideScreenScale() != 1.0f)
         fov = CMaths::ATan(CMaths::Tan(fov) * CDraw::GetWideScreenScale());
     float fCos = CMaths::Cos(fov);
