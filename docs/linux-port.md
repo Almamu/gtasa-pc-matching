@@ -1325,7 +1325,8 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
-  vsync), the start's other fades and the loading screens draw with none. A Wayland compositor pings its clients
+  vsync; gone since #5539, and the title around the first load now reads its messages), the start's other fades and
+  the loading screens draw with none. A Wayland compositor pings its clients
   (`xdg_wm_base.ping`; Hyprland and GNOME every few seconds) and calls one that doesn't answer for a few seconds not
   responding, as did the user's Hyprland after the selection window. The port reads the window system's events
   (`SDL_PumpEvents`, `PortWindowKeepAlive`) from the main thread when none were read for 100 ms, at each present
@@ -1362,9 +1363,20 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 
 osw.cpp's movie player runs as it is in `osw_linux.cpp` (#4462): `CreateVideoPlayer` builds a DirectShow filter graph
 for `movies\Logo.mpg`, then `movies\GTAtitles.mpg` (`GTAtitlesGER.mpg` for French and German), WinMain's
-`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a key, Return, space, Alt, Tab, a click or a pad button as PC's do,
-`videoPlayerEvent` moves on at the graph's `EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the
-window is away. `include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
+`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a pad button, a left click, Return, space, Alt or Tab as PC's do (and, since
+#5539, on any key or mouse button: `CPad::StartUpSkipJustDown`), `videoPlayerEvent` moves on at the graph's
+`EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the window is away.
+
+<a id="skip-intro"></a>**The start-up logos are gone, and the start-up screens skip** (#5539, a player's request
+and Almamu's ruling; every platform): PC's start showed two legal screens before the movies, loadscs.txd's EAX and
+Nvidia titles (301 frames each, about 5 s at 60 Hz, with no skip). This build has no EAX or Nvidia code, so they're
+gone: `GS_START_UP` goes straight to the movies. The movies and the title's hold after the first load skip on any key,
+mouse button or pad button. settings.ini's `[GTA:San Andreas]` `SkipIntro=1` (the Windows builds' registry value
+`SkipIntro`, a string or a DWORD) skips them all: `GS_START_UP` goes straight to `GS_INIT_ONCE`, the first load. No
+key, `0` or anything but `1` shows them, and a user folder (or registry) without the key gets `SkipIntro=0` written at
+the start. The loads and the first start's display choice are unchanged.
+
+`include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
 `IMediaControl`, `IMediaEventEx`, `IVideoWindow`), and `movie/dshow_ffmpeg.cpp` implements it on FFmpeg
 (libavformat, libavcodec, libswscale, libswresample: the system's, `GTASA_PORT_MOVIES`):
 

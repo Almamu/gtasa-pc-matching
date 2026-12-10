@@ -4049,17 +4049,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                 switch (gGameState)
                 {
                 case GS_START_UP:
-                    CLoadingScreen::LoadSplashes(true, false);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    CLoadingScreen::LoadSplashes(true, true);
-                    CLoadingScreen::Init(true, true);
-                    CLoadingScreen::DoPCTitleFadeIn();
-                    CLoadingScreen::DoPCTitleFadeOut();
-                    CLoadingScreen::Shutdown(false);
-                    gGameState = GS_INIT_LOGO_MPEG;
+                    // #5539: PC showed two legal screens here first, loadscs.txd's EAX and Nvidia titles (301 frames
+                    // each, about 5 s at 60 Hz, with no skip). This build has neither EAX nor Nvidia code, so they're
+                    // gone and the start goes straight to the movies. SkipIntro=1 (CLoadingScreen::SkipIntroSetting)
+                    // goes straight to the first load instead, with no movie; the movies and the title after the load
+                    // also skip on a key, a mouse button or a pad button (CPad::StartUpSkipJustDown,
+                    // CLoadingScreen::TitleSkipped)
+                    gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                     break;
 
                 case GS_INIT_LOGO_MPEG:
@@ -4071,32 +4067,14 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     gGameState = GS_LOGO_MPEG;
                     break;
 
-                // One copy of the skip test per state, which cross-jumping merges into the one block both table
-                // entries point at. With one body under both labels cl puts `add esp, 4` ahead of `mov ecx, eax` after
-                // the first GetPad(0) (5 bytes), and splitting the || chain leaves the same 5. (fmb, 2026-11-20) Was
-                // FAKEMATCH #2252, now a note: PC-only code with no row anywhere, two copies are plain C (a macro
-                // shared by both states would be the same text), and every other plain form measured differs, so it's
-                // taken as PC's own source
+                // #5539: PC had a copy of its skip test in each movie state (a pad button or any pad input, a left
+                // click, Return, space, Alt or Tab). It's CPad::StartUpSkipJustDown's first line now, where any other
+                // key or mouse button skips too
                 case GS_LOGO_MPEG:
-                    CPad::UpdatePads();
-
-                    if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
-                        CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                        CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
-                    {
-                        gGameState++;
-                    }
-
-                    break;
-
                 case GS_INTRO_MPEG:
                     CPad::UpdatePads();
 
-                    if (dontCreateVideoPlayer || ControlsManager.GetJoyButtonJustDown() ||
-                        CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                        CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                        CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
+                    if (dontCreateVideoPlayer || CPad::StartUpSkipJustDown())
                     {
                         gGameState++;
                     }
@@ -4135,7 +4113,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                     ReleaseVideoPlayer();
 
-                    CLoadingScreen::Init(true, false);
+                    CLoadingScreen::Init(true);
                     CLoadingScreen::DoPCTitleFadeIn();
 
                     if (!CGame::InitialiseEssentialsAfterRW())

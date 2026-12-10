@@ -1974,17 +1974,8 @@ int main(int argc, char **argv)
                 fprintf(stderr, "game state %u\n", (unsigned)(lastState = gGameState));
             switch (gGameState) {
             case GS_START_UP:
-                CLoadingScreen::LoadSplashes(true, false);
-                CLoadingScreen::Init(true, true);
-                CLoadingScreen::DoPCTitleFadeIn();
-                CLoadingScreen::DoPCTitleFadeOut();
-                CLoadingScreen::Shutdown(false);
-                CLoadingScreen::LoadSplashes(true, true);
-                CLoadingScreen::Init(true, true);
-                CLoadingScreen::DoPCTitleFadeIn();
-                CLoadingScreen::DoPCTitleFadeOut();
-                CLoadingScreen::Shutdown(false);
-                gGameState = GS_INIT_LOGO_MPEG;
+                // #5539: osw.cpp's start, with no EAX or Nvidia title: the movies, or with SkipIntro=1 the first load
+                gGameState = CLoadingScreen::SkipIntroSetting() ? GS_INIT_ONCE : GS_INIT_LOGO_MPEG;
                 break;
             case GS_INIT_LOGO_MPEG:
                 if (!dontCreateVideoPlayer)
@@ -1995,28 +1986,14 @@ int main(int argc, char **argv)
                 gGameState = GS_LOGO_MPEG;
                 break;
 
-            // osw.cpp's skip test, one copy per state as there. The port's addition: a movie whose graph couldn't
-            // be made (no file, no decoder, the null build's DirectShow) is skipped; osw.cpp waits for a key there
+            // osw.cpp's skip test (#5539: any key, mouse button or pad button). The port's addition: a movie whose
+            // graph couldn't be made (no file, no decoder, the null build's DirectShow) is skipped; osw.cpp waits for
+            // a key there
             case GS_LOGO_MPEG:
-                CPad::UpdatePads();
-
-                if (dontCreateVideoPlayer || !mediaControl || ControlsManager.GetJoyButtonJustDown() ||
-                    CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                    CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                    CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
-                {
-                    gGameState++;
-                }
-
-                break;
-
             case GS_INTRO_MPEG:
                 CPad::UpdatePads();
 
-                if (dontCreateVideoPlayer || !mediaControl || ControlsManager.GetJoyButtonJustDown() ||
-                    CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-                    CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-                    CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
+                if (dontCreateVideoPlayer || !mediaControl || CPad::StartUpSkipJustDown())
                 {
                     gGameState++;
                 }
@@ -2054,7 +2031,7 @@ int main(int argc, char **argv)
 
                 ReleaseVideoPlayer();
 
-                CLoadingScreen::Init(true, false);
+                CLoadingScreen::Init(true);
                 CLoadingScreen::DoPCTitleFadeIn();
                 if (!CGame::InitialiseEssentialsAfterRW())
                     RsGlobal.quit = TRUE;
