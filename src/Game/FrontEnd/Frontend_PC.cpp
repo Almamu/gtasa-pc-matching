@@ -981,8 +981,9 @@ void CMenuManager::ProcessMissionPackNewGame()
             char tempname;
             uint8 count = 0;
 
-            // original bug: a uint8 counter, so a file over 255 bytes never ends the loop
-            for (uint8 c = 0; c < ends; c++)
+            // A fix of PC's own bug (#4427): PC's counter was a uint8, so a file over 255 bytes never ended the loop
+            // (the game hung on "New Game" with such a pack). The pack names and ids are read as before
+            for (int32 c = 0; c < ends; c++)
             {
                 CFileMgr::Read(fid, &tempname, 1);
 
