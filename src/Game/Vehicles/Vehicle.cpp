@@ -2343,6 +2343,13 @@ bool CVehicle::CanPedStepOutCar(bool bIgnoreSpeedCheck) const
     return true;
 }
 
+// the turn and move speed a plane, a heli or an upturned car keeps a time step while a ped waits to jump out (#4956):
+// PC's 0.9 a 25 fps frame, its root
+#define JUMP_OUT_SPEED_KEEP_PER_TIME_STEP 0.9486833f
+// the time step whose gravity (times 10) the move speed is damped down to before it's slowed linearly (#4956): PC's
+// 25 fps frame in time steps; PC took the frame's own
+#define JUMP_OUT_DAMP_TIME_STEP 2.0f
+
 // PC's has no damping on the bike's or the ordinary car's way out (Android slows them down by 0.9 before saying no)
 bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
 {
@@ -2370,12 +2377,19 @@ bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
             {
                 if (!CanPedStepOutCar(false))
                 {
-                    ((CVehicle *)this)->m_vecTurnSpeed *= 0.9f;
+                    // A fix of PC's own frame-rate dependence (#4956, the wiki's Fixes page). Each ped waiting to get
+                    // out (the player holding the exit key, CTaskSimpleCarWaitToSlowDown) calls this once a frame, and
+                    // PC took 0.9 off the turn and move speed a call, down to a speed of 10 frames' gravity: a taxiing
+                    // Dodo at 10 m/s stopped in 1.69 m and 0.33 s at 25 fps, and 0.30 m and 0.01-0.09 s from 300 fps
+                    // on. The damping is now 0.9 per 25 fps frame of time step and the threshold 10 of 25 fps's frames
+                    // of gravity, so at 25 fps nothing changes
+                    const float fDamp = CMaths::Pow(JUMP_OUT_SPEED_KEEP_PER_TIME_STEP, CTimer::GetTimeStep());
+                    ((CVehicle *)this)->m_vecTurnSpeed *= fDamp;
                     float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
-                    if (0.01f * fTempVelMagSqr >
-                        PHYSICAL_GRAVITY * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * CTimer::GetTimeStep())
+                    if (0.01f * fTempVelMagSqr > PHYSICAL_GRAVITY * PHYSICAL_GRAVITY * JUMP_OUT_DAMP_TIME_STEP *
+                                                     JUMP_OUT_DAMP_TIME_STEP)
                     {
-                        ((CVehicle *)this)->m_vecMoveSpeed *= 0.9f;
+                        ((CVehicle *)this)->m_vecMoveSpeed *= fDamp;
                         return false;
                     }
                     float fTempVelMag = CMaths::Sqrt(fTempVelMagSqr);
