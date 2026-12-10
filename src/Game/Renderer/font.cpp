@@ -1389,6 +1389,16 @@ uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
     return Character;
 }
 
+const CFontDetails &CFont::GetDetails()
+{
+    return Details;
+}
+
+void CFont::SetDetails(const CFontDetails &NewDetails)
+{
+    Details = NewDetails;
+}
+
 void RenderFontBuffer()
 {
     CFont::RenderFontBuffer();
