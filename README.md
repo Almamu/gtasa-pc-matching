@@ -127,6 +127,11 @@ Windows.
 - The menu's Vertical Sync (Display Setup, Advanced; on by default) waits for the display's refresh, so the picture
   never tears; off, frames are shown as soon as they're drawn, for the least input latency, and may tear. It applies
   at once, and is kept in `settings.ini` as `AllowTearing` (the Windows exes: the registry).
+- **Discord Rich Presence** (on by default; Linux, macOS and Windows): with the Discord app running, your Discord
+  profile shows the mission you're on (or free roam, the main menu or paused), where you are ("Ganton, Los Santos",
+  in the game's language) and the time played. Display Setup, Advanced, Discord Presence turns it off, kept in
+  `settings.ini` as `DiscordPresence` (`0` off; the Windows exes: the registry). Without Discord it does nothing
+  ([docs/linux-port.md#discord-rich-presence](docs/linux-port.md#discord-rich-presence)).
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 

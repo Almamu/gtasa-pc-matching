@@ -1062,6 +1062,9 @@ void Idle(void *param)
     DoRWStuffEndOfFrame();
 }
 
+void DiscordPresenceProcess();  // port/linux/platform/discord_presence.cpp's: Discord Rich Presence (#5599)
+void DiscordPresenceShutdown();
+
 RsEventStatus AppEventHandler(RsEvent event, void *param)
 {
     switch (event)
@@ -1088,6 +1091,7 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
         return rsEVENTPROCESSED;
 
     case rsTERMINATE:
+        DiscordPresenceShutdown();  // the activity cleared from the player's Discord profile
         CGame::FinalShutdown();
         return rsEVENTPROCESSED;
 
@@ -1099,10 +1103,12 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
         return rsEVENTPROCESSED;
 
     case rsIDLE:
+        DiscordPresenceProcess();
         Idle(param);
         return rsEVENTPROCESSED;
 
     case rsFRONTENDIDLE:
+        DiscordPresenceProcess();
         FrontendIdle();
         return rsEVENTPROCESSED;
 

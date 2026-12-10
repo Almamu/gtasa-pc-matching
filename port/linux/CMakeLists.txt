@@ -506,7 +506,7 @@ endif()
 
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
-    ${RENDER_SOURCE})
+    ${RENDER_SOURCE} platform/discord_presence.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
     platform/diagnostics.cpp platform/hang_watchdog.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})

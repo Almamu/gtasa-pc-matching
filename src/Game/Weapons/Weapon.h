@@ -53,6 +53,10 @@ enum eWeaponState
 #define SNIPER_BULLET_SPEED 16.0f  // real name unknown
 // the camera photographs peds and objects within this of it
 #define PHOTOGRAPH_RANGE 125.0f  // real name unknown
+// the flamethrower's, spray can's and extinguisher's shortest interval between shots (CWeapon::Fire and FireAreaEffect,
+// #4956): PC fires them once a frame, and at PC's 25 fps a frame is 40 ms. CShotInfo::Update's extinguisher shot puts
+// out a whole interval's water (#4956, ext1)
+#define AREA_WEAPON_SHOT_INTERVAL_MS 40
 // a drive-by's time between shots, in milliseconds
 #define DRIVEBY_FIRE_TIME 70  // real name unknown
 // CVehicle's fixed machine guns: the rounds in a clip, the reload and the time between shots in milliseconds, and each
