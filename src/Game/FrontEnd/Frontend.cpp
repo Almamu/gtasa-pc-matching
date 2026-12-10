@@ -1051,6 +1051,15 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
             }
+            case MENUOPT_ONOFF_VSYNC:
+            {
+                bool8 GetVerticalSync();  // Frontend_PC.cpp's: Display Setup's Vertical Sync row
+                if (GetVerticalSync())
+                    pExtraString = TheText.Get("FEM_ON");
+                else
+                    pExtraString = TheText.Get("FEM_OFF");
+                break;
+            }
             case MENUOPT_ONOFF_MIPMAP:
                 if (m_PrefsMipMap)
                     pExtraString = TheText.Get("FEM_ON");

@@ -112,6 +112,9 @@ Windows.
   (uncapped), with every frame evenly spaced. PC's own limiter alternated short and long frames, which made the camera
   and positional sound jitter (#4933, #4939; see the wiki's
   [Fixes](https://github.com/Almamu/sa_modern/wiki/Fixes) page).
+- The menu's Vertical Sync (Display Setup, Advanced; on by default) waits for the display's refresh, so the picture
+  never tears; off, frames are shown as soon as they're drawn, for the least input latency, and may tear. It applies
+  at once, and is kept in `settings.ini` as `AllowTearing` (the Windows exes: the registry).
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 

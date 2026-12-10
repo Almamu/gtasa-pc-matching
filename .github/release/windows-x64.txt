@@ -29,6 +29,11 @@ Vulkan (the Linux port's renderer). It has the fixes of PC's own bugs and the po
 between this, the 32-bit exe and PC's. It's built by MSVC (Visual Studio's compiler, with the Windows
 SDK); it isn't the byte-matching exe.
 
+Display Setup > Advanced has a Vertical Sync row, on by default (the picture never tears). Off shows
+each frame as soon as it's drawn, for the least input latency, and may tear. It applies at once on
+every renderer and is kept in the registry (HKCU\Software\Rockstar North Ltd\GTA:San Andreas,
+AllowTearing=1 is off).
+
 Languages: the archive's text folder has all five of PC's (american, french, german, italian and
 spanish .gxt, built from sa_data_files with their fixes and new texts; see data/README-data-files.txt):
 copy it over your game's, and Options > Language then lists every language whose file is there, and the Windows user language picks its language at the first start when its file is there (else English).
