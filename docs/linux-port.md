@@ -1630,7 +1630,10 @@ wined3d, on Mesa's llvmpipe) and from the port, compares them, and moves saves b
 scene hook, `port/linux/tools/scene-hook.patch`, which isn't in `src/`: apply it in a scratch worktree and build the
 Windows exe there with `build.py --nonmatching --link7` (`build/link7/gta_sa_nonmatching.exe`; build.py's own
 non-matching link places no function or data the original lacks, and the hook adds both) and the port with CMake. The
-matching exes are never touched.
+matching exes are never touched. `verify.yml` checks on every pull request that the patch still applies (#4427, hookC:
+#5523's user folder had broken it unnoticed): a change to the lines it hooks refreshes it in the same pull request, by
+`git apply --reject` in a scratch tree, the rejected hunks added again by hand (the same variables, the same effect),
+and the patch written again with `git diff` there.
 
 ```sh
 git apply port/linux/tools/scene-hook.patch      # in a scratch worktree only
