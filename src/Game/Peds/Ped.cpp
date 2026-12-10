@@ -3960,7 +3960,8 @@ void CPed::PreRenderAfterTest()
 
                 // A fix of PC's own frame-rate dependence (#4956): a ped standing in water splashes at the head and
                 // upper arms once a frame in PC, as often as at 25 fps here
-                for (int32 splashes = FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, this); splashes > 0; splashes--)
+                for (int32 splashes = FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, RandomSeed); splashes > 0;
+                     splashes--)
                 for (int32 i = 0; i < numSpheres; i++)
                 {
                     CColSphere *sphere = &pColData->m_pSphereArray[i];
@@ -3994,7 +3995,7 @@ void CPed::PreRenderAfterTest()
 
     // A fix of PC's own frame-rate dependence (#4956): a wet player's drips, one a frame in PC, 25 a second here
     if (GetPlayerData() && GetPlayerData()->m_wetness > 0 && GetPlayerData()->m_waterCoverPerc < 30 &&
-        FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, this) > 0)
+        FxParticlesThisFrame(PED_WATER_SPLASHES_PER_FRAME, RandomSeed) > 0)
     {
         FxPrtMult_c fxMultsDrip(1.0f, 1.0f, 1.0f, 0.2f, 0.15f, 0.0f, 0.1f);
 

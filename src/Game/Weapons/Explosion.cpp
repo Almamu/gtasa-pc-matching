@@ -281,7 +281,7 @@ void CExplosion::Update()
             // A fix of PC's own frame-rate dependence (#4956): PC starts a jet's burst of burning fuel on every frame of
             // the 200 ms, five along each jet at 25 fps and sixty at 300 (300 fuel particles for 70); here as often as
             // at 25 fps, once every 40 ms of the game clock (fx.h)
-            if (FxParticlesThisFrame(EXPLOSION_FUEL_BURSTS_PER_FRAME, pExplosion) > 0)
+            if (FxParticlesThisFrame(EXPLOSION_FUEL_BURSTS_PER_FRAME, (uint32)I) > 0)
             for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
             {
                 if (pExplosion->m_fuelOffsetDist[i] > 0.0f)

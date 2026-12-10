@@ -554,68 +554,53 @@ static int DisplayRefreshRate()
     return rate;
 }
 
-// The registry's AllowTearing (the ports' settings.ini; #5486): 1 lets the flip in play tear (PlayFlipFlags), anything
-// else or none doesn't. Read once, at the first flip that isn't a loading screen's; a registry without it gets "0"
-// written, so the choice is there to find
-static BOOL AllowTearingSetting()
-{
-    char value[16];
-    DWORD type = 0;
-
-    memset(value, 0, sizeof(value));
-    if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != ERROR_SUCCESS)
-    {
-        WriteRegistryString("AllowTearing", "0");
-        return FALSE;
-    }
-    if (type == REG_DWORD)
-    {
-        return *(DWORD *)value == 1;
-    }
-    return atoi(value) == 1;
-}
+bool8 GetVerticalSync();  // Frontend_PC.cpp's: Display Setup's Vertical Sync row (the registry's AllowTearing)
 
 // The flip outside the loading screens (GTA_FIXES), which never tears. PC's frame limiter had its vsync from the flip
 // (rwRASTERFLIPWAITVSYNC, D3D9's D3DPRESENT_INTERVAL_ONE); #4932's limit is WaitForFrameLimit's and left the flip
 // without it, which tore (the ports' Vulkan presented IMMEDIATE, GL swapped with interval 0; the user's report,
 // 2026-12-05). A limit at or below the display's refresh rate waits for the refresh; one above it, or none, adds
 // PORT_RASTERFLIPMAILBOX: Vulkan's MAILBOX where the driver has it, so the game keeps its limit, while D3D9 and GL wait
-// for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known).
-// $GTASA_PORT_VSYNC, as in the Linux port (osw_linux.cpp): 0 is PC's flip without vsync (it tears; for a test), 1
-// always waits for the refresh, anything else (auto) chooses as above. The registry's AllowTearing=1 (#5486, the
-// player's choice, read at start; AllowTearingSetting) is the flip without vsync at every limit and refresh, for the
-// least latency: D3D9's D3DPRESENT_INTERVAL_IMMEDIATE, GL's swap interval 0, Vulkan's IMMEDIATE (else MAILBOX,
-// FIFO_RELAXED, FIFO). $GTASA_PORT_VSYNC, when set, goes first
+// for the refresh, capping it there. The refresh is the window's display's (60 when it isn't known). Display Setup's
+// Vertical Sync row off (GetVerticalSync; the registry's AllowTearing=1, #5486) is the flip without vsync at every
+// limit and refresh, for the least latency: D3D9's D3DPRESENT_INTERVAL_IMMEDIATE, GL's swap interval 0, Vulkan's
+// IMMEDIATE (else MAILBOX, FIFO_RELAXED, FIFO). It's read at every flip, so the row's change shows at the next frame:
+// RenderWare's D3D9 driver resets the device for a new interval, GL sets its swap interval at each swap and Vulkan
+// makes its swapchain again. $GTASA_PORT_VSYNC=1 (a test's, as in the Linux port: osw_linux.cpp) always waits for the
+// refresh, whatever the row says
 static RwUInt32 PlayFlipFlags()
 {
-    static int chosen = -1;  // 0, 1, 2 (auto), 3 (AllowTearing)
+    static int forced = -1;  // 1: $GTASA_PORT_VSYNC=1
+    static RwUInt32 traced = 0xffffffff;
     int32 limit;
     int refresh;
     RwUInt32 flags;
 
-    if (chosen < 0)
+    if (forced < 0)
     {
         const char *vsync = getenv("GTASA_PORT_VSYNC");
 
-        chosen = 2;
-        if (vsync && strcmp(vsync, "0") == 0)
-            chosen = 0;
-        else if (vsync && strcmp(vsync, "1") == 0)
-            chosen = 1;
-        else if (AllowTearingSetting())
-            chosen = 3;
-        if (getenv("GTASA_PORT_TRACE") && chosen == 3)
-            fprintf(stderr, "port: the flip in play: no vsync (AllowTearing=1)\n");
+        forced = vsync && strcmp(vsync, "1") == 0 ? 1 : 0;
     }
-    if (chosen == 0 || chosen == 3)
-        return 0;
-    flags = rwRASTERFLIPWAITVSYNC;
+    flags = 0;
     limit = FrameLimitInUse();
-    refresh = DisplayRefreshRate();
-    if (refresh <= 0)
-        refresh = 60;
-    if (chosen == 2 && (limit <= 0 || limit > refresh))
-        flags |= PORT_RASTERFLIPMAILBOX;
+    if (forced || GetVerticalSync())
+    {
+        flags = rwRASTERFLIPWAITVSYNC;
+        refresh = DisplayRefreshRate();
+        if (refresh <= 0)
+            refresh = 60;
+        if (!forced && (limit <= 0 || limit > refresh))
+            flags |= PORT_RASTERFLIPMAILBOX;
+    }
+    if (flags != traced && getenv("GTASA_PORT_TRACE"))
+    {
+        fprintf(stderr, "port: the flip in play, frame limit %d: %s\n", (int)limit,
+                flags & PORT_RASTERFLIPMAILBOX ? "vsync, mailbox"
+                : flags                        ? "vsync"
+                                               : "no vsync (Vertical Sync off)");
+    }
+    traced = flags;
     return flags;
 }
 

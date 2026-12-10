@@ -155,6 +155,7 @@ enum
     MENUOPT_PLAY_MODE,
     MENUOPT_ONOFF_MP3_MEDIA_SCAN,
     MENUOPT_ONOFF_GALLERY,
+    MENUOPT_ONOFF_VSYNC,  // Display Setup's Vertical Sync row (Frontend_PC.cpp's GetVerticalSync), not PC's
 };
 
 // what a menu entry shows (sMenuEntry's m_nTextType): Android's up to the slots. PC has no SLOTAUTO and CP slots,

@@ -4066,7 +4066,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 
             if (fForceMag > 0.15f)
                 // two particles a frame in PC, as many a second as there are frames
-                for (int32 splashes = FxParticlesThisFrame(BOAT_SPLASHES_PER_FRAME, this); splashes > 0; splashes--)
+                for (int32 splashes = FxParticlesThisFrame(BOAT_SPLASHES_PER_FRAME, RandomSeed); splashes > 0;
+                     splashes--)
             {
                 float mult = fForceMag * 0.75f;
 
@@ -4511,7 +4512,7 @@ void CVehicle::AddWaterSplashParticles()
         int32 splashCount = 1 + int32(CWeather::Rain * 2.0f);
         // A fix of PC's own frame-rate dependence (#4956): the rain's splashes on a car, so many a triangle a frame in
         // PC, so many a 25 fps frame here, shared out by the game clock (the rain's own drops: #4799)
-        splashCount = FxParticlesThisFrame(splashCount, this);
+        splashCount = FxParticlesThisFrame(splashCount, RandomSeed);
         for (int32 j = 0; j < splashCount; j++)
         {
             float alpha = CGeneral::GetRandomNumberInRange(0.0f, 1.0f);
@@ -4624,7 +4625,7 @@ void CVehicle::AddExhaustParticles()
         // A fix of PC's own frame-rate dependence (#4956): PC tries a puff once a frame, so an idling PCJ-600 gave 40
         // particles a second at 25 fps, 165 at 120 and 480 at 300, and uncapped the 1,000 particles every effect shares
         // were all exhaust. Here it tries as often as PC does at 25 fps, once every 40 ms of the game clock
-        for (int32 puffs = FxParticlesThisFrame(EXHAUST_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+        for (int32 puffs = FxParticlesThisFrame(EXHAUST_PUFFS_PER_FRAME, RandomSeed); puffs > 0; puffs--)
         if ((GetGasPedal() + 1.1f) * CGeneral::GetRandomNumberInRange(1.0f, 3.0f) > fDoExhaustLimitCar)
         {
             float fSpeed = m_vecMoveSpeed.Magnitude();
@@ -4785,7 +4786,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
         if (AddWheelDirtAndWater(*pColPoint, bProduceWheelDrops, true, wheelInWater) && doRubberParticles)
             // A fix of PC's own frame-rate dependence (#4956): a spinning wheel's smoke, one particle a frame in PC
             // (a burnout's Infernus gave 50 a second at 25 fps, 240 at 120), as many a second as at 25 fps here
-            for (int32 puffs = FxParticlesThisFrame(TYRE_SMOKE_PUFFS_PER_FRAME, this); puffs > 0; puffs--)
+            for (int32 puffs = FxParticlesThisFrame(TYRE_SMOKE_PUFFS_PER_FRAME, RandomSeed); puffs > 0; puffs--)
         {
             FxPrtMult_c fxMults(0.9f, 0.9f, 1.0f, 0.5f, 1.0f, 1.0f, 0.5f);
             if (m_vecMoveSpeed.Magnitude() > 0.15f)
@@ -4855,7 +4856,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
             // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
             // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
-            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, RandomSeed);
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
@@ -4904,7 +4905,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             // A fix of PC's own frame-rate dependence (#4956): PC adds particlesPerMeter of this frame's travel, at
             // least one a frame, so a skid below 12-25 m/s gave as many a second as there were frames. Here it's
             // PC's count for a 25 fps frame's travel, shared out by the game clock (fx.cpp)
-            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, this);
+            int32 numParticles = FxParticlesThisFrameAlong(particlesPerMeter, m_vecMoveSpeed, RandomSeed);
             for (int32 i = 0; i < numParticles; i++)
             {
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);

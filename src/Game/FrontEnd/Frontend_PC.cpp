@@ -484,6 +484,38 @@ static void ChangeFrameLimit(int32 step)
     WriteRegistryString("FrameLimit", value);
 }
 
+// Display Setup's "Vertical Sync" row (the user's request, 2026-12-10; in PC's Widescreen row's place, #5554): on, the
+// flip in play waits for the refresh or presents through a mailbox, never tearing (#5322); off, it doesn't wait and
+// may tear, for the least latency (osw.cpp's and osw_linux.cpp's PlayFlipFlags read it at every flip, so a change
+// shows at the next frame). Kept as #5486 kept it, beside the frame limit in the registry (the ports' settings.ini):
+// "AllowTearing", 1 for off, anything else or none for on (the default), a REG_DWORD or a string. A registry without
+// it gets "0" written, so the choice is there to find. gta_sa.set keeps PC's layout: the Widescreen byte stays ignored
+static int8 ChosenVerticalSync = -1;  // the registry's, read once
+
+bool8 GetVerticalSync()
+{
+    if (ChosenVerticalSync < 0)
+    {
+        char value[16];
+        DWORD type = 0;
+        memset(value, 0, sizeof(value));
+        ChosenVerticalSync = 1;
+        if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != 0)
+            WriteRegistryString("AllowTearing", "0");
+        else if (type == 4 ? *(DWORD *)value == 1 : atoi(value) == 1)  // REG_DWORD, else REG_SZ
+            ChosenVerticalSync = 0;
+    }
+    return ChosenVerticalSync != 0;
+}
+
+// the row's toggle, and Display Setup's Restore Defaults (on; not in SetDefaultPreferences, which the menu's
+// constructor calls before settings.ini is there)
+static void SetVerticalSync(bool8 on)
+{
+    ChosenVerticalSync = on ? 1 : 0;
+    WriteRegistryString("AllowTearing", on ? "0" : "1");
+}
+
 // The Antialiasing setting's levels (docs/linux-port.md#antialiasing, GTA_PORT): PC's, 1 (none) to
 // ANTIALIASING_MAX_LEVEL samples as far as the device has them, shown as PC shows them (OFF, "1" to "3"); then the
 // port's 8 and 16 samples where its renderer has them, shown as "8x" and "16x"; then FXAA, shown as "FXAA": the port's
@@ -606,6 +638,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         ChangeFrameLimit(LeftRight < 0 ? -1 : 1);  // the frame limit (#4932): Enter steps on as the right arrow does
         SaveSettings();
         break;
+    case MENUOPT_ONOFF_VSYNC:
+        SetVerticalSync(!GetVerticalSync());  // kept in the registry, not gta_sa.set
+        break;
     case MENUOPT_ONOFF_MIPMAP:
         if (m_MainMenu)
         {
@@ -723,6 +758,11 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
 
         switch (aScreens[CurrentScreen].m_aEntries[2].m_nTargetMenu)
         {
+        case SCR_DISPLAY:
+            // Display Setup's Restore Defaults: SetDefaultPreferences resets Advanced's rows with it (the frame
+            // limiter's 30), and the Vertical Sync row to its default, on
+            SetVerticalSync(true);
+            break;
         case SCR_DISPLAY_ADVANCED:
             SetFxaaSetting(false);  // the default, off, as the level's
             RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
