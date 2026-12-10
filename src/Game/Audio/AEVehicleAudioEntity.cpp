@@ -7025,8 +7025,10 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
         fLinearSpeed = -fLinearSpeed;
 
     float fRatio = CLAMP(ABS(fLinearSpeed), 0.0f, 1.0f);
-    // Unlike Android's, Brake doesn't start at 0: when the train isn't the player's, it's read uninitialised
-    float Brake;
+    // A fix of PC's own (#4427, fixC): PC's Brake had no start value, and only the STATUS_PLAYER branch below sets it.
+    // A train the player still drives in another status, as STATUS_PLAYER_DISABLED for every frame of his getting out
+    // (CTaskComplexLeaveCar), read it uninitialised for the brake squeal's volume. It starts at 0, as Android's does
+    float Brake = 0.0f;
     float Gas = 0.0f;
 
     if (pTrain->GetStatus() == STATUS_PLAYER)
