@@ -1356,9 +1356,16 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 
 osw.cpp's movie player runs as it is in `osw_linux.cpp` (#4462): `CreateVideoPlayer` builds a DirectShow filter graph
 for `movies\Logo.mpg`, then `movies\GTAtitles.mpg` (`GTAtitlesGER.mpg` for French and German), WinMain's
-`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a key, Return, space, Alt, Tab, a click or a pad button as PC's do,
-`videoPlayerEvent` moves on at the graph's `EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the
-window is away. `include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
+`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a pad button, a left click, Return, space, Alt or Tab as PC's do (and, since
+#5539, on any key or mouse button: `CPad::StartUpSkipJustDown`), `videoPlayerEvent` moves on at the graph's
+`EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the window is away.
+
+<a id="skip-intro"></a>**The start-up screens skip** (#5539, a player's request; every platform): the EAX and Nvidia
+titles, the movies and the title's hold after the first load skip on any key, mouse button or pad button (PC's
+titles had no skip: 301 frames each, about 5 s at 60 Hz). settings.ini's `[GTA:San Andreas]` `SkipIntro=1` (the
+Windows builds' registry value `SkipIntro`, a string or a DWORD) skips them all: `GS_START_UP` goes straight to
+`GS_INIT_ONCE`, the first load. No key, `0` or anything but `1` shows them as PC does, and a user folder (or registry)
+without the key gets `SkipIntro=0` written at the start. The loads and the first start's display choice are unchanged. `include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
 `IMediaControl`, `IMediaEventEx`, `IVideoWindow`), and `movie/dshow_ffmpeg.cpp` implements it on FFmpeg
 (libavformat, libavcodec, libswscale, libswresample: the system's, `GTASA_PORT_MOVIES`):
 

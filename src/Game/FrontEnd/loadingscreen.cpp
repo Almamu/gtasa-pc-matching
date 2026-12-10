@@ -10,9 +10,12 @@
 #include "../RwStuff/handy.h"
 #include "../RwStuff/setup.h"
 #include "../skeleton/skeleton.h"
+#include "../Core/Pad.h"
+#include "../win/osw.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <windows.h>
 
 // The numbers left bare in this file (#4452) are Android's literals too: percentages out of 100.0f, alpha out of 255
@@ -47,6 +50,7 @@ char CLoadingScreen::m_PopUpMessage[16];
 int32 CLoadingScreen::m_currDisplayedSplash = -1;
 int CLoadingScreen::m_numChunksLoaded = -1;
 int CLoadingScreen::m_chunkBarAppeared = -1;
+bool CLoadingScreen::m_bTitleSkipped;
 
 void CLoadingScreen::Shutdown(bool bForce)
 {
@@ -436,6 +440,55 @@ void CLoadingScreen::Update()
     }
 }
 
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+LONG WriteRegistryString(const char *name, const char *value);
+
+// #5539: the registry's SkipIntro (the ports' settings.ini, [GTA:San Andreas]): 1 skips every start-up screen, WinMain's
+// EAX and Nvidia titles and its two movies, and the title's hold after the first load (TitleSkipped), as a key at each
+// would. Anything else or none shows them, as PC does. Read once; a registry without it gets "0" written, so the
+// choice is there to find
+bool CLoadingScreen::SkipIntroSetting()
+{
+    static int skip = -1;
+
+    if (skip < 0)
+    {
+        char value[16];
+        DWORD type = 0;
+
+        memset(value, 0, sizeof(value));
+        if (ReadRegistryValue("SkipIntro", value, &type, sizeof(value) - 1) != 0)
+        {
+            WriteRegistryString("SkipIntro", "0");
+            skip = 0;
+        }
+        else
+        {
+            skip = (type == 4 ? *(DWORD *)value : atoi(value)) == 1;  // REG_DWORD, else REG_SZ
+        }
+    }
+
+    return skip == 1;
+}
+
+// #5539: whether the title on screen (WinMain's EAX and Nvidia titles, or the title around the first load) is skipped,
+// tested at each frame of DoPCTitleFadeIn's and DoPCTitleFadeOut's fades and hold. PC drew those 301 frames each (about
+// 5 seconds at 60 Hz) with no skip and no message loop; here the window's messages are read and a key, mouse button or
+// pad button skips the rest of the title (CPad::StartUpSkipJustDown, the movies' test), as does SkipIntro=1 or the
+// window being closed. The load between the title's fade in and its fade out is never skipped. DoPCTitleFadeOut ends
+// the skip, so the next title shows again
+bool CLoadingScreen::TitleSkipped()
+{
+    if (!m_bTitleSkipped)
+    {
+        MessageLoop();
+        CPad::UpdatePads();
+        m_bTitleSkipped = RsGlobal.quit || SkipIntroSetting() || CPad::StartUpSkipJustDown();
+    }
+
+    return m_bTitleSkipped;
+}
+
 void CLoadingScreen::DoPCTitleFadeIn()
 {
     UInt32 i;
@@ -444,7 +497,7 @@ void CLoadingScreen::DoPCTitleFadeIn()
     m_currDisplayedSplash = 0;
     m_bFading = true;
 
-    for (i = 0; i < LOADING_FADE_FRAMES; i++)
+    for (i = 0; i < LOADING_FADE_FRAMES && !TitleSkipped(); i++)
     {
         m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
         DisplayPCScreen();
@@ -464,19 +517,20 @@ void CLoadingScreen::DoPCTitleFadeOut()
     m_currDisplayedSplash = 0;
     m_bFading = true;
 
-    for (i = 0; i < LOADING_TITLE_HOLD_FRAMES; i++)
+    for (i = 0; i < LOADING_TITLE_HOLD_FRAMES && !TitleSkipped(); i++)
     {
         m_FadeAlpha = 255;
         DisplayPCScreen();
     }
 
-    for (i = LOADING_FADE_FRAMES; i > 0; i--)
+    for (i = LOADING_FADE_FRAMES; i > 0 && !TitleSkipped(); i--)
     {
         m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
         DisplayPCScreen();
     }
 
     m_bFadeInNextSplashFromBlack = true;
+    m_bTitleSkipped = false;
 }
 
 void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
