@@ -34,6 +34,24 @@ upstream. Its changes reach sa_modern as merges ([below](#upstream-merges)).
   one. Where none is known, give it a name that fits the code's conventions, with a comment such as `// real name
   unknown: named from its use in CFoo::Bar (was unk_8a1234)`.
 - **Saves stay PC's.** The ports read and write PC's 32-bit save format, so saves move between every build and PC's.
+- **Show what changed: screenshots or a video, before and after.** Every change a player can see or feel (rendering,
+  HUD and menus, camera, physics, timing, audio you can show in a capture, a mission's behaviour) carries images or a
+  short video of the game before and after it, embedded in its issue and in its pull request (and in its wiki entry), so
+  that what changed is obvious without reading the code:
+  - each image, or each cell of a grid, has a large **BEFORE** / **AFTER** caption burned into the picture (with the
+    setting, resolution or frame rate where it matters), BEFORE on the left or on top and AFTER on the right or below,
+    the same way every time;
+  - motion and timing (a camera, a car, an animation, a frame-rate fix) get a short video or a frame grid of the whole
+    sequence, not a single frame; for a change with no picture (a crash, a hang), a labelled card or log excerpt of
+    the before, then the after;
+  - host them in the wiki repository (`git@github.com:Almamu/sa_modern.wiki.git`, `images/<issue number>/...`, pushed
+    to its `master`) and embed them with
+    `https://raw.githubusercontent.com/wiki/Almamu/sa_modern/images/<issue number>/<file>` (GitHub's API can't attach
+    files to issues). Keep each file under about 10 MB.
+- **Test runs never touch a player's own files.** A headless or scripted run of the game sets `HOME`, `XDG_DATA_HOME`,
+  `XDG_CONFIG_HOME` and `XDG_CACHE_HOME` (or `GTASA_USER_DIR`) to a scratch folder, and hides input devices (e.g.
+  `bwrap` without `/dev/input` and `/run/udev`), so it can't overwrite the real `gta_sa.set`, `settings.ini` or saves,
+  or read a connected pad.
 
 ## Building
 
@@ -68,8 +86,7 @@ A pull request that adds or changes a fix also updates the wiki's
 [Port fixes](https://github.com/Almamu/sa_modern/wiki/Port-fixes) (a port behaving like PC) page: the symptom, the
 cause, the fix, where it is, the pull request and issue, and how it was checked. Both are indexes now: add the entry to
 the section page it belongs to (e.g. Fixes-Visuals, Fixes-Timing-Vehicles, Port-fixes-Rendering) and update the index's
-count. Visible changes also carry before/after screenshots or a short video (labelled BEFORE / AFTER) in the issue, the
-pull request and the entry; host them in the wiki repository's `images/` folder.
+count. The entry carries the change's before/after images or video too ([Rules](#rules): "Show what changed").
 
 [tools/README.md](tools/README.md) says what each tool is for. The build's own are its first group, which
 `tools/check-build-tools.py` keeps from importing or running the others: run it if you add a tool or change what one
