@@ -1262,6 +1262,10 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
         int32 causesExplosion;
         float fPercentSubmerged;
         UInt32 Num1, Num2, CamAvoid;
+        // PC read the last %d straight into m_produceSparks, a byte, so sscanf wrote three bytes past it (the struct's
+        // tail padding on x86 and x64, another layout's next member); it's read into an int now and its low byte kept,
+        // PC's value. 0 is the memset's, which a line that ends sooner leaves
+        int32 produceSparks = 0;
 
         sscanf(pLine, "%s %f %f %f %f %f %f %f %d %d %d %d %d %f %f %f %s %f %f %f %f %f %d %d", name,
                &ms_aObjectInfo[nObjectIndex].m_fMass, &ms_aObjectInfo[nObjectIndex].m_fTurnMass,
@@ -1272,7 +1276,8 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
                &ms_aObjectInfo[nObjectIndex].m_fxOffset.z, fxName, &ms_aObjectInfo[nObjectIndex].m_smashMult,
                &ms_aObjectInfo[nObjectIndex].m_breakVelX, &ms_aObjectInfo[nObjectIndex].m_breakVelY,
                &ms_aObjectInfo[nObjectIndex].m_breakVelZ, &ms_aObjectInfo[nObjectIndex].m_breakVelRand,
-               &ms_aObjectInfo[nObjectIndex].m_gunBreakMode, &ms_aObjectInfo[nObjectIndex].m_produceSparks);
+               &ms_aObjectInfo[nObjectIndex].m_gunBreakMode, &produceSparks);
+        ms_aObjectInfo[nObjectIndex].m_produceSparks = produceSparks;
 
         ms_aObjectInfo[nObjectIndex].m_pFxSysBP = NULL;
         ms_aObjectInfo[nObjectIndex].m_fxMode = fxMode;
@@ -1915,17 +1920,21 @@ void CFileLoader::Load2dEffect(const char *pLine)
         int32 noGoWidth[3] = {-1, -1, -1};
         int32 noGoDepth[3] = {-1, -1, -1};
 
-        // the type is read with %d straight into the effect (a byte), so it writes the next three too, which are set below
+        // PC read the type with %d straight into the effect's m_type, a byte, so sscanf wrote the next three bytes too
+        // (m_group, m_width and m_depth, all set below). It's read into an int now and its low byte kept, PC's value;
+        // a line too short to reach it leaves the byte as it was, as PC's did
+        int32 interiorType = pEffect->attr.i.m_type;
         sscanf(
             pLine,
             "%d %f %f %f %d %d %f %f %f %f %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d  %d %d %d %d  %d %d %d %d "
             " %d %d %d %d",
-            &id, &x, &y, &z, &type, &pEffect->attr.i.m_type, &width, &depth, &height, &pEffect->attr.i.m_rot,
+            &id, &x, &y, &z, &type, &interiorType, &width, &depth, &height, &pEffect->attr.i.m_rot,
             &door, &seed, &group, &status, &lDoorStart, &lDoorEnd, &tDoorStart, &tDoorEnd, &rDoorStart, &rDoorEnd,
             &lWindowStart, &lWindowEnd, &tWindowStart, &tWindowEnd, &rWindowStart, &rWindowEnd, &noGoLeft[0],
             &noGoBottom[0], &noGoWidth[0], &noGoDepth[0], &noGoLeft[1], &noGoBottom[1], &noGoWidth[1], &noGoDepth[1],
             &noGoLeft[2], &noGoBottom[2], &noGoWidth[2], &noGoDepth[2]);
 
+        pEffect->attr.i.m_type = interiorType;
         pEffect->attr.i.m_width = width;
         pEffect->attr.i.m_depth = depth;
         pEffect->attr.i.m_height = height;
