@@ -119,6 +119,9 @@
       <AdditionalIncludeDirectories Condition="'$(Platform)'=='Win32'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x86\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalIncludeDirectories Condition="'$(Platform)'=='x64'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\build\windows-libs\ffmpeg-x64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\..\port\linux\platform\discord_presence.cpp">
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src\Game;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendClumpData.cpp" />

@@ -1054,6 +1054,15 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
             }
+            case MENUOPT_ONOFF_DISCORD:
+            {
+                bool8 GetDiscordPresence();  // discord_presence.cpp's: Display Setup > Advanced's Discord Presence row
+                if (GetDiscordPresence())
+                    pExtraString = TheText.Get("FEM_ON");
+                else
+                    pExtraString = TheText.Get("FEM_OFF");
+                break;
+            }
             case MENUOPT_ONOFF_VSYNC:
             {
                 bool8 GetVerticalSync();  // Frontend_PC.cpp's: Display Setup's Vertical Sync row

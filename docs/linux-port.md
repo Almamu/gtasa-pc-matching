@@ -1584,6 +1584,41 @@ Two of PC's own bugs are fixed under `GTA_FIXES`, in every build with it (the 32
 - The title movie: `GTAtitlesGER.mpg` on a French or German system whether it's there or not (PC's graph fails, a
   black screen until a key; the port skipped the movie). `GTAtitles.mpg` then.
 
+### <a id="discord-rich-presence"></a>Discord Rich Presence
+
+**The player's Discord profile shows what they're doing** (#5599; the owner's choices, 2026-12-10), on Linux, macOS and
+the Windows exes alike (`port/linux/platform/discord_presence.cpp`, which the Windows project builds too):
+
+- **Details:** the mission's name, as the game shows it when the mission starts and in the game's language ("Big
+  Smoke"), "On a mission" until then (In the Beginning shows no title), else "Free roam"; "In the main menu" before a
+  game runs and "Paused" in the pause menu.
+- **State:** the HUD's zone name and the city or county around it, both from the GXT in the game's language
+  ("Ganton, Los Santos"; an interior's is its outside place's). The elapsed time counts from the game's start.
+- **Image:** the Discord application's `logo` asset, once one is uploaded there (the application is the project's
+  "GTA San Andreas Modern", ID `1580542412986519562`); without it Discord shows the presence with no picture of ours.
+- **The switch:** on by default. Display Setup > Advanced's **Discord Presence** row (the last, `FED_DRP` in
+  sa_data_files, all five languages) turns it off and on at once, and settings.ini's `[GTA:San Andreas]`
+  `DiscordPresence` (the Windows exes: the registry's, a string or a DWORD) keeps it: `1` on, `0` off; a user folder
+  without it gets `DiscordPresence=1` written at the start, so it's there to find. Display Setup's Restore Defaults
+  sets it on. Off clears the activity and closes the connection.
+
+**How.** Discord's local IPC, a client of our own (no library): the socket `discord-ipc-0` to `-9` in
+`$XDG_RUNTIME_DIR` (else `$TMPDIR`, `$TMP`, `$TEMP`, `/tmp`) and its `app/com.discordapp.Discord/` (Flatpak) and
+`snap.discord/` folders on Linux, `$TMPDIR` on macOS, the named pipe `\\.\pipe\discord-ipc-N` on Windows. A frame is
+an opcode and a length (32-bit little-endian) and JSON: the handshake (opcode 0, `{"v":1,"client_id":...}`), Discord's
+READY, then `SET_ACTIVITY` commands (opcode 1); pings (3) get their pong (4), a close (2) ends it.
+
+- **Never in the game's way.** The game's thread only gathers the strings once a second (`DiscordPresenceProcess`,
+  from `AppEventHandler`'s idle events) into a buffer under a lock. A thread of its own connects, tries again every
+  20 s while Discord isn't running (silently), and sends the activity only when it changed, at most once every 15 s
+  (Discord allows 5 updates in 20 s): a change in between waits, and only the latest state goes. The game's end
+  (`rsTERMINATE`) clears the activity, waiting half a second at most.
+- **Hooks in src/:** `AppEventHandler` (Main.cpp) calls it at each idle event and at the end; script.cpp's
+  `PRINT_BIG` passes a big message in the mission title's style (`BIG_MESSAGE_TITLE`) on, the first one on a mission
+  being its name (main.scm's triggers set the mission flag, then print the title, then launch the mission); the menu
+  row is Frontend.cpp's and Frontend_PC.cpp's, like Vertical Sync's.
+- `GTASA_PORT_TRACE` prints `port: discord: ...` lines: the socket it connected to, each command sent, the end.
+
 ### Video modes
 
 PC offers only full-screen (exclusive) modes, from its D3D9 adapter, and starts in 800x600x32 (`psSelectDevice`). The
