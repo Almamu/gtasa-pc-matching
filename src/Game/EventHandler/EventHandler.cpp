@@ -898,18 +898,16 @@ void CEventHandler::ComputeDraggedOutCarResponse(CEvent *pEvent, CTask *pTaskAct
         }
         else
         {
-            // original bug: pDraggingPed is NULL on this branch, and both of its uses below read through it
             CTaskComplexSequence *pSeq = new CTaskComplexSequence();
             m_pTaskEventResponse = pSeq;
             if ((CGeneral::GetRandomNumber() & 1023) > 512)
             {
-                float fHeading =
-                    CGeneral::GetRadianAngleBetweenPoints(pDraggingPed->GetPosition().x, pDraggingPed->GetPosition().y,
-                                                          m_pPed->GetPosition().x, m_pPed->GetPosition().y);
-                fHeading = CGeneral::LimitRadianAngle(fHeading);
-                pSeq->AddTask(new CTaskSimpleAchieveHeading(fHeading,
-                                                            CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
-                                                            CTaskSimpleAchieveHeading::ms_fHeadingTolerance));
+                // This branch is for an event with no dragging ped, yet PC turned the ped to face the dragger first and
+                // read its position through the null pointer. The ped shakes its fist where it stands now; the rest is
+                // PC's (CTaskComplexDragPedFromCar below takes a null target and ends at once). The stock game never
+                // gets here: CEventDraggedOutCar::AffectsPed refuses the event once its dragging ped is gone, so it is
+                // never handled. Code that computes the response for such an event directly
+                // (CEventHandler::ComputeEventResponseTask) crashed PC half the time.
                 pSeq->AddTask(new CTaskSimpleShakeFist());
             }
             else
