@@ -34,6 +34,15 @@ each frame as soon as it's drawn, for the least input latency, and may tear. It 
 every renderer and is kept in the registry (HKCU\Software\Rockstar North Ltd\GTA:San Andreas,
 AllowTearing=1 is off).
 
+Troubleshooting: a renderer that stops the game while it starts (a crash in its driver) is noticed at
+the next start: a message says so, and that start opens with Direct3D 9, so the device selection
+appears with Direct3D 9 chosen and the crash noted; OK starts the game. GTASA_RENDERER=d3d9, opengl
+or vulkan in the environment picks the renderer for one start in the place of the saved one. If
+Direct3D 9 is what stops, or the dialog never appears, forget the saved renderer from a command
+prompt (the game then starts with Direct3D 9):
+  reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v Renderer /f
+  reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStarting /f
+
 Languages: the archive's text folder has all five of PC's (american, french, german, italian and
 spanish .gxt, built from sa_data_files with their fixes and new texts; see data/README-data-files.txt):
 copy it over your game's, and Options > Language then lists every language whose file is there, and the Windows user language picks its language at the first start when its file is there (else English).
