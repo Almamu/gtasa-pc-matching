@@ -362,8 +362,8 @@ bool MakeSwapchain()
         count = caps.maxImageCount;
     // The flip's rwRASTERFLIPWAITVSYNC waits for the refresh: FIFO (FIFO_RELAXED when it's there, as GL's adaptive
     // interval), or MAILBOX where it's there with PORT_RASTERFLIPMAILBOX (GTA_FIXES' frame limit above the refresh, or
-    // none: no tearing, and no wait for the refresh). Without vsync (settings.ini's AllowTearing=1, #5486, or
-    // $GTASA_PORT_VSYNC=0: PC's flip with its limiter off), IMMEDIATE, else MAILBOX (the least latency without it),
+    // none: no tearing, and no wait for the refresh). Without vsync (Display Setup's Vertical Sync row off, #5486:
+    // PC's flip with its limiter off), IMMEDIATE, else MAILBOX (the least latency without it),
     // else FIFO_RELAXED (a late frame isn't held for the next refresh), else FIFO (Vulkan's one mode every driver has)
     uint32_t numModes = 0;
     vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, NULL);
