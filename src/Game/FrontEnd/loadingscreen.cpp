@@ -441,7 +441,7 @@ void CLoadingScreen::Update()
     }
 }
 
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+bool ReadRegistryNumber(const char *name, int32 *value);  // osw.cpp's (osw_linux.cpp's): a REG_SZ or a REG_DWORD
 LONG WriteRegistryString(const char *name, const char *value);
 
 // #5539: the registry's SkipIntro (the ports' settings.ini, [GTA:San Andreas]): 1 skips every start-up screen, WinMain's
@@ -453,19 +453,11 @@ bool CLoadingScreen::SkipIntroSetting()
 
     if (skip < 0)
     {
-        char value[16];
-        DWORD type = 0;
+        int32 value;
 
-        memset(value, 0, sizeof(value));
-        if (ReadRegistryValue("SkipIntro", value, &type, sizeof(value) - 1) != 0)
-        {
+        if (!ReadRegistryNumber("SkipIntro", &value))
             WriteRegistryString("SkipIntro", "0");
-            skip = 0;
-        }
-        else
-        {
-            skip = (type == 4 ? *(DWORD *)value : atoi(value)) == 1;  // REG_DWORD, else REG_SZ
-        }
+        skip = value == 1;
     }
 
     return skip == 1;

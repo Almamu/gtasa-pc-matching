@@ -237,7 +237,7 @@ CMouseControllerState CMousePointerStateHelper::GetMouseSetUp()
     return MouseSetUp;
 }
 
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+bool ReadRegistryNumber(const char *name, int32 *value);  // osw.cpp's (osw_linux.cpp's): a REG_SZ or a REG_DWORD
 LONG WriteRegistryString(const char *name, const char *value);  // osw.cpp's (osw_linux.cpp's)
 
 // The mouse's smoothing (#5525), the fix's own; PC has none. The camera turns a fixed angle for each count the mouse
@@ -267,12 +267,9 @@ static double MouseSmoothingSetting()
     static double Window = -1.0;
     if (Window < 0.0)
     {
-        char value[16];
-        DWORD type = 0;
-        memset(value, 0, sizeof(value));
-        if (ReadRegistryValue("MouseSmoothing", value, &type, sizeof(value) - 1) != 0)
+        int32 ms;
+        if (!ReadRegistryNumber("MouseSmoothing", &ms))
             WriteRegistryString("MouseSmoothing", "0");
-        int32 ms = atoi(value);
         Window = (ms < 0 ? 0 : ms > 50 ? 50 : ms) / 1000.0;
     }
     return Window;

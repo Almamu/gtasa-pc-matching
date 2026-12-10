@@ -441,20 +441,13 @@ void CMenuManager::ResetHelperText()
 static const int32 FrameLimits[] = {25, 30, 60, 90, 120, 140, 300, 0};
 static int32 ChosenFrameLimit = -1;  // the registry's, read once
 
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+bool ReadRegistryNumber(const char *name, int32 *value);  // osw.cpp's (osw_linux.cpp's): a REG_SZ or a REG_DWORD
 LONG WriteRegistryString(const char *name, const char *value);
 
 int32 GetFrameLimit()
 {
     if (ChosenFrameLimit < 0)
-    {
-        char value[16];
-        DWORD type;
-        memset(value, 0, sizeof(value));
-        ChosenFrameLimit = 0;
-        if (ReadRegistryValue("FrameLimit", value, &type, sizeof(value) - 1) == 0)
-            ChosenFrameLimit = atoi(value);
-    }
+        ReadRegistryNumber("FrameLimit", &ChosenFrameLimit);  // 0 (uncapped) if there's none
     if (FrontEndMenuManager.m_PrefsFrameLimiter)
         return 30;
     for (int32 i = 0; i < (int32)(sizeof(FrameLimits) / sizeof(FrameLimits[0])); i++)
@@ -496,14 +489,10 @@ bool8 GetVerticalSync()
 {
     if (ChosenVerticalSync < 0)
     {
-        char value[16];
-        DWORD type = 0;
-        memset(value, 0, sizeof(value));
-        ChosenVerticalSync = 1;
-        if (ReadRegistryValue("AllowTearing", value, &type, sizeof(value) - 1) != 0)
+        int32 value;
+        if (!ReadRegistryNumber("AllowTearing", &value))
             WriteRegistryString("AllowTearing", "0");
-        else if (type == 4 ? *(DWORD *)value == 1 : atoi(value) == 1)  // REG_DWORD, else REG_SZ
-            ChosenVerticalSync = 0;
+        ChosenVerticalSync = value == 1 ? 0 : 1;
     }
     return ChosenVerticalSync != 0;
 }
@@ -525,18 +514,12 @@ static void SetVerticalSync(bool8 on)
 // menu sets when a level is applied and reads back when gta_sa.set is loaded
 static const int32 PortAntiAliasingLevels[] = {8, 16};
 
-LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
-LONG WriteRegistryString(const char *name, const char *value);
-
 // the port's FXAA setting, read from the registry or written to it (render_null.cpp reads it with each level)
 static bool8 GetFxaaSetting()
 {
-    char value[16];
-    DWORD type = 0;
-    memset(value, 0, sizeof(value));
-    if (ReadRegistryValue("FXAA", value, &type, sizeof(value) - 1) != 0)
-        return false;
-    return type == 4 ? *(DWORD *)value != 0 : atoi(value) != 0;  // REG_DWORD, else REG_SZ
+    int32 value;
+    ReadRegistryNumber("FXAA", &value);  // 0 (off) if there's none
+    return value != 0;
 }
 
 static void SetFxaaSetting(bool8 on) { WriteRegistryString("FXAA", on ? "1" : "0"); }
