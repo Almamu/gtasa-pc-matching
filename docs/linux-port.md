@@ -615,7 +615,12 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     The look is otherwise unchanged: on against off, the frames' 8x8-block means differ by 0.24-0.57 of a level and
     the boxes' mean colour by 0.47 at most. Off is main: the main menu's window is identical to main's pixel for pixel,
     and the scenes' sky boxes have the same mean (the 8x8 differences of 0.10-0.24 are what moves between runs:
-    trees, clouds, birds, CJ's idle). Frame rate: see the pull request (measured with the GPU shared by other runs).
+    trees, clouds, birds, CJ's idle). Frame rate (CJ at 23:30, off and on in turn, twice; the GPU
+    was shared with other runs, so a few % is noise): Linux GL 311 and 276 fps off, 261 and 267 on; Linux Vulkan 270 and
+    260 off, 283 and 267 on; the Windows exe's Vulkan on the GTX 1050 at 1920x1080 200-246 off, 173-237 on (the CJ
+    scenes 9-13% slower); its GL and D3D9 stayed at the display's 120 Hz. With 4 samples (`GTASA_PORT_MSAA=4`) and the
+    row on, GL and Vulkan draw the 16-bit back buffer multisampled and resolve it (CJ's vest at 23:30 0% gaps, as
+    without).
   - Not done: a 10-bit output (#5614's option D: an `A2B10G10R10` swapchain, a 10-bit EGL config) for 10-bit
     displays, on top of the 16-bit targets.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
