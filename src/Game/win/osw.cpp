@@ -4045,6 +4045,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         return FALSE;
     }
 
+    // not PC's: the last start's crash report, said once (#5619), before any window
+    CrashReportNotice(InitUserDirectories());
+
     if (!InitApplication(instance))
     {
         return FALSE;
