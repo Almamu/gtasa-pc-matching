@@ -301,6 +301,77 @@ bool PortPadGetState(int index, PortPadState *state)
     return true;
 }
 
+int PortPadFamily(int index)
+{
+    if (index < 0 || index >= (int)pads.size() || !pads[index].controller)
+        return PORT_PAD_FAMILY_NONE;
+    switch ((int)SDL_GameControllerGetType(pads[index].controller)) {
+    case SDL_CONTROLLER_TYPE_XBOX360:
+        return PORT_PAD_FAMILY_XBOX360;
+    case SDL_CONTROLLER_TYPE_XBOXONE:
+        return PORT_PAD_FAMILY_XBOXONE;
+    case SDL_CONTROLLER_TYPE_PS3:
+        return PORT_PAD_FAMILY_PS3;
+    case SDL_CONTROLLER_TYPE_PS4:
+        return PORT_PAD_FAMILY_PS4;
+#if SDL_VERSION_ATLEAST(2, 0, 14)
+    case SDL_CONTROLLER_TYPE_PS5:
+        return PORT_PAD_FAMILY_PS5;
+#endif
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_PRO:  // and a pair of Joy-Cons before SDL 2.24
+        return PORT_PAD_FAMILY_SWITCH;
+#if SDL_VERSION_ATLEAST(2, 24, 0)
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+        return PORT_PAD_FAMILY_SWITCH;
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+    case SDL_CONTROLLER_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+        return PORT_PAD_FAMILY_JOYCON;
+#endif
+    default:  // unknown, virtual, Amazon Luna, Google Stadia, NVIDIA Shield: their face buttons by place
+        return PORT_PAD_FAMILY_GENERIC;
+    }
+}
+
+int PortPadButtonOf(int index, int button)
+{
+    if (index < 0 || index >= (int)pads.size() || !pads[index].controller || button < 0 ||
+        button >= NUM_CONTROLLER_BUTTONS)
+        return PORT_PAD_BUTTON_NONE;
+    if (button == 4)
+        return PORT_PAD_BUTTON_LEFTTRIGGER;
+    if (button == 5)
+        return PORT_PAD_BUTTON_RIGHTTRIGGER;
+    int which;
+    switch (controllerButtons[button]) {
+    case SDL_CONTROLLER_BUTTON_A: which = PORT_PAD_BUTTON_A; break;
+    case SDL_CONTROLLER_BUTTON_B: which = PORT_PAD_BUTTON_B; break;
+    case SDL_CONTROLLER_BUTTON_X: which = PORT_PAD_BUTTON_X; break;
+    case SDL_CONTROLLER_BUTTON_Y: which = PORT_PAD_BUTTON_Y; break;
+    case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: return PORT_PAD_BUTTON_LEFTSHOULDER;
+    case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: return PORT_PAD_BUTTON_RIGHTSHOULDER;
+    case SDL_CONTROLLER_BUTTON_LEFTSTICK: return PORT_PAD_BUTTON_LEFTSTICK;
+    case SDL_CONTROLLER_BUTTON_RIGHTSTICK: return PORT_PAD_BUTTON_RIGHTSTICK;
+    case SDL_CONTROLLER_BUTTON_BACK: return PORT_PAD_BUTTON_BACK;
+    case SDL_CONTROLLER_BUTTON_START: return PORT_PAD_BUTTON_START;
+    case SDL_CONTROLLER_BUTTON_DPAD_UP: return PORT_PAD_BUTTON_DPAD_UP;
+    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return PORT_PAD_BUTTON_DPAD_DOWN;
+    case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return PORT_PAD_BUTTON_DPAD_LEFT;
+    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return PORT_PAD_BUTTON_DPAD_RIGHT;
+    default: return PORT_PAD_BUTTON_NONE;
+    }
+    // A Switch pad's face buttons: SDL 2 names them by their labels (SDL's A is the right-hand button, labelled A)
+    // while SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS is on, its default, and by their places when it's off (SDL's A
+    // is then the bottom one, labelled B), so the label is the other of each pair then
+#ifdef SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS
+    if (PortPadFamily(index) == PORT_PAD_FAMILY_SWITCH &&
+        !SDL_GetHintBoolean(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, SDL_TRUE)) {
+        static const int labelled[] = {PORT_PAD_BUTTON_B, PORT_PAD_BUTTON_A, PORT_PAD_BUTTON_Y, PORT_PAD_BUTTON_X};
+        which = labelled[which];
+    }
+#endif
+    return which;
+}
+
 void PortPadRumble(int index, unsigned short low, unsigned short high, unsigned ms)
 {
     if (index < 0 || index >= (int)pads.size())

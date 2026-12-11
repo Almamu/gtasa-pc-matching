@@ -1574,6 +1574,34 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   weak rumble with no error, and nothing was felt, while the game's log said `done`. The `xone` driver (on NixOS
   `hardware.xone.enable = true;`) or a Bluetooth connection usually fixes it. `fftest` (linuxconsoletools) checks a pad
   outside the game.
+- **The pad's own button glyphs in the prompts** (#5634, every platform; not PC's). PC names a pad's button in a key
+  token (`~k~~VEHICLE_ENTER_EXIT~`) as `JOY4`, and with its default control method (mouse and keys) names the
+  keyboard's key even while a pad plays. Now, while a game controller is the device last used, the token is the pad's
+  own button, drawn inline as a glyph. This covers the help box, mission texts, menus, and Controller Setup's joypad
+  column (always, while the first pad is a game controller). A key, a mouse button or the mouse moved brings PC's
+  names back.
+  - **The family** is `SDL_GameControllerGetType`'s (`pads.h`'s `PortPadFamily`):
+    - Xbox 360; Xbox One and Series;
+    - PlayStation 3, 4 and 5;
+    - Switch Pro and a Joy-Con pair; one Joy-Con held sideways;
+    - generic, for any other game controller. Luna, Stadia and Shield count as generic: their face buttons are drawn
+      by place.
+    A joystick SDL has no mapping for keeps PC's names.
+  - **The button** is a joypad binding's DirectInput number, taken back through the PlayStation 2 adapter layout to
+    SDL's button (`PortPadButtonOf`). On a Nintendo pad it's the button whose label is A, B, X or Y, by
+    `SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS`.
+  - **Moves the sticks make** (`GO_LEFT`, `VEHICLE_STEER_UP`, the turret, the first-person look) have no joypad
+    binding on PC, so they're drawn as the left or right stick pushed that way.
+  - **Drawing.** `src/Game/Renderer/PadGlyphs.cpp` makes each token a one-byte glyph token, `~` + `0x80`+glyph + `~`.
+    `CFont` draws it in the box PC gives its PS2 button symbols, square on the screen (wider by Widescreen's 2D
+    scale, #5554). `GetStringWidth` counts its width, so lines wrap and boxes fit; PC's own tokens still measure as
+    nothing.
+  - **The art.** It's `assets/models/padbtns.txd`: one 512 x 256 texture per family, mipmapped, drawn by
+    `tools/pad-glyphs.py` from shapes and a stroke font of its own. The releases put it in every archive's `models/`.
+    Without it, the log says so and PC's names stay.
+  - **Testing.** `$GTASA_PORT_TEST_PAD`'s virtual pad is SDL's VIRTUAL type, which is generic. With sdl2-compat 2.32
+    (SDL 3), a virtual pad stays VIRTUAL whatever vendor and product it's given, so the other families can't be faked
+    through SDL there.
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
   vsync; gone since #5539, and the title around the first load now reads its messages), the start's other fades and

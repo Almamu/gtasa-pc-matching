@@ -159,6 +159,10 @@ Windows.
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs, shaking where the
   game shakes them (the Windows exes read pads the same way, #5638).
+- With a pad, the prompts show its own buttons as glyphs (Xbox, PlayStation, Switch or a generic pad's), and the
+  keyboard's names again once a key is pressed (#5634). The glyphs are `models/padbtns.txd`, in every release archive:
+  a build from source needs `assets/models/padbtns.txd` copied into the game's `models/`, or the pads' buttons keep
+  PC's names.
 
 **Troubleshooting.** A black window, a "renderer could not start" message or a start that ends at once is almost
 always a missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries. Every start prints a

@@ -25,6 +25,7 @@
 #include "../Core/Debug.h"
 
 #include "Sprite.h"
+#include "PadGlyphs.h"
 
 // The numbers left bare in this file (#4452) are Android's literals too (the font buffer's 52 is twice Android's 26),
 // most explained where they're used: PrintChar's texture insets, the 3-character tokens, the text buffers, the font
@@ -293,6 +294,8 @@ void CFont::Shutdown()
 
     fontTxdId = CTxdStore::FindTxdSlot("ps2btns");
     CTxdStore::RemoveTxdSlot(fontTxdId);
+
+    CPadGlyphs::Shutdown();  // #5634
 }
 
 // a button symbol's width at the current scale, as PrintChar draws it and RenderFontBuffer steps past it. Its own
@@ -319,6 +322,15 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 {
     if (y < 0.0f || RsGlobal.screenHeight < y || x < 0.0f || RsGlobal.screenWidth < x)
         return;
+
+    // a pad's button glyph (#5634): square, in the box PC gives its PS2 symbols
+    if (PS2Symbol >= FO_PAD_GLYPH_FIRST)
+    {
+        CRect rect(x, y + RenderState.ScaleY * BUTTON_SPRITE_TOP, x + CPadGlyphs::Width(RenderState.ScaleY),
+                   y + RenderState.ScaleY * BUTTON_SPRITE_BOTTOM);
+        CPadGlyphs::Draw(PS2Symbol - FO_PAD_GLYPH_FIRST, rect, RenderState.Colour.alpha);
+        return;
+    }
 
     if (PS2Symbol)
     {
@@ -477,7 +489,9 @@ void CFont::RenderFontBuffer()
         if (!PS2Symbol || !RenderState.Shadow)
             PrintChar(x, y, ThisChar);
 
-        if (PS2Symbol)
+        if (PS2Symbol >= FO_PAD_GLYPH_FIRST)
+            x += RenderState.EdgeAmount + CPadGlyphs::Width(RenderState.ScaleY);
+        else if (PS2Symbol)
         {
             x += RenderState.EdgeAmount + BUTTON_SPRITE_WIDTH();
         }
@@ -941,6 +955,20 @@ float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUs
                 return Width;
 
             pCharacters++;
+
+            // A pad's button glyph (#5634) is as wide as it's drawn (CFont::RenderFontBuffer), so that the lines it's
+            // on wrap and box right. PC's tokens, its PS2 symbols' too, are measured as nothing
+            if (CPadGlyphs::GlyphOfToken(*pCharacters) >= 0 && pCharacters[1] == '~')
+            {
+                if (!bUsingWithScriptValues)
+                    Width += Details.EdgeSpace + CPadGlyphs::Width(Details.ScaleY);
+                else
+                {
+                    const intro_text_line &text = CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame];
+                    Width += text.ScriptTextEdge + CPadGlyphs::Width(text.ScriptTextYScale);
+                }
+            }
+
             while (*pCharacters != '~')
                 pCharacters++;
             pCharacters++;
@@ -1110,6 +1138,11 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
     case 'N':
     case 'n':
         NewLine = true;
+        break;
+    default:
+        // a pad's button glyph (#5634)
+        if (CPadGlyphs::GlyphOfToken(*pCharacters) >= 0)
+            PS2Symbol = FO_PAD_GLYPH_FIRST + CPadGlyphs::GlyphOfToken(*pCharacters);
         break;
     }
 

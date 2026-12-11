@@ -51,6 +51,7 @@ CPad Pads[MAX_PADS];
 // PsGlobal is in win.h: CPad::UpdateMouse reads its mouse device (c8cfa4) directly, not through RsGlobal.ps (was the
 // invented extern pMouseDevice)
 #include "../win/osw.h"
+#include "../Renderer/PadGlyphs.h"
 
 // The numbers left bare in this file (#4452): the `case`s of the switches on Mode are the pad's four control
 // configurations, 0 to 3 (no names known: Android has the literals); the sticks' 50 and 100 are dead zones taken off
@@ -2117,6 +2118,9 @@ void CPad::UpdatePads()
 
     Pads[0].Update(0);
     Pads[1].Update(1);
+
+    // the prompts' button names follow the device last used: the pad's glyphs or the keys' names (#5634)
+    CPadGlyphs::UpdatePromptDevice();
 
 }
 
