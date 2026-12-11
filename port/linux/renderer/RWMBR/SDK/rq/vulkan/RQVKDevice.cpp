@@ -90,13 +90,16 @@ unsigned presentWaitTimeouts;
 // refresh over a whole number then asks for its frame to be shown that many refreshes after the one before, and the
 // render thread holds the main thread's next frame back until it can just make its slot: it starts that long before
 // the slot that the slowest of the last frames (timedWork: from a frame's start to its present) still makes it, with
-// half a refresh to spare
+// half a refresh to spare. Vulkan headers older than the extension (Ubuntu 24.04's 1.3.275) build without it: such a
+// build paces as #5637 does
 bool surfaceCapabilities2;
 bool presentTiming;
 bool swapTimed;  // the swapchain was made for timed presents
 bool presentsSeen;  // a paced present's wait has come back on this window
+#if defined(VK_EXT_present_timing)
 VkPresentStageFlagsEXT presentTimingStage;
 PFN_vkGetSwapchainTimingPropertiesEXT getSwapchainTiming;
+#endif
 uint64_t presentTimingDomain;
 unsigned long long timedStart;  // when the main thread was let go to start the frame now presented; 0 unknown
 unsigned long long timedWork[16];
@@ -523,8 +526,10 @@ bool MakeSwapchain()
     // x11_update_present_timing_xrandr_estimate), and there no present wait ever comes back
     timed = timed && presentsSeen;
     swapTimed = false;
+#if defined(VK_EXT_present_timing)
     if (timed)
         info.flags |= VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT;
+#endif
     if (windowExtension)
         info.pNext = PortWindowVulkanSwapchainNext();
     VkSwapchainKHR newSwapchain;
@@ -544,6 +549,7 @@ bool MakeSwapchain()
     timedStart = 0;
     memset(timedWork, 0, sizeof(timedWork));
     presentTimingDomain = 0;
+#if defined(VK_EXT_present_timing)
     if (timed)
     {
         PFN_vkGetSwapchainTimeDomainPropertiesEXT getDomains = (PFN_vkGetSwapchainTimeDomainPropertiesEXT)
@@ -557,6 +563,7 @@ bool MakeSwapchain()
         if (getDomains)
             getDomains(device, swapchain, &domains, &counter);
     }
+#endif
     DestroySwapchainViews();
     vkGetSwapchainImagesKHR(device, swapchain, &count, NULL);
     swapImages.resize(count);
@@ -1006,7 +1013,7 @@ void Present()
     unsigned long long seenAt = 0;
     unsigned slots = 0;  // a timed present's refreshes per frame for the limit, and the refresh (Frame Pacing, below)
     uint64_t refresh = 0;
-    VkPresentTimingInfoEXT timing = {VK_STRUCTURE_TYPE_PRESENT_TIMING_INFO_EXT};
+    uint64_t timedTarget = 0;  // a timed present's target (Frame Pacing, below); 0 untimed
     if (present)
     {
         VkPresentInfoKHR info = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -1029,8 +1036,10 @@ void Present()
         // refresh is the swapchain's (vkGetSwapchainTimingPropertiesEXT). A limit that isn't a whole number of
         // refreshes (25 or 45 at 60 Hz) can't be even on the display; it's paced as before, with the timer keeping
         // the limit, as is a swap with no refresh known or a variable one the driver reports (VRR)
-        VkPresentTimingsInfoEXT timings = {VK_STRUCTURE_TYPE_PRESENT_TIMINGS_INFO_EXT};
         int limit = PortRendererSwapLimit();
+#if defined(VK_EXT_present_timing)
+        VkPresentTimingInfoEXT timing = {VK_STRUCTURE_TYPE_PRESENT_TIMING_INFO_EXT};
+        VkPresentTimingsInfoEXT timings = {VK_STRUCTURE_TYPE_PRESENT_TIMINGS_INFO_EXT};
         if (PortRendererSwapPaced() && swapTimed && limit > 0)
         {
             VkSwapchainTimingPropertiesEXT properties = {VK_STRUCTURE_TYPE_SWAPCHAIN_TIMING_PROPERTIES_EXT};
@@ -1047,7 +1056,7 @@ void Present()
         {
             timing.flags = VK_PRESENT_TIMING_INFO_PRESENT_AT_RELATIVE_TIME_BIT_EXT |
                            VK_PRESENT_TIMING_INFO_PRESENT_AT_NEAREST_REFRESH_CYCLE_BIT_EXT;
-            timing.targetTime = slots * refresh;
+            timing.targetTime = timedTarget = slots * refresh;
             timing.timeDomainId = presentTimingDomain;
             timing.targetTimeDomainPresentStage = presentTimingStage;
             timings.swapchainCount = 1;
@@ -1061,6 +1070,7 @@ void Present()
         }
         else
             timedStart = 0;
+#endif
         PortWaitNote("the present (vkQueuePresentKHR)");
         VkResult presented = vkQueuePresentKHR(queue, &info);
         PortWaitNote(NULL);
@@ -1111,7 +1121,7 @@ void Present()
     // every paced swap answers the main thread's wait, presented or not (a minimised window, a swapchain made again).
     // A timed one's frame on screen lets the next frame start as late as it can and still make its slot (Frame Pacing
     // below the refresh, above): the slot's time, less half a refresh and the slowest of the last 16 frames' work
-    bool timedShown = seen && timing.targetTime != 0;
+    bool timedShown = seen && timedTarget != 0;
     if (timedShown)
     {
         unsigned long long work = 0;
@@ -1947,9 +1957,10 @@ bool Open()
     // Frame Pacing below the refresh (#5588): VK_EXT_present_timing (with the extensions it needs), with present_wait,
     // where the device has it with relative target times and the window's surface takes them, for presents scheduled
     // on the refresh. Its stage is the latest the surface reports (Xwayland's: the request taken off the queue)
+    presentTiming = false;
+#if defined(VK_EXT_present_timing)
     VkPhysicalDevicePresentTimingFeaturesEXT presentTimingFeatures = {
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_TIMING_FEATURES_EXT};
-    presentTiming = false;
     if (presentWait && surfaceCapabilities2 &&
         HasDeviceExtension(physicalDevice, VK_EXT_PRESENT_TIMING_EXTENSION_NAME) &&
         HasDeviceExtension(physicalDevice, VK_KHR_PRESENT_ID_2_EXTENSION_NAME) &&
@@ -1984,6 +1995,7 @@ bool Open()
         presentTimingFeatures.pNext = &features13;
         presentIdFeatures.pNext = &presentTimingFeatures;
     }
+#endif
     if (trace && presentWait)
         fprintf(stderr, "renderer: Vulkan VK_EXT_present_timing (frame pacing below the refresh) %s\n",
                 presentTiming ? "enabled" : "not there");
@@ -2021,10 +2033,12 @@ bool Open()
         waitForPresent = (PFN_vkWaitForPresentKHR)vkGetDeviceProcAddr(device, "vkWaitForPresentKHR");
     presentWait = presentWait && waitForPresent;
     PortRendererSetPresentWait(presentWait);
+#if defined(VK_EXT_present_timing)
     if (presentTiming)
         getSwapchainTiming =
             (PFN_vkGetSwapchainTimingPropertiesEXT)vkGetDeviceProcAddr(device, "vkGetSwapchainTimingPropertiesEXT");
     presentTiming = presentTiming && presentWait && getSwapchainTiming;
+#endif
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
             properties.deviceName);
