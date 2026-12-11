@@ -181,8 +181,9 @@ count. The report has:
   named from `gta_sa.symbols.txt` ([Modding: the symbols file](#modding-the-symbols-file)). The drivers' and OpenAL's
   own threads may block signals, and then have no backtrace, only their system call.
 
-`kill -QUIT <pid>` (or `kill -USR1 <pid>`) asks for the same report at any time, and the game goes on. If the game
-hangs:
+`kill -QUIT <pid>` (or `kill -USR1 <pid>`) asks for the same report at any time, and the game goes on. Once the
+game's `main` has returned, no report is made: `exit()` frees what a report reads (#4427, tsanC), so a hang in the
+libraries' own teardown after that has none. If the game hangs:
 
 1. Leave it hung. Don't close or kill it yet.
 2. Wait 10 s for the automatic report, or run `kill -QUIT $(pidof gta_sa)`, and attach the `hang-*.txt` file from the

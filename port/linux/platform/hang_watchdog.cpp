@@ -553,6 +553,33 @@ void Report(const char *why, const PortCrash *crash = NULL)
     }
 }
 
+// exit()'s static destructors free what a report reads: the symbols above, the user folder's name (paths.cpp's
+// PortUserDirectory) and win32.cpp's paths, which the report's fopen goes through. The detached watchdog ran on through
+// them: a report asked for (SIGQUIT), a hang's or a crash's while the game exited read them freed, and could crash the
+// quit. Reports are made under this lock, and none once exit has begun (StopReports)
+pthread_mutex_t reportLock = PTHREAD_MUTEX_INITIALIZER;
+volatile int exiting;
+
+// a report, unless the game is exiting; false if none was made
+bool ReportUnlessExiting(const char *why, const PortCrash *crash = NULL)
+{
+    pthread_mutex_lock(&reportLock);
+    bool report = !__atomic_load_n(&exiting, __ATOMIC_ACQUIRE);
+    if (report)
+        Report(why, crash);
+    pthread_mutex_unlock(&reportLock);
+    return report;
+}
+
+// exit's first step (atexit, registered after every static is made, so before their destructors): a report under way
+// is finished, and none starts after
+void StopReports()
+{
+    pthread_mutex_lock(&reportLock);
+    __atomic_store_n(&exiting, 1, __ATOMIC_RELEASE);
+    pthread_mutex_unlock(&reportLock);
+}
+
 void *WatchdogMain(void *)
 {
     PortCrashReportSetWatchdogThread(CurrentTid());
@@ -574,15 +601,15 @@ void *WatchdogMain(void *)
             if (crash->signal != SIGABRT)
                 snprintf(why + strlen(why), sizeof(why) - strlen(why), " at address 0x%lx",
                          (unsigned long)crash->address);
-            Report(why, crash);
-            __atomic_store_n(&crashDone, 1, __ATOMIC_RELEASE);
+            if (ReportUnlessExiting(why, crash))
+                __atomic_store_n(&crashDone, 1, __ATOMIC_RELEASE);
             // the game ends: no more reports
             for (;;)
                 pause();
         }
         // taken and cleared in one step: a SIGQUIT between a read and a clear would be lost
         if (__atomic_exchange_n(&demanded, 0, __ATOMIC_ACQ_REL)) {
-            Report("asked for (SIGQUIT or SIGUSR1)");
+            ReportUnlessExiting("asked for (SIGQUIT or SIGUSR1)");
         }
         if (!hangNs || !__atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE) || __atomic_load_n(&userWaits, __ATOMIC_ACQUIRE))
             continue;
@@ -596,7 +623,7 @@ void *WatchdogMain(void *)
                 automatic++;
                 char why[128];
                 snprintf(why, sizeof(why), "the main thread has made no progress for %.1f s", (now - beat) / 1e9);
-                Report(why);
+                ReportUnlessExiting(why);
             }
         } else if (stalled && beat != stallStart) {
             stalled = false;
@@ -633,6 +660,7 @@ void PortHangWatchdogStart(void (*describe)(char *text, unsigned size))
     sigaction(SIGQUIT, &action, NULL);
     sigaction(SIGUSR1, &action, NULL);
     PortHangBeat();
+    atexit(StopReports);
     // the watchdog's own thread takes neither signal: they're for the others, and wake it through the semaphore
     sigset_t blocked, previous;
     sigemptyset(&blocked);
@@ -650,9 +678,9 @@ void PortHangWatchdogStart(void (*describe)(char *text, unsigned size))
 
 bool PortHangWatchdogCrashReport(const PortCrash *crash, unsigned timeoutMs)
 {
-    // in the crashing thread's signal handler: only an atomic store, sem_post and nanosleep
+    // in the crashing thread's signal handler: only atomics, sem_post and nanosleep
     int watchdogTid = __atomic_load_n(&crash->watchdogTid, __ATOMIC_ACQUIRE);
-    if (!started || crash->tid == watchdogTid || watchdogTid <= 0)
+    if (!started || crash->tid == watchdogTid || watchdogTid <= 0 || __atomic_load_n(&exiting, __ATOMIC_ACQUIRE))
         return false;
     __atomic_store_n(&crashRequest, crash, __ATOMIC_RELEASE);
     sem_post(&wake);
