@@ -90,6 +90,13 @@ const char *PortBuildId();
 // Called by the crashing thread's handler
 bool PortHangWatchdogCrashReport(const PortCrash *crash, unsigned timeoutMs);
 void PortCrashReportSetWatchdogThread(int tid);
+// crash_notice.cpp: at the start, before the selection window, a crash report newer than the last one the player was
+// told about (settings.ini's CrashReportShown) is said once, with where it is and where to send it, in a message box
+// with "Open folder" and "OK"; on stderr only, and not recorded, where no box is shown (headless and test runs)
+void PortCrashNotice();
+// the crash-*.txt reports in `folder` whose names are after `shown` (the newest one shown, "" for none): their count,
+// and the newest one's name
+int PortCrashReportsNewerThan(const char *folder, const char *shown, std::string *newest);
 
 // A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
 // renderer takes the request on its thread: true with the file's name if there is one (#4681)
@@ -252,6 +259,9 @@ int PortWindowVulkanRenderCheck();
 // cleared, presented frame and a cleared texture read back
 int PortWindowMetalRenderCheck();
 void PortWindowMessageBox(bool error, const char *title, const char *text);
+// a message box with `count` buttons, before any window is made (no parent): the one pressed (0 the first; Return
+// presses the last, as does Escape or closing the box), or -1 if no box was shown (the headless build, an error)
+int PortWindowAsk(const char *title, const char *text, const char *const *buttons, int count);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();
 // the display the game's window opens on and its modes are listed for (the selection window's adapter, #4686): 0 to

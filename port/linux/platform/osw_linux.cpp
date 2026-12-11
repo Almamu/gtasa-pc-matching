@@ -1936,6 +1936,8 @@ int main(int argc, char **argv)
 
     if (!PortWindowInitialise())
         return 1;
+    // the last start's crash report, said once (#5619), before any window
+    PortCrashNotice();
 
     if (RsEventHandler(rsINITIALIZE, NULL) == rsEVENTERROR)
         return 1;

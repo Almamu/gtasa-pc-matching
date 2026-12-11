@@ -94,6 +94,12 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
     fprintf(stderr, "%s: %s: %s\n", error ? "error" : "warning", title ? title : "", text ? text : "");
 }
 
+int PortWindowAsk(const char *title, const char *text, const char *const *, int)
+{
+    fprintf(stderr, "%s: %s\n", title ? title : "", text ? text : "");
+    return -1;
+}
+
 bool PortWindowIsHeadless() { return true; }
 int PortWindowRefreshRate() { return 0; }
 void PortWindowSetDisplay(int) {}

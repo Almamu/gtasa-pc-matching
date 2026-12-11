@@ -147,6 +147,16 @@ How it's made, and its limits:
 macOS has no hang watchdog yet: its report is the short one, its backtrace from `backtrace_symbols_fd` (each frame's
 image and nearest exported symbol); the macOS build has no symbols file to name the rest.
 
+**The next start says so, once.** Before the selection window (and before any window on macOS), a crash report newer
+than the last one the player was told about opens a message box: where the report is (home folder as `~`), the Crash
+report issue's address, and **Open folder** (`xdg-open`, macOS's `open`, on the user folder) and **OK** (Return and
+Escape). settings.ini's `CrashReportShown` keeps the newest report's name that was shown; a report is new if its
+name, the crash's local date and time, comes after it, and several new ones are said as the newest and a count. A start
+with no box to show (the headless build, `GTASA_PORT_NO_MESSAGE_BOX`, `GTASA_HEADLESS_FRAMES`, `GTASA_PORT_TEST_PAD`)
+prints the notice on stderr and records nothing, so it never waits and the next real start still says it.
+`crash_notice_test` (ctest) checks the record, the names counted, a newer report said again, the opener and the test
+runs.
+
 To check it: `GTASA_PORT_CRASH_TEST=main` writes through a null pointer on the main thread once the game plays
 (`GS_PLAYING_GAME`), and `GTASA_PORT_CRASH_TEST=worker` does on a thread of its own (named `CrashTest`); each report
 names `CrashTestOnMainThread()` or `CrashTestWorker(void*)` as frame #0. `ctest` runs `crash_report_test`, which does
