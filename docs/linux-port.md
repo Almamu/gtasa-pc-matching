@@ -1881,7 +1881,9 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
 
 - **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
   new game's intro cutscene has been skipped and cleaned up (before #4735 the scene came first, so the intro cutscene,
-  started under the fixed camera, couldn't be skipped and ran on behind every scene), the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
+  started under the fixed camera, couldn't be skipped and ran on behind every scene; with no cutscene seen it waits 1000
+  frames and 10 s of game time, as the intro's starts 3.1 s in: the frames alone came first from about 325 fps, #4956),
+  the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
   starts in an interior's area, 14), the player put down and a car of fixed colours made next to him
   (`CCheat::VehicleCheat`); from then on, every frame, the clock, the weather (`ForceWeatherNow`), the fixed camera
   (`SetCamPositionForFixedMode` and `TakeControlNoEntity`, as the script's commands), no new peds or cars, no HUD, no
