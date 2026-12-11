@@ -16,6 +16,7 @@
 // profile folder is written %USERPROFILE%. Then the filter returns what the one before it (or the OS) would, so a
 // debugger and Windows Error Reporting see the crash as before.
 #include <windows.h>
+#include <shellapi.h>
 #include <dbghelp.h>
 #include <tlhelp32.h>
 
@@ -506,7 +507,106 @@ __declspec(noinline) DWORD WINAPI CrashTestWorker(void *)
     return 0;
 }
 
+// ---- the next start's notice (#5619; the Linux and macOS port's is port/linux/platform/crash_notice.cpp) ----
+
+// crash-YYYYMMDD-HHMMSS.txt, Report's names: their order is their time's
+bool IsReportName(const char *name)
+{
+    static const char pattern[] = "crash-########-######.txt";
+    if (strlen(name) != sizeof(pattern) - 1)
+        return false;
+    for (unsigned i = 0; i < sizeof(pattern) - 1; i++)
+        if (pattern[i] == '#' ? name[i] < '0' || name[i] > '9' : name[i] != pattern[i])
+            return false;
+    return true;
+}
+
+HHOOK noticeHook;
+
+// the box's buttons named as the notice's: MB_OKCANCEL's OK is "Open folder", its Cancel (Escape, the close box) "OK"
+LRESULT CALLBACK NoticeButtons(int code, WPARAM wParam, LPARAM lParam)
+{
+    if (code == HCBT_ACTIVATE) {
+        SetDlgItemTextA((HWND)wParam, IDOK, "&Open folder");
+        SetDlgItemTextA((HWND)wParam, IDCANCEL, "OK");
+        UnhookWindowsHookEx(noticeHook);
+        noticeHook = NULL;
+        return 0;
+    }
+    return CallNextHookEx(noticeHook, code, wParam, lParam);
+}
+
 }  // namespace
+
+// osw.cpp's: the game's registry key (HKCU\SOFTWARE\Rockstar North Ltd\GTA:San Andreas)
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);
+LONG WriteRegistryString(const char *name, const char *value);
+
+int CrashReportsNewerThan(const char *folder, const char *shown, char *newest, unsigned size)
+{
+    newest[0] = '\0';
+    std::string pattern = std::string(folder) + "\\crash-*.txt";
+    WIN32_FIND_DATAA found;
+    HANDLE find = FindFirstFileA(pattern.c_str(), &found);
+    if (find == INVALID_HANDLE_VALUE)
+        return 0;
+    int count = 0;
+    do {
+        if ((found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) || !IsReportName(found.cFileName) ||
+            strcmp(found.cFileName, shown) <= 0)
+            continue;
+        count++;
+        if (strcmp(found.cFileName, newest) > 0)
+            _snprintf(newest, size - 1, "%s", found.cFileName);
+        newest[size - 1] = '\0';
+    } while (FindNextFileA(find, &found));
+    FindClose(find);
+    return count;
+}
+
+void CrashReportNotice(const char *folder)
+{
+    char shown[64];
+    DWORD type;
+    memset(shown, 0, sizeof(shown));
+    if (ReadRegistryValue("CrashReportShown", shown, &type, sizeof(shown) - 1) != ERROR_SUCCESS || type != REG_SZ)
+        shown[0] = '\0';
+    char newest[64];
+    int count = CrashReportsNewerThan(folder, shown, newest, sizeof(newest));
+    if (count == 0)
+        return;
+
+    std::string path = Private(std::string(folder) + "\\" + newest);
+    char others[160] = "";
+    if (count > 1)
+        _snprintf(others, sizeof(others) - 1,
+                  "\n\nThere %s %d more new report%s in the same folder, from earlier crashes.",
+                  count > 2 ? "are" : "is", count - 1, count > 2 ? "s" : "");
+    char text[2048];
+    _snprintf(text, sizeof(text) - 1,
+              "The game crashed last time, and wrote a report:\n\n%s\n\nPlease send it to us: open a \"Crash report\" "
+              "issue at\nhttps://github.com/Almamu/sa_modern/issues/new?template=crash_report.md\nattach the file "
+              "(and the .dmp beside it), and say what you were doing. The report has nothing personal (your profile "
+              "folder is written %%USERPROFILE%%).%s",
+              path.c_str(), others);
+    text[sizeof(text) - 1] = '\0';
+    OutputDebugStringA(text);
+
+    // tests: no box to wait on, and nothing recorded, so the player's next start still says it
+    if (getenv("GTASA_PORT_NO_MESSAGE_BOX") || getenv("GTASA_HEADLESS_FRAMES"))
+        return;
+    // once: recorded before the box, so a box closed by ending the game isn't shown again either
+    WriteRegistryString("CrashReportShown", newest);
+    noticeHook = SetWindowsHookExA(WH_CBT, NoticeButtons, NULL, GetCurrentThreadId());
+    int pressed = MessageBoxA(NULL, text, "GTA: San Andreas", MB_OKCANCEL | MB_DEFBUTTON2 | MB_ICONWARNING |
+                                                                 MB_SETFOREGROUND);
+    if (noticeHook) {
+        UnhookWindowsHookEx(noticeHook);
+        noticeHook = NULL;
+    }
+    if (pressed == IDOK)
+        ShellExecuteA(NULL, "open", folder, NULL, NULL, SW_SHOWNORMAL);
+}
 
 void CrashReportInstall(const char *folder, void (*describe)(char *text, unsigned size))
 {

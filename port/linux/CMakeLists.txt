@@ -508,7 +508,8 @@ endif()
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE} platform/discord_presence.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    platform/dinput_pads.cpp platform/diagnostics.cpp platform/hang_watchdog.cpp platform/crash_report.cpp ${MOVIE_SOURCE}
+    platform/dinput_pads.cpp platform/diagnostics.cpp platform/hang_watchdog.cpp platform/crash_report.cpp
+    platform/crash_notice.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(USERTRACKS_FFMPEG)
   list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
@@ -643,6 +644,12 @@ if(NOT APPLE)
     VERBATIM)
   add_test(NAME crash_report COMMAND crash_report_test)
 endif()
+
+# The next start's crash notice (#5619): a report said once (settings.ini's CrashReportShown), only crash_report.cpp's
+# names counted, newer ones said again, "Open folder" running the opener, and no box nor record in a test run
+add_executable(crash_notice_test tests/crash_notice.cpp platform/crash_notice.cpp)
+target_link_libraries(crash_notice_test PRIVATE gtasa_port_flags pthread)
+add_test(NAME crash_notice COMMAND crash_notice_test)
 
 # CTimer's time helpers (#4427, docs/timers.md): each gives what the written-out comparison it replaced gave, across the
 # game clock's 2^31 and 2^32 ms

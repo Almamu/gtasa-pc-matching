@@ -63,7 +63,8 @@ prompt (the game then starts with Direct3D 9):
   reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStarting /f
 
 If the game crashes, it writes crash-<date>-<time>.txt and crash-<date>-<time>.dmp in its user folder
-(Documents\GTA San Andreas User Files): attach both to a "Crash report" issue at
+(Documents\GTA San Andreas User Files), and the next start says so once, with a button that opens the
+folder: attach both to a "Crash report" issue at
 https://github.com/Almamu/sa_modern/issues/new/choose. Keep gta_sa.pdb next to gta_sa.exe so that the
 report names the game's functions.
 

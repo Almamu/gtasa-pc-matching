@@ -78,13 +78,14 @@ reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStartin
 ```
 
 **Windows: if the game crashes**, it writes `crash-<date>-<time>.txt` and a small minidump, `crash-<date>-<time>.dmp`,
-in the user folder (`Documents\GTA San Andreas User Files`, or where the paragraph above says). Open a
-[Crash report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue and attach both, with
-what you were doing. The `.txt` has the exe, the exception and where it happened, each thread's backtrace (named from
+in the user folder (`Documents\GTA San Andreas User Files`, or where the paragraph above says). Open a [Crash
+report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue and attach both, with what you
+were doing. The `.txt` has the exe, the exception and where it happened, each thread's backtrace (named from
 `gta_sa.pdb` when it's next to the exe, else from `gta_sa.symbols.txt`) and the game's state; nothing personal (your
 profile folder is written `%USERPROFILE%`, and no save is read). The `.dmp` holds the threads' stacks and the list of
-loaded modules, for a debugger. `set GTASA_PORT_CRASH_TEST=main` (or `worker`) before starting crashes the game on
-purpose once it plays, to check that a report is written.
+loaded modules, for a debugger. The next start says where the report is, once, with a button that opens the folder.
+`set GTASA_PORT_CRASH_TEST=main` (or `worker`) before starting crashes the game on purpose once it plays, to check
+that a report is written.
 
 `tools/playtest.py` plays a Windows build under wine with scripted keys, and
 `port/linux/tools/side-by-side.py` plays scenes and saves through the scene hook (`port/linux/tools/scene-hook.patch`)
@@ -173,10 +174,11 @@ package of the same version. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) needs
 
 **If the game crashes** (Linux and macOS), it writes `crash-<date>-<time>.txt` in the user folder
 (`~/.local/share/gtasa-pc`, or `~/Library/Application Support/gtasa-pc` on macOS), and the last lines it prints say
-where. Open a [Crash report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue, attach the
-file and say what you were doing. The report has the build, the renderer, where the game crashed (each thread's
-backtrace) and the game's state; nothing personal (your home folder is written `~`, and no save is read). If it hangs
-instead, the [hang report](docs/linux-port.md#if-the-game-hangs) is the same kind of file, `hang-*.txt`.
+where; the next start says so too, once, with a button that opens the folder. Open a [Crash
+report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue, attach the file and say what you
+were doing. The report has the build, the renderer, where the game crashed (each thread's backtrace) and the game's
+state; nothing personal (your home folder is written `~`, and no save is read). If it hangs instead, the [hang
+report](docs/linux-port.md#if-the-game-hangs) is the same kind of file, `hang-*.txt`.
 
 **Known gaps** ([#4427](https://github.com/Almamu/sa_modern/issues/4427) tracks them): matfx's combined
 bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
