@@ -54,6 +54,12 @@
 #include <uuids.h>
 
 #include "../Renderer/PostEffects.h"
+#include "../Core/Clock.h"
+#include "../Core/player.h"
+#include "../Core/Stats.h"
+#include "../Core/Timer.h"
+#include "../Control/script.h"
+#include "crashreport.h"
 
 // The file's constants are win.h's (the dialog, the video modes, DirectX and Windows versions, key bits) and
 // WinUser.h's. Left bare on purpose (#4452): CPUID's registers and leaves; the local text and path buffers; Windows'
@@ -3003,6 +3009,44 @@ CJoySticks::CJoySticks()
     }
 }
 
+// The crash report's line on the game (crashreport.cpp, #5619), as the Linux port's: the game's state, where the player
+// is and when, the mission, and the settings that matter. It runs on the reporter's thread while the crashed one waits
+static void DescribeGameForCrash(char *text, unsigned size)
+{
+    int length = _snprintf(text, size - 1, "game state %u, frame %u, game time %u ms%s%s; renderer %s",
+                           (unsigned)gGameState, (unsigned)CTimer::m_FrameCounter,
+                           (unsigned)CTimer::m_snTimeInMilliseconds, FrontEndMenuManager.m_field5c ? ", in the menu" : "",
+                           CLoadingScreen::IsActive() ? ", loading" : "", rendererOptions[selectedRenderer].name);
+    text[size - 1] = '\0';
+    if (length < 0 || (unsigned)length >= size - 1)
+        return;
+    if (gGameState == GS_PLAYING_GAME)
+    {
+        CVector position = FindPlayerCoors();
+        bool onMission = CTheScripts::OnAMissionFlag &&
+                         *(Int32 *)&CTheScripts::ScriptSpace[CTheScripts::OnAMissionFlag] == 1;
+        char lastMission[sizeof(CStats::LastMissionPassedName) + 1];
+        memcpy(lastMission, CStats::LastMissionPassedName, sizeof(CStats::LastMissionPassedName));
+        lastMission[sizeof(lastMission) - 1] = '\0';
+        int more = _snprintf(text + length, size - 1 - length,
+                             "; the player at %.1f %.1f %.1f, %02u:%02u in the game, %s a mission (the last passed: "
+                             "%s)",
+                             position.x, position.y, position.z, (unsigned)CClock::GetGameClockHours(),
+                             (unsigned)CClock::GetGameClockMinutes(), onMission ? "on" : "not on",
+                             lastMission[0] ? lastMission : "none");
+        text[size - 1] = '\0';
+        if (more < 0 || (unsigned)(length + more) >= size - 1)
+            return;
+        length += more;
+    }
+    _snprintf(text + length, size - 1 - length, "; %dx%d, frame limiter %s", RsGlobal.screenWidth,
+              RsGlobal.screenHeight, FrontEndMenuManager.m_PrefsFrameLimiter ? "on" : "off");
+    text[size - 1] = '\0';
+}
+
+// $GTASA_PORT_CRASH_TEST (#5619), read at the start
+static const char *crashTest;
+
 RwBool psInitialize()
 {
     DWORD features;
@@ -3020,6 +3064,9 @@ RwBool psInitialize()
 
     CFileMgr::Initialise();
     C_PcSave::SetSaveDirectory(InitUserDirectories());
+    // not PC's: a crash writes crash-<date>-<time>.txt and .dmp in the user folder (#5619)
+    CrashReportInstall(InitUserDirectories(), DescribeGameForCrash);
+    crashTest = getenv("GTASA_PORT_CRASH_TEST");
     InitialiseLanguage();
 
     gGameState = GS_START_UP;
@@ -4268,6 +4315,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                 case GS_PLAYING_GAME:
                 {
+                    // $GTASA_PORT_CRASH_TEST (#5619): a crash once the game plays, to check the crash report
+                    if (crashTest)
+                    {
+                        CrashReportTest(crashTest);
+                        crashTest = NULL;
+                    }
+
                     if (bRWInitialised)  // the frame limit (#4932)
                     {
                         WaitForFrameLimit();

@@ -1269,6 +1269,9 @@
     <ClCompile Include="..\..\src\Game\win\event.cpp">
       <Filter>src\Game\win</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\src\Game\win\crashreport.cpp">
+      <Filter>src\Game\win</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\win\osw.cpp">
       <Filter>src\Game\win</Filter>
     </ClCompile>
@@ -2451,6 +2454,9 @@
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Weapons\WeaponInfo.h">
       <Filter>src\Game\Weapons</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\win\crashreport.h">
+      <Filter>src\Game\win</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\win\event.h">
       <Filter>src\Game\win</Filter>
