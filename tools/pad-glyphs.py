@@ -23,8 +23,9 @@ Back and Start, the d-pad's up, down, left and right, the left stick and its up,
 and its four, and the touchpad. A family without a button leaves its cell empty.
 
 --txd writes the texture dictionary: PC's own format (RenderWare 3.6's, D3D9 textures, as models/*.txd are), each
-texture A8R8G8B8 with its full chain of mip levels, so that the game's small menu text gets a clean glyph too. It goes
-in sa_data_files (models/padbtns.txd), which the releases ship with the data files. --sheets writes one labelled PNG
+texture A8R8G8B8 with its full chain of mip levels, so that the game's small menu text gets a clean glyph too. It's
+committed as assets/models/padbtns.txd (assets/ is laid out as the game's folder), which the releases put in every
+archive beside the data files: `python3 tools/pad-glyphs.py --txd assets/models/padbtns.txd` after changing a glyph. --sheets writes one labelled PNG
 of each family's glyphs, and --mock a help box drawn with them, for review. Needs Pillow.
 """
 import argparse
@@ -460,7 +461,7 @@ def mock(textures, path):
     draw = ImageDraw.Draw(out)
     draw.text((20, 16), "Mock-up: HELP21 \"Press ~k~~VEHICLE_ENTER_EXIT~ to jump on the bike.\"", fill=(255, 255, 255),
               font=label_font(22))
-    glyph = GLYPHS.index("FACE_B")  # PC's default for VEHICLE_ENTER_EXIT on a pad: JOY1, SDL's B
+    glyph = GLYPHS.index("FACE_Y")  # PC's default for VEHICLE_ENTER_EXIT on a pad: JOY4, SDL's Y (the top button)
     for i, (name, family) in enumerate(rows):
         y = 60 + i * 74
         draw.text((20, y + 20), name, fill=(255, 255, 255), font=label_font(18))
@@ -486,7 +487,7 @@ def mock(textures, path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--txd", help="the texture dictionary to write (sa_data_files' models/padbtns.txd)")
+    parser.add_argument("--txd", help="the texture dictionary to write (assets/models/padbtns.txd)")
     parser.add_argument("--sheets", help="a folder for one labelled PNG of each family's glyphs")
     parser.add_argument("--mock", help="a PNG of a help box drawn with them")
     args = parser.parse_args()
