@@ -42,13 +42,16 @@ namespace {
 
 // ---- what each thread waits on (PortWaitNote) ----
 
+// Each word is written by its own thread and read by the watchdog's while that thread runs on, so both sides use
+// atomics (a 64-bit `since` read plainly could tear on i386). A report taken as a wait begins may pair the new wait's
+// what with the last one's object or time: it's a moment's picture
 struct WaitRecord
 {
     WaitRecord *next;
     int tid;
     const char *volatile what;  // NULL: not in one of the port's waits
     const void *volatile object;
-    volatile unsigned long long since;
+    volatile unsigned long long since __attribute__((aligned(8)));  // 8-aligned: an i386 atomic needs it to be lock-free
 };
 
 WaitRecord *volatile records;
@@ -96,7 +99,7 @@ void CaptureHandler(int)
 void DemandHandler(int)
 {
     int saved = errno;
-    demanded = 1;
+    __atomic_store_n(&demanded, 1, __ATOMIC_RELEASE);
     sem_post(&wake);
     errno = saved;
 }
@@ -414,7 +417,7 @@ void Report(const char *why, const PortCrash *crash = NULL)
         game[0] = '\0';
         describeGame(game, sizeof(game));
         fprintf(out, "hang watchdog: %s; the main thread's last progress %.1f s ago\n", game,
-                SecondsSince(lastBeat));
+                SecondsSince(__atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE)));
     }
     fprintf(out, "%s: exe %s, symbols %s (%u)\n", prefix, exePath.c_str(),
             symbols.empty() ? "not found" : "from its symbols file", (unsigned)symbols.size());
@@ -450,15 +453,17 @@ void Report(const char *why, const PortCrash *crash = NULL)
         std::string body;
         char line[512];
         WaitRecord *record = RecordOf(tid);
-        const char *what = record ? record->what : NULL;
+        const char *what = record ? __atomic_load_n(&record->what, __ATOMIC_ACQUIRE) : NULL;
         if (what) {
             snprintf(line, sizeof(line), "  waiting on %s", what);
             body += line;
-            if (record->object) {
-                snprintf(line, sizeof(line), " (%p)", record->object);
+            const void *object = __atomic_load_n(&record->object, __ATOMIC_RELAXED);
+            if (object) {
+                snprintf(line, sizeof(line), " (%p)", object);
                 body += line;
             }
-            snprintf(line, sizeof(line), " for %.1f s\n", SecondsSince(record->since));
+            snprintf(line, sizeof(line), " for %.1f s\n",
+                     SecondsSince(__atomic_load_n(&record->since, __ATOMIC_RELAXED)));
             body += line;
         }
         std::string call = ThreadSyscall(tid);
@@ -575,8 +580,8 @@ void *WatchdogMain(void *)
             for (;;)
                 pause();
         }
-        if (demanded) {
-            demanded = 0;
+        // taken and cleared in one step: a SIGQUIT between a read and a clear would be lost
+        if (__atomic_exchange_n(&demanded, 0, __ATOMIC_ACQ_REL)) {
             Report("asked for (SIGQUIT or SIGUSR1)");
         }
         if (!hangNs || !__atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE) || __atomic_load_n(&userWaits, __ATOMIC_ACQUIRE))
@@ -646,7 +651,8 @@ void PortHangWatchdogStart(void (*describe)(char *text, unsigned size))
 bool PortHangWatchdogCrashReport(const PortCrash *crash, unsigned timeoutMs)
 {
     // in the crashing thread's signal handler: only an atomic store, sem_post and nanosleep
-    if (!started || crash->tid == crash->watchdogTid || crash->watchdogTid <= 0)
+    int watchdogTid = __atomic_load_n(&crash->watchdogTid, __ATOMIC_ACQUIRE);
+    if (!started || crash->tid == watchdogTid || watchdogTid <= 0)
         return false;
     __atomic_store_n(&crashRequest, crash, __ATOMIC_RELEASE);
     sem_post(&wake);
@@ -695,8 +701,8 @@ void PortWaitNote(const char *what, const void *object)
         while (!__atomic_compare_exchange_n(&records, &head, record, true, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE));
     }
     if (what) {
-        record->object = object;
-        record->since = PortNanoseconds();
+        __atomic_store_n(&record->object, object, __ATOMIC_RELAXED);
+        __atomic_store_n(&record->since, PortNanoseconds(), __ATOMIC_RELAXED);
     }
     __atomic_store_n(&record->what, what, __ATOMIC_RELEASE);
 }
