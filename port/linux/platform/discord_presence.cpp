@@ -325,8 +325,9 @@ static bool ReadAll(Connection c, void *data, size_t size)
 // ---- what the game's thread and the worker share --------------------------------------------------------------------
 
 static bool Started;
-static volatile bool QuitRequested;
-static volatile bool WorkerDone;
+// the game's end, asked for by the game's thread (DiscordPresenceShutdown) and said done by the worker, under the lock
+static bool QuitRequested;
+static bool WorkerDone;
 
 static bool WantedOn;  // the switch
 static char WantedDetails[DISCORD_TEXT_SIZE * 4];  // UTF-8
@@ -456,12 +457,12 @@ static void WorkerLoop()
 
     for (;;)
     {
-        bool quit = QuitRequested;
         char details[sizeof(WantedDetails)], state[sizeof(WantedState)];
-        bool on;
+        bool quit, on;
         long long start;
 
         Acquire();
+        quit = QuitRequested;
         on = WantedOn && !quit;
         strcpy(details, WantedDetails);
         strcpy(state, WantedState);
@@ -553,7 +554,9 @@ static void WorkerLoop()
         }
         SleepMs(100);
     }
+    Acquire();
     WorkerDone = true;
+    Release();
 }
 
 #ifdef _WIN32
@@ -767,7 +770,16 @@ void DiscordPresenceShutdown()
 {
     if (!Started)
         return;
+    Acquire();
     QuitRequested = true;
-    for (int i = 0; i < 50 && !WorkerDone; i++)
+    Release();
+    for (int i = 0; i < 50; i++)
+    {
+        Acquire();
+        bool done = WorkerDone;
+        Release();
+        if (done)
+            break;
         SleepMs(10);
+    }
 }
