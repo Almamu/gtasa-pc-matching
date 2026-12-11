@@ -203,19 +203,18 @@ void CGameLogic::Update()
         }
         else if (DistBetweenPlayers > MaxPlayerDistance && nPrintFocusHelpCounter < COOP_FOCUS_HELP_MAX_TIMES)
         {
-            // A fix of PC's own (#4427, wrapA): PC tests only `now > nPrintFocusHelpTimer` here and below, so a time
-            // set before the clock wrapped past 2^32 ms (49.7 days) held the help back for 49.7 days. The clock's
-            // signed difference counts too; PC's own test still holds for its 0
+            // A fix of PC's own (#4427, wrapA, camA): PC tests only `now > nPrintFocusHelpTimer` here and below, so a
+            // time set before the clock wrapped past 2^32 ms (49.7 days) held the help back for 49.7 days, and one
+            // set (now + 15, 30 or 60 s) in the last minute before the wrap was passed at once. The clock's signed
+            // difference decides, with 0 (none) passed, as in PC's test
             if (OldDistBetweenPlayers <= MaxPlayerDistance &&
-                (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
-                 CTimer::HasPassed(nPrintFocusHelpTimer)))
+                CTimer::HasPassedOrUnset(nPrintFocusHelpTimer))
             {
                 CHud::SetHelpMessage(TheText.Get("WRN1_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_FIRST_DELAY;
                 nPrintFocusHelpCounter++;
             }
-            else if (CTimer::GetTimeInMilliseconds() > nPrintFocusHelpTimer ||
-                     CTimer::HasPassed(nPrintFocusHelpTimer))
+            else if (CTimer::HasPassedOrUnset(nPrintFocusHelpTimer))
             {
                 CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
                 nPrintFocusHelpTimer = CTimer::GetTimeInMilliseconds() + COOP_FOCUS_HELP_REPEAT_DELAY;
