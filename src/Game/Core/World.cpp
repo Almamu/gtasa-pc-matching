@@ -1683,80 +1683,6 @@ void CWorld::ProcessForAnimViewer()
     }
 }
 
-
-// A fix of PC's own frame-rate dependence (#5647, the wiki's Fixes page). The pool balls' break comes out as PC's only
-// at PC's own 25 fps: the rack is a packed cluster whose collisions are found once a frame, after each ball's move, and
-// what a ball is found touching (and so where its speed goes) depends on how far that move took it: PC checks a ball
-// again at half its move when the move is longer than its radius (CObject::SpecialEntityCalcCollisionSteps), which the
-// break's first hit ball's is at 25 fps and isn't at 30. Measured with one fixed shot, frames of exactly 1000/R ms: at
-// 25 fps 9 balls of the rack move and the balls cover 3.7 m in all, as the 1.0 exe's under wine; at 30 fps 3 balls and
-// 2.4 m, uncapped 3 and 2.7 m, whatever the shot's power (#5650's touch test, which this replaces, only freed the balls
-// stuck in the rack). Here the pool balls move in steps of 40 ms of game time, as PC's at 25 fps: a frame shorter than
-// that doesn't process them (they keep their place and speed), and the frame that completes 40 ms processes them with a
-// 25 fps time step. Frames of 40 ms or longer are processed as on PC, so at 25 fps and below nothing changes; at 30 fps
-// and uncapped the same break now leaves every ball within 3 mm of 25 fps's place. The balls are drawn in 25 Hz steps,
-// as at PC's 25 fps. Only the pool balls (bPoolBallPhysics: the pool game's, on the snooker table) are stepped
-#define POOL_BALL_STEP_TIME_STEP 2.0f    // PC's 25 fps frame in time steps
-#define POOL_BALL_STEP_JITTER 1.9f       // a 25 fps frame's time step less its jitter: each one makes a step
-static bool gbPoolBallStepFrame = true;  // the pool balls are processed in this frame
-static bool gbPoolBallStepFixed = false; // and with POOL_BALL_STEP_TIME_STEP
-
-static bool IsPoolBall(CEntity *pEntity)
-{
-    return pEntity->GetIsPhysical() && ((CPhysical *)pEntity)->m_nPhysicalFlags.bPoolBallPhysics;
-}
-
-// the pool balls' step for this frame (CWorld::Process, once a frame)
-static void UpdatePoolBallStep()
-{
-    static float fTimeSinceStep = 0.0f;
-    if (CTimer::GetTimeStep() >= POOL_BALL_STEP_TIME_STEP)
-    {
-        fTimeSinceStep = 0.0f;
-        gbPoolBallStepFrame = true;
-        gbPoolBallStepFixed = false;
-        return;
-    }
-    fTimeSinceStep += CTimer::GetTimeStep();
-    gbPoolBallStepFrame = fTimeSinceStep >= POOL_BALL_STEP_JITTER;
-    gbPoolBallStepFixed = gbPoolBallStepFrame;
-    if (gbPoolBallStepFrame)
-    {
-        fTimeSinceStep -= POOL_BALL_STEP_TIME_STEP;
-        if (fTimeSinceStep > POOL_BALL_STEP_TIME_STEP)
-            fTimeSinceStep = POOL_BALL_STEP_TIME_STEP;
-    }
-}
-
-// whether this entity waits for the pool balls' next step
-static bool PoolBallWaits(CEntity *pEntity)
-{
-    return !gbPoolBallStepFrame && IsPoolBall(pEntity);
-}
-
-// a pool ball's processing in a step frame, with a 25 fps time step
-class CPoolBallTimeStep
-{
-    float m_fOldTimeStep;
-    bool m_bSet;
-
-public:
-    CPoolBallTimeStep(CEntity *pEntity)
-    {
-        m_bSet = gbPoolBallStepFixed && IsPoolBall(pEntity);
-        if (m_bSet)
-        {
-            m_fOldTimeStep = CTimer::GetTimeStep();
-            CTimer::SetTimeStep(POOL_BALL_STEP_TIME_STEP);
-        }
-    }
-    ~CPoolBallTimeStep()
-    {
-        if (m_bSet)
-            CTimer::SetTimeStep(m_fOldTimeStep);
-    }
-};
-
 void CWorld::Process()
 {
     CPtrNode *pNode = ms_listMovingEntityPtrs.GetHeadPtr();
@@ -1814,8 +1740,6 @@ void CWorld::Process()
         return;
     }
 
-    UpdatePoolBallStep();
-
     pNode = ms_listMovingEntityPtrs.GetHeadPtr();
     while (pNode)
     {
@@ -1836,9 +1760,8 @@ void CWorld::Process()
         {
             RemoveEntityInsteadOfProcessingIt(pEntity);
         }
-        else if (!PoolBallWaits(pEntity))
+        else
         {
-            CPoolBallTimeStep poolBallTimeStep(pEntity);
             pEntity->ProcessControl();
 
             if (pEntity->GetIsStatic())
@@ -1861,9 +1784,8 @@ void CWorld::Process()
             {
                 RemoveEntityInsteadOfProcessingIt(pEntity);
             }
-            else if (!PoolBallWaits(pEntity))
+            else
             {
-                CPoolBallTimeStep poolBallTimeStep(pEntity);
                 pEntity->ProcessControl();
 
                 if (pEntity->GetIsStatic())
@@ -1897,9 +1819,8 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition() && !PoolBallWaits(pEntity))
+            if (!pEntity->GetIsInSafePosition())
             {
-                CPoolBallTimeStep poolBallTimeStep(pEntity);
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1916,9 +1837,8 @@ void CWorld::Process()
                 pEntity = (CEntity *)pNode->GetPtr();
                 pNode = pNode->GetNextPtr();
 
-                if (!pEntity->GetIsInSafePosition() && !PoolBallWaits(pEntity))
+                if (!pEntity->GetIsInSafePosition())
                 {
-                    CPoolBallTimeStep poolBallTimeStep(pEntity);
                     pEntity->ProcessCollision();
                     pEntity->UpdateRwMatrix();
                     pEntity->UpdateRwFrame();
@@ -1932,9 +1852,8 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition() && !PoolBallWaits(pEntity))
+            if (!pEntity->GetIsInSafePosition())
             {
-                CPoolBallTimeStep poolBallTimeStep(pEntity);
                 pEntity->SetIsStuck(true);
                 pEntity->ProcessCollision();
                 pEntity->UpdateRwMatrix();
@@ -1955,9 +1874,8 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition() && !PoolBallWaits(pEntity))
+            if (!pEntity->GetIsInSafePosition())
             {
-                CPoolBallTimeStep poolBallTimeStep(pEntity);
                 pEntity->ProcessShift();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
@@ -1975,9 +1893,8 @@ void CWorld::Process()
             pEntity = (CEntity *)pNode->GetPtr();
             pNode = pNode->GetNextPtr();
 
-            if (!pEntity->GetIsInSafePosition() && !PoolBallWaits(pEntity))
+            if (!pEntity->GetIsInSafePosition())
             {
-                CPoolBallTimeStep poolBallTimeStep(pEntity);
                 pEntity->ProcessShift();
                 pEntity->UpdateRwMatrix();
                 pEntity->UpdateRwFrame();
