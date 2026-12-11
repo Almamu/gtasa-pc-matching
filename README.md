@@ -76,6 +76,15 @@ reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v Renderer /f
 reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStarting /f
 ```
 
+**Windows: if the game crashes**, it writes `crash-<date>-<time>.txt` and a small minidump, `crash-<date>-<time>.dmp`,
+in the user folder (`Documents\GTA San Andreas User Files`, or where the paragraph above says). Open a
+[Crash report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue and attach both, with
+what you were doing. The `.txt` has the exe, the exception and where it happened, each thread's backtrace (named from
+`gta_sa.pdb` when it's next to the exe, else from `gta_sa.symbols.txt`) and the game's state; nothing personal (your
+profile folder is written `%USERPROFILE%`, and no save is read). The `.dmp` holds the threads' stacks and the list of
+loaded modules, for a debugger. `set GTASA_PORT_CRASH_TEST=main` (or `worker`) before starting crashes the game on
+purpose once it plays, to check that a report is written.
+
 `tools/playtest.py` plays a Windows build under wine with scripted keys, and
 `port/linux/tools/side-by-side.py` plays scenes and saves through the scene hook (`port/linux/tools/scene-hook.patch`)
 on the Windows exes and the Linux port.

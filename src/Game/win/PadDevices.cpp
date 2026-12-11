@@ -83,8 +83,10 @@ void ReenumeratePads()
 // ---- the shake ----
 
 // PC's CPad keeps the PlayStation 2's shake: StartShake (a car's crash, a gun's recoil, an explosion, the lightning,
-// a script's) sets ShakeDur, in milliseconds, and ShakeFreq, its strength from 0 to 255, while the menu's vibration
-// option (m_PrefsUseVibration, on by default) is on. Nothing on PC reads them back: a DirectInput pad never shook.
+// a script's) sets ShakeDur, in milliseconds, and ShakeFreq, its strength from 0 to 255, while PC's own switch,
+// CMenuManager's m_PrefsUseVibration, is on (StartShake, StartShake_Distance and StartShake_Train test it). PC sets it
+// true in CMenuManager's constructor and has no menu row for it and doesn't save it (the PlayStation 2's controller
+// menu had the row), so it's always on. Nothing on PC reads the shake back: a DirectInput pad never shook.
 // Here a new shake (a longer one than what's left, or another strength) starts the pad's motors for its duration, both
 // at ShakeFreq's strength, and ShakeDur counts down in real time, as the PlayStation 2's did a frame at a time, so a
 // StartShake that comes while one plays compares with what's left of it. The motors stop when it's over, and while

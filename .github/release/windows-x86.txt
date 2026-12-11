@@ -61,6 +61,11 @@ prompt (the game then starts with Direct3D 9):
   reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v Renderer /f
   reg delete "HKCU\Software\Rockstar North Ltd\GTA:San Andreas" /v RendererStarting /f
 
+If the game crashes, it writes crash-<date>-<time>.txt and crash-<date>-<time>.dmp in its user folder
+(Documents\GTA San Andreas User Files): attach both to a "Crash report" issue at
+https://github.com/Almamu/sa_modern/issues/new/choose. Keep gta_sa.pdb next to gta_sa.exe so that the
+report names the game's functions.
+
 Languages: the archive's text folder has all five of PC's (american, french, german, italian and
 spanish .gxt, built from sa_data_files with their fixes and new texts; see data/README-data-files.txt):
 copy it over your game's, and Options > Language then lists every language whose file is there, and the Windows user language picks its language at the first start when its file is there (else English).
