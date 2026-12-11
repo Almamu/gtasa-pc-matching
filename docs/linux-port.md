@@ -563,8 +563,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
       back, after the one before is shown, until its slot less half a refresh and the slowest of the last 16 frames'
       work (from a frame's start to its present call); a frame slower than that (a streaming hitch) shows a refresh
       later.
-    - Without a refresh known, with a variable one the driver reports (VRR), or without the extension, the swap is
-      paced as in the last point. The trace says `renderer: Vulkan VK_EXT_present_timing (frame pacing below the
+    - Without a refresh known, with a variable one the driver reports (VRR), or without the extension (in the driver,
+      or in the Vulkan headers built against: Ubuntu 24.04's 1.3.275 is older), the swap is paced as in the last
+      point. The trace says `renderer: Vulkan VK_EXT_present_timing (frame pacing below the
       refresh) enabled` (or `not there`) as the device opens.
   - a mailbox present (a limit above the refresh, uncapped) or Vertical Sync Off isn't paced: it already shows the
     newest frame. GL, Metal and D3D9 aren't paced either (the request's other parts).
