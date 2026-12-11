@@ -1547,6 +1547,40 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
     PortHangWaitForUser(false);
 }
 
+int PortWindowAsk(const char *title, const char *text, const char *const *buttons, int count)
+{
+    SDL_MessageBoxButtonData data[4];
+    if (count < 1 || count > 4)
+        return -1;
+    // the default first, shown right to left (the last on the right): SDL3's X11 box (under sdl2-compat) focuses the
+    // first button and Return presses the focused one, whatever the Return flag says (it also draws them left to right)
+    for (int i = 0; i < count; i++) {
+        data[i].flags = i == 0 ? SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT | SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT : 0;
+        data[i].buttonid = count - 1 - i;
+        data[i].text = buttons[count - 1 - i];
+    }
+    SDL_MessageBoxData box;
+    memset(&box, 0, sizeof(box));
+    box.flags = SDL_MESSAGEBOX_WARNING;
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+    box.flags |= SDL_MESSAGEBOX_BUTTONS_RIGHT_TO_LEFT;
+#endif
+    box.title = title;
+    box.message = text;
+    box.numbuttons = count;
+    box.buttons = data;
+    int pressed = count - 1;
+    // the box waits for the user, which the hang watchdog doesn't count
+    PortHangWaitForUser(true);
+    if (SDL_ShowMessageBox(&box, &pressed) != 0) {
+        fprintf(stderr, "SDL_ShowMessageBox: %s\n", SDL_GetError());
+        pressed = -1;
+    } else if (pressed < 0)  // closed
+        pressed = count - 1;
+    PortHangWaitForUser(false);
+    return pressed;
+}
+
 bool PortWindowIsHeadless() { return false; }
 
 // the current mode's of the window's display: the desktop's, as a full-screen mode is the desktop's own
