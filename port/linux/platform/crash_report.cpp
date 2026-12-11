@@ -317,7 +317,8 @@ void CrashHandler(int signal, siginfo_t *info, void *context)
     int expected = 0;
     if (!__atomic_compare_exchange_n(&crashingTid, &expected, self, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
         // a crash while one is being reported
-        if (expected == self || expected == crash.watchdogTid || self == crash.watchdogTid) {
+        int watchdogTid = __atomic_load_n(&crash.watchdogTid, __ATOMIC_ACQUIRE);
+        if (expected == self || expected == watchdogTid || self == watchdogTid) {
             // in the report itself (the game's state, or the watchdog's report): the short one stands
             static const char note[] = "crash: the crash report crashed; the short report stands\n";
             WriteAll(2, note, sizeof(note) - 1);
@@ -452,4 +453,5 @@ void PortCrashReportInstall(void (*describe)(char *text, unsigned size))
         sigaction(signals[i], &action, NULL);
 }
 
-void PortCrashReportSetWatchdogThread(int tid) { crash.watchdogTid = tid; }
+// on the watchdog's thread as it starts, read by a crashing thread's handler: an atomic word
+void PortCrashReportSetWatchdogThread(int tid) { __atomic_store_n(&crash.watchdogTid, tid, __ATOMIC_RELEASE); }
