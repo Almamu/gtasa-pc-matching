@@ -32,6 +32,12 @@ kept at 16 bits a colour until it's shown, and dithered by up to one level as it
 which smooths the bands PC's colour filter leaves in the sky, fog, dark scenes and skin. It applies
 at once and is kept in settings.ini (SmoothGradients=0 is off).
 
+Pads: any pad SDL knows plays in the PlayStation 2 layout PC's controls are written for, plugged in
+or out while the game runs, and shakes where the game shakes it (Options > Controller Setup >
+Vibration turns it off; Vibration=0 in settings.ini). Some Xbox One and Series pads accept rumble
+under the kernel's xpad driver but don't shake: the xone driver (on NixOS hardware.xone.enable =
+true;) or Bluetooth usually fixes it, and fftest /dev/input/eventN checks a pad outside the game.
+
 Discord Rich Presence: with the Discord app running, your Discord profile shows the mission you're
 on (or free roam, the main menu or paused), where you are (e.g. "Ganton, Los Santos", in the game's
 language) and the time played. It's on by default; Display Setup > Advanced > Discord Presence turns

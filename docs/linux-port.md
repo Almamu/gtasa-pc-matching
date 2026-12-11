@@ -1520,6 +1520,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   (`SDL2: pad 0 rumble 32896/32896 for 240 ms: done`, or `failed, <SDL's error>`, or `(SDL says the pad has no
   rumble)`), so a pad that doesn't shake can be told apart from a game that didn't ask. `$GTASA_PORT_TRACE` logs each call
   (`SDL2: pad 0 rumble 32896/32896 for 240 ms`).
+  **A pad that doesn't shake:** some Xbox One and Series pads accept rumble under the kernel's `xpad` driver and don't
+  move. The user's Xbox One pad (045e:02d1, USB) is one: `fftest /dev/input/eventN` uploaded and played its strong and
+  weak rumble with no error, and nothing was felt, while the game's log said `done`. The `xone` driver (on NixOS
+  `hardware.xone.enable = true;`) or a Bluetooth connection usually fixes it. `fftest` (linuxconsoletools) checks a pad
+  outside the game.
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
   vsync; gone since #5539, and the title around the first load now reads its messages), the start's other fades and
