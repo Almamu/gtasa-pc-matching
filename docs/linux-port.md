@@ -2816,6 +2816,13 @@ TSAN_OPTIONS="suppressions=port/linux/tests/tsan.supp halt_on_error=0 history_si
   #4427's results comment sorts them.
 - The x86-64 headless null-renderer build stayed below 320 MB resident in those runs, and kept to 30 fps in step with real
   time.
+- tsanB's runs (#4427) added the ports' newer threads: Discord Rich Presence's worker (against a stand-in IPC socket),
+  the crash report and the hang watchdog (`GTASA_PORT_CRASH_TEST`, SIGQUIT), the audio device watcher (a private
+  PulseAudio's sinks removed and back), and the Vulkan renderer on RADV in a private headless KWin, with Frame Pacing's
+  present waits, Smooth Gradients switched on and off, and SDL's virtual pad plugged in and out. The races found there
+  were fixed (#5654, #5655, #5656). The file's later entries list what's left: libpulse's and D-Bus's internals, the
+  smooth-fade thread's stop flag, the reports' snapshot of the game, and `GTASA_PORT_RATE`'s trace counters. A Vulkan
+  run needs its window focused, as the game pauses without focus, so run one game per display at a time.
 
 ## Modding: the symbols file
 
