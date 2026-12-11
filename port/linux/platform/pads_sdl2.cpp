@@ -56,6 +56,7 @@ struct Pad
     SDL_Joystick *joystick;
     SDL_GameController *controller;  // or NULL: a joystick SDL has no mapping for
     SDL_JoystickID id;
+    bool rumbled, rumbleFailed;  // for the log: its first shake, its first failed one
 };
 
 std::vector<Pad> pads;
@@ -212,6 +213,7 @@ int PortPadEnumerate()
             continue;
         }
         pad.id = SDL_JoystickInstanceID(pad.joystick);
+        pad.rumbled = pad.rumbleFailed = false;
         pads.push_back(pad);
         // the name, GUID and mapping, so a player can report a pad or write a mapping for it (#5547): SDL's mapping
         // as it reads it (GUID, name, then SDL's buttons on the device's: "start:b9"), or none
@@ -303,12 +305,26 @@ void PortPadRumble(int index, unsigned short low, unsigned short high, unsigned 
 {
     if (index < 0 || index >= (int)pads.size())
         return;
-    const Pad &pad = pads[index];
+    Pad &pad = pads[index];
     int result = pad.controller ? SDL_GameControllerRumble(pad.controller, low, high, ms)
                                 : SDL_JoystickRumble(pad.joystick, low, high, ms);
-    if (Trace())
-        fprintf(stderr, "SDL2: pad %d rumble %u/%u for %u ms%s%s\n", index, low, high, ms,
-                result < 0 ? ": " : "", result < 0 ? SDL_GetError() : "");
+    // each pad's first shake, and its first failure, are said without $GTASA_PORT_TRACE, so a player whose pad doesn't
+    // shake can tell whether the game asked and what SDL answered (a pad with no motors, a device the user can't
+    // write to); $GTASA_PORT_TRACE says every call
+    bool first = low && !pad.rumbled;
+    bool firstFailure = result < 0 && !pad.rumbleFailed;
+    if (low)
+        pad.rumbled = true;
+    if (result < 0)
+        pad.rumbleFailed = true;
+    if (Trace() || first || firstFailure)
+        fprintf(stderr, "SDL2: pad %d rumble %u/%u for %u ms: %s%s\n", index, low, high, ms,
+                result < 0 ? "failed, " : "done",
+                result < 0 ? SDL_GetError()
+                           : (first && !(pad.controller ? SDL_GameControllerHasRumble(pad.controller)
+                                                        : SDL_JoystickHasRumble(pad.joystick))
+                                  ? " (SDL says the pad has no rumble)"
+                                  : ""));
 }
 
 // ---- the Windows exes: SDL2.dll and its events ----

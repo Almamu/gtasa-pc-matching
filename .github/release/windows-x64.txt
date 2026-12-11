@@ -33,7 +33,8 @@ SDK); it isn't the byte-matching exe.
 Pads: any pad SDL knows (Xbox, DualShock 4, DualSense, Switch Pro and the others in SDL's database)
 plays in the PlayStation 2 layout PC's controls are written for, with each trigger a button of its
 own, the right stick, Start opening the pause menu, plugging in or out while the game runs, up to
-two pads, and the pad shaking where the game shakes it. A pad SDL doesn't know can be described in a
+two pads, and the pad shaking where the game shakes it (Options > Controller Setup > Vibration turns
+it off; kept in the registry as Vibration=0). A pad SDL doesn't know can be described in a
 gamecontrollerdb.txt (SDL's format, its platform:Windows lines) in the GTA San Andreas User Files
 folder. The keyboard and mouse are PC's. Without SDL2.dll the game reads pads as PC did (DirectInput).
 

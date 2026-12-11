@@ -47,3 +47,32 @@ test-only hook (not committed) that attaches SDL's virtual game controller and d
 
 Not checked: a real Xbox/PlayStation pad on Windows (the laptop has none plugged in), and the Linux port's rumble in a
 run (the same code as Windows').
+
+## The user's test, and the Vibration row (later the same day)
+
+The user tried the PR on their Linux desktop (x86-64 port, Vulkan) with a real Xbox One Controller (USB, 045e:02d1):
+everything worked except that the pad never shook. Checked on that desktop with that pad, /dev/input left visible to
+the game for these runs only (scratch HOME, XDG folders and GTASA_USER_DIR):
+
+- SDL 2.32.72 (sdl2-compat over SDL 3) sees it as a game controller over evdev (xpad, `ff_memless`), and the user can
+  write to `/dev/input/event11` (an ACL). `SDL_GameControllerHasRumble` is 1 and `SDL_GameControllerRumble` returns 0.
+- The i386 port with the scene hook (a save loaded, a gun fired by keyboard through XTEST) asked for the shake on
+  every shot (`SDL2: pad 0 rumble 32896/32896 for 240 ms`). strace shows SDL uploading an `FF_RUMBLE` effect
+  (`EVIOCSFF`) and writing its `EV_FF` play event to the pad's node on each shot, and the stop about 200 ms later.
+- `m_PrefsUseVibration` isn't the cause: gta_sa.set and the saves don't hold it, only the constructor sets it.
+
+So the game, SDL and the kernel all do their part on this machine. Nobody can feel a pad over SSH, so whether the
+motors moved is still the user's to say. A standalone check (`rumble-test`: SDL's rumble at full strength for 1 s,
+three times) was left for them. A weak 240 ms half-strength pulse may simply not have been noticed. Each pad's first
+shake and first failure are now logged without `$GTASA_PORT_TRACE`, so a player can see whether the game asked and what
+SDL answered.
+
+**Controller Setup > Vibration** (the user's choice: "a vibration setting would be ideal, yes"): a row between the
+mouse/joypad settings and Restore Defaults, on by default. It sets PC's own `m_PrefsUseVibration`, which `StartShake`
+already tests; PC never changes it and has no row for it. Its label is PC's own `FEC_VIB` ("Vibration", "Vibración",
+"Vibrazione"), a key PC's GXT keeps from the PlayStation 2's controller menu: sa_data_files#12 only names it in the
+sources (every .gxt byte-identical), and `datafiles/sources` moves to it. gta_sa.set keeps PC's layout, so the choice is
+kept as Vertical Sync's is: settings.ini / the registry, `Vibration` (0 off, written as 1 when missing). Restore
+Defaults turns it on, and turning it off stops a shake that's playing. Checked on the i386 port: the row shows On, A
+turns it Off (`Vibration=0`), and Restore Defaults turns it On again (`Vibration=1`). With the real pad, `Vibration=0`
+gave no rumble call in play and `Vibration=1` gave eight.

@@ -55,7 +55,8 @@ libraries, D3D9 only ([ide/README.md](ide/README.md)).
 (#5638): any pad SDL knows (Xbox through XInput, DualShock 4, DualSense, Switch Pro and the thousands in SDL's
 database, or a `gamecontrollerdb.txt` in the user folder) in the PlayStation 2 layout PC's controls are written for,
 each trigger a button of its own, the right stick, Start opening the pause menu, plugged in or out while the game runs,
-up to two, and the shake on the pad's motors. The window, keyboard and mouse are PC's. Without `SDL2.dll` next to the
+up to two, and the shake on the pad's motors (Controller Setup's Vibration row, on by default). The window, keyboard
+and mouse are PC's. Without `SDL2.dll` next to the
 exe the game reads PC's DirectInput pads as before.
 
 **Windows: the user files.** Saves, `gta_sa.set`, `stats.html`, the gallery and `User Tracks/` go in "Documents\GTA San

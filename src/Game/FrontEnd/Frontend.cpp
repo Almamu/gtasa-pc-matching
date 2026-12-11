@@ -1062,6 +1062,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
             }
+            case MENUOPT_ONOFF_VIBRATION:
+                // Controller Setup's Vibration row (#5638): PC's own switch
+                if (m_PrefsUseVibration)
+                    pExtraString = TheText.Get("FEM_ON");
+                else
+                    pExtraString = TheText.Get("FEM_OFF");
+                break;
             case MENUOPT_ONOFF_SMOOTH_GRADIENTS:
             {
                 bool8 GetSmoothGradients();  // Frontend_PC.cpp's: Display Setup > Advanced's Smooth Gradients row

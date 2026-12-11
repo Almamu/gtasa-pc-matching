@@ -1502,8 +1502,13 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   the pad's motors (`SDL_GameControllerRumble`, both at `ShakeFreq` × 257) for a new shake's duration and counts
   `ShakeDur` down in real time, so a shake that comes while one plays compares with what's left of it; the motors stop
   when it's over and while the menu is open. CPad 0 shakes the first pad, CPad 1 the second. PC's own
-  switch, `m_PrefsUseVibration`, still gates every `StartShake`: PC sets it on in `CMenuManager`'s constructor, with no
-  menu row and no place in `gta_sa.set`, so no new switch is added and the shake is always on. `$GTASA_PORT_TRACE` logs each call
+  switch, `m_PrefsUseVibration`, gates every `StartShake`: PC sets it on in `CMenuManager`'s constructor, with no menu
+  row and no place in `gta_sa.set`. Controller Setup's **Vibration** row (the user's choice, 2026-12-11; PC's own text
+  `FEC_VIB`, left from the PlayStation 2's menu) sets it, on by default, kept as Vertical Sync is in settings.ini (the
+  Windows registry) as `Vibration` (`0` off; written as `1` when missing); Restore Defaults turns it on, and turning it
+  off stops a shake that plays. Each pad's first shake and its first failure are logged without `$GTASA_PORT_TRACE`
+  (`SDL2: pad 0 rumble 32896/32896 for 240 ms: done`, or `failed, <SDL's error>`, or `(SDL says the pad has no
+  rumble)`), so a pad that doesn't shake can be told apart from a game that didn't ask. `$GTASA_PORT_TRACE` logs each call
   (`SDL2: pad 0 rumble 32896/32896 for 240 ms`).
 - **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
   loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
