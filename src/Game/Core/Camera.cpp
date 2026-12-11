@@ -754,6 +754,11 @@ CVector DWCineyCamLastFwd;
 float DWCineyCamLastFov;
 float DWCineyCamLastNearClip;
 int32 gLastFrameProcessedDWCineyCam = -1;
+// The cinematic shots' start and end, the game clock as a signed int as on PC. A fix of PC's own (#4427, camA): PC
+// takes their sums and differences as ints, which overflow at 2^31 ms of game clock (24.8 days, which a save carries
+// on), compares the end with the clock unsigned, so a shot started in its last seconds before the wrap at 2^32 ended
+// at once, and gives the plane cameras' wave the clock as a float (below). The sums are unsigned, the differences and
+// the end's test are the clock's signed differences (CTimer)
 int32 gDWCineyCamStartTime = -1;
 int32 gDWCineyCamEndTime = -1;
 int32 gDWCamMaxDurationMs[9] = {20000, 10000, 5000, 10000, 1, 1, 12000, 7000, 5000};
@@ -2773,7 +2778,11 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         Alpha += StickAlphaOffset;
         ClipBeta();
 
-        if (m_nCamBumpedTime > 0)
+        // A fix of PC's own (#4427, camA): PC tests `m_nCamBumpedTime > 0` and ends the bump at `now > bumped + 600`.
+        // The bump's time is a signed Int32 of the clock, so from 2^31 ms of game clock (24.8 days, which a save
+        // carries on) it was negative and no bump played, and one set in the last 600 ms before the wrap at 2^32
+        // ended at once. 0 is still "no bump"; the end is the signed difference
+        if (m_nCamBumpedTime != 0)
         {
             float fAngTime = (CTimer::GetTimeInMilliseconds() - m_nCamBumpedTime) / (float)CAM_BUMPED_SWING_PERIOD;
             fAngTime = CMaths::Cos(fAngTime * TWOPI);
@@ -2783,7 +2792,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             m_fCamBumpedHorz *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
             m_fCamBumpedVert *= CMaths::Pow(CAM_BUMPED_DAMP_RATE, CTimer::GetTimeStep());
 
-            if (CTimer::GetTimeInMilliseconds() > m_nCamBumpedTime + CAM_BUMPED_END_TIME)
+            if (CTimer::HasPassed((UInt32)m_nCamBumpedTime + CAM_BUMPED_END_TIME))
                 m_nCamBumpedTime = 0;
         }
 
@@ -7720,7 +7729,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_HELI_CHASE;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         pS->SetDefault();
         pS->Reset();
@@ -7786,7 +7795,8 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     if (gbExitCam[camId])
         return false;
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     // the macro's outer brackets are what schedules the lerps' stores as the original does (6 bytes without them)
     src = CVector(UNK_MACRO_51A740(pS->heliMoveFrom.x, pS->heliMoveTo.x, t),
@@ -7881,7 +7891,7 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
                 pS->gFOVZoomBackOutFrom = newFOV;
                 pS->gZoomBackOut = true;
                 pS->gZoomBackOutTimeStart = curTime;
-                pS->gZoomBackOutTimeEnd = curTime + pS->gZoomBackOutSpeed;
+                pS->gZoomBackOutTimeEnd = (UInt32)curTime + pS->gZoomBackOutSpeed;
             }
 
             // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), as #5209's for the cam
@@ -7922,22 +7932,18 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
         pS->gFOVZoomBackOutFrom = newFOV;
         pS->gZoomBackOut = true;
         pS->gZoomBackOutTimeStart = curTime;
-        pS->gZoomBackOutTimeEnd = curTime + pS->gZoomBackOutSpeed;
+        pS->gZoomBackOutTimeEnd = (UInt32)curTime + pS->gZoomBackOutSpeed;
     }
 
     if (pS->gZoomBackOut)
     {
-        float zt = (((float)curTime - (float)pS->gZoomBackOutTimeStart) /
-                                ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart) <
-                            0.0f
-                        ? 0.0f
-                        : (((float)curTime - (float)pS->gZoomBackOutTimeStart) /
-                                       ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart) >
-                                   1.0f
-                               ? 1.0f
-                               : ((float)curTime - (float)pS->gZoomBackOutTimeStart) /
-                                     ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart))) *
-                   180.0f;
+        // A fix of PC's own (#4427, camA): PC converts the clock, the zoom's start and its end to floats and takes
+        // their differences, so a zoom running when the signed clock passed 2^31 ms (24.8 days, which a save carries
+        // on) jumped back to its start, and past 2^24 ms (4.7 hours) the times were rounded to the float's step. The
+        // differences are taken on the clock, then converted
+        float zoomFraction = (float)CTimer::GetTimeDifference(curTime, pS->gZoomBackOutTimeStart) /
+                             (float)CTimer::GetTimeDifference(pS->gZoomBackOutTimeEnd, pS->gZoomBackOutTimeStart);
+        float zt = (zoomFraction < 0.0f ? 0.0f : (zoomFraction > 1.0f ? 1.0f : zoomFraction)) * 180.0f;
         newFOV = pS->gFOVZoomBackOutFrom + ((CMaths::Sin((270.0f - zt) * PI / 180.0f) + 1.0f) * 0.5f) *
                                                (pS->zoomFOVStart - pS->gFOVZoomBackOutFrom);
     }
@@ -7983,7 +7989,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_CAM_MAN;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         timeout = gTimeOutDefault;
 
@@ -8053,7 +8059,8 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     if (!gbExitCam[camId])
     {
@@ -8177,7 +8184,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_BIRDY;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         timeout = gTimeOutDefault;
 
@@ -8293,7 +8300,8 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     static float toOtherScale = 1.0f;
     CVector goingFrom = persistantLampPostPosBirdy[1];
@@ -8388,7 +8396,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANE_SPOTTER;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         bool bLineOfSightToVehicleIsClear = false;
         for (int32 i = 0; i < numAttemptsForPlaneSpotter; i++)
@@ -8423,7 +8431,8 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         gbFOVZoomPlaneSpotter = CGeneral::GetRandomTrueFalse();
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     src = planeSpotterLocation;
 
@@ -8536,7 +8545,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM1;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         bool bLineOfSightToVehicleIsNotClear = false;
 
@@ -8571,7 +8580,8 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     static float planeCamDistForward = 10.0f;
     static float planeCamDistSide = 30.0f;
@@ -8592,7 +8602,13 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     src += targetUp * planeCamDistUp;
     src += targetUp * planePitchYFactor * (t - 0.5f) * dirMove;
 
-    float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves);
+    // A fix of PC's own (#4427, camA): PC passes WaveFunc the clock, the start and the end as floats, which it
+    // subtracts. Past 2^31 ms of game clock the signed clock was negative, so a shot running then jumped its wave for
+    // the rest of the shot, and past 2^24 ms (4.7 hours) the float's step rounded the times. It gets the time into
+    // the shot and the shot's length instead, from 0 (here and in PlaneCam2)
+    float waveHeight = WaveFunc((float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime), 0.0f,
+                                (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime),
+                                planeAirWaveFloatingNumWaves);
     src += targetUp * planeAirWaveFloating * waveHeight;
 
     float newFOV = DEFAULT_FOV;
@@ -8669,7 +8685,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM2;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         bool bLineOfSightToVehicleIsNotClear = false;
 
@@ -8699,7 +8715,8 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
             randSign2 = -1.0f;
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     static float planeCamDistForward2 = 30.0f;
     static float planeCamDistSide2 = 30.0f;
@@ -8722,7 +8739,9 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     src += right * planeCamDistSide2;
     src += targetUp * planeCamDistUp2;
 
-    float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves2);
+    float waveHeight = WaveFunc((float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime), 0.0f,
+                                (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime),
+                                planeAirWaveFloatingNumWaves2);
     src += targetUp * planeAirWaveFloating2 * waveHeight;
 
     float newFOV = DEFAULT_FOV;
@@ -8797,7 +8816,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         gbExitCam[camId] = false;
         gDWLastModeForCineyCam = MODE_DW_PLANECAM3;
         gDWCineyCamStartTime = curTime;
-        gDWCineyCamEndTime = curTime + gDWCamMaxDurationMs[camId];
+        gDWCineyCamEndTime = (UInt32)curTime + gDWCamMaxDurationMs[camId];
 
         bool bLineOfSightToVehicleIsNotClear = false;
 
@@ -8816,7 +8835,8 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
         }
     }
 
-    float t = (float)(curTime - gDWCineyCamStartTime) / (float)(gDWCineyCamEndTime - gDWCineyCamStartTime);
+    float t = (float)CTimer::GetTimeDifference(curTime, gDWCineyCamStartTime) /
+              (float)CTimer::GetTimeDifference(gDWCineyCamEndTime, gDWCineyCamStartTime);
 
     static float fwd1 = 15.0f;
     static float up1 = 5.0f;
@@ -8902,7 +8922,8 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
         CWorld::pIgnoreEntity = NULL;
     }
 
-    bool bTimeExpired = CTimer::GetTimeInMilliseconds() > gDWCineyCamEndTime;
+    // PC: `now > gDWCineyCamEndTime`, unsigned (#4427, camA: gDWCineyCamEndTime's comment). Every caller has set it
+    bool bTimeExpired = CTimer::HasPassed(gDWCineyCamEndTime);
 
     switch (camId + MOVIECAM20)
     {
@@ -9128,8 +9149,13 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     static float maxTimeForAnyCam = 20000.0f;
     static float aNewReasonableMaxTimeForSomeCams = 15000.0f;
 
-    float t = CTimer::GetTimeInMilliseconds();
-    float tExpired = t - TimeWhenStarted;
+    // A fix of PC's own (#4427, camA): PC takes `(float)now - TimeWhenStarted`, a signed Int32 converted to a float,
+    // and tests `now > TimeWhenStarted + 1000` (to 5000) below. From 2^31 ms of game clock (24.8 days, which a save
+    // carries on) the start was negative, so the time since read over 4 billion ms and the car, train, heli, plane and
+    // boat cinematic cameras changed shot every frame; a shot started in its last seconds before the wrap at 2^32
+    // ended at once, and past 2^24 ms (4.7 hours) the float's step rounded the time since. Both are the clock's
+    // signed difference from the shot's start now
+    float tExpired = (float)CTimer::GetTimeSince(TimeWhenStarted);
 
     if (tExpired > maxTimeForAnyCam)
         return true;
@@ -9174,7 +9200,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
                                                false, false, false, false))
                 return true;
         }
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 5000)
             return true;
 
         RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
@@ -9241,7 +9267,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
         RwCameraSetNearClipPlane(Scene.camera, MOVIECAM_NEAR_CLIP);
         break;
     case MOVIECAM4:
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 3000)
             return true;
         break;
     case MOVIECAM5:
@@ -9264,11 +9290,11 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         break;
     case MOVIECAM6:
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 3000)
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 3000)
             return true;
         break;
     case MOVIECAM7:
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 2000 && !FindPlayerVehicle()->GetIsOnScreen())
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 2000 && !FindPlayerVehicle()->GetIsOnScreen())
             return true;
         break;
     case MOVIECAM8:
@@ -9285,7 +9311,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
         if (!CWorld::GetIsLineOfSightClear(pTargetEntity->GetPosition(), Cams[ActiveCam].Source, true, false, false,
                                            false, false, false, false))
             return true;
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 1000)
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 1000)
             return true;
         SetNearClipScript(NearClipWheelCam);
         break;
@@ -9407,7 +9433,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
             return true;
         break;
     case CAM_ON_A_STRING_LAST_RESORT:
-        if (CTimer::GetTimeInMilliseconds() > TimeWhenStarted + 5000)
+        if (CTimer::GetTimeSince(TimeWhenStarted) > 5000)
             return true;
         break;
     }
@@ -12850,8 +12876,12 @@ void CCam::Process_Cam_TwoPlayer()
     uint32 nType = FOLLOW_PED_2PLAYER;
     float fDiffMult, fDiffCap;
     float fTargetDiff = 0.0f;
+    // A fix of PC's own (#4427, camA): PC tests `now >= collided + 1000` here and for the sticks below, so a collision
+    // in the last second before the game clock wrapped at 2^32 ms (49.7 days, which a save carries on) didn't hold the
+    // camera's swing back. The time since the collision (a time on the clock or 0, never ahead) is unsigned, as
+    // docs/timers.md has it
     if (TestCount == 0 &&
-        CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME)
+        CTimer::GetTimeInMilliseconds() - gLastTime2PlayerCameraCollided >= CAM_2PLAYER_STOP_MOVEMENT_INPUT_TIME)
     {
         CVector vecAveSpeed = CWorld::Players[0].pPed->m_vecMoveSpeed + CWorld::Players[1].pPed->m_vecMoveSpeed;
         if (vecAveSpeed.MagnitudeSqr() > 0.01f)
@@ -12906,7 +12936,7 @@ void CCam::Process_Cam_TwoPlayer()
     fDiffMult = CMaths::Pow(PEDCAM_SET[nType].fDiffBetaRate, CTimer::GetTimeStep());
     fDiffCap = PEDCAM_SET[nType].fDiffBetaCap;
     if (TestCount == 0 &&
-        CTimer::GetTimeInMilliseconds() >= gLastTime2PlayerCameraCollided + CAM_2PLAYER_STOP_STICK_INPUT_TIME)
+        CTimer::GetTimeInMilliseconds() - gLastTime2PlayerCameraCollided >= CAM_2PLAYER_STOP_STICK_INPUT_TIME)
     {
         float StickBetaOffset = -CPad::GetPad(0)->AimWeaponLeftRight(CWorld::Players[0].pPed);
         StickBetaOffset -= CPad::GetPad(1)->AimWeaponLeftRight(CWorld::Players[1].pPed);
@@ -12966,7 +12996,10 @@ void CCam::Process_Cam_TwoPlayer()
                 Source = colPoint.GetPosition();
             }
 
-            if (CTimer::GetTimeInMilliseconds() > CGameLogic::nPrintFocusHelpTimer &&
+            // A fix of PC's own (#4427, camA): PC tests `now > nPrintFocusHelpTimer`, a time ahead (now + 60 s) or 0
+            // for none, so one set in the last minute before the game clock wrapped at 2^32 ms was already passed and
+            // the help was shown every frame up to its six times. 0 is still passed
+            if (CTimer::HasPassedOrUnset(CGameLogic::nPrintFocusHelpTimer) &&
                 CGameLogic::nPrintFocusHelpCounter < 6)
             {
                 CHud::SetHelpMessage(TheText.Get("WRN2_2P"), false, false, false);
@@ -14909,7 +14942,11 @@ void CCamera::Process()
 
     if (m_uiTransitionState)
     {
-        if (CTimer::GetTimeInMilliseconds() > m_uiTimeTransitionStart + m_uiTransitionDuration)
+        // A fix of PC's own (#4427, camA): PC tests `now > start + duration`, so a transition that started within its
+        // length before the game clock wrapped at 2^32 ms (49.7 days, which a save carries on) ended at once, a cut,
+        // and one whose end fell in the last frame before the wrap never ended: m_uiTransitionState and
+        // m_bWaitForInterpolToFinish stayed set. The end is the clock's signed difference now
+        if (CTimer::HasPassed(m_uiTimeTransitionStart + m_uiTransitionDuration))
         {
             m_uiTransitionState = 0;
             m_vecDoingSpecialInterPolation = false;
