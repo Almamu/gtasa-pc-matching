@@ -101,6 +101,13 @@ class Canvas:
         self.draw.ellipse([(cx - r) * SS, (cy - r) * SS, (cx + r) * SS, (cy + r) * SS], fill=fill,
                           outline=outline, width=int(width * SS) if outline else 0)
 
+    def blend_ellipse(self, x0, y0, x1, y1, fill):
+        """A translucent ellipse blended over what's drawn (ImageDraw alone would replace the pixels' alpha)."""
+        layer = Image.new("RGBA", self.image.size, (0, 0, 0, 0))
+        ImageDraw.Draw(layer).ellipse([x0 * SS, y0 * SS, x1 * SS, y1 * SS], fill=fill)
+        self.image = Image.alpha_composite(self.image, layer)
+        self.draw = ImageDraw.Draw(self.image)
+
     def rrect(self, x0, y0, x1, y1, radius, fill=BODY, outline=RIM, width=2.5):
         self.draw.rounded_rectangle([x0 * SS, y0 * SS, x1 * SS, y1 * SS], radius=radius * SS, fill=fill,
                                     outline=outline, width=int(width * SS) if outline else 0)
@@ -267,8 +274,10 @@ def draw_family(family, glyph):
         elif family == "xbox360":
             colour = XBOX[letter]
             c.circle(32, 32, 26, fill=colour + (255,), outline=(232, 232, 236, 255), width=2.5)
-            # a soft highlight across the top: the 360's glossy buttons
-            c.draw.ellipse([17 * SS, 9 * SS, 47 * SS, 25 * SS], fill=(255, 255, 255, 55))
+            # a soft highlight across the top: the 360's glossy buttons. Blended over the button on a layer of its own:
+            # ImageDraw writes a fill's alpha into the pixels rather than blending it, so drawn straight onto the
+            # button a translucent fill would cut a see-through hole in it
+            c.blend_ellipse(17, 9, 47, 25, (255, 255, 255, 55))
             c.text(letter, 32, 33, 24, (255, 255, 255, 255), width=5)
         elif ps:
             symbol = {"A": "cross", "B": "circle", "X": "square", "Y": "triangle"}[letter]
@@ -355,6 +364,8 @@ def family_texture(family):
             continue
         # PAD pixels kept clear round the glyph: drawn at the cell's size less them
         inner = image.resize((CELL - 2 * PAD, CELL - 2 * PAD), Image.LANCZOS)
+        # Lanczos rings a little round hard edges: a solid body comes out at 252-254 next to them. Solid is solid
+        inner.putalpha(inner.getchannel("A").point(lambda a: 255 if a >= 248 else a))
         texture.paste(inner, ((index % COLUMNS) * CELL + PAD, (index // COLUMNS) * CELL + PAD))
     return texture
 
