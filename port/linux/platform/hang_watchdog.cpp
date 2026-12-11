@@ -51,7 +51,7 @@ struct WaitRecord
     int tid;
     const char *volatile what;  // NULL: not in one of the port's waits
     const void *volatile object;
-    volatile unsigned long long since;
+    alignas(8) volatile unsigned long long since;  // 8-aligned: an i386 atomic needs it to be lock-free
 };
 
 WaitRecord *volatile records;
