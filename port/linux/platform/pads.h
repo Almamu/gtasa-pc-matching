@@ -41,6 +41,56 @@ bool PortPadGetState(int pad, PortPadState *state);
 // with no motors ignores it
 void PortPadRumble(int pad, unsigned short low, unsigned short high, unsigned ms);
 
+// ---- the pad's own buttons, for the prompts' glyphs (#5634) ----
+
+// What kind of pad a game controller is, from SDL_GameControllerGetType: which glyph set the prompts draw for it
+enum PortPadFamily
+{
+    PORT_PAD_FAMILY_NONE,     // not a game controller (a joystick SDL has no mapping for, or no pad): PC's text names
+    PORT_PAD_FAMILY_GENERIC,  // a game controller of no known family (and Amazon Luna, Google Stadia, NVIDIA Shield)
+    PORT_PAD_FAMILY_XBOX360,
+    PORT_PAD_FAMILY_XBOXONE,  // Xbox One and Series
+    PORT_PAD_FAMILY_PS3,
+    PORT_PAD_FAMILY_PS4,
+    PORT_PAD_FAMILY_PS5,
+    PORT_PAD_FAMILY_SWITCH,   // Switch Pro, and a pair of Joy-Cons
+    PORT_PAD_FAMILY_JOYCON,   // one Joy-Con, held sideways
+    PORT_PAD_FAMILIES
+};
+
+// A game controller's buttons, as SDL names them: A, B, X, Y are the bottom, right, left and top face buttons on an
+// Xbox or PlayStation pad, and on a Nintendo pad the buttons labelled so (PortPadButtonOf says which)
+enum PortPadButton
+{
+    PORT_PAD_BUTTON_NONE = -1,
+    PORT_PAD_BUTTON_A,
+    PORT_PAD_BUTTON_B,
+    PORT_PAD_BUTTON_X,
+    PORT_PAD_BUTTON_Y,
+    PORT_PAD_BUTTON_LEFTSHOULDER,
+    PORT_PAD_BUTTON_RIGHTSHOULDER,
+    PORT_PAD_BUTTON_LEFTTRIGGER,
+    PORT_PAD_BUTTON_RIGHTTRIGGER,
+    PORT_PAD_BUTTON_LEFTSTICK,
+    PORT_PAD_BUTTON_RIGHTSTICK,
+    PORT_PAD_BUTTON_BACK,
+    PORT_PAD_BUTTON_START,
+    PORT_PAD_BUTTON_DPAD_UP,
+    PORT_PAD_BUTTON_DPAD_DOWN,
+    PORT_PAD_BUTTON_DPAD_LEFT,
+    PORT_PAD_BUTTON_DPAD_RIGHT,
+};
+
+// a pad's family (PortPadEnumerate's numbering): PORT_PAD_FAMILY_NONE when it isn't an SDL game controller or isn't
+// there
+int PortPadFamily(int pad);
+// The button that a game controller's DirectInput-numbered button is, by its label. The number counts from 0 in
+// PortPadState's order: PC's PlayStation 2 adapter layout, with the triggers as 4 and 5. A Nintendo pad's SDL A/B and
+// X/Y follow either the labels or the places, as SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS says; this gives the button
+// whose label is A, B, X or Y either way. PORT_PAD_BUTTON_NONE for a pad that isn't a game controller, or a button it
+// doesn't have
+int PortPadButtonOf(int pad, int button);
+
 // The DirectInput 8 object whose CreateDevice and EnumDevices give these pads as DI8DEVCLASS_GAMECTRL devices
 // (dinput_pads.cpp): the ports' DirectInput hands its pads to it, and the Windows exes' diPadEnum and initPads use it
 // in place of DirectInput's own while PortPadsActive

@@ -81,6 +81,8 @@ bool PortPadGetInfo(int, PortPadInfo *) { return false; }
 bool PortPadGetState(int, PortPadState *) { return false; }
 void PortPadRumble(int, unsigned short, unsigned short, unsigned) {}
 bool PortPadsActive() { return false; }
+int PortPadFamily(int) { return PORT_PAD_FAMILY_NONE; }
+int PortPadButtonOf(int, int) { return PORT_PAD_BUTTON_NONE; }
 
 void PortWindowSwap(bool)
 {

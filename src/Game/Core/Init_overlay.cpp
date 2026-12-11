@@ -165,6 +165,7 @@ static const float CAM_UNUSED_DIST_2_FROM_GROUND = 5.85f - MIN_REAL_GROUND_DIST;
 #include "../RwStuff/RwCam.h"
 #include "../RwStuff/handy.h"
 #include "../RwStuff/TexturePool.h"
+#include "../Renderer/PadGlyphs.h"
 RwCamera *CameraCreate(RwInt32 width, RwInt32 height, RwBool zBuffer);
 RpWorld *LightsCreate(RpWorld *world);
 void InitModelIndices();
@@ -717,6 +718,9 @@ void CFont::Initialise()
     PS2Sprite[FO_PS2_DPAD_LEFT].SetTexture((char *)"left", (char *)"leftA");
     PS2Sprite[FO_PS2_DPAD_RIGHT].SetTexture((char *)"right", (char *)"rightA");
     CTxdStore::PopCurrentTxd();
+
+    // the pads' button glyphs (#5634): models/padbtns.txd, when it's there
+    CPadGlyphs::Initialise();
 }
 
 void CHud::Initialise()

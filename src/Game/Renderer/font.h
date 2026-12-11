@@ -154,6 +154,10 @@ enum
     FO_MAX_PS2_SYMBOLS,
 };
 
+// Not PC's (#5634): CFont::PS2Symbol from here on is a pad's button glyph (PadGlyphs.h), this plus the glyph, which a
+// glyph token (`~` + PAD_GLYPH_TOKEN_FIRST + the glyph + `~`) sets as PC's button tokens set the PS2 symbols
+#define FO_PAD_GLYPH_FIRST FO_MAX_PS2_SYMBOLS
+
 // PC's text is 8-bit: PrintString and AsciiToGxtChar take a char pointer (asm labels ...PrintStringEffPc and
 // AsciiToGxtCharPKcPc), and the strings handed to them are char arrays. The characters compare unsigned.
 class CFont
