@@ -522,8 +522,8 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   with a window) may still show whole frames; a full-screen window the compositor passes through, or an exclusive
   one, tears. The trace says `the flip in play, frame limit N, refresh N Hz: no vsync (Vertical Sync off)` on Linux
   and macOS, `the flip in play, frame limit N: no vsync (Vertical Sync off)` on Windows (each when the flags change),
-  and Vulkan's `present mode IMMEDIATE (the flip: no vsync; ...)`. `VK_EXT_present_timing` (finer pacing from the
-  display's timing) is the request's future work, not done.
+  and Vulkan's `present mode IMMEDIATE (the flip: no vsync; ...)`. With [Frame Pacing](#frame-pacing), a limit below
+  the refresh is kept by the display where the driver has `VK_EXT_present_timing`.
 - <a id="frame-pacing"></a>**Frame Pacing** (#5588, its first part; off by default, no menu row): settings.ini's
   `[GTA:San Andreas]` `FramePacing=1` (the Windows builds' registry value `FramePacing`, a string or a DWORD; a user
   folder or registry without it gets `FramePacing=0` written at the start; `$GTASA_PORT_FRAME_PACING=0` or `1`
@@ -538,7 +538,35 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     before the next frame's work (`glue/rwmbr_os.cpp`'s `PortRendererWaitForPresent`), so the game reads its clock and
     the pad as the last frame is shown, one refresh before the next one is;
   - at a limit of the refresh the display is the clock and #4932's timer doesn't wait too (the two would drift past
-    each other); below it (30 at 60 Hz) the timer keeps the limit, and the wait only stops frames queuing up;
+    each other); below it (30 at 60 Hz) the timer keeps the limit, and the wait only stops frames queuing up, unless
+    the device also has `VK_EXT_present_timing` (next point);
+  - <a id="frame-pacing-present-timing"></a>**below the refresh, with `VK_EXT_present_timing`** (#5588's second
+    part; RADV has it, revision 3): where the device has it with relative target times (with the extensions it needs,
+    `VK_KHR_present_id2` and `VK_KHR_calibrated_timestamps`, and the instance's `VK_KHR_get_surface_capabilities2`)
+    and the window's surface takes them, a paced swap whose frame limit is the refresh over a whole number (30 at
+    60 Hz, 60 at 120) asks to be shown that many refreshes after the frame before
+    (`VK_PRESENT_TIMING_INFO_PRESENT_AT_RELATIVE_TIME_BIT_EXT` with `..._NEAREST_REFRESH_CYCLE_BIT_EXT`): 2 at 30 on
+    60 Hz, so frames land on every 2nd refresh of the display's own clock, and on a display a little off 60 Hz
+    (59.94) the game runs at half its refresh rather than drifting past it.
+    - The refresh is the swapchain's (`vkGetSwapchainTimingPropertiesEXT`); within 2% of a whole number is near
+      enough (Xwayland's is RandR's, which can be a little off the compositor's). A limit that isn't a whole number
+      of refreshes (25 or 45 at 60 Hz) can't be shown evenly on that display; it stays on the last point's pacing.
+    - The swapchain (FIFO, FIFO_RELAXED) is made with `VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT` once a paced
+      present has been seen on screen (it's made again then): Mesa 26.2's X11 swapchain made with it divides by its
+      display's RandR refresh, which Xvfb gives as 0 (SIGFPE), and there no present wait comes back anyway.
+    - The display then keeps the limit (`PortRendererWaitForPresent` gives 2), and #4932's timer only bounds it, 2%
+      short of the limit's period: on a display that keeps its refresh it never holds a frame back, and on one that
+      doesn't (a variable refresh, or a compositor that draws when asked, as this KWin did for the first seconds of
+      play) the limit still holds. Mesa's X11 relative times count from the last frame's completion, pulled half a
+      refresh early to land on the nearest one, so without a grid they'd show a frame every 1.5 refreshes (40 fps).
+    - To keep the time from a frame's start to its showing short, the render queue's thread holds the next frame
+      back, after the one before is shown, until its slot less half a refresh and the slowest of the last 16 frames'
+      work (from a frame's start to its present call); a frame slower than that (a streaming hitch) shows a refresh
+      later.
+    - Without a refresh known, with a variable one the driver reports (VRR), or without the extension (in the driver,
+      or in the Vulkan headers built against: Ubuntu 24.04's 1.3.275 is older), the swap is paced as in the last
+      point. The trace says `renderer: Vulkan VK_EXT_present_timing (frame pacing below the
+      refresh) enabled` (or `not there`) as the device opens.
   - a mailbox present (a limit above the refresh, uncapped) or Vertical Sync Off isn't paced: it already shows the
     newest frame. GL, Metal and D3D9 aren't paced either (the request's other parts).
   - A wait gives up after 100 ms; three in a row (a window system that never says, as Mesa's software path on Xvfb)
@@ -559,6 +587,28 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     Where the game runs ahead of a FIFO display (a limit at the refresh, or vsync alone) the queue held 3.7 and 5.9
     refreshes of frames; paced, each frame is on screen one refresh after it starts. Not measured here: a real monitor
     (scanout, VRR), Windows' Vulkan and other drivers.
+  - **Measured, below the refresh** (`VK_EXT_present_timing`'s PR, the same setup; the private KWin's virtual output
+    at 60.00 Hz and, through a custom mode, 59.87 Hz, a display a little off 60; two runs a case, the last 40 s of a
+    new game, its streaming hitches included). On Xwayland the driver offers relative times only, reports the
+    request's dequeue (no first-pixel time), and takes its refresh from RandR (59.375 Hz here, whatever the output's
+    mode). On-screen intervals at a limit of 30, counted in refreshes, and the mean time from a frame's start to its
+    showing:
+
+    | case | `FramePacing=1`, present_wait only (#5637) | with `VK_EXT_present_timing` |
+    | --- | --- | --- |
+    | 60.00 Hz: intervals not 2 refreshes (of the 1s) | 20 (12), 13 (8) of ~1183 | 7 (3), 6 (1) of ~1182 |
+    | 59.87 Hz | 27 (17), 37 (22) | 4 (1), 6 (1) |
+    | 59.87 Hz, the last 20 s only | 11 (7), 11 (7) of 584 | 0, 0 of 583 |
+    | frame start to on screen, 60.00 / 59.87 Hz | 13.9-14.0 / 9.0-9.2 ms | 10.8-11.9 / 11.9-12.6 ms |
+
+    With the timer, frames catch up after a hitch (a frame shown for 1 refresh), and on a display slower than 60 Hz
+    they drift past its refresh (a 1 and a 3 together, 11 of them in 20 s at 59.87 Hz, in bursts while the timer's
+    phase is near a refresh). Timed, each frame is shown 2 refreshes after the one before (29.9 fps at 59.87 Hz); what
+    is left is the game's own hitches (the 3s and longer) and the frames next to them. `FramePacing=0` showed frames
+    about 36 ms after they started at 30. At 45 (set by a scratch build; the menu doesn't offer it), which no 60 Hz
+    display can show evenly, a first version that timed it too (1 and 2 refreshes in turn) gained nothing in evenness
+    over the timer and ran at 45.3 fps (25 at 25.6), from Xwayland's refresh being a little off: so only whole numbers
+    of refreshes are timed.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render

@@ -528,10 +528,12 @@ static int32 FrameLimitInUse()
 // isn't followed by a burst of short ones. Uncapped: no wait.
 // Frame Pacing (#5588, the registry's FramePacing, off by default; RWMBR's Vulkan renderer, as osw_linux.cpp's): first
 // the frame before must be on screen if it waited for the refresh, so no frames queue up ahead of the display; at a
-// limit of the refresh the display is the clock and the timer doesn't wait too
+// limit of the refresh the display is the clock and the timer doesn't wait too; below it, where the renderer shows
+// each frame at its slot for the limit (Vulkan's VK_EXT_present_timing, 2), the timer only bounds it, 2% short of the
+// limit's period (osw_linux.cpp's says why)
 #if defined(GTASA_RENDER_SETS)
 bool8 GetFramePacing();  // Frontend_PC.cpp's
-bool PortRendererWaitForPresent(bool on);  // port/linux/renderer/glue/rwmbr_os.cpp's (renderer_glue.h)
+int PortRendererWaitForPresent(bool on, int limit);  // port/linux/renderer/glue/rwmbr_os.cpp's (renderer_glue.h)
 static int DisplayRefreshRate();
 #endif
 
@@ -542,8 +544,10 @@ static void WaitForFrameLimit()
     LARGE_INTEGER now;
     int32 limit = FrameLimitInUse();
 
+    int shown = 0;
 #if defined(GTASA_RENDER_SETS)
-    if (PortRendererWaitForPresent(GetFramePacing() != 0))
+    shown = PortRendererWaitForPresent(GetFramePacing() != 0, limit);
+    if (shown != 0)
     {
         int refresh = DisplayRefreshRate();
         if (limit <= 0 || limit >= (refresh > 0 ? refresh : 60))
@@ -565,6 +569,8 @@ static void WaitForFrameLimit()
         timeBeginPeriod(1);  // Sleep to the millisecond, not the scheduler's 15.6 ms
     }
     LONGLONG period = frequency.QuadPart / limit;
+    if (shown == 2)
+        period -= period / 50;
     if (next == 0 || now.QuadPart - next > period)
         next = now.QuadPart;
     for (;;)

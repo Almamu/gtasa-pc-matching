@@ -40,13 +40,17 @@ bool PortRendererSwapMailbox();
 // screen (Vulkan's VK_KHR_present_id and VK_KHR_present_wait; false again where its waits don't come back). With the
 // setting on, a swap that waits for the refresh without a mailbox is paced (PortRendererSwapPaced, set with the
 // flags): its backend waits, on the render queue's thread after the present, until that frame is on screen or it
-// gives up, then calls PortRendererPresentShown once, with whether it was seen. The main thread's
-// PortRendererWaitForPresent (osw's WaitForFrameLimit, before a frame's work) passes the setting and waits for every
-// paced swap it queued: true when the last one was seen on screen, false at once with nothing paced
+// gives up, then calls PortRendererPresentShown once, with whether it was seen and whether it was shown at its slot
+// for the frame limit (timed: Vulkan's VK_EXT_present_timing, the limit below the refresh). The main thread's
+// PortRendererWaitForPresent (osw's WaitForFrameLimit, before a frame's work) passes the setting and the frame limit
+// (0 none), which goes with the next paced swap (PortRendererSwapLimit), and waits for every paced swap it queued: 0
+// at once with nothing paced or when the last one wasn't seen, 1 when it was seen on screen, 2 when it was also timed
+// (the display keeps the limit, and the timer only bounds it)
 void PortRendererSetPresentWait(bool supported);
 bool PortRendererSwapPaced();
-void PortRendererPresentShown(bool seen);
-bool PortRendererWaitForPresent(bool on);
+int PortRendererSwapLimit();
+void PortRendererPresentShown(bool seen, bool timed);
+int PortRendererWaitForPresent(bool on, int limit);
 unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)
 void PortRendererBindBackBuffer();
