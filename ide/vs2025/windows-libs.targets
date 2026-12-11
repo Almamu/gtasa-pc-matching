@@ -52,6 +52,21 @@
     <GtasaLibraryFile Include="openal-soft-1.25.2-bin/LICENSE-pffft" Library="openal-soft" Destination="LICENSE-pffft" />
     <GtasaLibraryFile Include="openal-soft-1.25.2-bin/readme.txt" Library="openal-soft" Destination="readme.txt" />
 
+    <!-- SDL 2.32.10's development package for Visual C++ (libsdl.org's release, the GitHub release's file; zlib
+         licence): headers, import libraries and SDL2.dll for x86 and x64. The pads are SDL's game controllers
+         (port/linux/platform/pads_sdl2.cpp); SDL2.dll is delay-loaded, and without it PC's DirectInput pads are read. -->
+    <GtasaLibrary Include="sdl2">
+      <Url>https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-devel-2.32.10-VC.zip</Url>
+      <Sha256>af347939395a58b365846aaea27391e69f9ec9d4dd650d6ac40802159b418a6e</Sha256>
+    </GtasaLibrary>
+    <GtasaLibraryFolder Include="SDL2-2.32.10/include/" Library="sdl2" Destination="include/" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/lib/x86/SDL2.lib" Library="sdl2" Destination="lib/x86/SDL2.lib" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/lib/x64/SDL2.lib" Library="sdl2" Destination="lib/x64/SDL2.lib" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/lib/x86/SDL2.dll" Library="sdl2" Destination="bin/x86/SDL2.dll" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/lib/x64/SDL2.dll" Library="sdl2" Destination="bin/x64/SDL2.dll" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/LICENSE.txt" Library="sdl2" Destination="LICENSE.txt" />
+    <GtasaLibraryFile Include="SDL2-2.32.10/README-SDL.txt" Library="sdl2" Destination="README-SDL.txt" />
+
     <!-- FFmpeg 8.1.4, x64 (BtbN's FFmpeg-Builds, LGPL, shared): the user tracks' decoders
          (port/linux/audio/usertracks_ffmpeg.cpp). Only avformat, avcodec, avutil and swresample. -->
     <GtasaLibrary Include="ffmpeg-x64">

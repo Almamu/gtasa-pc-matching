@@ -58,9 +58,8 @@ void EmptyFrontendFunction2() // real name unknown: an empty function nothing ca
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
-#if defined(PLATFORM_LINUX)
 #include "../win/win.h"  // PSGLOBAL: PadStartJustDown's pad 0 (dinput.h comes through Frontend.h)
-#endif
+#include "../../../port/linux/platform/pads.h"  // PortPadsActive: the Windows exes' pads are SDL's (#4427, pad1)
 #include "../RwStuff/TexturePool.h"
 #include <stdio.h>
 #include <string.h>
@@ -1063,6 +1062,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
             }
+            case MENUOPT_ONOFF_VIBRATION:
+                // Controller Setup's Vibration row (#5638): PC's own switch
+                if (m_PrefsUseVibration)
+                    pExtraString = TheText.Get("FEM_ON");
+                else
+                    pExtraString = TheText.Get("FEM_OFF");
+                break;
             case MENUOPT_ONOFF_SMOOTH_GRADIENTS:
             {
                 bool8 GetSmoothGradients();  // Frontend_PC.cpp's: Display Setup > Advanced's Smooth Gradients row
@@ -2178,7 +2184,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
 // the pad once open). Start is JOY12, as PC's UpdateJoyInConfigMenus_ButtonDown names it and as the Linux and macOS
 // ports give a game controller's Start; PC binds nothing to it. A player who binds an action to JOY12 in the controls
 // menu keeps it as that action only.
-// The ports only: the Windows exes read the pad through PC's DirectInput, where the numbers are the driver's and JOY12
+// Not with PC's DirectInput pads (the Windows exes without SDL2.dll), where the numbers are the driver's and JOY12
 // is seldom Start. It's R3 on a DualShock 4, a DualSense and most PlayStation 2 USB adapters, whose Start is JOY10, and
 // an Xbox pad has 10 buttons, Start being JOY8. Those Starts carry PC's default bindings (horn and crouch on JOY10,
 // handbrake and lock-on on JOY8), so knowing the pad wouldn't free them: Windows stays PC's, Escape alone (#5547)
@@ -2186,9 +2192,13 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
 // arcade stick) is given with SDL's own button numbers, where JOY12 is whatever its twelfth button is, so it stays
 // PC's there, Escape alone. The ports' DirectInput gives a game controller the gamepad type and any other a joystick's
 // (#4427, rev4: a flight stick's twelfth button opened and closed the pause menu after #5565)
+// Since #4427's pad1 the Windows exes read their pads through SDL2's game controllers too, as the ports do, when
+// SDL2.dll is there: a game controller's Start is JOY12 there as well, and the same rule holds. Without SDL2.dll their
+// pads are PC's DirectInput ones, where it doesn't, so Escape alone, as above
 static bool PadStartJustDown()
 {
-#if defined(PLATFORM_LINUX)
+    if (!PortPadsActive())
+        return false;
     const int start = JOYBUTTON_TWELVE - 1;
     if (!(ControlsManager.m_NewJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN) ||
         (ControlsManager.m_OldJoyState.rgbButtons[start] & PAD_DI_BUTTON_DOWN))
@@ -2206,13 +2216,10 @@ static bool PadStartJustDown()
             return false;
     }
     return true;
-#else
-    return false;
-#endif
 }
 
-// PC only: Android's is empty. PC's test is the keyboard's Escape alone; on the ports the pad's Start works as it does
-// (#5547)
+// PC only: Android's is empty. PC's test is the keyboard's Escape alone; with SDL's pads (the ports, and the Windows
+// exes since #5638) the pad's Start works as it does (#5547)
 void CMenuManager::SwitchMenuOnAndOff()
 {
     static UInt16 SavedDisablePlayerControls;

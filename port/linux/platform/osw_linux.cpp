@@ -1439,9 +1439,9 @@ void DIReleaseMouse()
     }
 }
 
-// osw.cpp has it as diPadEnum's static; the port keeps it at file scope so that a hot-plug's enumeration
-// (ReenumeratePads) starts again from pad 0
-static RwInt32 nPadsEnumerated; // real name unknown: named from its use in diPadEnum (was unk_c92468)
+// osw.cpp had it as diPadEnum's static; it's global, so that a hot-plug's enumeration (win/PadDevices.cpp's
+// ReenumeratePads) starts again from pad 0
+RwInt32 nPadsEnumerated; // real name unknown: named from its use in diPadEnum (was unk_c92468)
 
 BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
 {
@@ -1548,72 +1548,7 @@ void diPadInit()
     }
 }
 
-// ---- hot-plug (#4641; the port's: PC finds its pads once, in WinMain) ----
-
-// What WinMain does after diPadInit, for the joypad's bindings: gta_sa.set's, as ControlsManager.LoadSettings reads
-// them. Only the JOY_STICK column is taken from the file (the keys and the mouse stay as they are now); a file with
-// no joypad binding at all (saved while no pad was plugged in) leaves InitDefaultControlConfigJoyPad's defaults.
-static void ReloadSavedPadBindings()
-{
-    static CControllerConfig now[NUM_OF_CONTROLLER_ACTIONS][MAX_WAYS_OF_CONTROL];
-    memcpy(now, ControlsManager.ConfigurationForAction, sizeof(now));
-
-    bool loaded = false;
-    CFileMgr::SetDirMyDocuments();
-    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb");
-    if (file) {
-        loaded = ControlsManager.LoadSettings(file);
-        CFileMgr::CloseFile(file);
-    }
-    CFileMgr::SetDir("");
-
-    int saved = 0;
-    for (int action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++) {
-        if (ControlsManager.ConfigurationForAction[action][JOY_STICK].m_uiActionInitiator != NO_JOYBUTTONS)
-            saved++;
-    }
-    if (!loaded || !saved) {
-        memcpy(ControlsManager.ConfigurationForAction, now, sizeof(now));
-    } else {
-        for (int action = 0; action < NUM_OF_CONTROLLER_ACTIONS; action++) {
-            for (int type = KEYBOARD; type < MAX_WAYS_OF_CONTROL; type++) {
-                if (type != JOY_STICK)
-                    ControlsManager.ConfigurationForAction[action][type] = now[action][type];
-            }
-        }
-    }
-    fprintf(stderr, "pads: %s\n",
-            saved && loaded ? "the joypad bindings saved in gta_sa.set" : "the default joypad bindings");
-}
-
-// SDL saw a pad plugged in or unplugged: PC's pads are found again as WinMain finds them (diPadInit, which gives a
-// new pad 0 InitDefaultControlConfigJoyPad's defaults), then the saved bindings are put back over the defaults
-static void ReenumeratePads()
-{
-    if (!PSDINPUT)
-        return;
-    LPDIRECTINPUTDEVICE8A *slots[] = {(LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20),
-                                      (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24)};
-    for (int i = 0; i < 2; i++) {
-        if (*slots[i]) {
-            (*slots[i])->Unacquire();
-            (*slots[i])->Release();
-            *slots[i] = NULL;
-        }
-    }
-    nPadsEnumerated = 0;
-    diPadInit();
-    ReloadSavedPadBindings();
-
-    // nothing held over from a pad that's gone: its buttons as released, its POV centred
-    memset(&ControlsManager.m_OldJoyState, 0, sizeof(ControlsManager.m_OldJoyState));
-    memset(&ControlsManager.m_NewJoyState, 0, sizeof(ControlsManager.m_NewJoyState));
-    for (int i = 0; i < 4; i++)
-        ControlsManager.m_OldJoyState.rgdwPOV[i] = ControlsManager.m_NewJoyState.rgdwPOV[i] = 0xffffffff;
-    CPad::GetPad(0)->Clear(false, true);
-    CPad::GetPad(1)->Clear(false, true);
-    fprintf(stderr, "pads: %d attached\n", (PSGLOBAL(m_field20) != NULL) + (PSGLOBAL(m_field24) != NULL));
-}
+// ---- hot-plug: ReenumeratePads (win/PadDevices.cpp, shared with the Windows exes) ----
 
 char *getDvdGamePath() { return NULL; }
 
