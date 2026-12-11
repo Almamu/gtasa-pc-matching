@@ -426,13 +426,18 @@ bool swapMailbox;
 // on its thread, read on the main one), the setting as the main thread last gave it, whether this swap is a paced
 // one (set with swapVsync), and on the main thread the paced swaps queued that it hasn't waited for. The backend posts
 // presentShown once for each paced swap, after its wait, with whether the frame was seen on screen (written before the
-// post, so the wait that takes the post reads it). A stale read of presentWaitSupported paces one swap more or less
+// post, so the wait that takes the post reads it). A stale read of presentWaitSupported paces one swap more or less.
+// The frame limit the main thread keeps (0 none) goes with each paced swap (swapLimit), for a backend that can
+// schedule the present on the display's refresh (Vulkan's VK_EXT_present_timing); presentTimed says it did
 volatile int presentWaitSupported;
 bool pacing;
+int frameLimit;
 bool swapPaced;
+int swapLimit;
 int pacedPending;
 OSSemaphore presentShown;
 volatile int presentSeen;
+volatile int presentTimed;
 
 }  // namespace
 
@@ -443,6 +448,7 @@ void PortRendererSetSwapFlags(RwInt32 flags)
     // paced: the present waits for the refresh in a queue (FIFO, FIFO_RELAXED), where frames can pile up ahead of the
     // display; a mailbox or a flip without vsync shows the newest frame and never holds the game back
     swapPaced = pacing && swapVsync && !swapMailbox && presentWaitSupported != 0;
+    swapLimit = swapPaced ? frameLimit : 0;
     if (swapPaced)
         pacedPending++;
 }
@@ -456,22 +462,25 @@ void PortRendererSetPresentWait(bool supported)
     presentWaitSupported = supported ? 1 : 0;
 }
 bool PortRendererSwapPaced() { return swapPaced; }
+int PortRendererSwapLimit() { return swapLimit; }
 
-void PortRendererPresentShown(bool seen)
+void PortRendererPresentShown(bool seen, bool timed)
 {
     presentSeen = seen ? 1 : 0;
+    presentTimed = seen && timed ? 1 : 0;
     OS_SemaphorePost(presentShown);
 }
 
-bool PortRendererWaitForPresent(bool on)
+int PortRendererWaitForPresent(bool on, int limit)
 {
     pacing = on;
+    frameLimit = limit > 0 ? limit : 0;
     if (pacedPending == 0)
-        return false;
+        return 0;
     // every paced swap queued: the last one's frame is then on screen (its backend's wait came back) or given up on
     for (; pacedPending > 0; pacedPending--)
         OS_SemaphoreWait(presentShown);
-    return presentSeen != 0;
+    return presentSeen == 0 ? 0 : presentTimed != 0 ? 2 : 1;
 }
 
 // ---- PC's gamma ramp (docs/linux-port.md#gamma) ----

@@ -3,6 +3,7 @@
 // game's video mode, as rwmbr_gl.cpp's framebuffer), and the swap: the back buffer drawn to the window, the right way
 // up, scaled with its aspect kept, through PC's gamma ramp (rwmbr_os.cpp's table), as rwmbr_gl.cpp's swap does. Also
 // the render queue's device commands (rqInit, rqSwapBuffers, rqReadPixels ...), as rq/es2/RQES2Misc.cpp's.
+#include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +21,7 @@
 #include "RQVK.h"
 #include "../../../../../platform/platform.h"
 #include "../../../../OSWrapper/OS_BASE/OS/OSSystem.h"
+#include "../../../../OSWrapper/OS_BASE/OS/OSThread.h"
 #include "../../../../glue/renderer_glue.h"
 
 unsigned vkFrameSerial = 1;
@@ -82,6 +84,23 @@ bool presentWait;
 PFN_vkWaitForPresentKHR waitForPresent;
 uint64_t presentId;
 unsigned presentWaitTimeouts;
+// Frame Pacing below the refresh (#5588): the instance has VK_KHR_get_surface_capabilities2 (to ask the surface), the
+// device was opened with VK_EXT_present_timing and its relative times, which the window's surface takes too, and the
+// latest present stage the surface reports, which the target times are for. A paced swap with a frame limit of the
+// refresh over a whole number then asks for its frame to be shown that many refreshes after the one before, and the
+// render thread holds the main thread's next frame back until it can just make its slot: it starts that long before
+// the slot that the slowest of the last frames (timedWork: from a frame's start to its present) still makes it, with
+// half a refresh to spare
+bool surfaceCapabilities2;
+bool presentTiming;
+bool swapTimed;  // the swapchain was made for timed presents
+bool presentsSeen;  // a paced present's wait has come back on this window
+VkPresentStageFlagsEXT presentTimingStage;
+PFN_vkGetSwapchainTimingPropertiesEXT getSwapchainTiming;
+uint64_t presentTimingDomain;
+unsigned long long timedStart;  // when the main thread was let go to start the frame now presented; 0 unknown
+unsigned long long timedWork[16];
+unsigned timedWorkIndex;
 VkCommandPool commandPool;
 Frame frames[FRAMES];
 unsigned frameIndex;
@@ -497,6 +516,15 @@ bool MakeSwapchain()
     info.presentMode = mode;
     info.clipped = VK_TRUE;
     info.oldSwapchain = swapchain;
+    // Frame Pacing below the refresh (#5588): a swapchain that waits for the refresh in a queue can take target times
+    bool timed = presentTiming && (mode == VK_PRESENT_MODE_FIFO_KHR || mode == VK_PRESENT_MODE_FIFO_RELAXED_KHR);
+    // once the window's presents have been seen on screen: Mesa 26.2's X11 swapchain made for target times divides
+    // by its display's RandR refresh as it's made, which Xvfb gives as 0 (SIGFPE in
+    // x11_update_present_timing_xrandr_estimate), and there no present wait ever comes back
+    timed = timed && presentsSeen;
+    swapTimed = false;
+    if (timed)
+        info.flags |= VK_SWAPCHAIN_CREATE_PRESENT_TIMING_BIT_EXT;
     if (windowExtension)
         info.pNext = PortWindowVulkanSwapchainNext();
     VkSwapchainKHR newSwapchain;
@@ -510,6 +538,25 @@ bool MakeSwapchain()
     presentWaitTimeouts = 0;
     if (presentWait)
         PortRendererSetPresentWait(true);
+    // and its timed presents start their count again, in its first time domain (relative times are only durations,
+    // but each target names one)
+    swapTimed = timed;
+    timedStart = 0;
+    memset(timedWork, 0, sizeof(timedWork));
+    presentTimingDomain = 0;
+    if (timed)
+    {
+        PFN_vkGetSwapchainTimeDomainPropertiesEXT getDomains = (PFN_vkGetSwapchainTimeDomainPropertiesEXT)
+            vkGetDeviceProcAddr(device, "vkGetSwapchainTimeDomainPropertiesEXT");
+        VkTimeDomainKHR domain;
+        VkSwapchainTimeDomainPropertiesEXT domains = {VK_STRUCTURE_TYPE_SWAPCHAIN_TIME_DOMAIN_PROPERTIES_EXT};
+        domains.timeDomainCount = 1;
+        domains.pTimeDomains = &domain;
+        domains.pTimeDomainIds = &presentTimingDomain;
+        uint64_t counter;
+        if (getDomains)
+            getDomains(device, swapchain, &domains, &counter);
+    }
     DestroySwapchainViews();
     vkGetSwapchainImagesKHR(device, swapchain, &count, NULL);
     swapImages.resize(count);
@@ -956,6 +1003,10 @@ void Present()
     frame.submitted = true;
     recording = false;
     bool seen = false;  // a paced swap's frame was on screen (Frame Pacing, below)
+    unsigned long long seenAt = 0;
+    unsigned slots = 0;  // a timed present's refreshes per frame for the limit, and the refresh (Frame Pacing, below)
+    uint64_t refresh = 0;
+    VkPresentTimingInfoEXT timing = {VK_STRUCTURE_TYPE_PRESENT_TIMING_INFO_EXT};
     if (present)
     {
         VkPresentInfoKHR info = {VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};
@@ -970,6 +1021,46 @@ void Present()
         ids.pPresentIds = &id;
         if (presentWait)
             info.pNext = &ids;
+        // Frame Pacing below the refresh (#5588, VK_EXT_present_timing): a paced swap whose frame limit is the
+        // refresh over a whole number (30 at 60 Hz, 60 at 120) is shown that many refreshes after the frame before
+        // (NEAREST: on the refresh nearest that time), so its frames land evenly on the display's own clock rather
+        // than the CPU timer's: every 2nd refresh at 30 on 60 Hz, and on 59.94 Hz too (at 29.97 fps). Within 2% is
+        // near enough (a display's refresh is a little off 60 Hz, or not quite known: Xwayland's is RandR's). The
+        // refresh is the swapchain's (vkGetSwapchainTimingPropertiesEXT). A limit that isn't a whole number of
+        // refreshes (25 or 45 at 60 Hz) can't be even on the display; it's paced as before, with the timer keeping
+        // the limit, as is a swap with no refresh known or a variable one the driver reports (VRR)
+        VkPresentTimingsInfoEXT timings = {VK_STRUCTURE_TYPE_PRESENT_TIMINGS_INFO_EXT};
+        int limit = PortRendererSwapLimit();
+        if (PortRendererSwapPaced() && swapTimed && limit > 0)
+        {
+            VkSwapchainTimingPropertiesEXT properties = {VK_STRUCTURE_TYPE_SWAPCHAIN_TIMING_PROPERTIES_EXT};
+            uint64_t counter;
+            if (getSwapchainTiming(device, swapchain, &properties, &counter) == VK_SUCCESS &&
+                properties.refreshInterval != UINT64_MAX)
+                refresh = properties.refreshDuration;
+            double ratio = refresh ? 1e9 / limit / (double)refresh : 0;
+            slots = (unsigned)floor(ratio + 0.5);
+            if (slots < 2 || fabs(ratio - slots) >= 0.02 * ratio)
+                slots = 0;
+        }
+        if (slots > 0)
+        {
+            timing.flags = VK_PRESENT_TIMING_INFO_PRESENT_AT_RELATIVE_TIME_BIT_EXT |
+                           VK_PRESENT_TIMING_INFO_PRESENT_AT_NEAREST_REFRESH_CYCLE_BIT_EXT;
+            timing.targetTime = slots * refresh;
+            timing.timeDomainId = presentTimingDomain;
+            timing.targetTimeDomainPresentStage = presentTimingStage;
+            timings.swapchainCount = 1;
+            timings.pTimingInfos = &timing;
+            ids.pNext = &timings;
+            if (timedStart)
+            {
+                timedWork[timedWorkIndex++ % 16] = RQ_Nanoseconds() - timedStart;
+                timedStart = 0;
+            }
+        }
+        else
+            timedStart = 0;
         PortWaitNote("the present (vkQueuePresentKHR)");
         VkResult presented = vkQueuePresentKHR(queue, &info);
         PortWaitNote(NULL);
@@ -990,8 +1081,16 @@ void Present()
             VkResult waited = waitForPresent(device, swapchain, id, 100000000ull);
             PortWaitNote(NULL);
             seen = waited == VK_SUCCESS || waited == VK_SUBOPTIMAL_KHR;
+            seenAt = RQ_Nanoseconds();
             if (waited == VK_SUBOPTIMAL_KHR || waited == VK_ERROR_OUT_OF_DATE_KHR)
                 swapStale = true;
+            // the first frame seen on screen with a frame limit: the swapchain is made again, for target times
+            if (seen && !presentsSeen)
+            {
+                presentsSeen = true;
+                if (presentTiming && limit > 0)
+                    swapStale = true;
+            }
             if (seen)
                 presentWaitTimeouts = 0;
             else if (waited == VK_TIMEOUT && ++presentWaitTimeouts == 3)
@@ -1009,9 +1108,27 @@ void Present()
             }
         }
     }
-    // every paced swap answers the main thread's wait, presented or not (a minimised window, a swapchain made again)
+    // every paced swap answers the main thread's wait, presented or not (a minimised window, a swapchain made again).
+    // A timed one's frame on screen lets the next frame start as late as it can and still make its slot (Frame Pacing
+    // below the refresh, above): the slot's time, less half a refresh and the slowest of the last 16 frames' work
+    bool timedShown = seen && timing.targetTime != 0;
+    if (timedShown)
+    {
+        unsigned long long work = 0;
+        for (unsigned i = 0; i < 16; i++)
+            work = std::max(work, timedWork[i]);
+        long long start = (long long)(seenAt + slots * refresh - refresh / 2 - work);
+        long long wait = start - (long long)RQ_Nanoseconds();
+        if (wait >= 1000000)
+        {
+            PortWaitNote("the next frame's slot (Frame Pacing)");
+            OS_ThreadSleep((int)(wait / 1000));
+            PortWaitNote(NULL);
+        }
+        timedStart = RQ_Nanoseconds();
+    }
     if (PortRendererSwapPaced())
-        PortRendererPresentShown(seen);
+        PortRendererPresentShown(seen, timedShown);
     if (shotBuffer.buffer)
     {
         // the window's image (its first row the top one, BGRA or RGBA) as the screenshot writer's RGBA, bottom row first
@@ -1654,12 +1771,29 @@ bool Open()
         return Fail("the window has no Vulkan surface extensions (the window system's Vulkan support is missing)");
     std::vector<const char *> extensions(numExtensions);
     PortWindowVulkanInstanceExtensions(&numExtensions, Data(extensions));
+    // Frame Pacing below the refresh (#5588): VK_KHR_get_surface_capabilities2, where the loader has it, to ask the
+    // window's surface whether it takes VK_EXT_present_timing's target times
+    {
+        uint32_t count = 0;
+        vkEnumerateInstanceExtensionProperties(NULL, &count, NULL);
+        std::vector<VkExtensionProperties> available(count);
+        if (count)
+            vkEnumerateInstanceExtensionProperties(NULL, &count, Data(available));
+        bool listed = false, offered = false;  // the window's list has it already; the loader has it
+        for (size_t i = 0; i < extensions.size(); i++)
+            listed |= strcmp(extensions[i], VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME) == 0;
+        for (uint32_t i = 0; i < count; i++)
+            offered |= strcmp(available[i].extensionName, VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME) == 0;
+        if (offered && !listed)
+            extensions.push_back(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME);
+        surfaceCapabilities2 = offered || listed;
+    }
     VkApplicationInfo application = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
     application.pApplicationName = "gta_sa";
     application.apiVersion = VK_API_VERSION_1_3;
     VkInstanceCreateInfo instanceInfo = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
     instanceInfo.pApplicationInfo = &application;
-    instanceInfo.enabledExtensionCount = numExtensions;
+    instanceInfo.enabledExtensionCount = (uint32_t)extensions.size();
     instanceInfo.ppEnabledExtensionNames = Data(extensions);
     VkResult result = vkCreateInstance(&instanceInfo, NULL, &instance);
     if (result != VK_SUCCESS)
@@ -1777,7 +1911,7 @@ bool Open()
     // the Windows exe's precompiled SPIR-V (tools/vkspirv.py, glslc --target-env=vulkan1.3) turns GLSL's discard into
     // OpDemoteToHelperInvocation, which needs this feature on; every Vulkan 1.3 device has it (#4719)
     features13.shaderDemoteToHelperInvocation = VK_TRUE;
-    const char *deviceExtensions[5] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
+    const char *deviceExtensions[8] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
     unsigned numDeviceExtensions = 2;
     // the window's own, when the device has it (the Windows exe's VK_EXT_full_screen_exclusive, #4766)
     const char *windowExtensionName = PortWindowVulkanDeviceExtension();
@@ -1810,6 +1944,49 @@ bool Open()
     }
     if (trace)
         fprintf(stderr, "renderer: Vulkan VK_KHR_present_wait (frame pacing) %s\n", presentWait ? "enabled" : "not there");
+    // Frame Pacing below the refresh (#5588): VK_EXT_present_timing (with the extensions it needs), with present_wait,
+    // where the device has it with relative target times and the window's surface takes them, for presents scheduled
+    // on the refresh. Its stage is the latest the surface reports (Xwayland's: the request taken off the queue)
+    VkPhysicalDevicePresentTimingFeaturesEXT presentTimingFeatures = {
+        VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_TIMING_FEATURES_EXT};
+    presentTiming = false;
+    if (presentWait && surfaceCapabilities2 &&
+        HasDeviceExtension(physicalDevice, VK_EXT_PRESENT_TIMING_EXTENSION_NAME) &&
+        HasDeviceExtension(physicalDevice, VK_KHR_PRESENT_ID_2_EXTENSION_NAME) &&
+        HasDeviceExtension(physicalDevice, VK_KHR_CALIBRATED_TIMESTAMPS_EXTENSION_NAME))
+    {
+        VkPhysicalDeviceFeatures2 supported = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+        supported.pNext = &presentTimingFeatures;
+        vkGetPhysicalDeviceFeatures2(physicalDevice, &supported);
+        VkPresentTimingSurfaceCapabilitiesEXT surfaceTiming = {
+            VK_STRUCTURE_TYPE_PRESENT_TIMING_SURFACE_CAPABILITIES_EXT};
+        VkSurfaceCapabilities2KHR capabilities = {VK_STRUCTURE_TYPE_SURFACE_CAPABILITIES_2_KHR};
+        capabilities.pNext = &surfaceTiming;
+        VkPhysicalDeviceSurfaceInfo2KHR surfaceInfo = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SURFACE_INFO_2_KHR};
+        surfaceInfo.surface = surface;
+        if (vkGetPhysicalDeviceSurfaceCapabilities2KHR(physicalDevice, &surfaceInfo, &capabilities) != VK_SUCCESS)
+            surfaceTiming.presentTimingSupported = VK_FALSE;
+        presentTiming = presentTimingFeatures.presentTiming && presentTimingFeatures.presentAtRelativeTime &&
+                        surfaceTiming.presentTimingSupported && surfaceTiming.presentAtRelativeTimeSupported;
+        presentTimingStage = 0;
+        for (VkPresentStageFlagsEXT stage = VK_PRESENT_STAGE_IMAGE_FIRST_PIXEL_VISIBLE_BIT_EXT;
+             stage && !presentTimingStage; stage >>= 1)
+            presentTimingStage = surfaceTiming.presentStageQueries & stage;
+    }
+    if (presentTiming)
+    {
+        deviceExtensions[numDeviceExtensions++] = VK_EXT_PRESENT_TIMING_EXTENSION_NAME;
+        deviceExtensions[numDeviceExtensions++] = VK_KHR_PRESENT_ID_2_EXTENSION_NAME;
+        deviceExtensions[numDeviceExtensions++] = VK_KHR_CALIBRATED_TIMESTAMPS_EXTENSION_NAME;
+        presentTimingFeatures = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_TIMING_FEATURES_EXT};
+        presentTimingFeatures.presentTiming = VK_TRUE;
+        presentTimingFeatures.presentAtRelativeTime = VK_TRUE;
+        presentTimingFeatures.pNext = &features13;
+        presentIdFeatures.pNext = &presentTimingFeatures;
+    }
+    if (trace && presentWait)
+        fprintf(stderr, "renderer: Vulkan VK_EXT_present_timing (frame pacing below the refresh) %s\n",
+                presentTiming ? "enabled" : "not there");
     VkDeviceCreateInfo deviceInfo = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
     deviceInfo.pNext = presentWait ? (void *)&presentWaitFeatures : (void *)&features13;
     deviceInfo.queueCreateInfoCount = 1;
@@ -1844,6 +2021,10 @@ bool Open()
         waitForPresent = (PFN_vkWaitForPresentKHR)vkGetDeviceProcAddr(device, "vkWaitForPresentKHR");
     presentWait = presentWait && waitForPresent;
     PortRendererSetPresentWait(presentWait);
+    if (presentTiming)
+        getSwapchainTiming =
+            (PFN_vkGetSwapchainTimingPropertiesEXT)vkGetDeviceProcAddr(device, "vkGetSwapchainTimingPropertiesEXT");
+    presentTiming = presentTiming && presentWait && getSwapchainTiming;
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
             properties.deviceName);

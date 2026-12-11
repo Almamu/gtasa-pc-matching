@@ -258,13 +258,17 @@ bool8 GetFramePacing();  // Frontend_PC.cpp's: settings.ini's FramePacing (#5588
 // frames queue up ahead of the display: the game's time is then read as a frame is shown, one refresh before the next
 // one is. At a limit of the refresh the display is the clock, and the timer doesn't wait too: a display a little off
 // the limit (59.94 Hz at 60) would otherwise have the timer and the refresh drift past each other. Below it (30 at
-// 60 Hz) the timer keeps the limit as before
+// 60 Hz), where the renderer schedules each present on the refresh (Vulkan's VK_EXT_present_timing: every 2nd
+// refresh at 30 on 60 Hz), the display keeps the limit (2), and the timer only bounds it, 2% short of the limit's
+// period: it never holds back a frame on a display that keeps its refresh, and still keeps the limit (to 2%) on one
+// that doesn't (a variable refresh, a compositor that draws when asked); otherwise the timer keeps it as before
 static void WaitForFrameLimit()
 {
     static unsigned long long next;
     int32 limit = FrameLimitInUse();
+    int shown = PortRenderWaitForPresent(GetFramePacing(), limit);
 
-    if (PortRenderWaitForPresent(GetFramePacing())) {
+    if (shown != 0) {
         int refresh = PortWindowRefreshRate();
         if (limit <= 0 || limit >= (refresh > 0 ? refresh : 60)) {
             next = 0;
@@ -276,6 +280,8 @@ static void WaitForFrameLimit()
         return;
     }
     unsigned long long period = 1000000000ull / limit;
+    if (shown == 2)
+        period -= period / 50;
     unsigned long long now = PortNanoseconds();
     if (next == 0 || (long long)(now - next) > (long long)period)
         next = now;
