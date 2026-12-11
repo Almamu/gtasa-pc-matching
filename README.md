@@ -161,6 +161,13 @@ drivers: Debian/Ubuntu `libgl1-mesa-dri:i386 libegl-mesa0:i386 mesa-vulkan-drive
 package of the same version. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) needs none of them.
 [docs/linux-port.md#troubleshooting](docs/linux-port.md#troubleshooting) has the details.
 
+**If the game crashes** (Linux and macOS), it writes `crash-<date>-<time>.txt` in the user folder
+(`~/.local/share/gtasa-pc`, or `~/Library/Application Support/gtasa-pc` on macOS), and the last lines it prints say
+where. Open a [Crash report](https://github.com/Almamu/sa_modern/issues/new?template=crash_report.md) issue, attach the
+file and say what you were doing. The report has the build, the renderer, where the game crashed (each thread's
+backtrace) and the game's state; nothing personal (your home folder is written `~`, and no save is read). If it hangs
+instead, the [hang report](docs/linux-port.md#if-the-game-hangs) is the same kind of file, `hang-*.txt`.
+
 **Known gaps** ([#4427](https://github.com/Almamu/sa_modern/issues/4427) tracks them): matfx's combined
 bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
 sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not

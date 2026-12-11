@@ -59,6 +59,9 @@ needs the same libraries with these sonames (`ldd gta_sa` lists what's missing);
 major version needs a build from source (README, "Linux port"). `./gta_sa --diagnose` prints a report
 of the system's OpenGL, EGL and Vulkan for an issue.
 
+If the game crashes, it writes crash-<date>-<time>.txt in ~/.local/share/gtasa-pc (the last lines it
+prints say where): attach it to a "Crash report" issue at https://github.com/Almamu/sa_modern/issues/new/choose.
+
 Debug information: gta_sa has its symbol table but no DWARF; the -debug tarball has gta_sa.debug.
 Unpack both tarballs into the same folder and gdb finds it through the binary's .gnu_debuglink:
 

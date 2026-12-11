@@ -422,15 +422,57 @@ namespace {
 bool swapVsync;
 bool swapMailbox;
 
+// Frame Pacing (#5588): whether the backend can tell when a present is on screen (Vulkan's VK_KHR_present_wait, set
+// on its thread, read on the main one), the setting as the main thread last gave it, whether this swap is a paced
+// one (set with swapVsync), and on the main thread the paced swaps queued that it hasn't waited for. The backend posts
+// presentShown once for each paced swap, after its wait, with whether the frame was seen on screen (written before the
+// post, so the wait that takes the post reads it). A stale read of presentWaitSupported paces one swap more or less
+volatile int presentWaitSupported;
+bool pacing;
+bool swapPaced;
+int pacedPending;
+OSSemaphore presentShown;
+volatile int presentSeen;
+
 }  // namespace
 
 void PortRendererSetSwapFlags(RwInt32 flags)
 {
     swapVsync = (flags & rwRASTERFLIPWAITVSYNC) != 0;
     swapMailbox = swapVsync && (flags & PORT_RASTERFLIPMAILBOX) != 0;
+    // paced: the present waits for the refresh in a queue (FIFO, FIFO_RELAXED), where frames can pile up ahead of the
+    // display; a mailbox or a flip without vsync shows the newest frame and never holds the game back
+    swapPaced = pacing && swapVsync && !swapMailbox && presentWaitSupported != 0;
+    if (swapPaced)
+        pacedPending++;
 }
 bool PortRendererSwapVsync() { return swapVsync; }
 bool PortRendererSwapMailbox() { return swapMailbox; }
+
+void PortRendererSetPresentWait(bool supported)
+{
+    if (!presentShown)
+        presentShown = OS_SemaphoreCreate();
+    presentWaitSupported = supported ? 1 : 0;
+}
+bool PortRendererSwapPaced() { return swapPaced; }
+
+void PortRendererPresentShown(bool seen)
+{
+    presentSeen = seen ? 1 : 0;
+    OS_SemaphorePost(presentShown);
+}
+
+bool PortRendererWaitForPresent(bool on)
+{
+    pacing = on;
+    if (pacedPending == 0)
+        return false;
+    // every paced swap queued: the last one's frame is then on screen (its backend's wait came back) or given up on
+    for (; pacedPending > 0; pacedPending--)
+        OS_SemaphoreWait(presentShown);
+    return presentSeen != 0;
+}
 
 // ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
 //

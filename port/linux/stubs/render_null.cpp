@@ -119,6 +119,17 @@ const char *PortRenderFailure()
 #endif
 }
 
+// Frame Pacing (#5588): the main thread's wait, before a frame, until the last frame that waited for the refresh is on
+// screen, where the renderer can tell (glue/rwmbr_os.cpp's PortRendererWaitForPresent); false at once without it
+bool PortRenderWaitForPresent(bool pacing)
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererWaitForPresent(pacing);
+#else
+    return false;
+#endif
+}
+
 namespace {
 
 const int MAX_MODES = 256;  // D3D9's list on Windows: three formats of each size (#4767)

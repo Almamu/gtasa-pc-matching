@@ -62,6 +62,35 @@ void PortWaitNote(const char *what, const void *object = 0);
 // caller)
 void PortDescribeAddress(const void *address, char *text, unsigned size);
 
+// ---- the crash report (crash_report.cpp, #5619; docs/linux-port.md, "If the game crashes") ----
+
+// What the crashing thread's handler knows of the crash, for the watchdog's report of it
+struct PortCrash
+{
+    int signal, code;
+    const char *what;  // what si_code says ("" if nothing)
+    void *address;     // siginfo's: the faulting address
+    void *pc;          // the crash's program counter (NULL where unknown: macOS)
+    void *callerHint;  // a call through a null pointer: the stack's top word, its return address on x86
+    int tid, watchdogTid;
+    void *frames[64];  // backtrace()'s, the crash's from `first` on
+    int count, first;
+    char path[1100];  // the report's file
+    char diagnostics[1024];
+    char game[512];
+};
+// Called by main once the user folder is known: SIGSEGV, SIGBUS, SIGILL, SIGFPE and SIGABRT write
+// crash-<date>-<time>.txt in it, and to stderr, then end the game. `describe` writes the game's state for it (it runs
+// in the signal's handler: reads only)
+void PortCrashReportInstall(void (*describe)(char *text, unsigned size));
+// The build's git description (tag, commits since, commit), from the configure
+const char *PortBuildId();
+// hang_watchdog.cpp: the watchdog's thread writes its report of `crash` (every thread's backtrace, named) to
+// crash->path and stderr; true once it's written, false if there's no watchdog or it didn't answer in `timeoutMs`.
+// Called by the crashing thread's handler
+bool PortHangWatchdogCrashReport(const PortCrash *crash, unsigned timeoutMs);
+void PortCrashReportSetWatchdogThread(int tid);
+
 // A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
 // renderer takes the request on its thread: true with the file's name if there is one (#4681)
 bool PortTakeScreenshotRequest(char *path, unsigned size);
@@ -221,6 +250,9 @@ const char *PortWindowLastError();
 const char *PortRenderSelected();
 const char *PortRenderDescription();
 const char *PortRenderFailure();
+// Frame Pacing (#5588): waits until the last paced frame is on screen (osw_linux.cpp's WaitForFrameLimit, with the
+// setting); true if it was seen there, false at once without a renderer that can tell or with nothing paced
+bool PortRenderWaitForPresent(bool pacing);
 // what it can do of Display Setup's Smooth Gradients (#5614): "16-bit targets and dither" or "dither only (why)", ""
 // until its device is open
 const char *PortRenderSmoothGradients();
@@ -235,6 +267,8 @@ const char *PortDiagnosticsSoftwareGL();
 // the line printed at every start once the renderer started or failed (no setting needed): the build's architecture,
 // SDL's version and video driver, the renderer and what it runs on or why it failed, the Vulkan loader's version
 void PortDiagnosticsPrintLine();
+// the last line printed, for the crash and hang reports (#5619); "" before the first
+const char *PortDiagnosticsLine();
 // `gta_sa --diagnose`: the full report (the build, the environment, the libraries, libglvnd's EGL vendors, EGL's
 // displays and GL ES contexts, SDL's video drivers and GL paths, the Vulkan loader, its driver files and devices) on
 // stdout; the exit status

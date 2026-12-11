@@ -508,7 +508,7 @@ endif()
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE} platform/discord_presence.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    platform/dinput_pads.cpp platform/diagnostics.cpp platform/hang_watchdog.cpp ${MOVIE_SOURCE}
+    platform/dinput_pads.cpp platform/diagnostics.cpp platform/hang_watchdog.cpp platform/crash_report.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(USERTRACKS_FFMPEG)
   list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
@@ -527,6 +527,15 @@ if(NOT VORBISFILE_FOUND)
   list(APPEND PLATFORM_SOURCES stubs/vorbis_null.c)
 endif()
 add_library(gtasa_platform OBJECT ${PLATFORM_SOURCES})
+# the build's git description for the crash and hang reports (#5619): the tag, the commits since and the commit, at the
+# configure (a build folder that's built again without one keeps its first)
+execute_process(COMMAND git describe --tags --always --dirty WORKING_DIRECTORY ${ROOT}
+                OUTPUT_VARIABLE GTASA_PORT_BUILD_ID OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+if(NOT GTASA_PORT_BUILD_ID)
+  set(GTASA_PORT_BUILD_ID "unknown")
+endif()
+set_property(SOURCE platform/crash_report.cpp APPEND PROPERTY COMPILE_DEFINITIONS
+             GTASA_PORT_BUILD_ID="${GTASA_PORT_BUILD_ID}")
 target_link_libraries(gtasa_platform PRIVATE gtasa_port_flags)
 target_include_directories(gtasa_platform PRIVATE ${ROOT}/src/Game ${ROOT}/src/RenderWare)
 foreach(source ${PLATFORM_GAME_SOURCES})
@@ -618,6 +627,22 @@ enable_testing()
 add_executable(win32_handles_test tests/win32_handles.cpp platform/win32.cpp)
 target_link_libraries(win32_handles_test PRIVATE gtasa_port_flags pthread)
 add_test(NAME win32_handles COMMAND win32_handles_test)
+
+# The crash report (#5619): a test program that installs it with the hang watchdog, crashes on its main thread, on a
+# worker thread and by abort(), each in a child process, and checks the crash-*.txt each writes (the signal, the
+# function that crashed, named from the test program's own symbols file, the other thread) and that a run that
+# doesn't crash writes none. Linux's: macOS has no watchdog yet
+if(NOT APPLE)
+  add_executable(crash_report_test tests/crash_report.cpp platform/crash_report.cpp platform/hang_watchdog.cpp
+                 platform/win32.cpp)
+  target_link_libraries(crash_report_test PRIVATE gtasa_port_flags pthread ${CMAKE_DL_LIBS})
+  # no inlining of the test's crashing functions, at any build type
+  target_compile_options(crash_report_test PRIVATE -fno-inline)
+  add_custom_command(TARGET crash_report_test POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${ROOT}/tools/linksymbols.py $<TARGET_FILE:crash_report_test>
+    VERBATIM)
+  add_test(NAME crash_report COMMAND crash_report_test)
+endif()
 
 # CTimer's time helpers (#4427, docs/timers.md): each gives what the written-out comparison it replaced gave, across the
 # game clock's 2^31 and 2^32 ms
