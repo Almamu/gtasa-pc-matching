@@ -2237,8 +2237,16 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     GetPedIntelligence()->AddEvent(event, false);
                 }
             }
+            // A fix of PC's own frame-rate dependence (#4956: the wiki's Fixes page). A landing with the fall anim on
+            // costs 15 (5 health for CJ) here, once: the ped is standing from then on, so the next frame isn't a
+            // landing. But CTaskSimpleClimb clears his standing every frame, so when CJ grabs an edge out of a fall
+            // (dropping off a roof onto a wall or a lower roof, as round Grove Street's houses) every frame he touches
+            // the ground while the fall anim blends out (about a quarter of a second) was a landing, at a downward
+            // speed of only two frames of gravity (0.016 a time step). At 25 to 60 fps that never happened; at 144 fps
+            // it took up to 75 health, and from 300 fps 300 to 1,000, so CJ died climbing. A ped held by a climb isn't
+            // landing, so it doesn't count here; the landing after the climb (a vault's drop) still does
             else if (!GetWasStanding() && pAnim && vecLandSpeed.z < -0.016f * CTimer::GetTimeStep() &&
-                     m_pMyVehicle != pEntity)
+                     m_pMyVehicle != pEntity && GetPedIntelligence()->GetTaskClimb() == NULL)
             {
                 CEventDamage event(pEntity, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FALL, PED_SPHERE_CHEST, 2,
                                    false, false);
