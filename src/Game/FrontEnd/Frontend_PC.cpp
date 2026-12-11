@@ -280,6 +280,10 @@ static bool IsSavedNumber(float Value)
     return Value - Value == 0.0f;
 }
 
+// Controller Setup's Vibration row (#5638, below SetVerticalSync): PC's m_PrefsUseVibration, kept in the registry
+bool8 GetVibration();
+static void SetVibration(bool8 on);
+
 void CMenuManager::LoadSettings()
 {
     char FileHeader[50];  // a buffer with room to spare (only 29 bytes are read into it)
@@ -288,6 +292,9 @@ void CMenuManager::LoadSettings()
     uint8 Check1;
     uint8 Check2;
     uint8 Check3;
+
+    // the pad's vibration (#5638): PC's m_PrefsUseVibration, which gta_sa.set doesn't keep, from the registry
+    m_PrefsUseVibration = GetVibration();
 
     CFileMgr::SetDirMyDocuments();
 
@@ -505,6 +512,38 @@ static void SetVerticalSync(bool8 on)
     WriteRegistryString("AllowTearing", on ? "0" : "1");
 }
 
+// Controller Setup's "Vibration" row (#5638; the user's choice, 2026-12-11): whether the pad shakes (win/PadDevices.cpp
+// plays CPad's shake on its motors). It's PC's own switch, CMenuManager's m_PrefsUseVibration, which CPad's StartShake,
+// StartShake_Distance and StartShake_Train test before they set a shake: PC sets it on in the constructor and never
+// changes it, with no menu row (the PlayStation 2's controller menu had one, whose text, FEC_VIB, PC's GXT keeps) and
+// no byte in gta_sa.set. gta_sa.set keeps PC's layout, so the choice is kept as Vertical Sync's is, in the registry
+// (the ports' settings.ini): "Vibration", 0 for off, anything else or none for on (the default). A registry without it
+// gets "1" written, so the choice is there to find. LoadSettings puts it in m_PrefsUseVibration at the start
+static int8 ChosenVibration = -1;  // the registry's, read once
+
+bool8 GetVibration()
+{
+    if (ChosenVibration < 0)
+    {
+        int32 value = 1;
+        if (!ReadRegistryNumber("Vibration", &value))
+        {
+            WriteRegistryString("Vibration", "1");
+            value = 1;
+        }
+        ChosenVibration = value == 0 ? 0 : 1;
+    }
+    return ChosenVibration != 0;
+}
+
+// the row's toggle, and Controller Setup's Restore Defaults (on, as PC's constructor sets it)
+static void SetVibration(bool8 on)
+{
+    ChosenVibration = on ? 1 : 0;
+    FrontEndMenuManager.m_PrefsUseVibration = on;
+    WriteRegistryString("Vibration", on ? "1" : "0");
+}
+
 // Frame Pacing (#5588; not PC's, and no menu row): with it on, where the renderer can tell when a frame is on screen
 // (Vulkan's VK_KHR_present_wait), a frame that waits for the refresh starts only once the one before it is shown
 // (osw.cpp's and osw_linux.cpp's WaitForFrameLimit), so frames don't queue up ahead of the display. Kept in the
@@ -701,6 +740,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     case MENUOPT_ONOFF_DISCORD:
         SetDiscordPresence(!GetDiscordPresence());  // Discord Rich Presence (#5599), kept in the registry
         break;
+    case MENUOPT_ONOFF_VIBRATION:
+        SetVibration(!m_PrefsUseVibration);  // the pad's vibration (#5638), kept in the registry, not gta_sa.set
+        break;
     case MENUOPT_ONOFF_MIPMAP:
         if (m_MainMenu)
         {
@@ -832,6 +874,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
             break;
         case SCR_CONTROLLER_CONFIG_PC:
             ControlsManager.ReinitControls();
+            SetVibration(true);  // Controller Setup's Vibration row (#5638): its default, on, as PC's constructor sets it
             break;
         }
 

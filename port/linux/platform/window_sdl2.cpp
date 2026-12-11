@@ -7,12 +7,9 @@
 // port, port/linux/platform/SDL.cpp, asks SDL for the same); it is made with the window, through the first of SDL's GL
 // paths that gives a context which draws (StartGL, #4745), the renderer takes it and swaps in PortWindowSwap.
 //
-// The pads are SDL's game controllers, shaped as the DirectInput pad PC's defaults are written for (a PlayStation 2
-// pad on a USB adapter, as ControllerConfig.cpp's UpdateJoyInConfigMenus_ButtonDown names its buttons), and SDL's
-// other game devices' joysticks as they come (no keyboard's or mouse's control interface, #4644);
-// platform/dinput_port.cpp gives them to osw.cpp's pad code (docs/linux-port.md#input). SDL's hot-plug events become
-// PORT_EVENT_PADS_CHANGED. A player's own mappings are read from the user folder's gamecontrollerdb.txt, and each pad's
-// name, GUID and mapping go to stderr (#5547).
+// The pads are SDL's game controllers and joysticks (pads_sdl2.cpp, which the Windows exes share): this layer starts
+// SDL's joystick and game controller subsystems, passes SDL's hot-plug events to it (PORT_EVENT_PADS_CHANGED) and
+// drives $GTASA_PORT_TEST_PAD's virtual pads.
 #include "platform.h"
 
 #include <SDL.h>
@@ -195,20 +192,9 @@ int TranslateKey(const SDL_Keysym &key)
 // guitar, drumkit, arcadepad, throttle: SDL_JoystickType's names), with 19 buttons, an axis and a hat, as the keyboard
 // interface of #4644 has; $GTASA_PORT_TEST_PAD_EXTRA lists such types (comma-separated) to attach at start. With
 // $GTASA_PORT_TEST_PAD set, only virtual pads are enumerated, so a test never opens a real device.
-bool testPads;  // $GTASA_PORT_TEST_PAD is set
 SDL_Joystick *testPad;
 int testPadFile = -1;
 std::string testPadLine;
-
-const char *const joystickTypeNames[] = {"unknown",    "gamecontroller", "wheel",   "arcadestick", "flightstick",
-                                         "dancepad",   "guitar",         "drumkit", "arcadepad",   "throttle"};
-
-const char *JoystickTypeName(SDL_JoystickType type)
-{
-    return type >= 0 && type < (int)(sizeof(joystickTypeNames) / sizeof(joystickTypeNames[0]))
-               ? joystickTypeNames[type]
-               : "?";
-}
 
 // the device index of an attached joystick's instance id, or -1
 int DeviceIndexOf(SDL_JoystickID id)
@@ -224,8 +210,8 @@ int DeviceIndexOf(SDL_JoystickID id)
 void AttachTestJoystick(const char *typeName)
 {
     int type = -1;
-    for (int i = 0; i < (int)(sizeof(joystickTypeNames) / sizeof(joystickTypeNames[0])); i++) {
-        if (!strcmp(typeName, joystickTypeNames[i]))
+    for (int i = 0; i < portJoystickTypeCount; i++) {
+        if (!strcmp(typeName, portJoystickTypeNames[i]))
             type = i;
     }
     if (type < 0) {
@@ -276,7 +262,7 @@ void StartTestPads()
     const char *path = getenv("GTASA_PORT_TEST_PAD");
     if (!path || !*path)
         return;
-    testPads = true;
+    PortPadsSetVirtualOnly(true);
     if (const char *extra = getenv("GTASA_PORT_TEST_PAD_EXTRA")) {
         std::string list = extra;
         size_t start = 0;
@@ -369,98 +355,6 @@ void ReadTestPad()
     }
 }
 
-// ---- pads ----
-
-struct Pad
-{
-    SDL_Joystick *joystick;
-    SDL_GameController *controller;  // or NULL: a joystick SDL has no mapping for
-    SDL_JoystickID id;
-};
-
-std::vector<Pad> pads;
-
-void ClosePads()
-{
-    for (size_t i = 0; i < pads.size(); i++) {
-        if (pads[i].controller)
-            SDL_GameControllerClose(pads[i].controller);
-        else
-            SDL_JoystickClose(pads[i].joystick);
-    }
-    pads.clear();
-}
-
-// a game controller's buttons as DirectInput numbers a PlayStation 2 pad's on a USB adapter, from 0: what PC's
-// InitDefaultControlConfigJoyPad and the menus' button names are written for (1 circle, 2 cross, 3 square, 4 triangle,
-// 5 L2, 6 R2, 7 L1, 8 R1, 9 select, 10 L3, 11 R3, 12 start, 13-16 the d-pad's up, right, down and left)
-const SDL_GameControllerButton controllerButtons[] = {
-    SDL_CONTROLLER_BUTTON_B,         SDL_CONTROLLER_BUTTON_A,          SDL_CONTROLLER_BUTTON_X,
-    SDL_CONTROLLER_BUTTON_Y,         SDL_CONTROLLER_BUTTON_INVALID,    SDL_CONTROLLER_BUTTON_INVALID,
-    SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, SDL_CONTROLLER_BUTTON_BACK,
-    SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK, SDL_CONTROLLER_BUTTON_START,
-    SDL_CONTROLLER_BUTTON_DPAD_UP,   SDL_CONTROLLER_BUTTON_DPAD_RIGHT, SDL_CONTROLLER_BUTTON_DPAD_DOWN,
-    SDL_CONTROLLER_BUTTON_DPAD_LEFT,
-};
-const int NUM_CONTROLLER_BUTTONS = sizeof(controllerButtons) / sizeof(controllerButtons[0]);
-
-// the triggers are buttons 5 and 6 (L2, R2) past CapturePad's 0.3 of their travel
-const int TRIGGER_PRESSED = 32767 * 3 / 10;
-
-// Whether SDL's joystick at a device index is one DirectInput's DI8DEVCLASS_GAMECTRL would give (#4644): a game
-// controller SDL has a mapping for, or a joystick of a game device's type (a gamepad, wheel, flight or arcade stick,
-// throttle, dance pad, guitar, drum kit). SDL lists every input device with joystick-like controls, so a keyboard's or
-// mouse's HID "System Control"/"Consumer Control" interface shows up as a joystick of unknown type: it isn't offered.
-// With the test pads only virtual devices are (no real device is opened). Else why it isn't, for the log.
-const char *NotAGameController(int index)
-{
-    if (testPads && !SDL_JoystickIsVirtual(index))
-        return "not a virtual pad ($GTASA_PORT_TEST_PAD)";
-    if (SDL_IsGameController(index))
-        return NULL;
-    if (SDL_JoystickGetDeviceType(index) != SDL_JOYSTICK_TYPE_UNKNOWN)
-        return NULL;
-    return "not a game controller and of unknown type (a keyboard's or mouse's control interface?)";
-}
-
-bool IsPad(SDL_JoystickID id)
-{
-    for (size_t i = 0; i < pads.size(); i++) {
-        if (pads[i].id == id)
-            return true;
-    }
-    return false;
-}
-
-// A player's own game controller mappings (#5547): `gamecontrollerdb.txt` in the user folder, in SDL's format (one
-// "GUID,name,a:b0,b:b1,...,platform:Linux," line a pad, as SDL's community database and its mapping tools write
-// them), read once, at the first enumeration. A pad SDL doesn't know (a Bluetooth phone pad, a cheap clone) is then
-// a game controller, and one SDL knows with a button in the wrong place (Start as Back) is put right: a line for a GUID
-// SDL knows replaces SDL's. SDL's own $SDL_GAMECONTROLLERCONFIG and $SDL_GAMECONTROLLERCONFIG_FILE still work too
-void LoadUserMappings()
-{
-    static bool read;
-    if (read)
-        return;
-    read = true;
-    std::string path = std::string(PortUserDirectory()) + "/gamecontrollerdb.txt";
-    if (access(path.c_str(), F_OK) != 0)
-        return;
-    int added = SDL_GameControllerAddMappingsFromFile(path.c_str());
-    if (added < 0)
-        fprintf(stderr, "SDL2: %s: %s\n", path.c_str(), SDL_GetError());
-    else
-        fprintf(stderr, "SDL2: game controller mappings read from %s (%d new)\n", path.c_str(), added);
-}
-
-// A joystick's GUID as SDL's mappings name it (32 hex digits)
-std::string GuidText(SDL_JoystickGUID guid)
-{
-    char text[33];
-    SDL_JoystickGetGUIDString(guid, text, sizeof(text));
-    return text;
-}
-
 #if !defined(__APPLE__)
 // The X server gone (#4427, edgeA): Xlib calls its I/O error handler when the connection to the X server breaks (the
 // server killed or crashed, the session ended, XWayland stopped with the compositor), and its default prints "X
@@ -541,7 +435,7 @@ void PortWindowShutdown()
 {
     if (pumpTrace && longestGapUntil)
         fprintf(stderr, "SDL2: longest gap between event pumps %.0f ms, until %s\n", longestGap / 1e6, longestGapUntil);
-    ClosePads();
+    PortPadsClose();
     if (testPad)
         SDL_JoystickClose(testPad);
     testPad = NULL;
@@ -1119,25 +1013,14 @@ bool PortWindowPollEvent(PortEvent *event)
             // backwards. The wheel's own direction, as DirectInput reads it (#4427)
             wheelSinceRead += (sdl.wheel.direction == SDL_MOUSEWHEEL_FLIPPED ? -sdl.wheel.y : sdl.wheel.y) * 120;
             break;
-        // hot-plug (#4641): a pad offered to the game was unplugged, or a game controller that isn't one yet was
-        // plugged in (SDL also sends these for the devices there at start, which are pads already)
+        // hot-plug (#4641): pads_sdl2.cpp says whether it changes the pads offered
         case SDL_JOYDEVICEADDED:
-            if (NotAGameController(sdl.jdevice.which) ||
-                IsPad(SDL_JoystickGetDeviceInstanceID(sdl.jdevice.which))) {
-                if (getenv("GTASA_PORT_TRACE"))
-                    fprintf(stderr, "SDL2: joystick %s plugged in, not a new pad\n",
-                            SDL_JoystickNameForIndex(sdl.jdevice.which));
-                break;
-            }
-            fprintf(stderr, "SDL2: %s plugged in\n", SDL_JoystickNameForIndex(sdl.jdevice.which));
-            event->type = PORT_EVENT_PADS_CHANGED;
-            return true;
         case SDL_JOYDEVICEREMOVED:
-            if (!IsPad(sdl.jdevice.which))
-                break;
-            fprintf(stderr, "SDL2: a pad was unplugged\n");
-            event->type = PORT_EVENT_PADS_CHANGED;
-            return true;
+            if (PortPadsHotplugEvent(&sdl)) {
+                event->type = PORT_EVENT_PADS_CHANGED;
+                return true;
+            }
+            break;
         }
     }
     return false;
@@ -1219,114 +1102,6 @@ void PortWindowGetMouseState(PortMouseState *state)
     state->buttons[2] = (buttons & SDL_BUTTON_MMASK) ? 0x80 : 0;
     state->buttons[3] = (buttons & SDL_BUTTON_X1MASK) ? 0x80 : 0;
     state->buttons[4] = (buttons & SDL_BUTTON_X2MASK) ? 0x80 : 0;
-}
-
-int PortPadEnumerate()
-{
-    ClosePads();
-    LoadUserMappings();
-    int total = SDL_NumJoysticks();
-    for (int i = 0; i < total; i++) {
-        if (const char *why = NotAGameController(i)) {
-            fprintf(stderr, "SDL2: skipped joystick %d, %s (%04x:%04x, type %s, GUID %s): %s\n", i,
-                    SDL_JoystickNameForIndex(i), SDL_JoystickGetDeviceVendor(i), SDL_JoystickGetDeviceProduct(i),
-                    JoystickTypeName(SDL_JoystickGetDeviceType(i)), GuidText(SDL_JoystickGetDeviceGUID(i)).c_str(),
-                    why);
-            continue;
-        }
-        Pad pad;
-        pad.controller = SDL_IsGameController(i) ? SDL_GameControllerOpen(i) : NULL;
-        pad.joystick = pad.controller ? SDL_GameControllerGetJoystick(pad.controller) : SDL_JoystickOpen(i);
-        if (!pad.joystick) {
-            fprintf(stderr, "SDL2: pad %d: %s\n", i, SDL_GetError());
-            continue;
-        }
-        pad.id = SDL_JoystickInstanceID(pad.joystick);
-        pads.push_back(pad);
-        // the name, GUID and mapping, so a player can report a pad or write a mapping for it (#5547): SDL's mapping
-        // as it reads it (GUID, name, then SDL's buttons on the device's: "start:b9"), or none
-        char *mapping = pad.controller ? SDL_GameControllerMapping(pad.controller) : NULL;
-        fprintf(stderr, "SDL2: pad %d: %s (%04x:%04x, type %s, GUID %s), %s%s\n", (int)pads.size() - 1,
-                SDL_JoystickName(pad.joystick), SDL_JoystickGetVendor(pad.joystick),
-                SDL_JoystickGetProduct(pad.joystick), JoystickTypeName(SDL_JoystickGetType(pad.joystick)),
-                GuidText(SDL_JoystickGetGUID(pad.joystick)).c_str(),
-                pad.controller ? "a game controller, mapping " : "a joystick with no game controller mapping (its "
-                                                                 "buttons as SDL numbers them)",
-                mapping ? mapping : "");
-        SDL_free(mapping);
-    }
-    return (int)pads.size();
-}
-
-bool PortPadGetInfo(int index, PortPadInfo *info)
-{
-    if (index < 0 || index >= (int)pads.size())
-        return false;
-    const Pad &pad = pads[index];
-    memset(info, 0, sizeof(*info));
-    const char *name = SDL_JoystickName(pad.joystick);
-    snprintf(info->name, sizeof(info->name), "%s", name ? name : "Joystick");
-    info->vendor = SDL_JoystickGetVendor(pad.joystick);
-    info->product = SDL_JoystickGetProduct(pad.joystick);
-    if (pad.controller) {
-        // the sticks as the adapter's X, Y (left) and Z, Rz (right): the pair osw.cpp's CapturePad reads for the
-        // right stick
-        info->axes = 1u << PORT_PAD_AXIS_X | 1u << PORT_PAD_AXIS_Y | 1u << PORT_PAD_AXIS_Z | 1u << PORT_PAD_AXIS_RZ;
-        info->buttons = NUM_CONTROLLER_BUTTONS;
-        info->povs = 0;
-        info->gameController = true;
-    } else {
-        int axes = SDL_JoystickNumAxes(pad.joystick);
-        for (int i = 0; i < axes && i < PORT_PAD_AXES; i++)
-            info->axes |= 1u << i;
-        info->buttons = SDL_JoystickNumButtons(pad.joystick);
-        if (info->buttons > PORT_PAD_BUTTONS)
-            info->buttons = PORT_PAD_BUTTONS;
-        info->povs = SDL_JoystickNumHats(pad.joystick) > 0 ? 1 : 0;
-    }
-    return true;
-}
-
-bool PortPadGetState(int index, PortPadState *state)
-{
-    memset(state, 0, sizeof(*state));
-    state->pov = 0xffffffffu;
-    if (index < 0 || index >= (int)pads.size() || !SDL_JoystickGetAttached(pads[index].joystick))
-        return false;
-    const Pad &pad = pads[index];
-    if (pad.controller) {
-        SDL_GameController *c = pad.controller;
-        state->axes[PORT_PAD_AXIS_X] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTX);
-        state->axes[PORT_PAD_AXIS_Y] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTY);
-        state->axes[PORT_PAD_AXIS_Z] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTX);
-        state->axes[PORT_PAD_AXIS_RZ] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTY);
-        for (int i = 0; i < NUM_CONTROLLER_BUTTONS; i++)
-            if (controllerButtons[i] != SDL_CONTROLLER_BUTTON_INVALID &&
-                SDL_GameControllerGetButton(c, controllerButtons[i]))
-                state->buttons[i] = 0x80;
-        if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > TRIGGER_PRESSED)
-            state->buttons[4] = 0x80;
-        if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > TRIGGER_PRESSED)
-            state->buttons[5] = 0x80;
-        return true;
-    }
-    SDL_Joystick *j = pad.joystick;
-    int axes = SDL_JoystickNumAxes(j);
-    for (int i = 0; i < axes && i < PORT_PAD_AXES; i++)
-        state->axes[i] = SDL_JoystickGetAxis(j, i);
-    int buttons = SDL_JoystickNumButtons(j);
-    for (int i = 0; i < buttons && i < PORT_PAD_BUTTONS; i++)
-        if (SDL_JoystickGetButton(j, i))
-            state->buttons[i] = 0x80;
-    if (SDL_JoystickNumHats(j) > 0) {
-        static const unsigned hatAngles[16] = {
-            // SDL_HAT_ bits: up 1, right 2, down 4, left 8
-            0xffffffffu, 0, 9000, 4500, 18000, 0xffffffffu, 13500, 0xffffffffu,
-            27000, 31500, 0xffffffffu, 0xffffffffu, 22500, 0xffffffffu, 0xffffffffu, 0xffffffffu,
-        };
-        state->pov = hatAngles[SDL_JoystickGetHat(j, 0) & 15];
-    }
-    return true;
 }
 
 bool PortWindowIsShiftDown(bool right)

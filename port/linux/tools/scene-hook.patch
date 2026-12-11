@@ -70,7 +70,7 @@ index 41c6f44..d912b45 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index 0678699..a33e6bd 100644
+index 0678699..9ad22aa 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -539,6 +539,32 @@ void CGame::InitialiseWhenRestarting()
@@ -128,7 +128,7 @@ index 0678699..a33e6bd 100644
          }
          else
          {
-@@ -709,6 +743,490 @@ void CGame::Process()
+@@ -709,6 +743,494 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -369,16 +369,20 @@ index 0678699..a33e6bd 100644
 +            break;
 +        if (applied < 0)
 +        {
-+            // the new game's intro cutscene starts some 110 frames in: the scene waits for it to be skipped and
++            // the new game's intro cutscene starts 3.1 s of game time in: the scene waits for it to be skipped and
 +            // cleaned up (a cutscene started under the hook's fixed camera can't be skipped: SkipCutscene wants the
 +            // flyby camera, so it ran on behind every scene, CPostEffects' m_bInCutscene set: no night or infrared
-+            // vision, #4735), or for 1000 quiet frames if none comes
++            // vision, #4735), or for 1000 quiet frames and 10 s of game time if none comes. The frames alone came
++            // before the cutscene from about 325 fps: it then started under the scene, held the player's controls
++            // (DISABLE_CONTROLS_CUTSCENES: a plane braked and held to 14 m/s) and took CJ out of a vehicle (#4956)
 +            static int cutsceneSeen = 0;
++            static uint32 quietSince;
 +            if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
 +                cutsceneSeen = 1, quiet = 0;
-+            else
-+                quiet++;
-+            if (quiet < (cutsceneSeen ? 100 : 1000))
++            else if (quiet++ == 0)
++                quietSince = CTimer::m_snTimeInMilliseconds;
++            if (quiet < (cutsceneSeen ? 100 : 1000) ||
++                (!cutsceneSeen && CTimer::m_snTimeInMilliseconds - quietSince < 10000))
 +                break;
 +            CVector cam(v[0], v[1], v[2]);
 +            CStreaming::LoadScene(cam);
@@ -643,7 +647,7 @@ index 1e1e1c1..226c556 100644
          m_eProcLevel = m_eProcLevelToForce;
  }
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index d9aa64b..b08ebcb 100644
+index 93365b7..1af9b68 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -5,6 +5,9 @@
@@ -656,7 +660,7 @@ index d9aa64b..b08ebcb 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -2058,6 +2061,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -2076,6 +2079,48 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -706,7 +710,7 @@ index d9aa64b..b08ebcb 100644
      {
          ProcessStreaming(m_field5b);
 diff --git a/src/Game/FrontEnd/loadingscreen.cpp b/src/Game/FrontEnd/loadingscreen.cpp
-index 96d7a28..3497b85 100644
+index ab0b8aa..640f9d7 100644
 --- a/src/Game/FrontEnd/loadingscreen.cpp
 +++ b/src/Game/FrontEnd/loadingscreen.cpp
 @@ -191,6 +191,12 @@ void CLoadingScreen::LoadSplashes()
@@ -790,10 +794,10 @@ index 3a2e30e..5801fcc 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 3b015f8..6f6db1d 100644
+index 9da3216..f27546d 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -390,6 +390,15 @@ char *InitUserDirectories()
+@@ -396,6 +396,15 @@ char *InitUserDirectories()
      static char gUserFilesDir[MAX_PATH]; // real name unknown: named from its use here (was unk_c92368)
      static int32 gUserFolderState; // the fix's own: 0 not chosen yet, 1 one that can be written, 2 none can
  
@@ -809,7 +813,7 @@ index 3b015f8..6f6db1d 100644
      if (gUserFolderState == 0)
      {
          // the candidates, in order; [0] is the documents', the one given when none can be written
-@@ -1305,7 +1314,11 @@ static RwInt32 RendererIndex(const char *name)
+@@ -1331,7 +1340,11 @@ static RwInt32 RendererIndex(const char *name)
  // which the dialog's OK saves as usual. Any other value is no choice
  static RwBool RendererFromEnvironment(char *name, DWORD size)
  {
@@ -822,7 +826,7 @@ index 3b015f8..6f6db1d 100644
  
      if (length == 0 || length >= size || RendererIndex(name) < 0)
      {
-@@ -1698,6 +1711,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1724,6 +1737,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -831,7 +835,7 @@ index 3b015f8..6f6db1d 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -4226,6 +4241,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -4293,6 +4308,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

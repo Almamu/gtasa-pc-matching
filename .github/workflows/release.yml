@@ -11,7 +11,7 @@
 #
 # - windows (x86 and x64): tools/windows.py on a Windows runner, MSVC and the Windows SDK of its Visual Studio
 #   (ide/vs2025's Normal units, with the renderer choice: D3D9, OpenGL and Vulkan), zipped with its PDB, symbols file,
-#   the DLLs it loads (D3DX9_43, OpenAL Soft, FFmpeg) and their licences. The Vulkan renderer's SPIR-V table is the
+#   the DLLs it loads (D3DX9_43, OpenAL Soft, FFmpeg, SDL2) and their licences. The Vulkan renderer's SPIR-V table is the
 #   committed one (port/windows/renderer/vk_spirv_table.cpp, which verify.yml's spirv job checks).
 # - linux: the port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg) for x86-64, i386 and aarch64, built from a clean Ubuntu
 #   24.04's packages as linux-port.yml's "Ubuntu's packages" builds are (aarch64 natively, on GitHub's arm64 runner),
@@ -157,6 +157,7 @@ jobs:
           cp "$libs/openal-soft/LICENSE-pffft" "$dir/licences/OpenAL-Soft-LICENSE-pffft.txt"
           cp "$libs/ffmpeg-${{ matrix.arch }}/LICENSE.txt" "$dir/licences/FFmpeg-LICENSE.txt"
           cp "$libs/d3dx/LICENSE.txt" "$dir/licences/D3DX9-LICENSE.txt"
+          cp "$libs/sdl2/LICENSE.txt" "$dir/licences/SDL2-LICENSE.txt"
           cp .github/release/windows-${{ matrix.arch }}.txt "$dir/README.txt"
           cp LICENSE "$dir/LICENSE.txt"
           (cd "$RUNNER_TEMP" && 7z a -tzip -mx=9 -bd -bso0 "$NAME.zip" "$NAME")

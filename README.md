@@ -24,7 +24,7 @@ On Windows, clone with `git clone -c core.longpaths=true ...`: some of `docs/jou
 Nothing needs an SDK of the original's time: RenderWare 3.6's public headers are sa_modern's own
 (`src/RenderWare/include`, [docs/renderware-headers.md](docs/renderware-headers.md)), and zlib, libpng, libjpeg,
 libogg, libvorbis and the Khronos and Vulkan headers are their releases' files, committed in `thirdparty/`
-([docs/third-party.md](docs/third-party.md)). The Windows exes take D3DX9, OpenAL Soft and FFmpeg as prebuilt
+([docs/third-party.md](docs/third-party.md)). The Windows exes take D3DX9, OpenAL Soft, FFmpeg and SDL2 as prebuilt
 libraries from their publishers (`tools/windows_libs.py` downloads them into `build/windows-libs/` and checks each
 against its sha256); the Linux and macOS ports, the system's or Homebrew's packages. No game files.
 
@@ -39,8 +39,8 @@ against its sha256); the Linux and macOS ports, the system's or Homebrew's packa
 
 **Windows, from the command line.** `tools/windows.py` builds what the releases ship: ide/vs2025's units compiled by
 Visual Studio's MSVC with the Windows SDK and linked into an exe with three renderers chosen at every start (Direct3D
-9, OpenGL and Vulkan), its PDB and symbols file, and the DLLs it loads next to it (D3DX9_43, OpenAL Soft's OpenAL32 and
-FFmpeg's). It finds Visual Studio by itself (or run it from a Developer Command Prompt), and fetches
+9, OpenGL and Vulkan), its PDB and symbols file, and the DLLs it loads next to it (D3DX9_43, OpenAL Soft's OpenAL32,
+FFmpeg's and SDL2). It finds Visual Studio by itself (or run it from a Developer Command Prompt), and fetches
 `build/windows-libs/` first. Vulkan's shaders want the Vulkan SDK's glslc, or a SPIR-V table made on another host
 (`tools/vkspirv.py --out FILE`, then `GTASA_VULKAN_SPIRV_TABLE=FILE`); without either the exe has D3D9 and OpenGL.
 [ide/README.md](ide/README.md) has the details. Both ways embed `src/Game/win/gta_sa.manifest`: the game's ANSI code
@@ -50,6 +50,14 @@ script works, where PC's system code page turned letters outside it into '?'.
 **Windows, in Visual Studio.** Run `python tools/windows_libs.py` once, then open `ide/vs2025/gtasa.sln` (Visual
 Studio 2019 to 2026), configuration Normal, Win32 or x64: the game built by Visual Studio's own compiler with the same
 libraries, D3D9 only ([ide/README.md](ide/README.md)).
+
+**Windows: pads.** The Windows exes read pads through SDL2's game controllers, as the Linux and macOS ports do
+(#5638): any pad SDL knows (Xbox through XInput, DualShock 4, DualSense, Switch Pro and the thousands in SDL's
+database, or a `gamecontrollerdb.txt` in the user folder) in the PlayStation 2 layout PC's controls are written for,
+each trigger a button of its own, the right stick, Start opening the pause menu, plugged in or out while the game runs,
+up to two, and the shake on the pad's motors (Controller Setup's Vibration row, on by default). The window, keyboard
+and mouse are PC's. Without `SDL2.dll` next to the
+exe the game reads PC's DirectInput pads as before.
 
 **Windows: the user files.** Saves, `gta_sa.set`, `stats.html`, the gallery and `User Tracks/` go in "Documents\GTA San
 Andreas User Files", as PC's. When that can't be made or written (no documents folder, a stale or too long one,
@@ -149,7 +157,8 @@ Windows.
   `settings.ini` as `DiscordPresence` (`0` off; the Windows exes: the registry). Without Discord it does nothing
   ([docs/linux-port.md#discord-rich-presence](docs/linux-port.md#discord-rich-presence)).
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
-  out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
+  out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs, shaking where the
+  game shakes them (the Windows exes read pads the same way, #5638).
 
 **Troubleshooting.** A black window, a "renderer could not start" message or a start that ends at once is almost
 always a missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries. Every start prints a
@@ -256,7 +265,7 @@ information.
 
 | Asset | What it is | Debug information |
 |---|---|---|
-| `gtasa-pc-<version>-windows-x86.zip` | the 32-bit exe (`tools/windows.py --arch x86`, on a Windows runner with its Visual Studio's MSVC and Windows SDK): Direct3D 9, OpenGL and Vulkan, with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft and FFmpeg (their licences in `licences/`) | `gta_sa.pdb` in the zip |
+| `gtasa-pc-<version>-windows-x86.zip` | the 32-bit exe (`tools/windows.py --arch x86`, on a Windows runner with its Visual Studio's MSVC and Windows SDK): Direct3D 9, OpenGL and Vulkan, with the DLLs it loads: `D3DX9_43.dll`, OpenAL Soft, FFmpeg and SDL2 (their licences in `licences/`) | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-windows-x64.zip` | the 64-bit exe (`tools/windows.py --arch x64`), the same way | `gta_sa.pdb` in the zip |
 | `gtasa-pc-<version>-linux-{x86-64,i386,aarch64}.tar.xz` | the Linux port (SDL2, GL ES 2 and Vulkan, OpenAL, FFmpeg), built from Ubuntu 24.04's packages and loading them from the system (its `README.txt` lists them); aarch64 is built and started on GitHub's arm64 runner only, untested on real hardware | `gtasa-pc-<version>-linux-<arch>-debug.tar.xz`: `gta_sa.debug` |
 | `gtasa-pc-<version>-macos-universal.zip` | the universal (arm64 and x86_64) Metal `gtasa-pc.app` from `macos-port.yml`, signed ad hoc and not notarised (#4665) | `gtasa-pc-<version>-macos-universal-debug.zip`: `gtasa-pc.app.dSYM` |

@@ -375,7 +375,12 @@ sMenuScreen aScreens[] = {
          {MENUOPT_CONTROLMETHOD, "FEC_CFG", TI_OPTION, SCR_CONTROLLER_CONFIG_PC, 0, 57, 150, {MENU_ALIGN_LEFT, 0}},
          {MENUOPT_JUMP, "FEC_RED", TI_ENTER, SCR_REDEFINE_CHOICE, 0, 320, 195, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_JUMP_MOUSEJOYPAD, "FEC_CFG", TI_MOUSEJOYPAD, SCR_CONTROLLER_CONFIG_PC, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
-         {MENUOPT_JUMP, "FET_DEF", TI_ENTER, SCR_DEFAULT_CONTROLS, 0, 320, 275, {MENU_ALIGN_CENTRE, 0}},
+         // not PC's row: the pad's vibration (#5638; the user's choice, 2026-12-11), PC's own m_PrefsUseVibration.
+         // Its label is PC's own FEC_VIB ("Vibration" in all five languages), which PC's texts keep from the
+         // PlayStation 2's controller menu and PC's menus never show. Between the mouse/joypad settings and Restore
+         // Defaults, in the gap PC leaves there; Restore Defaults and Back move down a row to keep PC's spacing
+         {MENUOPT_ONOFF_VIBRATION, "FEC_VIB", TI_OPTION, SCR_CONTROLLER_CONFIG_PC, 0, 57, 255, {MENU_ALIGN_LEFT, 0}},
+         {MENUOPT_JUMP, "FET_DEF", TI_ENTER, SCR_DEFAULT_CONTROLS, 0, 320, 300, {MENU_ALIGN_CENTRE, 0}},
          {MENUOPT_BACK, "FEDS_TB", TI_ENTER, 0, 0, 0, 0, {MENU_ALIGN_CENTRE, 0}},
      }},
     // 37

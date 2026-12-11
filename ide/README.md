@@ -33,6 +33,7 @@ from a Developer Command Prompt does the same.
 |---|---|---|
 | D3DX9 | Microsoft.DXSDK.D3DX 9.29.952.8 (nuget.org, signed by Microsoft): the June 2010 DirectX SDK's headers, `d3dx9.lib` and `D3DX9_43.dll`, x86 and x64 | RenderWare's D3D9 driver assembles its vertex shaders with `D3DXAssembleShader` |
 | OpenAL Soft | 1.25.2, openal-soft.org's Windows binaries (LGPL-2.1-or-later): headers, `OpenAL32.lib`, `soft_oal.dll` copied as `OpenAL32.dll` | the audio device: `port/linux/audio/dsound_openal.cpp`, DirectSound 8 and EAX 4.0's reverb on OpenAL Soft and EFX |
+| SDL2 | 2.32.10, libsdl.org's development package for Visual C++ (zlib licence): headers, `SDL2.lib`, `SDL2.dll`, x86 and x64 | the pads: SDL's game controllers (`port/linux/platform/pads_sdl2.cpp`, the ports' too), `SDL2.dll` delay-loaded |
 | FFmpeg, x64 | 8.1.4, BtbN's FFmpeg-Builds (LGPL, shared) | the user tracks' decoders (`port/linux/audio/usertracks_ffmpeg.cpp`: .mp3, .wma, .aac, .m4a...) |
 | FFmpeg, x86 | 6.0, sudo-nautilus/FFmpeg-Builds-Win32 (BtbN's scripts for 32-bit Windows, LGPL, shared; BtbN publishes no 32-bit build) | the same |
 
@@ -69,11 +70,11 @@ parallel. Then:
   checks it's current.
 - **The resources** (`src/Game/win/gta_sa.rc`: the icon and the device dialog) by rc.
 - **The link**: the project's libraries (`d3d9`, `dinput8`, `ddraw` on x86, `dxguid`, `strmiids`, `winmm`, `ws2_32`,
-  `d3dx9`, `OpenAL32`, FFmpeg's four) and MSBuild's default ones, the static C runtime, `d3d9.dll` and `dinput8.dll`
-  delay-loaded, `/DEBUG` for the PDB and `/MAP` for the symbols file (`tools/linksymbols.py`).
+  `d3dx9`, `OpenAL32`, FFmpeg's four, `SDL2`) and MSBuild's default ones, the static C runtime, `d3d9.dll`,
+  `dinput8.dll` and `SDL2.dll` delay-loaded, `/DEBUG` for the PDB and `/MAP` for the symbols file (`tools/linksymbols.py`).
 
 The output is `build/windows-<arch>/`: `gta_sa.exe`, `gta_sa.pdb`, `gta_sa.symbols.txt`, `gta_sa.map`, the DLLs it
-loads (`D3DX9_43.dll`, `OpenAL32.dll`, FFmpeg's), `report.tsv` (each unit's result) and `link.log`. Copy the exe and the
+loads (`D3DX9_43.dll`, `OpenAL32.dll`, FFmpeg's, `SDL2.dll`), `report.tsv` (each unit's result) and `link.log`. Copy the exe and the
 DLLs into the game's folder to play.
 
 ## `vs2025/gtasa.sln`
@@ -103,6 +104,13 @@ of 2026-12-02 and 2026-12-07):
   and each EAX change; `GTASA_PORT_EAX=0` turns the reverb off; OpenAL Soft's own settings apply.
 - **User tracks**: FFmpeg in place of QuickTime 6 and the Windows Media Format SDK (`GTASA_PORT_USERTRACKS_FFMPEG`):
   `usertracks_ffmpeg.cpp` defines PC's `CAudioFileQT` and `CAEWMADecoder`, which decode every track to 16-bit stereo.
+- **Pads**: SDL2's game controllers (`port/linux/platform/pads_sdl2.cpp`, `dinput_pads.cpp`, the ports' own; #5638)
+  in place of PC's DirectInput pads, given to `osw.cpp`'s pad code as DirectInput devices in PC's PlayStation 2
+  adapter layout: every pad in SDL's mapping database (XInput, PlayStation, Switch and generic ones), each trigger a
+  button of its own, the right stick read, hot-plug, two pads, and `CPad`'s shake on the pad's motors. Only SDL's game
+  controller subsystem is started (with its joystick thread); the window, keyboard and mouse stay Win32's and
+  DirectInput's. `SDL2.dll` is delay-loaded: without it (or older than 2.0.22) the exe reads PC's DirectInput pads and
+  its log says why.
 - **Movies** stay DirectShow's (`osw.cpp`, the Windows SDK's headers and `strmiids.lib`), as Windows has DirectShow on
   both architectures.
 - **64-bit**: `ddrawGetAvailableVidMem` takes `DirectDrawCreateEx` from `DDRAW.DLL` at run time, `GetDirectXVersion`
