@@ -934,7 +934,6 @@ DWORD GetDirectXVersion()
 {
     HINSTANCE ddrawDll;
     HINSTANCE d3d8Dll;
-    HINSTANCE dpnhpastDll;
     HINSTANCE d3d9Dll;
     typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID *, void **, REFIID, IUnknown *);
     DirectDrawCreateExFunc create;
@@ -982,20 +981,12 @@ DWORD GetDirectXVersion()
     }
 #endif
 
-    dpnhpastDll = LoadLibraryA("dpnhpast.dll");
-
-    if (!dpnhpastDll)
-    {
-        FreeLibrary(dpnhpastDll);
-        FreeLibrary(ddrawDll);
-        FreeLibrary(d3d8Dll);
-        OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary dpnhpast.dll\r\n");
-        return DIRECTX_VERSION_8;
-    }
-
+    // Fix from SilentPatch (MIT, by Silent): no DirectPlay dependency (#5668). PC also loaded dpnhpast.dll here,
+    // DirectPlay's NAT helper, and reported DirectX 8 when it was missing. Since Windows 8, DirectPlay is an optional
+    // legacy component: loading the DLL makes Windows offer to install it, and skipping that left the game refusing to
+    // start (WIN_DX). Nothing in the game uses DirectPlay, so that test is left out and DDRAW, D3D8 and D3D9 decide
     d3d9Dll = LoadLibraryA("D3D9.DLL");
 
-    FreeLibrary(dpnhpastDll);
     FreeLibrary(ddrawDll);
     FreeLibrary(d3d8Dll);
 
