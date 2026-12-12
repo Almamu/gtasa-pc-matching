@@ -3590,6 +3590,36 @@ void SetGamma(float fGamma) // real name unknown: named from what it does (PC on
     gamma.setGamma(fGamma, false);
 }
 
+// Fix from SilentPatch (MIT, by Silent): the cursor is held inside the game's window while the game plays. The camera
+// reads DirectInput's movement, and PC's Idle only puts the hidden cursor back in the window's middle once a frame
+// (RsMouseSetPos), so a fast flick took it past the window's edge first. A click there went to the desktop or a second
+// monitor, and the game lost the focus. WinMain holds the cursor in the window's client area after each frame of
+// play outside the menu; MainWndProc frees it when the window loses the focus or is minimised, moved or sized, or the
+// display changes, and the next frame holds it again with the window's new rectangle. WM_DESTROY's ClipCursor(NULL),
+// PC's, frees it at the end
+static bool cursorClipped;
+
+static void ClipCursorToGameWindow(bool clip)
+{
+    if (clip && !cursorClipped)
+    {
+        HWND window = (HWND)PSGLOBAL(m_field0);
+        RECT rect;
+
+        GetClientRect(window, &rect);
+        // inclusive, as SilentPatch's: otherwise the right and bottom edges can be grabbed (on high DPI displays)
+        rect.right -= 1;
+        rect.bottom -= 1;
+        MapWindowPoints(window, NULL, (POINT *)&rect, 2);
+        cursorClipped = ClipCursor(&rect) != FALSE;
+    }
+    else if (!clip && cursorClipped)
+    {
+        ClipCursor(NULL);
+        cursorClipped = false;
+    }
+}
+
 
 // (tagacc, 2026-11-15) MATCHES with WM_CLOSE's `return 0` as a goto to a `return 0;` after the last DefWindowProcA:
 // the empty case merges into the latest `return 0` before it in the epilogue's jump list (reverse source order), so
@@ -3697,6 +3727,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             ForegroundApp = FALSE;
             SetTimer(window, 1, (UINT)(1000.0f / RsGlobal.maxFPS), NULL);
             RsEventHandler(rsACTIVATE, (void *)FALSE);
+            ClipCursorToGameWindow(false);  // SilentPatch's fix (ClipCursorToGameWindow): Alt+Tab frees the cursor
         }
         else
         {
@@ -3916,6 +3947,14 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             }
         }
 
+        break;
+
+    // SilentPatch's fix (ClipCursorToGameWindow): free while the window is moved or sized, and held again by the next
+    // frame with its new rectangle
+    case WM_ENTERSIZEMOVE:
+    case WM_WINDOWPOSCHANGED:
+    case WM_DISPLAYCHANGE:
+        ClipCursorToGameWindow(false);
         break;
 
     case WM_USER + 13:
@@ -4351,6 +4390,8 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                     {
                         WaitForFrameLimit();
                         RsEventHandler(rsIDLE, (void *)TRUE);
+                        // SilentPatch's fix: the cursor held in the window, but free in the menu, which has its own
+                        ClipCursorToGameWindow(!FrontEndMenuManager.m_field5c);
                     }
 
                     break;
