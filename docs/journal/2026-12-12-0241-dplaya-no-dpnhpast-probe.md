@@ -1,4 +1,4 @@
-# 2026-12-11: the start no longer loads DirectPlay's dpnhpast.dll (dplayA, #5668)
+# 2026-12-12: the start no longer loads DirectPlay's dpnhpast.dll (dplayA, #5668)
 
 Part of #5668 (CanerKaraca23: "Remove DirectPlay Dependency"). On v0.2.4 the reporter's Windows asked to install
 DirectPlay at the start; skipping it gave "Grand Theft Auto SA requires at least DirectX version 9.0" and the game quit.
