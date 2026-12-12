@@ -42,9 +42,9 @@ typedef struct
 #define DEFAULT_VIDEO_MODE_DEPTH 32  // real name unknown
 #define MIN_REFRESH_RATE 60  // real name unknown
 #define NO_REFRESH_RATE 0x7fffffff  // real name unknown: none found yet
-// GetDirectXVersion's results: the version whose DLL is missing first, or 9.0 when all are there
+// GetDirectXVersion's results: the version whose DLL is missing first, or 9.0 when all are there. PC's 8.0, for a
+// missing dpnhpast.dll, went with that test (#5668)
 #define DIRECTX_VERSION_7 0x700  // real name unknown
-#define DIRECTX_VERSION_8 0x800  // real name unknown
 #define DIRECTX_VERSION_8_1 0x801  // real name unknown
 #define DIRECTX_VERSION_9 0x900  // real name unknown
 // windowsVersion's values: 95, 98 or Me, NT 4, 2000 or XP, and anything later
