@@ -17,3 +17,7 @@ reporter's box.
 
 **Decided.** SilentPatch's fix (MIT, by Silent: "No DirectPlay dependency") makes the result DirectX 9 always. Here
 only the DirectPlay test goes, so a missing D3D9.DLL still gives `WIN_DX`.
+
+**Checked.** CI's x86 and x64 exes of this branch, under Wine 12.0-rc1 with `WINEDEBUG=+loaddll`: neither loads
+`dpnhpast.dll` (DDRAW, D3D8 on x86, D3D9, then d3d9 for the game), and neither has the name in it. With Wine's
+`dpnhpast` disabled both reach the device dialog, and x86 went on to the main menu, where v0.2.4 showed `WIN_DX`.
