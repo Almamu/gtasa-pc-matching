@@ -1168,13 +1168,17 @@ RwInt32 j__RwEngineGetNumVideoModes()
     return RwEngineGetNumVideoModes();
 }
 
+// Fix from SilentPatch (MIT, by Silent): the list's own length, kept when it's made (GetVideoModeStringArray_). PC freed
+// as many entries as the current adapter has modes, but the list is freed when the adapter has changed (the start-up
+// dialog's device list, with two monitors): when the new one had more modes, the loop read and freed pointers past
+// the list's end, and the game crashed
+static RwInt32 nVideoModeListLength;
+
 RwBool FreeVideoModeList()
 {
-    RwInt32 numModes = RwEngineGetNumVideoModes();
-
     if (arrayOfVideomode)
     {
-        for (RwInt32 i = 0; i < numModes; i++)
+        for (RwInt32 i = 0; i < nVideoModeListLength; i++)
         {
             RwFree(arrayOfVideomode[i]);
         }
@@ -1205,6 +1209,7 @@ extern "C" char **GetVideoModeStringArray_()
     RwInt32 numModes = RwEngineGetNumVideoModes();
 
     arrayOfVideomode = (char **)CMemoryMgr::Calloc(numModes, sizeof(char *), 0);
+    nVideoModeListLength = numModes;
 
     for (RwInt32 i = 0; i < numModes; i++)
     {
